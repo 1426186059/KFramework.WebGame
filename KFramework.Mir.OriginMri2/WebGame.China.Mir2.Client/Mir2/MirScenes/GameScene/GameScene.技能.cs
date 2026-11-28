@@ -4,7 +4,6 @@ using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirScenes.Dialogs;
 using Client.MirSounds;
-using SlimDX;
 using WebGame.Mir2.MonoGame.Client;
 using C = ClientPackets;
 using Effect = Client.MirObjects.Effect;
@@ -20,10 +19,10 @@ namespace Client.MirScenes
 
             UserObject actor = User;
             if (p.Hero)
+            {
                 actor = Hero;
+            }
 
-            // 原始传奇技能：登录包已下发本职业全部技能（未学的 MaxLevel=0 占位）。
-            // 升级解锁时服务端再次下发同 Spell，这里更新已有条目而非重复添加。
             ClientMagic existing = actor.Magics.Find(m => m.Spell == magic.Spell);
             if (existing != null)
             {

@@ -1,13 +1,3 @@
-using Client.MirGraphics;
-using Client.MirNetwork;
-using Client.MirScenes;
-using Client.MirSounds;
-using Client.MirControls;
-using S = ServerPackets;
-using C = ClientPackets;
-using Client.MirScenes.Dialogs;
-using WebGame.Mir2.MonoGame.Client;
-
 namespace Client.MirObjects
 {
     public partial class PlayerObject : MapObject
@@ -60,8 +50,6 @@ namespace Client.MirObjects
             PrintTool.Log($"[技能特效预载] 已学 {learned}/{self.Magics.Count} 个技能，发起 {requests} 个方向请求（优先级 User）");
         }
 
-        /// <summary>新学技能 / 技能升级时，只预载这一个技能当前等级的特效。</summary>
-
         public void PreLoadMagicEffects(ClientMagic magic)
         {
             if (this != User)
@@ -86,7 +74,6 @@ namespace Client.MirObjects
                 int action = effect.action > 0 ? effect.action : 1;
                 if (effect.totaldir <= 1)
                 {
-                    // 不区分方向的特效固定用配置的 dir，与 OriginEffect 的 _direction 口径一致。
                     Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, effect.model, action, effect.dir, EResLoadPriority.User);
                     requests++;
                 }
@@ -103,14 +90,13 @@ namespace Client.MirObjects
             return requests;
         }
 
-        /// <summary>后台懒预取：把自己当前动作的各方向暖好，转身/换动作不跳帧（低优先级，空闲才下）。</summary>
-
         public override void PreLoadBackground()
         {
             if (_originModel > 0)
+            {
                 Mir2OriginObjectLibrary.PreLoadAction(Mir2ObjectKind.Player, _originModel, Mir2OriginObjectLibrary.MapAction(CurrentAction), EResLoadPriority.Background);
+            }
         }
-        // 武器层：优先【幻武 type1】（时装武器，覆盖普通武器）；否则武器槽 cm.item[col17]；无则 0 不绘制。
 
     }
 }
