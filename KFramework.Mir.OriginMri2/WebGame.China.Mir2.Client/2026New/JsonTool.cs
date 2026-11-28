@@ -39,6 +39,9 @@ using System.Text.Json.Serialization;
 [JsonSerializable(typeof(List<MonsterInfoTable>), TypeInfoPropertyName = "MonsterInfoList")]
 [JsonSerializable(typeof(MonsterDropSettingTable))]
 [JsonSerializable(typeof(List<MonsterDropSettingTable>))]
+// 技能表 MagicInfoTable（顶层数组）：普攻借用最近主动技能/被动技能表现时按 OriginId 查 Passive/CD。
+[JsonSerializable(typeof(MagicInfoTable))]
+[JsonSerializable(typeof(List<MagicInfoTable>), TypeInfoPropertyName = "MagicInfoTableList")]
 [JsonSerializable(typeof(List<object>))]
 
 // 图集 JSON 核心数据：普通图集 / MovieClip 图集及其嵌套类型与 frames 的两种集合形态。

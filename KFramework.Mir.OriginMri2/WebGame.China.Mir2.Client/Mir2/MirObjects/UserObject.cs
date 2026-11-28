@@ -64,6 +64,13 @@ namespace Client.MirObjects
         public MirDirection NextMagicDirection;
         public QueuedAction QueuedAction;
 
+        /// <summary>按技能后，第一下普攻借用该技能表现的有效窗口（毫秒）。</summary>
+        public const long LastAttackSkillWindow = 1000;
+        /// <summary>最近一次按下的技能（原始 id 即 Spell 值）；仅影响窗口内的第一下普攻。</summary>
+        public Spell LastUsedSpell = Spell.无;
+        /// <summary>最近一次按下技能的时间戳（CMain.Time 基准）。</summary>
+        public long LastUsedSpellTime;
+
         public UserObject() { }
         public UserObject(uint objectID) : base(objectID)
         {

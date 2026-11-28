@@ -532,9 +532,10 @@ namespace Client.MirObjects
                             break;
                         case MirAction.Attack1:
                         case MirAction.MountAttack:
+                            // 第一下普攻的技能表现：1秒内主动技能 > CD就绪的被动技能 > 普攻。
+                            // Spell 在 465 行已重置为无；这里按优先级借用技能 id 做刀光/音效与服务端判定。
+                            ApplyAttackSpell();
 
-                            // 所有攻击技能改为即时释放后，普攻一律 Spell.无；
-                            // 攻杀剑术由服务端概率被动结算，主动技能走 C.Magic 施法分支。
                             Network.Enqueue(new C.Attack { Direction = Direction, Spell = Spell });
 
                             GameScene.AttackTime = CMain.Time + User.AttackSpeed;
@@ -1297,6 +1298,47 @@ namespace Client.MirObjects
 
         }
 
+        /// <summary>
+        /// 第一下普攻的技能表现，优先级：
+        /// 1) 1秒内按下过主动技能 → 借用该技能（只借用一次，用后清空）；
+        /// 2) 否则找已学的被动技能（配置 Passive=1）中 CD 已就绪的，按 Spell 值从小到大取第一个；
+        /// 3) 都没有 → 保持普通攻击（Spell=无）。
+        /// 结果写入 Spell/SpellLevel，供刀光绘制与 C.Attack 包（服务端被动判定）使用。
+        /// </summary>
+        private void ApplyAttackSpell()
+        {
+            Spell = Spell.无;
+            SpellLevel = 0;
+
+            // 1) 1秒内的主动技能（最近按下的那个）。
+            if (User.LastUsedSpell != Spell.无 && CMain.Time - User.LastUsedSpellTime <= UserObject.LastAttackSkillWindow)
+            {
+                Spell = User.LastUsedSpell;
+                User.LastUsedSpell = Spell.无; // 只影响第一下
+            }
+            else
+            {
+                // 2) 被动技能：查本地 MagicInfo.json（按 OriginId 索引），取 CD 就绪的。
+                foreach (ClientMagic magic in User.Magics)
+                {
+                    if (magic == null || !ExcelTableMgr.TryGetMagicByOriginId((int)magic.Spell, out MagicInfoTable info) || info.Passive != 1)
+                    {
+                        continue;
+                    }
+
+                    if (CMain.Time > magic.CastTime + magic.Delay)
+                    {
+                        Spell = magic.Spell;
+                        break;
+                    }
+                }
+            }
+
+            if (Spell != Spell.无)
+            {
+                SpellLevel = User.GetMagic(Spell)?.Level ?? 0;
+            }
+        }
 
         public virtual void ProcessFrames()
         {

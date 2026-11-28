@@ -1145,6 +1145,14 @@ namespace Client.MirScenes
                     actor.NextMagicLocation = MapControl.MapLocation;
                     actor.NextMagicDirection = MapControl.MouseDirection();
 
+                    // 记录玩家最近按下的技能：窗口期内第一下普攻借用它的刀光/音效表现。
+                    // 只记录 User（自己），英雄按技能不影响自己的普攻表现。
+                    if (actor == User)
+                    {
+                        User.LastUsedSpell = magic.Spell;
+                        User.LastUsedSpellTime = CMain.Time;
+                    }
+
                     if (actor == Hero)
                         MapControl.UseMagic(Hero.NextMagic, Hero);
                     break;

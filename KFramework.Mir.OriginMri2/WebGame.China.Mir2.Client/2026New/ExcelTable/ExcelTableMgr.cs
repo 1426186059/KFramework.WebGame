@@ -68,6 +68,20 @@ public static partial class ExcelTableMgr
         return _monstersByImage != null && _monstersByImage.TryGetValue(image, out info) && info != null;
     }
 
+    // ── 技能表（本地 MyRes/ExcelConfig/MagicInfo.json，214 项，含 Passive/CD）──
+    // 服务端 S.Magic.Spell 下发的是原始传奇 skill id（如攻杀剑术=11021），按 OriginId 建索引。
+    public static List<MagicInfoTable> _magics;
+    public static Dictionary<int, MagicInfoTable> _magicsByOriginId;
+    public static List<MagicInfoTable> Magics => _magics ?? new List<MagicInfoTable>();
+    public static bool MagicsReady => _magics != null;
+
+    /// <summary>按原始传奇 skill id 查技能配置（Passive/CD 等）。</summary>
+    public static bool TryGetMagicByOriginId(int originId, out MagicInfoTable info)
+    {
+        info = null;
+        return _magicsByOriginId != null && _magicsByOriginId.TryGetValue(originId, out info) && info != null;
+    }
+
 
     /// <summary>
     /// 现阶段所有配置表统一在此串行加载完成，保证进游戏前全部就绪、结果确定。
@@ -93,6 +107,8 @@ public static partial class ExcelTableMgr
             await LoadItemsAsync(ct).ConfigureAwait(false);
             // 3) 怪物表独立加载（含原始传奇 walk/attack/die audio，按 Image 建索引）
             await LoadMonstersAsync(ct).ConfigureAwait(false);
+            // 4) 技能表独立加载（含 Passive/CD，按 OriginId 建索引，供普攻借用技能表现）
+            await LoadMagicsAsync(ct).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -160,6 +176,43 @@ public static partial class ExcelTableMgr
         catch (Exception ex)
         {
             PrintTool.LogError($"[ExcelTableMgr] MonsterInfo 加载失败：{ex}");
+        }
+    }
+
+    /// <summary>从本地资源服务器加载 MyRes/ExcelConfig/MagicInfo.json（214 项技能，含 Passive/CD）。
+    /// 按 OriginId 建索引，供普攻按"最近主动技能→被动技能CD→普攻"优先级选技能表现。</summary>
+    private static async Task LoadMagicsAsync(CancellationToken ct)
+    {
+        if (_magics != null) return;
+        try
+        {
+            PrintTool.Log("[ExcelTableMgr] 开始加载 MagicInfo.json");
+            byte[] bytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/MagicInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            if (bytes == null || bytes.Length == 0)
+            {
+                PrintTool.Log("[ExcelTableMgr] MagicInfo.json 为空（检查 127.0.0.1:5080/MyRes/ExcelConfig/）");
+                return;
+            }
+            _magics = JsonTool.FromJson<List<MagicInfoTable>>(
+                System.Text.Encoding.UTF8.GetString(bytes),
+                AppJsonContext.Default.MagicInfoTableList);
+            var byOriginId = new Dictionary<int, MagicInfoTable>(_magics?.Count ?? 0);
+            if (_magics != null)
+            {
+                foreach (var m in _magics)
+                {
+                    if (m != null && m.OriginId > 0 && !byOriginId.ContainsKey(m.OriginId))
+                    {
+                        byOriginId[m.OriginId] = m;
+                    }
+                }
+            }
+            _magicsByOriginId = byOriginId;
+            PrintTool.Log($"[ExcelTableMgr] MagicInfo 加载完成 {(_magics?.Count ?? 0)} 项，OriginId 索引 {byOriginId.Count} 条");
+        }
+        catch (Exception ex)
+        {
+            PrintTool.LogError($"[ExcelTableMgr] MagicInfoTable 加载失败：{ex}");
         }
     }
 
