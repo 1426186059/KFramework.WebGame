@@ -1,7 +1,6 @@
 using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirScenes;
-using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
 
@@ -101,9 +100,14 @@ namespace Client.MirObjects
             bAutoAttackSelectTarget = true; // 点中可攻击对象 → 允许自动攻击/追击它
 
             if (target is MonsterObject monster && monster.AI != 6)
+            {
                 MagicObjectID = target.ObjectID;
+            }
             else
+            {
                 MagicObjectID = 0;
+            }
+
         }
 
         private static uint magicObjectID;

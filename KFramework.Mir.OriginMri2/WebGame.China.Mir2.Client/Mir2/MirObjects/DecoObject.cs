@@ -4,6 +4,7 @@ using S = ServerPackets;
 
 namespace Client.MirObjects
 {
+    /// <summary>地图装饰物（Deco）：服务端的纯展示对象，客户端按 ObjectDeco 包只画一个 Image，不阻挡、不可点选交互。</summary>
     public class DecoObject : MapObject
     {
         public override ObjectType Race
