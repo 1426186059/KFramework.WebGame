@@ -37,4 +37,10 @@ public class SkillConditionTable
     /// </summary>
     [JsonPropertyName("rate")]
     public int rate { get; set; }
+
+    [JsonPropertyName("condition")]
+    public string condition { get; set; } = "";
+
+    [JsonPropertyName("skilled")]
+    public string skilled { get; set; } = "";
 }

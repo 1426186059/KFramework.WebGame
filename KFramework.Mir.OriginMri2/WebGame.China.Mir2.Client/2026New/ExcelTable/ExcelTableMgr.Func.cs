@@ -77,6 +77,40 @@ public static partial class ExcelTableMgr
         return cond.rate > 0 ? cond.rate : 10000;
     }
 
+    /// <summary>
+    /// 升到指定原始等级需要的玩家等级：2config.skills_condition[skillId][level].condition（10000+N 表示 N 级）。
+    /// 查不到返回 0。
+    /// </summary>
+    public static int GetSkillNeedLevel(int skillId, int level)
+    {
+        if (_config2?.skills_condition == null) return 0;
+        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return 0;
+        if (!byLevel.TryGetValue(level, out var cond) || cond == null) return 0;
+        if (!int.TryParse(cond.condition, out int value)) return 0;
+        return value >= 10000 ? value - 10000 : value;
+    }
+
+    /// <summary>
+    /// 升到指定原始等级需要的熟练度：2config.skills_condition[skillId][level].skilled，取 & 前的数字。
+    /// 查不到返回 0。
+    /// </summary>
+    public static int GetSkillNeedExp(int skillId, int level)
+    {
+        if (_config2?.skills_condition == null) return 0;
+        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return 0;
+        if (!byLevel.TryGetValue(level, out var cond) || cond == null) return 0;
+
+        string text = cond.skilled;
+        if (string.IsNullOrEmpty(text)) return 0;
+
+        int amp = text.IndexOf('&');
+        if (amp >= 0)
+        {
+            text = text[..amp];
+        }
+        return int.TryParse(text, out int value) ? value : 0;
+    }
+
     /// <summary>取某模型登记的动作号列表（用于预加载/遍历方向）。查不到或为空返回 false。</summary>
     public static bool TryGetModelActions(int model, [NotNullWhen(true)] out List<int>? actions)
     {
