@@ -1021,8 +1021,68 @@ namespace Client.MirScenes
 
 
         /// <summary>
+        /// 被动技能判定（权威来源：原始传奇 5config.skill 的 passive=1 字段）。
+        /// 被动技能不能被自动选中施法，也不占技能快捷栏；玩家的攻杀是唯一"被动但随普攻触发"的例外，
+        /// 由 ApplyAttackSpell 兜底处理，不进自动战斗的候选列表。
+        /// magic.Spell 对 11xxx/10xxxx 等原始 id 就是配置表 id（<=218 是老枚举，无被动）。
+        ///
+        /// 下面的 handlerType 是 5config.skill 的"效果处理器类型"（JS 里按此分派结算），权威取值：
+        ///   1=标准伤害(火球/雷电/冰咆哮/灵魂火符/半月/烈火/神龙)、3=自身状态/召唤(魔法盾/治愈/骷髅/神兽)、
+        ///   4=持续区域(火墙/流星火雨)、5=冲撞位移(野蛮冲撞)、7=推开(抗拒火环)、8=突进斩(十步一杀)、
+        ///   10=直线穿刺(刺杀剑术)、12=直线蓄力斩(开天斩/逐日/地狱火/疾光电影)、
+        ///   13=纯被动属性(基本剑术/精神力战法/护体神盾)、14=普攻触发被动(攻杀剑术)。
+        /// 注意：handlerType 描述"效果怎么结算"，与 passive(是否被动)、action(随攻击/独立施法) 是三个独立维度；
+        ///       判定被动只看 passive，不要用 handlerType 推断。
+        /// </summary>
+        internal static bool IsPassiveMagic(ClientMagic magic)
+        {
+            if (magic == null) return false;
+            int id = (int)magic.Spell;
+            switch (id)
+            {
+                // 以下 id 在 5config.skill 里 passive=1：
+                case 11011: // 基本剑术 (handlerType=13 纯被动属性，加命中)
+                case 11021: // 攻杀剑术 (handlerType=14 普攻触发被动)
+                case 11091: // 困龙诀 (handlerType=13)
+                case 11101: // 狮子吼 (handlerType=13)
+                case 12031: // 诱惑之光 (handlerType=13)
+                case 13021: // 精神力战法 (handlerType=13)
+                case 13101: // 心灵启示 (handlerType=13)
+                case 13111: // 困魔咒 (handlerType=13)
+                case 14011: // 护体神盾 (handlerType=13)
+                case 1001:  // 内功护体 (handlerType=13)
+                case 2001:  // 内功疗伤 (handlerType=13)
+                case 3001:  // 内功强身 (handlerType=13)
+                case 4001:  // 内功爆发 (handlerType=13)
+                case 104000: // 铁布衫 (handlerType=13)
+                case 108000: // 普通刀法 (handlerType=13)
+                case 109000: // 铜皮铁骨 (handlerType=13)
+                case 400001: // 护体神盾 (handlerType=13)
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// 技能是否"可用"的统一口径：已解锁(MaxLevel>0) + CD 转好 + MP 足够。
+        /// 自动战斗挑技能、手动普攻的攻杀兜底都走这里，避免两处判断漂移。
+        /// Delay 是技能施法/CD 时长，CastTime 是上次按下/回包的时刻，二者相加为下次可用时刻。
+        /// </summary>
+        internal static bool IsMagicReady(ClientMagic magic, int mp)
+        {
+            if (magic == null || !magic.IsLearned()) return false;
+            if (CMain.Time <= magic.CastTime + magic.Delay) return false;
+            if (magic.BaseCost + magic.Level * magic.LevelCost > mp) return false;
+            return true;
+        }
+
+        /// <summary>
         /// "下一击技能"：按技能键只预备、不独立施放，等攻击那一刻由普攻 C.Attack 带 Spell 交给服务端结算。
         /// 与服务端 HumanObject.Attack(dir, spell) 的 switch case 一一对应。
+        /// 战士没有独立施法动作（近身战斗），配置表 5config.skill 里这些技能 action=0（随攻击施放），
+        /// 故开天斩(11071,handlerType=12)、逐日剑法(11081,handlerType=12)也走这条随攻击链路，
+        /// 服务端在 Attack() 里按方向做直线群攻结算（见 HumanObject.Attack 的 case）。
         /// </summary>
         internal static bool IsNextAttackSpell(Spell spell)
         {
@@ -1032,6 +1092,8 @@ namespace Client.MirScenes
                 case Spell.刺杀剑术:
                 case Spell.烈火剑法:
                 case Spell.半月弯刀:
+                case Spell.开天斩:
+                case Spell.逐日剑法:
                     return true;
                 default:
                     return false;
@@ -1090,14 +1152,15 @@ namespace Client.MirScenes
             {
                 case Spell.基本剑术: // 基本剑术
                 case Spell.精神力战法: // 精神力战法
-                case Spell.攻杀剑术: // 攻杀剑术
+                case Spell.攻杀剑术: // 攻杀剑术 (5config handlerType=14 + passive=1：随普攻触发的被动，上面被动分支已 return)
                 // 战士攻击技能一律即时释放：按技能栏直接走 default → NextMagic → C.Magic，
                 // 不再是 SendSpellToggle 开关；服务端按 5config 的 handlerType/Aoe 结算。
-                // 攻杀剑术(11021, handlerType=14) 仍是被动，在上面被动分支 return。
+                // handlerType 取值见本文件 IsPassiveMagic 上方注释（1=标准伤害/10=刺杀/12=开天逐日/13=纯被动/14=攻杀被动等）。
                 default:
-                    // "下一击技能"（攻杀/刺杀/半月/烈火等服务端 Attack switch 支持的技能）：
-                    // 按技能键只记录，不设 NextMagic —— 它们不通过 UseMagic→C.Magic 独立施放，
-                    // 而是等攻击那一刻由 ApplyAttackSpell 塞进 C.Attack，服务端按 switch 真正结算。
+                    // "下一击技能"（刺杀/烈火/半月，服务端 Attack switch 支持的主动技能）：
+                    // 配置表 passive=0 是主动技能，但 action=0（随攻击施放），所以按技能键只预备、
+                    // 不设 NextMagic —— 等攻击那一刻由 ApplyAttackSpell 塞进 C.Attack，服务端按 switch 真正结算。
+                    // 开天斩/逐日(handlerType=12) 服务端走 Magic() 独立结算，不在此列，走下面 C.Magic。
                     if (IsNextAttackSpell(effectSpell))
                     {
                         if (actor == User)

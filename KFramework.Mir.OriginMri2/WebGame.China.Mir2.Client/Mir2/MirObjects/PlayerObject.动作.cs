@@ -429,18 +429,18 @@ namespace Client.MirObjects
                             ApplyAttackSpell();
 
                             // 音效按"这一刀施放的技能"严格二选一，只在动作起始播一次：
-                            //   普攻(Spell.无)                  → 普攻挥击音 sound=2
-                            //   下一击技能(攻杀/刺杀/半月/烈火) → skillEffects 专属音(攻杀=6)
+                            //   普攻(Spell.无)         → 普攻挥击音 sound=2
+                            //   下一击技能(随攻击施放) → skillEffects 专属音(攻杀=6 等)
                             // 帧循环 ProcessFrames 里不再播攻击音，避免同一刀普攻音与技能音叠成两声。
                             if (Spell == Spell.无)
                             {
                                 PlayAttackSound();
                             }
-                            else if (Spell == Spell.攻杀剑术 || Spell == Spell.刺杀剑术 ||
-                                     Spell == Spell.半月弯刀 || Spell == Spell.烈火剑法)
+                            else if (GameScene.IsNextAttackSpell(Spell))
                             {
                                 // 战士下一击技能刀光：走原始传奇 skillEffects(type=0) 的 CDN 特效链路，
-                                // 攻杀11021→effect603、刺杀11031→601、半月11041→602、烈火11061→606。
+                                // 攻杀11021→603、刺杀11031→601、半月11041→602、烈火11061→606、
+                                // 开天斩11071/逐日11081 也按配置表 action=0 随攻击施放，同样播 skillEffects。
                                 PlayOriginCastEffects(Spell, SpellLevel);
                             }
 
@@ -1079,10 +1079,10 @@ namespace Client.MirObjects
                 return;
             }
 
-            // 攻杀剑术(passive handlerType=14) 无需玩家按键：已解锁(MaxLevel>0，0 级也算) + MP 足够时自动选中。
-            // 客户端把它的 Spell 随 C.Attack 发给服务端，服务端校验合法性后按 switch 的攻杀 case 结算伤害。
+            // 攻杀剑术(passive handlerType=14) 无需玩家按键：与自动战斗同一口径判断
+            //（已解锁 + CD 转好 + MP 足够），避免 CD 中也被选中、白发包被服务端拒。
             ClientMagic slay = User.GetMagic(Spell.攻杀剑术);
-            if (slay != null && slay.IsLearned() && slay.BaseCost <= User.MP)
+            if (GameScene.IsMagicReady(slay, User.MP))
             {
                 Spell = Spell.攻杀剑术;
                 SpellLevel = slay.Level;

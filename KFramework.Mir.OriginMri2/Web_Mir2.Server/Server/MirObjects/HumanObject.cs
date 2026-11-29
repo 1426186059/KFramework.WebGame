@@ -2899,6 +2899,29 @@ namespace Server.MirObjects
             ActionTime = Envir.Time + 550;
             RegenTime = Envir.Time + RegenDelay;
 
+            // 随攻击施放的直线群攻技能（配置表 5config.skill action=0，战士近身无独立施法动作）：
+            // 开天斩/逐日在 Magic() 里已有完整的方向群攻+位移结算(HeavenlySword/SlashingBurst)，
+            // 这里随 C.Attack 进来时复用同一套逻辑，随后 return，避免再走下面"前方 1 格单体"结算造成重复伤害。
+            // 合法性（已学/CD/MP）上面已按 spell 校验并扣蓝记 CD，此处只做伤害结算。
+            if (spell == Spell.开天斩)
+            {
+                magic = GetMagic(Spell.开天斩);
+                if (magic != null)
+                {
+                    HeavenlySword(magic);
+                }
+                return;
+            }
+            if (spell == Spell.逐日剑法)
+            {
+                magic = GetMagic(Spell.逐日剑法);
+                if (magic != null)
+                {
+                    SlashingBurst(magic);
+                }
+                return;
+            }
+
             Point target = Functions.PointMove(CurrentLocation, dir, 1);
 
             //damabeBase = the original damage from your gear (+ bonus from moonlight and darkbody)
