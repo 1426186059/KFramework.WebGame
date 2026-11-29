@@ -205,17 +205,12 @@ namespace Client.MirObjects
                 case MirAction.Attack1:
                     switch (Spell)
                     {
-                        case Spell.攻杀剑术: // 攻杀剑术
-                            Libraries.Magic.DrawBlend(1820 + ((int)Direction * 10) + SpellLevel * 90 + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
+                        case Spell.攻杀剑术: // 攻杀剑术：刀光已由 PlayOriginCastEffects 走 CDN 特效播放，旧 .Lib 图集不存在故不再绘制
                             break;
-                        case Spell.刺杀剑术: // 刺杀剑术
-                            Libraries.Magic.DrawBlend(2190 + ((int)Direction * 10) + SpellLevel * 90 + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
-                            break;
-                        case Spell.半月弯刀: // 半月弯刀
-                            Libraries.Magic.DrawBlend(2560 + ((int)Direction * 10) + SpellLevel * 90 + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
-                            break;
-                        case Spell.烈火剑法: // 烈火剑法
-                            Libraries.Magic.DrawBlend(3480 + ((int)Direction * 10) + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
+                        // 攻杀/刺杀/半月/烈火刀光已由 PlayOriginCastEffects 走 CDN 特效播放，旧 .Lib 图集不存在故不再绘制
+                        case Spell.刺杀剑术:
+                        case Spell.半月弯刀:
+                        case Spell.烈火剑法:
                             break;
                     }
                     break;

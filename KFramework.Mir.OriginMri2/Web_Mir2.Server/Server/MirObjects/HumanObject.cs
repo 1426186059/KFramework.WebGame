@@ -2884,6 +2884,10 @@ namespace Server.MirObjects
                     usable = false;
                 }
 
+                if (spell == Spell.刺杀剑术 || spell == Spell.半月弯刀)
+                {
+                    System.Console.WriteLine($"[技能诊断] Attack收到 spell={spell} magic={(magic == null ? "null" : $"Lv{magic.Level}/Max{magic.MaxLevel}")} learned={(magic != null && magic.IsLearned())} CDok={Envir.Time >= (magic?.CastTime ?? 0) + (magic?.GetDelay() ?? 0)} cost={skillCost} MP={MP} usable={usable}");
+                }
                 if (usable)
                 {
                     level = magic.Level;

@@ -424,6 +424,16 @@ namespace Client.MirObjects
                             // Spell 在 465 行已重置为无；这里按优先级借用技能 id 做刀光/音效与服务端判定。
                             ApplyAttackSpell();
 
+                            // 战士下一击技能刀光：走原始传奇 skillEffects(type=0) 的 CDN 特效链路，
+                            // 不再用不存在的 Libraries.Magic(.\Data\Magic 图集本地根本没有)。
+                            // 攻杀11021→effect603、刺杀11031→601、半月11041→602、烈火11061→606。
+                            // PlayOriginCastEffects 内部按 0 级取第 1 行配置。
+                            if (Spell == Spell.攻杀剑术 || Spell == Spell.刺杀剑术 ||
+                                Spell == Spell.半月弯刀 || Spell == Spell.烈火剑法)
+                            {
+                                PlayOriginCastEffects(Spell, SpellLevel);
+                            }
+
                             // 攻杀是被动：Spell 借给它播本地刀光/音效，但发包必须是普攻(无)，
                             // 否则服务端会把它当主动下一击技能走 CD 裁决，且伤害会被重复加成。
                             Spell attackPacketSpell = Spell == Spell.攻杀剑术 ? Spell.无 : Spell;
@@ -549,20 +559,12 @@ namespace Client.MirObjects
 
                         switch (Spell)
                         {
-                            case Spell.攻杀剑术: // 攻杀剑术
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10 + (Gender == MirGender.Male ? 0 : 1));
+                            case Spell.攻杀剑术: // 攻杀剑术：音效已由 PlayOriginCastEffects 按 skillEffects.sound=6 播放，不再重复旧 Mir2 音效
                                 break;
-                            case Spell.刺杀剑术: // 刺杀剑术
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-                            case Spell.半月弯刀: // 半月弯刀
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.烈火剑法: // 烈火剑法
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
+                            // 刺杀/半月/烈火音效已由 PlayOriginCastEffects 按 skillEffects.sound 播放，不再重复旧 Mir2 音效
+                            case Spell.刺杀剑术:
+                            case Spell.半月弯刀:
+                            case Spell.烈火剑法:
                                 break;
 
                             
