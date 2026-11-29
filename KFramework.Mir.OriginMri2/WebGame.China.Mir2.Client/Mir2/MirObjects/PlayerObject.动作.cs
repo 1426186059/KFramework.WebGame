@@ -1291,7 +1291,13 @@ namespace Client.MirObjects
                         }
                         else
                         {
-                            if (FrameIndex == 1) PlayAttackSound();
+                            // 带下一击技能（攻杀/刺杀/半月/烈火）时，专属音效已由 PlayOriginCastEffects
+                            // 按 skillEffects.sound 播放；这里再播普攻挥击音(sound=2)就会响两遍。
+                            if (FrameIndex == 1 && Spell == Spell.无)
+                            {
+                                PlayAttackSound();
+                            }
+
                             NextMotion += FrameInterval;
                         }
                     }
