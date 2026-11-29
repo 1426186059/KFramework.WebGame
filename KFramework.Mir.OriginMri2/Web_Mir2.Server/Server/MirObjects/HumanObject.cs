@@ -2800,24 +2800,6 @@ namespace Server.MirObjects
             ActionTime = Envir.Time + 550;
             RegenTime = Envir.Time + RegenDelay;
         }
-        /// <summary>
-        /// 攻击触发类被动（配置 Passive=1 && HandlerType=14）：从已学技能里等概率随机选一个。
-        /// 当前只有攻杀剑术属于此类；将来加新攻击被动只需配 Passive=1/HandlerType=14 并在伤害 switch 补 case。
-        /// </summary>
-        private MagicInfoRunItem PickRandomAttackPassive()
-        {
-            List<MagicInfoRunItem> candidates = new List<MagicInfoRunItem>();
-            for (int i = 0; i < Info.Magics.Count; i++)
-            {
-                MagicInfoRunItem m = Info.Magics[i];
-                if (m != null && m.Info != null && m.IsLearned() && m.Info.passive == 1 && m.Info.handlerType == 14)
-                {
-                    candidates.Add(m);
-                }
-            }
-            return candidates.Count == 0 ? null : candidates[Envir.Random.Next(candidates.Count)];
-        }
-
         public void Attack(MirDirection dir, Spell spell)
         {
             LogTime = Envir.Time + Globals.LogDelay;
@@ -2828,13 +2810,6 @@ namespace Server.MirObjects
 
             if (!CanAttack)
             {
-                switch (spell)
-                {
-                    case Spell.攻杀剑术: // 攻杀剑术
-                        Slaying = false;
-                        break;
-                }
-
                 Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
                 return;
             }
@@ -2866,9 +2841,9 @@ namespace Server.MirObjects
                 spell = Spell.无;
             }
 
-            // 服务端裁决"这一下普攻用哪个技能"：客户端只告诉服务端它按了哪个"下一击技能"（C.Attack.Spell），
-            // 真正用不用由服务端按配置判断——已解锁(MaxLevel>0，0 级正在攒熟练度也算) + CD + MP 足够。
-            // 通过则保留 spell 并记 CD/扣蓝；不通过降为普攻。攻杀剑术是被动，不依赖客户端传，见下方概率触发。
+            // 服务端只校验客户端发起的这一刀是否合法：客户端 ApplyAttackSpell 选好技能（含被动攻杀）
+            // 塞进 C.Attack.Spell，服务端按已解锁(MaxLevel>0，0级也算) + CD + MP 校验，
+            // 通过则保留 spell 记 CD/扣蓝；不通过降为普攻。服务端不再自己独立裁决被动技能。
             if (spell != Spell.无)
             {
                 magic = GetMagic(spell);
@@ -2896,7 +2871,13 @@ namespace Server.MirObjects
                         ChangeMP(-skillCost);
                     }
                     magic.CastTime = Envir.Time; // 记 CD 起始，客户端按 GetDelay 显示冷却
-                    // 下一击技能（烈火/半月/刺杀）走 C.Attack，服务端不会走通用 S.Magic 回包，
+                    // 攻杀虽是被动，但由客户端 ApplyAttackSpell 选中后随 C.Attack 发来；此处只做合法性校验。
+                    // Slaying 保留为"已启用攻杀"状态，仅用于登录同步 S.SpellToggle，不参与伤害结算。
+                    if (spell == Spell.攻杀剑术)
+                    {
+                        Slaying = true;
+                    }
+                    // 下一击技能（烈火/半月/刺杀/攻杀）走 C.Attack，服务端不会走通用 S.Magic 回包，
                     // 必须显式发 S.MagicCast 通知客户端启动 CD，否则技能栏永远看不到冷却。
                     Enqueue(new S.MagicCast { Spell = spell });
                 }
@@ -2906,45 +2887,13 @@ namespace Server.MirObjects
                 }
             }
 
-
-            // 攻击触发类被动（Passive=1 && HandlerType=14）：多个就绪时等概率随机选一个。
-            // 原始传奇配置表无概率字段，按 100% 触发：已学 + MP 足够即触发，开对应开关供本次伤害结算。
-            if (!Slaying)
-            {
-                MagicInfoRunItem passive = PickRandomAttackPassive();
-                int passiveCost = passive == null ? 0 : passive.GetMpCost();
-                if (passive != null && passive.IsLearned() && passiveCost <= MP)
-                {
-                    switch (passive.Spell)
-                    {
-                        case Spell.攻杀剑术:
-                            Slaying = true;
-                            break;
-                        default:
-                            break;
-                    }
-                    if (Slaying)
-                    {
-                        if (passiveCost > 0)
-                        {
-                            ChangeMP(-passiveCost);
-                        }
-                        Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = passive.Spell, CanUse = true });
-                    }
-                }
-            }
-
             Direction = dir;
 
             if (RidingMount) DecreaseMountLoyalty(3);
 
-            // 攻杀是被动，客户端传来的 spell 是普攻(无)；但特效/音效按 ObjectAttack.Spell 播放，
-            // 所以表现层单独用攻杀 Spell，服务端内部的 spell 分支判断保持不变。
-            Spell visualSpell = Slaying ? Spell.攻杀剑术 : spell;
-            byte visualLevel = Slaying ? GetMagic(Spell.攻杀剑术)?.Level ?? level : level;
-
+            // 表现层直接用客户端发起的 spell（含攻杀），无需再单独用 Slaying 拼表现。
             Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = visualSpell, Level = visualLevel });
+            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell, Level = level });
 
             AttackTime = Envir.Time + AttackSpeed;
             ActionTime = Envir.Time + 550;
@@ -3030,21 +2979,6 @@ namespace Server.MirObjects
                     damageBase = Math.Min(int.MaxValue, damageBase + Stats[Stat.Holy]);
                     damageFinal = damageBase;//incase we're not using skills
                 }
-
-                #region 攻杀剑术（被动，100% 触发）
-                // 攻杀是被动技能，客户端不会把它的 Spell 塞进 C.Attack，所以下面 switch(spell) 里的攻杀 case 走不到。
-                // 触发逻辑在 Attack 开头已置 Slaying=true，这里真正结算：按原始 skills_condition 当前等级加固定伤害并涨熟练度。
-                if (Slaying)
-                {
-                    MagicInfoRunItem slayMagic = GetMagic(Spell.攻杀剑术);
-                    if (slayMagic != null)
-                    {
-                        damageFinal += slayMagic.GetPower();
-                        LevelMagic(slayMagic);
-                    }
-                    Slaying = false;
-                }
-                #endregion
 
                 #region FatalSword
                 magic = GetMagic(Spell.无);

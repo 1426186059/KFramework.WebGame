@@ -132,6 +132,82 @@ namespace Client.MirObjects
     }
 
     /// <summary>
+    /// 原始传奇升级特效：model 10038 / action 1 / dir 4（资源 model/10038/10038014.png，8 帧 × 100ms）。
+    /// 枢轴/帧间隔取 2config.modelInfo[10038][1]（standx=112.5, standy=352.5, intval=100），
+    /// 配置未就绪时回落到实测值；资源走 Mir2OriginObjectLibrary 的 CDN 图集链路，不依赖已废弃的 .Lib 图集。
+    /// </summary>
+    public sealed class OriginLevelUpEffect : Effect
+    {
+        private const int Model = 10038;
+        private const int Action = 1;
+        private const int Direction = 4;   // DirectionType.NONE；该模型 totaldir=1，固定此方向
+        private const int FallbackIntval = 100;
+        private const int FallbackStandX = 113;
+        private const int FallbackStandY = 353;
+
+        private readonly int _intval;
+        private readonly int _standX;
+        private readonly int _standY;
+        private readonly int _xOffset;
+        private readonly int _yOffset;
+        private readonly float _scale;
+
+        public OriginLevelUpEffect(MapObject owner, long starttime = 0,
+                                   int xOffset = 0, int yOffset = 0, float scale = 1f)
+            : base(null, 0, 1, 0, owner, starttime)
+        {
+            _xOffset = xOffset;
+            _yOffset = yOffset;
+            _scale = scale > 0 ? scale : 1f;
+
+            if (ExcelTableMgr.TryGetModelInfo(Model, Action, out var info))
+            {
+                _intval = info.intval > 0 ? info.intval : FallbackIntval;
+                _standX = (int)System.Math.Round(info.standx);
+                _standY = (int)System.Math.Round(info.standy);
+            }
+            else
+            {
+                _intval = FallbackIntval;
+                _standX = FallbackStandX;
+                _standY = FallbackStandY;
+            }
+
+            Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, Model, Action, Direction,
+                                            EResLoadPriority.Visible);
+        }
+
+        public override void Process()
+        {
+            // 资源异步加载：没帧时只延后重试，不推进也不移除，否则首帧资源未到就被销毁。
+            if (!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, Model, Action, Direction, out int count) || count <= 0)
+            {
+                NextFrame = CMain.Time + 100;
+                return;
+            }
+            if (CMain.Time < NextFrame) return;
+
+            CurrentFrame++;
+            if (CurrentFrame >= count) { Remove(); return; }
+
+            NextFrame = CMain.Time + _intval;
+            GameScene.Scene.MapControl.TextureValid = false;
+        }
+
+        public override void Draw()
+        {
+            if (CMain.Time < Start) return;
+
+            DrawLocation = Owner.DrawLocation;
+            Mir2OriginObjectLibrary.DrawAnchored(
+                Mir2ObjectKind.Monster, Model, Action, Direction, CurrentFrame,
+                DrawLocation.X + _xOffset, DrawLocation.Y - _yOffset,
+                CommonColor.White, scale: _scale, standX: _standX, standY: _standY,
+                blend: MirBlend.Additive);
+        }
+    }
+
+    /// <summary>
     /// 原始传奇数据驱动"飞行道具"特效：与 OriginEffect 同样读 5config.effect（model/action/dir/intval/blend），
     /// 但沿 Source→Destination 插值飞行（替代已移除的经典 .Lib Missile），抵达时触发 Complete 供命中特效挂载。
     /// 灵魂火符(Lv1 effect 653=model13003符纸 / Lv5 752=model13024) 用它画飞行符。

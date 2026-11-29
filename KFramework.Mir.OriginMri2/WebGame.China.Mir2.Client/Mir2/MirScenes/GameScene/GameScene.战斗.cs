@@ -640,7 +640,7 @@ namespace Client.MirScenes
             User.RefreshStats();
             // 简短提示："恭喜 升级到N级"，开头动词加色，其余默认白色+描边。
             OutputMessage($"<color=lime>恭喜</color> 升级到{p.Level}级");
-            User.Effects.Add(new Effect(Libraries.Magic2, 1200, 20, 2000, User));
+            User.Effects.Add(new OriginLevelUpEffect(User));
             SoundManager.PlaySound(SoundList.LevelUp);
         }
         private void HeroLevelChanged(S.HeroLevelChanged p)
@@ -649,7 +649,6 @@ namespace Client.MirScenes
             Hero.Experience = p.Experience;
             Hero.MaxExperience = p.MaxExperience;
             Hero.RefreshStats();
-            Hero.Effects.Add(new Effect(Libraries.Magic2, 1200, 20, 2000, User));
             SoundManager.PlaySound(SoundList.LevelUp);
             MainDialog.HeroInfoPanel.Update();
         }
@@ -657,7 +656,6 @@ namespace Client.MirScenes
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
-                ob.Effects.Add(new Effect(Libraries.Magic2, 1180, 16, 2500, ob));
                 SoundManager.PlaySound(SoundList.LevelUp);
             }
         }

@@ -1830,8 +1830,8 @@ public sealed class MapControl : MirControl
                     MirDirection face = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
 
                     // 自动战斗也和手动一样：随机挑一个就绪的"下一击技能"（半月/刺杀/烈火等），
-                    // 通过 LastUsedSpell 让 ApplyAttackSpell 塞进 C.Attack，交给服务端裁决用不用。
-                    // 没有就绪的就留空 → 普攻（攻杀由服务端被动概率触发）。
+                    // 通过 LastUsedSpell 让 ApplyAttackSpell 塞进 C.Attack，交给服务端校验后结算。
+                    // 没有主动技能就绪时 ApplyAttackSpell 会自动选攻杀（已学 + MP 足够），否则才是普攻。
                     PickAutoNextAttackSpell();
 
                     User.QueuedAction = new QueuedAction { Action = MirAction.Attack1, Direction = face, Location = User.CurrentLocation };

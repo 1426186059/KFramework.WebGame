@@ -438,12 +438,11 @@ namespace Client.MirObjects
                                 PlayOriginCastEffects(Spell, SpellLevel);
                             }
 
-                            // 攻杀是被动：Spell 借给它播本地刀光/音效，但发包必须是普攻(无)，
-                            // 否则服务端会把它当主动下一击技能走 CD 裁决，且伤害会被重复加成。
-                            Spell attackPacketSpell = Spell == Spell.攻杀剑术 ? Spell.无 : Spell;
+                            // 下一击技能（攻杀/刺杀/半月/烈火）由客户端 ApplyAttackSpell 选好后直接发包；
+                            // 服务端只校验合法性（已学/CD/MP）再结算伤害，不再自己独立裁决被动。
+                            // 攻杀虽是被动（不需玩家按键），但这里也要把它发给服务端。
+                            Spell attackPacketSpell = Spell;
 
-                            // 主动下一击技能（刺杀/半月/烈火）触发原始传奇公共CD；
-                            // 攻杀是被动、发包为普攻，不触发。
                             if (attackPacketSpell != Spell.无)
                             {
                                 ClientMagic nextMagic = User.GetMagic(attackPacketSpell);
@@ -1057,9 +1056,9 @@ namespace Client.MirObjects
         }
 
         /// <summary>
-        /// 第一下普攻的技能表现：1 秒内按过"下一击技能"（刺杀/烈火等）→ 用它（只借用一次，用后清空）；
-        /// 没按技能且攻杀剑术已学、MP 足够时，借用攻杀 Spell 播刀光/音效（服务端同样按 100% 触发结算伤害）。
-        /// 注意：这里只影响本地表现与 C.Attack.Spell，服务端仍按自己的条件裁决，不会因客户端传了攻杀就额外加成。
+        /// 第一下普攻的技能选择：1 秒内按过"下一击技能"（刺杀/烈火等）→ 用它（只借用一次，用后清空）；
+        /// 没按主动技能且攻杀剑术已学、MP 足够时，自动选中攻杀 Spell。
+        /// 攻杀是被动技能，不需要玩家按键，但必须随 C.Attack 发给服务端；服务端只校验合法性（已学/CD/MP）再结算伤害。
         /// </summary>
         private void ApplyAttackSpell()
         {
@@ -1074,8 +1073,8 @@ namespace Client.MirObjects
                 return;
             }
 
-            // 攻杀剑术(passive handlerType=14) 服务端是 100% 触发：已解锁(MaxLevel>0，0 级也算) + MP 足够。
-            // 客户端按同样条件借用它的 Spell 播特效，参数里也带上，跟服务端结算保持一致。
+            // 攻杀剑术(passive handlerType=14) 无需玩家按键：已解锁(MaxLevel>0，0 级也算) + MP 足够时自动选中。
+            // 客户端把它的 Spell 随 C.Attack 发给服务端，服务端校验合法性后按 switch 的攻杀 case 结算伤害。
             ClientMagic slay = User.GetMagic(Spell.攻杀剑术);
             if (slay != null && slay.IsLearned() && slay.BaseCost <= User.MP)
             {
