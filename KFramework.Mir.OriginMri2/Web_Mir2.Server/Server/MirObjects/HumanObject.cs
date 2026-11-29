@@ -2886,7 +2886,7 @@ namespace Server.MirObjects
 
                 if (spell == Spell.刺杀剑术 || spell == Spell.半月弯刀)
                 {
-                    System.Console.WriteLine($"[技能诊断] Attack收到 spell={spell} magic={(magic == null ? "null" : $"Lv{magic.Level}/Max{magic.MaxLevel}")} learned={(magic != null && magic.IsLearned())} CDok={Envir.Time >= (magic?.CastTime ?? 0) + (magic?.GetDelay() ?? 0)} cost={skillCost} MP={MP} usable={usable}");
+                    MessageQueue.Enqueue($"[技能诊断] Attack收到 spell={spell} magic={(magic == null ? "null" : $"Lv{magic.Level}/Max{magic.MaxLevel}")} learned={(magic != null && magic.IsLearned())} CDok={Envir.Time >= (magic?.CastTime ?? 0) + (magic?.GetDelay() ?? 0)} cost={skillCost} MP={MP} usable={usable}");
                 }
                 if (usable)
                 {
@@ -5145,6 +5145,7 @@ namespace Server.MirObjects
         {
             int damageBase = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             int damageFinal = magic.GetDamage(damageBase);
+            MessageQueue.Enqueue($"[伤害诊断] 逐日剑法 Lv{magic.Level} DC基础={damageBase} 倍率={magic.GetMultiplier():F2} 附加={magic.GetPower()} 最终={damageFinal}");
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + 500, this, magic, damageFinal, CurrentLocation, Direction, 1);
             CurrentMap.ActionList.Add(action);
@@ -5223,7 +5224,9 @@ namespace Server.MirObjects
 
         private void HeavenlySword(MagicInfoRunItem magic)
         {
-            int damage = magic.GetDamage(GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]));
+            int damageBase = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
+            int damage = magic.GetDamage(damageBase);
+            MessageQueue.Enqueue($"[伤害诊断] 开天斩 Lv{magic.Level} DC基础={damageBase} 倍率={magic.GetMultiplier():F2} 附加={magic.GetPower()} 最终={damage}");
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + 500, this, magic, damage, CurrentLocation, Direction);
             CurrentMap.ActionList.Add(action);
@@ -5463,7 +5466,10 @@ namespace Server.MirObjects
                                 //Only targets
                                 if (ob.IsAttackTarget(this))
                                 {
-                                    DelayedAction action = new DelayedAction(DelayedType.Damage, AttackTime, ob, magic.GetDamage(GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC])), DefenceType.AC, true);
+                                    int dashBase = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
+                                    int dashDamage = magic.GetDamage(dashBase);
+                                    MessageQueue.Enqueue($"[伤害诊断] 十步一杀 Lv{magic.Level} DC基础={dashBase} 倍率={magic.GetMultiplier():F2} 附加={magic.GetPower()} 最终={dashDamage} 目标={ob.Name}");
+                                    DelayedAction action = new DelayedAction(DelayedType.Damage, AttackTime, ob, dashDamage, DefenceType.AC, true);
                                     ActionList.Add(action);
                                     success = true;
                                     if ((((ob.Race != ObjectType.Player) || Settings.PvpCanResistPoison) && (Envir.Random.Next(Settings.PoisonAttackWeight) >= ob.Stats[Stat.PoisonResist])) && (Envir.Random.Next(15) <= magic.Level + 1))

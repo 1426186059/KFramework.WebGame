@@ -180,11 +180,32 @@ namespace Server.MirDatabase
             return (int)((DamageBase + GetPower()) * GetMultiplier());
         }
 
-        /// <summary>当前等级伤害倍率：原始 rate（万分比，10000=1.0倍）。</summary>
+        /// <summary>当前等级伤害倍率：原始 rate（万分比，10000=1.0倍）；rate 为 0 时回落到 param 首段（同为万分比）。</summary>
         public float GetMultiplier()
         {
             OriginSkillConditionTable c = GetCondition(Level);
-            return c != null && c.rate > 0 ? c.rate / 10000f : 1f;
+            if (c == null)
+            {
+                return 1f;
+            }
+
+            if (c.rate > 0)
+            {
+                return c.rate / 10000f;
+            }
+
+            // 开天斩/逐日剑法/地狱火/疾光电影等技能 rate=0，倍率写在 param 首段
+            // （如 "15000#15000#16500..."=1.5 倍）。只读 rate 会让这些技能退化成裸普攻伤害。
+            if (!string.IsNullOrEmpty(c.param))
+            {
+                string first = c.param.Split('#')[0];
+                if (int.TryParse(first, out int p) && p > 0)
+                {
+                    return p / 10000f;
+                }
+            }
+
+            return 1f;
         }
 
         /// <summary>当前等级固定附加伤害：原始 extraHurt。</summary>

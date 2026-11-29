@@ -428,7 +428,21 @@ namespace Server.MirEnvir
             switch (action.Type)
             {
                 case DelayedType.Magic:
-                    CompleteMagic(action.Params);
+                    {
+                        // 技能结算完立即清掉施法者身上临时设置的飘血 id，避免污染下一次普攻。
+                        HumanObject caster = action.Params.Length > 0 ? action.Params[0] as HumanObject : null;
+                        try
+                        {
+                            CompleteMagic(action.Params);
+                        }
+                        finally
+                        {
+                            if (caster != null)
+                            {
+                                caster.CurrentDamageId = 0;
+                            }
+                        }
+                    }
                     break;
                 case DelayedType.Spawn:
                     MapObject obj = (MapObject)action.Params[0];
@@ -494,7 +508,16 @@ namespace Server.MirEnvir
             HumanObject player = (HumanObject)data[0];
             MagicInfoRunItem magic = (MagicInfoRunItem)data[1];
 
-            if (player == null || player.Info == null || player.Node == null) return;
+            if (player == null || player.Info == null || player.Node == null)
+            {
+                MessageQueue.Enqueue($"[伤害诊断] CompleteMagic 提前返回: player={(player == null ? "null" : "OK")} info={(player != null && player.Info == null ? "null" : "OK")} node={(player != null && player.Node == null ? "null" : "OK")} spell={magic?.Spell}");
+                return;
+            }
+
+            // 地图级技能（开天斩/逐日剑法/地狱火等由 CurrentMap.ActionList 结算）在 Attacked() 里
+            // 要用 attacker.CurrentDamageId 决定飘血图标；这里按本次技能设置并在结算完清零，
+            // 否则会残留上一次的 id，表现为"伤害到了但飘血图标不对/看不到"。
+            player.CurrentDamageId = magic != null && magic.Info != null ? OriginSkillData.GetPiaozi(magic.Info) : 0;
 
             int value, value2;
             Point location;
@@ -830,6 +853,8 @@ namespace Server.MirEnvir
                     value = (int)data[2];
                     location = (Point)data[3];
                     dir = (MirDirection)data[4];
+                    int hewenHit = 0;
+                    int hewenDealt = 0;
 
                     for (int i = 0; i < 3; i++)
                     {
@@ -847,11 +872,20 @@ namespace Server.MirEnvir
                             if (target.Race != ObjectType.Player && target.Race != ObjectType.Monster) continue;
 
                             if (!target.IsAttackTarget(player)) continue;
-                            if (target.Attacked(player, value, DefenceType.MAC, false) > 0)
+                            // 开天斩是战士物理技能，伤害按 DC 计算，必须走物理防御 AC；
+                            // 用 MAC 会被怪物魔防减免，表现为"技能放了却几乎不掉血"。
+                            int dealt = target.Attacked(player, value, DefenceType.AC, false);
+                            if (dealt > 0)
+                            {
                                 train = true;
+                                hewenHit++;
+                                hewenDealt += dealt;
+                                MessageQueue.Enqueue($"[伤害诊断] 开天斩命中格{i + 1} 目标={target.Name} 投出={value} 实伤={dealt}");
+                            }
                             break;
                         }
                     }
+                    MessageQueue.Enqueue($"[伤害诊断] 开天斩结算完毕 投出={value} 命中数={hewenHit} 总实伤={hewenDealt}");
 
                     break;
 
@@ -972,6 +1006,8 @@ namespace Server.MirEnvir
                     location = (Point)data[3];
                     dir = (MirDirection)data[4];
                     count = (int)data[5];
+                    int burstHit = 0;
+                    int burstDealt = 0;
 
                     for (int i = 0; i < count; i++)
                     {
@@ -989,11 +1025,18 @@ namespace Server.MirEnvir
                             if (target.Race != ObjectType.Player && target.Race != ObjectType.Monster) continue;
 
                             if (!target.IsAttackTarget(player)) continue;
-                            if (target.Attacked(player, value, DefenceType.AC, false) > 0)
+                            int dealt = target.Attacked(player, value, DefenceType.AC, false);
+                            if (dealt > 0)
+                            {
                                 train = true;
+                                burstHit++;
+                                burstDealt += dealt;
+                                MessageQueue.Enqueue($"[伤害诊断] 逐日剑法命中格{i + 1} 目标={target.Name} 投出={value} 实伤={dealt}");
+                            }
                             break;
                         }
                     }
+                    MessageQueue.Enqueue($"[伤害诊断] 逐日剑法结算完毕 投出={value} 命中数={burstHit} 总实伤={burstDealt}");
                     break;
 
                 #endregion
