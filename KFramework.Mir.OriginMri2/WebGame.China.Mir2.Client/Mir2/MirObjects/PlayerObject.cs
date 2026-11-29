@@ -26,11 +26,8 @@ namespace Client.MirObjects
 
         public MLibrary WeaponLibrary1, WeaponEffectLibrary1, WeaponLibrary2, HairLibrary, WingLibrary, MountLibrary;
 
-        // 原始传奇玩家角色模型号（按 职业+性别 映射，参考模型 9027）。0 = 不走 origin（回退 .Lib 分层绘制）。
         protected int _originModel;
 
-        // 原始传奇 skillEffects.delaytime 以“施法起始时刻”为基准；命中特效在动画结束帧才创建，
-        // 用这两个字段把基准拉回施法瞬间，避免额外多等一个 delaytime（雷电术 400ms）。
         private long _originCastTime;
         private Spell _originCastSpell;
 
@@ -45,19 +42,7 @@ namespace Client.MirObjects
         private int _pgZhuangBan, _pgHuanWu, _pgFoot, _pgTitle, _pgHuiJi, _pgZhenfa, _pgXuanGuang;
         // 页游装饰装备层（cm.item[type] 角色精灵）：斗笠/面纱/玉佩/勋章/护盾/护肩/披风/疗伤石。
         protected int _pgDouLi, _pgMianSha, _pgYuPei, _pgXunZhang, _pgHuDun, _pgHuJian, _pgPiFeng, _pgLiaoShang;
-
-        // 原始页游玩家外观是【分层复合精灵】（仿 animal.init2 / updateEquipments）：
-        //   坐骑(底) → 翅膀(后) → 身体 → 武器 → 帽/时装(前)
-        // 每层各自一个 origin model/{n}，坐标系统一，叠在 DrawLocation 即合成。
-        // 身体模型（经逆向页游 main.min.js 确认）：身体 = 穿了盔甲/时装就用其模型，否则裸身 男=9001 / 女=9002。
-        //   页游原码：l = null!=i && i>0 ? i : 2==t.sex ? 9002 : 9001   —— 仅按【性别】，不按职业！
-        //   职业差异由所穿盔甲的 cm.item[col17] 体现（见下方 GetModel(_pgArmour)），故裸身不需要职业分支。
-        // 穿衣时身体 = cm.item[盔甲id][17]；武器 = cm.item[武器id][17]；武器特效 = col18；翅膀 = cm.ring[wingId].model；坐骑 = fashionMount。
-
-        // 已记录过“身体模型缺失、回落裸身”的模型号，避免每帧刷日志。
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, byte> _loggedBodyFallback = new();
-
-        // 身体层：装扮 type0（时装身体，覆盖盔甲） > 盔甲槽 cm.item[col17] > 裸身 9001(男)/9002(女)。
         public int Armour, Weapon, WeaponEffect, ArmourOffSet, HairOffSet, WeaponOffSet, WingOffset, MountOffset;
 
         public int DieSound, FlinchSound, AttackSound;

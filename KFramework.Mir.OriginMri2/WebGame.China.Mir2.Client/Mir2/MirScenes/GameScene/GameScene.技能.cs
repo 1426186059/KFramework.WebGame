@@ -1105,13 +1105,15 @@ namespace Client.MirScenes
                         }
                         break;
                     }
-
+                    
                     actor.NextMagic = magic;
                     actor.NextMagicLocation = MapControl.MapLocation;
                     actor.NextMagicDirection = MapControl.MouseDirection();
 
                     if (actor == Hero)
+                    {
                         MapControl.UseMagic(Hero.NextMagic, Hero);
+                    }
                     break;
             }
         }

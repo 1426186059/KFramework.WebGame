@@ -1,12 +1,10 @@
+using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirScenes;
 using Client.MirSounds;
-using Client.MirControls;
-using S = ServerPackets;
-using C = ClientPackets;
-using Client.MirScenes.Dialogs;
 using WebGame.Mir2.MonoGame.Client;
+using C = ClientPackets;
 
 namespace Client.MirObjects
 {
@@ -31,12 +29,13 @@ namespace Client.MirObjects
             }
 
             if (User == this && !GameScene.Observing && CMain.Time < MapControl.NextAction)
+            {
                 return;
+            }
 
             if (ActionFeed.Count == 0)
             {
                 CurrentAction = MirAction.Standing;
-
                 CurrentAction = CMain.Time > BlizzardStopTime ? CurrentAction : MirAction.Stance2;
 
                 if (RidingMount)
@@ -64,12 +63,19 @@ namespace Client.MirObjects
                 if (CurrentAction == MirAction.Standing)
                 {
                     if (Class == MirClass.Archer && HasClassWeapon)
+                    {
                         CurrentAction = MirAction.Standing;
+                    }
                     else
+                    {
                         CurrentAction = CMain.Time > StanceTime ? MirAction.Standing : MirAction.Stance;
+                    }
                 }
 
-                if (Fishing) CurrentAction = MirAction.FishingWait;
+                if (Fishing)
+                {
+                    CurrentAction = MirAction.FishingWait;
+                }
 
                 Frames.TryGetValue(CurrentAction, out Frame);
                 FrameIndex = 0;
@@ -85,8 +91,6 @@ namespace Client.MirObjects
                 if (Frame == null) return;
 
                 FrameInterval = Frame.Interval;
-                // 跟随原始传奇：用该身体模型该动作的 intval（逐模型逐动作每帧毫秒，站250/走90/攻100…）
-                // 覆盖帧间隔；无配置（非 origin 玩家/缺失动作）时回落 Frame.Interval。攻击/施法的全局速度倍率仍在其后叠加。
                 if (_originModel > 0 && Mir2OriginObjectLibrary.TryGetInterval(_originModel, Mir2OriginObjectLibrary.MapAction(CurrentAction), out int oiv) && oiv > 0)
                     FrameInterval = oiv;
                 EffectFrameInterval = Frame.EffectInterval;
