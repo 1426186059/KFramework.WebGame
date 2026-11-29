@@ -1648,11 +1648,11 @@ namespace Server.MirObjects
             SkillBookInfoTable book = SkillBookInfoTable.Find(item.Info.Index);
             if (book != null)
             {
-                MagicInfoTable learned = null;
+                OriginSkillTable learned = null;
                 for (int i = 0; i < Envir.MagicInfoList.Count; i++)
                 {
-                    MagicInfoTable info = Envir.MagicInfoList[i];
-                    if (info != null && info.OriginId == book.SkillId) { learned = info; break; }
+                    OriginSkillTable info = Envir.MagicInfoList[i];
+                    if (info != null && (int)info.id == book.SkillId) { learned = info; break; }
                 }
 
                 if (learned == null)
@@ -1661,6 +1661,8 @@ namespace Server.MirObjects
                     return;
                 }
 
+                Spell learnedSpell = OriginSkillData.GetSpell(learned);
+
                 if (Level < book.NeedLevel)
                 {
                     ReceiveOutputMessage($"使用技能书 <color=red>等级不足</color>", OutputMessageType.Normal);
@@ -1668,10 +1670,10 @@ namespace Server.MirObjects
                     return;
                 }
 
-                MagicInfoRunItem existing = GetMagic(learned.Spell);
+                MagicInfoRunItem existing = GetMagic(learnedSpell);
                 if (existing == null)
                 {
-                    existing = new MagicInfoRunItem(learned.Spell);
+                    existing = new MagicInfoRunItem(learnedSpell);
                     if (existing.Info == null) { Enqueue(p); return; }
                     Info.Magics.Add(existing);
                 }
@@ -1693,7 +1695,7 @@ namespace Server.MirObjects
                     existing.Experience = 0;
                     // 原始传奇 JS: openNewSkill → ncm.err("恭喜您已领悟：【"+技能名+"】")
                     // 走左上角提示区（OutputMessageType.Quest），不塞进聊天框。
-                    ReceiveOutputMessage($"<color=lime>恭喜</color> <color=lime>学会</color>【{learned.Name}】", OutputMessageType.Normal);
+                    ReceiveOutputMessage($"<color=lime>恭喜</color> <color=lime>学会</color>【{learned.name}】", OutputMessageType.Normal);
                 }
                 else
                 {
@@ -1709,8 +1711,8 @@ namespace Server.MirObjects
                         Enqueue(p);
                         return;
                     }
-                    // 升级书要求熟练度攒满当前实际等级（Need1/2），对齐原版 skilled + cost 双条件。
-                    ushort need = existing.Level == 0 ? learned.Need1 : learned.Need2;
+                    // 升级书要求熟练度攒满当前实际等级，对齐原版 skilled + cost 双条件（直接读原始 condition）。
+                    ushort need = existing.GetNeedExp(existing.Level);
                     if (existing.Experience < need)
                     {
                         ReceiveChat("技能熟练度不足", ChatType.System);
@@ -1719,7 +1721,7 @@ namespace Server.MirObjects
                     }
                     existing.MaxLevel = targetLevel;
                     existing.Experience = 0;
-                    ReceiveOutputMessage($"<color=lime>恭喜</color> <color=lime>学会</color>【{learned.Name}】", OutputMessageType.Normal);
+                    ReceiveOutputMessage($"<color=lime>恭喜</color> <color=lime>学会</color>【{learned.name}】", OutputMessageType.Normal);
                 }
 
                 SendMagicInfo(existing);

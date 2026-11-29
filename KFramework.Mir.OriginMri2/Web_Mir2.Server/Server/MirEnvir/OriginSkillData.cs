@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+
+namespace Server.MirEnvir
+{
+    /// <summary>
+    /// 原始传奇技能数据的统一只读入口。字段全部直接取 5config.skill / 2config.skills_condition /
+    /// 5config.skillEffects，不生成、不写回任何派生配置表。
+    /// level 参数为原始等级（1 起）；runtimeLevel 为玩家技能等级（0 起，对应 condition 的 level+1）。
+    /// </summary>
+    public static class OriginSkillData
+    {
+        private const int LegacySpellMax = 255;
+        private const int OriginIdOffset = 1000000;
+
+        private static readonly int[] EmptyEffects = new int[0];
+        private static Dictionary<int, int[]> _effects = new Dictionary<int, int[]>();
+
+        private static Envir Envir
+        {
+            get { return Envir.Main; }
+        }
+
+        /// <summary>原始技能 id（5config.skill.id）。</summary>
+        public static int GetSkillId(OriginSkillTable info)
+        {
+            if (info == null)
+            {
+                throw new InvalidOperationException("[技能] 原始技能记录为空，无法读取 id");
+            }
+
+            return (int)info.id;
+        }
+
+        /// <summary>
+        /// 技能在协议/存档中的 Spell 键：原始 id 原样使用，只有落在旧枚举值域(1..255)的 3 条加偏移，
+        /// 与历史存档和客户端约定保持一致。这里是键避让，不是技能数值转换。
+        /// </summary>
+        public static Spell GetSpell(OriginSkillTable info)
+        {
+            int id = GetSkillId(info);
+            if (id > 0 && id <= LegacySpellMax)
+            {
+                return (Spell)(OriginIdOffset + id);
+            }
+
+            return (Spell)id;
+        }
+
+        /// <summary>按原始等级（1 起）取 skills_condition；无记录返回 null（canup=0 的技能本来就没有高等级记录）。</summary>
+        public static OriginSkillConditionTable GetCondition(OriginSkillTable info, int level)
+        {
+            int id = GetSkillId(info);
+            if (id <= 0)
+            {
+                return null;
+            }
+
+            if (!(Envir.OriginConfigs.TryGetValue(2, out OriginConfigRoot root) && root is OriginMir2Config2 cfg))
+            {
+                throw new InvalidOperationException($"[技能 {id}] 2config.skills_condition 未加载");
+            }
+
+            if (!cfg.skills_condition.TryGetValue(id.ToString(), out Dictionary<string, OriginSkillConditionTable> levels))
+            {
+                return null;
+            }
+
+            return levels.TryGetValue(level.ToString(), out OriginSkillConditionTable c) ? c : null;
+        }
+
+        /// <summary>按玩家技能等级（0 起）取对应的原始等级记录。</summary>
+        public static OriginSkillConditionTable GetConditionByRuntimeLevel(OriginSkillTable info, int runtimeLevel)
+        {
+            return GetCondition(info, runtimeLevel + 1);
+        }
+
+        /// <summary>原始 skilled（如 "200"、"5000&12012#1"），取 & 前的技能点门槛。</summary>
+        public static int GetNeedExpValue(OriginSkillTable info, int level)
+        {
+            OriginSkillConditionTable c = GetCondition(info, level);
+            if (c == null || string.IsNullOrEmpty(c.skilled))
+            {
+                return 0;
+            }
+
+            string s = c.skilled;
+            int amp = s.IndexOf('&');
+            if (amp >= 0)
+            {
+                s = s[..amp];
+            }
+
+            return int.TryParse(s, out int n) ? n : 0;
+        }
+
+        /// <summary>原始 condition（10000+N = N 级可学），返回玩家等级门槛。</summary>
+        public static int GetNeedLevelValue(OriginSkillTable info, int level)
+        {
+            OriginSkillConditionTable c = GetCondition(info, level);
+            if (c == null || string.IsNullOrEmpty(c.condition))
+            {
+                return 0;
+            }
+
+            if (!int.TryParse(c.condition, out int v))
+            {
+                return 0;
+            }
+
+            return v >= 10000 ? v - 10000 : v;
+        }
+
+        /// <summary>可升级级数由原始条件表里存在熟练度门槛的等级数决定。</summary>
+        public static byte GetMaxLevel(OriginSkillTable info)
+        {
+            if (GetNeedExpValue(info, 3) > 0)
+            {
+                return 3;
+            }
+
+            if (GetNeedExpValue(info, 2) > 0)
+            {
+                return 2;
+            }
+
+            return 1;
+        }
+
+        /// <summary>原始 skills_condition[id][1].cost 非空 = 需要 1 级技能书激活。</summary>
+        public static bool NeedsBook(OriginSkillTable info)
+        {
+            OriginSkillConditionTable c = GetCondition(info, 1);
+            return c != null && !string.IsNullOrEmpty(c.cost);
+        }
+
+        /// <summary>原始 releaseDis 直接作为施法距离（0 = 不限距离）。</summary>
+        public static byte GetRange(OriginSkillTable info)
+        {
+            return (byte)Math.Clamp(info.releaseDis, 0, byte.MaxValue);
+        }
+
+        /// <summary>飘血 id：原始 piaozi 是字符串数字（如 "26"）。</summary>
+        public static int GetPiaozi(OriginSkillTable info)
+        {
+            return int.TryParse(info.piaozi, out int id) ? id : 0;
+        }
+
+        /// <summary>技能面板正文：原始 Lv1 show，缺失时回落同一原始表的 tips1。</summary>
+        public static string GetShow(OriginSkillTable info)
+        {
+            OriginSkillConditionTable c = GetCondition(info, 1);
+            if (c != null && !string.IsNullOrEmpty(c.show))
+            {
+                return c.show;
+            }
+
+            return info.tips1;
+        }
+
+        /// <summary>从 5config.skillEffects 建立 skillId → 特效模型 id 的只读索引（key = skillId 或 skillId*100+level）。</summary>
+        public static void BuildEffectIndex(OriginMir2Config5 cfg5)
+        {
+            _effects = new Dictionary<int, int[]>();
+            if (cfg5 == null || cfg5.skillEffects == null || cfg5.skill == null)
+            {
+                return;
+            }
+
+            Dictionary<int, HashSet<int>> bySkill = new Dictionary<int, HashSet<int>>();
+            foreach (KeyValuePair<string, List<OriginSkillEffectTable>> kv in cfg5.skillEffects)
+            {
+                if (!int.TryParse(kv.Key, out int key) || kv.Value == null)
+                {
+                    continue;
+                }
+
+                int skillId = key;
+                if (!cfg5.skill.ContainsKey(key.ToString()))
+                {
+                    skillId = key / 100;
+                }
+
+                if (!cfg5.skill.ContainsKey(skillId.ToString()))
+                {
+                    continue;
+                }
+
+                if (!bySkill.TryGetValue(skillId, out HashSet<int> ids))
+                {
+                    ids = new HashSet<int>();
+                    bySkill[skillId] = ids;
+                }
+
+                foreach (OriginSkillEffectTable eff in kv.Value)
+                {
+                    if (eff != null && eff.effect > 0)
+                    {
+                        ids.Add(eff.effect);
+                    }
+                }
+            }
+
+            foreach (KeyValuePair<int, HashSet<int>> kv in bySkill)
+            {
+                if (kv.Value.Count > 0)
+                {
+                    _effects[kv.Key] = new List<int>(kv.Value).ToArray();
+                }
+            }
+        }
+
+        /// <summary>技能归属特效（5config.skillEffects），无归属返回空数组。</summary>
+        public static int[] GetEffectIds(OriginSkillTable info)
+        {
+            int id = GetSkillId(info);
+            return _effects.TryGetValue(id, out int[] ids) ? ids : EmptyEffects;
+        }
+    }
+}

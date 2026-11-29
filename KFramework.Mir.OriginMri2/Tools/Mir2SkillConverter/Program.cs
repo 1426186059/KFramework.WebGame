@@ -56,6 +56,7 @@ public static class Program
     public static int Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
+        Console.WriteLine("警告：Mir2SkillConverter 已废弃，服务器运行时直接读 5config.skill + 2config.skills_condition，输出文件不会被加载。");
         try
         {
             string root = RepoRoot();
@@ -139,8 +140,8 @@ public static class Program
             }
 
             // skillEffects 全量快照（176 键 / 358 条，多数属于没有 skill 定义的怪物/系统技能）。
-            // 注意：这是构建期参考资料，服务端与客户端运行时都不加载它——真正生效的特效已由
-            // BuildEffectIndex 按 skillId 归集后写进 MagicInfo.json 的 EffectIds 字段并下发。
+            // 注意：这是构建期参考资料，服务端运行时已从 5config.skillEffects 直接建立 skillId → 特效索引，
+            // 不再经过 MagicInfo.json / SkillEffectInfo.json 下发。
             if (!opt.NoEffects)
             {
                 var effectOut = new Dictionary<string, JsonElement>(StringComparer.Ordinal);

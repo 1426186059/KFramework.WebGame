@@ -1299,44 +1299,19 @@ namespace Client.MirObjects
         }
 
         /// <summary>
-        /// 第一下普攻的技能表现，优先级：
-        /// 1) 1秒内按下过主动技能 → 借用该技能（只借用一次，用后清空）；
-        /// 2) 否则找已学的被动技能（配置 Passive=1）中 CD 已就绪的，按 Spell 值从小到大取第一个；
-        /// 3) 都没有 → 保持普通攻击（Spell=无）。
-        /// 结果写入 Spell/SpellLevel，供刀光绘制与 C.Attack 包（服务端被动判定）使用。
+        /// 第一下普攻的技能表现：1 秒内按过"下一击技能"（半月/刺杀/烈火等）→ 用它（只借用一次，用后清空）；
+        /// 否则保持普攻（Spell=无）。被动技能（攻杀等）完全由服务端概率触发，客户端不判断、也不传 Spell。
         /// </summary>
         private void ApplyAttackSpell()
         {
             Spell = Spell.无;
             SpellLevel = 0;
 
-            // 1) 1秒内的主动技能（最近按下的那个）。
             if (User.LastUsedSpell != Spell.无 && CMain.Time - User.LastUsedSpellTime <= UserObject.LastAttackSkillWindow)
             {
                 Spell = User.LastUsedSpell;
-                User.LastUsedSpell = Spell.无; // 只影响第一下
-            }
-            else
-            {
-                // 2) 被动技能：查本地 MagicInfo.json（按 OriginId 索引），取 CD 就绪的。
-                foreach (ClientMagic magic in User.Magics)
-                {
-                    if (magic == null || !ExcelTableMgr.TryGetMagicByOriginId((int)magic.Spell, out MagicInfoTable info) || info.Passive != 1)
-                    {
-                        continue;
-                    }
-
-                    if (CMain.Time > magic.CastTime + magic.Delay)
-                    {
-                        Spell = magic.Spell;
-                        break;
-                    }
-                }
-            }
-
-            if (Spell != Spell.无)
-            {
                 SpellLevel = User.GetMagic(Spell)?.Level ?? 0;
+                User.LastUsedSpell = Spell.无; // 只影响第一下
             }
         }
 

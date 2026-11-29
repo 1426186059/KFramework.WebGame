@@ -46,7 +46,7 @@ namespace Server.MirEnvir
         private long warTime, guildTime, conquestTime, rentalItemsTime, auctionTime, spawnTime, robotTime, timerTime;
         private int dailyTime = DateTime.UtcNow.Day;
         // 旧 Mir2 硬编码技能兜底（MagicExists / UpdateMagicInfo / FillMagicInfoList）已整体移除。
-        // 技能表完全由构建期 Mir2SkillConverter 从原始传奇 5config.skill 生成，服务器不再注入旧技能。
+        // 技能表运行时直接持有原始传奇 5config.skill 记录，数值读 2config.skills_condition，不再经过转换器。
 
         private string CanStartEnvir()
         {

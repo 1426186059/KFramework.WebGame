@@ -1,4 +1,4 @@
-// 5config.skillEffects：技能特效归属表（176 条）。Mir2SkillConverter / AnimExportService 用：key=技能id 或 技能id*100+等级，值是特效记录数组。
+// 5config.skillEffects：技能特效归属表（176 条）。服务端随技能下发 / AnimExportService 用：key=技能id 或 技能id*100+等级，值是特效记录数组。
 using System.Text.Json.Serialization;
 
 namespace Server.ExcelConfig

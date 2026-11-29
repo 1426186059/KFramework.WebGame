@@ -23,7 +23,7 @@
 
 本工程使用的配置分两类，务必分清：
 
-1. **我们自己的运行时表**（`Web_Mir2.Server.Version/ExcelConfig/` 下 `ItemInfo.json`、`MonsterInfo.json`、`NPCInfo.json`、`QuestInfo.json`、`MagicInfo.json` 等）——由转换工具从原始传奇表构建而来，服务器直接读取参与逻辑。
+1. **我们自己的运行时表**（`Web_Mir2.Server.Version/ExcelConfig/` 下 `ItemInfo.json`、`MonsterInfo.json`、`NPCInfo.json`、`QuestInfo.json`、`SkillBookInfo.json` 等）——由转换工具从原始传奇表构建而来，服务器直接读取参与逻辑。技能表例外：服务器运行时直接持有 `5config.skill`，不再生成/读取 `MagicInfo.json`。
 2. **原始传奇表**（同目录下 `0config*.json` ~ `5config*.json` 六个分片）——见下节。
 
 ## 原始传奇表是权威参考表，必须认真维护
@@ -76,7 +76,7 @@
 | `Mir2ItemConverter` | `1config.item` → `ItemInfo.json` |
 | `Mir2MonsterConverter` | `4config.monster` → `MonsterInfo.json` |
 | `Mir2QuestConverter` | `4config._task` + `2config._task_tx` → `QuestInfo.json` + `Envir/Quests/*.txt` |
-| `Mir2SkillConverter` | `5config.skill` 等 → `MagicInfo.json` / `SkillBookInfo.json` |
+| `Mir2SkillConverter` | 已废弃：技能表改为运行时直读 `5config.skill` + `2config.skills_condition`，不再产出 `MagicInfo.json`（`SkillBookInfo.json` 由其他工具维护） |
 | `Mir2NPCConverter` / `Mir2NPCScriptGen` | `3config.npc` → `NPCInfo.json` / NPC 脚本对话 |
 
 原始传奇权威资源与 JS 参考存档：`Tools/原始传奇-资源提取/原始传奇-资源参考/`（`main*.min.js`、`0`~`5config` 分片等）。改任何映射前先在此取证。

@@ -120,7 +120,7 @@ namespace Server.MirEnvir
         public List<MapInfoTable> MapInfoList = new List<MapInfoTable>();
         public List<ItemInfoTable> ItemInfoList = new List<ItemInfoTable>();
         public List<MonsterInfoTable> MonsterInfoList = new List<MonsterInfoTable>();
-        public List<MagicInfoTable> MagicInfoList = new List<MagicInfoTable>();
+        public List<OriginSkillTable> MagicInfoList = new List<OriginSkillTable>();
         public List<NPCInfoTable> NPCInfoList = new List<NPCInfoTable>();
 
         /// <summary>mapnpc 摆放点：NPC id → 全部摆放点。由 LoadOriginMir2Configs 从 NPCInfo 内嵌数据派生。</summary>

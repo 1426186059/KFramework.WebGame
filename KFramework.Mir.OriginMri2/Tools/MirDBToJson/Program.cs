@@ -6,8 +6,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
-using Server.MirDatabase;   // MapInfoTable / MonsterInfoTable / NPCInfoTable / QuestInfoTable / DragonInfoTable / MagicInfoTable / ConquestInfoTable
-using Server.MirEnvir;     // RespawnTimerTable
+using Server.ExcelConfig;  // MapInfoTable / MonsterInfoTable / NPCInfoTable / QuestInfoTable / DragonInfoTable / ConquestInfoTable
+using Server.MirDatabase;   // RespawnTimerTable
+using Server.MirEnvir;
 // 注意：ItemInfoTable / GameShopItemTable / Stats 位于全局命名空间（ItemData.cs 无 namespace 声明），直接可用。
 
 namespace MirDBToJson
@@ -24,7 +25,7 @@ namespace MirDBToJson
         public List<NPCInfoTable> NPCs = new();
         public List<QuestInfoTable> Quests = new();
         public DragonInfoTable Dragon;
-        public List<MagicInfoTable> Magics = new();
+        // 技能表不再来自 Server.MirDB：由原始传奇 5config.skill / 2config.skills_condition 直接加载。
         public List<GameShopItemTable> GameShop = new();
         public List<ConquestInfoTable> Conquests = new();
         public RespawnTimerTable Respawn;
@@ -110,11 +111,19 @@ namespace MirDBToJson
                 for (int i = 0; i < c; i++) data.Monsters.Add(new MonsterInfoTable(reader));
                 c = reader.ReadInt32(); // NPCInfoTable 块
                 for (int i = 0; i < c; i++) data.NPCs.Add(new NPCInfoTable(reader));
-                c = reader.ReadInt32(); // QuestInfoTable 块
-                for (int i = 0; i < c; i++) data.Quests.Add(new QuestInfoTable(reader));
+                c = reader.ReadInt32(); // QuestInfoTable 块（QuestInfoTable 已改为纯 JSON DTO，二进制读取器被移除）
+                if (c != 0)
+                {
+                    throw new InvalidOperationException($"[MirDBToJson] Server.MirDB 仍含 {c} 条二进制任务记录，请改用 ExcelConfig/QuestInfo.json");
+                }
                 data.Dragon = new DragonInfoTable(reader);
-                c = reader.ReadInt32(); // MagicInfoTable 块（无版本门控，总是读取）
-                for (int i = 0; i < c; i++) data.Magics.Add(new MagicInfoTable(reader, version, customVersion));
+                // 旧的 MagicInfo 二进制块不再转换：技能表已完全由原始传奇配置分片提供。
+                // 若源库仍带旧技能记录则直接抛异常，避免静默跳字节导致后续表全错。
+                c = reader.ReadInt32();
+                if (c != 0)
+                {
+                    throw new InvalidOperationException($"[MirDBToJson] Server.MirDB 仍含 {c} 条旧 MagicInfo 记录，技能表已改为原始传奇配置");
+                }
                 if (version >= 63)
                 {
                     c = reader.ReadInt32(); // GameShop 块
@@ -148,7 +157,6 @@ namespace MirDBToJson
             Write("NPCInfo", () => JsonSerializer.Serialize(data.NPCs, opts));
             Write("QuestInfo", () => JsonSerializer.Serialize(data.Quests, opts));
             Write("DragonInfo", () => JsonSerializer.Serialize(data.Dragon, opts));
-            Write("MagicInfo", () => JsonSerializer.Serialize(data.Magics, opts));
             Write("GameShopItem", () => JsonSerializer.Serialize(data.GameShop, opts));
             Write("ConquestInfo", () => JsonSerializer.Serialize(data.Conquests, opts));
             Write("RespawnTimer", () => JsonSerializer.Serialize(data.Respawn, opts));
@@ -216,7 +224,6 @@ namespace MirDBToJson
                 ("MonsterInfo.json", typeof(MonsterInfoTable), true),
                 ("NPCInfo.json", typeof(NPCInfoTable), true),
                 ("MapInfo.json", typeof(MapInfoTable), true),
-                ("MagicInfo.json", typeof(MagicInfoTable), true),
                 ("QuestInfo.json", typeof(QuestInfoTable), true),
                 ("GameShopItem.json", typeof(GameShopItemTable), true),
                 ("ConquestInfo.json", typeof(ConquestInfoTable), true),

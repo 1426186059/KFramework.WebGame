@@ -1,12 +1,11 @@
 using System;
-using Server.ExcelConfig;
 using Server.MirEnvir;
 using S = ServerPackets;
 
 namespace Server.MirDatabase
 {
-    // 运行期技能对象：外层持有静态配置 Info，等级/熟练度/存档/发包/战斗计算都保存在本类。
-    // 静态列在 MagicInfoTable（MagicInfoTable.cs），不写回 MagicInfo.json。
+    // 运行期技能对象：外层直接持有原始传奇 5config.skill 记录（OriginSkillTable），
+    // 等级/熟练度/存档/发包保存在本类；数值按需直接读 2config.skills_condition 当前等级记录。
     public class MagicInfoRunItem
     {
         protected static Envir Envir
@@ -15,7 +14,7 @@ namespace Server.MirDatabase
         }
 
         public Spell Spell;
-        public MagicInfoTable Info;
+        public OriginSkillTable Info;
 
         // MaxLevel=技能书决定的等级上限，Level=当前实际等级（0 起，靠熟练度提升）。
         public byte Level, MaxLevel, Key;
@@ -29,12 +28,21 @@ namespace Server.MirDatabase
             return MaxLevel > 0;
         }
 
-        private MagicInfoTable GetMagicInfo(Spell spell)
+        /// <summary>
+        /// 当前技能等级（Level 从 0 起）对应的原始传奇 skills_condition 记录（level 从 1 起）。
+        /// 没有记录的技能（canup=0 或配置缺失）返回 null。
+        /// </summary>
+        public OriginSkillConditionTable GetCondition(int level)
+        {
+            return OriginSkillData.GetConditionByRuntimeLevel(Info, level);
+        }
+
+        private OriginSkillTable GetMagicInfo(Spell spell)
         {
             for (int i = 0; i < Envir.MagicInfoList.Count; i++)
             {
-                MagicInfoTable info = Envir.MagicInfoList[i];
-                if (info.Spell != spell)
+                OriginSkillTable info = Envir.MagicInfoList[i];
+                if (OriginSkillData.GetSpell(info) != spell)
                 {
                     continue;
                 }
@@ -97,50 +105,46 @@ namespace Server.MirDatabase
 
         public ClientMagic CreateClientMagic()
         {
+            OriginSkillConditionTable c = GetCondition(Level);
             return new ClientMagic
             {
-                Name = Info.Name,
+                Name = Info.name,
                 Spell = Spell,
-                BaseCost = Info.BaseCost,
-                LevelCost = Info.LevelCost,
-                Icon = Info.Icon,
-                Level1 = Info.Level1,
-                Level2 = Info.Level2,
-                Level3 = Info.Level3,
-                Need1 = Info.Need1,
-                Need2 = Info.Need2,
-                Need3 = Info.Need3,
+                BaseCost = c == null ? (byte)0 : (byte)Math.Clamp(c.mpCost, 0, byte.MaxValue),
+                LevelCost = 0,
+                Icon = 0,
+                Level1 = (byte)Math.Clamp(OriginSkillData.GetNeedLevelValue(Info, 1), 0, byte.MaxValue),
+                Level2 = (byte)Math.Clamp(OriginSkillData.GetNeedLevelValue(Info, 2), 0, byte.MaxValue),
+                Level3 = (byte)Math.Clamp(OriginSkillData.GetNeedLevelValue(Info, 3), 0, byte.MaxValue),
+                Need1 = (ushort)Math.Clamp(OriginSkillData.GetNeedExpValue(Info, 1), 0, ushort.MaxValue),
+                Need2 = (ushort)Math.Clamp(OriginSkillData.GetNeedExpValue(Info, 2), 0, ushort.MaxValue),
+                Need3 = (ushort)Math.Clamp(OriginSkillData.GetNeedExpValue(Info, 3), 0, ushort.MaxValue),
                 Level = Level,
                 MaxLevel = MaxLevel,
                 Key = Key,
                 Experience = Experience,
                 IsTempSpell = IsTempSpell,
                 Delay = GetDelay(),
-                Range = Info.Range,
+                Range = OriginSkillData.GetRange(Info),
                 CastTime = CastTime - Envir.Time,
-                OriginIcon = Info.OriginIcon,
-                OriginIndex = Info.OriginIndex,
-                Show = Info.Show,
+                OriginIcon = Info.icon,
+                OriginIndex = Info.index,
+                Show = OriginSkillData.GetShow(Info),
                 TipStats = BuildTipStats(),
-                TargetType = (byte)Info.TargetType,
+                TargetType = (byte)Info.targetType,
                 // 需目标由 releaseType==1 决定；targetType 对召唤/火符都是1，不能用作判据。
-                NeedTarget = Info.ReleaseType == 1,
-                EffectIds = Info.EffectIds ?? new int[0]
+                NeedTarget = Info.releaseType == 1,
+                EffectIds = OriginSkillData.GetEffectIds(Info)
             };
         }
 
         // 在原始传奇 show 正文之外追加 CD/魔法/属性，顺序：CD时间 → 消耗魔法 → 属性。
         private string BuildTipStats()
         {
-            if (Info == null)
-            {
-                return string.Empty;
-            }
-
-            int cost = Info.BaseCost + (Info.LevelCost * Level);
+            int cost = GetMpCost();
             long delay = GetDelay();
             string text = "CD时间：" + (delay / 1000f).ToString("0.##") + "秒\n消耗魔法：" + cost + "点";
-            string attributes = Envir.SkillTips.GetAttributes(Info.OriginId, Level);
+            string attributes = Envir.SkillTips.GetAttributes(OriginSkillData.GetSkillId(Info), Level);
             if (!string.IsNullOrEmpty(attributes))
             {
                 text += "\n属性：" + attributes;
@@ -149,53 +153,62 @@ namespace Server.MirDatabase
             return text;
         }
 
+        /// <summary>当前等级 MP 消耗：原始 2config.skills_condition[skill][level].mpCost。</summary>
+        public int GetMpCost()
+        {
+            OriginSkillConditionTable c = GetCondition(Level);
+            return c == null ? 0 : c.mpCost;
+        }
+
         public int GetDamage(int DamageBase)
         {
             return (int)((DamageBase + GetPower()) * GetMultiplier());
         }
 
+        /// <summary>当前等级伤害倍率：原始 rate（万分比，10000=1.0倍）。</summary>
         public float GetMultiplier()
         {
-            return (Info.MultiplierBase + (Level * Info.MultiplierBonus));
+            OriginSkillConditionTable c = GetCondition(Level);
+            return c != null && c.rate > 0 ? c.rate / 10000f : 1f;
         }
 
+        /// <summary>当前等级固定附加伤害：原始 extraHurt。</summary>
         public int GetPower()
         {
-            return (int)Math.Round((MPower() / 4F) * (Level + 1) + DefPower());
-        }
-
-        public int MPower()
-        {
-            if (Info.MPowerBonus > 0)
-            {
-                return Envir.Random.Next(Info.MPowerBase, Info.MPowerBonus + Info.MPowerBase);
-            }
-            else
-            {
-                return Info.MPowerBase;
-            }
-        }
-
-        public int DefPower()
-        {
-            if (Info.PowerBonus > 0)
-            {
-                return Envir.Random.Next(Info.PowerBase, Info.PowerBonus + Info.PowerBase);
-            }
-            else
-            {
-                return Info.PowerBase;
-            }
+            OriginSkillConditionTable c = GetCondition(Level);
+            return c == null ? 0 : c.extraHurt;
         }
 
         public int GetPower(int power)
         {
-            return (int)Math.Round(power / 4F * (Level + 1) + DefPower());
+            OriginSkillConditionTable c = GetCondition(Level);
+            if (c == null)
+            {
+                return 0;
+            }
+
+            return (int)Math.Round(power / 4F * (Level + 1) + c.extraHurt);
         }
 
+        /// <summary>当前等级冷却：原始 cdTime，无等级记录时取 5config.skill.cdTime。</summary>
         public long GetDelay()
         {
-            return Info.DelayBase - (Level * Info.DelayReduction);
+            OriginSkillConditionTable c = GetCondition(Level);
+            return c != null ? c.cdTime : Info.cdTime;
+        }
+
+        /// <summary>升到下一级所需熟练度：原始 skilled（如 "200"/"1000"，取 & 前数字）；没有记录则锁住等级。</summary>
+        public ushort GetNeedExp(int level)
+        {
+            int need = OriginSkillData.GetNeedExpValue(Info, level + 1);
+            return need > 0 && need <= ushort.MaxValue ? (ushort)need : ushort.MaxValue;
+        }
+
+        /// <summary>升到下一级所需玩家等级：原始 condition（10000+等级）。</summary>
+        public byte GetNeedLevel(int level)
+        {
+            int need = OriginSkillData.GetNeedLevelValue(Info, level + 1);
+            return (byte)Math.Clamp(need, 0, byte.MaxValue);
         }
     }
 }

@@ -1689,6 +1689,34 @@ public sealed class MapControl : MirControl
     // 被动/开关类技能（攻杀/刺杀/半月/烈火开关等）不在这里——它们由普攻和服务端被动处理，
     // 手动 UseSpell 也不会为它们发 C.Magic，二者职责严格分离。
     private long _autoCastNextTry;
+
+    /// <summary>
+    /// 自动战斗普攻前：从已学的"下一击技能"（半月/刺杀/烈火等，排除被动攻杀）中挑 CD/MP 就绪的，
+    /// 等概率随机选一个记入 LastUsedSpell，让普攻 C.Attack 带上它、由服务端裁决用不用。
+    /// 没有就绪的就清空 → 普攻（攻杀由服务端被动概率触发）。
+    /// </summary>
+    private void PickAutoNextAttackSpell()
+    {
+        User.LastUsedSpell = Spell.无;
+        List<ClientMagic> candidates = new List<ClientMagic>();
+        foreach (ClientMagic magic in User.Magics)
+        {
+            if (magic == null || magic.Level <= 0 || magic.MaxLevel <= 0) continue;
+            if (!GameScene.IsNextAttackSpell(magic.Spell)) continue;
+            if (magic.Spell == Spell.攻杀剑术) continue; // 被动：服务端概率触发，客户端不传
+
+            if (CMain.Time <= magic.CastTime + magic.Delay) continue;
+            if (magic.BaseCost + magic.Level * magic.LevelCost > User.MP) continue;
+
+            candidates.Add(magic);
+        }
+
+        if (candidates.Count > 0)
+        {
+            User.LastUsedSpell = candidates[CMain.Random.Next(candidates.Count)].Spell;
+        }
+    }
+
     private bool TryAutoCastSpell(MapObject target)
     {
         if (target == null || target.Dead) return false;
@@ -1698,14 +1726,16 @@ public sealed class MapControl : MirControl
         // 技能施法节流：避免每帧尝试，失败也至少隔 300ms 再试。
         _autoCastNextTry = CMain.Time + 300;
 
-        ClientMagic best = null;
+        // 客户端决策：多个 CD 好的主动技能等概率随机选一个（服务器只裁决结算，不替客户端选技能）。
+        List<ClientMagic> candidates = new List<ClientMagic>();
         foreach (ClientMagic magic in User.Magics)
         {
             if (magic == null || magic.Level <= 0 || magic.MaxLevel <= 0) continue;
 
             Spell spell = magic.Spell;
 
-            // 只跳过被动/自身增益类；刺杀/半月/烈火等已改为即时释放，自动战斗可以选它们。
+            // 跳过被动/自身增益类，以及"下一击技能"（半月/刺杀/烈火等）——
+            // 后者统一由 PickAutoNextAttackSpell 走普攻 C.Attack 链路，不在这里走 C.Magic 独立施法。
             if (spell == Spell.基本剑术 || spell == Spell.攻杀剑术 || spell == Spell.致命剑 ||
                 spell == Spell.吸魔 || spell == Spell.出血 || spell == Spell.精神力战法 ||
                 spell == Spell.专注 || spell == Spell.冥想 || spell == Spell.反击 ||
@@ -1713,6 +1743,7 @@ public sealed class MapControl : MirControl
             {
                 continue;
             }
+            if (GameScene.IsNextAttackSpell(spell)) continue;
 
             // 增益/召唤类（TargetType=3）自动战斗不主动放，专注输出
             if (magic.TargetType == 3) continue;
@@ -1729,14 +1760,11 @@ public sealed class MapControl : MirControl
                 continue;
             }
 
-            // 按技能面板顺序取最靠前的可施放技能（原始传奇 from skill index 顺序）
-            if (best == null || magic.OriginIndex < best.OriginIndex)
-            {
-                best = magic;
-            }
+            candidates.Add(magic);
         }
 
-        if (best == null) return false;
+        if (candidates.Count == 0) return false;
+        ClientMagic best = candidates[CMain.Random.Next(candidates.Count)];
 
         // 走与手动施法完全相同的 UseMagic 发包链（QueuedAction → C.Magic），
         // 只是触发源是自动战斗；服务端不区分自动/手动。
@@ -1796,6 +1824,12 @@ public sealed class MapControl : MirControl
                 if (CMain.Time > GameScene.AttackTime)
                 {
                     MirDirection face = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
+
+                    // 自动战斗也和手动一样：随机挑一个就绪的"下一击技能"（半月/刺杀/烈火等），
+                    // 通过 LastUsedSpell 让 ApplyAttackSpell 塞进 C.Attack，交给服务端裁决用不用。
+                    // 没有就绪的就留空 → 普攻（攻杀由服务端被动概率触发）。
+                    PickAutoNextAttackSpell();
+
                     User.QueuedAction = new QueuedAction { Action = MirAction.Attack1, Direction = face, Location = User.CurrentLocation };
                 }
                 return;

@@ -86,7 +86,7 @@ namespace Server.MirEnvir
             foreach (var quest in QuestInfoList) quest.LoadInfo();
 
             DragonInfoTable = LoadConfig<DragonInfoTable>(baseDir, "DragonInfo.json");
-            MagicInfoList = LoadConfigList<MagicInfoTable>(baseDir, "MagicInfo.json");
+            // 技能表不再读 MagicInfo.json：由 LoadOriginMir2Configs 直接持有原始 5config.skill 记录。
             // 原始传奇技能书映射：物品 id → 技能/目标等级（构建期从 1config.item 导出）。
             SkillBookInfoTable.BuildIndex(LoadConfigList<SkillBookInfoTable>(baseDir, "SkillBookInfo.json"));
 
@@ -137,6 +137,9 @@ namespace Server.MirEnvir
 
                 // 原始传奇技能提示的运行时只读索引；配置表本身不写任何派生字段。
                 SkillTips.Build(cfg0, cfg2, cfg5);
+
+                // 技能表：直接持有原始 5config.skill 记录（废弃 MagicInfo.json，不派生任何配置表）。
+                BuildMagicInfoListFromOrigin(cfg5);
 
                 if (cfg0 != null)
                 {

@@ -5,7 +5,7 @@ namespace Server.ExcelConfig
 {
     /// <summary>
     /// 原始传奇技能书映射（Tools 构建期从 1config.item 导出，ExcelConfig/SkillBookInfo.json）：
-    /// Index=物品 id；SkillId=原始技能 id（对应 MagicInfoTable.OriginId）；
+    /// Index=物品 id；SkillId=原始技能 id（对应 OriginSkillTable.id）；
     /// TargetLevel=原版目标等级（1=1级书激活，4/5/6/7=升级书）；
     /// NeedLevel/Career/SubType=使用门槛（col24/col52/col21）。
     /// </summary>

@@ -123,20 +123,20 @@ namespace Server
                 MagicInfoRunItem magic = Character.Magics[i];
                 if (magic == null) continue;
 
-                ListViewItem ListItem = new ListViewItem(magic.Info.Name.ToString()) { Tag = this };
+                ListViewItem ListItem = new ListViewItem(magic.Info.name) { Tag = this };
 
                 ListItem.SubItems.Add(magic.Level.ToString());
 
                 switch (magic.Level)
                 {
                     case 0:
-                        ListItem.SubItems.Add($"{magic.Experience}/{magic.Info.Need1}");
+                        ListItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(0)}");
                         break;
                     case 1:
-                        ListItem.SubItems.Add($"{magic.Experience}/{magic.Info.Need2}");
+                        ListItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(1)}");
                         break;
                     case 2:
-                        ListItem.SubItems.Add($"{magic.Experience}/{magic.Info.Need3}");
+                        ListItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(2)}");
                         break;
                     case 3:
                         ListItem.SubItems.Add($"-");
@@ -663,20 +663,20 @@ namespace Server
                 {
                     if (magic == null) continue;
 
-                    ListViewItem listItem = new ListViewItem(magic.Info.Name.ToString()) { Tag = this };
+                    ListViewItem listItem = new ListViewItem(magic.Info.name) { Tag = this };
 
                     listItem.SubItems.Add(magic.Level.ToString());
 
                     switch (magic.Level)
                     {
                         case 0:
-                            listItem.SubItems.Add($"{magic.Experience}/{magic.Info.Need1}");
+                            listItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(0)}");
                             break;
                         case 1:
-                            listItem.SubItems.Add($"{magic.Experience}/{magic.Info.Need2}");
+                            listItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(1)}");
                             break;
                         case 2:
-                            listItem.SubItems.Add($"{magic.Experience}/{magic.Info.Need3}");
+                            listItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(2)}");
                             break;
                         case 3:
                             listItem.SubItems.Add("-");

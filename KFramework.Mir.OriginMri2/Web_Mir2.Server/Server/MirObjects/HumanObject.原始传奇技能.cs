@@ -72,7 +72,7 @@ namespace Server.MirObjects
         /// <summary>有专门效果实现的原始技能 id 原样返回，其余返回 Spell.无(0) 走通用施法。</summary>
         private static Spell EffectSpellOf(MagicInfoRunItem magic)
         {
-            return magic != null && magic.Info != null && OriginEffectSpellBySkillId.TryGetValue(magic.Info.OriginId, out Spell s) ? s : Spell.无;
+            return magic != null && magic.Info != null && OriginEffectSpellBySkillId.TryGetValue((int)magic.Info.id, out Spell s) ? s : Spell.无;
         }
 
         /// <summary>
@@ -88,7 +88,7 @@ namespace Server.MirObjects
             }
 
             // 增益/自身类技能：有目标就指向目标，否则自身，不造成伤害。
-            if (magic.Info.TargetType == 3)
+            if (magic.Info.targetType == 3)
             {
                 return true;
             }
@@ -108,17 +108,17 @@ namespace Server.MirObjects
             }
 
             int damage = magic.GetDamage(GetAttackPower(Stats[minStat], Stats[maxStat]));
-            int maxTargets = magic.Info.MaxTarget > 0 ? magic.Info.MaxTarget : (magic.Info.Aoe == 1 ? int.MaxValue : 1);
+            int maxTargets = magic.Info.maxtarget > 0 ? magic.Info.maxtarget : (magic.Info.aoe == 1 ? int.MaxValue : 1);
 
             if (target != null && target.IsAttackTarget(this))
             {
-                // 有目标：按 5config 的 Aoe/AreaDis/MaxTarget 结算。
+                // 有目标：按 5config 的 aoe/areaDis/maxtarget 结算。
                 // areaDis=0（半月弯刀"身前半圆"）以施法者为中心；areaDis>0 以目标为中心。
                 long delay = Functions.MaxDistance(CurrentLocation, target.CurrentLocation) * 50 + 500;
-                if (magic.Info.Aoe == 1)
+                if (magic.Info.aoe == 1)
                 {
-                    Point center = magic.Info.AreaDis > 0 ? target.CurrentLocation : CurrentLocation;
-                    int aoeRadius = magic.Info.AreaDis > 0 ? magic.Info.AreaDis : 1;
+                    Point center = magic.Info.areaDis > 0 ? target.CurrentLocation : CurrentLocation;
+                    int aoeRadius = magic.Info.areaDis > 0 ? magic.Info.areaDis : 1;
                     List<MapObject> aoeTargets = new List<MapObject>();
                     for (int y = center.Y - aoeRadius; y <= center.Y + aoeRadius; y++)
                     {
@@ -171,12 +171,12 @@ namespace Server.MirObjects
             // 无目标：原版 releaseType=4（火球术等）是"朝落点释放"，不是"必须选中目标"。
             // 客户端未选目标时发 location=鼠标位置，这里在落点附近找敌对目标结算；
             // 落点没有目标时仍算施法成功（朝空地打），但不刷熟练度。
-            if (magic.Info.ReleaseType != 4 || location.X == 0 || location.Y == 0 || CurrentMap == null)
+            if (magic.Info.releaseType != 4 || location.X == 0 || location.Y == 0 || CurrentMap == null)
             {
                 return false;
             }
 
-            int radius = magic.Info.AreaDis > 0 ? magic.Info.AreaDis : 1;
+            int radius = magic.Info.areaDis > 0 ? magic.Info.areaDis : 1;
             List<MapObject> candidates = new List<MapObject>();
             for (int y = location.Y - radius; y <= location.Y + radius; y++)
             {
@@ -220,7 +220,7 @@ namespace Server.MirObjects
 
             candidates = candidates.OrderBy(o => Functions.MaxDistance(o.CurrentLocation, location)).ToList();
 
-            long hitDelay = magic.Info.HurtDelay > 0 ? magic.Info.HurtDelay : 500;
+            long hitDelay = magic.Info.hurtDelay > 0 ? magic.Info.hurtDelay : 500;
             foreach (MapObject ob in candidates.Take(maxTargets))
             {
                 ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + hitDelay, ob, damage, defence, false));

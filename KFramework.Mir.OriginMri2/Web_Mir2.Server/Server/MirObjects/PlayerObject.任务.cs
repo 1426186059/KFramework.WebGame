@@ -493,15 +493,15 @@ namespace Server.MirObjects
             SkillBookInfoTable book = SkillBookInfoTable.Find(bookId);
             if (book == null) return false;
 
-            MagicInfoTable magic = null;
+            OriginSkillTable magic = null;
             for (int i = 0; i < Envir.MagicInfoList.Count; i++)
             {
                 var info = Envir.MagicInfoList[i];
-                if (info != null && info.OriginId == book.SkillId) { magic = info; break; }
+                if (info != null && (int)info.id == book.SkillId) { magic = info; break; }
             }
             if (magic == null) return false;
 
-            MagicInfoRunItem um = GetMagic(magic.Spell);
+            MagicInfoRunItem um = GetMagic(OriginSkillData.GetSpell(magic));
             return um != null && um.IsLearned();
         }
 

@@ -1050,6 +1050,27 @@ namespace Client.MirScenes
         }
 
 
+        /// <summary>
+        /// "下一击技能"：按技能键只预备、不独立施放，等攻击那一刻由普攻 C.Attack 带 Spell 交给服务端结算。
+        /// 与服务端 HumanObject.Attack(dir, spell) 的 switch case 一一对应。
+        /// </summary>
+        internal static bool IsNextAttackSpell(Spell spell)
+        {
+            switch (spell)
+            {
+                case Spell.攻杀剑术:
+                case Spell.刺杀剑术:
+                case Spell.烈火剑法:
+                case Spell.半月弯刀:
+                case Spell.双半月:
+                case Spell.双斩:
+                case Spell.双烈火剑:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         public void UseSpell(int key, bool fromHold = false)
         {
             if (key > 0 && key < _holdSkillNextTry.Length)
@@ -1141,17 +1162,22 @@ namespace Client.MirScenes
                     SendSpellToggle(actor, magic.Spell, true);
                     break;
                 default:
+                    // "下一击技能"（攻杀/刺杀/半月/烈火等服务端 Attack switch 支持的技能）：
+                    // 按技能键只记录，不设 NextMagic —— 它们不通过 UseMagic→C.Magic 独立施放，
+                    // 而是等攻击那一刻由 ApplyAttackSpell 塞进 C.Attack，服务端按 switch 真正结算。
+                    if (IsNextAttackSpell(effectSpell))
+                    {
+                        if (actor == User)
+                        {
+                            User.LastUsedSpell = magic.Spell;
+                            User.LastUsedSpellTime = CMain.Time;
+                        }
+                        break;
+                    }
+
                     actor.NextMagic = magic;
                     actor.NextMagicLocation = MapControl.MapLocation;
                     actor.NextMagicDirection = MapControl.MouseDirection();
-
-                    // 记录玩家最近按下的技能：窗口期内第一下普攻借用它的刀光/音效表现。
-                    // 只记录 User（自己），英雄按技能不影响自己的普攻表现。
-                    if (actor == User)
-                    {
-                        User.LastUsedSpell = magic.Spell;
-                        User.LastUsedSpellTime = CMain.Time;
-                    }
 
                     if (actor == Hero)
                         MapControl.UseMagic(Hero.NextMagic, Hero);

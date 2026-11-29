@@ -110,8 +110,8 @@ namespace Server.MirObjects
 
         /// <summary>
         /// 原始传奇技能初始化（原版"未学也可见"：所有技能都进 Magics，Level=0 为未学占位）。
-        /// NeedBook=1 的技能（config 有 cost）必须用 1 级技能书激活；
-        /// NeedBook=0 的技能（普通攻击/倚天/神龙/内功等）达到 condition 学习等级自动置 1。
+        /// skills_condition[id][1].cost 非空的技能必须用 1 级技能书激活；
+        /// 无 cost 的技能（普通攻击/倚天/神龙/内功等）达到 condition 学习等级自动置 1。
         /// notify=true 时升级新学会的自动技能单独发包（登录包会统一下发全部）。
         /// </summary>
         public void LearnOriginSkills(bool notify)
@@ -119,25 +119,26 @@ namespace Server.MirObjects
             if (Info == null) return;
             var learnable = Envir.GetLearnableSkills(Info.Class);
 
-            foreach (MagicInfoTable info in learnable)
+            foreach (OriginSkillTable info in learnable)
             {
+                Spell spell = OriginSkillData.GetSpell(info);
                 MagicInfoRunItem magic = null;
                 for (int i = 0; i < Info.Magics.Count; i++)
                 {
-                    if (Info.Magics[i] != null && Info.Magics[i].Spell == info.Spell)
+                    if (Info.Magics[i] != null && Info.Magics[i].Spell == spell)
                     {
                         magic = Info.Magics[i];
                         break;
                     }
                 }
 
-                // 达学习等级 + 无需技能书 → 自动学会，MaxLevel 按配置可升级级数，Level 从 0 起靠熟练度升。
-                bool autoLearn = info.NeedBook == 0 && Envir.GetLearnLevel(info) <= Level;
-                byte learnMaxLevel = info.Need3 > 0 ? (byte)3 : (info.Need2 > 0 ? (byte)2 : (byte)1);
+                // 达学习等级 + 无需技能书 → 自动学会，MaxLevel 按原始条件表可升级级数，Level 从 0 起靠熟练度升。
+                bool autoLearn = !OriginSkillData.NeedsBook(info) && Envir.GetLearnLevel(info) <= Level;
+                byte learnMaxLevel = OriginSkillData.GetMaxLevel(info);
 
                 if (magic == null)
                 {
-                    magic = new MagicInfoRunItem(info.Spell);
+                    magic = new MagicInfoRunItem(spell);
                     if (magic.Info == null) continue;
                     magic.MaxLevel = autoLearn ? learnMaxLevel : (byte)0;
                     Info.Magics.Add(magic);

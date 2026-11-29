@@ -2795,6 +2795,24 @@ namespace Server.MirObjects
             ActionTime = Envir.Time + 550;
             RegenTime = Envir.Time + RegenDelay;
         }
+        /// <summary>
+        /// 攻击触发类被动（配置 Passive=1 && HandlerType=14）：从已学技能里等概率随机选一个。
+        /// 当前只有攻杀剑术属于此类；将来加新攻击被动只需配 Passive=1/HandlerType=14 并在伤害 switch 补 case。
+        /// </summary>
+        private MagicInfoRunItem PickRandomAttackPassive()
+        {
+            List<MagicInfoRunItem> candidates = new List<MagicInfoRunItem>();
+            for (int i = 0; i < Info.Magics.Count; i++)
+            {
+                MagicInfoRunItem m = Info.Magics[i];
+                if (m != null && m.Info != null && m.Level > 0 && m.Info.passive == 1 && m.Info.handlerType == 14)
+                {
+                    candidates.Add(m);
+                }
+            }
+            return candidates.Count == 0 ? null : candidates[Envir.Random.Next(candidates.Count)];
+        }
+
         public void Attack(MirDirection dir, Spell spell)
         {
             LogTime = Envir.Time + Globals.LogDelay;
@@ -2843,74 +2861,64 @@ namespace Server.MirObjects
                 spell = Spell.无;
             }
 
-            switch (spell)
+            // 服务端裁决"这一下普攻用哪个技能"：客户端只告诉服务端它按了哪个"下一击技能"（C.Attack.Spell），
+            // 真正用不用由服务端按配置判断——已学(Level>0) + CD(Envir.Time >= CastTime+GetDelay) + MP 足够。
+            // 通过则保留 spell 并记 CD/扣蓝；不通过降为普攻。攻杀剑术是被动，不依赖客户端传，见下方概率触发。
+            if (spell != Spell.无)
             {
-                case Spell.攻杀剑术: // 攻杀剑术
-                    if (!Slaying)
-                        spell = Spell.无;
-                    else
-                    {
-                        magic = GetMagic(Spell.攻杀剑术);
-                        level = magic.Level;
-                    }
+                magic = GetMagic(spell);
+                int skillCost = magic == null ? 0 : magic.GetMpCost();
+                bool usable = magic != null
+                              && magic.Level > 0
+                              && Envir.Time >= magic.CastTime + magic.GetDelay()
+                              && skillCost <= MP;
 
-                    Slaying = false;
-                    break;
-                case Spell.双斩: // 双斩
-                    magic = GetMagic(spell);
-                    if (magic == null || magic.Info.BaseCost + (magic.Level * magic.Info.LevelCost) > MP)
-                    {
-                        spell = Spell.无;
-                        break;
-                    }
+                // 双烈火剑仍需 TwinDrakeBlade 开关（双烈火是显式主动开启的连招，非普通下一击技能）。
+                if (spell == Spell.双烈火剑 && !TwinDrakeBlade)
+                {
+                    usable = false;
+                }
+
+                if (usable)
+                {
                     level = magic.Level;
-                    ChangeMP(-(magic.Info.BaseCost + magic.Level * magic.Info.LevelCost));
-                    break;
-                case Spell.刺杀剑术: // 刺杀剑术
-                case Spell.烈火剑法: // 烈火剑法
-                    magic = GetMagic(spell);
-                    if ((magic == null) || (!FlamingSword && (spell == Spell.烈火剑法)))
+                    if (skillCost > 0)
                     {
-                        spell = Spell.无;
-                        break;
+                        ChangeMP(-skillCost);
                     }
-                    level = magic.Level;
-                    break;
-                case Spell.半月弯刀: // 半月弯刀
-                case Spell.双半月: // 半月弯刀（双）
-                    magic = GetMagic(spell);
-                    if (magic == null || magic.Info.BaseCost + (magic.Level * magic.Info.LevelCost) > MP)
-                    {
-                        spell = Spell.无;
-                        break;
-                    }
-                    level = magic.Level;
-                    ChangeMP(-(magic.Info.BaseCost + magic.Level * magic.Info.LevelCost));
-                    break;
-                case Spell.双烈火剑: // 双烈火剑
-                    magic = GetMagic(spell);
-                    if (!TwinDrakeBlade || magic == null || magic.Info.BaseCost + magic.Level * magic.Info.LevelCost > MP)
-                    {
-                        spell = Spell.无;
-                        break;
-                    }
-                    level = magic.Level;
-                    ChangeMP(-(magic.Info.BaseCost + magic.Level * magic.Info.LevelCost));
-                    break;
-                default:
-                    spell = Spell.无;
-                    break;
+                    magic.CastTime = Envir.Time; // 记 CD 起始，客户端按 GetDelay 显示冷却
+                }
+                else
+                {
+                    spell = Spell.无; // 没学好/冷却中/蓝不够 → 这一下就是普攻
+                }
             }
 
 
+            // 攻击触发类被动（Passive=1 && HandlerType=14）：多个就绪时等概率随机选一个。
+            // 原始传奇配置表无概率字段，按 100% 触发：已学 + MP 足够即触发，开对应开关供本次伤害结算。
             if (!Slaying)
             {
-                magic = GetMagic(Spell.攻杀剑术);
-
-                if (magic != null && Envir.Random.Next(12) <= magic.Level)
+                MagicInfoRunItem passive = PickRandomAttackPassive();
+                int passiveCost = passive == null ? 0 : passive.GetMpCost();
+                if (passive != null && passive.Level > 0 && passiveCost <= MP)
                 {
-                    Slaying = true;
-                    Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.攻杀剑术, CanUse = Slaying });
+                    switch (passive.Spell)
+                    {
+                        case Spell.攻杀剑术:
+                            Slaying = true;
+                            break;
+                        default:
+                            break;
+                    }
+                    if (Slaying)
+                    {
+                        if (passiveCost > 0)
+                        {
+                            ChangeMP(-passiveCost);
+                        }
+                        Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = passive.Spell, CanUse = true });
+                    }
                 }
             }
 
@@ -3325,7 +3333,7 @@ namespace Server.MirObjects
 
         public int MagicCost(MagicInfoRunItem magic)
         {
-            int cost = magic.Info.BaseCost + magic.Info.LevelCost * magic.Level;
+            int cost = magic.GetMpCost();
             Spell spell = magic.Spell;
             if (spell == Spell.瞬间移动 || spell == Spell.瞬移 || spell == Spell.风暴逃脱)
             {
@@ -3355,8 +3363,8 @@ namespace Server.MirObjects
             if (magic == null) return false;
             // 原始传奇技能：releaseType==1 才是指向敌方目标释放。
             // 不能用 targetType==1——召唤骷髅/神兽(handlerType=3)与灵魂火符的 targetType 都是1。
-            if (magic.Info != null && magic.Info.OriginId > 0)
-                return magic.Info.ReleaseType == 1;
+            if (magic.Info != null && (int)magic.Info.id > 0)
+                return magic.Info.releaseType == 1;
 
             switch (magic.Spell)
             {
@@ -3401,7 +3409,8 @@ namespace Server.MirObjects
                 return;
             }
 
-            if ((location.X != 0) && (location.Y != 0) && magic.Info.Range != 0 && Functions.InRange(CurrentLocation, location, magic.Info.Range) == false) return;
+            byte castRange = OriginSkillData.GetRange(magic.Info);
+            if ((location.X != 0) && (location.Y != 0) && castRange != 0 && Functions.InRange(CurrentLocation, location, castRange) == false) return;
 
             if (Hidden)
             {
@@ -3460,8 +3469,8 @@ namespace Server.MirObjects
 
             // 按目标真实坐标校验施法距离（原仅校验客户端上报的 location，可被伪造/none 绕过）。
             // 超距不扣蓝、不进 CD、不广播施法。
-            if (target != null && target != this && magic.Info.Range != 0 &&
-                Functions.InRange(CurrentLocation, target.CurrentLocation, magic.Info.Range) == false)
+            if (target != null && target != this && castRange != 0 &&
+                Functions.InRange(CurrentLocation, target.CurrentLocation, castRange) == false)
             {
                 Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
                 return;
@@ -4420,7 +4429,7 @@ namespace Server.MirObjects
             // 伤害延迟对齐原始传奇 5config.skill.hurtDelay（灵魂火符=500ms）并计入飞行距离：
             // hurtDelay 是基础延迟，远距离追加 距离*50ms，客户端符纸飞行 400ms + 命中火焰与之同步。
             // 旧代码固定 距离*50+500，未读配置。
-            int delay = (magic.Info?.HurtDelay > 0 ? magic.Info.HurtDelay : 500)
+            int delay = (magic.Info != null && magic.Info.hurtDelay > 0 ? magic.Info.hurtDelay : 500)
                         + Functions.MaxDistance(CurrentLocation, target.CurrentLocation) * 50;
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + delay, magic, damage, target, target.CurrentLocation);
@@ -5027,10 +5036,10 @@ namespace Server.MirObjects
 
             // 原始传奇 5config.skill：areaDis 是冲撞格数（野蛮冲撞=4），releaseDis=99 只是施法释放距离。
             // 旧的 Random.Next(2)+Level+2 只有 2~3 格，表现为冲撞距离过短。
-            int dist = magic.Info.AreaDis;
+            int dist = magic.Info.areaDis;
             if (dist <= 0)
             {
-                throw new System.InvalidOperationException($"[野蛮冲撞] 技能 {magic.Spell}({magic.Info.Name}) 的 AreaDis 配置无效：{dist}");
+                throw new System.InvalidOperationException($"[野蛮冲撞] 技能 {magic.Spell}({magic.Info.name}) 的 areaDis 配置无效：{dist}");
             }
 
             ActionTime = Envir.Time + MoveDelay;
@@ -5966,7 +5975,7 @@ namespace Server.MirObjects
             }
             else
             {
-                CurrentMap.Broadcast(new S.ObjectProjectile { Spell = magic.Info.Spell, Source = source.ObjectID, Destination = target.ObjectID }, source.CurrentLocation);
+                CurrentMap.Broadcast(new S.ObjectProjectile { Spell = magic.Spell, Source = source.ObjectID, Destination = target.ObjectID }, source.CurrentLocation);
             }
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + delay, magic, damage, target, target.CurrentLocation, bounce);
@@ -6002,7 +6011,7 @@ namespace Server.MirObjects
                 }
             }
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = magic.Info.Spell, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
+            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = magic.Spell, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
             Enqueue(new S.Magic { Spell = Spell.流星雨, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + delay, magic, damage, target, target.CurrentLocation);
@@ -6266,7 +6275,8 @@ namespace Server.MirObjects
                             ReceiveChat(LanguageMgr.Get("YouCannotTeleportOnMap"), ChatType.System);
                             return;
                         }
-                        if (Functions.InRange(CurrentLocation, location, magic.Info.Range) == false) return;
+                        byte teleportRange = OriginSkillData.GetRange(magic.Info);
+                        if (teleportRange > 0 && Functions.InRange(CurrentLocation, location, teleportRange) == false) return;
                         if (!CurrentMap.ValidPoint(location) || Envir.Random.Next(4) >= magic.Level + 1 || !Teleport(CurrentMap, location, false)) return;
                         CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Teleport }, CurrentLocation);
                         LevelMagic(magic);
@@ -6937,7 +6947,7 @@ namespace Server.MirObjects
                 defence = DefenceType.Agility;
 
             // 把本次技能的 Piaozi 作为飘血 id 传给目标 Attacked()，结算完立即清掉，避免污染后续普通攻击。
-            CurrentDamageId = runMagic?.Info?.Piaozi ?? 0;
+            CurrentDamageId = runMagic != null && runMagic.Info != null ? OriginSkillData.GetPiaozi(runMagic.Info) : 0;
             int attackedResult;
             try
             {
@@ -7116,25 +7126,9 @@ namespace Server.MirObjects
 
             // 原始传奇 9008 包：level（技能书等级）、skillPoint（熟练度）是两个独立值。
             // 熟练度只要施法就涨，攒满当前阶段后即使还没学下一级技能书也保持上限，不能在满级时直接 return。
-            ushort need = 0;
-            byte needLevel = 0;
-            switch (magic.Level)
-            {
-                case 0:
-                    need = magic.Info.Need1;
-                    needLevel = magic.Info.Level1;
-                    break;
-                case 1:
-                    need = magic.Info.Need2;
-                    needLevel = magic.Info.Level2;
-                    break;
-                case 2:
-                    need = magic.Info.Need3;
-                    needLevel = magic.Info.Level3;
-                    break;
-                default:
-                    break;
-            }
+            // 升级门槛直接读原始 skills_condition 的 skilled/condition（不再用转换器压平的 NeedN/LevelN）。
+            ushort need = magic.GetNeedExp(magic.Level);
+            byte needLevel = magic.GetNeedLevel(magic.Level);
 
             bool hasProficiencyRoom = need > 0 && magic.Experience < need;
 
@@ -7161,7 +7155,7 @@ namespace Server.MirObjects
             // 每次施法涨熟练度都在左上角提示区显示，不塞进聊天框。
             if (hasProficiencyRoom && this is PlayerObject thisPlayer)
             {
-                thisPlayer.ReceiveOutputMessage($"【{magic.Info.Name}】 熟练度+{exp}", OutputMessageType.Normal);
+                thisPlayer.ReceiveOutputMessage($"【{magic.Info.name}】 熟练度+{exp}", OutputMessageType.Normal);
             }
 
             if (oldLevel != magic.Level)
@@ -8741,7 +8735,7 @@ namespace Server.MirObjects
                     if (TwinDrakeBlade) return;
                     magic = GetMagic(spell);
                     if (magic == null) return;
-                    cost = magic.Info.BaseCost + magic.Level * magic.Info.LevelCost;
+                    cost = magic.GetMpCost();
                     if (cost >= MP) return;
 
                     TwinDrakeBlade = true;
@@ -8753,7 +8747,7 @@ namespace Server.MirObjects
                     if (FlamingSword || Envir.Time < FlamingSwordTime) return;
                     magic = GetMagic(spell);
                     if (magic == null) return;
-                    cost = magic.Info.BaseCost + magic.Level * magic.Info.LevelCost;
+                    cost = magic.GetMpCost();
                     if (cost >= MP) return;
 
                     FlamingSword = true;
@@ -8765,7 +8759,7 @@ namespace Server.MirObjects
                     if (CounterAttack || Envir.Time < CounterAttackTime) return;
                     magic = GetMagic(spell);
                     if (magic == null) return;
-                    cost = magic.Info.BaseCost + magic.Level * magic.Info.LevelCost;
+                    cost = magic.GetMpCost();
                     if (cost >= MP) return;
 
                     CounterAttack = true;

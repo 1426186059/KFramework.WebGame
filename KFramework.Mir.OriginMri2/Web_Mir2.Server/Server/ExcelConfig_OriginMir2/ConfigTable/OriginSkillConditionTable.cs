@@ -18,5 +18,10 @@ namespace Server.ExcelConfig
         [JsonPropertyName("show")] public string show { get; set; } = ""; // 显示文本
         [JsonPropertyName("cdTime")] public int cdTime { get; set; } // 冷却时间
         [JsonPropertyName("mpCost")] public int mpCost { get; set; } // 魔法消耗
+        [JsonPropertyName("cost")] public string cost { get; set; } = ""; // 升级消耗（如 "12011#1"）
+        [JsonPropertyName("skilled")] public string skilled { get; set; } = ""; // 熟练度需求（字符串，如 "200"/"1000"）
+        [JsonPropertyName("pkHurt")] public int pkHurt { get; set; } // 对玩家伤害加成
+        [JsonPropertyName("nbvalue")] public int nbvalue { get; set; } // 内功值
+        [JsonPropertyName("param")] public int param { get; set; } // 技能参数
     }
 }
