@@ -4023,7 +4023,7 @@ namespace Client.MirObjects
                 // 画面层兜底：只要 Dead 且死亡动画已播完，一律按 action=10 时间线末帧绘制。
                 // 状态机若被任何路径改回 Standing/Appear，MapAction 会落到待机图集(action=1)，
                 // 尸体就会"站起来"并卡住；这里不信任 CurrentAction，直接锁死死亡图集与末帧。
-                if (Dead && CurrentAction != MirAction.Die && CurrentAction != MirAction.Struck)
+                if (Dead && CurrentAction != MirAction.Die)
                 {
                     action = Mir2OriginObjectLibrary.ActionDie;
                     if (Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _originModel,
@@ -4065,7 +4065,7 @@ namespace Client.MirObjects
                 int action = Mir2OriginObjectLibrary.MapAction(CurrentAction);
                 int dir = Mir2OriginObjectLibrary.GetDir(Mir2OriginObjectLibrary.DefaultTotalDir, (int)Direction);
                 int fi = FrameIndex;
-                if (Dead && CurrentAction != MirAction.Die && CurrentAction != MirAction.Struck)
+                if (Dead && CurrentAction != MirAction.Die)
                 {
                     action = Mir2OriginObjectLibrary.ActionDie;
                     if (Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _originModel, action, dir, out int corpseFrames) && corpseFrames > 0)

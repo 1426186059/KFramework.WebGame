@@ -206,6 +206,9 @@ namespace Client.MirScenes
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
+                // 尸体不能再进受击动作，否则会在死亡末帧与站立受击帧之间来回闪。
+                if (ob.Dead) return;
+
                 // 原始 JS 用攻击者与目标的 X 坐标差决定 startarr/stoparr/endarr 的第几组。
                 if (MapControl.Objects.TryGetValue(p.AttackerID, out MapObject damageAttacker))
                 {
@@ -581,6 +584,8 @@ namespace Client.MirScenes
                 {
                     default:
                         if (ob.Race == ObjectType.Monster) PrintTool.Log($"DBG:ObjectDied id={p.ObjectID} originModel={(ob is MonsterObject mo ? mo.OriginModel : 0)} name={ob.Name}");
+                        // 清掉冲撞/受击残留动作，否则尸体态仍会继续播 Pushed/Struck，表现为反复抖动。
+                        ob.ActionFeed.Clear();
                         ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Die, Direction = p.Direction, Location = p.Location });
                         ob.Dead = true;
                         break;

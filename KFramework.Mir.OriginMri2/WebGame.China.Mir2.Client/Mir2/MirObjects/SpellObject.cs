@@ -44,7 +44,7 @@ namespace Client.MirObjects
         /// </summary>
         private bool TryLoadOriginGroundEffect()
         {
-            if (!ExcelTableMgr.TryGetSkillEffects((int)Spell, 1, out var steps) || steps == null) return false;
+            if (!ExcelTableMgr.TryGetSkillEffectsByConfigLevel((int)Spell, 1, out var steps) || steps == null) return false;
 
             var step = steps.FirstOrDefault(s => s.type == 0 && s.effect > 0);
             if (step == null || !ExcelTableMgr.TryGetEffect(step.effect, out var effect) || effect.model <= 0)

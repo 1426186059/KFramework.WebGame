@@ -296,6 +296,7 @@ namespace Client.MirObjects
                             case Spell.十步一杀: // 十步一杀
                                 {
                                     int sLevel = (byte)action.Params[3];
+                                    SpellLevel = (byte)sLevel;
 
                                     GetFlashDashDistance(sLevel);
 
@@ -542,6 +543,13 @@ namespace Client.MirObjects
                         break;
                     case MirAction.DashL:
                         // 野蛮冲撞等位移技能走的是 DashL 而非 Spell 分支，显式接入数据驱动起手特效。
+                        // SetAction 开头已把 Spell/SpellLevel 清零，这里必须从本地技能记录恢复等级。
+                        Spell = Spell.野蛮冲撞;
+                        if (this == User)
+                        {
+                            ClientMagic dashMagic = User.GetMagic(Spell.野蛮冲撞);
+                            SpellLevel = dashMagic == null ? (byte)0 : dashMagic.Level;
+                        }
                         PlayOriginCastEffects(Spell, SpellLevel);
                         FrameIndex = 0;
                         EffectFrameIndex = 0;

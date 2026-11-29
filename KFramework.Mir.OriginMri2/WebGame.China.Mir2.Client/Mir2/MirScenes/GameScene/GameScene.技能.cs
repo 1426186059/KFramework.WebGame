@@ -147,8 +147,8 @@ namespace Client.MirScenes
             if (source == User) return;
 
             int originId = (int)p.Spell;
-            // ObjectProjectile 包不带技能等级，只能按 Lv1 取飞行物特效。
-            if (originId > 218 && ExcelTableMgr.TryGetSkillEffects(originId, 1, out var steps))
+            // ObjectProjectile 包不带技能等级，只能按配置 Lv1 取飞行物特效。
+            if (originId > 218 && ExcelTableMgr.TryGetSkillEffectsByConfigLevel(originId, 1, out var steps))
             {
                 SkillEffectTable flyStep = steps.FirstOrDefault(s => s.type == 2 && s.effect > 0);
                 SkillEffectTable hitStep = steps.FirstOrDefault(s => s.type == 1 && s.effect > 0);
@@ -416,7 +416,24 @@ namespace Client.MirScenes
             if (p.ObjectID == User.ObjectID) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
+            {
+                if (ob.Dead) return;
+
+                // 野蛮冲撞逐格推怪，服务端会连发多个 ObjectPushed；合并成最后一个终点动作，
+                // 与玩家一次 DashL 走完整段时间对齐，避免怪物一格一格挪、慢一拍。
+                for (int i = ob.ActionFeed.Count - 1; i >= 0; i--)
+                {
+                    QueuedAction queued = ob.ActionFeed[i];
+                    if (queued.Action == MirAction.Pushed)
+                    {
+                        queued.Direction = p.Direction;
+                        queued.Location = p.Location;
+                        return;
+                    }
+                }
+
                 ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Pushed, Direction = p.Direction, Location = p.Location });
+            }
         }
 
         private void ObjectName(S.ObjectName p)

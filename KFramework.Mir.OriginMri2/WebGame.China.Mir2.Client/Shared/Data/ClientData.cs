@@ -150,7 +150,8 @@ public class ClientMagic
     private void EnsureConfig()
     {
         int skillId = GetOriginSkillId();
-        int level = Math.Max(1, (int)Level);
+        int runtimeLevel = (int)Level;
+        int configLevel = Math.Max(1, runtimeLevel + 1);
 
         if (_skill == null || _cachedSkillId != skillId)
         {
@@ -160,11 +161,11 @@ public class ClientMagic
             _cachedLevel = -1;
         }
 
-        if (_condition == null || _cachedLevel != level)
+        if (_condition == null || _cachedLevel != runtimeLevel)
         {
-            ExcelTableMgr.TryGetSkillCondition(skillId, level, out _condition);
-            _effectIds = ExcelTableMgr.GetSkillEffectIds(skillId, level);
-            _cachedLevel = level;
+            ExcelTableMgr.TryGetSkillCondition(skillId, configLevel, out _condition);
+            _effectIds = ExcelTableMgr.GetSkillEffectIds(skillId, runtimeLevel);
+            _cachedLevel = runtimeLevel;
         }
     }
 

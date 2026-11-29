@@ -47,17 +47,26 @@ public static partial class ExcelTableMgr
     }
 
     /// <summary>
-    /// 按原始传奇口径取技能特效时序：
-    ///   JS initEffects(): o = cm.skills_condition[skillid][level]; s = cm.skillEffects[o.effLevelID];
-    /// 先按 2config.skills_condition[技能id][等级] 取 effLevelID，再用它查 5config.skillEffects。
-    /// 技能等级 0 没有条目，统一按 1 级取。查不到返回 false。
+    /// 按玩家运行等级（0 起）取技能特效时序。
+    /// 2config.skills_condition 的等级是 1 起，所以这里统一 +1 后再查表；
+    /// Level=0（未升过级）对应配置 Lv1。
     /// </summary>
-    public static bool TryGetSkillEffects(int skillId, int level, [NotNullWhen(true)] out List<SkillEffectTable>? list)
+    public static bool TryGetSkillEffects(int skillId, int runtimeLevel, [NotNullWhen(true)] out List<SkillEffectTable>? list)
+    {
+        return TryGetSkillEffectsByConfigLevel(skillId, Math.Max(1, runtimeLevel + 1), out list);
+    }
+
+    /// <summary>
+    /// 按原始配置等级（1 起）取技能特效时序：
+    ///   JS initEffects(): o = cm.skills_condition[skillid][level]; s = cm.skillEffects[o.effLevelID];
+    /// 调用方清楚自己拿的是配置等级时用这个，避免二次 +1。查不到返回 false。
+    /// </summary>
+    public static bool TryGetSkillEffectsByConfigLevel(int skillId, int configLevel, [NotNullWhen(true)] out List<SkillEffectTable>? list)
     {
         list = null;
         if (_config2?.skills_condition == null || _config5?.skillEffects == null) return false;
 
-        int effectLevel = Math.Max(1, level);
+        int effectLevel = Math.Max(1, configLevel);
         if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return false;
         if (!byLevel.TryGetValue(effectLevel, out var cond) || cond == null || cond.effLevelID <= 0) return false;
 
