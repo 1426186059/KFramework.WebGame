@@ -1,0 +1,332 @@
+using Client;
+using Client.MirNetwork;
+using Client.MirObjects;
+using Client.MirScenes;
+using KFramework.MonoGameExtend;
+using WebGame.Mir2.MonoGame.Client;
+using C = ClientPackets;
+
+public sealed partial class MapControl
+{
+    /// <summary>攻击类技能必须点击选中目标：NeedTarget（服务端按原始 releaseType==1 计算）或旧引擎单体攻击技能。</summary>
+    private static bool RequiresSelectedTarget(ClientMagic magic)
+    {
+        if (magic == null) return false;
+        // NeedTarget 由服务端按 releaseType==1 下发；不能用 TargetType（召唤与火符都是1）。
+        if (magic.NeedTarget) return true;
+
+        switch (magic.Spell)
+        {
+            case Spell.火球术: // 火球术
+            case Spell.大火球: // 大火球
+            case Spell.施毒术: // 施毒术
+            case Spell.雷电术: // 雷电术
+            case Spell.灭天火: // 灭天火
+            case Spell.灵魂火符: // 灵魂火符
+            case Spell.寒冰掌: // 寒冰掌
+            case Spell.噬血术: // 噬血术
+            default:
+                return false;
+        }
+    }
+
+    public void UseMagic(ClientMagic magic, UserObject actor)
+    {
+        if (CMain.Time < GameScene.SpellTime || actor.Poison.HasFlag(PoisonType.Stun))
+        {
+            actor.ClearMagic();
+            return;
+        }
+
+        // 原始传奇公共CD：刚放过技能（commonCd=1）时，850ms 内所有技能都放不出来。
+        if (GameScene.InCommonCD)
+        {
+            actor.ClearMagic();
+            return;
+        }
+
+        if ((CMain.Time <= magic.CastTime + magic.Delay))
+        {
+            if (CMain.Time >= OutputDelay)
+            {
+                OutputDelay = CMain.Time + 1000;
+                GameScene.Scene.OutputMessage(LanguageMgr.Get("CannotCastSpellSeconds", magic.Name,
+                    ((magic.CastTime + magic.Delay) - CMain.Time - 1) / 1000 + 1));
+            }
+
+            actor.ClearMagic();
+            return;
+        }
+
+        int cost = magic.Level * magic.LevelCost + magic.BaseCost;
+
+        if (magic.Spell == Spell.瞬间移动 || magic.Spell == Spell.无 || magic.Spell == Spell.无)
+        {
+            if (actor.Stats[Stat.TeleportManaPenaltyPercent] > 0)
+            {
+                cost += (cost * actor.Stats[Stat.TeleportManaPenaltyPercent]) / 100;
+            }
+        }
+
+        if (actor.Stats[Stat.ManaPenaltyPercent] > 0)
+        {
+            cost += (cost * actor.Stats[Stat.ManaPenaltyPercent]) / 100;
+        }
+
+        if (cost > actor.MP)
+        {
+            if (CMain.Time >= OutputDelay)
+            {
+                OutputDelay = CMain.Time + 1000;
+                GameScene.Scene.OutputMessage(LanguageMgr.Get("LowMana"));
+            }
+            actor.ClearMagic();
+            return;
+        }
+
+        //bool isTargetSpell = true;
+
+        MapObject target = null;
+
+        //Targeting
+        switch (magic.Spell)
+        {
+            case Spell.火球术: // 火球术
+            case Spell.大火球: // 大火球
+            case Spell.施毒术: // 施毒术
+            case Spell.雷电术: // 雷电术
+            case Spell.灭天火: // 灭天火
+            case Spell.灵魂火符: // 灵魂火符
+            case Spell.寒冰掌: // 寒冰掌
+            case Spell.噬血术: // 噬血术
+            case Spell.心灵启示: // 心灵启示
+            case Spell.治愈术: // 治愈术
+            case Spell.爆裂火焰: // 爆裂火焰
+            case Spell.集体隐身术: // 集体隐身术
+            case Spell.火墙: // 火墙
+            case Spell.困魔咒_13111: // 困魔咒
+            case Spell.流星火雨: // 流星火雨
+                if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
+                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
+                    target = MapObject.CanAttackTargetObject;
+                break;
+            case Spell.玄冰刃: // 陷阱
+                if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
+                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
+                    target = MapObject.CanAttackTargetObject;
+                break;
+            case Spell.十步一杀: // 十步一杀
+                // 旧版用 Level<=1 表示"没学会"，但 0 级已学会（MaxLevel>0）正在攒熟练度也要能突进。
+                // 改用 IsLearned()：只有真正未解锁（MaxLevel=0）才取消施法。
+                if (!magic.IsLearned() && actor.IsDashAttack() == false)
+                {
+                    actor.ClearMagic();
+                    return;
+                }
+                break;
+            default:
+                // 原始传奇技能（灵魂火符等）：统一取"可攻击对象"。
+                if ((int)magic.Spell > 218 && MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
+                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
+                    target = MapObject.CanAttackTargetObject;
+                break;
+        }
+
+        // 攻击类技能必须先点击选中目标：未选中则提示并取消，不发包、不记 CD。
+        if (RequiresSelectedTarget(magic) && target == null)
+        {
+            GameScene.Scene.OutputMessage("请先选中目标");
+            actor.ClearMagic();
+            return;
+        }
+
+        MirDirection dir = (target == null || target == User) ? actor.NextMagicDirection : Functions.DirectionFromPoint(actor.CurrentLocation, target.CurrentLocation);
+
+        Point location = target != null ? target.CurrentLocation : actor.NextMagicLocation;
+
+        uint targetID = target != null ? target.ObjectID : 0;
+
+        if (magic.Spell == Spell.十步一杀)
+            dir = actor.Direction;
+
+        if ((magic.Range != 0) && (!Functions.InRange(actor.CurrentLocation, location, magic.Range)))
+        {
+            if (CMain.Time >= OutputDelay)
+            {
+                OutputDelay = CMain.Time + 1000;
+                GameScene.Scene.OutputMessage(LanguageMgr.Get("TargetTooFar"));
+            }
+            actor.ClearMagic();
+            return;
+        }
+
+        GameScene.LogTime = CMain.Time + Globals.LogDelay;
+
+        if (actor == User)
+        {
+            User.QueuedAction = new QueuedAction { Action = MirAction.Spell, Direction = dir, Location = User.CurrentLocation, Params = new List<object>() };
+            User.QueuedAction.Params.Add(magic.Spell);
+            User.QueuedAction.Params.Add(targetID);
+            User.QueuedAction.Params.Add(location);
+            User.QueuedAction.Params.Add(magic.Level);
+        }
+        else
+        {
+            Network.Enqueue(new C.Magic { ObjectID = actor.ObjectID, Spell = magic.Spell, Direction = dir, TargetID = targetID, Location = location, SpellTargetLock = CMain.SpellTargetLock });
+        }
+
+        // 施法已入队/已发包，立即消费掉 NextMagic；否则 CheckInput 会在动作真正执行前
+        // 每帧重复进入 UseMagic 覆盖 QueuedAction，手动技能表现为"按一次卡住/重复施法"。
+        actor.ClearMagic();
+    }
+
+    // ===== 自动战斗智能施法（区别于手动 UseSpell）=====
+    // 一次决策完成：优先主动施放技能(C.Magic) → 其次下一击技能(C.Attack 带 Spell) → 都没有则纯普攻。
+    // 所有"技能可用"判断统一走 GameScene.IsMagicReady（已学 + CD + MP）。
+    private long _autoCastNextTry;
+
+    /// <summary>
+    /// 自动战斗施法节流是否允许尝试独立施法（C.Magic）。300ms 节流/SpellTime/公共CD 只作用于独立施法，
+    /// 不挡随攻击技能与被动兜底，避免节流期内退化成纯普攻。
+    /// </summary>
+    private bool AutoCastAllowed()
+    {
+        return CMain.Time >= _autoCastNextTry
+               && CMain.Time >= GameScene.SpellTime
+               && !GameScene.InCommonCD;
+    }
+
+    /// <summary>
+    /// 从候选里按原始传奇 skills_condition.rate（万分比权重）加权随机选一个。
+    /// rate 缺失/为 0 按 10000（等权）处理。
+    /// </summary>
+    private ClientMagic PickWeightedSkill(List<ClientMagic> candidates)
+    {
+        if (candidates == null || candidates.Count == 0) return null;
+
+        int[] rates = new int[candidates.Count];
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            rates[i] = Math.Max(1, ExcelTableMgr.GetSkillRate((int)candidates[i].Spell, candidates[i].Level));
+        }
+
+        int index = RandomTool.GetIndexByRate(rates);
+        if (index < 0 || index >= candidates.Count)
+        {
+            return candidates[0];
+        }
+        return candidates[index];
+    }
+
+    /// <summary>
+    /// 纯"挑选"：返回这一刀该用什么技能，不产生任何副作用（不写 LastUsedSpell、不发包）。
+    /// 优先级逐层兜底：
+    ///   1) 主动施放技能(C.Magic)：已学+CD+MP+射程，受 AutoCastAllowed 节流约束；
+    ///   2) 随攻击施放的主动技能(IsNextAttackSpell)：CD/MP 就绪；
+    ///   3) 被动兜底：随普攻触发伤害的被动(攻杀 handlerType=14)，CD/MP 就绪；
+    ///   4) 都没有 → 返回 null，纯普攻。
+    /// 每层内部按 rate 加权随机。
+    /// </summary>
+    private ClientMagic PickAutoCastSkill(MapObject target, bool allowCast)
+    {
+        List<ClientMagic> castCandidates = new List<ClientMagic>();
+        List<ClientMagic> nextAttackCandidates = new List<ClientMagic>();
+        List<ClientMagic> passiveCandidates = new List<ClientMagic>();
+
+        foreach (ClientMagic magic in User.Magics)
+        {
+            // 统一口径：已学 + CD 转好 + MP 足够，所有技能都先过这一关。
+            if (!GameScene.IsMagicReady(magic, User.MP)) continue;
+
+            if (GameScene.IsPassiveMagic(magic))
+            {
+                // 被动技能不能主动施放；只有"随普攻触发伤害"的被动(攻杀)才收进兜底候选，
+                // 其余纯属性/状态被动(基本剑术/狮子吼等)不参与攻击选择。
+                if (GameScene.IsAttackTriggerPassive(magic))
+                {
+                    passiveCandidates.Add(magic);
+                }
+                continue;
+            }
+
+            if (GameScene.IsNextAttackSpell(magic.Spell))
+            {
+                // 随攻击施放的主动技能：passive=0、action=0，不独立施法。
+                nextAttackCandidates.Add(magic);
+                continue;
+            }
+
+            // 独立施法技能还要过：施法节流 + 增益类排除 + 射程。
+            if (!allowCast) continue;
+            if (magic.TargetType == 3) continue; // 增益/召唤类，自动战斗专注输出
+
+            int castRange = Math.Max(1, (int)magic.Range);
+            if ((magic.Range > 0 || magic.NeedTarget) &&
+                !Functions.InRange(User.CurrentLocation, target.CurrentLocation, castRange))
+            {
+                continue;
+            }
+
+            castCandidates.Add(magic);
+        }
+
+        ClientMagic picked = PickWeightedSkill(castCandidates);
+        if (picked != null) return picked;
+        picked = PickWeightedSkill(nextAttackCandidates);
+        if (picked != null) return picked;
+        return PickWeightedSkill(passiveCandidates); // 被动兜底，没有则返回 null
+    }
+
+    /// <summary>
+    /// 单独设置"预备技能"：把挑中的技能写入 LastUsedSpell + 时间戳，供挥刀那一刀的 C.Attack 携带。
+    /// 与挑选逻辑分离，挑选方法只决策、不产生副作用。
+    /// </summary>
+    private void SetAutoLastSpell(ClientMagic magic)
+    {
+        if (magic == null)
+        {
+            User.LastUsedSpell = Spell.无;
+            User.LastUsedSpellTime = 0;
+            return;
+        }
+        User.LastUsedSpell = magic.Spell;
+        // ApplyAttackSpell 要求 LastUsedSpellTime 在 1 秒窗口内才借用 Spell。
+        User.LastUsedSpellTime = CMain.Time;
+    }
+
+    /// <summary>
+    /// 自动战斗入口：挑选技能 → 独立施法则发 C.Magic 返回 true；否则设置预备技能供 C.Attack 携带返回 false；
+    /// 没挑到技能则清空预备 → 纯普攻。
+    /// </summary>
+    private bool TryAutoCastSpell(MapObject target)
+    {
+        if (target == null || target.Dead)
+        {
+            SetAutoLastSpell(null);
+            return false;
+        }
+
+        bool allowCast = AutoCastAllowed();
+        ClientMagic picked = PickAutoCastSkill(target, allowCast);
+        if (picked == null)
+        {
+            SetAutoLastSpell(null);
+            return false;
+        }
+
+        // 独立施法技能：走 C.Magic，无需预备（NextMagic 即施法意图）。
+        if (!GameScene.IsPassiveMagic(picked) && !GameScene.IsNextAttackSpell(picked.Spell))
+        {
+            _autoCastNextTry = CMain.Time + 300; // 施法节流：失败也至少隔 300ms 再试
+            User.NextMagic = picked;
+            User.NextMagicLocation = target.CurrentLocation;
+            User.NextMagicDirection = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
+            UseMagic(picked, User);
+            return true;
+        }
+
+        // 随攻击技能 / 被动兜底：单独方法设置预备，等挥刀那一刀 C.Attack 携带。
+        SetAutoLastSpell(picked);
+        return false;
+    }
+}

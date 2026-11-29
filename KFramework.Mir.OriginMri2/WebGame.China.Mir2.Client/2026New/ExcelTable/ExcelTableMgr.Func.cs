@@ -64,6 +64,19 @@ public static partial class ExcelTableMgr
         return _config5.skillEffects.TryGetValue(cond.effLevelID.ToString(), out list) && list != null && list.Count > 0;
     }
 
+    /// <summary>
+    /// 取技能在当前等级的触发权重 rate（2config.skills_condition[技能id][等级].rate，万分比）。
+    /// 自动战斗按此加权随机选技能；查不到/为 0 时回落到 10000（等权）。
+    /// </summary>
+    public static int GetSkillRate(int skillId, int level)
+    {
+        if (_config2?.skills_condition == null) return 10000;
+        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return 10000;
+        int effectLevel = Math.Max(1, level);
+        if (!byLevel.TryGetValue(effectLevel, out var cond) || cond == null) return 10000;
+        return cond.rate > 0 ? cond.rate : 10000;
+    }
+
     /// <summary>取某模型登记的动作号列表（用于预加载/遍历方向）。查不到或为空返回 false。</summary>
     public static bool TryGetModelActions(int model, [NotNullWhen(true)] out List<int>? actions)
     {

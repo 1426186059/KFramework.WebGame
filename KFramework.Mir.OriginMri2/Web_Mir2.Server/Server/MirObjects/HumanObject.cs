@@ -2909,6 +2909,7 @@ namespace Server.MirObjects
                 if (magic != null)
                 {
                     HeavenlySword(magic);
+                    LevelMagic(magic); // 原 Magic() 路径靠尾部统一涨熟练度，这里提前 return 需自行补上
                 }
                 return;
             }
@@ -2918,6 +2919,7 @@ namespace Server.MirObjects
                 if (magic != null)
                 {
                     SlashingBurst(magic);
+                    LevelMagic(magic);
                 }
                 return;
             }
