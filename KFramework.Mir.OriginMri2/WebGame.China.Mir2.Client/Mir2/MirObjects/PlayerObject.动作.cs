@@ -424,7 +424,10 @@ namespace Client.MirObjects
                             // Spell 在 465 行已重置为无；这里按优先级借用技能 id 做刀光/音效与服务端判定。
                             ApplyAttackSpell();
 
-                            Network.Enqueue(new C.Attack { Direction = Direction, Spell = Spell });
+                            // 攻杀是被动：Spell 借给它播本地刀光/音效，但发包必须是普攻(无)，
+                            // 否则服务端会把它当主动下一击技能走 CD 裁决，且伤害会被重复加成。
+                            Spell attackPacketSpell = Spell == Spell.攻杀剑术 ? Spell.无 : Spell;
+                            Network.Enqueue(new C.Attack { Direction = Direction, Spell = attackPacketSpell });
 
                             GameScene.AttackTime = CMain.Time + User.AttackSpeed;
                             MapControl.NextAction = CMain.Time + 2500;
@@ -1028,8 +1031,9 @@ namespace Client.MirObjects
         }
 
         /// <summary>
-        /// 第一下普攻的技能表现：1 秒内按过"下一击技能"（半月/刺杀/烈火等）→ 用它（只借用一次，用后清空）；
-        /// 否则保持普攻（Spell=无）。被动技能（攻杀等）完全由服务端概率触发，客户端不判断、也不传 Spell。
+        /// 第一下普攻的技能表现：1 秒内按过"下一击技能"（刺杀/烈火等）→ 用它（只借用一次，用后清空）；
+        /// 没按技能且攻杀剑术已学、MP 足够时，借用攻杀 Spell 播刀光/音效（服务端同样按 100% 触发结算伤害）。
+        /// 注意：这里只影响本地表现与 C.Attack.Spell，服务端仍按自己的条件裁决，不会因客户端传了攻杀就额外加成。
         /// </summary>
         private void ApplyAttackSpell()
         {
@@ -1041,6 +1045,16 @@ namespace Client.MirObjects
                 Spell = User.LastUsedSpell;
                 SpellLevel = User.GetMagic(Spell)?.Level ?? 0;
                 User.LastUsedSpell = Spell.无; // 只影响第一下
+                return;
+            }
+
+            // 攻杀剑术(passive handlerType=14) 服务端是 100% 触发：已学(Level>0) + MP 足够。
+            // 客户端按同样条件借用它的 Spell 播特效，参数里也带上，跟服务端结算保持一致。
+            ClientMagic slay = User.GetMagic(Spell.攻杀剑术);
+            if (slay != null && slay.Level > 0 && slay.BaseCost <= User.MP)
+            {
+                Spell = Spell.攻杀剑术;
+                SpellLevel = slay.Level;
             }
         }
 

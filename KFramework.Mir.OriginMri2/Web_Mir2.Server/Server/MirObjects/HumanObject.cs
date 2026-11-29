@@ -2931,8 +2931,13 @@ namespace Server.MirObjects
 
             if (RidingMount) DecreaseMountLoyalty(3);
 
+            // 攻杀是被动，客户端传来的 spell 是普攻(无)；但特效/音效按 ObjectAttack.Spell 播放，
+            // 所以表现层单独用攻杀 Spell，服务端内部的 spell 分支判断保持不变。
+            Spell visualSpell = Slaying ? Spell.攻杀剑术 : spell;
+            byte visualLevel = Slaying ? GetMagic(Spell.攻杀剑术)?.Level ?? level : level;
+
             Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell, Level = level });
+            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = visualSpell, Level = visualLevel });
 
             AttackTime = Envir.Time + AttackSpeed;
             ActionTime = Envir.Time + 550;
@@ -3209,9 +3214,12 @@ namespace Server.MirObjects
             }
 
         CrossHalfMoon:
-            if (spell == Spell.无)
+            // 原本是 Spell.双半月（经典 Mir2 遗留技能，原始传奇不存在，枚举已删），整段保留仅为 goto 标签。
+            // 绝不能把条件写成 Spell.无——普攻 spell 就是 Spell.无，会让 GetMagic(Spell.无) 空引用刷屏。
+            if (spell == Spell.半月弯刀 && Info.HalfMoon)
             {
                 magic = GetMagic(spell);
+                if (magic == null) return;
                 damageFinal = magic.GetDamage(damageBase);
                 for (int i = 0; i < 8; i++)
                 {
