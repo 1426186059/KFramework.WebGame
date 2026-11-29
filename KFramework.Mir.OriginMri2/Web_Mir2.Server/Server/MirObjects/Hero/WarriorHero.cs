@@ -84,10 +84,10 @@ namespace Server.MirObjects
                         spell = Spell.半月弯刀;
 
                     if (Info.CrossHalfMoon)
-                        spell = Spell.双半月;
+                        spell = Spell.无;
 
                     if (TwinDrakeBlade)
-                        spell = Spell.双烈火剑;
+                        spell = Spell.无;
 
                     if (FlamingSword)
                         spell = Spell.烈火剑法;
@@ -98,3 +98,4 @@ namespace Server.MirObjects
         }
     }
 }
+

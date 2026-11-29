@@ -188,7 +188,7 @@ namespace Server.MirObjects.Monsters
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.双斩 });
+            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.无 });
             Target.Attacked(this, damage);
             ProjectileAttack(damage);
         }
@@ -284,3 +284,4 @@ namespace Server.MirObjects.Monsters
         }
     }
 }
+

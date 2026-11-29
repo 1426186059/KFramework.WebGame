@@ -442,7 +442,7 @@ namespace Client.MirObjects
                         //Stats[Stat.MaxAC] += (magic.Level + 1) * 3;
                         break;
                     case Spell.攻杀剑术: // 攻杀剑术
-                    // case Spell.致命剑:
+                    // 
                         Stats[Stat.Accuracy] += magic.Level;
                         Stats[Stat.MaxDC] += slayingLvPlus[magic.Level];
                         break;

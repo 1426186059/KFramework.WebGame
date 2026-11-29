@@ -33,7 +33,7 @@ namespace Server.MirObjects
 
                 if (target.Buffs.Any(b => b.Properties.HasFlag(BuffProperty.Debuff)) || target.PoisonList.Count > 0)
                 {
-                    magic = GetMagic(Spell.净化);
+                    magic = GetMagic(Spell.无);
                     if (CanUseMagic(magic))
                     {
                         BeginMagic(magic.Spell, direction, target.ObjectID, target.CurrentLocation);
@@ -76,7 +76,7 @@ namespace Server.MirObjects
                         return;
                     }
 
-                    magic = GetMagic(Spell.终极强化);
+                    magic = GetMagic(Spell.无);
                     if (CanUseMagic(magic) && item != null && !target.HasBuff(BuffType.UltimateEnhancer))
                     {
                         BeginMagic(magic.Spell, direction, target.ObjectID, target.CurrentLocation);
@@ -114,7 +114,7 @@ namespace Server.MirObjects
                     }
                 }
 
-                magic = GetMagic(Spell.诅咒);
+                magic = GetMagic(Spell.无);
                 if (CanUseMagic(magic) && !Target.HasBuff(BuffType.Curse) && amuletItem != null)
                 {
                     BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
@@ -192,3 +192,4 @@ namespace Server.MirObjects
         private bool HasRangedSpell => Info.Magics.Select(x => x.Spell).Intersect(Globals.RangedSpells).Any();
     }
 }
+

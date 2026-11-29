@@ -67,6 +67,11 @@ namespace Server.MirObjects
             {13181, Spell.召唤骨龙},// 召唤骨龙 ht3 召唤
             {14011, Spell.护体神盾},// 护体神盾 ht13 被动护盾
             {308000, Spell.气功波},// 气功波 ht7 击退
+            // 小 id 原始技能：Spell 枚举已改为 1000000+id，必须走映射才能命中既有 switch 效果。
+            {97, Spell.赤龙斩},   // 赤龙斩（击退）
+            {98, Spell.玄冰刃},   // 玄冰刃（陷阱）
+            {99, Spell.噬魂毒},   // 噬魂毒（毒剑）
+            {12171, Spell.寒冰掌},// 寒冰掌（火球+减速），旧枚举值 41 已废弃
         };
 
         /// <summary>有专门效果实现的原始技能 id 原样返回，其余返回 Spell.无(0) 走通用施法。</summary>
@@ -231,3 +236,6 @@ namespace Server.MirObjects
         }
     }
 }
+
+
+

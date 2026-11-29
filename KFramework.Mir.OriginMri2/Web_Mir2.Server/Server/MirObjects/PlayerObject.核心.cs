@@ -144,8 +144,9 @@ namespace Server.MirObjects
                     Info.Magics.Add(magic);
                     if (autoLearn && notify) SendMagicInfo(magic);
                 }
-                else if (autoLearn && !magic.IsLearned())
+                else if (autoLearn && (!magic.IsLearned() || magic.MaxLevel < learnMaxLevel))
                 {
+                    // 老存档的 MaxLevel 由转换器压到 3，登录后按原始配置补齐到真实上限（最高 7）。
                     magic.MaxLevel = learnMaxLevel;
                     if (notify) SendMagicInfo(magic);
                 }

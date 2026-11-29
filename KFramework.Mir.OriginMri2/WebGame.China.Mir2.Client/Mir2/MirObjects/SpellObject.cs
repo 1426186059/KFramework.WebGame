@@ -102,30 +102,6 @@ namespace Client.MirObjects
                     Light = 3;
                     Blend = true;
                     break;
-                case Spell.毒云: // 毒云术
-                    BodyLibrary = Libraries.Magic2;
-                    DrawFrame = 1650;
-                    FrameInterval = 120;
-                    FrameCount = 20;
-                    Light = 3;
-                    Blend = true;
-                    break;
-                case Spell.挖地僵尸: // 地图事件·掘墓僵尸
-                    BodyLibrary = (ushort)Monster.DigOutZombie < Libraries.Monsters.Count() ? Libraries.Monsters[(ushort)Monster.DigOutZombie] : Libraries.Magic;
-                    DrawFrame = 304 + (byte) Direction;
-                    FrameCount = 0;
-                    Blend = false;
-                    break;
-                case Spell.冰风暴: // 暴风雪
-                    AnimationOffset = new Point(0, -20);
-                    BodyLibrary = Libraries.Magic2;
-                    DrawFrame = 1550;
-                    FrameInterval = 100;
-                    FrameCount = 30;
-                    Light = 3;
-                    Blend = true;
-                    Repeat = false;
-                    break;
                 case Spell.流星火雨: // 流星火雨
                     AnimationOffset = new Point(0, -20);
                     MapControl.Effects.Add(new Effect(Libraries.Magic2, 1600, 10, 800, CurrentLocation) { Repeat = true, RepeatUntil = CMain.Time + 3000 });
@@ -137,199 +113,12 @@ namespace Client.MirObjects
                     Blend = true;
                     Repeat = false;
                     break;
-                case Spell.碎石: // 地图事件·落石
-                    if (Direction == 0)
-                        BodyLibrary = null;
-                    else
-                    {
-                        BodyLibrary = Libraries.Effect;
-                        DrawFrame = 64 + Math.Min(4, (int)(Direction - 1));
-                        FrameCount = 1;
-                        FrameInterval = 10000;
-                    }
-                    break;
-                case Spell.重生: // 重生术
-                    BodyLibrary = Libraries.Magic2;
-                    DrawFrame = 1680;
-                    FrameInterval = 100;
-                    FrameCount = 10;
-                    Light = 1;
-                    Blend = true;
-                    Repeat = true;
-                    break;
-                case Spell.爆炸陷阱: // 爆炸陷阱
-                    BodyLibrary = Libraries.Magic3;
-                    if (info.Param)
-                    {
-                        DrawFrame = 1570;
-                        FrameInterval = 100;
-                        FrameCount = 9;
-                        Repeat = false;
-                        SoundManager.PlaySound(20000 + 124 * 10 + 5);//Boom for all players in range
-                    }
-                    else
-                    {
-                        DrawFrame = 1560;
-                        FrameInterval = 100;
-                        FrameCount = 10;
-                        Repeat = true;
-                    }
-                    //Light = 1;
-                    Blend = true;
-                    break;
                 case Spell.玄冰刃: // 陷阱
                     BodyLibrary = Libraries.Magic2;
                     DrawFrame = 2360;
                     FrameInterval = 100;
                     FrameCount = 8;
                     Blend = true;
-                    break;
-                case Spell.地图闪电: // 地图事件·闪电
-                    MapControl.Effects.Add(new Effect(Libraries.Dragon, 400 + (CMain.Random.Next(3) * 10), 5, 600, CurrentLocation));
-                    SoundManager.PlaySound(8301);
-                    break;
-                case Spell.地图岩浆: // 地图事件·熔岩
-                    MapControl.Effects.Add(new Effect(Libraries.Dragon, 440, 20, 1600, CurrentLocation) { Blend = false });
-                    MapControl.Effects.Add(new Effect(Libraries.Dragon, 470, 10, 800, CurrentLocation));
-                    SoundManager.PlaySound(8302);
-                    break;
-                case Spell.地图地震1: // 地图事件·地震一
-                    MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HellLord], 27, 12, 1200, CurrentLocation) { Blend = false });
-                    SoundManager.PlaySound(8304);
-                    break;
-                case Spell.地图地震2: // 地图事件·地震二
-                    MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HellLord], 39, 13, 1300, CurrentLocation) { Blend = false });
-                    SoundManager.PlaySound(8304);
-                    break;
-                case Spell.挖地穿山甲: // 地图事件·掘地犰狳
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.Armadillo];
-                    DrawFrame = 472 + (byte)Direction;
-                    FrameCount = 0;
-                    Blend = false;
-                    break;
-                case Spell.将军喵喵雷: // 地图事件·喵喵将军雷击
-                    MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.GeneralMeowMeow], 522, 7, 700, CurrentLocation) { Blend = true });
-                    SoundManager.PlaySound(8321);
-                    break;
-                case Spell.石巨人地震: // 地图事件·石巨人地震
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.StoneGolem];
-                    DrawFrame = 368 + (int)Direction * 8;
-                    FrameInterval = 100;
-                    FrameCount = 8;
-                    Light = 0;
-                    Blend = false;
-                    Repeat = false;
-                    SoundManager.PlaySound(8304);
-                    break;
-                case Spell.土巨人堆: // 地图事件·土巨石堆
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.EarthGolem];
-                    DrawFrame = 441;
-                    FrameInterval = 100;
-                    FrameCount = 8;
-                    Light = 0;
-                    Blend = false;
-                    Repeat = false;
-                    SoundManager.PlaySound(8331);
-                    break;
-                case Spell.树后群根: // 地图事件·树王群根
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.TreeQueen];
-                    DrawFrame = 82;
-                    FrameInterval = 100;
-                    FrameCount = 15;
-                    Blend = false;
-                    Repeat = false;
-                    SoundManager.PlaySound(8341);
-                    MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.TreeQueen], 97, 14, 1400, CurrentLocation) { Blend = true });
-                    break;
-                case Spell.树后地根: // 地图事件·树王地根
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.TreeQueen];
-                    DrawFrame = 48;
-                    FrameInterval = 100;
-                    FrameCount = 9;
-                    Blend = false;
-                    Repeat = false;
-                    SoundManager.PlaySound(8342);
-                    MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.TreeQueen], 57, 9, 900, CurrentLocation) { Blend = true });
-                    break;
-                case Spell.树后根: // 地图事件·树王根须
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.TreeQueen];
-                    DrawFrame = 111;
-                    FrameInterval = 100;
-                    FrameCount = 15;
-                    Blend = false;
-                    Repeat = false;
-                    SoundManager.PlaySound(8343);
-                    break;
-                case Spell.图森将军石: // 地图事件·石像将军落石
-                    MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.TucsonGeneral], 552, 20, 2000, CurrentLocation) { Repeat = false, Blend = false });
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.TucsonGeneral];
-                    DrawFrame = 572;
-                    FrameInterval = 100;
-                    FrameCount = 20;
-                    Light = 1;
-                    Blend = true;
-                    Repeat = false;
-                    break;
-                case Spell.传送门: // 传送门
-                    BodyLibrary = Libraries.Magic2;
-                    DrawFrame = 2360;
-                    FrameInterval = 100;
-                    FrameCount = 8;
-                    Blend = true;
-                    break;
-                case Spell.治疗圈: // 治愈术（范围）
-                    BodyLibrary = Libraries.Magic3;
-                    DrawFrame = 630;
-                    FrameInterval = 80;
-                    FrameCount = 11;
-                    Light = 3;
-                    Blend = true;
-                    break;
-                case Spell.飞雕像冰旋风: // 地图事件·飞像冰龙卷
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.FlyingStatue];
-                    DrawFrame = 314;
-                    FrameInterval = 100;
-                    FrameCount = 20;
-                    Blend = true;
-                    Repeat = false;
-                    SoundManager.PlaySound(8303);
-                    break;
-                case Spell.暗黑沃玛王怒: // 地图事件·暗黑奥玛王核爆
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.DarkOmaKing];
-                    DrawFrame = 1630 + (int)Direction * 9;
-                    FrameInterval = 100;
-                    FrameCount = 9;
-                    Blend = true;
-                    Repeat = false;
-                    SoundManager.PlaySound(((ushort)Monster.DarkOmaKing * 10) + 9);
-                    break;
-                case Spell.角术士尘旋风: // 地图事件·角巫师沙暴
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.HornedSorceror];
-                    DrawFrame = 634;
-                    FrameInterval = 100;
-                    FrameCount = 10;
-                    Blend = true;
-                    Repeat = true;
-                    SoundManager.PlaySound(8306);
-                    break;
-                case Spell.角指挥官落石: // 地图事件·角统帅落石
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.HornedCommander];
-                    DrawFrame = 1066;
-                    FrameInterval = 100;
-                    FrameCount = 12;
-                    Blend = true;
-                    Repeat = true;
-                    SoundManager.PlaySound(8456);
-                    break;
-                case Spell.角指挥官石刺: // 地图事件·角统帅石刺
-                    BodyLibrary = Libraries.Monsters[(ushort)Monster.HornedCommander];
-                    DrawFrame = 1190;
-                    FrameInterval = 100;
-                    FrameCount = 9;
-                    Blend = false;
-                    Repeat = true;
-                    SoundManager.PlaySound(8457);
-                    MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HornedCommander], 1199, 9, 900, CurrentLocation) { Blend = true });
                     break;
             }
 
@@ -357,20 +146,6 @@ namespace Client.MirObjects
 
                 switch (Spell)
                 {
-                    case Spell.图森将军石: // 地图事件·石像将军落石
-                        if (FrameIndex == 10) SoundManager.PlaySound(8305);
-                        break;
-                    case Spell.角术士尘旋风: // 地图事件·角巫师沙暴
-                        if (FrameIndex == 0 && CMain.Random.Next(3) == 0) SoundManager.PlaySound(8306);
-                        break;
-                    case Spell.角指挥官石刺: // 地图事件·角统帅石刺
-                        if (Ended)
-                        {
-                            DrawFrame = 1198;
-                            FrameCount = 1;
-                            FrameIndex = 0;
-                        }
-                        break;
                 }
             }
 
@@ -441,3 +216,4 @@ namespace Client.MirObjects
         }
     }
 }
+

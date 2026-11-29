@@ -80,7 +80,7 @@ namespace Server.MirObjects.Monsters
 
                         SpellObject ob = new SpellObject
                         {
-                            Spell = Spell.石巨人地震,
+                            Spell = Spell.无,
                             Value = damage,
                             ExpireTime = Envir.Time + 800 + start,
                             TickSpeed = 1000,
@@ -100,3 +100,4 @@ namespace Server.MirObjects.Monsters
         }
     }
 }
+

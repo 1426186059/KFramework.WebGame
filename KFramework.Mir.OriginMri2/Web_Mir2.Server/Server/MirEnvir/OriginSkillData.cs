@@ -112,22 +112,23 @@ namespace Server.MirEnvir
         }
 
         /// <summary>
-        /// 可升级级数由原始条件表里熟练度门槛的等级决定。客户端协议只有 Level1/2/3 与 Need1/2/3，
-        /// 因此引擎当前最多暴露前 3 级；原始表即使配了 4~8 级也不会被读到这里，属于已知的协议上限。
+        /// 可升级级数 = 原始条件表中连续存在熟练度门槛的等级数（协议支持 1~8 级）。
+        /// 原始 2config 实际最多配到 7 级 skilled，第 8 级为空表示封顶；没有门槛的技能返回 1。
         /// </summary>
         public static byte GetMaxLevel(OriginSkillTable info)
         {
-            if (GetNeedExpValue(info, 3) > 0)
+            byte max = 1;
+            for (int level = 1; level <= 8; level++)
             {
-                return 3;
+                if (GetNeedExpValue(info, level) <= 0)
+                {
+                    break;
+                }
+
+                max = (byte)level;
             }
 
-            if (GetNeedExpValue(info, 2) > 0)
-            {
-                return 2;
-            }
-
-            return 1;
+            return max;
         }
 
         /// <summary>原始 skills_condition[id][1].cost 非空 = 需要 1 级技能书激活。</summary>

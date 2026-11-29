@@ -127,21 +127,8 @@ namespace Server
 
                 ListItem.SubItems.Add(magic.Level.ToString());
 
-                switch (magic.Level)
-                {
-                    case 0:
-                        ListItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(0)}");
-                        break;
-                    case 1:
-                        ListItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(1)}");
-                        break;
-                    case 2:
-                        ListItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(2)}");
-                        break;
-                    case 3:
-                        ListItem.SubItems.Add($"-");
-                        break;
-                }
+                ushort need = magic.GetNeedExp(magic.Level);
+                ListItem.SubItems.Add(need > 0 && magic.Level < magic.MaxLevel ? $"{magic.Experience}/{need}" : "-");
 
                 if (magic.Key > 8)
                 {
@@ -667,21 +654,8 @@ namespace Server
 
                     listItem.SubItems.Add(magic.Level.ToString());
 
-                    switch (magic.Level)
-                    {
-                        case 0:
-                            listItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(0)}");
-                            break;
-                        case 1:
-                            listItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(1)}");
-                            break;
-                        case 2:
-                            listItem.SubItems.Add($"{magic.Experience}/{magic.GetNeedExp(2)}");
-                            break;
-                        case 3:
-                            listItem.SubItems.Add("-");
-                            break;
-                    }
+                    ushort need = magic.GetNeedExp(magic.Level);
+                    listItem.SubItems.Add(need > 0 && magic.Level < magic.MaxLevel ? $"{magic.Experience}/{need}" : "-");
 
                     if (magic.Key > 8)
                     {

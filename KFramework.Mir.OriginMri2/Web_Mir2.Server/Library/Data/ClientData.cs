@@ -5,8 +5,9 @@ public class ClientMagic
     public string Name;
     public Spell Spell;
     public byte BaseCost, LevelCost, Icon;
-    public byte Level1, Level2, Level3;
-    public ushort Need1, Need2, Need3;
+    // 原始传奇技能可升到 7 级（skills_condition 的 skilled 有 1~7 级），协议保留 1~8 级字段。
+    public byte Level1, Level2, Level3, Level4, Level5, Level6, Level7, Level8;
+    public ushort Need1, Need2, Need3, Need4, Need5, Need6, Need7, Need8;
 
     public byte Level, MaxLevel, Key, Range;
     public ushort Experience;
@@ -45,9 +46,19 @@ public class ClientMagic
         Level1 = reader.ReadByte();
         Level2 = reader.ReadByte();
         Level3 = reader.ReadByte();
+        Level4 = reader.ReadByte();
+        Level5 = reader.ReadByte();
+        Level6 = reader.ReadByte();
+        Level7 = reader.ReadByte();
+        Level8 = reader.ReadByte();
         Need1 = reader.ReadUInt16();
         Need2 = reader.ReadUInt16();
         Need3 = reader.ReadUInt16();
+        Need4 = reader.ReadUInt16();
+        Need5 = reader.ReadUInt16();
+        Need6 = reader.ReadUInt16();
+        Need7 = reader.ReadUInt16();
+        Need8 = reader.ReadUInt16();
 
         Level = reader.ReadByte();
         Key = reader.ReadByte();
@@ -83,9 +94,19 @@ public class ClientMagic
         writer.Write(Level1);
         writer.Write(Level2);
         writer.Write(Level3);
+        writer.Write(Level4);
+        writer.Write(Level5);
+        writer.Write(Level6);
+        writer.Write(Level7);
+        writer.Write(Level8);
         writer.Write(Need1);
         writer.Write(Need2);
         writer.Write(Need3);
+        writer.Write(Need4);
+        writer.Write(Need5);
+        writer.Write(Need6);
+        writer.Write(Need7);
+        writer.Write(Need8);
 
         writer.Write(Level);
         writer.Write(Key);
@@ -107,6 +128,39 @@ public class ClientMagic
         for (int i = 0; i < EffectIds.Length; i++) writer.Write(EffectIds[i]);
 
         writer.Write(MaxLevel);
+    }
+
+    // 按 0 起的当前技能等级取升到下一级所需的玩家等级 / 熟练度，供技能面板通用显示。
+    public byte GetLevelRequirement(int level)
+    {
+        switch (level)
+        {
+            case 0: return Level1;
+            case 1: return Level2;
+            case 2: return Level3;
+            case 3: return Level4;
+            case 4: return Level5;
+            case 5: return Level6;
+            case 6: return Level7;
+            case 7: return Level8;
+            default: return 0;
+        }
+    }
+
+    public ushort GetNeedExperience(int level)
+    {
+        switch (level)
+        {
+            case 0: return Need1;
+            case 1: return Need2;
+            case 2: return Need3;
+            case 3: return Need4;
+            case 4: return Need5;
+            case 5: return Need6;
+            case 6: return Need7;
+            case 7: return Need8;
+            default: return 0;
+        }
     }
 
     // 是否已学会：MaxLevel>0 表示技能书/自动学会已解锁。

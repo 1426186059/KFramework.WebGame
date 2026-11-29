@@ -56,7 +56,7 @@ namespace Server.MirObjects
             {
                 if (!HasBuff(BuffType.Concentration))
                 {
-                    MagicInfoRunItem magic = GetMagic(Spell.集中);
+                    MagicInfoRunItem magic = GetMagic(Spell.无);
                     if (CanUseMagic(magic))
                     {
                         BeginMagic(magic.Spell, Direction, ObjectID, CurrentLocation);
@@ -76,7 +76,7 @@ namespace Server.MirObjects
 
             if (InAttackRange())
             {
-                magic = GetMagic(Spell.毒箭);
+                magic = GetMagic(Spell.无);
                 if (CanUseMagic(magic))
                 {
                     if (!Target.PoisonList.Any(p => p.PType == PoisonType.Green))
@@ -91,7 +91,7 @@ namespace Server.MirObjects
 
                 if (GetElementalOrbCount() < 1 || GetElementalOrbCount() > 3)
                 {
-                    magic = GetMagic(Spell.元素射击);
+                    magic = GetMagic(Spell.无);
                     if (CanUseMagic(magic))
                     {
                         BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
@@ -99,7 +99,7 @@ namespace Server.MirObjects
                     }
                 }
 
-                magic = GetMagic(Spell.直射击);
+                magic = GetMagic(Spell.无);
                 if (CanUseMagic(magic))
                 {
                     BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);

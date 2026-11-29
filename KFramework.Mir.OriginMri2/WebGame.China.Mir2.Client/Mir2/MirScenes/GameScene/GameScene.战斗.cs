@@ -165,7 +165,7 @@ namespace Client.MirScenes
                         effect.Remove();
 
                         User.Effects.Add(effect = new BuffEffect(Libraries.Magic2, 1890, 6, 600, User, true, BuffType.EnergyShield) { Repeat = false });
-                        SoundManager.PlaySound(20000 + (ushort)Spell.能量护盾 * 10 + 1);
+                        SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10 + 1);
 
                         effect.Complete += (o, e) =>
                         {
@@ -274,7 +274,7 @@ namespace Client.MirScenes
                             effect.Remove();
 
                             ob.Effects.Add(effect = new BuffEffect(Libraries.Magic2, 1890, 6, 600, ob, true, BuffType.EnergyShield) { Repeat = false });
-                            SoundManager.PlaySound(20000 + (ushort)Spell.能量护盾 * 10 + 1);
+                            SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10 + 1);
 
                             effect.Complete += (o, e) =>
                             {
@@ -592,7 +592,7 @@ namespace Client.MirScenes
                         ob.Remove();
                         break;
                     case 2:
-                        SoundManager.PlaySound(20000 + (ushort)Spell.暗黑化身 * 10 + 1);
+                        SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10 + 1);
                         MapControl.Effects.Add(new Effect(Libraries.Magic2, 2600, 10, 1200, ob.CurrentLocation));
                         ob.Remove();
                         break;
@@ -678,3 +678,4 @@ namespace Client.MirScenes
 
     }
 }
+

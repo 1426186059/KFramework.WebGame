@@ -151,7 +151,7 @@ namespace Server.MirObjects.Monsters
                     {
                         var spellObj = new SpellObject
                         {
-                            Spell = Spell.将军喵喵雷,
+                            Spell = Spell.无,
                             Value = Envir.Random.Next(Stats[Stat.MinMC], Stats[Stat.MaxMC]),
                             ExpireTime = Envir.Time + 1000,
                             TickSpeed = 500,
@@ -265,4 +265,5 @@ namespace Server.MirObjects.Monsters
         }
     }
 }
+
 

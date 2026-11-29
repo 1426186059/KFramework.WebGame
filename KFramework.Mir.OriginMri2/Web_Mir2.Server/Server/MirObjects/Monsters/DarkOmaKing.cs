@@ -118,7 +118,7 @@ namespace Server.MirObjects.Monsters
 
                     SpellObject ob = new SpellObject
                     {
-                        Spell = Spell.暗黑沃玛王怒,
+                        Spell = Spell.无,
                         Value = Stats[Stat.MaxDC],
                         ExpireTime = Envir.Time + 900 + start,
                         TickSpeed = 1000,
@@ -193,3 +193,4 @@ namespace Server.MirObjects.Monsters
         }
     }
 }
+

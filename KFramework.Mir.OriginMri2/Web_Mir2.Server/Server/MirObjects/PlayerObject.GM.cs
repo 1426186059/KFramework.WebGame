@@ -1109,7 +1109,7 @@ namespace Server.MirObjects
 
                         if (skill == Spell.无) return;
 
-                        spellLevel = byte.TryParse(parts.Length > 3 ? parts[3] : parts[2], out spellLevel) ? Math.Min((byte)3, spellLevel) : (byte)0;
+                        spellLevel = byte.TryParse(parts.Length > 3 ? parts[3] : parts[2], out spellLevel) ? Math.Min((byte)8, spellLevel) : (byte)0;
 
                         if (parts.Length > 3)
                         {
@@ -2121,3 +2121,6 @@ namespace Server.MirObjects
         }
     }
 }
+
+
+

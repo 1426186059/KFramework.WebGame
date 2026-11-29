@@ -768,7 +768,7 @@ namespace Server.MirObjects
                     {
                         case ObjectType.Player:
                             PlayerObject caster = (PlayerObject)poison.Owner;
-                            DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time, poison.Owner, caster.GetMagic(Spell.延迟爆炸), poison.Value, this.CurrentLocation);
+                            DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time, poison.Owner, caster.GetMagic(Spell.无), poison.Value, this.CurrentLocation);
                             CurrentMap.ActionList.Add(action);
                             break;
                         case ObjectType.Monster://this is in place so it could be used by mobs if one day someone chooses to
@@ -2262,6 +2262,9 @@ namespace Server.MirObjects
             for (int i = 0; i < Info.Magics.Count; i++)
             {
                 MagicInfoRunItem magic = Info.Magics[i];
+                // 原始配置没有逐等级"准确/攻击"列，这两个加成数组是历史硬编码且只有 0~3 的值。
+                // 技能等级已放开到 7，高等级沿用最后一档，避免越界；新增数值需要策划配置来源后再补。
+                int bonusIndex = Math.Min((int)magic.Level, 3);
                 // 这里必须用 magic.Spell：基本剑术/攻杀/精神力战法是被动技能，OriginEffectSpellBySkillId 刻意不收录它们，
                 // 走 EffectSpellOf 会得到 Spell.无，导致被动准确/攻击加成永远不生效。
                 switch (magic.Spell)
@@ -2270,13 +2273,13 @@ namespace Server.MirObjects
                         Stats[Stat.Accuracy] += magic.Level * 3;
                         // Stats[Stat.MaxAC] += (magic.Level + 1) * 3;
                         break;
-                    // case Spell.致命剑:
+                    // 
                     case Spell.攻杀剑术: // 攻杀剑术
                         Stats[Stat.Accuracy] += magic.Level;
-                        Stats[Stat.MaxDC] += slayingLvPlus[magic.Level];
+                        Stats[Stat.MaxDC] += slayingLvPlus[bonusIndex];
                         break;
                     case Spell.精神力战法: // 精神力战法
-                        Stats[Stat.Accuracy] += spiritSwordLvPlus[magic.Level];
+                        Stats[Stat.Accuracy] += spiritSwordLvPlus[bonusIndex];
                         // Stats[Stat.Accuracy] += magic.Level;
                         // Stats[Stat.MaxDC] += (int)(Stats[Stat.MaxSC] * (magic.Level + 1) * 0.1F);
                         break;
@@ -2752,13 +2755,13 @@ namespace Server.MirObjects
 
             if (target != null)
             {
-                magic = GetMagic(Spell.专注);
+                magic = GetMagic(Spell.无);
 
                 if (magic != null && Envir.Random.Next(5) <= magic.Level)
                 {
                     focus = true;
                     LevelMagic(magic);
-                    spell = Spell.专注;
+                    spell = Spell.无;
                 }
 
                 int distance = Functions.MaxDistance(CurrentLocation, target.CurrentLocation);
@@ -2876,7 +2879,7 @@ namespace Server.MirObjects
                               && skillCost <= MP;
 
                 // 双烈火剑仍需 TwinDrakeBlade 开关（双烈火是显式主动开启的连招，非普通下一击技能）。
-                if (spell == Spell.双烈火剑 && !TwinDrakeBlade)
+                if (spell == Spell.无 && !TwinDrakeBlade)
                 {
                     usable = false;
                 }
@@ -2944,7 +2947,7 @@ namespace Server.MirObjects
 
             if (MoonLightAttack || DarkBodyAttack)
             {
-                magic = MoonLightAttack ? GetMagic(Spell.月光) : GetMagic(Spell.暗黑化身);
+                magic = MoonLightAttack ? GetMagic(Spell.无) : GetMagic(Spell.无);
 
                 if (magic != null)
                 {
@@ -2960,8 +2963,6 @@ namespace Server.MirObjects
                         goto Thrusting;
                     case Spell.半月弯刀: // 半月弯刀
                         goto HalfMoon;
-                    case Spell.双半月: // 半月弯刀（双）
-                        goto CrossHalfMoon;
                     case Spell.无: // 无
                         Mined = true;
                         goto Mining;
@@ -2979,8 +2980,6 @@ namespace Server.MirObjects
                         goto Thrusting;
                     case Spell.半月弯刀: // 半月弯刀
                         goto HalfMoon;
-                    case Spell.双半月: // 半月弯刀（双）
-                        goto CrossHalfMoon;
                 }
                 return;
             }
@@ -3021,7 +3020,7 @@ namespace Server.MirObjects
                 }
 
                 #region FatalSword
-                magic = GetMagic(Spell.致命剑);
+                magic = GetMagic(Spell.无);
 
                 DefenceType defence = DefenceType.ACAgility;
 
@@ -3036,7 +3035,7 @@ namespace Server.MirObjects
                 #endregion
 
                 #region MPEater
-                magic = GetMagic(Spell.吸魔);
+                magic = GetMagic(Spell.无);
 
                 if (magic != null)
                 {
@@ -3068,7 +3067,7 @@ namespace Server.MirObjects
                 #endregion
 
                 #region Hemorrhage
-                magic = GetMagic(Spell.出血);
+                magic = GetMagic(Spell.无);
 
                 if (magic != null)
                 {
@@ -3110,16 +3109,6 @@ namespace Server.MirObjects
                         damageFinal = magic.GetDamage(damageBase);
                         LevelMagic(magic);
                         break;
-                    case Spell.双斩: // 双斩
-                        magic = GetMagic(Spell.双斩);
-                        damageFinal = magic.GetDamage(damageBase);
-
-                        if (defence == DefenceType.ACAgility) defence = DefenceType.MACAgility;
-
-                        action = new DelayedAction(DelayedType.Damage, Envir.Time + 400, ob, damageFinal, DefenceType.Agility, false);
-                        ActionList.Add(action);
-                        LevelMagic(magic);
-                        break;
                     case Spell.刺杀剑术: // 刺杀剑术（正前 1 格：套技能加成 + 正常 AC 减伤；隔 1 格走 Thrusting 段无视防御）
                         magic = GetMagic(Spell.刺杀剑术);
                         damageFinal = magic.GetDamage(damageBase);
@@ -3127,24 +3116,6 @@ namespace Server.MirObjects
                         break;
                     case Spell.半月弯刀: // 半月弯刀
                         magic = GetMagic(Spell.半月弯刀);
-                        LevelMagic(magic);
-                        break;
-                    case Spell.双半月: // 半月弯刀（双）
-                        magic = GetMagic(Spell.双半月);
-                        LevelMagic(magic);
-                        break;
-                    case Spell.双烈火剑: // 双烈火剑
-                        magic = GetMagic(Spell.双烈火剑);
-                        damageFinal = magic.GetDamage(damageBase);
-                        TwinDrakeBlade = false;
-                        action = new DelayedAction(DelayedType.Damage, Envir.Time + 400,
-                            ob,                     //Object (Target)
-                            damageFinal,            //Damage
-                            DefenceType.Agility,    //Defence to target
-                            false,                  //Damage Weapon
-                            magic,                  //Magic
-                            true);                  //Final hit
-                        ActionList.Add(action);
                         LevelMagic(magic);
                         break;
                     case Spell.烈火剑法: // 烈火剑法
@@ -3223,7 +3194,7 @@ namespace Server.MirObjects
             }
 
         CrossHalfMoon:
-            if (spell == Spell.双半月)
+            if (spell == Spell.无)
             {
                 magic = GetMagic(spell);
                 damageFinal = magic.GetDamage(damageBase);
@@ -3279,7 +3250,7 @@ namespace Server.MirObjects
                             if (minecell.Objects[i].Race != ObjectType.Spell) continue;
                             SpellObject ob = (SpellObject)minecell.Objects[i];
 
-                            if (ob.Spell != Spell.碎石) continue;
+                            if (ob.Spell != Spell.无) continue;
                             Rubble = ob;
                             Rubble.ExpireTime = Envir.Time + (5 * 60 * 1000);
                             break;
@@ -3288,7 +3259,7 @@ namespace Server.MirObjects
                         {
                             Rubble = new SpellObject
                             {
-                                Spell = Spell.碎石,
+                                Spell = Spell.无,
                                 Value = 1,
                                 ExpireTime = Envir.Time + (5 * 60 * 1000),
                                 TickSpeed = 2000,
@@ -3337,7 +3308,7 @@ namespace Server.MirObjects
         {
             int cost = magic.GetMpCost();
             Spell spell = magic.Spell;
-            if (spell == Spell.瞬间移动 || spell == Spell.瞬移 || spell == Spell.风暴逃脱)
+            if (spell == Spell.瞬间移动 || spell == Spell.无 || spell == Spell.无)
             {
                 if (Stats[Stat.TeleportManaPenaltyPercent] > 0)
                 {
@@ -3350,7 +3321,7 @@ namespace Server.MirObjects
                 cost += (cost * Stats[Stat.ManaPenaltyPercent]) / 100;
             }
 
-            if (spell == Spell.瘟疫)
+            if (spell == Spell.无)
             {
                 cost = Stats[Stat.MaxSC] + Stats[Stat.MinSC];
             }
@@ -3372,17 +3343,12 @@ namespace Server.MirObjects
             {
                 case Spell.火球术: // 火球术
                 case Spell.大火球: // 大火球
-                case Spell.电击: // 电击
                 case Spell.施毒术: // 施毒术
                 case Spell.雷电术: // 雷电术
                 case Spell.灭天火: // 灭天火
                 case Spell.灵魂火符: // 灵魂火符
-                case Spell.驱魔: // 驱尸术（复活死尸）
                 case Spell.寒冰掌: // 寒冰掌
                 case Spell.噬血术: // 噬血术
-                case Spell.火弹跳: // 火焰弹
-                case Spell.流星雨: // 流星雨
-                    return true;
                 default:
                     return false;
             }
@@ -3485,7 +3451,7 @@ namespace Server.MirObjects
                 dir = Direction;
 
             Direction = dir;
-            if (spell != Spell.野蛮冲撞 && spell != Spell.后退 && spell != Spell.十步一杀)
+            if (spell != Spell.野蛮冲撞 && spell != Spell.无 && spell != Spell.十步一杀)
                 Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
 
             if (target != null && !target.Dead && target.IsAttackTarget(this) && !target.IsFriendlyTarget(this))
@@ -3540,9 +3506,6 @@ namespace Server.MirObjects
                 case Spell.赤龙斩: // 爆炎斩
                     Repulsion(magic);
                     break;
-                case Spell.电击: // 电击
-                    ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, magic, target as MonsterObject));
-                    break;
                 case Spell.施毒术: // 施毒术
                     if (!Poisoning(target, magic)) cast = false;
                     break;
@@ -3559,21 +3522,8 @@ namespace Server.MirObjects
                     SummonSkeleton(magic);
                     break;
                 case Spell.瞬间移动: // 瞬间移动
-                case Spell.瞬移: // 瞬移
-                    ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 200, magic, location));
-                    break;
                 case Spell.隐身术: // 隐身术
                     Hiding(magic);
-                    break;
-                case Spell.加速: // 疾速
-                case Spell.轻身术: // 轻身术
-                    ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, magic));
-                    break;
-                case Spell.狂暴: // 狂暴
-                    FurySpell(magic, out cast);
-                    break;
-                case Spell.金刚不坏: // 金刚护体
-                    ImmortalSkin(magic, out cast);
                     break;
                 case Spell.爆裂火焰: // 爆裂火焰
                 case Spell.冰咆哮: // 冰咆哮
@@ -3604,25 +3554,11 @@ namespace Server.MirObjects
                     return;
                 case Spell.地狱雷光: // 地狱雷光
                 case Spell.狂雷紫电: // 狂雷紫电
-                case Spell.风暴逃脱: // 风暴逃脱
-                    ThunderStorm(magic);
-                    if (spell == Spell.狂雷紫电)
-                        SpellTime = Envir.Time + 2500; //Spell Delay
-                    if (spell == Spell.风暴逃脱)
-                        //Start teleport.
-                        ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 750, magic, location));
-                    break;
                 case Spell.魔法盾: // 魔法盾
                     ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, magic, magic.GetPower(GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]) + 15)));
                     break;
                 case Spell.灭天火: // 灭天火
                     FlameDisruptor(target, magic);
-                    break;
-                case Spell.驱魔: // 驱尸术（复活死尸）
-                    TurnUndead(target, magic);
-                    break;
-                case Spell.魔力增幅: // 魔法强化
-                    MagicBooster(magic);
                     break;
                 case Spell.噬血术: // 噬血术
                     Vampirism(target, magic);
@@ -3630,29 +3566,9 @@ namespace Server.MirObjects
                 case Spell.召唤神兽: // 召唤神兽
                     SummonShinsu(magic);
                     break;
-                case Spell.净化: // 净化术
-                    if (target == null)
-                    {
-                        target = DefaultMagicTarget;
-                        targetID = ObjectID;
-                    }
-                    Purification(target, magic);
-                    break;
                 case Spell.狮子吼: // 狮子吼
-                case Spell.战吼: // 战吼
-                    CurrentMap.ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, this, magic, CurrentLocation));
-                    break;
                 case Spell.心灵启示: // 心灵启示
                     Revelation(target, magic);
-                    break;
-                case Spell.毒云: // 毒云术
-                    PoisonCloud(magic, location, out cast);
-                    break;
-                case Spell.困魔咒: // 困魔咒
-                    Entrapment(target, magic);
-                    break;
-                case Spell.剑雨: // 剑刃风暴
-                    BladeAvalanche(magic);
                     break;
                 case Spell.逐日剑法: // 逐日剑法
                     ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 300, magic));
@@ -3663,134 +3579,30 @@ namespace Server.MirObjects
                 case Spell.分身术: // 分身术
                     Mirroring(magic);
                     break;
-                case Spell.冰风暴: // 暴风雪
-                    Blizzard(magic, spellTargetLock ? (target != null ? target.CurrentLocation : location) : location, out cast);
-                    break;
                 case Spell.流星火雨: // 流星火雨
                     MeteorStrike(magic, spellTargetLock ? (target != null ? target.CurrentLocation : location) : location, out cast);
-                    break;
-                case Spell.冰刺: // 冰刺
-                    IceThrust(magic);
                     break;
                 case Spell.护体神盾: // 护体神盾
                     ProtectionField(magic);
                     break;
-                case Spell.宠物强化: // 宠物强化
-                    PetEnhancer(target, magic, out cast);
-                    break;
                 case Spell.困魔咒_13111: // 困魔咒
                     TrapHexagon(magic, spellTargetLock ? (target != null ? target.CurrentLocation : location) : location, out cast);
-                    break;
-                case Spell.重生: // 重生术
-                    if (!CurrentMap.Info.NoReincarnation)
-                        Reincarnation(magic, target == null ? null : target as PlayerObject, out cast);
-                    break;
-                case Spell.诅咒: // 诅咒术
-                    Curse(magic, spellTargetLock ? (target != null ? target.CurrentLocation : location) : location, out cast);
                     break;
                 case Spell.召唤骨龙: // 召唤骨龙
                     SummonHolyDeva(magic);
                     break;
-                case Spell.心灵启示_76: // 幻象术
-                    Hallucination(target, magic);
-                    break;
-                case Spell.能量护盾: // 能量护盾
-                    EnergyShield(target, magic, out cast);
-                    break;
-                case Spell.终极强化: // 强化术
-                    UltimateEnhancer(target, magic, out cast);
-                    break;
-                case Spell.瘟疫: // 瘟疫术
-                    Plague(magic, spellTargetLock ? (target != null ? target.CurrentLocation : location) : location, out cast);
-                    break;
-                case Spell.疾风步: // 疾风步
-                    SwiftFeet(magic, out cast);
-                    break;
-                case Spell.月光: // 月光斩
-                    MoonLight(magic);
-                    break;
                 case Spell.玄冰刃: // 陷阱
                     Trap(magic, target, out cast);
                     break;
-                case Spell.cat舌: // 猫舌
-                    CatTongue(target, magic);
-                    break;
                 case Spell.噬魂毒: // 毒剑
                     PoisonSword(magic);
-                    break;
-                case Spell.暗黑化身: // 暗影术
-                    DarkBody(target, magic);
                     break;
                 case Spell.十步一杀: // 十步一杀
                     FlashDash(magic);
                     magic.CastTime = Envir.Time;  // 位移技能不走通用尾部，需在此记 CD 起始
                     return;
-                case Spell.新月斩: // 新月斩
-                    CrescentSlash(magic);
-                    break;
-                case Spell.直射击: // 直射击
-                    if (!StraightShot(target, magic)) targetID = 0;
-                    break;
-                case Spell.双箭: // 双重射击
-                    if (!DoubleShot(target, magic)) targetID = 0;
-                    break;
-                case Spell.后退: // 后跃
-                    BackStep(magic);
-                    return;
-                case Spell.爆炸陷阱: // 爆炸陷阱
-                    ExplosiveTrap(magic, Front);
-                    break;
-                case Spell.延迟爆炸: // 延迟爆炸
-                    if (!DelayedExplosion(target, magic)) targetID = 0;
-                    break;
-                case Spell.集中: // 集中
-                    Concentration(magic);
-                    break;
-                case Spell.元素射击: // 元素箭
-                    if (!ElementalShot(target, magic)) targetID = 0;
-                    break;
-                case Spell.元素屏障: // 元素屏障
-                    ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, magic, magic.GetPower(GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]))));
-                    break;
-                case Spell.束缚射击: // 束缚箭
-                    BindingShot(magic, target, out cast);
-                    break;
-                case Spell.召唤吸血鬼: // 召唤吸血鬼
-                case Spell.召唤蟾蜍: // 召唤蟾蜍
-                case Spell.召唤蛇: // 召唤蛇
-                    ArcherSummon(magic, target, location);
-                    break;
-                case Spell.石陷阱: // 石陷阱
-                    ArcherSummonStone(magic, spellTargetLock ? (target != null ? target.CurrentLocation : location) : location, out cast);
-                    break;
-                case Spell.吸血箭: // 吸血箭
-                case Spell.毒箭: // 毒箭
-                case Spell.残废射击: // 残废箭
-                    SpecialArrowShot(target, magic);
-                    break;
-                case Spell.凝固汽油弹: // 燃烧箭
-                    NapalmShot(target, magic);
-                    break;
-                case Spell.天人合一: // 天人合一
-                    OneWithNature(target, magic);
-                    break;
-                case Spell.月雾: // 月雾
-                    MoonMist(magic);
-                    break;
-                case Spell.治疗圈: // 治愈术（范围）
-                    HealingCircle(magic, spellTargetLock ? (target != null ? target.CurrentLocation : location) : location);
-                    break;
 
                 //Custom Spells
-                case Spell.传送门: // 传送门
-                    Portal(magic, location, out cast);
-                    break;
-                case Spell.流星雨: // 流星雨
-                    if (!MeteorShower(target, magic)) targetID = 0;
-                    return;
-                case Spell.火弹跳: // 火焰弹
-                    if (!FireBounce(target, magic, this)) targetID = 0;
-                    break;
                 default:
                     cast = false;
                     break;
@@ -3850,7 +3662,7 @@ namespace Server.MirObjects
         }
         public void GatherElement()
         {
-            MagicInfoRunItem magic = GetMagic(Spell.冥想);
+            MagicInfoRunItem magic = GetMagic(Spell.无);
 
             if (magic == null) return;
 
@@ -3859,7 +3671,7 @@ namespace Server.MirObjects
 
             if (HasBuff(BuffType.Concentration, out Buff concentration) && !concentration.Get<bool>("Interrupted"))
             {
-                magic = GetMagic(Spell.集中);
+                magic = GetMagic(Spell.无);
 
                 if (magic != null)
                 {
@@ -3873,7 +3685,7 @@ namespace Server.MirObjects
                 if (rnd >= (8 - meditationLvl - concentrateChance))
                 {
                     ObtainElement(false);
-                    LevelMagic(GetMagic(Spell.冥想));
+                    LevelMagic(GetMagic(Spell.无));
                 }
             }
         }
@@ -3882,7 +3694,7 @@ namespace Server.MirObjects
             int orbType = 0;
             int meditateLevel = 0;
 
-            MagicInfoRunItem spell = GetMagic(Spell.冥想);
+            MagicInfoRunItem spell = GetMagic(Spell.无);
 
             if (spell == null)
             {
@@ -3913,14 +3725,6 @@ namespace Server.MirObjects
             {
                 HasElemental = false;
                 ElementsLevel++;
-
-                if (Settings.GatherOrbsPerLevel)//Meditation Orbs per level
-                    if (ElementsLevel > Settings.OrbsExpList[GetMagic(Spell.冥想).Level])
-                    {
-                        HasElemental = true;
-                        ElementsLevel = (int)Settings.OrbsExpList[GetMagic(Spell.冥想).Level];
-                        return;
-                    }
 
                 if (ElementsLevel >= Settings.OrbsExpList[0]) HasElemental = true;
                 for (int i = 0; i <= Settings.OrbsExpList.Count - 1; i++)
@@ -4705,7 +4509,7 @@ namespace Server.MirObjects
 
                 SpellObject ob = new SpellObject
                 {
-                    Spell = Spell.重生,
+                    Spell = Spell.无,
                     ExpireTime = ExpireTime,
                     TickSpeed = 1000,
                     Caster = this,
@@ -5380,7 +5184,7 @@ namespace Server.MirObjects
 
             if (Functions.InRange(CurrentLocation, target.CurrentLocation, 1) == false) return;
             if (Envir.Random.Next(10) > magic.Level + 6) return;
-            Enqueue(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.反击, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = GetMagic(Spell.反击).Level, SelfBroadcast = true });
+            Enqueue(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = magic.Spell, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SelfBroadcast = true });
             DelayedAction action = new DelayedAction(DelayedType.Damage, AttackTime, target, damageFinal, DefenceType.AC, true);
             ActionList.Add(action);
             LevelMagic(magic);
@@ -5657,7 +5461,7 @@ namespace Server.MirObjects
         #region Archer Skills
         private int ApplyArcherState(int damage)
         {
-            MagicInfoRunItem magic = GetMagic(Spell.精神状态);
+            MagicInfoRunItem magic = GetMagic(Spell.无);
 
             if (magic != null)
             {
@@ -5785,7 +5589,7 @@ namespace Server.MirObjects
         {
             int freeTrapSpot = -1;
 
-            var trapIDs = CurrentMap.GetSpellObjects(Spell.爆炸陷阱, this).Select(x => x.ExplosiveTrapID).Distinct();
+            var trapIDs = CurrentMap.GetSpellObjects(Spell.无, this).Select(x => x.ExplosiveTrapID).Distinct();
 
             var max = magic.Level + 1;
 
@@ -5947,7 +5751,7 @@ namespace Server.MirObjects
 
             if (!CurrentMap.ValidPoint(location)) return;
 
-            var portalCount = Envir.Spells.Count(x => x.Spell == Spell.传送门 && x.Caster == this);
+            var portalCount = Envir.Spells.Count(x => x.Spell == Spell.无 && x.Caster == this);
 
             if (portalCount == 2) return;
 
@@ -6014,7 +5818,7 @@ namespace Server.MirObjects
             }
 
             Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = magic.Spell, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
-            Enqueue(new S.Magic { Spell = Spell.流星雨, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
+            Enqueue(new S.Magic { Spell = Spell.无, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + delay, magic, damage, target, target.CurrentLocation);
             ActionList.Add(action);
@@ -6076,43 +5880,11 @@ namespace Server.MirObjects
                 case Spell.雷电术: // 雷电术
                 case Spell.灵魂火符: // 灵魂火符
                 case Spell.灭天火: // 灭天火
-                case Spell.直射击: // 直射击
-                case Spell.双箭: // 双重射击
-                case Spell.流星雨: // 流星雨
-                    value = (int)data[1];
-                    target = (MapObject)data[2];
-                    targetLocation = (Point)data[3];
-
-                    if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null || !Functions.InRange(target.CurrentLocation, targetLocation, 2)) return;
-                    if (target.Attacked(this, value, DefenceType.MAC, false) > 0) LevelMagic(magic);
-                    break;
 
                 #endregion
 
                 #region FireBounce
 
-                case Spell.火弹跳: // 火焰弹
-                    value = (int)data[1];
-                    target = (MapObject)data[2];
-                    targetLocation = (Point)data[3];
-                    int bounce = (int)data[4];
-
-                    if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null || !Functions.InRange(target.CurrentLocation, targetLocation, 2)) return;
-                    if (target.Attacked(this, value, DefenceType.MAC, false) > 0) LevelMagic(magic);
-
-                    if (target.Race == ObjectType.Monster)
-                    {
-                        var targets = ((MonsterObject)target).FindAllNearby(3, target.CurrentLocation).Where(x => x != target && x.IsAttackTarget(this) && target.CanFly(x.CurrentLocation)).ToList();
-
-                        if (targets.Count > 0)
-                        {
-                            var nextTarget = targets[Envir.Random.Next(targets.Count)];
-
-                            this.FireBounce(nextTarget, magic, target, --bounce);
-                        }
-                    }
-
-                    break;
 
                 #endregion
 
@@ -6188,11 +5960,6 @@ namespace Server.MirObjects
 
                 #region ElectricShock
 
-                case Spell.电击: // 电击
-                    monster = (MonsterObject)data[1];
-                    if (monster == null || !monster.IsAttackTarget(this) || monster.CurrentMap != CurrentMap || monster.Node == null) return;
-                    ElectricShock(monster, magic);
-                    break;
 
                 #endregion
 
@@ -6235,19 +6002,6 @@ namespace Server.MirObjects
                 #endregion
 
                 #region StormEscape
-                case Spell.风暴逃脱: // 风暴逃脱
-                    location = (Point)data[1];
-                    if (CurrentMap.Info.NoTeleport)
-                    {
-                        ReceiveChat(LanguageMgr.Get("YouCannotTeleportOnMap"), ChatType.System);
-                        return;
-                    }
-                    if (!CurrentMap.ValidPoint(location) || Envir.Random.Next(4) >= magic.Level + 1 || !Teleport(CurrentMap, location, false)) return;
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.StormEscape }, CurrentLocation);
-
-                    AddBuff(BuffType.TemporalFlux, this, Settings.Second * 30, new Stats { [Stat.TeleportManaPenaltyPercent] = 30 });
-                    LevelMagic(magic);
-                    break;
                 #endregion
 
                 #region Teleport
@@ -6269,23 +6023,6 @@ namespace Server.MirObjects
 
                 #region Blink
 
-                case Spell.瞬移: // 瞬移
-                    {
-                        location = (Point)data[1];
-                        if (CurrentMap.Info.NoTeleport)
-                        {
-                            ReceiveChat(LanguageMgr.Get("YouCannotTeleportOnMap"), ChatType.System);
-                            return;
-                        }
-                        byte teleportRange = OriginSkillData.GetRange(magic.Info);
-                        if (teleportRange > 0 && Functions.InRange(CurrentLocation, location, teleportRange) == false) return;
-                        if (!CurrentMap.ValidPoint(location) || Envir.Random.Next(4) >= magic.Level + 1 || !Teleport(CurrentMap, location, false)) return;
-                        CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Teleport }, CurrentLocation);
-                        LevelMagic(magic);
-
-                        AddBuff(BuffType.TemporalFlux, this, Settings.Second * 30, new Stats { [Stat.TeleportManaPenaltyPercent] = 30 });
-                    }
-                    break;
 
                 #endregion
 
@@ -6305,50 +6042,20 @@ namespace Server.MirObjects
 
                 #region Haste
 
-                case Spell.加速: // 疾速
-                    {
-                        AddBuff(BuffType.Haste, this, (Settings.Second * 25) + (Settings.Second * magic.Level * 15), new Stats { [Stat.AttackSpeed] = (magic.Level * 2) + 2 });
-                        LevelMagic(magic);
-                    }
-                    break;
 
                 #endregion
 
                 #region Fury
 
-                case Spell.狂暴: // 狂暴
-                    {
-                        AddBuff(BuffType.Fury, this, (Settings.Second * 60) + (magic.Level * 10000), new Stats { [Stat.AttackSpeed] = 4 });
-                        LevelMagic(magic);
-                    }
-                    break;
 
                 #endregion
 
                 #region ImmortalSkin
 
-                case Spell.金刚不坏: // 金刚护体
-                    {
-                        var stats = new Stats
-                        {
-                            [Stat.MaxDC] = (int)Math.Round(Stats[Stat.MaxDC] * (0.05 + (0.01 * magic.Level))) * -1,
-                            [Stat.MaxAC] = (int)Math.Round(Stats[Stat.MaxAC] * (0.10 + (0.07 * magic.Level)))
-                        };
-
-                        AddBuff(BuffType.ImmortalSkin, this, (Settings.Second * 60) + (magic.Level * 1000), stats);
-                        LevelMagic(magic);
-                    }
-                    break;
                 #endregion
 
                 #region LightBody
 
-                case Spell.轻身术: // 轻身术
-                    {
-                        AddBuff(BuffType.LightBody, this, (magic.Level + 1) * (Settings.Second * 30), new Stats { [Stat.Agility] = (magic.Level + 1) * 2 });
-                        LevelMagic(magic);
-                    }
-                    break;
 
                 #endregion
 
@@ -6367,74 +6074,16 @@ namespace Server.MirObjects
 
                 #region TurnUndead
 
-                case Spell.驱魔: // 驱尸术（复活死尸）
-                    {
-                        monster = (MonsterObject)data[1];
-                        if (monster == null || !monster.IsAttackTarget(this) || monster.CurrentMap != CurrentMap || monster.Node == null) return;
-                        monster.LastHitter = this;
-                        monster.LastHitTime = Envir.Time + 5000;
-                        monster.EXPOwner = this;
-                        monster.EXPOwnerTime = Envir.Time + 5000;
-                        monster.Die();
-                        LevelMagic(magic);
-                    }
-                    break;
 
                 #endregion
 
                 #region MagicBooster
 
-                case Spell.魔力增幅: // 魔法强化
-                    {
-                        var stats = new Stats
-                        {
-                            [Stat.MinMC] = (int)data[1],
-                            [Stat.MaxMC] = (int)data[1],
-                            [Stat.ManaPenaltyPercent] = 6 + magic.Level
-                        };
-
-                        AddBuff(BuffType.MagicBooster, this, Settings.Second * 60, stats, true);
-                        LevelMagic(magic);
-                    }
-                    break;
 
                 #endregion
 
                 #region Purification
 
-                case Spell.净化: // 净化术
-                    target = (MapObject)data[1];
-
-                    if (target == null || !target.IsFriendlyTarget(this) || target.CurrentMap != CurrentMap || target.Node == null) return;
-                    if (Envir.Random.Next(4) > magic.Level) return;
-
-                    for (int i = 0; i < target.Buffs.Count; i++)
-                    {
-                        var buff = target.Buffs[i];
-
-                        if (!buff.Properties.HasFlag(BuffProperty.Debuff)) continue;
-
-                        target.RemoveBuff(buff.Type);
-                    }
-
-                    if (target.PoisonList.Any(x => x.PType == PoisonType.DelayedExplosion))
-                    {
-                        target.ExplosionInflictedTime = 0;
-                        target.ExplosionInflictedStage = 0;
-
-                        if (target.ObjectID == ObjectID)
-                        {
-                            Enqueue(new S.RemoveDelayedExplosion { ObjectID = target.ObjectID });
-                        }
-
-                        target.Broadcast(new S.RemoveDelayedExplosion { ObjectID = target.ObjectID });
-                    }
-
-                    target.PoisonList.Clear();
-                    target.OperateTime = 0;
-
-                    LevelMagic(magic);
-                    break;
 
                 #endregion
 
@@ -6458,457 +6107,47 @@ namespace Server.MirObjects
 
                 #region Reincarnation
 
-                case Spell.重生: // 重生术
-
-                    if (ReincarnationReady)
-                    {
-                        ReincarnationTarget.Enqueue(new S.RequestReincarnation { });
-                        LevelMagic(magic);
-                    }
-                    break;
 
                 #endregion
 
                 #region Entrapment
 
-                case Spell.困魔咒: // 困魔咒
-                    value = (int)data[1];
-                    target = (MapObject)data[2];
-
-                    if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null || target.Race != ObjectType.Monster ||
-                        Functions.MaxDistance(CurrentLocation, target.CurrentLocation) > 7 || target.Level >= Level + 5 + Envir.Random.Next(8)) return;
-
-                    MirDirection pulldirection = (MirDirection)((byte)(Direction - 4) % 8);
-                    int pulldistance = 0;
-                    if ((byte)pulldirection % 2 > 0)
-                        pulldistance = Math.Max(0, Math.Min(Math.Abs(CurrentLocation.X - target.CurrentLocation.X), Math.Abs(CurrentLocation.Y - target.CurrentLocation.Y)));
-                    else
-                        pulldistance = pulldirection == MirDirection.Up || pulldirection == MirDirection.Down ? Math.Abs(CurrentLocation.Y - target.CurrentLocation.Y) - 2 : Math.Abs(CurrentLocation.X - target.CurrentLocation.X) - 2;
-
-                    int levelgap = target.Race == ObjectType.Player ? Level - target.Level + 4 : Level - target.Level + 9;
-                    if (Envir.Random.Next(30) >= ((magic.Level + 1) * 3) + levelgap) return;
-
-                    int duration = target.Race == ObjectType.Player ? (int)Math.Round((magic.Level + 1) * 1.6) : (int)Math.Round((magic.Level + 1) * 0.8);
-                    if (duration > 0) target.ApplyPoison(new Poison { PType = PoisonType.Paralysis, Duration = duration, TickSpeed = 1000 }, this);
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.Entrapment }, target.CurrentLocation);
-                    if (target.Pushed(this, pulldirection, pulldistance) > 0) LevelMagic(magic);
-                    break;
 
                 #endregion
 
                 #region Hallucination
 
-                case Spell.心灵启示_76: // 幻象术
-                    value = (int)data[1];
-                    target = (MapObject)data[2];
-
-                    if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null ||
-                        Functions.MaxDistance(CurrentLocation, target.CurrentLocation) > 7 || Envir.Random.Next(Level + 20 + magic.Level * 5) <= target.Level + 10) return;
-                    item = GetAmulet(1);
-                    if (item == null) return;
-
-                    ((MonsterObject)target).HallucinationTime = Envir.Time + (Envir.Random.Next(20) + 10) * 1000;
-                    target.Target = null;
-
-                    ConsumeItem(item, 1);
-
-                    LevelMagic(magic);
-                    break;
 
                 #endregion
 
                 #region PetEnhancer
 
-                case Spell.宠物强化: // 宠物强化
-                    {
-                        value = (int)data[1];
-                        target = (MonsterObject)data[2];
-
-                        if (target.Node == null) return;
-
-                        int dcInc = 2 + target.Level * 2;
-                        int acInc = 4 + target.Level;
-
-                        var stats = new Stats
-                        {
-                            [Stat.MinDC] = dcInc,
-                            [Stat.MaxDC] = dcInc,
-                            [Stat.MinAC] = acInc,
-                            [Stat.MaxAC] = acInc
-                        };
-
-                        target.AddBuff(BuffType.PetEnhancer, this, (Settings.Second * value), stats);
-                        LevelMagic(magic);
-                    }
-                    break;
 
                 #endregion
 
                 #region CatTongue 
-                case Spell.cat舌: // 猫舌
-                    value = (int)data[1];
-                    target = (MapObject)data[2];
-
-                    if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null) return;
-                    if (target.Attacked(this, value, DefenceType.AC, false) > 0)
-                    {
-                        int rnd = Envir.Random.Next(10);
-                        if (rnd >= 8)
-                        {
-                            if (target.Race == ObjectType.Player && Settings.PvpCanFreeze)
-                                target.ApplyPoison(new Poison { PType = PoisonType.Frozen, Duration = (magic.Level + 1) * 3, TickSpeed = 1000 }, this);
-                            else
-                                rnd -= 4;
-                        }
-
-                        if (rnd <= 4)
-                            target.ApplyPoison(new Poison { PType = PoisonType.Stun, Duration = (magic.Level + 1) * 3, TickSpeed = 1000 }, this);
-                        else if (rnd <= 7)
-                            target.ApplyPoison(new Poison { PType = PoisonType.Slow, Duration = (magic.Level + 1) * 3, TickSpeed = 1000 }, this);
-
-                        LevelMagic(magic);
-                    }
-                    break;
                 #endregion
 
                 #region ElementalBarrier, ElementalShot
 
-                case Spell.元素屏障: // 元素屏障
-                    {
-                        if (HasBuff(BuffType.ElementalBarrier, out _)) return;
 
-                        if (!HasElemental)
-                        {
-                            ObtainElement(true);
-                            LevelMagic(magic);
-                            return;
-                        }
-
-                        int barrierPower = GetElementalOrbPower(true);//defensive orbpower
-                                                                      //destroy orbs
-                        ElementsLevel = 0;
-                        ObtainElement(false);
-                        LevelMagic(magic);
-
-                        AddBuff(BuffType.ElementalBarrier, this, Settings.Second * ((int)data[1] + barrierPower), new Stats { [Stat.DamageReductionPercent] = (magic.Level + 1) * 10 });
-                        CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.ElementalBarrierUp }, CurrentLocation);
-                    }
-                    break;
-
-                case Spell.元素射击: // 元素箭
-                    value = (int)data[1];
-                    target = (MapObject)data[2];
-                    targetLocation = (Point)data[3];
-
-                    if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null || !Functions.InRange(target.CurrentLocation, targetLocation, 2))
-                    {
-                        //destroy orbs
-                        ElementsLevel = 0;
-                        ObtainElement(false);//update and send to client
-                        return;
-                    }
-                    if (target.Attacked(this, value, DefenceType.MAC, false) > 0)
-                        LevelMagic(magic);
-                    DoKnockback(target, magic);//ElementalShot - Knockback
-
-                    //destroy orbs
-                    ElementsLevel = 0;
-                    ObtainElement(false);//update and send to client
-                    break;
 
                 #endregion
 
                 #region DelayedExplosion
 
-                case Spell.延迟爆炸: // 延迟爆炸
-                    value = (int)data[1];
-                    target = (MapObject)data[2];
-                    targetLocation = (Point)data[3];
-
-                    if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null || !Functions.InRange(target.CurrentLocation, targetLocation, 2)) return;
-                    if (target.Attacked(this, value, DefenceType.MAC, false) > 0) LevelMagic(magic);
-
-                    target.ApplyPoison(new Poison
-                    {
-                        Duration = (value * 2) + (magic.Level + 1) * 7,
-                        Owner = this,
-                        PType = PoisonType.DelayedExplosion,
-                        TickSpeed = 2000,
-                        Value = value
-                    }, this);
-
-                    target.OperateTime = 0;
-                    LevelMagic(magic);
-                    break;
 
                 #endregion
 
                 #region BindingShot
 
-                case Spell.束缚射击: // 束缚箭
-                    value = (int)data[1];
-                    target = (MapObject)data[2];
-                    targetLocation = (Point)data[3];
-
-                    if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null || !Functions.InRange(target.CurrentLocation, targetLocation, 2)) return;
-                    if (((MonsterObject)target).ShockTime >= Envir.Time) return;//Already shocked
-
-                    Point place = target.CurrentLocation;
-                    MonsterObject centerTarget = null;
-
-                    for (int y = place.Y - 1; y <= place.Y + 1; y++)
-                    {
-                        if (y < 0) continue;
-                        if (y >= CurrentMap.Height) break;
-
-                        for (int x = place.X - 1; x <= place.X + 1; x++)
-                        {
-                            if (x < 0) continue;
-                            if (x >= CurrentMap.Width) break;
-
-                            Cell cell = CurrentMap.GetCell(x, y);
-
-                            if (!cell.Valid || cell.Objects == null) continue;
-
-                            for (int i = 0; i < cell.Objects.Count; i++)
-                            {
-                                MapObject targetob = cell.Objects[i];
-
-                                if (y == place.Y && x == place.X && targetob.Race == ObjectType.Monster)
-                                {
-                                    centerTarget = (MonsterObject)targetob;
-                                }
-
-                                switch (targetob.Race)
-                                {
-                                    case ObjectType.Monster:
-                                        if (targetob == null || !targetob.IsAttackTarget(this) || targetob.Node == null || targetob.Level > this.Level + 2) continue;
-
-                                        MonsterObject mobTarget = (MonsterObject)targetob;
-
-                                        if (centerTarget == null) centerTarget = mobTarget;
-
-                                        mobTarget.ShockTime = Envir.Time + value;
-                                        mobTarget.Target = null;
-                                        break;
-                                }
-                            }
-                        }
-                    }
-
-                    if (centerTarget == null) return;
-
-                    //only the centertarget holds the effect
-                    centerTarget.BindingShotCenter = true;
-                    centerTarget.Broadcast(new S.SetBindingShot { ObjectID = centerTarget.ObjectID, Enabled = true, Value = value });
-
-                    LevelMagic(magic);
-                    break;
 
                 #endregion
 
                 #region VampireShot, PoisonShot, CrippleShot
-                case Spell.吸血箭: // 吸血箭
-                case Spell.毒箭: // 毒箭
-                case Spell.残废射击: // 残废箭
-                    value = (int)data[1];
-                    target = (MapObject)data[2];
-                    targetLocation = (Point)data[3];
-
-                    if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null || !Functions.InRange(target.CurrentLocation, targetLocation, 2)) return;
-                    if (target.Attacked(this, value, DefenceType.MAC, false) == 0) return;
-
-                    int buffTime = 5 + (5 * magic.Level);
-
-                    bool hasVampBuff = HasBuff(BuffType.VampireShot, out _);
-                    bool hasPoisonBuff = HasBuff(BuffType.PoisonShot, out _);
-
-                    bool doVamp = false, doPoison = false;
-                    if (magic.Spell == Spell.吸血箭)
-                    {
-                        doVamp = true;
-                        if (!hasVampBuff && !hasPoisonBuff && (Envir.Random.Next(20) >= 8))//40% chance
-                        {
-                            AddBuff(BuffType.VampireShot, this, Settings.Second * buffTime, new Stats());
-                            BroadcastInfo();
-                        }
-                    }
-                    if (magic.Spell == Spell.毒箭)
-                    {
-                        doPoison = true;
-                        if (!hasPoisonBuff && !hasVampBuff && (Envir.Random.Next(20) >= 8))//40% chance
-                        {
-                            AddBuff(BuffType.PoisonShot, this, Settings.Second * buffTime, new Stats());
-                            BroadcastInfo();
-                        }
-                    }
-                    if (magic.Spell == Spell.残废射击)
-                    {
-                        if (hasVampBuff || hasPoisonBuff)
-                        {
-                            place = target.CurrentLocation;
-                            for (int y = place.Y - 1; y <= place.Y + 1; y++)
-                            {
-                                if (y < 0) continue;
-                                if (y >= CurrentMap.Height) break;
-                                for (int x = place.X - 1; x <= place.X + 1; x++)
-                                {
-                                    if (x < 0) continue;
-                                    if (x >= CurrentMap.Width) break;
-                                    Cell cell = CurrentMap.GetCell(x, y);
-                                    if (!cell.Valid || cell.Objects == null) continue;
-                                    for (int i = 0; i < cell.Objects.Count; i++)
-                                    {
-                                        MapObject targetob = cell.Objects[i];
-                                        if (targetob.Race != ObjectType.Monster && targetob.Race != ObjectType.Player) continue;
-                                        if (targetob == null || !targetob.IsAttackTarget(this) || targetob.Node == null) continue;
-                                        if (targetob.Dead) continue;
-
-                                        if (hasVampBuff)//Vampire Effect
-                                        {
-                                            //cancel out buff
-                                            AddBuff(BuffType.VampireShot, this, 0, new Stats());
-
-                                            target.Attacked(this, value, DefenceType.MAC, false);
-                                            if (VampAmount == 0) VampTime = Envir.Time + Settings.Second;
-                                            VampAmount += (ushort)(value * (magic.Level + 1) * 0.25F);
-                                        }
-                                        if (hasPoisonBuff)//Poison Effect
-                                        {
-                                            //cancel out buff
-                                            AddBuff(BuffType.PoisonShot, this, 0, new Stats());
-
-                                            targetob.ApplyPoison(new Poison
-                                            {
-                                                Duration = (value * 2) + (magic.Level + 1) * 7,
-                                                Owner = this,
-                                                PType = PoisonType.Green,
-                                                TickSpeed = 2000,
-                                                Value = value / 25 + magic.Level + 1 + Envir.Random.Next(Stats[Stat.PoisonAttack])
-                                            }, this);
-                                            targetob.OperateTime = 0;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    else
-                    {
-                        if (doVamp)//Vampire Effect
-                        {
-                            if (VampAmount == 0) VampTime = Envir.Time + 1000;
-                            VampAmount += (ushort)(value * (magic.Level + 1) * 0.25F);
-                        }
-                        if (doPoison)//Poison Effect
-                        {
-                            target.ApplyPoison(new Poison
-                            {
-                                Duration = (value * 2) + (magic.Level + 1) * 7,
-                                Owner = this,
-                                PType = PoisonType.Green,
-                                TickSpeed = 2000,
-                                Value = value / 25 + magic.Level + 1 + Envir.Random.Next(Stats[Stat.PoisonAttack])
-                            }, this);
-                            target.OperateTime = 0;
-                        }
-                    }
-
-                    LevelMagic(magic);
-                    break;
                 #endregion
 
                 #region ArcherSummons
-                case Spell.召唤吸血鬼: // 召唤吸血鬼
-                case Spell.召唤蟾蜍: // 召唤蟾蜍
-                case Spell.召唤蛇: // 召唤蛇
-                    value = (int)data[1];
-                    location = (Point)data[2];
-                    target = (MapObject)data[3];
-
-                    int SummonType = 0;
-                    switch (magic.Spell)
-                    {
-                        case Spell.召唤吸血鬼: // 召唤吸血鬼
-                            SummonType = 1;
-                            break;
-                        case Spell.召唤蟾蜍: // 召唤蟾蜍
-                            SummonType = 2;
-                            break;
-                        case Spell.召唤蛇: // 召唤蛇
-                            SummonType = 3;
-                            break;
-                    }
-                    if (SummonType == 0) return;
-
-                    for (int i = 0; i < Pets.Count; i++)
-                    {
-                        monster = Pets[i];
-                        if ((monster.Info.Name != (SummonType == 1 ? Settings.VampireName : (SummonType == 2 ? Settings.ToadName : Settings.SnakeTotemName))) || monster.Dead) continue;
-                        if (monster.Node == null) continue;
-                        monster.ActionList.Add(new DelayedAction(DelayedType.Recall, Envir.Time + 500, target));
-                        monster.Target = target;
-                        return;
-                    }
-
-                    if (Pets.Count(x => x.Race == ObjectType.Monster) >= 2) return;
-
-                    //left it in for future summon amulets
-                    //UserItem item = GetAmulet(5);
-                    //if (item == null) return;
-
-                    MonsterInfoTable info = Envir.GetMonsterInfo((SummonType == 1 ? Settings.VampireName : (SummonType == 2 ? Settings.ToadName : Settings.SnakeTotemName)));
-                    if (info == null) return;
-
-                    LevelMagic(magic);
-                    //ConsumeItem(item, 5);
-
-                    monster = MonsterObject.GetMonster(info);
-                    monster.PetLevel = magic.Level;
-                    monster.Master = this;
-                    monster.MaxPetLevel = (byte)(1 + magic.Level * 2);
-                    monster.Direction = Direction;
-                    monster.ActionTime = Envir.Time + 1000;
-                    monster.Target = target;
-
-                    if (SummonType == 1)
-                        ((Monsters.VampireSpider)monster).AliveTime = Envir.Time + ((magic.Level * 1500) + 15000);
-                    if (SummonType == 2)
-                        ((Monsters.SpittingToad)monster).AliveTime = Envir.Time + ((magic.Level * 2000) + 25000);
-                    if (SummonType == 3)
-                        ((Monsters.SnakeTotem)monster).AliveTime = Envir.Time + ((magic.Level * 1500) + 20000);
-
-                    //Pets.Add(monster);
-
-                    DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + 500, this, magic, monster, location);
-                    CurrentMap.ActionList.Add(action);
-                    break;
-                case Spell.石陷阱: // 石陷阱
-                    {
-                        duration = (int)data[1];
-                        location = (Point)data[2];
-
-                        if (Pets.Where(x => x.Race == ObjectType.Monster).Count() >= magic.Level + 1) return;
-
-                        MonsterInfoTable mInfo = Envir.GetMonsterInfo(Settings.StoneName);
-                        if (mInfo == null) return;
-
-                        LevelMagic(magic);
-
-                        monster = MonsterObject.GetMonster(mInfo);
-
-                        monster.Master = this;
-                        monster.MaxPetLevel = (byte)(1 + magic.Level * 2);
-                        monster.Direction = Direction;
-                        monster.ActionTime = Envir.Time + 1000;
-
-                        StoneTrap st = monster as StoneTrap;
-                        st.DieTime = Envir.Time + duration;
-
-                        DelayedAction act = new DelayedAction(DelayedType.Magic, Envir.Time + 500, this, magic, monster, location);
-                        CurrentMap.ActionList.Add(act);
-                        break;
-                    }
                 #endregion
 
                 #region SlashingBurst
@@ -6969,12 +6208,12 @@ namespace Server.MirObjects
                 S.ObjectEffect p = new S.ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.FatalSword };
                 CurrentMap.Broadcast(p, target.CurrentLocation);
                 FatalSword = false;
-                var magic = GetMagic(Spell.致命剑);
+                var magic = GetMagic(Spell.无);
                 if (magic != null) LevelMagic(magic);
             }
             if (runMagic != null && finalHit)
             {
-                if (runMagic.Spell == Spell.双烈火剑)
+                if (runMagic.Spell == Spell.无)
                 {
                     if ((((target.Race != ObjectType.Player) || Settings.PvpCanResistPoison) &&
                         (Envir.Random.Next(Settings.PoisonAttackWeight) >= target.Stats[Stat.PoisonResist])) &&
@@ -7145,7 +6384,7 @@ namespace Server.MirObjects
             if (canLevel && total >= need)
             {
                 magic.Level++;
-                magic.Experience = magic.Level >= 3 ? (ushort)0 : (ushort)(total - need);
+                magic.Experience = magic.Level >= magic.MaxLevel ? (ushort)0 : (ushort)(total - need);
                 RefreshStats();
             }
             else
@@ -7399,7 +6638,7 @@ namespace Server.MirObjects
             ActiveBlizzard = false;
             ActiveReincarnation = false;
 
-            CounterAttackCast(GetMagic(Spell.反击), LastHitter);
+            CounterAttackCast(GetMagic(Spell.无), LastHitter);
 
             Enqueue(new S.Struck { AttackerID = attacker.ObjectID });
             Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
@@ -7489,7 +6728,7 @@ namespace Server.MirObjects
             ActiveBlizzard = false;
             ActiveReincarnation = false;
 
-            CounterAttackCast(GetMagic(Spell.反击), LastHitter);
+            CounterAttackCast(GetMagic(Spell.无), LastHitter);
 
             if (StruckTime < Envir.Time)
             {
@@ -8727,24 +7966,6 @@ namespace Server.MirObjects
                 case Spell.半月弯刀: // 半月弯刀
                     Info.HalfMoon = state == SpellToggleState.None ? !Info.HalfMoon : use;
                     break;
-                case Spell.双半月: // 半月弯刀（双）
-                    Info.CrossHalfMoon = state == SpellToggleState.None ? !Info.CrossHalfMoon : use;
-                    break;
-                case Spell.双斩: // 双斩
-                    Info.DoubleSlash = state == SpellToggleState.None ? !Info.DoubleSlash : use;
-                    break;
-                case Spell.双烈火剑: // 双烈火剑
-                    if (TwinDrakeBlade) return;
-                    magic = GetMagic(spell);
-                    if (magic == null) return;
-                    cost = magic.GetMpCost();
-                    if (cost >= MP) return;
-
-                    TwinDrakeBlade = true;
-                    ChangeMP(-cost);
-
-                    Enqueue(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell });
-                    break;
                 case Spell.烈火剑法: // 烈火剑法
                     if (FlamingSword || Envir.Time < FlamingSwordTime) return;
                     magic = GetMagic(spell);
@@ -8756,32 +7977,6 @@ namespace Server.MirObjects
                     FlamingSwordTime = Envir.Time + 10000;
                     Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.烈火剑法, CanUse = true });
                     ChangeMP(-cost);
-                    break;
-                case Spell.反击: // 反击
-                    if (CounterAttack || Envir.Time < CounterAttackTime) return;
-                    magic = GetMagic(spell);
-                    if (magic == null) return;
-                    cost = magic.GetMpCost();
-                    if (cost >= MP) return;
-
-                    CounterAttack = true;
-                    CounterAttackTime = Envir.Time + (Settings.Second * 7);
-
-                    var stats = new Stats
-                    {
-                        [Stat.MinAC] = 11 + magic.Level * 3,
-                        [Stat.MinMAC] = 11 + magic.Level * 3,
-                        [Stat.MaxAC] = 11 + magic.Level * 3,
-                        [Stat.MaxMAC] = 11 + magic.Level * 3,
-                    };
-
-                    AddBuff(BuffType.CounterAttack, this, Settings.Second * 7, stats);
-                    ChangeMP(-cost);
-                    break;
-                case Spell.精神状态: // 精神状态
-                    Info.MentalState = (byte)((Info.MentalState + 1) % 3);
-
-                    ShowMentalState();
                     break;
             }
         }
@@ -8883,3 +8078,4 @@ namespace Server.MirObjects
         #endregion
     }
 }
+

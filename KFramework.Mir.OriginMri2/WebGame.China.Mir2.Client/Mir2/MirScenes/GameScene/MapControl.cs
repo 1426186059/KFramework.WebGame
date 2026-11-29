@@ -1736,10 +1736,10 @@ public sealed class MapControl : MirControl
 
             // 跳过被动/自身增益类，以及"下一击技能"（半月/刺杀/烈火等）——
             // 后者统一由 PickAutoNextAttackSpell 走普攻 C.Attack 链路，不在这里走 C.Magic 独立施法。
-            if (spell == Spell.基本剑术 || spell == Spell.攻杀剑术 || spell == Spell.致命剑 ||
-                spell == Spell.吸魔 || spell == Spell.出血 || spell == Spell.精神力战法 ||
-                spell == Spell.专注 || spell == Spell.冥想 || spell == Spell.反击 ||
-                spell == Spell.精神状态)
+            if (spell == Spell.基本剑术 || spell == Spell.攻杀剑术 || spell == Spell.无 ||
+                spell == Spell.无 || spell == Spell.无 || spell == Spell.精神力战法 ||
+                spell == Spell.无 || spell == Spell.无 || spell == Spell.无 ||
+                spell == Spell.无)
             {
                 continue;
             }
@@ -2133,17 +2133,12 @@ public sealed class MapControl : MirControl
         {
             case Spell.火球术: // 火球术
             case Spell.大火球: // 大火球
-            case Spell.电击: // 电击
             case Spell.施毒术: // 施毒术
             case Spell.雷电术: // 雷电术
             case Spell.灭天火: // 灭天火
             case Spell.灵魂火符: // 灵魂火符
-            case Spell.驱魔: // 驱尸术（复活死尸）
             case Spell.寒冰掌: // 寒冰掌
             case Spell.噬血术: // 噬血术
-            case Spell.火弹跳: // 火焰弹
-            case Spell.流星雨: // 流星雨
-                return true;
             default:
                 return false;
         }
@@ -2172,7 +2167,7 @@ public sealed class MapControl : MirControl
 
         int cost = magic.Level * magic.LevelCost + magic.BaseCost;
 
-        if (magic.Spell == Spell.瞬间移动 || magic.Spell == Spell.瞬移 || magic.Spell == Spell.风暴逃脱)
+        if (magic.Spell == Spell.瞬间移动 || magic.Spell == Spell.无 || magic.Spell == Spell.无)
         {
             if (actor.Stats[Stat.TeleportManaPenaltyPercent] > 0)
             {
@@ -2205,114 +2200,22 @@ public sealed class MapControl : MirControl
         {
             case Spell.火球术: // 火球术
             case Spell.大火球: // 大火球
-            case Spell.电击: // 电击
             case Spell.施毒术: // 施毒术
             case Spell.雷电术: // 雷电术
             case Spell.灭天火: // 灭天火
             case Spell.灵魂火符: // 灵魂火符
-            case Spell.驱魔: // 驱尸术（复活死尸）
             case Spell.寒冰掌: // 寒冰掌
             case Spell.噬血术: // 噬血术
             case Spell.心灵启示: // 心灵启示
-            case Spell.困魔咒: // 困魔咒
-            case Spell.心灵启示_76: // 幻象术
-            case Spell.暗黑化身: // 暗影术
-            case Spell.火弹跳: // 火焰弹
-            case Spell.流星雨: // 流星雨
-                // 统一取"可攻击对象"：点怪物后持续保持，不受鼠标移到技能栏影响。
-                if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
-                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
-                    target = MapObject.CanAttackTargetObject;
-                break;
-            case Spell.直射击: // 直射击
-            case Spell.双箭: // 双重射击
-            case Spell.元素射击: // 元素箭
-            case Spell.延迟爆炸: // 延迟爆炸
-            case Spell.束缚射击: // 束缚箭
-            case Spell.吸血箭: // 吸血箭
-            case Spell.毒箭: // 毒箭
-            case Spell.残废射击: // 残废箭
-            case Spell.凝固汽油弹: // 燃烧箭
-            case Spell.召唤吸血鬼: // 召唤吸血鬼
-            case Spell.召唤蟾蜍: // 召唤蟾蜍
-            case Spell.召唤蛇: // 召唤蛇
-                if (!actor.HasClassWeapon)
-                {
-                    GameScene.Scene.OutputMessage(LanguageMgr.Get("MustWearBowForSkill"));
-                    actor.ClearMagic();
-                    return;
-                }
-                if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
-                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
-                    target = MapObject.CanAttackTargetObject;
-                break;
-            case Spell.石陷阱: // 石陷阱
-                if (!User.HasClassWeapon)
-                {
-                    GameScene.Scene.OutputMessage(LanguageMgr.Get("MustWearBowForSkill"));
-                    User.ClearMagic();
-                    return;
-                }
-                if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
-                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
-                    target = MapObject.CanAttackTargetObject;
-
-                //if(magic.Spell == Spell.元素射击)
-                //{
-                //    isTargetSpell = User.HasElements;
-                //}
-
-                //switch(magic.Spell)
-                //{
-                //    case Spell.召唤吸血鬼:
-                //    case Spell.召唤蟾蜍:
-                //    case Spell.召唤蛇:
-                //        isTargetSpell = false;
-                //        break;
-                //}
-
-                break;
-            case Spell.净化: // 净化术
             case Spell.治愈术: // 治愈术
-            case Spell.终极强化: // 强化术
-            case Spell.能量护盾: // 能量护盾
-            case Spell.宠物强化: // 宠物强化
-                if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
-                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant &&
-                    !(MapObject.CanAttackTargetObject is MonsterObject monster && monster.MasterObjectId == 0))
-                    target = MapObject.CanAttackTargetObject;
-
-                if (target == null) target = User;
-                break;
             case Spell.爆裂火焰: // 爆裂火焰
             case Spell.集体隐身术: // 集体隐身术
             case Spell.火墙: // 火墙
             case Spell.困魔咒_13111: // 困魔咒
-            case Spell.治疗圈: // 治愈术（范围）
-            case Spell.cat舌: // 猫舌
-                if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
-                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
-                    target = MapObject.CanAttackTargetObject;
-                break;
-            case Spell.毒云: // 毒云术
-                if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
-                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
-                    target = MapObject.CanAttackTargetObject;
-                break;
-            case Spell.冰风暴: // 暴风雪
             case Spell.流星火雨: // 流星火雨
                 if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
                     MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
                     target = MapObject.CanAttackTargetObject;
-                break;
-            case Spell.重生: // 重生术
-                // 复活是唯一的例外：目标是死亡玩家，无法被点击选中（选中排除 Dead），
-                // 只能取鼠标悬停的尸体。这里用 MouseObject 是复活专用，不是攻击目标。
-                {
-                    MapObject reviveTarget = actor == Hero ? MapObject.MouseObject ?? User : MapObject.MouseObject;
-                    if (reviveTarget != null && reviveTarget.Dead && reviveTarget.Race == ObjectType.Player)
-                        target = reviveTarget;
-                }
                 break;
             case Spell.玄冰刃: // 陷阱
                 if (MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
@@ -2767,3 +2670,4 @@ public sealed class MapControl : MirControl
         Info.LastTick = CMain.Time;
     }
 }
+

@@ -11,7 +11,7 @@ namespace Server.MirObjects
         {
             base.Load(info, connection);
 
-            if (HasMagic(Spell.双斩))
+            if (HasMagic(Spell.无))
                 Info.DoubleSlash = true;
         }
         protected override bool InAttackRange()
@@ -36,14 +36,14 @@ namespace Server.MirObjects
 
             if (Target != null)
             {
-                MagicInfoRunItem magic = GetMagic(Spell.加速);
+                MagicInfoRunItem magic = GetMagic(Spell.无);
                 if (CanUseMagic(magic) && !HasBuff(BuffType.Haste))
                 {
                     BeginMagic(magic.Spell, Direction, ObjectID, CurrentLocation);
                     return;
                 }
 
-                magic = GetMagic(Spell.轻身术);
+                magic = GetMagic(Spell.无);
                 if (CanUseMagic(magic) && !HasBuff(BuffType.LightBody))
                 {
                     BeginMagic(magic.Spell, Direction, ObjectID, CurrentLocation);
@@ -78,10 +78,11 @@ namespace Server.MirObjects
                 Spell spell = Spell.无;
 
                 if (Info.DoubleSlash)
-                    spell = Spell.双斩;
+                    spell = Spell.无;
 
                 Attack(Direction, spell);
             }
         }
     }
 }
+

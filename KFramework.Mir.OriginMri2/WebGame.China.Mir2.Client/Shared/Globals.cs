@@ -60,10 +60,10 @@ public static class Globals
         Spell.灭天火,
         Spell.冰咆哮,
         Spell.流星火雨,
-        Spell.冰风暴,
+        Spell.无,
         Spell.灵魂火符,
-        Spell.直射击,
-        Spell.元素射击,
-        Spell.毒箭
+        Spell.无,
+        Spell.无,
+        Spell.无
     };
 }

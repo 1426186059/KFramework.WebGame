@@ -316,7 +316,7 @@ namespace Server.MirEnvir
 
                     SpellObject lightning = new SpellObject
                     {
-                        Spell = Spell.地图闪电,
+                        Spell = Spell.无,
                         Value = Envir.Random.Next(Info.LightningDamage),
                         ExpireTime = Envir.Time + (1000),
                         TickSpeed = 500,
@@ -349,7 +349,7 @@ namespace Server.MirEnvir
 
                     SpellObject lightning = new SpellObject
                     {
-                        Spell = Spell.地图岩浆,
+                        Spell = Spell.无,
                         Value = Envir.Random.Next(Info.FireDamage),
                         ExpireTime = Envir.Time + (1000),
                         TickSpeed = 500,
@@ -490,6 +490,7 @@ namespace Server.MirEnvir
         private void CompleteMagic(IList<object> data)
         {
             bool train = false;
+            bool show = false;
             HumanObject player = (HumanObject)data[0];
             MagicInfoRunItem magic = (MagicInfoRunItem)data[1];
 
@@ -550,34 +551,6 @@ namespace Server.MirEnvir
                 case Spell.召唤骷髅: // 召唤骷髅
                 case Spell.召唤神兽: // 召唤神兽
                 case Spell.召唤骨龙: // 召唤骨龙
-                case Spell.召唤吸血鬼: // 召唤吸血鬼
-                case Spell.召唤蟾蜍: // 召唤蟾蜍
-                case Spell.召唤蛇: // 召唤蛇
-                    monster = (MonsterObject)data[2];
-                    front = (Point)data[3];
-
-                    if (monster.Master.Dead) return;
-
-                    if (ValidPoint(front))
-                        monster.Spawn(this, front);
-                    else
-                        monster.Spawn(player.CurrentMap, player.CurrentLocation);
-
-                    monster.Master.Pets.Add(monster);
-                    break;
-                case Spell.石陷阱: // 石陷阱
-                    monster = (MonsterObject)data[2];
-                    front = (Point)data[3];
-
-                    if (monster.Master.Dead) return;
-
-                    if (ValidPoint(front))
-                        monster.Spawn(this, front);
-                    else
-                        monster.Spawn(player.CurrentMap, player.CurrentLocation);
-
-                    monster.Master.Pets.Add(monster);
-                    break;
                 #endregion
 
                 #region FireBang, IceStorm
@@ -936,94 +909,11 @@ namespace Server.MirEnvir
 
                 case Spell.地狱雷光: // 地狱雷光
                 case Spell.狂雷紫电: // 狂雷紫电
-                case Spell.凝固汽油弹: // 燃烧箭
-                case Spell.风暴逃脱: // 风暴逃脱
-                    value = (int)data[2];
-                    location = (Point)data[3];
-                    for (int y = location.Y - 2; y <= location.Y + 2; y++)
-                    {
-                        if (y < 0) continue;
-                        if (y >= Height) break;
-
-                        for (int x = location.X - 2; x <= location.X + 2; x++)
-                        {
-                            if (x < 0) continue;
-                            if (x >= Width) break;
-
-                            cell = GetCell(x, y);
-
-                            if (!cell.Valid || cell.Objects == null) continue;
-
-                            for (int i = 0; i < cell.Objects.Count; i++)
-                            {
-                                MapObject target = cell.Objects[i];
-                                switch (target.Race)
-                                {
-                                    case ObjectType.Monster:
-                                    case ObjectType.Player:
-                                        //Only targets
-                                        if (!target.IsAttackTarget(player)) break;
-                                        target.Attacked(player, magic.Spell == Spell.地狱雷光 && !target.Undead ? value / 10 : value, DefenceType.MAC, false);
-                                        train = true;
-                                        break;
-                                }
-                            }
-
-                        }
-                    }
-
-                    break;
 
                 #endregion
 
                 #region MoonMist
 
-                case Spell.月雾: // 月雾
-
-                    value = (int)data[2];
-                    location = (Point)data[3];
-                    for (int y = location.Y - 2; y <= location.Y + 2; y++)
-                    {
-                        if (y < 0) continue;
-                        if (y >= Height) break;
-
-                        for (int x = location.X - 2; x <= location.X + 2; x++)
-                        {
-                            if (x < 0) continue;
-                            if (x >= Width) break;
-
-                            cell = GetCell(x, y);
-
-                            if (!cell.Valid || cell.Objects == null) continue;
-
-                            for (int i = 0; i < cell.Objects.Count; i++)
-                            {
-                                MapObject target = cell.Objects[i];
-                                switch (target.Race)
-                                {
-                                    case ObjectType.Monster:
-                                    case ObjectType.Player:
-                                        //Only targets
-                                        if (!target.IsAttackTarget(player)) break;
-
-                                        if (target.Attacked(player, magic.Spell == Spell.地狱雷光 && !target.Undead ? value / 10 : value, DefenceType.AC, false) <= 0)
-                                        {
-                                            if (target.Undead)
-                                            {
-                                                target.ApplyPoison(new Poison { PType = PoisonType.Stun, Duration = magic.Level + 2, TickSpeed = 1000 }, player);
-                                            }
-                                            break;
-                                        }
-
-                                        train = true;
-                                        break;
-                                }
-                            }
-
-                        }
-                    }
-
-                    break;
 
                 #endregion
 
@@ -1067,143 +957,11 @@ namespace Server.MirEnvir
 
                 #region PoisonCloud
 
-                case Spell.毒云: // 毒云术
-                    value = (int)data[2];
-                    location = (Point)data[3];
-                    byte bonusdmg = (byte)data[4];
-                    train = true;
-                    bool show = true;
-
-                    for (int y = location.Y - 1; y <= location.Y + 1; y++)
-                    {
-                        if (y < 0) continue;
-                        if (y >= Height) break;
-
-                        for (int x = location.X - 1; x <= location.X + 1; x++)
-                        {
-                            if (x < 0) continue;
-                            if (x >= Width) break;
-
-                            cell = GetCell(x, y);
-
-                            if (!cell.Valid) continue;
-
-                            bool cast = true;
-                            if (cell.Objects != null)
-                                for (int o = 0; o < cell.Objects.Count; o++)
-                                {
-                                    MapObject target = cell.Objects[o];
-                                    if (target.Race != ObjectType.Spell || ((SpellObject)target).Spell != Spell.毒云) continue;
-
-                                    cast = false;
-                                    break;
-                                }
-
-                            if (!cast) continue;
-
-                            SpellObject ob = new SpellObject
-                                {
-                                    Spell = Spell.毒云,
-                                    Value = value,
-                                    BonusDmg = bonusdmg,
-                                    ExpireTime = Envir.Time + 6000,
-                                    TickSpeed = 1000,
-                                    Caster = player,
-                                    CurrentLocation = new Point(x, y),
-                                    CastLocation = location,
-                                    Show = show,
-                                    CurrentMap = this,
-                                };
-
-                            show = false;
-
-                            AddObject(ob);
-                            ob.Spawned();
-                        }
-                    } 
-
-                    break;
 
                 #endregion
 
                 #region IceThrust
 
-                case Spell.冰刺: // 冰刺
-                    {
-                        location = (Point)data[2];
-                        MirDirection direction = (MirDirection)data[3];
-
-                        int nearDamage = (int)data[4];
-                        int farDamage = (int)data[5];
-
-                        int col = 3;
-                        int row = 3;
-
-                        Point[] loc = new Point[col]; //0 = left 1 = center 2 = right
-                        loc[0] = Functions.PointMove(location, Functions.PreviousDir(direction), 1);
-                        loc[1] = Functions.PointMove(location, direction, 1);
-                        loc[2] = Functions.PointMove(location, Functions.NextDir(direction), 1);
-
-                        for (int i = 0; i < col; i++)
-                        {
-                            Point startPoint = loc[i];
-                            for (int j = 0; j < row; j++)
-                            {
-                                Point hitPoint = Functions.PointMove(startPoint, direction, j);
-
-                                if (!ValidPoint(hitPoint)) continue;
-
-                                cell = GetCell(hitPoint);
-
-                                if (cell.Objects == null) continue;
-
-                                for (int k = 0; k < cell.Objects.Count; k++)
-                                {
-                                    MapObject target = cell.Objects[k];
-                                    switch (target.Race)
-                                    {
-                                        case ObjectType.Monster:
-                                        case ObjectType.Player:
-                                            if (target.IsAttackTarget(player))
-                                            {
-                                                //Only targets
-                                                if (target.Attacked(player, j <= 1 ? nearDamage : farDamage, DefenceType.MAC, false) > 0)
-                                                {
-                                                    if (player.Level + (target.Race == ObjectType.Player ? 2 : 10) >= target.Level && Envir.Random.Next(target.Race == ObjectType.Player ? 100 : 20) <= magic.Level)
-                                                    {
-                                                        target.ApplyPoison(new Poison
-                                                        {
-                                                            Owner = player,
-                                                            Duration = target.Race == ObjectType.Player ? 4 : 5 + Envir.Random.Next(5),
-                                                            PType = PoisonType.Slow,
-                                                            TickSpeed = 1000,
-                                                        }, player);
-                                                        target.OperateTime = 0;
-                                                    }
-
-                                                    if (player.Level + (target.Race == ObjectType.Player ? 2 : 10) >= target.Level && Envir.Random.Next(target.Race == ObjectType.Player ? 100 : 40) <= magic.Level)
-                                                    {
-                                                        target.ApplyPoison(new Poison
-                                                        {
-                                                            Owner = player,
-                                                            Duration = target.Race == ObjectType.Player ? 2 : 5 + Envir.Random.Next(player.Stats[Stat.Freezing]),
-                                                            PType = PoisonType.Frozen,
-                                                            TickSpeed = 1000,
-                                                        }, player);
-                                                        target.OperateTime = 0;
-                                                    }
-
-                                                    train = true;
-                                                }
-                                            }
-                                            break;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    break;
 
                 #endregion
 
@@ -1263,62 +1021,6 @@ namespace Server.MirEnvir
 
                 #region Blizzard
 
-                case Spell.冰风暴: // 暴风雪
-                    value = (int)data[2];
-                    location = (Point)data[3];
-
-                    train = true;
-                    show = true;
-
-                    for (int y = location.Y - 2; y <= location.Y + 2; y++)
-                    {
-                        if (y < 0) continue;
-                        if (y >= Height) break;
-
-                        for (int x = location.X - 2; x <= location.X + 2; x++)
-                        {
-                            if (x < 0) continue;
-                            if (x >= Width) break;
-
-                            cell = GetCell(x, y);
-
-                            if (!cell.Valid) continue;
-
-                            bool cast = true;
-                            if (cell.Objects != null)
-                                for (int o = 0; o < cell.Objects.Count; o++)
-                                {
-                                    MapObject target = cell.Objects[o];
-                                    if (target.Race != ObjectType.Spell || ((SpellObject) target).Spell != Spell.冰风暴) continue;
-
-                                    cast = false;
-                                    break;
-                                }
-
-                            if (!cast) continue;
-
-                            SpellObject ob = new SpellObject
-                                {
-                                    Spell = Spell.冰风暴,
-                                    Value = value,
-                                    ExpireTime = Envir.Time + 3000,
-                                    TickSpeed = 440,
-                                    Caster = player,
-                                    CurrentLocation = new Point(x, y),
-                                    CastLocation = location,
-                                    Show = show,
-                                    CurrentMap = this,
-                                    StartTime = Envir.Time + 800,
-                                };
-
-                            show = false;
-
-                            AddObject(ob);
-                            ob.Spawned();
-                        }
-                    } 
-
-                    break;
 
                 #endregion
 
@@ -1468,212 +1170,16 @@ namespace Server.MirEnvir
 
                 #region Curse
 
-                case Spell.诅咒: // 诅咒术
-                    value = (int)data[2];
-                    location = (Point)data[3];
-                    value2 = (int)data[4];
-
-                    for (int y = location.Y - 3; y <= location.Y + 3; y++)
-                    {
-                        if (y < 0) continue;
-                        if (y >= Height) break;
-
-                        for (int x = location.X - 3; x <= location.X + 3; x++)
-                        {
-                            if (x < 0) continue;
-                            if (x >= Width) break;
-
-                            cell = GetCell(x, y);
-
-                            if (!cell.Valid || cell.Objects == null) continue;
-
-                            for (int i = 0; i < cell.Objects.Count; i++)
-                            {
-                                MapObject target = cell.Objects[i];
-
-                                if (target.Node == null) continue;
-
-                                switch (target.Race)
-                                {
-                                    case ObjectType.Monster:
-                                    case ObjectType.Player:
-
-                                        if (Envir.Random.Next(10) >= 4) continue;
-
-                                        //Only targets
-                                        if (target.IsAttackTarget(player))
-                                        {
-                                            target.ApplyPoison(new Poison { PType = PoisonType.Slow, Duration = value, TickSpeed = 1000, Value = value2, Owner = player }, player);
-
-                                            var stats = new Stats
-                                            {
-                                                [Stat.MaxDCRatePercent] = value2 * -1,
-                                                [Stat.MaxMCRatePercent] = value2 * -1,
-                                                [Stat.MaxSCRatePercent] = value2 * -1,
-                                                [Stat.AttackSpeedRatePercent] = target.Race == ObjectType.Player ? value2 * -1 : 0
-                                            };
-
-                                            target.AddBuff(BuffType.Curse, player, Settings.Second * value, stats);
-                                            target.OperateTime = 0;
-                                            train = true;
-                                        }
-                                        break;
-                                }
-                            }
-
-                        }
-
-                    }
-
-                    break;
 
                 #endregion
 
                 #region ExplosiveTrap
 
-                case Spell.爆炸陷阱: // 爆炸陷阱
-                    value = (int)data[2];
-                    front = (Point)data[3];
-                    int trapID = (int)data[4];
-
-                    if (ValidPoint(front))
-                    {
-                        cell = GetCell(front);
-
-                        bool cast = true;
-                        if (cell.Objects != null)
-                            for (int o = 0; o < cell.Objects.Count; o++)
-                            {
-                                MapObject target = cell.Objects[o];
-                                if (target.Race != ObjectType.Spell || (((SpellObject)target).Spell != Spell.火墙 && ((SpellObject)target).Spell != Spell.爆炸陷阱)) continue;
-
-                                cast = false;
-                                break;
-                            }
-
-                        if (cast)
-                        {
-                            player.LevelMagic(magic);
-
-                            System.Drawing.Point[] traps = new Point[3];
-                            traps[0] = front;
-                            traps[1] = Functions.Left(front, player.Direction);
-                            traps[2] = Functions.Right(front, player.Direction);
-
-                            for (int i = 0; i <= 2; i++)
-                            {
-                                bool skip = false;
-                                //for the extra spots make sure to not overlap new traps with old ones since it creates invisible double/tripple /... trap spots
-                                if (i > 0)
-                                {
-                                    cell = GetCell(traps[i]);
-
-                                    if (cell.Objects != null)
-                                        for (int o = 0; o < cell.Objects.Count; o++)
-                                        {
-                                            MapObject target = cell.Objects[o];
-                                            if (target.Race != ObjectType.Spell || (((SpellObject)target).Spell != Spell.火墙 && ((SpellObject)target).Spell != Spell.爆炸陷阱)) continue;
-
-                                            skip = true;
-                                            break;
-                                        }
-                                }
-                                if (skip) continue;
-                                SpellObject ob = new SpellObject
-                                {
-                                    Spell = Spell.爆炸陷阱,
-                                    Value = value,
-                                    ExpireTime = Envir.Time + (10 + value / 2) * 1000,
-                                    TickSpeed = 500,
-                                    Caster = player,
-                                    CurrentLocation = traps[i],
-                                    CurrentMap = this,
-                                    ExplosiveTrapID = trapID,
-                                    ExplosiveTrapCount = i
-                                };
-
-                                AddObject(ob);
-                                ob.Spawned();
-                            }
-                        }
-                    }
-                    break;
 
                 #endregion
 
                 #region Plague
 
-                case Spell.瘟疫: // 瘟疫术
-                    // DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + delay, this, magic, magic.GetDamage(GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC])), location, pType);
-                    // (int)data[2] === magic.GetDamage(GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]))
-                    // (Point)data[3] === location
-                    // (PoisonType)data[4] === pType
-                    value = (int)data[2];
-                    location = (Point)data[3];
-
-                    // the skill affect a 3x3 square
-                    var points= GetPointsInEffectiveSquare(location, Width, Height, 3);
-                    foreach (var point in points)
-                    {
-                        cell = GetCell(point.X, point.Y);
-
-                        if (!cell.Valid || cell.Objects == null) continue;
-
-                        for (int i = 0; i < cell.Objects.Count; i++)
-                        {
-                            MapObject target = cell.Objects[i];
-                            switch (target.Race)
-                            {
-                                case ObjectType.Monster:
-                                case ObjectType.Player:
-                                    //Only targets
-                                    if (target.IsAttackTarget(player))
-                                    {
-
-                                        int chance = Envir.Random.Next(15);
-                                        PoisonType poison;
-                                        if (new int[] { 0, 1, 2 }.Contains(chance)) //3 in 15 chances it'll slow
-                                            poison = PoisonType.Slow;
-                                        else if (new int[] { 3, 4 }.Contains(chance)) //2 in 15 chances it'll freeze
-                                            poison = PoisonType.Frozen;
-                                        else if (new int[] { 5, 6, 7, 8, 9 }.Contains(chance)) //5 in 15 chances it'll red/green
-                                            // (whatever type of poison player is holding)
-                                            poison = (PoisonType)data[4];
-                                        else //5 in 15 chances it'll do nothing
-                                            poison = PoisonType.None;
-
-                                        int tempValue = 0;
-
-                                        if (poison == PoisonType.Red)
-                                        {
-                                            tempValue = value / 15 + magic.Level + 1;
-                                        }
-                                        else
-                                        {
-                                            tempValue = value + (magic.Level + 1) * 2;
-                                        }
-
-                                        if (poison != PoisonType.None)
-                                        {
-                                            target.ApplyPoison(new Poison { PType = poison, Duration = (2 * (magic.Level + 1)) + (value / 10), TickSpeed = 1000, Value = tempValue, Owner = player }, player, false, true);
-                                        }
-
-                                        if (target.Race == ObjectType.Player)
-                                        {
-                                            PlayerObject tempOb = (PlayerObject)target;
-
-                                            tempOb.ChangeMP(-tempValue);
-                                        }
-
-                                        target.Attacked(player, player.Stats[Stat.MaxSC] * 2, DefenceType.MAC, true);
-
-                                        train = true;
-                                    }
-                                    break;
-                            }
-                        }
-                    }
-                    break;
 
                 #endregion
 
@@ -1732,257 +1238,24 @@ namespace Server.MirEnvir
 
                 #region OneWithNature
 
-                case Spell.天人合一: // 天人合一
-                    value = (int)data[2];
-                    location = (Point)data[3];
-
-                    bool hasVampBuff = (player.Buffs.Any(ex => ex.Type == BuffType.VampireShot));
-                    bool hasPoisonBuff = (player.Buffs.Any(ex => ex.Type == BuffType.PoisonShot));
-
-                    for (int y = location.Y - 2; y <= location.Y + 2; y++)
-                    {
-                        if (y < 0) continue;
-                        if (y >= Height) break;
-
-                        for (int x = location.X - 2; x <= location.X + 2; x++)
-                        {
-                            if (x < 0) continue;
-                            if (x >= Width) break;
-
-                            cell = GetCell(x, y);
-
-                            if (!cell.Valid || cell.Objects == null) continue;
-
-                            for (int i = 0; i < cell.Objects.Count; i++)
-                            {
-                                MapObject target = cell.Objects[i];
-                                switch (target.Race)
-                                {
-                                    case ObjectType.Monster:
-                                    case ObjectType.Player:
-                                        //Only targets
-                                        if (!target.IsAttackTarget(player) || target.Dead) break;
-
-                                        //knockback
-                                        //int distance = 1 + Math.Max(0, magic.Level - 1) + Envir.Random.Next(2);
-                                        //dir = Functions.DirectionFromPoint(location, target.CurrentLocation);
-                                        //if(target.Level < player.Level)
-                                        //    target.Pushed(player, dir, distance);// <--crashes server somehow?
-
-                                        if (target.Attacked(player, value, DefenceType.MAC, false) <= 0) break;
-
-                                        if (hasVampBuff)//Vampire Effect
-                                        {
-                                            if (player.VampAmount == 0) player.VampTime = Envir.Time + 1000;
-                                            player.VampAmount += (ushort)(value * (magic.Level + 1) * 0.25F);
-                                        }
-                                        if (hasPoisonBuff)//Poison Effect
-                                        {
-                                            target.ApplyPoison(new Poison
-                                            {
-                                                Duration = (value * 2) + (magic.Level + 1) * 7,
-                                                Owner = player,
-                                                PType = PoisonType.Green,
-                                                TickSpeed = 2000,
-                                                Value = value / 15 + magic.Level + 1 + Envir.Random.Next(player.Stats[Stat.PoisonAttack])
-                                            }, player);
-                                            target.OperateTime = 0;
-                                        }
-                                        train = true;
-                                        break;
-                                }
-                            }
-
-                        }
-                    }
-
-                    if (hasVampBuff)
-                    {
-                        //Expire
-                        player.AddBuff(BuffType.VampireShot, player, Settings.Second * 1, new Stats());
-                    }
-                    if (hasPoisonBuff)
-                    {
-                        //Expire
-                        player.AddBuff(BuffType.PoisonShot, player, Settings.Second * 1, new Stats());
-                    }
-                    break;
 
                 #endregion
 
                 #region Portal
 
-                case Spell.传送门: // 传送门
-                    value = (int)data[2];
-                    location = (Point)data[3];
-                    value2 = (int)data[4];
-
-                    spellOb = new SpellObject
-                    {
-                        Spell = Spell.传送门,
-                        Value = value2,
-                        ExpireTime = Envir.Time + value * 1000,
-                        TickSpeed = 2000,
-                        Caster = player,
-                        CurrentLocation = location,
-                        CurrentMap = this,
-                    };
-
-                    AddObject(spellOb);
-                    spellOb.Spawned();
-                    train = true;
-                    break;
 
                 #endregion
 
                 #region DelayedExplosion
 
-                case Spell.延迟爆炸: // 延迟爆炸
-                    value = (int)data[2];
-                    location = (Point)data[3];
-
-                    for (int y = location.Y - 1; y <= location.Y + 1; y++)
-                    {
-                        if (y < 0) continue;
-                        if (y >= Height) break;
-
-                        for (int x = location.X - 1; x <= location.X + 1; x++)
-                        {
-                            if (x < 0) continue;
-                            if (x >= Width) break;
-
-                            cell = GetCell(x, y);
-
-                            if (!cell.Valid || cell.Objects == null) continue;
-
-                            for (int i = 0; i < cell.Objects.Count; i++)
-                            {
-                                MapObject target = cell.Objects[i];
-                                switch (target.Race)
-                                {
-                                    case ObjectType.Monster:
-                                    case ObjectType.Player:
-                                        //Only targets
-                                        if (target.IsAttackTarget(player))
-                                        {
-                                            if (target.Attacked(player, value, DefenceType.MAC, false) > 0)
-                                                train = false;//wouldnt want to make the skill give twice the points
-                                        }
-                                        break;
-                                }
-                            }
-
-                        }
-
-                    }
-
-                    break;
 
                 #endregion
 
                 #region BattleCry
-                case Spell.战吼: // 战吼
-                    location = (Point)data[2];
-
-                    int startX = Math.Max(location.X - 2, 0);
-                    int endX = Math.Min(location.X + 2, Width - 1);
-                    int startY = Math.Max(location.Y - 2, 0);
-                    int endY = Math.Min(location.Y + 2, Height - 1);
-
-                    int randomValue = Envir.Random.Next(100);
-
-                    for (int y = startY; y <= endY; y++)
-                    {
-                        for (int x = startX; x <= endX; x++)
-                        {
-                            cell = GetCell(x, y);
-                            if (!cell.Valid || cell.Objects == null || cell.Objects.Count == 0) continue;
-
-                            foreach (var target in cell.Objects)
-                            {
-                                if (target.Race != ObjectType.Monster) continue;
-
-                                int threshold = magic.Level switch
-                                {
-                                    0 => 90, // 90% chance of failure (10% success)
-                                    1 => 70, // 70% chance of failure (30% success)
-                                    2 => 50, // 50% chance of failure (50% success)
-                                    3 => 30, // 30% chance of failure (70% success)
-                                    _ => 100 // Default case, should not occur
-                                };
-
-
-                                if (randomValue > threshold) continue;
-
-
-                                if (((MonsterObject)target).Info.CoolEye == 100) continue;
-                                target.Target = player;
-                                target.OperateTime = 0;
-
-                                train = true;
-                            }
-                        }
-                    }
-                    break;
 
                 #endregion
                 #region HealingCircle
 
-                case Spell.治疗圈: // 治愈术（范围）
-                    value = (int)data[2];
-                    location = (Point)data[3];
-
-                    train = true;
-                    show = true;
-
-                    for (int y = location.Y - 1; y <= location.Y + 1; y++)
-                    {
-                        if (y < 0) continue;
-                        if (y >= Height) break;
-
-                        for (int x = location.X - 1; x <= location.X + 1; x++)
-                        {
-                            if (x < 0) continue;
-                            if (x >= Width) break;
-
-                            cell = GetCell(x, y);
-
-                            if (!cell.Valid) continue;
-
-                            bool cast = true;
-                            if (cell.Objects != null)
-                                for (int o = 0; o < cell.Objects.Count; o++)
-                                {
-                                    MapObject target = cell.Objects[o];
-                                    if (target.Race != ObjectType.Spell || ((SpellObject)target).Spell != Spell.治疗圈) continue;
-
-                                    cast = false;
-                                    break;
-                                }
-
-                            if (!cast) continue;
-
-                            SpellObject ob = new SpellObject
-                            {
-                                Spell = Spell.治疗圈,
-                                Value = value,
-                                ExpireTime = Envir.Time + (10000) + (5000 * magic.Level),
-                                TickSpeed = 400,
-                                Caster = player,
-                                CurrentLocation = new Point(x, y),
-                                CastLocation = location,
-                                Show = show,
-                                CurrentMap = this,
-                            };
-
-                            show = false;
-
-                            AddObject(ob);
-                            ob.Spawned();
-                        }
-                    }
-
-                    break;
 
                     #endregion
         }
@@ -2226,3 +1499,4 @@ namespace Server.MirEnvir
         }
     }
 }
+

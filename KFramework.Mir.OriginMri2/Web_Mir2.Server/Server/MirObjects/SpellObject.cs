@@ -54,7 +54,7 @@ namespace Server.MirObjects
 
             if (Caster != null && Caster.Node == null) Caster = null;
 
-            if (Envir.Time > ExpireTime || ((Spell == Spell.火墙 || Spell == Spell.传送门 || Spell == Spell.爆炸陷阱 || Spell == Spell.重生 || Spell == Spell.治疗圈) && Caster == null) || (Spell == Spell.困魔咒_13111 && Target != null) || (Spell == Spell.玄冰刃 && Target != null))
+            if (Envir.Time > ExpireTime || ((Spell == Spell.火墙 || Spell == Spell.无 || Spell == Spell.无 || Spell == Spell.无 || Spell == Spell.无) && Caster == null) || (Spell == Spell.困魔咒_13111 && Target != null) || (Spell == Spell.玄冰刃 && Target != null))
             {
                 if (Spell == Spell.困魔咒_13111 && Target != null || Spell == Spell.玄冰刃 && Target != null)
                 {
@@ -63,13 +63,13 @@ namespace Server.MirObjects
                     if (Envir.Time < ExpireTime && ob.ShockTime != 0) return;
                 }
 
-                if (Spell == Spell.重生 && Caster != null)
+                if (Spell == Spell.无 && Caster != null)
                 {
                     ((HumanObject)Caster).ReincarnationReady = true;
                     ((HumanObject)Caster).ReincarnationExpireTime = Envir.Time + 6000;
                 }
 
-                if ((Spell == Spell.冰风暴 || Spell == Spell.流星火雨) &&  Caster != null)
+                if ((Spell == Spell.无 || Spell == Spell.流星火雨) &&  Caster != null)
                 {
                     ((HumanObject)Caster).ActiveBlizzard = false;
                 }
@@ -89,20 +89,20 @@ namespace Server.MirObjects
                 }
             }
 
-            if (Spell == Spell.重生 && !((HumanObject)Caster).ActiveReincarnation)
+            if (Spell == Spell.无 && !((HumanObject)Caster).ActiveReincarnation)
             {
                 CurrentMap.RemoveObject(this);
                 Despawn();
                 return;
             }
 
-            if (Spell == Spell.爆炸陷阱 && Caster != null && !Functions.InRange(CurrentLocation, Caster.CurrentLocation, 15))
+            if (Spell == Spell.无 && Caster != null && !Functions.InRange(CurrentLocation, Caster.CurrentLocation, 15))
             {
                 CurrentMap.RemoveObject(this);
                 Despawn();
                 return;
             }
-            if (Caster != null && Spell == Spell.治疗圈 && FindObject(Caster.ObjectID, 20) == null)
+            if (Caster != null && Spell == Spell.无 && FindObject(Caster.ObjectID, 20) == null)
             {
                 CurrentMap.RemoveObject(this);
                 Despawn();
@@ -118,7 +118,7 @@ namespace Server.MirObjects
                     ProcessSpell(cell.Objects[i]);
                 }
 
-            if ((Spell == Spell.地图岩浆) || (Spell == Spell.地图闪电)) Value = 0;
+            if ((Spell == Spell.无) || (Spell == Spell.无)) Value = 0;
         }
         public void ProcessSpell(MapObject ob)
         {
@@ -147,41 +147,6 @@ namespace Server.MirObjects
 
                     }
                     break;
-                case Spell.毒云: // 毒云术
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-
-                        if (!ob.IsAttackTarget(Caster)) return;
-                        ob.Attacked(((HumanObject)Caster), Value, DefenceType.MAC, false);
-                        if (!ob.Dead)
-                            ob.ApplyPoison(new Poison
-                            {
-                                Duration = 12,
-                                Owner = Caster,
-                                PType = PoisonType.Green,
-                                TickSpeed = TickSpeed,
-                                Value = (Caster.Stats[Stat.MinSC] + Caster.Stats[Stat.MaxSC]) / 2 + BonusDmg
-                            }, Caster, false, false);
-                    }
-                    break;
-                case Spell.冰风暴: // 暴风雪
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (Caster != null && ((HumanObject)Caster).ActiveBlizzard == false) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-                        ob.Attacked(((HumanObject)Caster), Value, DefenceType.MAC, false);
-                        if (!ob.Dead && Envir.Random.Next(8) == 0)
-                            ob.ApplyPoison(new Poison
-                            {
-                                Duration = 5 + Envir.Random.Next(Caster.Stats[Stat.Freezing]),
-                                Owner = Caster,
-                                PType = PoisonType.Slow,
-                                TickSpeed = 2000,
-                            }, Caster);
-                    }
-                    break;
                 case Spell.流星火雨: // 流星火雨
                     {
                         if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
@@ -189,220 +154,6 @@ namespace Server.MirObjects
                         if (Caster != null && ((HumanObject)Caster).ActiveBlizzard == false) return;
                         if (!ob.IsAttackTarget(Caster)) return;
                         ob.Attacked(((HumanObject)Caster), Value, DefenceType.MAC, false);
-                    }
-                    break;
-                case Spell.爆炸陷阱: // 爆炸陷阱
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-                        if (DetonatedTrap) return;
-                        DetonateTrapNow();
-                        ob.Attacked(((HumanObject)Caster), Value, DefenceType.MAC, false);
-                    }
-                    break;
-                case Spell.地图岩浆: // 地图事件·熔岩
-                case Spell.地图闪电: // 地图事件·闪电
-                    {
-                        if (ob is PlayerObject player)
-                        {
-                            if (player.Account.AdminAccount && player.Observer) return;
-                            player.Struck(Value, DefenceType.MAC);
-                        }                 
-                    }
-                    break;
-                case Spell.地图地震1: // 地图事件·地震一
-                case Spell.地图地震2: // 地图事件·地震二
-                    {
-                        if (Value == 0) return;
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        ob.Struck(Value, DefenceType.MAC);
-                    }
-                    break;
-                case Spell.将军喵喵雷: // 地图事件·喵喵将军雷击
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        if (Value == 0) return;
-                        ob.Struck(Value, DefenceType.MAC);
-                    }
-                    break;
-                case Spell.树后根: // 地图事件·树王根须
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        if (Value == 0) return;
-                        ob.Struck(Value, DefenceType.MAC);
-                    }
-                    break;
-                case Spell.树后群根: // 地图事件·树王群根
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        if (Value == 0) return;
-                        ob.Struck(Value, DefenceType.MAC);
-                    }
-                    break;
-                case Spell.树后地根: // 地图事件·树王地根
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        ob.Struck(Value, DefenceType.MAC);
-
-                        if (Envir.Random.Next(3) > 0)
-                        {
-                            ob.ApplyPoison(new Poison { PType = PoisonType.Paralysis, Duration = 5, TickSpeed = 1000 }, this);
-                        }
-                    }
-                    break;
-                case Spell.石巨人地震: // 地图事件·石巨人地震
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        if (Value == 0) return;
-                        ob.Struck(Value, DefenceType.AC);
-                    }
-                    break;
-                case Spell.土巨人堆: // 地图事件·土巨石堆
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        if (Value == 0) return;
-                        ob.Struck(Value, DefenceType.AC);
-                    }
-                    break;
-                case Spell.图森将军石: // 地图事件·石像将军落石
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        if (Value == 0) return;
-                        ob.Struck(Value, DefenceType.AC);
-                    }
-                    break;
-                case Spell.传送门: // 传送门
-                    {
-                        if (ob.Race != ObjectType.Player) return;
-                        if (Caster != ob && (Caster == null || (Caster.GroupMembers == null) || (!Caster.GroupMembers.Contains((HumanObject)ob)))) return;
-
-                        var portal = Envir.Spells.SingleOrDefault(ob => ob != this && ob.Node != null
-                            && ob.Spell == Spell.传送门
-                            && ob.Caster == Caster);
-
-                        if (portal != null)
-                        {
-                            Point newExit = Functions.PointMove(portal.CurrentLocation, ob.Direction, 1);
-
-                            if (!portal.CurrentMap.ValidPoint(newExit)) return;
-
-                            ob.Teleport(portal.CurrentMap, newExit, false);
-                        }
-
-                        Value -= 1;
-
-                        if (Value < 1)
-                        {
-                            ExpireTime = 0;
-                        }
-                    }
-                    break;
-                case Spell.飞雕像冰旋风: // 地图事件·飞像冰龙卷
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        ob.Struck(Value, DefenceType.MAC);
-
-                        if (Envir.Random.Next(8) == 0)
-                        {
-                            ob.ApplyPoison(new Poison { PType = PoisonType.Slow, Duration = 5, TickSpeed = 1000 }, this);
-                        }
-                    }
-                    break;
-                case Spell.暗黑沃玛王怒: // 地图事件·暗黑奥玛王核爆
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        ob.Struck(Value, DefenceType.AC);
-                        ob.ApplyPoison(new Poison { PType = PoisonType.Dazed, Duration = 5, TickSpeed = 1000 }, this);
-                    }
-                    break;
-                case Spell.角术士尘旋风: // 地图事件·角巫师沙暴
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        if (Value == 0) return;
-                        ob.Struck(Value, DefenceType.AC);
-                    }
-                    break;
-                case Spell.角指挥官落石: // 地图事件·角统帅落石
-                case Spell.角指挥官石刺: // 地图事件·角统帅石刺
-                    {
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-                        if (ob.Dead) return;
-                        if (ob == Caster) return;
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        if (Value == 0) return;
-                        ob.Struck(Value, DefenceType.AC);
-                    }
-                    break;
-                case Spell.治疗圈: // 治愈术（范围）
-                    if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster) return;
-
-                    if (Caster == ob || (Caster.GroupMembers != null && Caster.GroupMembers.Contains(ob)) || (ob.Master != null && Caster.GroupMembers != null && Caster.GroupMembers.Contains(ob.Master)))
-                    {
-                        if (ob.Dead || ob.HealAmount != 0 || ob.PercentHealth == 100) return;
-
-                        ob.HealAmount += 25;
-                        Broadcast(new S.ObjectEffect { ObjectID = ob.ObjectID, Effect = SpellEffect.Healing });
-                    }
-                    else if (ob.IsAttackTarget(Caster))
-                    {
-                        if (ob.Dead) return;
-
-                        if (!ob.IsAttackTarget(Caster)) return;
-
-                        if (Value == 0) return;
-                        ob.Struck(Value, DefenceType.MAC);
-
-                        ob.ApplyPoison(new Poison
-                        {
-                            Owner = Caster,
-                            Duration = ob.Race == ObjectType.Player ? 4 : 5 + Envir.Random.Next(5),
-                            PType = PoisonType.Slow,
-                            TickSpeed = 1000,
-                        }, Caster);
-                        ob.OperateTime = 0;
                     }
                     break;
             }
@@ -506,38 +257,7 @@ namespace Server.MirObjects
             {
                 case Spell.治愈术: // 治愈术
                     return null;
-                case Spell.毒云: // 毒云术
-                case Spell.冰风暴: // 暴风雪
                 case Spell.流星火雨: // 流星火雨
-                case Spell.石巨人地震: // 地图事件·石巨人地震
-                case Spell.土巨人堆: // 地图事件·土巨石堆
-                case Spell.树后群根: // 地图事件·树王群根
-                case Spell.树后地根: // 地图事件·树王地根
-                case Spell.飞雕像冰旋风: // 地图事件·飞像冰龙卷
-                case Spell.暗黑沃玛王怒: // 地图事件·暗黑奥玛王核爆
-                case Spell.角术士尘旋风: // 地图事件·角巫师沙暴
-                case Spell.角指挥官落石: // 地图事件·角统帅落石
-                case Spell.角指挥官石刺: // 地图事件·角统帅石刺
-                case Spell.治疗圈: // 治愈术（范围）
-                    if (!Show)
-                        return null;
-
-                    return new S.ObjectSpell
-                    {
-                        ObjectID = ObjectID,
-                        Location = CastLocation,
-                        Spell = Spell,
-                        Direction = Direction
-                    };
-                case Spell.爆炸陷阱: // 爆炸陷阱
-                    return new S.ObjectSpell
-                    {
-                        ObjectID = ObjectID,
-                        Location = CurrentLocation,
-                        Spell = Spell,
-                        Direction = Direction,
-                        Param = DetonatedTrap
-                    };
                 default:
                     return new S.ObjectSpell
                     {
@@ -580,15 +300,15 @@ namespace Server.MirObjects
 
             Envir.Spells.Remove(this);
 
-            if (Spell == Spell.重生 && Caster != null && Caster.Node != null)
+            if (Spell == Spell.无 && Caster != null && Caster.Node != null)
             {
                 ((HumanObject)Caster).ActiveReincarnation = false;
                 ((HumanObject)Caster).Enqueue(new S.CancelReincarnation { });
             }
 
-            if (Spell == Spell.爆炸陷阱 && Caster != null)
+            if (Spell == Spell.无 && Caster != null)
             {
-                var linkedTraps = CurrentMap.GetSpellObjects(Spell.爆炸陷阱, Owner).Where(x => x.ExplosiveTrapID == ExplosiveTrapID);
+                var linkedTraps = CurrentMap.GetSpellObjects(Spell.无, Owner).Where(x => x.ExplosiveTrapID == ExplosiveTrapID);
 
                 foreach (var trap in linkedTraps)
                 {
@@ -596,10 +316,10 @@ namespace Server.MirObjects
                 }
             }
 
-            if (Spell == Spell.传送门 && Caster != null)
+            if (Spell == Spell.无 && Caster != null)
             {
                 var portal = Envir.Spells.SingleOrDefault(ob => ob.Node != null && ob != this
-                    && ob.Spell == Spell.传送门    
+                    && ob.Spell == Spell.无    
                     && ob.Caster == Caster);
 
                 if (portal != null)
@@ -612,7 +332,7 @@ namespace Server.MirObjects
 
         public override void BroadcastInfo()
         {
-            if ((Spell != Spell.爆炸陷阱) || (Caster == null))
+            if ((Spell != Spell.无) || (Caster == null))
                 base.BroadcastInfo();
 
             Packet p;
@@ -637,3 +357,4 @@ namespace Server.MirObjects
         }
     }
 }
+

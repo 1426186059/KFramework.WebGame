@@ -215,7 +215,7 @@ namespace Server.MirObjects
                     Cell cell = CurrentMap.GetCell(location);
 
                     if (cell.Objects == null ||
-                        cell.Objects.Where(ob => ob.Race == ObjectType.Spell).All(ob => ((SpellObject)ob).Spell != Spell.挖地僵尸 && ((SpellObject)ob).Spell != Spell.挖地穿山甲))
+                        cell.Objects.Where(ob => ob.Race == ObjectType.Spell).All(ob => ((SpellObject)ob).Spell != Spell.无 && ((SpellObject)ob).Spell != Spell.无))
                         continue;
                 }
 
@@ -1679,8 +1679,8 @@ namespace Server.MirObjects
                 }
 
                 // 原版 TargetLevel=1 是 1 级书（激活）；4/5/6/7 是升级书。
-                // MaxLevel=书决定的等级上限（1~3），Level=当前实际等级（0 起，靠熟练度提升）。
-                byte targetLevel = book.TargetLevel <= 1 ? (byte)1 : (byte)Math.Min(book.TargetLevel - 2, 3);
+                // MaxLevel=书决定的等级上限（1~8），Level=当前实际等级（0 起，靠熟练度提升）。
+                byte targetLevel = book.TargetLevel <= 1 ? (byte)1 : (byte)Math.Clamp(book.TargetLevel - 2, 1, 8);
 
                 if (book.TargetLevel <= 1)
                 {

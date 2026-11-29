@@ -853,21 +853,10 @@ namespace Client.MirScenes.Dialogs
             NameLabel.Text = Magic.Name;
 
             LevelLabel.Text = Magic.Level.ToString();
-            switch (Magic.Level)
-            {
-                case 0:
-                    ExpLabel.Text = string.Format("{0}/{1}", Magic.Experience, Magic.Need1);
-                    break;
-                case 1:
-                    ExpLabel.Text = string.Format("{0}/{1}", Magic.Experience, Magic.Need2);
-                    break;
-                case 2:
-                    ExpLabel.Text = string.Format("{0}/{1}", Magic.Experience, Magic.Need3);
-                    break;
-                case 3:
-                    ExpLabel.Text = "-";
-                    break;
-            }
+            ushort needExp = Magic.GetNeedExperience(Magic.Level);
+            ExpLabel.Text = needExp > 0 && Magic.Level < Magic.MaxLevel
+                ? string.Format("{0}/{1}", Magic.Experience, needExp)
+                : "-";
 
             KeyLabel.Text = Magic.Key == 0 ? string.Empty : string.Format("{0}{1}F{2}",
                 Prefixes[(Magic.Key - 1) / 8],
@@ -1178,14 +1167,8 @@ namespace Client.MirScenes.Dialogs
             switch (spell)
             {
                 case Spell.基本剑术: // 基本剑术
-                case Spell.致命剑: // 致命剑
-                case Spell.吸魔: // 吸魔
-                case Spell.出血: // 出血
                 case Spell.精神力战法: // 精神力战法
                 case Spell.攻杀剑术: // 攻杀剑术
-                case Spell.专注: // 专注
-                case Spell.冥想: // 冥想
-                    return true;
                 default:
                     return false;
             }
@@ -1244,6 +1227,11 @@ namespace Client.MirScenes.Dialogs
                 case 13181: return Spell.召唤骨龙;
                 case 14011: return Spell.护体神盾;
                 case 308000: return Spell.气功波;
+                // 小 id 原始技能按 1000000+id 下发，显式映射回已对齐的枚举值。
+                case 1000097: return Spell.赤龙斩;
+                case 1000098: return Spell.玄冰刃;
+                case 1000099: return Spell.噬魂毒;
+                case 12171: return Spell.寒冰掌;
                 default: return Spell.无;
             }
         }
@@ -1296,221 +1284,105 @@ namespace Client.MirScenes.Dialogs
                 switch (EffectSpellOf(magic))
                 {  //Warrior
                     case Spell.基本剑术: // 基本剑术
-                        return LanguageMgr.Get("FencingSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0);
+                        return LanguageMgr.Get("FencingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level));
                     case Spell.攻杀剑术: // 攻杀剑术
-                        return LanguageMgr.Get("SlayingSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0);
+                        return LanguageMgr.Get("SlayingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level));
                     case Spell.刺杀剑术: // 刺杀剑术
-                        return LanguageMgr.Get("ThrustingSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0);
+                        return LanguageMgr.Get("ThrustingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level));
                     case Spell.无极真气: // 无极真气
-                        return LanguageMgr.Get("RageSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("RageSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.护体神盾: // 护体神盾
-                        return LanguageMgr.Get("ProtectionFieldSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("ProtectionFieldSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.半月弯刀: // 半月弯刀
-                        return LanguageMgr.Get("HalfMoonSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("HalfMoonSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.烈火剑法: // 烈火剑法
-                        return LanguageMgr.Get("FlamingSwordSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("FlamingSwordSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.野蛮冲撞: // 野蛮冲撞
-                        return LanguageMgr.Get("ShoulderDashSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.双半月: // 半月弯刀（双）
-                        return LanguageMgr.Get("CrossHalfMoonSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.双烈火剑: // 双烈火剑
-                        return LanguageMgr.Get("TwinDrakeBladeSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.困魔咒: // 困魔咒
-                        return LanguageMgr.Get("EntrapmentSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("ShoulderDashSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.狮子吼: // 狮子吼
-                        return LanguageMgr.Get("LionRoarSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.反击: // 反击
-                        return LanguageMgr.Get("CounterAttackSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.金刚不坏: // 金刚护体
-                        return LanguageMgr.Get("ImmortalSkinSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.狂暴: // 狂暴
-                        return LanguageMgr.Get("FurySkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("LionRoarSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.逐日剑法: // 逐日剑法
-                        return LanguageMgr.Get("SlashingBurstSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.剑雨: // 剑刃风暴
-                        return LanguageMgr.Get("BladeAvalancheSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-
+                        return LanguageMgr.Get("SlashingBurstSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     //Wizard
                     case Spell.火球术: // 火球术
-                        return LanguageMgr.Get("FireballSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("FireballSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.雷电术: // 雷电术
-                        return LanguageMgr.Get("ThunderboltSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("ThunderboltSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.大火球: // 大火球
-                        return LanguageMgr.Get("GreatFireballSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("GreatFireballSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.抗拒火环: // 抗拒火环
-                        return LanguageMgr.Get("RepulsionSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("RepulsionSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.地狱火: // 地狱火
-                        return LanguageMgr.Get("HellfireSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("HellfireSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.疾光电影: // 疾光电影
-                        return LanguageMgr.Get("LightningSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.电击: // 电击
-                        return LanguageMgr.Get("ElectricShockSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("LightningSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.瞬间移动: // 瞬间移动
-                        return LanguageMgr.Get("TeleportSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("TeleportSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.火墙: // 火墙
-                        return LanguageMgr.Get("FireWallSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("FireWallSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.爆裂火焰: // 爆裂火焰
-                        return LanguageMgr.Get("FireBangSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("FireBangSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.地狱雷光: // 地狱雷光
-                        return LanguageMgr.Get("ThunderstormSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("ThunderstormSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.魔法盾: // 魔法盾
-                        return LanguageMgr.Get("MagicShieldSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.驱魔: // 驱尸术（复活死尸）
-                        return LanguageMgr.Get("TurnUndeadSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("MagicShieldSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.冰咆哮: // 冰咆哮
-                        return LanguageMgr.Get("IceStormSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("IceStormSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.灭天火: // 灭天火
-                        return LanguageMgr.Get("FlameDisruptorSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("FlameDisruptorSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.寒冰掌: // 寒冰掌
-                        return LanguageMgr.Get("FrostCrunchSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("FrostCrunchSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.分身术: // 分身术
-                        return LanguageMgr.Get("MirroringSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("MirroringSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.狂雷紫电: // 狂雷紫电
-                        return LanguageMgr.Get("FlameFieldSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("FlameFieldSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.噬血术: // 噬血术
-                        return LanguageMgr.Get("VampirismSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.冰风暴: // 暴风雪
-                        return LanguageMgr.Get("BlizzardSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("VampirismSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.流星火雨: // 流星火雨
-                        return LanguageMgr.Get("MeteorStrikeSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.冰刺: // 冰刺
-                        return LanguageMgr.Get("IceThrustSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.魔力增幅: // 魔法强化
-                        return LanguageMgr.Get("MagicBoosterSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.快速移动: // 快速移动
-                        return LanguageMgr.Get("FastMoveSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.风暴逃脱: // 风暴逃脱
-                        return LanguageMgr.Get("StormEscapeSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.瞬移: // 瞬移
-                        return LanguageMgr.Get("BlinkSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-
+                        return LanguageMgr.Get("MeteorStrikeSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     //Taoist
                     case Spell.精神力战法: // 精神力战法
-                        return LanguageMgr.Get("SpiritSwordSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("SpiritSwordSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.治愈术: // 治愈术
-                        return LanguageMgr.Get("HealingSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("HealingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.施毒术: // 施毒术
-                        return LanguageMgr.Get("PoisoningSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("PoisoningSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.灵魂火符: // 灵魂火符
-                        return LanguageMgr.Get("SoulFireBallSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("SoulFireBallSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.幽灵盾: // 幽灵盾
-                        return LanguageMgr.Get("SoulShieldSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("SoulShieldSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.神圣战甲术: // 神圣战甲术
-                        return LanguageMgr.Get("BlessedArmourSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("BlessedArmourSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.困魔咒_13111: // 困魔咒
-                        return LanguageMgr.Get("TrapHexagonSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("TrapHexagonSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.召唤骷髅: // 召唤骷髅
-                        return LanguageMgr.Get("SummonSkeletonSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("SummonSkeletonSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.隐身术: // 隐身术
-                        return LanguageMgr.Get("HidingSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("HidingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.集体隐身术: // 集体隐身术
-                        return LanguageMgr.Get("MassHidingSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("MassHidingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.心灵启示: // 心灵启示
-                        return LanguageMgr.Get("RevelationSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("RevelationSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.群体治愈术: // 群体治愈术
-                        return LanguageMgr.Get("MassHealingSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("MassHealingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.召唤神兽: // 召唤神兽
-                        return LanguageMgr.Get("SummonShinsuSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.终极强化: // 强化术
-                        return LanguageMgr.Get("UltimateEnhancerSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("SummonShinsuSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.气功波: // 气功波
-                        return LanguageMgr.Get("EnergyRepulsorSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.净化: // 净化术
-                        return LanguageMgr.Get("PurificationSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("EnergyRepulsorSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.召唤骨龙: // 召唤骨龙
-                        return LanguageMgr.Get("SummonHolyDevaSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.诅咒: // 诅咒术
-                        return LanguageMgr.Get("CurseSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.心灵启示_76: // 幻象术
-                        return LanguageMgr.Get("HallucinationSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.重生: // 重生术
-                        return LanguageMgr.Get("ReincarnationSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.毒云: // 毒云术
-                        return LanguageMgr.Get("PoisonCloudSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.能量护盾: // 能量护盾
-                        return LanguageMgr.Get("EnergyShieldSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.瘟疫: // 瘟疫术
-                        return LanguageMgr.Get("PlagueSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.治疗圈: // 治愈术（范围）
-                        return LanguageMgr.Get("HealingCircleSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.宠物强化: // 宠物强化
-                        return LanguageMgr.Get("PetEnhancerSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-
+                        return LanguageMgr.Get("SummonHolyDevaSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     //Assassin
-                    case Spell.致命剑: // 致命剑
-                        return LanguageMgr.Get("FatalSwordPassiveSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.双斩: // 双斩
-                        return LanguageMgr.Get("DoubleSlashToggleSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.加速: // 疾速
-                        return LanguageMgr.Get("HasteBuffSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
                     case Spell.十步一杀: // 十步一杀
-                        return LanguageMgr.Get("FlashDashSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("FlashDashSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.开天斩: // 开天斩
-                        return LanguageMgr.Get("HeavenlySwordSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("HeavenlySwordSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.赤龙斩: // 爆炎斩
-                        return LanguageMgr.Get("FireBurstSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("FireBurstSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.玄冰刃: // 陷阱
-                        return LanguageMgr.Get("TrapSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.月光: // 月光斩
-                        return LanguageMgr.Get("MoonlightSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.吸魔: // 吸魔
-                        return LanguageMgr.Get("MPEaterSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.疾风步: // 疾风步
-                        return LanguageMgr.Get("SwiftFeetSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.轻身术: // 轻身术
-                        return LanguageMgr.Get("LightBodySkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
+                        return LanguageMgr.Get("TrapSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     case Spell.噬魂毒: // 毒剑
-                        return LanguageMgr.Get("PoisonSwordSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.暗黑化身: // 暗影术
-                        return LanguageMgr.Get("DarkBodySkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.新月斩: // 新月斩
-                        return LanguageMgr.Get("CrescentSlashSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.出血: // 出血
-                        return LanguageMgr.Get("HemorrhageSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.月雾: // 月雾
-                        return LanguageMgr.Get("MoonMistSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-
+                        return LanguageMgr.Get("PoisonSwordSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
                     //Archer
-                    case Spell.专注: // 专注
-                        return LanguageMgr.Get("FocusSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.直射击: // 直射击
-                        return LanguageMgr.Get("StraightShotSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.双箭: // 双重射击
-                        return LanguageMgr.Get("DoubleShotSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.爆炸陷阱: // 爆炸陷阱
-                        return LanguageMgr.Get("ExplosiveTrapSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.延迟爆炸: // 延迟爆炸
-                        return LanguageMgr.Get("DelayedExplosionSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.冥想: // 冥想
-                        return LanguageMgr.Get("MeditationSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.后退: // 后跃
-                        return LanguageMgr.Get("BackStepSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.元素射击: // 元素箭
-                        return LanguageMgr.Get("ElementalShotSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.集中: // 集中
-                        return LanguageMgr.Get("ConcentrationSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.石陷阱: // 石陷阱
-                        return LanguageMgr.Get("StoneTrapSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.元素屏障: // 元素屏障
-                        return LanguageMgr.Get("ElementalBarrierSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.召唤吸血鬼: // 召唤吸血鬼
-                        return LanguageMgr.Get("SummonVampireSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.吸血箭: // 吸血箭
-                        return LanguageMgr.Get("VampireShotSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.召唤蟾蜍: // 召唤蟾蜍
-                        return LanguageMgr.Get("SummonToadSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.毒箭: // 毒箭
-                        return LanguageMgr.Get("PoisonShotSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.残废射击: // 残废箭
-                        return LanguageMgr.Get("CrippleShotSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.召唤蛇: // 召唤蛇
-                        return LanguageMgr.Get("SummonSnakesSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.凝固汽油弹: // 燃烧箭
-                        return LanguageMgr.Get("NapalmShotSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-                    case Spell.天人合一: // 天人合一
-                        return LanguageMgr.Get("OneWithNatureSkillDescription", magic.Level, magic.Level == 0 ? magic.Level1 : magic.Level == 1 ? magic.Level2 : magic.Level == 2 ? magic.Level3 : 0, magic.BaseCost);
-
-
                     default:
                         break;
                 }
@@ -1518,3 +1390,4 @@ namespace Client.MirScenes.Dialogs
         }
     }
 }
+

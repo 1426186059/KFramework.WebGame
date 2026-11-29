@@ -67,7 +67,7 @@ namespace Server.MirObjects.Monsters
 
                     var spellObj = new SpellObject
                     {
-                        Spell = Spell.图森将军石,
+                        Spell = Spell.无,
                         Value = value,
                         ExpireTime = Envir.Time + 2000 + start,
                         TickSpeed = 1000,
@@ -174,3 +174,4 @@ namespace Server.MirObjects.Monsters
         }
     }
 }
+

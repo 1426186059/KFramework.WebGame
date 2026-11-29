@@ -183,25 +183,6 @@ namespace Client.MirScenes
 
             switch (p.Spell)
             {
-                case Spell.火弹跳: // 火焰弹
-                    {
-                        SoundManager.PlaySound(20000 + (ushort)Spell.大火球 * 10 + 1);
-
-                        Missile missile = source.CreateProjectile(410, Libraries.Magic, true, 6, 30, 4, targetID: p.Destination);
-
-                        if (missile.Target != null)
-                        {
-                            missile.Complete += (o, e) =>
-                            {
-                                var sender = (Missile)o;
-
-                                if (sender.Target.CurrentAction == MirAction.Dead) return;
-                                sender.Target.Effects.Add(new Effect(Libraries.Magic, 570, 10, 600, sender.Target));
-                                SoundManager.PlaySound(20000 + (ushort)Spell.大火球 * 10 + 2);
-                            };
-                        }
-                    }
-                    break;
             }
         }
 
@@ -215,11 +196,11 @@ namespace Client.MirScenes
                 {
                     case SpellEffect.FurbolgWarriorCritical:
                         ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FurbolgWarrior], 400, 6, 600, ob));
-                        SoundManager.PlaySound(20000 + (ushort)Spell.致命剑 * 10);
+                        SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         break;
                     case SpellEffect.FatalSword:
                         ob.Effects.Add(new Effect(Libraries.Magic2, 1940, 4, 400, ob));
-                        SoundManager.PlaySound(20000 + (ushort)Spell.致命剑 * 10);
+                        SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         break;
                     case SpellEffect.StormEscape:
                         ob.Effects.Add(new Effect(Libraries.Magic3, 610, 10, 600, ob));
@@ -244,13 +225,13 @@ namespace Client.MirScenes
                             ob2.Effects.Add(new Effect(Libraries.Magic2, 2411, 19, 1900, ob2));
 
                         ob.Effects.Add(new Effect(Libraries.Magic2, 2400, 9, 900, ob));
-                        SoundManager.PlaySound(20000 + (ushort)Spell.致命剑 * 10);
+                        SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         break;
                     case SpellEffect.Bleeding:
                         ob.Effects.Add(new Effect(Libraries.Magic3, 60, 3, 400, ob));
                         break;
                     case SpellEffect.Hemorrhage:
-                        SoundManager.PlaySound(20000 + (ushort)Spell.出血 * 10);
+                        SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         ob.Effects.Add(new Effect(Libraries.Magic3, 0, 4, 400, ob));
                         ob.Effects.Add(new Effect(Libraries.Magic3, 28, 6, 600, ob));
                         ob.Effects.Add(new Effect(Libraries.Magic3, 46, 8, 800, ob));
@@ -567,18 +548,6 @@ namespace Client.MirScenes
                     actor.HalfMoon = p.CanUse;
                     ChatDialog.ReceiveChat(
                         prefix + (actor.HalfMoon ? LanguageMgr.Get("UseHalfMoon"): LanguageMgr.Get("DoNotUseHalfMoon")),
-                        ChatType.System);
-                    break;
-                case Spell.双半月: // 半月弯刀（双）
-                    actor.CrossHalfMoon = p.CanUse;
-                    ChatDialog.ReceiveChat(
-                        prefix + (actor.CrossHalfMoon ? LanguageMgr.Get("UseCrossHalfMoon"): LanguageMgr.Get("DoNotUseCrossHalfMoon")),
-                        ChatType.System);
-                    break;
-                case Spell.双斩: // 双斩
-                    actor.DoubleSlash = p.CanUse;
-                    ChatDialog.ReceiveChat(
-                        prefix + (actor.DoubleSlash ? LanguageMgr.Get("UseDoubleSlash"): LanguageMgr.Get("DoNotUseDoubleSlash")),
                         ChatType.System);
                     break;
                 case Spell.烈火剑法: // 烈火剑法
@@ -1062,10 +1031,6 @@ namespace Client.MirScenes
                 case Spell.刺杀剑术:
                 case Spell.烈火剑法:
                 case Spell.半月弯刀:
-                case Spell.双半月:
-                case Spell.双斩:
-                case Spell.双烈火剑:
-                    return true;
                 default:
                     return false;
             }
@@ -1110,20 +1075,6 @@ namespace Client.MirScenes
 
             switch (magic.Spell)
             {
-                case Spell.反击: // 反击
-                    if ((CMain.Time < magic.CastTime + magic.Delay))
-                    {
-                        if (CMain.Time >= OutputDelay)
-                        {
-                            OutputDelay = CMain.Time + 1000;
-                            Scene.OutputMessage(LanguageMgr.Get("CannotCastForSeconds", magic.Name,
-                                ((magic.CastTime + magic.Delay) - CMain.Time - 1) / 1000 + 1));
-                        }
-
-                        return;
-                    }
-                    magic.CastTime = CMain.Time;
-                    break;
             }
 
             int cost;
@@ -1134,33 +1085,11 @@ namespace Client.MirScenes
             switch (effectSpell)
             {
                 case Spell.基本剑术: // 基本剑术
-                case Spell.致命剑: // 致命剑
-                case Spell.吸魔: // 吸魔
-                case Spell.出血: // 出血
                 case Spell.精神力战法: // 精神力战法
                 case Spell.攻杀剑术: // 攻杀剑术
-                case Spell.专注: // 专注
-                case Spell.冥想: // 冥想
-                    return;
                 // 战士攻击技能一律即时释放：按技能栏直接走 default → NextMagic → C.Magic，
                 // 不再是 SendSpellToggle 开关；服务端按 5config 的 handlerType/Aoe 结算。
                 // 攻杀剑术(11021, handlerType=14) 仍是被动，在上面被动分支 return。
-                case Spell.反击: // 反击
-                    cost = magic.Level * magic.LevelCost + magic.BaseCost;
-                    if (cost > actor.MP)
-                    {
-                        Scene.OutputMessage(LanguageMgr.Get("LowMana"));
-                        return;
-                    }
-
-                    SoundManager.PlaySound(20000 + (ushort)Spell.反击 * 10);
-                    SendSpellToggle(actor, magic.Spell, true);
-                    break;
-                case Spell.精神状态: // 精神状态
-                    if (CMain.Time < ToggleTime) return;
-                    ToggleTime = CMain.Time + 500;
-                    SendSpellToggle(actor, magic.Spell, true);
-                    break;
                 default:
                     // "下一击技能"（攻杀/刺杀/半月/烈火等服务端 Attack switch 支持的技能）：
                     // 按技能键只记录，不设 NextMagic —— 它们不通过 UseMagic→C.Magic 独立施放，

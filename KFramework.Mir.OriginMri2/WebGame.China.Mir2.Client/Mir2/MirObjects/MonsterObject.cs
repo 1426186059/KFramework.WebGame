@@ -2642,7 +2642,7 @@ namespace Client.MirObjects
                                                     {
                                                         if (missile.Target.CurrentAction == MirAction.Dead) return;
                                                         missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FinialTurtle], 320, 10, 500, missile.Target) { Blend = true });
-                                                        SoundManager.PlaySound(20000 + (ushort)Spell.寒冰掌 * 10 + 2);
+                                                        SoundManager.PlaySound(20000 + 41 * 10 + 2);
                                                     };
                                                 }
                                                 break;
@@ -5436,3 +5436,5 @@ namespace Client.MirObjects
 
     }
 }
+
+

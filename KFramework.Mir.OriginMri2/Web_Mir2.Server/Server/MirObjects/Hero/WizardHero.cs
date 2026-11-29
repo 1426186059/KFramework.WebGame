@@ -29,7 +29,7 @@ namespace Server.MirObjects
                     return;
                 }
 
-                magic = GetMagic(Spell.魔力增幅);
+                magic = GetMagic(Spell.无);
                 if (CanUseMagic(magic) && !HasBuff(BuffType.MagicBooster))
                 {
                     BeginMagic(magic.Spell, Direction, ObjectID, CurrentLocation);
@@ -100,7 +100,7 @@ namespace Server.MirObjects
 
                 if (Target.Undead == true && Target.Level < Level)
                 {
-                    magic = GetMagic(Spell.驱魔);
+                    magic = GetMagic(Spell.无);
                     if (CanUseMagic(magic))
                     {
                         BeginMagic(magic.Spell, Direction, Target.ObjectID, Target.CurrentLocation);
@@ -204,3 +204,4 @@ namespace Server.MirObjects
         private bool HasRangedSpell => Info.Magics.Select(x => x.Spell).Intersect(Globals.RangedSpells).Any();
     }
 }
+

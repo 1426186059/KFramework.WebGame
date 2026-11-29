@@ -208,20 +208,11 @@ namespace Client.MirObjects
                         case Spell.攻杀剑术: // 攻杀剑术
                             Libraries.Magic.DrawBlend(1820 + ((int)Direction * 10) + SpellLevel * 90 + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
                             break;
-                        case Spell.双斩: // 双斩
-                            Libraries.Magic2.DrawBlend(1960 + ((int)Direction * 10) + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
-                            break;
                         case Spell.刺杀剑术: // 刺杀剑术
                             Libraries.Magic.DrawBlend(2190 + ((int)Direction * 10) + SpellLevel * 90 + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
                             break;
                         case Spell.半月弯刀: // 半月弯刀
                             Libraries.Magic.DrawBlend(2560 + ((int)Direction * 10) + SpellLevel * 90 + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
-                            break;
-                        case Spell.双烈火剑: // 双烈火剑
-                            Libraries.Magic2.DrawBlend(220 + ((int)Direction * 20) + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
-                            break;
-                        case Spell.双半月: // 半月弯刀（双）
-                            Libraries.Magic2.DrawBlend(40 + ((int)Direction * 10) + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
                             break;
                         case Spell.烈火剑法: // 烈火剑法
                             Libraries.Magic.DrawBlend(3480 + ((int)Direction * 10) + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
@@ -232,12 +223,6 @@ namespace Client.MirObjects
 
                     switch (Spell)
                     {
-                        case Spell.双斩: // 双斩
-                            Libraries.Magic2.DrawBlend(2050 + ((int)Direction * 10) + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
-                            break;
-                        case Spell.双烈火剑: // 双烈火剑
-                            Libraries.Magic2.DrawBlend(226 + ((int)Direction * 20) + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
-                            break;
                         case Spell.烈火剑法: // 烈火剑法
                             Libraries.Magic.DrawBlend(3480 + ((int)Direction * 10) + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
                             break;

@@ -3662,7 +3662,7 @@ namespace Server.MirObjects
                             if (player.Info.Magics.Any(e => e.Spell == skill)) break;
 
                             if (param.Count > 1)
-                                spellLevel = byte.TryParse(param[1], out spellLevel) ? Math.Min((byte)3, spellLevel) : (byte)0;
+                                spellLevel = byte.TryParse(param[1], out spellLevel) ? Math.Min((byte)8, spellLevel) : (byte)0;
 
                             var magic = new MagicInfoRunItem(skill) { MaxLevel = spellLevel };
 
@@ -4655,7 +4655,7 @@ namespace Server.MirObjects
                             if (player.Hero.Info.Magics.Any(e => e.Spell == skill)) break;
 
                             if (param.Count > 1)
-                                spellLevel = byte.TryParse(param[1], out spellLevel) ? Math.Min((byte)3, spellLevel) : (byte)0;
+                                spellLevel = byte.TryParse(param[1], out spellLevel) ? Math.Min((byte)8, spellLevel) : (byte)0;
 
                             var magic = new MagicInfoRunItem(skill) { MaxLevel = spellLevel };
 

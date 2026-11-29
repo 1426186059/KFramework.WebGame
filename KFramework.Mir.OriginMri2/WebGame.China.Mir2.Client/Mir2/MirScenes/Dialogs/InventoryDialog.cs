@@ -670,3 +670,6 @@ namespace Client.MirScenes.Dialogs
         }
     }
 }
+
+
+

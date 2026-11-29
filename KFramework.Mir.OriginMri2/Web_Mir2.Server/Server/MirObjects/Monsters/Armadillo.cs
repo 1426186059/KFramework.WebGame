@@ -23,7 +23,7 @@ namespace Server.MirObjects.Monsters
             {
                 SpellObject ob = new SpellObject
                 {
-                    Spell = Spell.挖地穿山甲,
+                    Spell = Spell.无,
                     Value = 1,
                     ExpireTime = Envir.Time + (5 * 60 * 1000),
                     TickSpeed = 2000,
@@ -202,3 +202,4 @@ namespace Server.MirObjects.Monsters
         }
     }
 }
+
