@@ -1031,6 +1031,7 @@ namespace Client.MirScenes
                 case Spell.刺杀剑术:
                 case Spell.烈火剑法:
                 case Spell.半月弯刀:
+                    return true;
                 default:
                     return false;
             }
