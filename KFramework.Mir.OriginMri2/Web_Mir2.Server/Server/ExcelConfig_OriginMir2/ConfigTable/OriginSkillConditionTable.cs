@@ -22,6 +22,7 @@ namespace Server.ExcelConfig
         [JsonPropertyName("skilled")] public string skilled { get; set; } = ""; // 熟练度需求（字符串，如 "200"/"1000"）
         [JsonPropertyName("pkHurt")] public int pkHurt { get; set; } // 对玩家伤害加成
         [JsonPropertyName("nbvalue")] public int nbvalue { get; set; } // 内功值
-        [JsonPropertyName("param")] public int param { get; set; } // 技能参数
+        // 原始 2config 的 param 是字符串（如 "15000#15000#..."），不能声明成 int，否则整张 skills_condition 反序列化失败。
+        [JsonPropertyName("param")] public string param { get; set; } = ""; // 技能参数
     }
 }

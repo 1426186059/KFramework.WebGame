@@ -105,6 +105,11 @@ namespace Server.MirDatabase
 
         public ClientMagic CreateClientMagic()
         {
+            if (Info == null)
+            {
+                throw new InvalidOperationException($"[技能 {Spell}] 原始 5config.skill 中没有对应记录，无法下发技能包");
+            }
+
             OriginSkillConditionTable c = GetCondition(Level);
             return new ClientMagic
             {

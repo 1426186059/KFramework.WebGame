@@ -111,7 +111,10 @@ namespace Server.MirEnvir
             return v >= 10000 ? v - 10000 : v;
         }
 
-        /// <summary>可升级级数由原始条件表里存在熟练度门槛的等级数决定。</summary>
+        /// <summary>
+        /// 可升级级数由原始条件表里熟练度门槛的等级决定。客户端协议只有 Level1/2/3 与 Need1/2/3，
+        /// 因此引擎当前最多暴露前 3 级；原始表即使配了 4~8 级也不会被读到这里，属于已知的协议上限。
+        /// </summary>
         public static byte GetMaxLevel(OriginSkillTable info)
         {
             if (GetNeedExpValue(info, 3) > 0)

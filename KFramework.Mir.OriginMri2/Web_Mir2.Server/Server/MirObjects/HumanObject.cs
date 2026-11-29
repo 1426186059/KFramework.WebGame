@@ -2262,7 +2262,9 @@ namespace Server.MirObjects
             for (int i = 0; i < Info.Magics.Count; i++)
             {
                 MagicInfoRunItem magic = Info.Magics[i];
-                switch (EffectSpellOf(magic))
+                // 这里必须用 magic.Spell：基本剑术/攻杀/精神力战法是被动技能，OriginEffectSpellBySkillId 刻意不收录它们，
+                // 走 EffectSpellOf 会得到 Spell.无，导致被动准确/攻击加成永远不生效。
+                switch (magic.Spell)
                 {
                     case Spell.基本剑术: // 基本剑术
                         Stats[Stat.Accuracy] += magic.Level * 3;
@@ -6984,10 +6986,10 @@ namespace Server.MirObjects
                 }
             }
 
-            //Level Fencing / SpiritSword
+            // 被动技能熟练度同样按 magic.Spell 判定（理由同 RefreshSkills）。
             foreach (MagicInfoRunItem magic in Info.Magics)
             {
-                switch (EffectSpellOf(magic))
+                switch (magic.Spell)
                 {
                     case Spell.基本剑术: // 基本剑术
                     case Spell.精神力战法: // 精神力战法
