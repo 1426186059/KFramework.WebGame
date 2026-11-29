@@ -26,7 +26,7 @@ namespace Client.MirScenes
 
             Gold += p.Gold;
             SoundManager.PlaySound(SoundList.Gold);
-            OutputMessage($"<color=lime>获得</color> 金币 x{p.Gold}");
+            OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> 金币 x{p.Gold}");
         }
         private void LoseGold(S.LoseGold p)
         {
@@ -39,7 +39,7 @@ namespace Client.MirScenes
 
             Credit += p.Credit;
             SoundManager.PlaySound(SoundList.Gold);
-            OutputMessage($"<color=lime>获得</color> 元宝 x{p.Credit}");
+            OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> 元宝 x{p.Credit}");
         }
         private void LoseCredit(S.LoseCredit p)
         {
@@ -52,7 +52,7 @@ namespace Client.MirScenes
 
             LegendCoin += p.LegendCoin;
             SoundManager.PlaySound(SoundList.Gold);
-            OutputMessage($"<color=lime>获得</color> 传奇币 x{p.LegendCoin}");
+            OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> 传奇币 x{p.LegendCoin}");
         }
         private void LoseLegendCoin(S.LoseLegendCoin p)
         {
@@ -620,8 +620,8 @@ namespace Client.MirScenes
         {
             // 一句话显示：有 10倍经验点额外部分就一起带上，不拆两行刷屏。
             string text = p.ExtraExp > 0
-                ? $"<color=lime>获得</color> 经验 x{p.Amount}，额外经验 x{p.ExtraExp}"
-                : $"<color=lime>获得</color> 经验 x{p.Amount}";
+                ? $"<color={CommonColor.LimeGreenHex}>获得</color> 经验 x{p.Amount}，额外经验 x{p.ExtraExp}"
+                : $"<color={CommonColor.LimeGreenHex}>获得</color> 经验 x{p.Amount}";
             OutputMessage(text);
             MapObject.User.Experience += p.Amount + p.ExtraExp;
             MapObject.User.SExp = p.SExp;
@@ -629,7 +629,7 @@ namespace Client.MirScenes
 
         private void GainHeroExperience(S.GainHeroExperience p)
         {
-            OutputMessage($"<color=lime>获得</color> 英雄经验 x{p.Amount}");
+            OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> 英雄经验 x{p.Amount}");
             MapObject.Hero.Experience += p.Amount;
         }
         private void LevelChanged(S.LevelChanged p)
@@ -639,7 +639,7 @@ namespace Client.MirScenes
             User.MaxExperience = p.MaxExperience;
             User.RefreshStats();
             // 简短提示："恭喜 升级到N级"，开头动词加色，其余默认白色+描边。
-            OutputMessage($"<color=lime>恭喜</color> 升级到{p.Level}级");
+            OutputMessage($"<color={CommonColor.LimeGreenHex}>恭喜</color> 升级到{p.Level}级");
             User.Effects.Add(new OriginLevelUpEffect(User));
             SoundManager.PlaySound(SoundList.LevelUp);
         }

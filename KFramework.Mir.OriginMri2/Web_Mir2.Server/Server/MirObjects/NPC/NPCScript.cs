@@ -1436,7 +1436,7 @@ namespace Server.MirObjects
                     case 2: currencyName = "传奇币"; break;
                     default: currencyName = "金币"; break;
                 }
-                player.ReceiveOutputMessage($"<color=red>消耗</color> {currencyName} x{cost}", OutputMessageType.Normal);
+                player.ReceiveOutputMessage($"<color={CommonColor.RedHex}>消耗</color> {currencyName} x{cost}", OutputMessageType.Normal);
             }
 
             player.GainItem(item);

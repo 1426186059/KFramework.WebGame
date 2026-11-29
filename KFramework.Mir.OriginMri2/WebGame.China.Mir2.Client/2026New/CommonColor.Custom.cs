@@ -25,4 +25,6 @@ public static partial class CommonColor
     public const string GreenHex = "#008000";
     /// <summary>亮绿 #32CD32：任务名 / NPC 名等强调文字。</summary>
     public const string LimeGreenHex = "#32CD32";
+    /// <summary>红色 #FF0000：危险 / 警告文字。</summary>
+    public const string RedHex = "#FF0000";
 }

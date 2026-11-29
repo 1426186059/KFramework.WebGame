@@ -1665,7 +1665,7 @@ namespace Server.MirObjects
 
                 if (Level < book.NeedLevel)
                 {
-                    ReceiveOutputMessage($"使用技能书 <color=red>等级不足</color>", OutputMessageType.Normal);
+                    ReceiveOutputMessage($"使用技能书 <color={CommonColor.RedHex}>等级不足</color>", OutputMessageType.Normal);
                     Enqueue(p);
                     return;
                 }
@@ -1695,7 +1695,7 @@ namespace Server.MirObjects
                     existing.Experience = 0;
                     // 原始传奇 JS: openNewSkill → ncm.err("恭喜您已领悟：【"+技能名+"】")
                     // 走左上角提示区（OutputMessageType.Quest），不塞进聊天框。
-                    ReceiveOutputMessage($"<color=lime>恭喜</color> <color=lime>学会</color>【{learned.name}】", OutputMessageType.Normal);
+                    ReceiveOutputMessage($"<color={CommonColor.LimeGreenHex}>恭喜</color> <color={CommonColor.LimeGreenHex}>学会</color>【{learned.name}】", OutputMessageType.Normal);
                 }
                 else
                 {
@@ -1721,7 +1721,7 @@ namespace Server.MirObjects
                     }
                     existing.MaxLevel = targetLevel;
                     existing.Experience = 0;
-                    ReceiveOutputMessage($"<color=lime>恭喜</color> <color=lime>学会</color>【{learned.name}】", OutputMessageType.Normal);
+                    ReceiveOutputMessage($"<color={CommonColor.LimeGreenHex}>恭喜</color> <color={CommonColor.LimeGreenHex}>学会</color>【{learned.name}】", OutputMessageType.Normal);
                 }
 
                 SendMagicInfo(existing);

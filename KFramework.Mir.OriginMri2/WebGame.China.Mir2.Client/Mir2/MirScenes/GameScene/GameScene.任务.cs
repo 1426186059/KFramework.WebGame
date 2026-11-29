@@ -287,7 +287,7 @@ namespace Client.MirScenes
             User.RefreshStats();
 
             // “获得”亮绿，其余白色（引擎 MirLabel 支持 <color=...> 富文本标签）；固定中文绕过远程语言包
-            OutputMessage($"<color=lime>获得</color> {p.Item.FriendlyName} x{p.Item.Count}");
+            OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> {p.Item.FriendlyName} x{p.Item.Count}");
 
             TryShowQuickAction(p.Item);
         }
