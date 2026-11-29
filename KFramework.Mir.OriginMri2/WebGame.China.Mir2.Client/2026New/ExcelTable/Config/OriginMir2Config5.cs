@@ -214,6 +214,34 @@ public class TitleTable
     public string model { get; set; } = "";
 }
 
+/// <summary>5config.skill 单条记录：客户端技能面板/施法表现需要的静态字段。</summary>
+public class SkillTable
+{
+    [JsonPropertyName("id")]
+    public int id { get; set; }
+
+    [JsonPropertyName("name")]
+    public string name { get; set; } = "";
+
+    [JsonPropertyName("icon")]
+    public string icon { get; set; } = "";
+
+    [JsonPropertyName("index")]
+    public int index { get; set; }
+
+    [JsonPropertyName("targetType")]
+    public int targetType { get; set; }
+
+    [JsonPropertyName("releaseType")]
+    public int releaseType { get; set; }
+
+    [JsonPropertyName("releaseDis")]
+    public int releaseDis { get; set; }
+
+    [JsonPropertyName("commonCd")]
+    public int commonCd { get; set; }
+}
+
 /// <summary>整个 5config 分片 JSON 的 DTO；字典键保持原始 JSON 的字符串形态。</summary>
 public class OriginMir2Config5
 {
@@ -236,4 +264,8 @@ public class OriginMir2Config5
     /// <summary>称号/足迹/法阵/羽翼等外观 id → 记录；model = 外观模型号（取代硬编码 Mir2OriginTitleModelMap）。</summary>
     [JsonPropertyName("title")]
     public Dictionary<int, TitleTable> title { get; set; } = new();
+
+    /// <summary>技能 id → 技能静态配置；ClientMagic 的名称/图标/排序/施法类型等从此处读取。</summary>
+    [JsonPropertyName("skill")]
+    public Dictionary<int, SkillTable> skill { get; set; } = new();
 }

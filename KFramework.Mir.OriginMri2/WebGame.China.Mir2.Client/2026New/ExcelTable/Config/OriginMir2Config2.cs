@@ -43,4 +43,10 @@ public class SkillConditionTable
 
     [JsonPropertyName("skilled")]
     public string skilled { get; set; } = "";
+
+    [JsonPropertyName("mpCost")]
+    public int mpCost { get; set; }
+
+    [JsonPropertyName("show")]
+    public string show { get; set; } = "";
 }

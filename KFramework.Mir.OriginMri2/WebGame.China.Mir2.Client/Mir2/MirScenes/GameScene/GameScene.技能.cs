@@ -1083,7 +1083,7 @@ namespace Client.MirScenes
         {
             if (magic == null || !magic.IsLearned()) return false;
             if (CMain.Time <= magic.CastTime + magic.Delay) return false;
-            if (magic.BaseCost + magic.Level * magic.LevelCost > mp) return false;
+            if (magic.BaseCost > mp) return false;
             return true;
         }
 

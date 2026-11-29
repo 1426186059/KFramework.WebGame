@@ -110,32 +110,16 @@ namespace Server.MirDatabase
                 throw new InvalidOperationException($"[技能 {Spell}] 原始 5config.skill 中没有对应记录，无法下发技能包");
             }
 
-            OriginSkillConditionTable c = GetCondition(Level);
             return new ClientMagic
             {
-                Name = Info.name,
                 Spell = Spell,
-                BaseCost = c == null ? (byte)0 : (byte)Math.Clamp(c.mpCost, 0, byte.MaxValue),
-                LevelCost = 0,
-                Icon = 0,
                 Level = Level,
                 MaxLevel = MaxLevel,
                 Key = Key,
                 Experience = Experience,
-                IsTempSpell = IsTempSpell,
                 Delay = GetDelay(),
-                Range = OriginSkillData.GetRange(Info),
                 CastTime = CastTime - Envir.Time,
-                OriginIcon = Info.icon,
-                OriginIndex = Info.index,
-                Show = OriginSkillData.GetShow(Info),
-                TipStats = BuildTipStats(),
-                TargetType = (byte)Info.targetType,
-                // 需目标由 releaseType==1 决定；targetType 对召唤/火符都是1，不能用作判据。
-                NeedTarget = Info.releaseType == 1,
-                EffectIds = OriginSkillData.GetEffectIds(Info),
-                // 原始传奇公共CD标记：客户端放技能时据此触发 850ms 全局锁。
-                CommonCd = (byte)Info.commonCd
+                TipStats = BuildTipStats()
             };
         }
 

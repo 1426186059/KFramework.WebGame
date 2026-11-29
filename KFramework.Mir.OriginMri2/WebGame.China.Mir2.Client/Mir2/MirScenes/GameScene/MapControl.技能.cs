@@ -11,7 +11,7 @@ public sealed partial class MapControl
     private static bool RequiresSelectedTarget(ClientMagic magic)
     {
         if (magic == null) return false;
-        // NeedTarget 由服务端按 releaseType==1 下发；不能用 TargetType（召唤与火符都是1）。
+        // NeedTarget 由本地 5config.skill.releaseType==1 计算；不能用 TargetType（召唤与火符都是1）。
         if (magic.NeedTarget) return true;
 
         switch (magic.Spell)
@@ -57,7 +57,7 @@ public sealed partial class MapControl
             return;
         }
 
-        int cost = magic.Level * magic.LevelCost + magic.BaseCost;
+        int cost = magic.BaseCost;
 
         if (magic.Spell == Spell.瞬间移动 || magic.Spell == Spell.无 || magic.Spell == Spell.无)
         {

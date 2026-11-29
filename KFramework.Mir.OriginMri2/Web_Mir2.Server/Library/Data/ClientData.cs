@@ -2,98 +2,39 @@ using System.Drawing;
 
 public class ClientMagic
 {
-    public string Name;
+    // 只下发玩家运行态；静态技能配置由客户端从本地 2config/5config 读取。
     public Spell Spell;
-    public byte BaseCost, LevelCost, Icon;
-    public byte Level, MaxLevel, Key, Range;
+    public byte Level, MaxLevel, Key;
     public ushort Experience;
-
-    public bool IsTempSpell;
     public long CastTime, Delay;
 
-    // 原始传奇技能图标号（如 "11021"），客户端据此从 CDN 加载 assets/resource/icon/skills/{号}.png
-    public string OriginIcon = "";
-
-    // 原始传奇技能面板排序号，对应 5config.skill.index，由服务端 S.NewMagic 下发。
-    public int OriginIndex;
-
-    // 原始传奇技能提示正文：skills_condition[id][level].show（Lv1 口径）。
-    public string Show = "";
-
-    // 在原始说明后追加的增强提示：当前等级属性加成 / 消耗魔法 / CD时间。
+    // 服务端拼好的增强提示（CD/消耗/属性），仍是协议字段。
     public string TipStats = "";
-
-    // 原始传奇技能：目标类型（1=敌方，3=自身/增益）、是否需要指向目标、特效 id 列表，由服务端 S.NewMagic 下发。
-    // NeedTarget 由 releaseType==1 计算（原始配置里 targetType 对召唤/火符都是1，区分不了；releaseType 才是释放方式）。
-    public byte TargetType;
-    public bool NeedTarget;
-    public int[] EffectIds = new int[0];
-    // 原始传奇 5config.skill.commonCd：1=放技能时触发公共CD（所有技能短暂锁定）。
-    public byte CommonCd;
 
     public ClientMagic() { }
 
     public ClientMagic(BinaryReader reader)
     {
-        Name = reader.ReadString();
         Spell = (Spell)reader.ReadInt32();
-
-        BaseCost = reader.ReadByte();
-        LevelCost = reader.ReadByte();
-        Icon = reader.ReadByte();
         Level = reader.ReadByte();
+        MaxLevel = reader.ReadByte();
         Key = reader.ReadByte();
         Experience = reader.ReadUInt16();
-
         Delay = reader.ReadInt64();
-
-        Range = reader.ReadByte();
         CastTime = reader.ReadInt64();
-
-        OriginIcon = reader.ReadString();
-        OriginIndex = reader.ReadInt32();
-        Show = reader.ReadString();
         TipStats = reader.ReadString();
-
-        TargetType = reader.ReadByte();
-        NeedTarget = reader.ReadBoolean();
-        int effectCount = reader.ReadInt32();
-        EffectIds = new int[effectCount];
-        for (int i = 0; i < effectCount; i++) EffectIds[i] = reader.ReadInt32();
-
-        MaxLevel = reader.ReadByte();
-        CommonCd = reader.ReadByte();
     }
 
     public void Save(BinaryWriter writer)
     {
-        writer.Write(Name);
         writer.Write((int)Spell);
-
-        writer.Write(BaseCost);
-        writer.Write(LevelCost);
-        writer.Write(Icon);
         writer.Write(Level);
+        writer.Write(MaxLevel);
         writer.Write(Key);
         writer.Write(Experience);
-
         writer.Write(Delay);
-
-        writer.Write(Range);
         writer.Write(CastTime);
-
-        writer.Write(OriginIcon ?? string.Empty);
-        writer.Write(OriginIndex);
-        writer.Write(Show ?? string.Empty);
         writer.Write(TipStats ?? string.Empty);
-
-        writer.Write(TargetType);
-        writer.Write(NeedTarget);
-        writer.Write(EffectIds.Length);
-        for (int i = 0; i < EffectIds.Length; i++) writer.Write(EffectIds[i]);
-
-        writer.Write(MaxLevel);
-        writer.Write(CommonCd);
     }
 
     // 是否已学会：MaxLevel>0 表示技能书/自动学会已解锁。

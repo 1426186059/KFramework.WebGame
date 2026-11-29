@@ -2,98 +2,137 @@ using MirEngine;
 
 public class ClientMagic
 {
-    public string Name;
+    // 只保留玩家运行态：技能身份、等级/快捷键/熟练度、施法时间、服务端拼好的增强提示。
+    // 其余静态字段全部从本地 2config/5config 读取。
     public Spell Spell;
-    public byte BaseCost, LevelCost, Icon;
-    public byte Level, MaxLevel, Key, Range;
+    public byte Level, MaxLevel, Key;
     public ushort Experience;
-
-    public bool IsTempSpell;
     public long CastTime, Delay;
-
-    // 原始传奇技能图标号（如 "11021"），客户端据此从 CDN 加载 assets/resource/icon/skills/{号}.png
-    public string OriginIcon = "";
-
-    // 原始传奇技能面板排序号，对应 5config.skill.index，由服务端 S.NewMagic 下发。
-    public int OriginIndex;
-
-    // 原始传奇技能提示正文：skills_condition[id][level].show（Lv1 口径）。
-    public string Show = "";
-
-    // 在原始说明后追加的增强提示：当前等级属性加成 / 消耗魔法 / CD时间。
     public string TipStats = "";
 
-    // 原始传奇技能：目标类型（1=敌方，3=自身/增益）、是否需要指向目标、特效 id 列表，由服务端 S.NewMagic 下发。
-    // NeedTarget 由服务端按 releaseType==1 计算（targetType 对召唤/火符都是1，区分不了）。
-    public byte TargetType;
-    public bool NeedTarget;
-    public int[] EffectIds = new int[0];
-    // 原始传奇 5config.skill.commonCd：1=放技能时触发公共CD（所有技能短暂锁定）。
-    public byte CommonCd;
+    private static readonly int[] EmptyEffectIds = new int[0];
+
+    private SkillTable _skill;
+    private SkillConditionTable _condition;
+    private int[] _effectIds;
+    private string _show = "";
+    private int _cachedSkillId = -1;
+    private int _cachedLevel = -1;
+
+    public string Name
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill == null ? "" : _skill.name;
+        }
+    }
+
+    public byte BaseCost
+    {
+        get
+        {
+            EnsureConfig();
+            return _condition == null ? (byte)0 : (byte)Math.Clamp(_condition.mpCost, 0, byte.MaxValue);
+        }
+    }
+
+    public string OriginIcon
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill == null ? "" : _skill.icon;
+        }
+    }
+
+    public int OriginIndex
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill == null ? 0 : _skill.index;
+        }
+    }
+
+    public string Show
+    {
+        get
+        {
+            EnsureConfig();
+            return _show;
+        }
+    }
+
+    public byte TargetType
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill == null ? (byte)0 : (byte)_skill.targetType;
+        }
+    }
+
+    public bool NeedTarget
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill != null && _skill.releaseType == 1;
+        }
+    }
+
+    public int[] EffectIds
+    {
+        get
+        {
+            EnsureConfig();
+            return _effectIds ?? EmptyEffectIds;
+        }
+    }
+
+    public byte CommonCd
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill == null ? (byte)0 : (byte)_skill.commonCd;
+        }
+    }
+
+    public byte Range
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill == null ? (byte)0 : (byte)Math.Clamp(_skill.releaseDis, 0, byte.MaxValue);
+        }
+    }
 
     public ClientMagic() { }
 
     public ClientMagic(BinaryReader reader)
     {
-        Name = reader.ReadString();
         Spell = (Spell)reader.ReadInt32();
-
-        BaseCost = reader.ReadByte();
-        LevelCost = reader.ReadByte();
-        Icon = reader.ReadByte();
         Level = reader.ReadByte();
+        MaxLevel = reader.ReadByte();
         Key = reader.ReadByte();
         Experience = reader.ReadUInt16();
-
         Delay = reader.ReadInt64();
-
-        Range = reader.ReadByte();
         CastTime = reader.ReadInt64();
-
-        OriginIcon = reader.ReadString();
-        OriginIndex = reader.ReadInt32();
-        Show = reader.ReadString();
         TipStats = reader.ReadString();
-
-        TargetType = reader.ReadByte();
-        NeedTarget = reader.ReadBoolean();
-        int effectCount = reader.ReadInt32();
-        EffectIds = new int[effectCount];
-        for (int i = 0; i < effectCount; i++) EffectIds[i] = reader.ReadInt32();
-
-        MaxLevel = reader.ReadByte();
-        CommonCd = reader.ReadByte();
     }
 
     public void Save(BinaryWriter writer)
     {
-        writer.Write(Name);
         writer.Write((int)Spell);
-
-        writer.Write(BaseCost);
-        writer.Write(LevelCost);
-        writer.Write(Icon);
         writer.Write(Level);
+        writer.Write(MaxLevel);
         writer.Write(Key);
         writer.Write(Experience);
-
         writer.Write(Delay);
-
-        writer.Write(Range);
         writer.Write(CastTime);
-
-        writer.Write(OriginIcon ?? string.Empty);
-        writer.Write(OriginIndex);
-        writer.Write(Show ?? string.Empty);
         writer.Write(TipStats ?? string.Empty);
-
-        writer.Write(TargetType);
-        writer.Write(NeedTarget);
-        writer.Write(EffectIds.Length);
-        for (int i = 0; i < EffectIds.Length; i++) writer.Write(EffectIds[i]);
-
-        writer.Write(MaxLevel);
-        writer.Write(CommonCd);
     }
 
     // 升级门槛直接读本地 2config.skills_condition，不再走协议下发。
@@ -105,6 +144,28 @@ public class ClientMagic
     public ushort GetNeedExperience(int level)
     {
         return (ushort)Math.Clamp(ExcelTableMgr.GetSkillNeedExp(GetOriginSkillId(), level + 1), 0, ushort.MaxValue);
+    }
+
+    // 缓存当前技能的配置快照：静态表项只查一次，Level 变化时才刷新等级相关项。
+    private void EnsureConfig()
+    {
+        int skillId = GetOriginSkillId();
+        int level = Math.Max(1, (int)Level);
+
+        if (_skill == null || _cachedSkillId != skillId)
+        {
+            ExcelTableMgr.TryGetSkill(skillId, out _skill);
+            _show = ExcelTableMgr.GetSkillShow(skillId);
+            _cachedSkillId = skillId;
+            _cachedLevel = -1;
+        }
+
+        if (_condition == null || _cachedLevel != level)
+        {
+            ExcelTableMgr.TryGetSkillCondition(skillId, level, out _condition);
+            _effectIds = ExcelTableMgr.GetSkillEffectIds(skillId, level);
+            _cachedLevel = level;
+        }
     }
 
     // 协议里 1..255 的旧技能 id 加了 1000000 偏移避让，读配置表时还原为原始 id。

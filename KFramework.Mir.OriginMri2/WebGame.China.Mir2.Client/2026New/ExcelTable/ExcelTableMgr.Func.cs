@@ -111,6 +111,101 @@ public static partial class ExcelTableMgr
         return int.TryParse(text, out int value) ? value : 0;
     }
 
+    /// <summary>取 2config.skills_condition 记录；查不到返回 false。</summary>
+    public static bool TryGetSkillCondition(int skillId, int level, out SkillConditionTable cond)
+    {
+        cond = null;
+        if (_config2?.skills_condition == null) return false;
+        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return false;
+        return byLevel.TryGetValue(level, out cond) && cond != null;
+    }
+
+    /// <summary>取 5config.skill 静态记录；查不到返回 false。</summary>
+    public static bool TryGetSkill(int skillId, out SkillTable skill)
+    {
+        skill = null;
+        if (_config5?.skill == null) return false;
+        return _config5.skill.TryGetValue(skillId, out skill) && skill != null;
+    }
+
+    /// <summary>技能名：5config.skill.name。</summary>
+    public static string GetSkillName(int skillId)
+    {
+        return TryGetSkill(skillId, out SkillTable skill) ? skill.name : "";
+    }
+
+    /// <summary>技能图标号：5config.skill.icon。</summary>
+    public static string GetSkillIcon(int skillId)
+    {
+        return TryGetSkill(skillId, out SkillTable skill) ? skill.icon : "";
+    }
+
+    /// <summary>技能面板排序号：5config.skill.index。</summary>
+    public static int GetSkillIndex(int skillId)
+    {
+        return TryGetSkill(skillId, out SkillTable skill) ? skill.index : 0;
+    }
+
+    /// <summary>目标类型：5config.skill.targetType（3=自身增益）。</summary>
+    public static byte GetSkillTargetType(int skillId)
+    {
+        return (byte)(TryGetSkill(skillId, out SkillTable skill) ? skill.targetType : 0);
+    }
+
+    /// <summary>是否需要指向目标：5config.skill.releaseType==1。</summary>
+    public static bool GetSkillNeedTarget(int skillId)
+    {
+        return TryGetSkill(skillId, out SkillTable skill) && skill.releaseType == 1;
+    }
+
+    /// <summary>施法距离：5config.skill.releaseDis（0=不限距离）。</summary>
+    public static byte GetSkillRange(int skillId)
+    {
+        return (byte)Math.Clamp(TryGetSkill(skillId, out SkillTable skill) ? skill.releaseDis : 0, 0, byte.MaxValue);
+    }
+
+    /// <summary>公共冷却标记：5config.skill.commonCd。</summary>
+    public static byte GetSkillCommonCd(int skillId)
+    {
+        return (byte)(TryGetSkill(skillId, out SkillTable skill) ? skill.commonCd : 0);
+    }
+
+    /// <summary>当前等级 MP 消耗：2config.skills_condition[skillId][level].mpCost。</summary>
+    public static int GetSkillMpCost(int skillId, int level)
+    {
+        if (_config2?.skills_condition == null) return 0;
+        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return 0;
+        int effectLevel = Math.Max(1, level);
+        if (!byLevel.TryGetValue(effectLevel, out var cond) || cond == null) return 0;
+        return cond.mpCost;
+    }
+
+    /// <summary>技能面板说明正文：2config.skills_condition[skillId][1].show。</summary>
+    public static string GetSkillShow(int skillId)
+    {
+        if (_config2?.skills_condition == null) return "";
+        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return "";
+        if (!byLevel.TryGetValue(1, out var cond) || cond == null) return "";
+        return cond.show;
+    }
+
+    /// <summary>技能归属特效 id 列表：从当前等级 effLevelID → 5config.skillEffects 展开并去重。</summary>
+    public static int[] GetSkillEffectIds(int skillId, int level)
+    {
+        if (!TryGetSkillEffects(skillId, level, out List<SkillEffectTable> effects)) return new int[0];
+
+        var ids = new HashSet<int>();
+        for (int i = 0; i < effects.Count; i++)
+        {
+            if (effects[i].effect > 0)
+            {
+                ids.Add(effects[i].effect);
+            }
+        }
+        var result = new List<int>(ids);
+        return result.ToArray();
+    }
+
     /// <summary>取某模型登记的动作号列表（用于预加载/遍历方向）。查不到或为空返回 false。</summary>
     public static bool TryGetModelActions(int model, [NotNullWhen(true)] out List<int>? actions)
     {
