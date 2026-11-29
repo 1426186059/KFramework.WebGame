@@ -165,17 +165,8 @@ namespace Client.MirObjects
         // 服务端 S.ObjectHealth 下发的精确血量（血条 "当前/总" 文本用）。
         public int HP, MaxHP;
 
-        private byte percentHealth;
-        public virtual byte PercentHealth
-        {
-            get { return percentHealth; }
-            set
-            {
-                if (percentHealth == value) return;
-
-                percentHealth = value;
-            }
-        }
+        // 血条百分比一律从服务端下发的精确 HP/MaxHP 实时计算，不再存整数百分比。
+        public byte PercentHealth => MaxHP > 0 ? (byte)Math.Max(0, Math.Min(100, HP * 100L / MaxHP)) : (byte)0;
         public long HealthTime;
 
         private byte percentMana;
@@ -672,28 +663,23 @@ namespace Client.MirObjects
             DrawBloodLabel(barX + barW / 2, barY + barH / 2 - 10);
         }
 
-        /// <summary>血条数值文本 "当前血/总血"（原始 txt_value = truehp/maxHp）。玩家用真实 HP，怪按配置 MaxHP×百分比还原。</summary>
+        /// <summary>血条数值文本 "当前血/总血"（原始 txt_value = truehp/maxHp），一律用服务端下发的精确 HP/MaxHP。</summary>
         public static string GetHealthText(MapObject ob)
         {
             if (ob == null) return string.Empty;
+
             if (ob is UserObject player && player.Stats != null)
             {
                 int max = player.Stats[Stat.HP];
-                return max > 0 ? $"{player.HP}/{max}" : $"{ob.PercentHealth}%";
+                return max > 0 ? $"{player.HP}/{max}" : $"{player.HP}";
             }
-            if (ob is MonsterObject monster)
+
+            if (ob.MaxHP > 0)
             {
-                // 服务端 S.ObjectHealth 已带精确 HP/MaxHP；未收到（0）时回退用 MonsterInfo 配置估算。
-                if (ob.MaxHP > 0) return $"{ob.HP}/{ob.MaxHP}";
-                int max = 0;
-                if (ExcelTableMgr.MonstersReady && ExcelTableMgr.TryGetMonster(monster.OriginModel, out var info) && info.Stats != null)
-                    max = info.Stats[Stat.HP];
-                int cur = max > 0 ? (int)Math.Round(max * ob.PercentHealth / 100F) : 0;
-                return max > 0 ? $"{cur}/{max}" : $"{ob.PercentHealth}%";
+                return $"{ob.HP}/{ob.MaxHP}";
             }
-            // Hero 等其它对象：服务端也下发了精确 HP/MaxHP
-            if (ob.MaxHP > 0) return $"{ob.HP}/{ob.MaxHP}";
-            return $"{ob.PercentHealth}%";
+
+            return $"{ob.HP}";
         }
 
         private void DrawBloodLabel(int centerX, int centerY)

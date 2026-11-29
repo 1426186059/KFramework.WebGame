@@ -385,15 +385,12 @@ namespace Client.MirScenes
         {
             User.HP = p.HP;
             User.MP = p.MP;
-
-            User.PercentHealth = (byte)(User.HP / (float)User.Stats[Stat.HP] * 100);
         }
         private void HeroHealthChanged(S.HeroHealthChanged p)
         {
             Hero.HP = p.HP;
             Hero.MP = p.MP;
 
-            Hero.PercentHealth = (byte)(Hero.HP / (float)Hero.Stats[Stat.HP] * 100);
             Hero.PercentMana = (byte)(Hero.MP / (float)Hero.Stats[Stat.MP] * 100);
         }
 

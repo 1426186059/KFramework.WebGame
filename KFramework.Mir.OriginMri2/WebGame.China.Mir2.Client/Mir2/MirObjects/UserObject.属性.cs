@@ -39,8 +39,6 @@ namespace Client.MirObjects
             AttackSpeed = 1400 - ((Stats[Stat.AttackSpeed] * 60) + Math.Min(370, (Level * 14)));
             if (AttackSpeed < 550) AttackSpeed = 550;
 
-            PercentHealth = (byte)(HP / (float)Stats[Stat.HP] * 100);
-
             GameScene.Scene.Redraw();
         }
 
