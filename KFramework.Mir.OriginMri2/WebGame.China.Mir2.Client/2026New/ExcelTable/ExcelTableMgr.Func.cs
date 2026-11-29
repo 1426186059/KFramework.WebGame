@@ -65,8 +65,8 @@ public static partial class ExcelTableMgr
     }
 
     /// <summary>
-    /// 取技能在当前等级的触发权重 rate（2config.skills_condition[技能id][等级].rate，万分比）。
-    /// 自动战斗按此加权随机选技能；查不到/为 0 时回落到 10000（等权）。
+    /// 取技能在当前等级的 rate（2config.skills_condition[技能id][等级].rate，万分比伤害倍率，10000=1.0 倍）。
+    /// 注意：这是伤害倍率，不是施法概率；自动战斗当前不使用它。查不到/为 0 时回落到 10000。
     /// </summary>
     public static int GetSkillRate(int skillId, int level)
     {

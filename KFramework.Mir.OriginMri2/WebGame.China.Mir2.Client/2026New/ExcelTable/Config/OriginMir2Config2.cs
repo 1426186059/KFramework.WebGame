@@ -32,8 +32,8 @@ public class SkillConditionTable
     public int effLevelID { get; set; }
 
     /// <summary>
-    /// 原始传奇的技能触发权重（万分比，10000=1.0）。烈火 Lv1=14000(1.4倍)、半月 Lv1=8900(0.89倍)。
-    /// 用于自动战斗按 rate 加权随机挑选技能；缺失时按 10000 处理。
+    /// 原始传奇的技能伤害倍率（万分比，10000=1.0 倍）。烈火 Lv1=14000(1.4倍)、半月 Lv1=8900(0.89倍)。
+    /// 这是伤害结算用的倍率，不是施法概率；缺失时按 10000 处理。
     /// </summary>
     [JsonPropertyName("rate")]
     public int rate { get; set; }

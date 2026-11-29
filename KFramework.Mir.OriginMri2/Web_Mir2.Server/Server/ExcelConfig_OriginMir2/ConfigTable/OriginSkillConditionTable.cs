@@ -9,7 +9,7 @@ namespace Server.ExcelConfig
         [JsonPropertyName("level")] public int level { get; set; } // 技能等级
         [JsonPropertyName("effLevelID")] public int effLevelID { get; set; } // 生效等级 id
         [JsonPropertyName("condition")] public string condition { get; set; } = ""; // 学习条件（10000+等级）
-        [JsonPropertyName("rate")] public int rate { get; set; } // 触发概率/倍率（万分比）
+        [JsonPropertyName("rate")] public int rate { get; set; } // 伤害倍率（万分比，10000=1.0 倍）
         [JsonPropertyName("extraHurt")] public int extraHurt { get; set; } // 附加伤害
         [JsonPropertyName("buffers")] public string buffers { get; set; } = ""; // 关联 buff id（多个用 # 分隔）
         [JsonPropertyName("monHurtAdd")] public int monHurtAdd { get; set; } // 对怪增伤（万分比）

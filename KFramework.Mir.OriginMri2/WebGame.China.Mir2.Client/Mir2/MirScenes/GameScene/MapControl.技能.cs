@@ -2,7 +2,6 @@ using Client;
 using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirScenes;
-using KFramework.MonoGameExtend;
 using WebGame.Mir2.MonoGame.Client;
 using C = ClientPackets;
 
@@ -197,25 +196,29 @@ public sealed partial class MapControl
     }
 
     /// <summary>
-    /// 从候选里按原始传奇 skills_condition.rate（万分比权重）加权随机选一个。
-    /// rate 缺失/为 0 按 10000（等权）处理。
+    /// 从候选里按技能排序选一个：排序越靠后优先级越高。
+    /// 原始传奇不是按概率选技能，而是按技能排序；服务端下发的 OriginIndex 对应 5config.skill.index。
+    /// 同排序值时保留下发顺序中靠后的那个（后项覆盖前项）。
     /// </summary>
-    private ClientMagic PickWeightedSkill(List<ClientMagic> candidates)
+    private ClientMagic PickBySkillOrder(List<ClientMagic> candidates)
     {
         if (candidates == null || candidates.Count == 0) return null;
 
-        int[] rates = new int[candidates.Count];
-        for (int i = 0; i < candidates.Count; i++)
+        ClientMagic picked = candidates[0];
+        for (int i = 1; i < candidates.Count; i++)
         {
-            rates[i] = Math.Max(1, ExcelTableMgr.GetSkillRate((int)candidates[i].Spell, candidates[i].Level));
+            if (GetSkillSortOrder(candidates[i]) >= GetSkillSortOrder(picked))
+            {
+                picked = candidates[i];
+            }
         }
+        return picked;
+    }
 
-        int index = RandomTool.GetIndexByRate(rates);
-        if (index < 0 || index >= candidates.Count)
-        {
-            return candidates[0];
-        }
-        return candidates[index];
+    /// <summary>技能排序值：取 5config.skill.index；无排序号（<=0）视为最低优先级。</summary>
+    private static int GetSkillSortOrder(ClientMagic magic)
+    {
+        return magic.OriginIndex > 0 ? magic.OriginIndex : 0;
     }
 
     /// <summary>
@@ -225,7 +228,7 @@ public sealed partial class MapControl
     ///   2) 随攻击施放的主动技能(IsNextAttackSpell)：CD/MP 就绪；
     ///   3) 被动兜底：随普攻触发伤害的被动(攻杀 handlerType=14)，CD/MP 就绪；
     ///   4) 都没有 → 返回 null，纯普攻。
-    /// 每层内部按 rate 加权随机。
+    /// 每层内部按技能排序取优先级最高的一个（排序越靠后越优先）。
     /// </summary>
     private ClientMagic PickAutoCastSkill(MapObject target, bool allowCast)
     {
@@ -270,11 +273,11 @@ public sealed partial class MapControl
             castCandidates.Add(magic);
         }
 
-        ClientMagic picked = PickWeightedSkill(castCandidates);
+        ClientMagic picked = PickBySkillOrder(castCandidates);
         if (picked != null) return picked;
-        picked = PickWeightedSkill(nextAttackCandidates);
+        picked = PickBySkillOrder(nextAttackCandidates);
         if (picked != null) return picked;
-        return PickWeightedSkill(passiveCandidates); // 被动兜底，没有则返回 null
+        return PickBySkillOrder(passiveCandidates); // 被动兜底，没有则返回 null
     }
 
     /// <summary>
