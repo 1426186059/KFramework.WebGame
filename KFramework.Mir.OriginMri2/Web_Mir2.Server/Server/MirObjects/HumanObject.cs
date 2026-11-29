@@ -3460,7 +3460,7 @@ namespace Server.MirObjects
                 target = FindObject(targetID, 10);
             }
 
-            if (target != null && target.Race != ObjectType.Monster && target.Race != ObjectType.Player && target.Race != ObjectType.Hero)
+            if (target != null && !MapObject.IsValidAttackTarget(target))
             {
                 target = null;
             }

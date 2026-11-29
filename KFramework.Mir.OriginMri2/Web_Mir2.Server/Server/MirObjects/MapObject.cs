@@ -428,6 +428,21 @@ namespace Server.MirObjects
             return;
         }
 
+        /// <summary>
+        /// 是否为可被攻击的活物对象。召唤兽是 MonsterObject（Race=Monster），包含在内；
+        /// 法术实体 SpellObject（火墙/陷阱/困魔咒，Race=Spell）无血量、IsAttackTarget 会抛异常，排除。
+        /// 用于范围技能遍历格子对象时先过滤类型，再调 IsAttackTarget。
+        /// </summary>
+        public static bool IsValidAttackTarget(MapObject ob)
+        {
+            if (ob == null)
+            {
+                return false;
+            }
+
+            return ob.Race == ObjectType.Monster || ob.Race == ObjectType.Player || ob.Race == ObjectType.Hero;
+        }
+
         public bool IsAttackTarget(MapObject attacker)
         {
             if (attacker == null || attacker.Node == null) return false;
