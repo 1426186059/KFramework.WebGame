@@ -3019,6 +3019,21 @@ namespace Server.MirObjects
                     damageFinal = damageBase;//incase we're not using skills
                 }
 
+                #region 攻杀剑术（被动，100% 触发）
+                // 攻杀是被动技能，客户端不会把它的 Spell 塞进 C.Attack，所以下面 switch(spell) 里的攻杀 case 走不到。
+                // 触发逻辑在 Attack 开头已置 Slaying=true，这里真正结算：按原始 skills_condition 当前等级加固定伤害并涨熟练度。
+                if (Slaying)
+                {
+                    MagicInfoRunItem slayMagic = GetMagic(Spell.攻杀剑术);
+                    if (slayMagic != null)
+                    {
+                        damageFinal += slayMagic.GetPower();
+                        LevelMagic(slayMagic);
+                    }
+                    Slaying = false;
+                }
+                #endregion
+
                 #region FatalSword
                 magic = GetMagic(Spell.无);
 
