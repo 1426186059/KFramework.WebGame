@@ -147,7 +147,20 @@ namespace Server.MirObjects
 
                             foreach (MapObject ob in cell.Objects.ToArray())
                             {
-                                if (ob == null || !ob.IsAttackTarget(this))
+                                if (ob == null)
+                                {
+                                    continue;
+                                }
+
+                                // 格子里可能是召唤兽/法术实体(SpellObject)，其 IsAttackTarget()
+                                // 直接抛 NotSupportedException。按对象类型过滤，只让可攻击的
+                                // 玩家/怪物/英雄参与判定（与 Magic() 入口 targetID 过滤一致）。
+                                if (ob.Race != ObjectType.Monster && ob.Race != ObjectType.Player && ob.Race != ObjectType.Hero)
+                                {
+                                    continue;
+                                }
+
+                                if (!ob.IsAttackTarget(this))
                                 {
                                     continue;
                                 }
@@ -205,7 +218,18 @@ namespace Server.MirObjects
 
                     foreach (MapObject ob in cell.Objects.ToArray())
                     {
-                        if (ob == null || ob == this || !ob.IsAttackTarget(this))
+                        if (ob == null || ob == this)
+                        {
+                            continue;
+                        }
+
+                        // 同上一处 AOE 遍历：格子里可能有 SpellObject，IsAttackTarget 会抛异常。
+                        if (ob.Race != ObjectType.Monster && ob.Race != ObjectType.Player && ob.Race != ObjectType.Hero)
+                        {
+                            continue;
+                        }
+
+                        if (!ob.IsAttackTarget(this))
                         {
                             continue;
                         }
