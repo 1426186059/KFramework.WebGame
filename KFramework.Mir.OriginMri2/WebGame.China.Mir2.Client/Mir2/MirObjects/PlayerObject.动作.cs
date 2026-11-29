@@ -428,13 +428,19 @@ namespace Client.MirObjects
                             // Spell 在 465 行已重置为无；这里按优先级借用技能 id 做刀光/音效与服务端判定。
                             ApplyAttackSpell();
 
-                            // 战士下一击技能刀光：走原始传奇 skillEffects(type=0) 的 CDN 特效链路，
-                            // 不再用不存在的 Libraries.Magic(.\Data\Magic 图集本地根本没有)。
-                            // 攻杀11021→effect603、刺杀11031→601、半月11041→602、烈火11061→606。
-                            // PlayOriginCastEffects 内部按 0 级取第 1 行配置。
-                            if (Spell == Spell.攻杀剑术 || Spell == Spell.刺杀剑术 ||
-                                Spell == Spell.半月弯刀 || Spell == Spell.烈火剑法)
+                            // 音效按"这一刀施放的技能"严格二选一，只在动作起始播一次：
+                            //   普攻(Spell.无)                  → 普攻挥击音 sound=2
+                            //   下一击技能(攻杀/刺杀/半月/烈火) → skillEffects 专属音(攻杀=6)
+                            // 帧循环 ProcessFrames 里不再播攻击音，避免同一刀普攻音与技能音叠成两声。
+                            if (Spell == Spell.无)
                             {
+                                PlayAttackSound();
+                            }
+                            else if (Spell == Spell.攻杀剑术 || Spell == Spell.刺杀剑术 ||
+                                     Spell == Spell.半月弯刀 || Spell == Spell.烈火剑法)
+                            {
+                                // 战士下一击技能刀光：走原始传奇 skillEffects(type=0) 的 CDN 特效链路，
+                                // 攻杀11021→effect603、刺杀11031→601、半月11041→602、烈火11061→606。
                                 PlayOriginCastEffects(Spell, SpellLevel);
                             }
 
@@ -1290,13 +1296,8 @@ namespace Client.MirObjects
                         }
                         else
                         {
-                            // 带下一击技能（攻杀/刺杀/半月/烈火）时，专属音效已由 PlayOriginCastEffects
-                            // 按 skillEffects.sound 播放；这里再播普攻挥击音(sound=2)就会响两遍。
-                            if (FrameIndex == 1 && Spell == Spell.无)
-                            {
-                                PlayAttackSound();
-                            }
-
+                            // 攻击音已在 SetAction 动作起始按技能二选一播过（普攻=sound2 / 技能=skillEffects），
+                            // 帧循环这里不再播，否则同一刀会响两声。
                             NextMotion += FrameInterval;
                         }
                     }

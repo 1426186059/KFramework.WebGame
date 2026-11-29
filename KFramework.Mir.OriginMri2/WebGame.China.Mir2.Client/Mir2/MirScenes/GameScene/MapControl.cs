@@ -1740,10 +1740,10 @@ public sealed class MapControl : MirControl
 
             // 跳过被动/自身增益类，以及"下一击技能"（半月/刺杀/烈火等）——
             // 后者统一由 PickAutoNextAttackSpell 走普攻 C.Attack 链路，不在这里走 C.Magic 独立施法。
-            if (spell == Spell.基本剑术 || spell == Spell.攻杀剑术 || spell == Spell.无 ||
-                spell == Spell.无 || spell == Spell.无 || spell == Spell.精神力战法 ||
-                spell == Spell.无 || spell == Spell.无 || spell == Spell.无 ||
-                spell == Spell.无)
+            if (spell == Spell.基本剑术 || 
+                spell == Spell.攻杀剑术 || 
+                spell == Spell.无 ||
+                spell == Spell.精神力战法)
             {
                 continue;
             }
