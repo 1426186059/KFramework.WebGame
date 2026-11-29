@@ -647,8 +647,10 @@ namespace Client.MirObjects
             DXManager.Draw(bg.Texture, bg.SourceRectangle,
                            new Rectangle(barX, barY, barW, barH), CommonColor.White, MirBlend.Normal.ToBlendState());
 
-            float pct = PercentHealth / 100F;
-            if (pct > 1f) pct = 1f;
+            // 玩家自己的血量走 S.HealthChanged，只更新 HP、不写 MaxHP 字段（那是 S.ObjectHealth 给怪物用的），
+            // 所以玩家 MaxHP 恒为 0 → PercentHealth 恒为 0，血条永远空。玩家最大血取 Stats[Stat.HP]。
+            long maxHealth = this is UserObject user && user.Stats != null ? user.Stats[Stat.HP] : MaxHP;
+            float pct = maxHealth > 0 ? System.Math.Max(0f, System.Math.Min(1f, HP / (float)maxHealth)) : 0f;
             int fillW = (int)(barW * pct);
             if (fillW > 0)
             {

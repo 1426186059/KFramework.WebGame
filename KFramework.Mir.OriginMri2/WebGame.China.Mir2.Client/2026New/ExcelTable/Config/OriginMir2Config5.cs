@@ -80,6 +80,11 @@ public class SkillEffectTable
     [JsonPropertyName("delaytime")]
     public int delaytime { get; set; }
 
+    /// <summary>特效/音效绑定在角色动画的第几帧触发（原始 JS ActionSound 用 o.frame）。
+    /// 刀光类(type=0)通常为 1，表示动画播到第 1 帧才出现，避免刀光快于挥刀动作。</summary>
+    [JsonPropertyName("frame")]
+    public int frame { get; set; }
+
     /// <summary>特效类型：0=起手(挂施法者)、2=飞行子弹、1=命中(挂目标)。</summary>
     [JsonPropertyName("type")]
     public int type { get; set; }

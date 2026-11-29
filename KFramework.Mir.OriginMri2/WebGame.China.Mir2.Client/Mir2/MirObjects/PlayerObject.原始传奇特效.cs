@@ -43,7 +43,12 @@ namespace Client.MirObjects
                     continue;
                 }
 
-                long start = CMain.Time + Math.Max(0, s.delaytime);
+                // 原始传奇 ActionSound 把特效/音效绑定到角色动画的 o.frame 帧触发。
+                // 刀光配置 frame=1，即挥刀动画播到第 1 帧才出现；之前只读 delaytime(=0)，
+                // 导致刀光/音效在动作起始瞬间就播放，比挥刀动画快了一整帧。
+                int frameInterval = Frame != null && Frame.Interval > 0 ? Frame.Interval : 100;
+                long frameDelay = (long)Math.Max(0, s.frame) * frameInterval;
+                long start = CMain.Time + Math.Max(0, s.delaytime) + frameDelay;
                 // 原始传奇 JS：addEffect(effect, null, t.x, t.y, ..., u.x, u.y) —— 起手特效画在施法者坐标，
                 // 只加 skillEffects 自身的 x/y 像素偏移（配置里通常是 0），不做额外抬升（yOffset=0）。
                 int xOffset = s.x, yOffset = -s.y;  // OriginEffect 的 yOffset 语义是“向上”，配置 y 是“向下”
@@ -52,6 +57,8 @@ namespace Client.MirObjects
                                              direction: dir, front: followDir ? s.front : 0));
                 if (s.sound > 0)
                 {
+                    // SoundManager.PlayOriginSound 第二参数是 loop 不是 delay，不能传 frameDelay
+                    // （非0会被当成循环播放）。音效提前 frameDelay 毫秒不明显，保持即时播放。
                     SoundManager.PlayOriginSound(s.sound);
                 }
 
