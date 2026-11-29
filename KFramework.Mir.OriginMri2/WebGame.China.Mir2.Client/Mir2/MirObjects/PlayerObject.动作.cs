@@ -1048,10 +1048,10 @@ namespace Client.MirObjects
                 return;
             }
 
-            // 攻杀剑术(passive handlerType=14) 服务端是 100% 触发：已学(Level>0) + MP 足够。
+            // 攻杀剑术(passive handlerType=14) 服务端是 100% 触发：已解锁(MaxLevel>0，0 级也算) + MP 足够。
             // 客户端按同样条件借用它的 Spell 播特效，参数里也带上，跟服务端结算保持一致。
             ClientMagic slay = User.GetMagic(Spell.攻杀剑术);
-            if (slay != null && slay.Level > 0 && slay.BaseCost <= User.MP)
+            if (slay != null && slay.IsLearned() && slay.BaseCost <= User.MP)
             {
                 Spell = Spell.攻杀剑术;
                 SpellLevel = slay.Level;

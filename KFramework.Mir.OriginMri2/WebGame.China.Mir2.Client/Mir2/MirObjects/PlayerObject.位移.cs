@@ -63,7 +63,7 @@ namespace Client.MirObjects
 
             int travel = 0;
             bool blocked = false;
-            int dist = (magicLevel <= 1) ? 0 : 1;
+            int dist = 1; // 0 级已学会也要能突进，与服务端 FlashDash 保持一致
             MirDirection jumpDir = Direction;
 
             Point location = CurrentLocation;

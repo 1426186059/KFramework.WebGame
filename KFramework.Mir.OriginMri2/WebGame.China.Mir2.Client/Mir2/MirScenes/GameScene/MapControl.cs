@@ -1684,7 +1684,7 @@ public sealed class MapControl : MirControl
     }
 
     // ===== 自动战斗智能施法（区别于手动 UseSpell）=====
-    // 原始传奇口径：islearnAndCDMP = 已学(level>0) && 不在CD && MP足够；
+    // 原始传奇口径：islearnAndCDMP = 已解锁(MaxLevel>0，0 级正在攒熟练度也算) && 不在CD && MP足够；
     // 自动按技能面板顺序(OriginIndex)取第一个"可施放且对当前目标有效"的攻击技能。
     // 被动/开关类技能（攻杀/刺杀/半月/烈火开关等）不在这里——它们由普攻和服务端被动处理，
     // 手动 UseSpell 也不会为它们发 C.Magic，二者职责严格分离。
@@ -1701,7 +1701,7 @@ public sealed class MapControl : MirControl
         List<ClientMagic> candidates = new List<ClientMagic>();
         foreach (ClientMagic magic in User.Magics)
         {
-            if (magic == null || magic.Level <= 0 || magic.MaxLevel <= 0) continue;
+            if (magic == null || !magic.IsLearned()) continue;
             if (!GameScene.IsNextAttackSpell(magic.Spell)) continue;
             if (magic.Spell == Spell.攻杀剑术) continue; // 被动：服务端概率触发，客户端不传
 
@@ -1730,7 +1730,7 @@ public sealed class MapControl : MirControl
         List<ClientMagic> candidates = new List<ClientMagic>();
         foreach (ClientMagic magic in User.Magics)
         {
-            if (magic == null || magic.Level <= 0 || magic.MaxLevel <= 0) continue;
+            if (magic == null || !magic.IsLearned()) continue;
 
             Spell spell = magic.Spell;
 
@@ -2223,12 +2223,13 @@ public sealed class MapControl : MirControl
                     target = MapObject.CanAttackTargetObject;
                 break;
             case Spell.十步一杀: // 十步一杀
-                if (actor.GetMagic(Spell.十步一杀).Level <= 1 && actor.IsDashAttack() == false)
+                // 旧版用 Level<=1 表示"没学会"，但 0 级已学会（MaxLevel>0）正在攒熟练度也要能突进。
+                // 改用 IsLearned()：只有真正未解锁（MaxLevel=0）才取消施法。
+                if (!magic.IsLearned() && actor.IsDashAttack() == false)
                 {
                     actor.ClearMagic();
                     return;
                 }
-                //isTargetSpell = false;
                 break;
             default:
                 // 原始传奇技能（灵魂火符等）：统一取"可攻击对象"。

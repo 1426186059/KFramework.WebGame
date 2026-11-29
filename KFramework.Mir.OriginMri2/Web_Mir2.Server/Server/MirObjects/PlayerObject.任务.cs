@@ -487,7 +487,7 @@ namespace Server.MirObjects
             }
         }
 
-        /// <summary>是否已学会技能书对应的技能（Level > 0 才算学会，0 是 LearnOriginSkills 的占位）。</summary>
+        /// <summary>是否已学会技能书对应的技能（MaxLevel > 0 即已解锁；Level 0 是已学会正攒熟练度的有效状态）。</summary>
         private bool HasLearnedSkillBook(int bookId)
         {
             SkillBookInfoTable book = SkillBookInfoTable.Find(bookId);

@@ -2810,7 +2810,7 @@ namespace Server.MirObjects
             for (int i = 0; i < Info.Magics.Count; i++)
             {
                 MagicInfoRunItem m = Info.Magics[i];
-                if (m != null && m.Info != null && m.Level > 0 && m.Info.passive == 1 && m.Info.handlerType == 14)
+                if (m != null && m.Info != null && m.IsLearned() && m.Info.passive == 1 && m.Info.handlerType == 14)
                 {
                     candidates.Add(m);
                 }
@@ -2867,14 +2867,14 @@ namespace Server.MirObjects
             }
 
             // 服务端裁决"这一下普攻用哪个技能"：客户端只告诉服务端它按了哪个"下一击技能"（C.Attack.Spell），
-            // 真正用不用由服务端按配置判断——已学(Level>0) + CD(Envir.Time >= CastTime+GetDelay) + MP 足够。
+            // 真正用不用由服务端按配置判断——已解锁(MaxLevel>0，0 级正在攒熟练度也算) + CD + MP 足够。
             // 通过则保留 spell 并记 CD/扣蓝；不通过降为普攻。攻杀剑术是被动，不依赖客户端传，见下方概率触发。
             if (spell != Spell.无)
             {
                 magic = GetMagic(spell);
                 int skillCost = magic == null ? 0 : magic.GetMpCost();
                 bool usable = magic != null
-                              && magic.Level > 0
+                              && magic.IsLearned()
                               && Envir.Time >= magic.CastTime + magic.GetDelay()
                               && skillCost <= MP;
 
@@ -2906,7 +2906,7 @@ namespace Server.MirObjects
             {
                 MagicInfoRunItem passive = PickRandomAttackPassive();
                 int passiveCost = passive == null ? 0 : passive.GetMpCost();
-                if (passive != null && passive.Level > 0 && passiveCost <= MP)
+                if (passive != null && passive.IsLearned() && passiveCost <= MP)
                 {
                     switch (passive.Spell)
                     {
@@ -5397,7 +5397,7 @@ namespace Server.MirObjects
 
             int travel = 0;
             bool blocked = false;
-            int jumpDistance = (magic.Level <= 1) ? 0 : 1;//3 max
+            int jumpDistance = 1; // 0 级已学会也要能突进，距离与客户端 GetFlashDashDistance 保持一致
             Point location = CurrentLocation;
             for (int i = 0; i < jumpDistance; i++)
             {
