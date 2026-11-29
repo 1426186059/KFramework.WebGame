@@ -149,7 +149,9 @@ namespace Server.MirDatabase
                 TargetType = (byte)Info.targetType,
                 // 需目标由 releaseType==1 决定；targetType 对召唤/火符都是1，不能用作判据。
                 NeedTarget = Info.releaseType == 1,
-                EffectIds = OriginSkillData.GetEffectIds(Info)
+                EffectIds = OriginSkillData.GetEffectIds(Info),
+                // 原始传奇公共CD标记：客户端放技能时据此触发 850ms 全局锁。
+                CommonCd = (byte)Info.commonCd
             };
         }
 

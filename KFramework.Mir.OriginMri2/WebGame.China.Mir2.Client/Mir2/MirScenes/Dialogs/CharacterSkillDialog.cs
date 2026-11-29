@@ -597,6 +597,14 @@ namespace Client.MirScenes.Dialogs
 
                     long timeLeft = magic.CastTime + magic.Delay - CMain.Time;
 
+                    // 原始传奇公共CD：刚放过技能时，所有技能图标都至少转完公共CD剩余时间，
+                    // 和各自独立CD取较大值（startShareCD 的 max(自身CD, 公共CD) 语义）。
+                    long commonLeft = GameScene.CommonCDEnd - CMain.Time;
+                    if (commonLeft > 0 && commonLeft > timeLeft)
+                    {
+                        timeLeft = commonLeft;
+                    }
+
                     if (timeLeft <= 0)
                     {
                         CoolDowns[row].Visible = false;

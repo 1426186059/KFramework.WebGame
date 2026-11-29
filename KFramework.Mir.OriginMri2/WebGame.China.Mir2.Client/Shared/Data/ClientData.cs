@@ -32,6 +32,8 @@ public class ClientMagic
     public byte TargetType;
     public bool NeedTarget;
     public int[] EffectIds = new int[0];
+    // 原始传奇 5config.skill.commonCd：1=放技能时触发公共CD（所有技能短暂锁定）。
+    public byte CommonCd;
 
     public ClientMagic() { }
 
@@ -81,6 +83,7 @@ public class ClientMagic
         for (int i = 0; i < effectCount; i++) EffectIds[i] = reader.ReadInt32();
 
         MaxLevel = reader.ReadByte();
+        CommonCd = reader.ReadByte();
     }
 
     public void Save(BinaryWriter writer)
@@ -128,6 +131,7 @@ public class ClientMagic
         for (int i = 0; i < EffectIds.Length; i++) writer.Write(EffectIds[i]);
 
         writer.Write(MaxLevel);
+        writer.Write(CommonCd);
     }
 
     // 按 0 起的当前技能等级取升到下一级所需的玩家等级 / 熟练度，供技能面板通用显示。

@@ -2896,6 +2896,9 @@ namespace Server.MirObjects
                         ChangeMP(-skillCost);
                     }
                     magic.CastTime = Envir.Time; // 记 CD 起始，客户端按 GetDelay 显示冷却
+                    // 下一击技能（烈火/半月/刺杀）走 C.Attack，服务端不会走通用 S.Magic 回包，
+                    // 必须显式发 S.MagicCast 通知客户端启动 CD，否则技能栏永远看不到冷却。
+                    Enqueue(new S.MagicCast { Spell = spell });
                 }
                 else
                 {

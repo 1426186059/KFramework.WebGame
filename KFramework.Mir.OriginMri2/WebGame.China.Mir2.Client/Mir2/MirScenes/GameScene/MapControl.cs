@@ -1327,7 +1327,7 @@ public sealed class MapControl : MirControl
                 {
                     if (Functions.InRange(MapObject.TargetObject.CurrentLocation, User.CurrentLocation, Globals.MaxAttackRange))
                     {
-                        if (CMain.Time > GameScene.AttackTime)
+                        if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD)
                         {
                             User.QueuedAction = new QueuedAction { Action = MirAction.AttackRange1, Direction = Functions.DirectionFromPoint(User.CurrentLocation, MapObject.TargetObject.CurrentLocation), Location = User.CurrentLocation, Params = new List<object>() };
                             User.QueuedAction.Params.Add(MapObject.TargetObject != null ? MapObject.TargetObject.ObjectID : (uint)0);
@@ -1349,7 +1349,7 @@ public sealed class MapControl : MirControl
 
                 else if (Functions.InRange(MapObject.TargetObject.CurrentLocation, User.CurrentLocation, 1))
                 {
-                    if (CMain.Time > GameScene.AttackTime && CanRideAttack() && !User.Poison.HasFlag(PoisonType.Dazed))
+                    if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD && CanRideAttack() && !User.Poison.HasFlag(PoisonType.Dazed))
                     {
                         User.QueuedAction = new QueuedAction { Action = MirAction.Attack1, Direction = Functions.DirectionFromPoint(User.CurrentLocation, MapObject.TargetObject.CurrentLocation), Location = User.CurrentLocation };
                         return;
@@ -1359,7 +1359,7 @@ public sealed class MapControl : MirControl
         }
         if (AutoHit && !User.RidingMount)
         {
-            if (CMain.Time > GameScene.AttackTime)
+            if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD)
             {
                 User.QueuedAction = new QueuedAction { Action = MirAction.Mine, Direction = User.Direction, Location = User.CurrentLocation };
                 return;
@@ -1416,7 +1416,7 @@ public sealed class MapControl : MirControl
 
                     if (CMain.Shift)
                     {
-                        if (CMain.Time > GameScene.AttackTime && CanRideAttack()) //ArcherTest - shift click
+                        if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD && CanRideAttack()) //ArcherTest - shift click
                         {
                             MapObject target = null;
                             if (MapObject.CanAttackTargetObject is MonsterObject || MapObject.CanAttackTargetObject is PlayerObject) target = MapObject.CanAttackTargetObject;
@@ -1455,7 +1455,7 @@ public sealed class MapControl : MirControl
                     {
                         if (Functions.InRange(MapObject.CanAttackTargetObject.CurrentLocation, User.CurrentLocation, Globals.MaxAttackRange))
                         {
-                            if (CMain.Time > GameScene.AttackTime)
+                            if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD)
                             {
                                 User.QueuedAction = new QueuedAction { Action = MirAction.AttackRange1, Direction = direction, Location = User.CurrentLocation, Params = new List<object>() };
                                 User.QueuedAction.Params.Add(MapObject.CanAttackTargetObject.ObjectID);
@@ -1714,6 +1714,9 @@ public sealed class MapControl : MirControl
         if (candidates.Count > 0)
         {
             User.LastUsedSpell = candidates[CMain.Random.Next(candidates.Count)].Spell;
+            // ApplyAttackSpell 要求 LastUsedSpellTime 在 1 秒窗口内才借用 Spell；
+            // 之前只设 LastUsedSpell 不设时间戳，自动战斗永远判定超时 → 一直平A。
+            User.LastUsedSpellTime = CMain.Time;
         }
     }
 
@@ -1722,6 +1725,7 @@ public sealed class MapControl : MirControl
         if (target == null || target.Dead) return false;
         if (CMain.Time < _autoCastNextTry) return false;
         if (CMain.Time < GameScene.SpellTime) return false;
+        if (GameScene.InCommonCD) return false;
 
         // 技能施法节流：避免每帧尝试，失败也至少隔 300ms 再试。
         _autoCastNextTry = CMain.Time + 300;
@@ -1817,11 +1821,11 @@ public sealed class MapControl : MirControl
             {
                 // 自动战斗专属：优先尝试智能施法（与手动 UseSpell 严格分离）；
                 // 没有可施法技能时才退化为普攻（攻杀由服务端被动概率触发）。
-                if (CMain.Time > GameScene.AttackTime && TryAutoCastSpell(target))
+                if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD && TryAutoCastSpell(target))
                 {
                     return;
                 }
-                if (CMain.Time > GameScene.AttackTime)
+                if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD)
                 {
                     MirDirection face = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
 
@@ -2147,6 +2151,13 @@ public sealed class MapControl : MirControl
     public void UseMagic(ClientMagic magic, UserObject actor)
     {
         if (CMain.Time < GameScene.SpellTime || actor.Poison.HasFlag(PoisonType.Stun))
+        {
+            actor.ClearMagic();
+            return;
+        }
+
+        // 原始传奇公共CD：刚放过技能（commonCd=1）时，850ms 内所有技能都放不出来。
+        if (GameScene.InCommonCD)
         {
             actor.ClearMagic();
             return;

@@ -437,6 +437,18 @@ namespace Client.MirObjects
                             // 攻杀是被动：Spell 借给它播本地刀光/音效，但发包必须是普攻(无)，
                             // 否则服务端会把它当主动下一击技能走 CD 裁决，且伤害会被重复加成。
                             Spell attackPacketSpell = Spell == Spell.攻杀剑术 ? Spell.无 : Spell;
+
+                            // 主动下一击技能（刺杀/半月/烈火）触发原始传奇公共CD；
+                            // 攻杀是被动、发包为普攻，不触发。
+                            if (attackPacketSpell != Spell.无)
+                            {
+                                ClientMagic nextMagic = User.GetMagic(attackPacketSpell);
+                                if (nextMagic != null && nextMagic.CommonCd == 1)
+                                {
+                                    GameScene.CommonCDEnd = CMain.Time + GameScene.CommonCDDuration;
+                                }
+                            }
+
                             Network.Enqueue(new C.Attack { Direction = Direction, Spell = attackPacketSpell });
 
                             GameScene.AttackTime = CMain.Time + User.AttackSpeed;
@@ -472,6 +484,14 @@ namespace Client.MirObjects
                                 // 自己施法时 SpellLevel 在 SetAction 开头被清零，必须在这里从 QueuedAction 取回，
                                 // 否则 PlayOriginCastEffects/HitEffects 恒按 Lv1 查 skillEffects，高等级技能特效全是 Lv1。
                                 SpellLevel = (byte)action.Params[3];
+
+                                // 原始传奇公共CD：commonCd=1 的技能成功发起时锁住全局 850ms，
+                                // 期间所有攻击/施法都发不出来（对应 JS useSkill 的 normalCdStart）。
+                                ClientMagic castMagic = User.GetMagic(Spell);
+                                if (castMagic != null && castMagic.CommonCd == 1)
+                                {
+                                    GameScene.CommonCDEnd = CMain.Time + GameScene.CommonCDDuration;
+                                }
 
                                 Network.Enqueue(new C.Magic { ObjectID = GameScene.User.ObjectID, Spell = Spell, Direction = Direction, TargetID = targetID, Location = location });
 

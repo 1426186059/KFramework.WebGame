@@ -104,7 +104,10 @@ namespace Client.MirScenes
         private void MagicCast(S.MagicCast p)
         {
             ClientMagic magic = User.GetMagic(p.Spell);
-            magic.CastTime = CMain.Time;
+            if (magic != null)
+            {
+                magic.CastTime = CMain.Time;
+            }
         }
 
         private void ObjectMagic(S.ObjectMagic p)

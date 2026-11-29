@@ -36,6 +36,11 @@ namespace Client.MirScenes
         public static long MoveTime, AttackTime, NextRunTime, LogTime, LastRunTime, ChangePModeTime, ChangeAModeTime, HeroSpellTime, IntelligentCreaturePickupTime;
         public static bool CanMove, CanRun;
 
+        // 原始传奇公共CD：放 commonCd=1 的技能后，850ms(global[35701] 战士档) 内所有攻击/技能被锁。
+        public const long CommonCDDuration = 850;
+        public static long CommonCDEnd;
+        public static bool InCommonCD => CMain.Time < CommonCDEnd;
+
         private bool hasHero;
         public bool HasHero
         {
