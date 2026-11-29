@@ -652,13 +652,12 @@ namespace Client.MirScenes
             SoundManager.PlaySound(SoundList.LevelUp);
             MainDialog.HeroInfoPanel.Update();
         }
+
         private void ObjectLeveled(S.ObjectLeveled p)
         {
-            if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
-            {
-                SoundManager.PlaySound(SoundList.LevelUp);
-            }
+            //其他玩家升级, 暂不处理  
         }
+
         private void ObjectHarvest(S.ObjectHarvest p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
