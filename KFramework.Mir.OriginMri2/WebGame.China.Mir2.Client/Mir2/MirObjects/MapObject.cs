@@ -165,8 +165,16 @@ namespace Client.MirObjects
         // 服务端 S.ObjectHealth 下发的精确血量（血条 "当前/总" 文本用）。
         public int HP, MaxHP;
 
-        // 血条百分比一律从服务端下发的精确 HP/MaxHP 实时计算，不再存整数百分比。
-        public byte PercentHealth => MaxHP > 0 ? (byte)Math.Max(0, Math.Min(100, HP * 100L / MaxHP)) : (byte)0;
+        // 血条百分比从精确 HP/MaxHP 实时计算。UserObject 隐藏了基类 HP 字段，玩家要取派生类的 HP。
+        public byte PercentHealth
+        {
+            get
+            {
+                int cur = this is UserObject user ? user.HP : HP;
+                long max = this is UserObject maxUser && maxUser.Stats != null ? maxUser.Stats[Stat.HP] : MaxHP;
+                return max > 0 ? (byte)Math.Max(0, Math.Min(100, cur * 100L / max)) : (byte)0;
+            }
+        }
         public long HealthTime;
 
         private byte percentMana;
@@ -649,8 +657,11 @@ namespace Client.MirObjects
 
             // 玩家自己的血量走 S.HealthChanged，只更新 HP、不写 MaxHP 字段（那是 S.ObjectHealth 给怪物用的），
             // 所以玩家 MaxHP 恒为 0 → PercentHealth 恒为 0，血条永远空。玩家最大血取 Stats[Stat.HP]。
+            // 注意：UserObject 自己声明了 HP 字段，隐藏了基类 MapObject.HP。基类里直接读 HP 拿到的是
+            // 一直为 0 的基类字段，所以玩家血条必须显式读 user.HP（S.HealthChanged 更新的那个）。
             long maxHealth = this is UserObject user && user.Stats != null ? user.Stats[Stat.HP] : MaxHP;
-            float pct = maxHealth > 0 ? System.Math.Max(0f, System.Math.Min(1f, HP / (float)maxHealth)) : 0f;
+            int curHealth = this is UserObject curUser ? curUser.HP : HP;
+            float pct = maxHealth > 0 ? System.Math.Max(0f, System.Math.Min(1f, curHealth / (float)maxHealth)) : 0f;
             int fillW = (int)(barW * pct);
             if (fillW > 0)
             {

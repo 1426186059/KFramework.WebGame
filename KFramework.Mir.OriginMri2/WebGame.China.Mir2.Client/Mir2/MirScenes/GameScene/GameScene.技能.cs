@@ -1068,9 +1068,11 @@ namespace Client.MirScenes
 
             for (int i = 0; i < actor.Magics.Count; i++)
             {
-                if (actor.Magics[i].Key != key) continue;
-                magic = actor.Magics[i];
-                break;
+                if (actor.Magics[i].Key == key)
+                {
+                    magic = actor.Magics[i];
+                    break;
+                }
             }
 
             if (magic == null) return;
