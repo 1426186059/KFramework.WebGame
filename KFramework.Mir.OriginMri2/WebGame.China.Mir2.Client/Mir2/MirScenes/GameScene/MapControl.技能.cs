@@ -264,6 +264,9 @@ public sealed partial class MapControl
 
         foreach (ClientMagic magic in User.Magics)
         {
+            // 5config.isshow=0 的隐藏副本不参与自动战斗，否则逐日/开天会走 C.Magic 播施法动作。
+            if (magic.IsHiddenOriginal) continue;
+
             // 统一口径：已学 + CD 转好 + MP 足够，所有技能都先过这一关。
             if (!GameScene.IsMagicReady(magic, User.MP)) continue;
 

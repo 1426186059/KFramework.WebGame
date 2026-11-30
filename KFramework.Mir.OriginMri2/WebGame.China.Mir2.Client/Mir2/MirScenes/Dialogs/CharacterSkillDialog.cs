@@ -172,6 +172,7 @@ namespace Client.MirScenes.Dialogs
             int learnedFourFormCount = 0;
             for (int i = 0; i < source.Count; i++)
             {
+                if (source[i].IsHiddenOriginal) continue;
                 if (GetFourFormPosition(source[i]) >= 0 && source[i].IsLearned())
                 {
                     learnedFourFormCount++;
@@ -182,6 +183,8 @@ namespace Client.MirScenes.Dialogs
             var result = new List<ClientMagic>(source.Count);
             for (int i = 0; i < source.Count; i++)
             {
+                if (source[i].IsHiddenOriginal) continue;
+
                 int position = GetFourFormPosition(source[i]);
                 if (position >= 0 && position != allowedFourFormPosition)
                 {
@@ -612,6 +615,7 @@ namespace Client.MirScenes.Dialogs
             HasSkill = false;
             foreach (var m in GameScene.User.Magics)
             {
+                if (m.IsHiddenOriginal) continue;
                 if (m.Key >= _keyOffset + 1 && m.Key <= _keyOffset + SlotPerColumn)
                     HasSkill = true;
             }
@@ -624,6 +628,7 @@ namespace Client.MirScenes.Dialogs
 
                 foreach (var m in GameScene.User.Magics)
                 {
+                    if (m.IsHiddenOriginal) continue;
                     if (m.Key != slot) continue;
                     HasSkill = true;
                     ClientMagic magic = MapObject.User.GetMagic(m.Spell);
@@ -646,6 +651,7 @@ namespace Client.MirScenes.Dialogs
                 int slot = _keyOffset + row + 1;
                 foreach (var magic in GameScene.User.Magics)
                 {
+                    if (magic.IsHiddenOriginal) continue;
                     if (magic.Key != slot) continue;
 
                     long timeLeft = magic.CastTime + magic.Delay - CMain.Time;

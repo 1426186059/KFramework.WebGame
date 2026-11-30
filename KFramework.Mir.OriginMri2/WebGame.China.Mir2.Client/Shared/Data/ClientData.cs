@@ -64,6 +64,16 @@ public class ClientMagic
         }
     }
 
+    /// <summary>原始 5config.skill.isshow != 1 的隐藏技能，原版技能面板不显示也不使用。</summary>
+    public bool IsHiddenOriginal
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill != null && _skill.isshow != 1;
+        }
+    }
+
     public byte TargetType
     {
         get

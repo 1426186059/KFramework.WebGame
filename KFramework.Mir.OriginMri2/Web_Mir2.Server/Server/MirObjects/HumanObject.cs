@@ -2916,6 +2916,15 @@ namespace Server.MirObjects
                 }
                 return;
             }
+            if (spell == Spell.十步一杀)
+            {
+                magic = GetMagic(Spell.十步一杀);
+                if (magic != null)
+                {
+                    FlashDash(magic); // 内部已记 CD、发 MagicCast、命中后 LevelMagic
+                }
+                return;
+            }
 
             Point target = Functions.PointMove(CurrentLocation, dir, 1);
 

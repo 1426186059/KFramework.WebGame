@@ -217,27 +217,39 @@ public class TitleTable
 /// <summary>5config.skill 单条记录：客户端技能面板/施法表现需要的静态字段。</summary>
 public class SkillTable
 {
+    // 原始技能 id（客户端协议键）。
     [JsonPropertyName("id")]
     public int id { get; set; }
 
+    // 技能显示名。
     [JsonPropertyName("name")]
     public string name { get; set; } = "";
 
+    // 技能图标号。
     [JsonPropertyName("icon")]
     public string icon { get; set; } = "";
 
+    // 技能面板排序号。
     [JsonPropertyName("index")]
     public int index { get; set; }
 
+    // 是否在技能面板显示：1=可见，其它=隐藏，不加入玩家技能列表。
+    [JsonPropertyName("isshow")]
+    public int isshow { get; set; } = 1;
+
+    // 目标类型：1=敌对目标，3=自身/增益。
     [JsonPropertyName("targetType")]
     public int targetType { get; set; }
 
+    // 释放类型：1=需选目标，4=朝落点释放。
     [JsonPropertyName("releaseType")]
     public int releaseType { get; set; }
 
+    // 施法距离（格）。
     [JsonPropertyName("releaseDis")]
     public int releaseDis { get; set; }
 
+    // 是否触发公共冷却：1=触发。
     [JsonPropertyName("commonCd")]
     public int commonCd { get; set; }
 }

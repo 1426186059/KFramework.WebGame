@@ -1091,6 +1091,7 @@ namespace Client.MirScenes
                 case Spell.半月弯刀:
                 case Spell.开天斩:
                 case Spell.逐日剑法:
+                case Spell.十步一杀: // action=0，随攻击突进，不能走独立 MirAction.Spell
                     return true;
                 default:
                     return false;
