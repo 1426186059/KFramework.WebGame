@@ -237,7 +237,7 @@ namespace Client.MirScenes
                             player.ShieldEffect.Remove();
                         }
                         player.MagicShield = true;
-                        player.Effects.Add(player.ShieldEffect = new Effect(Libraries.Magic, 3890, 3, 600, ob) { Repeat = true });
+                        player.Effects.Add(player.ShieldEffect = PlayerObject.CreateMagicShieldEffect(ob));
                         break;
                     case SpellEffect.MagicShieldDown:
                         if (ob.Race != ObjectType.Player)

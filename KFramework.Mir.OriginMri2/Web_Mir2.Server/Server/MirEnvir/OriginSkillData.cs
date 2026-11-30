@@ -75,6 +75,43 @@ namespace Server.MirEnvir
             return GetCondition(info, runtimeLevel + 1);
         }
 
+        /// <summary>
+        /// 读当前技能等级 buffers 首项指向的 5config.buff.totalTime（毫秒）。
+        /// 魔法盾持续时间由原版 buff 表决定，不能用地雷/紫电那种“由 MP 估算威力”的值。
+        /// </summary>
+        public static int GetBuffTotalTimeMs(OriginSkillTable info, int runtimeLevel)
+        {
+            int skillId = GetSkillId(info);
+            OriginSkillConditionTable cond = GetConditionByRuntimeLevel(info, runtimeLevel);
+            if (cond == null || string.IsNullOrEmpty(cond.buffers))
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] skills_condition 未配置 buffers，无法读取 buff 持续时间");
+            }
+
+            string first = cond.buffers.Split('#')[0];
+            if (!int.TryParse(first, out int buffId))
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] buffers 首项不是合法 buff id：{first}");
+            }
+
+            if (!(Envir.OriginConfigs.TryGetValue(5, out OriginConfigRoot root) && root is OriginMir2Config5 cfg5))
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] 5config 未加载，无法读取 buff {buffId}");
+            }
+
+            if (!cfg5.buff.TryGetValue(buffId.ToString(), out OriginBuffTable buff))
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] 5config.buff 缺少 {buffId}");
+            }
+
+            if (buff.totalTime <= 0)
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] buff {buffId} 缺少合法 totalTime");
+            }
+
+            return buff.totalTime;
+        }
+
         /// <summary>原始 skilled（如 "200"、"5000&12012#1"），取 & 前的技能点门槛。</summary>
         public static int GetNeedExpValue(OriginSkillTable info, int level)
         {

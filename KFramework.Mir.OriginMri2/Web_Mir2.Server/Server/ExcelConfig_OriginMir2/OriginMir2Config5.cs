@@ -8,9 +8,10 @@ using System.Text.Json.Serialization;
 namespace Server.ExcelConfig
 {
     // ===================== 5config 顶层容器 =====================
-    // 已建具体 DTO 的表：goals / mapnpc / skill / textstyle；其余 70 张表由基类 ExtraTables 全量兜底。
+    // 已建具体 DTO 的表：buff / goals / mapnpc / skill / textstyle；其余表由基类 ExtraTables 全量兜底。
     public class OriginMir2Config5 : OriginConfigRoot
     {
+        [JsonPropertyName("buff")] public Dictionary<string, OriginBuffTable> buff { get; set; } = new(); // Buff 表（buffId → 配置），魔法盾持续时间等
         [JsonPropertyName("goals")] public Dictionary<string, OriginGoalTable> goals { get; set; } = new(); // 任务目标表（id → 目标）
         [JsonPropertyName("mapnpc")] public Dictionary<string, OriginMapNpcTable> mapnpc { get; set; } = new(); // NPC 摆放表（id → 摆放点）
         [JsonPropertyName("skill")] public Dictionary<string, OriginSkillTable> skill { get; set; } = new(); // 技能表（id → 技能）

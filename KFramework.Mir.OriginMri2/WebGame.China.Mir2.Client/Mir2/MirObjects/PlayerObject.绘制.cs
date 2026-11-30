@@ -249,7 +249,7 @@ namespace Client.MirObjects
             if (CurrentEffect == SpellEffect.MagicShieldUp && !MagicShield)
             {
                 MagicShield = true;
-                Effects.Add(ShieldEffect = new Effect(Libraries.Magic, 3890, 3, 600, this) { Repeat = true });
+                Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
                 CurrentEffect = SpellEffect.None;
             }
 

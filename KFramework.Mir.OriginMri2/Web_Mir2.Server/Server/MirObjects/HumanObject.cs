@@ -3555,8 +3555,10 @@ namespace Server.MirObjects
                     return;
                 case Spell.地狱雷光: // 地狱雷光
                 case Spell.狂雷紫电: // 狂雷紫电
-                case Spell.魔法盾: // 魔法盾
                     ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, magic, magic.GetPower(GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]) + 15)));
+                    break;
+                case Spell.魔法盾: // 魔法盾
+                    ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, magic, OriginSkillData.GetBuffTotalTimeMs(magic.Info, magic.Level)));
                     break;
                 case Spell.灭天火: // 灭天火
                     FlameDisruptor(target, magic);
@@ -6052,7 +6054,7 @@ namespace Server.MirObjects
                         if (HasBuff(BuffType.MagicShield, out _)) return;
 
                         LevelMagic(magic);
-                        AddBuff(BuffType.MagicShield, this, Settings.Second * (int)data[1], new Stats { [Stat.DamageReductionPercent] = (magic.Level + 2) * 10 });
+                        AddBuff(BuffType.MagicShield, this, Convert.ToInt32(data[1]), new Stats { [Stat.DamageReductionPercent] = (magic.Level + 2) * 10 });
                     }
                     break;
 

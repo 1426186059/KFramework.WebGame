@@ -15,6 +15,9 @@ namespace Client.MirObjects
         /// <summary>调试开关：在特效锚点画一个青色十字，用于核对子弹终点/命中特效落点是否重合。</summary>
         public static bool DebugDrawAnchor = false;
 
+        /// <summary>播完后停在最后一帧（常驻护盾这类效果用），不回到第一帧重播。</summary>
+        public bool HoldLastFrame;
+
         private readonly int _model;
         private readonly int _action;
         private readonly int _direction;
@@ -64,7 +67,25 @@ namespace Client.MirObjects
             }
 
             CurrentFrame++;
-            if (CurrentFrame >= count) { Remove(); return; }
+            if (CurrentFrame >= count)
+            {
+                if (HoldLastFrame)
+                {
+                    CurrentFrame = count - 1;
+                    NextFrame = long.MaxValue;
+                    GameScene.Scene.MapControl.TextureValid = false;
+                    return;
+                }
+                if (Repeat)
+                {
+                    CurrentFrame = 0;
+                }
+                else
+                {
+                    Remove();
+                    return;
+                }
+            }
 
             NextFrame = CMain.Time + _intval;
             GameScene.Scene.MapControl.TextureValid = false;

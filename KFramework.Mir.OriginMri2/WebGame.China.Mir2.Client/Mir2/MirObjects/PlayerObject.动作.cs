@@ -1071,12 +1071,14 @@ namespace Client.MirObjects
                             ShieldEffect.Remove();
                         }
 
-                        Effects.Add(ShieldEffect = new Effect(Libraries.Magic, 3900, 3, 600, this));
-                        ShieldEffect.Complete += (o, e) => Effects.Add(ShieldEffect = new Effect(Libraries.Magic, 3890, 3, 600, this) { Repeat = true });
+                        ShieldEffect = CreateMagicShieldEffect(this);
+                        ShieldEffect.HoldLastFrame = false;
+                        ShieldEffect.Complete += (o, e) => Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
+                        Effects.Add(ShieldEffect);
                         break;
                     default:
                         if (ShieldEffect == null)
-                            Effects.Add(ShieldEffect = new Effect(Libraries.Magic, 3890, 3, 600, this) { Repeat = true });
+                            Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
                         break;
                 }
             }

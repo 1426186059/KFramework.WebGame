@@ -85,7 +85,7 @@ namespace Client.MirObjects
         public Point TargetPoint;
 
         public bool MagicShield;
-        public Effect ShieldEffect;
+        public OriginEffect ShieldEffect;
 
         public bool ElementalBarrier;
         public Effect ElementalBarrierEffect;
@@ -628,6 +628,30 @@ namespace Client.MirObjects
             FlinchSound = Gender == MirGender.Male ? SoundList.MaleFlinch : SoundList.FemaleFlinch;
         }
 
+        /// <summary>
+        /// 魔法盾持续特效：经典 .Lib 图集已移除，必须用原始传奇 CDN effect（Lv1~4=622 / Lv5~8=772）。
+        /// </summary>
+        public static OriginEffect CreateMagicShieldEffect(MapObject owner)
+        {
+            int level = 0;
+            if (owner is UserObject user)
+            {
+                for (int i = 0; i < user.Magics.Count; i++)
+                {
+                    if (user.Magics[i].Spell != Spell.魔法盾) continue;
+                    level = user.Magics[i].Level;
+                    break;
+                }
+            }
+
+            if (!ExcelTableMgr.TryGetSkillEffects((int)Spell.魔法盾, level, out var steps) || steps == null || steps.Count == 0)
+            {
+                throw new System.InvalidOperationException($"[魔法盾] 技能等级 {level} 没有配置 skillEffects，无法创建持续护盾特效");
+            }
+
+            return new OriginEffect(steps[0].effect, owner) { HoldLastFrame = true };
+        }
+
         public virtual void SetEffects()
         {
             for (int i = Effects.Count - 1; i >= 0; i--)
@@ -646,7 +670,7 @@ namespace Client.MirObjects
                 }
 
                 MagicShield = true;
-                Effects.Add(ShieldEffect = new Effect(Libraries.Magic, 3890, 3, 600, this) { Repeat = true });
+                Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
             }
 
             if (WingEffect >= 100)
