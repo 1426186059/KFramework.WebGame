@@ -2800,6 +2800,8 @@ namespace Server.MirObjects
             bool Mined = false;
             bool MoonLightAttack = false;
             bool DarkBodyAttack = false;
+            // 刺杀剑术一次挥刀可能命中第一格和隔位第二格，熟练度只算一次。
+            bool skillProficiencyGranted = false;
 
             if (!CanAttack)
             {
@@ -3102,6 +3104,7 @@ namespace Server.MirObjects
                         magic = GetMagic(Spell.刺杀剑术);
                         damageFinal = magic.GetDamage(damageBase);
                         LevelMagic(magic);
+                        skillProficiencyGranted = true;
                         break;
                     case Spell.半月弯刀: // 半月弯刀
                         magic = GetMagic(Spell.半月弯刀);
@@ -3146,6 +3149,12 @@ namespace Server.MirObjects
 
                     magic = GetMagic(spell);
                     damageFinal = magic.GetDamage(damageBase);
+                    // 隔位第二格命中也要刷刺杀熟练度：原来只有第一格 case 调了 LevelMagic，
+                    // 自动战斗隔位刺杀时熟练度不涨，左上角自然不弹“熟练度+X”。第一格已刷过则不重复。
+                    if (!skillProficiencyGranted)
+                    {
+                        LevelMagic(magic);
+                    }
                     ob.Attacked(this, damageFinal,
                         ob is MonsterObject monster && (monster.Info.AI == 49) ? DefenceType.Repulsion : DefenceType.Agility, 
                         false);
