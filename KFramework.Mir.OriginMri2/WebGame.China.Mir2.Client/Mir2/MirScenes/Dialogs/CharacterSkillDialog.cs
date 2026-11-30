@@ -417,15 +417,17 @@ namespace Client.MirScenes.Dialogs
                 _icon.ImageUrl = Mir2OriginObjectLibrary.SkillIconPath(magic.OriginIcon);
                 _icon.ForeColour = CommonColor.White;
 
-                bool learned = magic.IsLearned();
+                bool normalAttack = SkillDescriptionHelper.IsNormalAttack(magic);
+                bool learned = normalAttack || magic.IsLearned();
+                bool maxed = learned && (normalAttack || magic.Level >= magic.MaxLevel);
                 _name.Text = magic.Name;
                 _name.ForeColour = learned ? LearnColour : UnlearnColour;
-                _level.Text = learned ? magic.Level.ToString() : "";
+                _level.Text = !learned ? string.Empty : maxed ? "Lv:Max" : magic.Level.ToString();
                 _level.ForeColour = LearnColour;
-                _point.Text = learned ? magic.Experience.ToString() : "未学习";
+                _point.Text = !learned ? "未学习" : maxed ? "Exp:-" : magic.Experience.ToString();
                 _point.ForeColour = learned ? CommonColor.LightGray : UnlearnColour;
                 _key.Text = GetSkillKeyName(magic.Key);
-                _expBar.Visible = learned;
+                _expBar.Visible = learned && !maxed;
                 _dim.Visible = !learned;
 
                 // 被动技能和普通攻击不能绑定快捷键：不显示"设置/清空"，点击行也不弹 AssignKeyPanel。
@@ -1194,7 +1196,13 @@ namespace Client.MirScenes.Dialogs
             }
         }
 
-        /// <summary>不能绑定技能快捷键：被动技能 + 普通攻击（10101）。</summary>
+        /// <summary>普通攻击（10101）：无熟练度，等级固定显示 Max。</summary>
+        public static bool IsNormalAttack(ClientMagic magic)
+        {
+            return magic != null && (int)magic.Spell == 10101;
+        }
+
+        /// <summary>不能绑定技能快捷键：被动技能 + 普通攻击。</summary>
         public static bool IsNonBindable(ClientMagic magic)
         {
             if (magic == null)
@@ -1202,7 +1210,7 @@ namespace Client.MirScenes.Dialogs
                 return true;
             }
 
-            if ((int)magic.Spell == 10101)
+            if (IsNormalAttack(magic))
             {
                 return true;
             }
