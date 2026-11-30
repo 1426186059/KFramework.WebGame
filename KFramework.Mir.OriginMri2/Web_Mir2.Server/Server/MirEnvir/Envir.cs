@@ -103,7 +103,6 @@ namespace Server.MirEnvir
         public int PlayerCount => Players.Count;
 
         public int[] OnlineRankingCount = new int[6];
-        public int HeroCount => Heroes.Count;
 
         public RandomProvider Random = new RandomProvider();
 
@@ -153,7 +152,7 @@ namespace Server.MirEnvir
         public List<GTMap> GTMapList = new List<GTMap>();
 
         //User DB
-        public int NextAccountID, NextCharacterID, NextGuildID, NextHeroID;
+        public int NextAccountID, NextCharacterID, NextGuildID;
         public ulong NextUserItemID, NextAuctionID, NextMailID, NextRecipeID;
         public List<AccountInfo> AccountList = new List<AccountInfo>();
         public List<CharacterInfo> CharacterList = new List<CharacterInfo>();
@@ -161,7 +160,6 @@ namespace Server.MirEnvir
         public LinkedList<AuctionInfo> Auctions = new LinkedList<AuctionInfo>();
         public List<ConquestGuildInfo> ConquestList = new List<ConquestGuildInfo>();
         public Dictionary<int, int> GameshopLog = new Dictionary<int, int>();
-        public List<HeroInfo> HeroList = new List<HeroInfo>();
 
         public int GuildCount; //This shouldn't be needed?? -> remove in the future
 
@@ -176,7 +174,6 @@ namespace Server.MirEnvir
         public List<NPCObject> NPCs = new List<NPCObject>();
         public List<GuildObject> Guilds = new List<GuildObject>();
         public List<ConquestObject> Conquests = new List<ConquestObject>();
-        public List<HeroObject> Heroes = new List<HeroObject>();
 
         public LightSetting Lights;
         public LinkedList<MapObject> Objects = new LinkedList<MapObject>();

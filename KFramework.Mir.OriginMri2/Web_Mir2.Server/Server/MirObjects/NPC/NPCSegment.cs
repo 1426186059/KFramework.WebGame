@@ -305,33 +305,6 @@ namespace Server.MirObjects
                     CheckList.Add(new NPCChecks(CheckType.PetLevel, parts[1], parts[2]));
                     break;
 
-                case "HEROLEVEL":
-                    if (parts.Length < 3) return;
-
-                    CheckList.Add(new NPCChecks(CheckType.HeroLevel, parts[1], parts[2]));
-                    break;
-
-                case "CHECKHEROCLASS":
-                    if (parts.Length < 2) return;
-
-                    CheckList.Add(new NPCChecks(CheckType.CheckHeroClass, parts[1]));
-                    break;
-
-                case "CHECKHEROGENDER":
-                    if (parts.Length < 2) return;
-
-                    CheckList.Add(new NPCChecks(CheckType.CheckHeroGender, parts[1]));
-                    break;
-
-                case "CHECKHEROITEM":
-                    if (parts.Length < 2) return;
-
-                    tempString = parts.Length < 3 ? "1" : parts[2];
-                    tempString2 = parts.Length > 3 ? parts[3] : "";
-
-                    CheckList.Add(new NPCChecks(CheckType.CheckHeroItem, parts[1], tempString, tempString2));
-                    break;
-
                 case "CHECKCALC":
                     if (parts.Length < 4) return;
                     CheckList.Add(new NPCChecks(CheckType.CheckCalc, parts[1], parts[2], parts[3]));
@@ -1153,18 +1126,6 @@ namespace Server.MirObjects
                     acts.Add(new NPCActions(ActionType.Drop, fileName));
                     break;
 
-                case "REVIVEHERO":
-                    acts.Add(new NPCActions(ActionType.ReviveHero));
-                    break;
-
-                case "SEALHERO":
-                    acts.Add(new NPCActions(ActionType.SealHero));
-                    break;
-
-                case "DELETEHERO":
-                    acts.Add(new NPCActions(ActionType.DeleteHero));
-                    break;
-
                 case "CONQUESTREPAIRALL":
                     if (parts.Length < 2) return;
                     acts.Add(new NPCActions(ActionType.ConquestRepairAll, parts[1]));
@@ -1211,17 +1172,6 @@ namespace Server.MirObjects
 
                 case "CANCELGTSALE":
                     acts.Add(new NPCActions(ActionType.GTCancelSale));
-                    break;
-                case "HEROGIVESKILL":
-                    if (parts.Length < 3) return;
-
-                    spelllevel = parts.Length > 2 ? parts[2] : "0";
-                    acts.Add(new NPCActions(ActionType.HeroGiveSkill, parts[1], spelllevel));
-                    break;
-                case "HEROREMOVESKILL":
-                    if (parts.Length < 2) return;
-
-                    acts.Add(new NPCActions(ActionType.HeroRemoveSkill, parts[1]));
                     break;
             }
         }
@@ -2840,92 +2790,6 @@ namespace Server.MirObjects
                         }
                         break;
 
-                    case CheckType.HeroLevel:
-                        if (!int.TryParse(param[1], out tempInt))
-                        {
-                            failed = true;
-                            break;
-                        }
-                        if (player.CurrentHero == null)
-                        {
-                            failed = true;
-                        }
-                        else
-                        {
-                            failed = !Compare(param[0], player.CurrentHero.Level, tempInt);
-                        }
-                        break;
-
-                    case CheckType.CheckHeroClass:
-                        MirClass heroClass;
-                        if (!MirClass.TryParse(param[0], true, out heroClass))
-                        {
-                            failed = true;
-                            break;
-                        }
-                        if (player.CurrentHero == null)
-                        {
-                            failed = true;
-                        }
-                        else
-                        {
-                            failed = player.CurrentHero.Class != heroClass;
-                        }
-                        break;
-
-                    case CheckType.CheckHeroGender:
-                        MirGender heroGender;
-                        if (!MirGender.TryParse(param[0], false, out heroGender))
-                        {
-                            failed = true;
-                            break;
-                        }
-                        if (player.CurrentHero == null)
-                        {
-                            failed = true;
-                        }
-                        else
-                        {
-                            failed = player.CurrentHero.Gender != heroGender;
-                        }
-                        break;
-
-                    case CheckType.CheckHeroItem:
-                        ushort heroItemCount;
-                        ushort heroItemDura;
-
-                        if (!ushort.TryParse(param[1], out heroItemCount))
-                        {
-                            failed = true;
-                            break;
-                        }
-
-                        bool heroCheckDura = ushort.TryParse(param[2], out heroItemDura);
-
-                        var heroItemInfo = Envir.GetItemInfo(param[0]);
-
-                        if (player.CurrentHero == null || player.CurrentHero.Inventory == null)
-                        {
-                            failed = true;
-                            break;
-                        }
-
-                        foreach (var item in player.CurrentHero.Inventory.Where(item => item != null && item.Info == heroItemInfo))
-                        {
-                            if (heroCheckDura)
-                                if (item.CurrentDura < (heroItemDura * 1000)) continue;
-
-                            if (heroItemCount > item.Count)
-                            {
-                                heroItemCount -= item.Count;
-                                continue;
-                            }
-                            heroItemCount = 0;
-                            break;
-                        }
-                        if (heroItemCount > 0)
-                            failed = true;
-                        break;
                     case CheckType.CheckBuff:
                         {
                             if (!Enum.TryParse(param[0], true, out BuffType buffType))
@@ -4631,54 +4495,6 @@ namespace Server.MirObjects
                                         }
                                     }
                                 }
-                            }
-                        }
-                        break;
-                    case ActionType.ReviveHero:
-                        player.ReviveHero();
-                        break;
-                    case ActionType.SealHero:
-                        player.SealHero();
-                        break;
-                    case ActionType.DeleteHero:
-                        player.DeleteHero();
-                        break;
-                    case ActionType.HeroGiveSkill:
-                        {
-                            if (player.Hero == null || player.Hero.Info == null) return;
-
-                            byte spellLevel = 0;
-
-                            Spell skill;
-                            if (!Enum.TryParse(param[0], true, out skill)) return;
-
-                            if (player.Hero.Info.Magics.Any(e => e.Spell == skill)) break;
-
-                            if (param.Count > 1)
-                                spellLevel = byte.TryParse(param[1], out spellLevel) ? Math.Min((byte)8, spellLevel) : (byte)0;
-
-                            var magic = new MagicInfoRunItem(skill) { MaxLevel = spellLevel };
-
-                            if (magic.Info == null) return;
-
-                            player.Hero.Info.Magics.Add(magic);
-                            player.Hero.SendMagicInfo(magic);
-                        }
-                        break;
-                    case ActionType.HeroRemoveSkill:
-                        {
-                            if (player.Hero == null || player.Hero.Info == null) return;
-
-                            if (!Enum.TryParse(param[0], true, out Spell skill)) return;
-
-                            if (!player.Hero.Info.Magics.Any(e => e.Spell == skill)) break;
-
-                            for (var j = player.Hero.Info.Magics.Count - 1; j >= 0; j--)
-                            {
-                                if (player.Hero.Info.Magics[j].Spell != skill) continue;
-
-                                player.Hero.Info.Magics.RemoveAt(j);
-                                player.Hero.Enqueue(new S.RemoveMagic { PlaceId = j });
                             }
                         }
                         break;

@@ -94,12 +94,11 @@ namespace Server.MirDatabase
             writer.Write(MaxLevel);
         }
 
-        public Packet GetInfo(bool hero)
+        public Packet GetInfo()
         {
             return new S.NewMagic
             {
-                Magic = CreateClientMagic(),
-                Hero = hero
+                Magic = CreateClientMagic()
             };
         }
 

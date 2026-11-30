@@ -26,35 +26,6 @@ namespace Server.MirObjects
 
         public bool WarZone = false;
 
-        public int CurrentHeroIndex;
-        private HeroInfo currentHero;
-        public HeroInfo CurrentHero
-        {
-            get { return currentHero; }
-            set
-            {
-                currentHero = value;
-
-                if (currentHero != null)
-                {
-                    Info.CurrentHeroIndex = currentHero.Index;
-                    for (int i = 0; i < Info.Heroes.Length; i++)
-                    {
-                        if (Info.Heroes[i].Index != currentHero.Index) continue;
-                        CurrentHeroIndex = i;
-                        break;
-                    }
-                }
-                else
-                {
-                    Info.CurrentHeroIndex = 0;
-                    CurrentHeroIndex = -1;
-                }
-
-            }
-        }
-        public HeroObject Hero;
-
         protected AccountInfo account;
         public virtual AccountInfo Account
         {
@@ -152,8 +123,6 @@ namespace Server.MirObjects
         public bool GuildMembersChanged = true;//same as above but for members
         public bool GuildCanRequestItems = true;
         public bool RequestedGuildBuffInfo = false;
-
-        public bool CanCreateHero = false;
 
         public bool AllowGroup
         {

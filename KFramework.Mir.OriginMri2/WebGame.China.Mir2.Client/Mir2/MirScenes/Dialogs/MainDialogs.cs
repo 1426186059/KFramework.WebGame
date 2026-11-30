@@ -22,11 +22,6 @@ namespace Client.MirScenes.Dialogs
         public MirButton GameShopButton, InventoryButton, CharacterButton, SkillButton;
         public MirButton SettingButton, AuctionButton, RebirthButton;
         public MirControl HealthOrb;
-        public HeroInfoPanel HeroInfoPanel;
-        public HeroBehaviourPanel HeroBehaviourPanel;
-
-        public MirButton HeroMenuButton, HeroSummonButton;
-
         MirAnimatedAtlasControl mHPAni, mHPAni1, mMPAni, mMPAni1;
 
         // 原始传奇主界面「自动战斗/自动寻路」序列帧提示（auto_eff/zdzhandou、zdxunlu）。

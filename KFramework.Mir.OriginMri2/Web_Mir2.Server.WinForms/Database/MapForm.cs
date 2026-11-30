@@ -64,7 +64,6 @@ namespace Server.MirForms
                     newMapInfo.NoExperience = mapAttributes.Any(s => s.Contains("NOEXPERIENCE".ToUpper()));
                     newMapInfo.NoGroup = mapAttributes.Any(s => s.Contains("NOGROUP".ToUpper()));
                     newMapInfo.NoPets = mapAttributes.Any(s => s.Contains("NOPETS".ToUpper()));
-                    newMapInfo.NoHero = mapAttributes.Any(s => s.Contains("NOHEROES".ToUpper()));
                     newMapInfo.NoIntelligentCreatures =
                         mapAttributes.Any(s => s.Contains("NOINTELLIGENTCREATURES".ToUpper())) ||
                         mapAttributes.Any(s => s.Contains("NOINTELLIGENTCREATURE".ToUpper()));

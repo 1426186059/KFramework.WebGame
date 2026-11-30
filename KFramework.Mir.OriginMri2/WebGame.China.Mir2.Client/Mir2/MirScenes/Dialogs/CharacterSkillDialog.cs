@@ -734,7 +734,6 @@ namespace Client.MirScenes.Dialogs
         public MirLabel LevelLabel, NameLabel, ExpLabel, KeyLabel;
         public ClientMagic Magic;
         public MirImageControl CoolDown;
-        public bool HeroMagic;
 
         string[] Prefixes = new string[] { "", "CTRL", "Shift" };
 
@@ -751,46 +750,26 @@ namespace Client.MirScenes.Dialogs
             };
             SkillButton.Click += (o, e) =>
             {
-                if (HeroMagic)
-                {
-                    if (GameScene.Hero == null || GameScene.Hero.Dead)
-                        return;
-                    new AssignKeyPanel(Magic, 17, new string[]
-                        {
-                            "Shift" + Environment.NewLine + "F1",
-                            "Shift" + Environment.NewLine + "F2",
-                            "Shift" + Environment.NewLine + "F3",
-                            "Shift" + Environment.NewLine + "F4",
-                            "Shift" + Environment.NewLine + "F5",
-                            "Shift" + Environment.NewLine + "F6",
-                            "Shift" + Environment.NewLine + "F7",
-                            "Shift" + Environment.NewLine + "F8"
-                        })
-                    { Actor = GameScene.Hero };
-                }
-                else
-                {
-                    new AssignKeyPanel(Magic, 1, new string[]
-                        {
-                            "F1",
-                            "F2",
-                            "F3",
-                            "F4",
-                            "F5",
-                            "F6",
-                            "F7",
-                            "F8",
-                            "Ctrl" + Environment.NewLine + "F1",
-                            "Ctrl" + Environment.NewLine + "F2",
-                            "Ctrl" + Environment.NewLine + "F3",
-                            "Ctrl" + Environment.NewLine + "F4",
-                            "Ctrl" + Environment.NewLine + "F5",
-                            "Ctrl" + Environment.NewLine + "F6",
-                            "Ctrl" + Environment.NewLine + "F7",
-                            "Ctrl" + Environment.NewLine + "F8"
-                        })
-                    { Actor = GameScene.User };
-                }
+                new AssignKeyPanel(Magic, 1, new string[]
+                    {
+                        "F1",
+                        "F2",
+                        "F3",
+                        "F4",
+                        "F5",
+                        "F6",
+                        "F7",
+                        "F8",
+                        "Ctrl" + Environment.NewLine + "F1",
+                        "Ctrl" + Environment.NewLine + "F2",
+                        "Ctrl" + Environment.NewLine + "F3",
+                        "Ctrl" + Environment.NewLine + "F4",
+                        "Ctrl" + Environment.NewLine + "F5",
+                        "Ctrl" + Environment.NewLine + "F6",
+                        "Ctrl" + Environment.NewLine + "F7",
+                        "Ctrl" + Environment.NewLine + "F8"
+                    })
+                { Actor = GameScene.User };
             };
 
             LevelImage = new MirImageControl

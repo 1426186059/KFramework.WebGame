@@ -133,7 +133,10 @@ namespace Server.MirObjects
         {
             get
             {
-                return !Dead && Envir.Time >= ActionTime && (_stepCounter > 0 || FastRun) && (!Sneaking || ActiveSwiftFeet) && !CurrentPoison.HasFlag(PoisonType.Paralysis) && !CurrentPoison.HasFlag(PoisonType.LRParalysis) && !CurrentPoison.HasFlag(PoisonType.Frozen);
+                // 去掉 _stepCounter > 0 门槛：该状态会被 Turn/冲撞/超时反复重置，
+                // 客户端连续跑动中变向时总会出现一次 Run 被拒 → S.UserLocation 回拉卡顿。
+                // 节奏仍由 ActionTime(MoveDelay=600ms) 严格控制。
+                return !Dead && Envir.Time >= ActionTime && (!Sneaking || ActiveSwiftFeet) && !CurrentPoison.HasFlag(PoisonType.Paralysis) && !CurrentPoison.HasFlag(PoisonType.LRParalysis) && !CurrentPoison.HasFlag(PoisonType.Frozen);
             }
         }
         public virtual bool CanAttack
@@ -190,7 +193,7 @@ namespace Server.MirObjects
 
         public LevelEffects LevelEffects = LevelEffects.None;
 
-        public const long LoyaltyDelay = 1000, ItemExpireDelay = 60000, DuraDelay = 10000, RegenDelay = 10000, PotDelay = 200, HealDelay = 600, VampDelay = 500, MoveDelay = 600;
+        public const long LoyaltyDelay = 1000, ItemExpireDelay = 60000, DuraDelay = 10000, RegenDelay = 10000, PotDelay = 200, HealDelay = 600, VampDelay = 500, MoveDelay = 300;
         public long StruckTime, RunTime, ActionTime, AttackTime, RegenTime, SpellTime, StackingTime, IncreaseLoyaltyTime, ItemExpireTime, TorchTime, DuraTime, PotTime, HealTime, VampTime, LogTime, DecreaseLoyaltyTime, SearchTime;
 
         protected int _stepCounter, _runCounter;
@@ -1009,20 +1012,7 @@ namespace Server.MirObjects
                 chatType = ChatType.System;
             }
 
-            if (this is HeroObject hero)
-            {
-                if (message == LanguageMgr.Get("WeaponCurse")||
-                    message == LanguageMgr.Get("WeaponLuck"))
-                {
-                    hero.Owner.Enqueue(new S.RefreshItem { Item = item });
-                }
-
-                hero.Owner.ReceiveChat(LanguageMgr.Get("HeroOwnerReceiveChat", hero.Name, message), chatType);
-            }
-            else
-            {
-                ReceiveChat(message, chatType);
-            }
+            ReceiveChat(message, chatType);
 
             return true;
         }
@@ -1401,10 +1391,12 @@ namespace Server.MirObjects
         {
             var pkbodydrop = true;
 
-            if (CurrentMap.Info.NoDropPlayer && (Race == ObjectType.Player || Race == ObjectType.Hero))
+            if (CurrentMap.Info.NoDropPlayer && Race == ObjectType.Player)
+            {
                 return;
+            }
 
-            if ((killer == null) || ((pkbodydrop) || (killer.Race != ObjectType.Player) || killer.Race != ObjectType.Hero))
+            if ((killer == null) || ((pkbodydrop) || (killer.Race != ObjectType.Player)))
             {
                 for (var i = 0; i < Info.Equipment.Length; i++)
                 {
@@ -1423,7 +1415,7 @@ namespace Server.MirObjects
                     if (item.SealedInfo != null && item.SealedInfo.ExpiryDate > Envir.Now)
                         continue;
 
-                    if (((killer == null) || ((killer != null) && ((killer.Race != ObjectType.Player) || (killer.Race != ObjectType.Hero)))))
+                    if (((killer == null) || ((killer != null) && (killer.Race != ObjectType.Player))))
                     {
                         if (item.Info.Bind.HasFlag(BindMode.BreakOnDeath))
                         {
@@ -2238,7 +2230,7 @@ namespace Server.MirObjects
         }
         public virtual void SendMagicInfo(MagicInfoRunItem magic)
         {
-            Enqueue(magic.GetInfo(false));
+            Enqueue(magic.GetInfo());
         }
         private void RemoveTempSkills(IEnumerable<string> skillsToRemove)
         {
@@ -2573,6 +2565,9 @@ namespace Server.MirObjects
             if (!RidingMount)
                 _runCounter++;
 
+            // 跑动本身也算“连续移动”：保持 stepCounter>0，避免下一次变向 Run 被 CanRun 拒绝。
+            _stepCounter = 1;
+
             if (_runCounter > 10)
             {
                 _runCounter -= 8;
@@ -2716,7 +2711,10 @@ namespace Server.MirObjects
 
             if (target != null && target.Dead) return;
 
-            if (target != null && target.Race != ObjectType.Monster && target.Race != ObjectType.Player && target.Race != ObjectType.Hero) return;
+            if (target != null && target.Race != ObjectType.Monster && target.Race != ObjectType.Player)
+            {
+                return;
+            }
 
             if (target != null && !target.Dead && target.IsAttackTarget(this) && !target.IsFriendlyTarget(this))
             {
@@ -2731,11 +2729,6 @@ namespace Server.MirObjects
                         }
                     }
 
-                    if (player.HeroSpawned &&
-                        !player.Hero.Dead)
-                    {
-                        player.Hero.Target = target;
-                    }
                 }
             }
 
@@ -2974,7 +2967,10 @@ namespace Server.MirObjects
             for (int i = 0; i < cell.Objects.Count; i++)
             {
                 MapObject ob = cell.Objects[i];
-                if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster && ob.Race != ObjectType.Hero) continue;
+                if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster)
+                {
+                    continue;
+                }
                 if (!ob.IsAttackTarget(this)) continue;
 
                 if (ob != null && !ob.Dead && ob.IsAttackTarget(this) && !ob.IsFriendlyTarget(this))
@@ -2990,11 +2986,6 @@ namespace Server.MirObjects
                             }
                         }
 
-                        if (player.HeroSpawned &&
-                            !player.Hero.Dead)
-                        {
-                            player.Hero.Target = ob;
-                        }
                     }
                 }
 
@@ -3135,7 +3126,10 @@ namespace Server.MirObjects
                 for (int i = 0; i < cell.Objects.Count; i++)
                 {
                     MapObject ob = cell.Objects[i];
-                    if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster && ob.Race != ObjectType.Hero) continue;
+                    if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Monster)
+                {
+                    continue;
+                }
                     if (!ob.IsAttackTarget(this)) continue;
 
                     magic = GetMagic(spell);
@@ -3345,7 +3339,9 @@ namespace Server.MirObjects
 
         public void Magic(Spell spell, MirDirection dir, uint targetID, Point location, bool spellTargetLock = false)
         {
-            if (!CanCast)
+            // 野蛮冲撞是位移技能，必须能在跑/走的 ActionTime 冷却里立刻起手；
+            // 其他技能仍走 CanCast（ActionTime/SpellTime/控制状态）。
+            if (spell != Spell.野蛮冲撞 && !CanCast)
             {
                 Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
                 return;
@@ -3436,9 +3432,6 @@ namespace Server.MirObjects
             RegenTime = Envir.Time + RegenDelay;
             ChangeMP(-cost);
 
-            if (spell == Spell.野蛮冲撞 && Race == ObjectType.Hero)
-                dir = Direction;
-
             Direction = dir;
             if (spell != Spell.野蛮冲撞 && spell != Spell.无 && spell != Spell.十步一杀)
                 Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
@@ -3456,11 +3449,6 @@ namespace Server.MirObjects
                         }
                     }
 
-                    if (player.HeroSpawned &&
-                        !player.Hero.Dead)
-                    {
-                        player.Hero.Target = target;
-                    }
                 }
             }
 
@@ -3795,7 +3783,10 @@ namespace Server.MirObjects
                         for (int i = 0; cell.Objects != null && i < cell.Objects.Count; i++)
                         {
                             MapObject ob = cell.Objects[i];
-                            if (ob.Race != ObjectType.Monster && ob.Race != ObjectType.Player && ob.Race != ObjectType.Hero) continue;
+                            if (ob.Race != ObjectType.Monster && ob.Race != ObjectType.Player)
+                            {
+                                continue;
+                            }
 
                             if (!ob.IsAttackTarget(this) || ob.Level >= Level) continue;
 
@@ -4631,7 +4622,6 @@ namespace Server.MirObjects
             {
                 case ObjectType.Monster:
                 case ObjectType.Player:
-                case ObjectType.Hero:
                     //Only targets
                     if (target.IsFriendlyTarget(this))
                     {
@@ -4770,8 +4760,7 @@ namespace Server.MirObjects
                         {
                             case ObjectType.Monster:
                             case ObjectType.Player:
-                            case ObjectType.Hero:
-                                //Only targets
+                                            //Only targets
                                 if (target.IsAttackTarget(this))
                                 {
                                         if (target.Attacked(this, j <= 1 ? damageFinal : (int)(damageFinal * 0.6),
@@ -4809,7 +4798,8 @@ namespace Server.MirObjects
 
         private void ShoulderDash(MagicInfoRunItem magic, MapObject target)
         {
-            if (InTrapRock || !CanWalk)
+            // 不检查 CanWalk：CanWalk 含 ActionTime 600ms 冷却，会让跑动中按下的冲撞被静默丢弃。
+            if (InTrapRock || Dead)
             {
                 return;
             }
@@ -4880,8 +4870,7 @@ namespace Server.MirObjects
                             // 去掉 ob.Level < Level 的等级压制：原始传奇野蛮冲撞不挑目标等级，
                             // 旧条件会让等级不低于自己的怪全部被跳过，是"概率太低"的主因之一。
                             if ((ob.Race == ObjectType.Player ||
-                                 ob.Race == ObjectType.Monster ||
-                                 ob.Race == ObjectType.Hero) &&
+                                 ob.Race == ObjectType.Monster) &&
                                 ob.IsAttackTarget(this))
                             {
                                 _target = ob;
@@ -5083,9 +5072,9 @@ namespace Server.MirObjects
                     return false;
                 }
             }
-            else if (target.Race == ObjectType.Player || target.Race == ObjectType.Hero)
+            else if (target.Race == ObjectType.Player)
             {
-                // 玩家/英雄：等级不低于自己时推不动。
+                // 玩家：等级不低于自己时推不动。
                 if (target.Level >= Level)
                 {
                     return false;
@@ -5613,7 +5602,10 @@ namespace Server.MirObjects
 
             if (target.CurrentLocation.Y < 0 || target.CurrentLocation.Y >= CurrentMap.Height || target.CurrentLocation.X < 0 || target.CurrentLocation.X >= CurrentMap.Height) return;
 
-            if (target.Race != ObjectType.Monster && target.Race != ObjectType.Player && target.Race != ObjectType.Hero) return;
+            if (target.Race != ObjectType.Monster && target.Race != ObjectType.Player)
+            {
+                return;
+            }
             if (!target.IsAttackTarget(this) || target.Level >= Level) return;
 
             if (Envir.Random.Next(20) >= 6 + magic.Level * 3 + ElementsLevel + Level - target.Level) return;
@@ -6515,13 +6507,6 @@ namespace Server.MirObjects
         public override Packet GetInfo() { return null; }
         public override int Attacked(HumanObject attacker, int damage, DefenceType type = DefenceType.ACAgility, bool damageWeapon = true)
         {
-            if (attacker.Race == ObjectType.Hero)
-            {
-                HeroObject heroAttacker = (HeroObject)attacker;
-                attacker = heroAttacker.Owner;
-                heroAttacker.Target = this;
-            }
-
             var armour = GetArmour(type, attacker, out bool hit);
 
             if (!hit)

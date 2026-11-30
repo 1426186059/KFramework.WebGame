@@ -118,30 +118,15 @@
             lbSpawnTickList = new ListBox();
             btnSpawnTickRemove = new Button();
             btnSpawnTickAdd = new Button();
-            tabPage9 = new TabPage();
-            groupBox6 = new GroupBox();
-            HeroSealItem_ComboBox = new ComboBox();
-            groupBox5 = new GroupBox();
             label40 = new Label();
             label39 = new Label();
             label38 = new Label();
             label37 = new Label();
             label36 = new Label();
-            groupBox4 = new GroupBox();
             label41 = new Label();
             label35 = new Label();
             label34 = new Label();
             label33 = new Label();
-            MaxPlayerHeroCount_textBox = new TextBox();
-            MaxHeroSealCount_textBox = new TextBox();
-            MinPlayerLevelHero_textBox = new TextBox();
-            groupBox3 = new GroupBox();
-            AllowArcherHero_checkBox = new CheckBox();
-            AllowAssassinHero_checkBox = new CheckBox();
-            AllowTaoistHero_checkBox = new CheckBox();
-            AllowWizardHero_checkBox = new CheckBox();
-            AllowWarriorHero_checkBox = new CheckBox();
-            AllowNewHero_checkBox = new CheckBox();
             toolTip1 = new ToolTip(components);
             tabPage1.SuspendLayout();
             groupBox1.SuspendLayout();
@@ -156,11 +141,6 @@
             tabPage8.SuspendLayout();
             panel1.SuspendLayout();
             pnlSpawnTickConfig.SuspendLayout();
-            tabPage9.SuspendLayout();
-            groupBox6.SuspendLayout();
-            groupBox5.SuspendLayout();
-            groupBox4.SuspendLayout();
-            groupBox3.SuspendLayout();
             SuspendLayout();
             // 
             // tabPage1
@@ -324,7 +304,6 @@
             tabControl1.Controls.Add(tabPage6);
             tabControl1.Controls.Add(tabPage7);
             tabControl1.Controls.Add(tabPage8);
-            tabControl1.Controls.Add(tabPage9);
             tabControl1.Location = new Point(14, 14);
             tabControl1.Margin = new Padding(4, 3, 4, 3);
             tabControl1.Name = "tabControl1";
@@ -1139,281 +1118,6 @@
             btnSpawnTickAdd.UseVisualStyleBackColor = true;
             btnSpawnTickAdd.Click += btnSpawnTickAdd_Click;
             // 
-            // tabPage9
-            // 
-            tabPage9.Controls.Add(groupBox6);
-            tabPage9.Controls.Add(groupBox5);
-            tabPage9.Controls.Add(groupBox4);
-            tabPage9.Controls.Add(groupBox3);
-            tabPage9.Controls.Add(AllowNewHero_checkBox);
-            tabPage9.Location = new Point(4, 24);
-            tabPage9.Name = "tabPage9";
-            tabPage9.Padding = new Padding(3);
-            tabPage9.Size = new Size(513, 266);
-            tabPage9.TabIndex = 8;
-            tabPage9.Text = "英雄";
-            tabPage9.UseVisualStyleBackColor = true;
-            // 
-            // groupBox6
-            // 
-            groupBox6.Controls.Add(HeroSealItem_ComboBox);
-            groupBox6.Location = new Point(10, 172);
-            groupBox6.Name = "groupBox6";
-            groupBox6.Size = new Size(172, 81);
-            groupBox6.TabIndex = 3;
-            groupBox6.TabStop = false;
-            groupBox6.Text = "Hero Seal Item";
-            toolTip1.SetToolTip(groupBox6, "Select the Hero Sealing Item from the Item database. This will be used when a hero is sealed and must be the correct ItemType to work.");
-            // 
-            // HeroSealItem_ComboBox
-            // 
-            HeroSealItem_ComboBox.FormattingEnabled = true;
-            HeroSealItem_ComboBox.Location = new Point(12, 34);
-            HeroSealItem_ComboBox.Name = "HeroSealItem_ComboBox";
-            HeroSealItem_ComboBox.Size = new Size(147, 23);
-            HeroSealItem_ComboBox.TabIndex = 0;
-            toolTip1.SetToolTip(HeroSealItem_ComboBox, "Select the Hero Sealing Item from the Item database. This will be used when a hero is sealed and must be the correct ItemType to work.");
-            HeroSealItem_ComboBox.SelectedIndexChanged += HeroSealItem_ComboBox_SelectedIndexChanged;
-            // 
-            // groupBox5
-            // 
-            groupBox5.Controls.Add(label40);
-            groupBox5.Controls.Add(label39);
-            groupBox5.Controls.Add(label38);
-            groupBox5.Controls.Add(label37);
-            groupBox5.Controls.Add(label36);
-            groupBox5.Location = new Point(193, 153);
-            groupBox5.Name = "groupBox5";
-            groupBox5.Size = new Size(307, 100);
-            groupBox5.TabIndex = 2;
-            groupBox5.TabStop = false;
-            groupBox5.Text = "NPC Commands";
-            toolTip1.SetToolTip(groupBox5, "These NPC commands are called from NPC Scripts located within the \"Envir\\NPCs\" Folder.");
-            // 
-            // label40
-            // 
-            label40.AutoSize = true;
-            label40.Location = new Point(3, 79);
-            label40.Name = "label40";
-            label40.Size = new Size(286, 15);
-            label40.TabIndex = 4;
-            label40.Text = "@SEALHERO - Store current hero in a Hero Seal Item.";
-            // 
-            // label39
-            // 
-            label39.AutoSize = true;
-            label39.Location = new Point(3, 64);
-            label39.Name = "label39";
-            label39.Size = new Size(299, 15);
-            label39.TabIndex = 3;
-            label39.Text = "@MANAGEHERO - Open the hero management dialog.";
-            // 
-            // label38
-            // 
-            label38.AutoSize = true;
-            label38.Location = new Point(3, 49);
-            label38.Name = "label38";
-            label38.Size = new Size(276, 15);
-            label38.TabIndex = 2;
-            label38.Text = "@REVIVEHERO - Revive the currently selected hero.";
-            // 
-            // label37
-            // 
-            label37.AutoSize = true;
-            label37.Location = new Point(3, 34);
-            label37.Name = "label37";
-            label37.Size = new Size(277, 15);
-            label37.TabIndex = 1;
-            label37.Text = "@DELETEHERO - Delete the currently selected hero.";
-            // 
-            // label36
-            // 
-            label36.AutoSize = true;
-            label36.Location = new Point(3, 19);
-            label36.Name = "label36";
-            label36.Size = new Size(303, 15);
-            label36.TabIndex = 0;
-            label36.Text = "@ADDHERO - Add a new hero companion to the player.";
-            // 
-            // groupBox4
-            // 
-            groupBox4.Controls.Add(label41);
-            groupBox4.Controls.Add(label35);
-            groupBox4.Controls.Add(label34);
-            groupBox4.Controls.Add(label33);
-            groupBox4.Controls.Add(MaxPlayerHeroCount_textBox);
-            groupBox4.Controls.Add(MaxHeroSealCount_textBox);
-            groupBox4.Controls.Add(MinPlayerLevelHero_textBox);
-            groupBox4.Location = new Point(193, 31);
-            groupBox4.Name = "groupBox4";
-            groupBox4.Size = new Size(307, 116);
-            groupBox4.TabIndex = 1;
-            groupBox4.TabStop = false;
-            groupBox4.Text = "设置";
-            toolTip1.SetToolTip(groupBox4, "Common Settings for configuring the Heroes feature.");
-            // 
-            // label41
-            // 
-            label41.AutoSize = true;
-            label41.Location = new Point(235, 86);
-            label41.Name = "label41";
-            label41.Size = new Size(38, 15);
-            label41.TabIndex = 6;
-            label41.Text = "(0 - 9)";
-            // 
-            // label35
-            // 
-            label35.AutoSize = true;
-            label35.Location = new Point(33, 84);
-            label35.Name = "label35";
-            label35.Size = new Size(157, 15);
-            label35.TabIndex = 5;
-            label35.Text = "Maximum Heroes Per Player";
-            toolTip1.SetToolTip(label35, "This is the Maximum amount of Heroes a player can have. (Client GUI Supports 1 Active and 8 Stored via Management dialog).");
-            // 
-            // label34
-            // 
-            label34.AutoSize = true;
-            label34.Location = new Point(33, 57);
-            label34.Name = "label34";
-            label34.Size = new Size(209, 15);
-            label34.TabIndex = 4;
-            label34.Text = "Maximum Times a Hero can be Sealed";
-            toolTip1.SetToolTip(label34, "This is the maximum amount of times a single hero can be Sealed into a hero item for sale.");
-            // 
-            // label33
-            // 
-            label33.AutoSize = true;
-            label33.Location = new Point(33, 26);
-            label33.Name = "label33";
-            label33.Size = new Size(172, 15);
-            label33.TabIndex = 3;
-            label33.Text = "Minimum Player Level for Hero";
-            toolTip1.SetToolTip(label33, "This is the minimum level a player must be to have a hero companion.");
-            // 
-            // MaxPlayerHeroCount_textBox
-            // 
-            MaxPlayerHeroCount_textBox.Location = new Point(202, 81);
-            MaxPlayerHeroCount_textBox.Name = "MaxPlayerHeroCount_textBox";
-            MaxPlayerHeroCount_textBox.Size = new Size(29, 23);
-            MaxPlayerHeroCount_textBox.TabIndex = 2;
-            MaxPlayerHeroCount_textBox.TextAlign = HorizontalAlignment.Right;
-            toolTip1.SetToolTip(MaxPlayerHeroCount_textBox, "This is the Maximum amount of Heroes a player can have. (Client GUI Supports 1 Active and 8 Stored via Management dialog).");
-            MaxPlayerHeroCount_textBox.TextChanged += MaxPlayerHeroCount_textBox_TextChanged;
-            // 
-            // MaxHeroSealCount_textBox
-            // 
-            MaxHeroSealCount_textBox.Location = new Point(242, 52);
-            MaxHeroSealCount_textBox.Name = "MaxHeroSealCount_textBox";
-            MaxHeroSealCount_textBox.Size = new Size(29, 23);
-            MaxHeroSealCount_textBox.TabIndex = 1;
-            MaxHeroSealCount_textBox.TextAlign = HorizontalAlignment.Right;
-            toolTip1.SetToolTip(MaxHeroSealCount_textBox, "This is the maximum amount of times a single hero can be Sealed into a hero item for sale.");
-            MaxHeroSealCount_textBox.TextChanged += MaxHeroSealCount_textBox_TextChanged;
-            // 
-            // MinPlayerLevelHero_textBox
-            // 
-            MinPlayerLevelHero_textBox.Location = new Point(211, 23);
-            MinPlayerLevelHero_textBox.Name = "MinPlayerLevelHero_textBox";
-            MinPlayerLevelHero_textBox.Size = new Size(60, 23);
-            MinPlayerLevelHero_textBox.TabIndex = 0;
-            MinPlayerLevelHero_textBox.TextAlign = HorizontalAlignment.Right;
-            toolTip1.SetToolTip(MinPlayerLevelHero_textBox, "This is the minimum level a player must be to have a hero companion.");
-            MinPlayerLevelHero_textBox.TextChanged += MinPlayerLevelHero_textBox_TextChanged;
-            // 
-            // groupBox3
-            // 
-            groupBox3.Controls.Add(AllowArcherHero_checkBox);
-            groupBox3.Controls.Add(AllowAssassinHero_checkBox);
-            groupBox3.Controls.Add(AllowTaoistHero_checkBox);
-            groupBox3.Controls.Add(AllowWizardHero_checkBox);
-            groupBox3.Controls.Add(AllowWarriorHero_checkBox);
-            groupBox3.Location = new Point(10, 31);
-            groupBox3.Name = "groupBox3";
-            groupBox3.Size = new Size(172, 138);
-            groupBox3.TabIndex = 0;
-            groupBox3.TabStop = false;
-            groupBox3.Text = "Hero Creation";
-            toolTip1.SetToolTip(groupBox3, "Select Which Classes can Be Created");
-            // 
-            // AllowArcherHero_checkBox
-            // 
-            AllowArcherHero_checkBox.AutoSize = true;
-            AllowArcherHero_checkBox.CheckAlign = ContentAlignment.MiddleRight;
-            AllowArcherHero_checkBox.Location = new Point(26, 111);
-            AllowArcherHero_checkBox.Name = "AllowArcherHero_checkBox";
-            AllowArcherHero_checkBox.Size = new Size(123, 19);
-            AllowArcherHero_checkBox.TabIndex = 5;
-            AllowArcherHero_checkBox.Text = "Allow Archer Hero";
-            toolTip1.SetToolTip(AllowArcherHero_checkBox, "Enable/Disable the creation of Archer Heroes");
-            AllowArcherHero_checkBox.UseVisualStyleBackColor = true;
-            AllowArcherHero_checkBox.CheckedChanged += AllowArcherHero_checkBox_CheckedChanged;
-            // 
-            // AllowAssassinHero_checkBox
-            // 
-            AllowAssassinHero_checkBox.AutoSize = true;
-            AllowAssassinHero_checkBox.CheckAlign = ContentAlignment.MiddleRight;
-            AllowAssassinHero_checkBox.Location = new Point(17, 88);
-            AllowAssassinHero_checkBox.Name = "AllowAssassinHero_checkBox";
-            AllowAssassinHero_checkBox.Size = new Size(132, 19);
-            AllowAssassinHero_checkBox.TabIndex = 4;
-            AllowAssassinHero_checkBox.Text = "Allow Assassin Hero";
-            toolTip1.SetToolTip(AllowAssassinHero_checkBox, "Enable/Disable the creation of Assassin Heroes");
-            AllowAssassinHero_checkBox.UseVisualStyleBackColor = true;
-            AllowAssassinHero_checkBox.CheckedChanged += AllowAssassinHero_checkBox_CheckedChanged;
-            // 
-            // AllowTaoistHero_checkBox
-            // 
-            AllowTaoistHero_checkBox.AutoSize = true;
-            AllowTaoistHero_checkBox.CheckAlign = ContentAlignment.MiddleRight;
-            AllowTaoistHero_checkBox.Location = new Point(31, 65);
-            AllowTaoistHero_checkBox.Name = "AllowTaoistHero_checkBox";
-            AllowTaoistHero_checkBox.Size = new Size(118, 19);
-            AllowTaoistHero_checkBox.TabIndex = 3;
-            AllowTaoistHero_checkBox.Text = "Allow Taoist Hero";
-            toolTip1.SetToolTip(AllowTaoistHero_checkBox, "Enable/Disable the creation of Taoist Heroes");
-            AllowTaoistHero_checkBox.UseVisualStyleBackColor = true;
-            AllowTaoistHero_checkBox.CheckedChanged += AllowTaoistHero_checkBox_CheckedChanged;
-            // 
-            // AllowWizardHero_checkBox
-            // 
-            AllowWizardHero_checkBox.AutoSize = true;
-            AllowWizardHero_checkBox.CheckAlign = ContentAlignment.MiddleRight;
-            AllowWizardHero_checkBox.Location = new Point(25, 42);
-            AllowWizardHero_checkBox.Name = "AllowWizardHero_checkBox";
-            AllowWizardHero_checkBox.Size = new Size(124, 19);
-            AllowWizardHero_checkBox.TabIndex = 2;
-            AllowWizardHero_checkBox.Text = "Allow Wizard Hero";
-            toolTip1.SetToolTip(AllowWizardHero_checkBox, "Enable/Disable the creation of Wizard Heroes");
-            AllowWizardHero_checkBox.UseVisualStyleBackColor = true;
-            AllowWizardHero_checkBox.CheckedChanged += AllowWizardHero_checkBox_CheckedChanged;
-            // 
-            // AllowWarriorHero_checkBox
-            // 
-            AllowWarriorHero_checkBox.AutoSize = true;
-            AllowWarriorHero_checkBox.CheckAlign = ContentAlignment.MiddleRight;
-            AllowWarriorHero_checkBox.Location = new Point(22, 19);
-            AllowWarriorHero_checkBox.Name = "AllowWarriorHero_checkBox";
-            AllowWarriorHero_checkBox.Size = new Size(127, 19);
-            AllowWarriorHero_checkBox.TabIndex = 1;
-            AllowWarriorHero_checkBox.Text = "Allow Warrior Hero";
-            toolTip1.SetToolTip(AllowWarriorHero_checkBox, "Enable/Disable the creation of Warrior Heroes");
-            AllowWarriorHero_checkBox.UseVisualStyleBackColor = true;
-            AllowWarriorHero_checkBox.CheckedChanged += AllowWarriorHero_checkBox_CheckedChanged;
-            // 
-            // AllowNewHero_checkBox
-            // 
-            AllowNewHero_checkBox.AutoSize = true;
-            AllowNewHero_checkBox.CheckAlign = ContentAlignment.MiddleRight;
-            AllowNewHero_checkBox.Location = new Point(57, 9);
-            AllowNewHero_checkBox.Name = "AllowNewHero_checkBox";
-            AllowNewHero_checkBox.Size = new Size(185, 19);
-            AllowNewHero_checkBox.TabIndex = 0;
-            AllowNewHero_checkBox.Text = "Allow Creation of New Heroes";
-            toolTip1.SetToolTip(AllowNewHero_checkBox, "Enable/Disable players ability to create new hero companions.");
-            AllowNewHero_checkBox.UseVisualStyleBackColor = true;
-            AllowNewHero_checkBox.CheckedChanged += AllowNewHero_checkBox_CheckedChanged;
-            // 
             // SystemInfoForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -1452,15 +1156,6 @@
             panel1.PerformLayout();
             pnlSpawnTickConfig.ResumeLayout(false);
             pnlSpawnTickConfig.PerformLayout();
-            tabPage9.ResumeLayout(false);
-            tabPage9.PerformLayout();
-            groupBox6.ResumeLayout(false);
-            groupBox5.ResumeLayout(false);
-            groupBox5.PerformLayout();
-            groupBox4.ResumeLayout(false);
-            groupBox4.PerformLayout();
-            groupBox3.ResumeLayout(false);
-            groupBox3.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -1556,21 +1251,6 @@
         private System.Windows.Forms.Label label31;
         private System.Windows.Forms.Label label30;
         private System.Windows.Forms.Label lbltickmins;
-        private TabPage tabPage9;
-        private GroupBox groupBox5;
-        private GroupBox groupBox4;
-        private GroupBox groupBox3;
-        private CheckBox AllowArcherHero_checkBox;
-        private CheckBox AllowAssassinHero_checkBox;
-        private CheckBox AllowTaoistHero_checkBox;
-        private CheckBox AllowWizardHero_checkBox;
-        private CheckBox AllowWarriorHero_checkBox;
-        private CheckBox AllowNewHero_checkBox;
-        private GroupBox groupBox6;
-        private ComboBox HeroSealItem_ComboBox;
-        private TextBox MaxPlayerHeroCount_textBox;
-        private TextBox MaxHeroSealCount_textBox;
-        private TextBox MinPlayerLevelHero_textBox;
         private Label label40;
         private Label label39;
         private Label label38;

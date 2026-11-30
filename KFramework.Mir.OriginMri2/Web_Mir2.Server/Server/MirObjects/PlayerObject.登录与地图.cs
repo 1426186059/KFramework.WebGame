@@ -284,11 +284,8 @@ namespace Server.MirObjects
                 }
             }
 
-            if (HasHero && Info.HeroSpawned)
-                SummonHero();
-
-            // **** NEW: apply map entry rules on login (NoPets/NoGroup/NoHero + MapEnter + party UI) ****
-            // This ensures pets unfreeze if the current map allows pets, disbands on NoGroup, and despawns hero on NoHero.
+            // **** NEW: apply map entry rules on login (NoPets/NoGroup + MapEnter + party UI) ****
+            // This ensures pets unfreeze if the current map allows pets and disbands on NoGroup.
             ApplyMapEntryRules(true);
 
             if (InSafeZone && Info.LastLogoutDate > DateTime.MinValue)
@@ -529,16 +526,6 @@ namespace Server.MirObjects
                 ReceiveChat(LanguageMgr.Get("IntelligentCreaturesNotAllowedOnMap"), ChatType.System);
             }
 
-            // NoHero: despawn on entry
-            if (CurrentMap.Info.NoHero && Hero != null)
-            {
-                DespawnHero();
-                ReceiveChat(LanguageMgr.Get("HeroesNotAllowedOnMap"), ChatType.System);
-
-                if (Hero != null && Envir.Heroes.Contains(Hero))
-                    Envir.Heroes.Remove(Hero);
-            }
-
             // Party UI refresh
             GroupMemberMapNameChanged();
         }
@@ -646,9 +633,6 @@ namespace Server.MirObjects
                 MaxExperience = MaxExperience,
 
                 LevelEffects = LevelEffects,
-
-                HasHero = HasHero,
-                HeroBehaviour = Info.HeroBehaviour,
 
                 Inventory = new UserItem[Info.Inventory.Length],
                 Equipment = new UserItem[Info.Equipment.Length],
@@ -793,7 +777,7 @@ namespace Server.MirObjects
                             Enqueue(ob.GetInfo(), c);
                         }
 
-                        if (ob.Race == ObjectType.Player || ob.Race == ObjectType.Monster || ob.Race == ObjectType.Hero)
+                        if (ob.Race == ObjectType.Player || ob.Race == ObjectType.Monster)
                         {
                             ob.SendHealth(this);
                         }

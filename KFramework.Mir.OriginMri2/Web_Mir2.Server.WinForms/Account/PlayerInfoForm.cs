@@ -572,7 +572,6 @@ namespace Server
             UpdatePlayerItems();
             UpdatePlayerMagics();
             UpdatePlayerQuests();
-            UpdateHeroInfo();
         }
         #endregion
 
@@ -596,160 +595,11 @@ namespace Server
                 case 4: //Pet
                     Size = new Size(533, 510);
                     break;
-                case 5: //Hero
-                    Size = new Size(802, 510);
-                    break;
             }
 
             UpdateTabs();
         }
         #endregion
 
-        #region Hero List
-        private void UpdateHeroInfo()
-        {
-            if (Character?.Player != null && Character.Player.Hero != null)
-                {
-                HeroNameTextBox.Text = Character.Player.Hero.Name;
-                HeroLevelTextBox.Text = Character.Player.Hero.Level.ToString();
-                HeroClassTextBox.Text = $"{Character.Player.Hero.Class}";
-
-                HeroCurrentMapLabel.Text = $"{Character.Player.Hero.CurrentMap.Info.Title} / {Character.Player.Hero.CurrentMap.Info.FileName}";
-                HeroCurrentXY.Text = $"X:{Character.Player.Hero.CurrentLocation.X}: Y:{Character.Player.Hero.CurrentLocation.Y}";
-
-                HeroExpTextBox.Text = $"{string.Format("{0:#0.##%}", Character.Player.Hero.Experience / (double)Character.Player.Hero.MaxExperience)}";
-                HeroACBox.Text = $"{Character.Player.Hero.Stats[Stat.MinAC]}-{Character.Player.Hero.Stats[Stat.MaxAC]}";
-                HeroAMCBox.Text = $"{Character.Player.Hero.Stats[Stat.MinMAC]}-{Character.Player.Hero.Stats[Stat.MaxMAC]}";
-                HeroDCBox.Text = $"{Character.Player.Hero.Stats[Stat.MinDC]}-{Character.Player.Hero.Stats[Stat.MaxDC]}";
-                HeroMCBox.Text = $"{Character.Player.Hero.Stats[Stat.MinMC]}-{Character.Player.Hero.Stats[Stat.MaxMC]}";
-                HeroSCBox.Text = $"{Character.Player.Hero.Stats[Stat.MinSC]}-{Character.Player.Hero.Stats[Stat.MaxSC]}";
-                HeroACCBox.Text = $"{Character.Player.Hero.Stats[Stat.Accuracy]}";
-                HeroAGILBox.Text = $"{Character.Player.Hero.Stats[Stat.Agility]}";
-                HeroATKSPDBox.Text = $"{Character.Player.Hero.Stats[Stat.AttackSpeed]}";
-
-                UpdateHeroMagic();
-                UpdateHeroItems();
-            }
-            else
-            {
-                HeroCurrentMapLabel.Text = "离线";
-                HeroCurrentXY.Text = "离线";
-            }
-        }
-        private void UpdateHeroMagic()
-        {
-            HeroMagicList.Items.Clear();
-
-            if (Character == null || Character.Heroes == null) return;
-
-            foreach (HeroInfo hero in Character.Heroes)
-            {
-                if (hero == null) continue;
-
-                foreach (MagicInfoRunItem magic in hero.Magics)
-                {
-                    if (magic == null) continue;
-
-                    ListViewItem listItem = new ListViewItem(magic.Info.name) { Tag = this };
-
-                    listItem.SubItems.Add(magic.Level.ToString());
-
-                    ushort need = magic.GetNeedExp(magic.Level);
-                    listItem.SubItems.Add(need > 0 && magic.Level < magic.MaxLevel ? $"{magic.Experience}/{need}" : "-");
-
-                    if (magic.Key > 8)
-                    {
-                        var key = magic.Key % 8;
-                        listItem.SubItems.Add(string.Format("CTRL+F{0}", key != 0 ? key : 8));
-                    }
-                    else if (magic.Key > 0)
-                    {
-                        listItem.SubItems.Add(string.Format("F{0}", magic.Key));
-                    }
-                    else
-                    {
-                        listItem.SubItems.Add("No Key");
-                    }
-
-                    listItem.SubItems.Add(magic.Key.ToString());
-
-                    HeroMagicList.Items.Add(listItem);
-                }
-            }
-        }
-        private void UpdateHeroItems()
-        {
-            HeroItemInfoListViewNF.Items.Clear();
-
-            if (Character == null || Character.Heroes == null) return;
-
-            HeroInfo selectedHero = Character.Heroes.FirstOrDefault();
-            if (selectedHero == null) return;
-
-            for (int i = 0; i < selectedHero.Inventory.Length; i++)
-            {
-                UserItem inventoryItem = selectedHero.Inventory[i];
-
-                if (inventoryItem == null) continue;
-
-                ListViewItem inventoryItemListItem = new ListViewItem($"{inventoryItem.UniqueID}");
-
-                if (i < 6)
-                {
-                    inventoryItemListItem.SubItems.Add($"Belt | Slot: [{i + 1}]");
-                }
-                else if (i >= 6 && i < 46)
-                {
-                    inventoryItemListItem.SubItems.Add($"Inventory Bag I | Slot: [{i - 5}]");
-                }
-                else
-                {
-                    inventoryItemListItem.SubItems.Add($"Inventory Bag II | Slot: [{i - 45}]");
-                }
-
-                inventoryItemListItem.SubItems.Add($"{inventoryItem.FriendlyName}");
-                inventoryItemListItem.SubItems.Add($"{inventoryItem.Count}/{inventoryItem.Info.StackSize}");
-                inventoryItemListItem.SubItems.Add($"{inventoryItem.CurrentDura}/{inventoryItem.MaxDura}");
-
-                HeroItemInfoListViewNF.Items.Add(inventoryItemListItem);
-            }
-
-            for (int i = 0; i < selectedHero.Equipment.Length; i++)
-            {
-                UserItem equipItem = selectedHero.Equipment[i];
-
-                if (equipItem == null) continue;
-
-                ListViewItem equipItemListItem = new ListViewItem($"{equipItem.UniqueID}");
-
-                equipItemListItem.SubItems.Add($"Equipment | Slot: [{i + 1}]");
-
-                equipItemListItem.SubItems.Add($"{equipItem.FriendlyName}");
-                equipItemListItem.SubItems.Add($"{equipItem.Count}/{equipItem.Info.StackSize}");
-                equipItemListItem.SubItems.Add($"{equipItem.CurrentDura}/{equipItem.MaxDura}");
-
-                HeroItemInfoListViewNF.Items.Add(equipItemListItem);
-            }
-        }
-        private void HeroUpdateButton_Click(object sender, EventArgs e)
-        {
-            if (MessageBox.Show("Are you sure you want to Update?", "Update.", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning) != DialogResult.Yes) return;
-
-            HeroSaveChanges();
-        }
-        private void HeroSaveChanges()
-        {
-            if (Character == null || Character.Heroes == null) return;
-
-            HeroInfo selectedHero = Character.Heroes.FirstOrDefault();
-            if (selectedHero == null) return;
-
-            selectedHero.Name = HeroNameTextBox.Text;
-            selectedHero.Level = Convert.ToByte(HeroLevelTextBox.Text);
-
-            UpdateTabs();
-        }
-
-        #endregion
     }
 }

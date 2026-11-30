@@ -53,7 +53,7 @@ namespace Client.MirScenes
                     continue;
                 // 技能快捷键(数字1-8 / F1-F8 等)：KeyDown 已消费，抑制紧随的 KeyPress，
                 // 否则数字键的字符会落到聊天输入框（表现为按技能键激活了聊天）。
-                if (KeyCheck.function >= KeybindOptions.Bar1Skill1 && KeyCheck.function <= KeybindOptions.HeroSkill8)
+                if (KeyCheck.function >= KeybindOptions.Bar1Skill1 && KeyCheck.function <= KeybindOptions.Bar2Skill8)
                     CMain.SuppressNextKeyPress = true;
 
                 //now run the real code
@@ -75,14 +75,6 @@ namespace Client.MirScenes
                     case KeybindOptions.Bar2Skill6: UseSpell(14); break;
                     case KeybindOptions.Bar2Skill7: UseSpell(15); break;
                     case KeybindOptions.Bar2Skill8: UseSpell(16); break;
-                    case KeybindOptions.HeroSkill1: UseSpell(17); break;
-                    case KeybindOptions.HeroSkill2: UseSpell(18); break;
-                    case KeybindOptions.HeroSkill3: UseSpell(19); break;
-                    case KeybindOptions.HeroSkill4: UseSpell(20); break;
-                    case KeybindOptions.HeroSkill5: UseSpell(21); break;
-                    case KeybindOptions.HeroSkill6: UseSpell(22); break;
-                    case KeybindOptions.HeroSkill7: UseSpell(23); break;
-                    case KeybindOptions.HeroSkill8: UseSpell(24); break;
                     case KeybindOptions.Inventory:
                     case KeybindOptions.Inventory2:
                         if (!InventoryDialog.Visible) InventoryDialog.Show();
@@ -99,25 +91,6 @@ namespace Client.MirScenes
                         break;
                     case KeybindOptions.Skills:
                     case KeybindOptions.Skills2:
-                        CharacterSkillDialog.Toggle();
-                        break;
-                    case KeybindOptions.HeroInventory:
-                        if (Hero == null)
-                            break;
-                        if (!HeroInventoryDialog.Visible) HeroInventoryDialog.Show();
-                        else HeroInventoryDialog.Hide();
-                        break;
-                    case KeybindOptions.HeroEquipment:
-                        if (Hero == null)
-                            break;
-                        if (!HeroDialog.Visible || !HeroDialog.CharacterPage.Visible)
-                        {
-                            HeroDialog.Show();
-                            HeroDialog.ShowCharacterPage();
-                        }
-                        else HeroDialog.Hide();
-                        break;
-                    case KeybindOptions.HeroSkills:
                         CharacterSkillDialog.Toggle();
                         break;
                     case KeybindOptions.Creature:
@@ -217,10 +190,6 @@ namespace Client.MirScenes
                         MailReadParcelDialog.Hide();
                         ItemRentalDialog.Hide();
                         WelcomeNoticeDialog.Hide();
-                        HeroInventoryDialog?.Hide();
-                        HeroManageDialog?.Hide();
-                        HeroDialog?.Hide();
-
                         GameScene.Scene.DisposeItemLabel();
                         break;
                     case KeybindOptions.Options:
@@ -265,14 +234,6 @@ namespace Client.MirScenes
                     case KeybindOptions.Belt5:
                     case KeybindOptions.Belt5Alt:
                         BeltDialog.Grid[4].UseItem();
-                        break;
-                    case KeybindOptions.Belt7:
-                    case KeybindOptions.Belt7Alt:
-                        HeroBeltDialog?.Grid[0].UseItem();
-                        break;
-                    case KeybindOptions.Belt8:
-                    case KeybindOptions.Belt8Alt:
-                        HeroBeltDialog?.Grid[1].UseItem();
                         break;
                     case KeybindOptions.Logout:
                         LogOut();

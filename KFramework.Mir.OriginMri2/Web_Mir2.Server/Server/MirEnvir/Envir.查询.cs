@@ -167,11 +167,6 @@ namespace Server.MirEnvir
 
             return null;
         }
-        public HeroInfo GetHeroInfo(int index)
-        {
-            return HeroList.FirstOrDefault(x => x.Index == index);
-        }
-
         public ItemInfoTable GetItemInfo(int index)
         {
             for (var i = 0; i < ItemInfoList.Count; i++)

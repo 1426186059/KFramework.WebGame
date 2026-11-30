@@ -59,10 +59,6 @@
         ConquestOwner,
         CheckGuildNameList,
         CheckTimer,
-        HeroLevel,
-        CheckHeroClass,
-        CheckHeroGender,
-        CheckHeroItem,
         HasGT,
         CheckBuff,
         CheckMapLight

@@ -126,7 +126,6 @@ namespace Server
 
         //Game
         public static List<long> ExperienceList = new List<long>();
-        public static List<long> HeroExperienceList = new List<long>();
         public static List<long> OrbsExpList = new List<long>();
         public static List<long> OrbsDefList = new List<long>();
         public static List<long> OrbsDmgList = new List<long>();
@@ -233,8 +232,7 @@ namespace Server
                              ScrollMob2 = "道士秘卷",
                              ScrollMob3 = "法师秘卷",
                              ScrollMob4 = "刺客秘卷",
-                             StoneName = "岩石陷阱",
-                             HeroName = "Hero";
+                             StoneName = "岩石陷阱";
 
 
 
@@ -316,7 +314,6 @@ namespace Server
         public static bool GoodsHideAddedStats = true;
 
         public static BaseStats[] ClassBaseStats = new BaseStats[5] { new BaseStats(MirClass.Warrior), new BaseStats(MirClass.Wizard), new BaseStats(MirClass.Taoist), new BaseStats(MirClass.Assassin), new BaseStats(MirClass.Archer) };
-        public static BaseStats[] HeroBaseStats = new BaseStats[5] { new BaseStats(MirClass.Warrior), new BaseStats(MirClass.Wizard), new BaseStats(MirClass.Taoist), new BaseStats(MirClass.Assassin), new BaseStats(MirClass.Archer) };
 
         public static List<RandomItemStat> RandomItemStatsList = new List<RandomItemStat>();
         public static List<MineSet> MineSetList = new List<MineSet>();
@@ -340,14 +337,6 @@ namespace Server
                               PvpCanFreeze = false;
 
         public static byte RangeAccuracyBonus = 0;
-
-        //Hero related settings
-        public static bool AllowNewHero = true;
-        public static byte Hero_RequiredLevel = 22;
-        public static bool[] Hero_CanCreateClass = new bool[0];
-        public static string HeroSealItemName = "封印英雄";
-        public static ushort HeroMaximumSealCount = 5;
-        public static byte MaximumHeroCount = 9;
 
         public static bool AllowObserve;
 
@@ -527,7 +516,6 @@ namespace Server
             GroupInviteDelay = Reader.ReadInt64("Game", "GroupInviteDelay", GroupInviteDelay);
             TradeDelay = Reader.ReadInt64("Game", "TradeDelay", TradeDelay);
             TeleportToNPCCost = Reader.ReadInt32("Game", "TeleportToNPCCost", TeleportToNPCCost);
-            HeroName = Reader.ReadString("Game", "HeroName", HeroName);
 
             //Rested
             RestedPeriod = Reader.ReadInt32("Rested", "Period", RestedPeriod);
@@ -635,9 +623,7 @@ namespace Server
 
             LoadVersion();
             LoadEXP();
-            LoadHeroEXP();
             LoadBaseStats();
-            LoadHeroBaseStats();
             LoadRandomItemStats();
             LoadMines();
             LoadGuildSettings();
@@ -652,7 +638,6 @@ namespace Server
             LoadGem();
             LoadWelcomeNotice();
             LoadWorldMap();
-            LoadHeroSettings();
 
             string languageDirectory = Path.Combine(VersionRoot, "Localization");
             if (!Directory.Exists(languageDirectory))
@@ -873,8 +858,6 @@ namespace Server
 
             Reader.Write("Game", "TeleportToNPCCost", TeleportToNPCCost);
 
-            Reader.Write("Game", "HeroName", HeroName);
-
             SaveAwakeAttribute();
         }
 
@@ -902,17 +885,6 @@ namespace Server
                 exp = i * 4;//default power value
                 exp = reader.ReadInt64("Att", "Orb" + i, exp);
                 OrbsDmgList.Add(exp);
-            }
-        }
-        public static void LoadHeroEXP()
-        {
-            long exp = 100;
-            InIReader reader = new InIReader(Path.Combine(ConfigPath, "HeroExpList.ini"));
-
-            for (int i = 1; i <= 500; i++)
-            {
-                exp = reader.ReadInt64("Exp", "Level" + i, exp);
-                HeroExperienceList.Add(exp);
             }
         }
             public static void LoadWorldMap()
@@ -993,46 +965,6 @@ namespace Server
             }
         }
 
-        public static void LoadHeroBaseStats()
-        {
-            for (int i = 0; i < HeroBaseStats.Length; i++)
-            {
-                if (!File.Exists(Path.Combine(ConfigPath, $"HeroBaseStats{HeroBaseStats[i].Job}.ini")))
-                {
-                    SaveHeroBaseStats(new BaseStats[1] { new BaseStats(HeroBaseStats[i].Job) });
-                    continue;
-                }
-
-                InIReader reader = new InIReader(Path.Combine(ConfigPath, $"HeroBaseStats{HeroBaseStats[i].Job}.ini"));
-
-                HeroBaseStats[i].Stats.Clear();
-                HeroBaseStats[i].Caps.Clear();
-
-                foreach (var stat in Enum.GetValues(typeof(Stat)))
-                {
-                    var key = stat.ToString();
-
-                    var formula = reader.ReadString(key, "Formula", null, false);
-
-                    if (!string.IsNullOrEmpty(formula))
-                    {
-                        var baseStat = new BaseStat((Stat)stat)
-                        {
-                            FormulaType = (StatFormula)Enum.Parse(typeof(StatFormula), formula, true),
-                            Base = reader.ReadInt32(key, "Base", 0),
-                            Gain = reader.ReadFloat(key, "Gain", 0),
-                            GainRate = reader.ReadFloat(key, "GainRate", 0),
-                            Max = reader.ReadInt32(key, "Max", 0)
-                        };
-
-                        HeroBaseStats[i].Stats.Add(baseStat);
-                    }
-
-                    HeroBaseStats[i].Caps[(Stat)stat] = reader.ReadInt32("Caps", key, 0, false);
-                }
-            }
-        }
-
         public static void SaveBaseStats(BaseStats[] classStats = null)
         {
             if (classStats == null)
@@ -1044,34 +976,6 @@ namespace Server
             {
                 File.Delete(Path.Combine(ConfigPath, $"BaseStats{baseStats.Job}.ini"));
                 InIReader reader = new InIReader(Path.Combine(ConfigPath, $"BaseStats{baseStats.Job}.ini"));
-
-                foreach (var stat in baseStats.Stats)
-                {
-                    reader.Write(stat.Type.ToString(), "Formula", stat.FormulaType.ToString());
-                    reader.Write(stat.Type.ToString(), "Base", stat.Base.ToString());
-                    reader.Write(stat.Type.ToString(), "Gain", stat.Gain.ToString());
-                    reader.Write(stat.Type.ToString(), "GainRate", stat.GainRate.ToString());
-                    reader.Write(stat.Type.ToString(), "Max", stat.Max.ToString());
-                }
-
-                foreach (var item in baseStats.Caps.Values)
-                {
-                    reader.Write("Caps", item.Key.ToString(), item.Value);
-                }
-            }
-        }
-
-        public static void SaveHeroBaseStats(BaseStats[] heroStats = null)
-        {
-            if (heroStats == null)
-            {
-                heroStats = HeroBaseStats;
-            }
-
-            foreach (var baseStats in heroStats)
-            {
-                File.Delete(Path.Combine(ConfigPath, $"HeroBaseStats{baseStats.Job}.ini"));
-                InIReader reader = new InIReader(Path.Combine(ConfigPath, $"HeroBaseStats{baseStats.Job}.ini"));
 
                 foreach (var stat in baseStats.Stats)
                 {
@@ -1334,40 +1238,6 @@ namespace Server
                     reader.Write("Mine" + i.ToString(), "D" + j.ToString() + "-MaxBonusDura", Drop.MaxBonusDura);
                 }
             }
-        }
-
-        public static void LoadHeroSettings()
-        {
-            Array.Resize(ref Hero_CanCreateClass, Enum.GetNames(typeof(MirClass)).Length);
-            if (!File.Exists(Path.Combine(ConfigPath, "HeroSettings.ini")))
-            {                
-                for (int i = 0; i < Hero_CanCreateClass.Length; i++)
-                    Hero_CanCreateClass[i] = true;
-                SaveHeroSettings();
-                return;
-            }
-
-            InIReader reader = new InIReader(Path.Combine(ConfigPath, "HeroSettings.ini"));
-            AllowNewHero = reader.ReadBoolean("Hero", "AllowNewHero", AllowNewHero);
-            Hero_RequiredLevel = reader.ReadByte("Hero", "MinimumLevel", Hero_RequiredLevel);
-            MaximumHeroCount = reader.ReadByte("Hero", "MaximumCount", MaximumHeroCount);
-            for (int i = 0; i < Hero_CanCreateClass.Length; i++)
-                Hero_CanCreateClass[i] = reader.ReadBoolean("Hero", $"CanCreate{Enum.GetName(typeof(MirClass), i)}", true);
-            HeroSealItemName = reader.ReadString("Hero", "SealItemName", HeroSealItemName);
-            HeroMaximumSealCount = reader.ReadUInt16("Hero", "MaximumSealCount", HeroMaximumSealCount);
-        }
-        public static void SaveHeroSettings()
-        {
-            File.Delete(Path.Combine(ConfigPath, "HeroSettings.ini"));
-            InIReader reader = new InIReader(Path.Combine(ConfigPath, "HeroSettings.ini"));
-
-            reader.Write("Hero", "AllowNewHero", AllowNewHero);
-            reader.Write("Hero", "MinimumLevel", Hero_RequiredLevel);
-            reader.Write("Hero", "MaximumCount", MaximumHeroCount);
-            for (int i = 0; i < Hero_CanCreateClass.Length; i++)
-                reader.Write("Hero", $"CanCreate{Enum.GetName(typeof(MirClass), i)}", Hero_CanCreateClass[i]);
-            reader.Write("Hero", "SealItemName", HeroSealItemName);
-            reader.Write("Hero", "MaximumSealCount", HeroMaximumSealCount);
         }
 
         public static void LoadGuildSettings()

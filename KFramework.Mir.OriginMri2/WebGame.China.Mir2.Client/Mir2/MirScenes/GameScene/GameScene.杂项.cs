@@ -441,11 +441,6 @@ namespace Client.MirScenes
                 GameShopDialog = null;
                 MentorDialog = null;
 
-                NewHeroDialog = null;
-                HeroInventoryDialog = null;
-                HeroDialog = null;
-                HeroBeltDialog = null;
-
                 RelationshipDialog = null;
 
                 HoverItem = null;

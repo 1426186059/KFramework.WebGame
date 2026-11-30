@@ -91,17 +91,6 @@ namespace Client
         TargetDead,
         Ranking,
         AddGroupMember,
-        HeroSkill1,
-        HeroSkill2,
-        HeroSkill3,
-        HeroSkill4,
-        HeroSkill5,
-        HeroSkill6,
-        HeroSkill7,
-        HeroSkill8,
-        HeroInventory,
-        HeroEquipment,
-        HeroSkills,
         TargetSpellLockOn,
         PetmodeFocusMasterTarget
     }
@@ -273,12 +262,6 @@ namespace Client
             list.Add(InputKey);
             InputKey = new KeyBind { Group = "Dialogs", Description = LanguageMgr.Get("SkillsOpenCloseAlt"), function = KeybindOptions.Skills2, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 0, Key = Keys.KeyS };
             list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Dialogs", Description = LanguageMgr.Get("HeroInventoryOpenClose"), function = KeybindOptions.HeroInventory, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 1, Key = Keys.KeyI };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Dialogs", Description = LanguageMgr.Get("HeroEquipmentOpenClose"), function = KeybindOptions.HeroEquipment, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 1, Key = Keys.KeyC };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Dialogs", Description = LanguageMgr.Get("HeroSkillsOpenClose"), function = KeybindOptions.HeroSkills, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 1, Key = Keys.KeyS };
-            list.Add(InputKey);
             InputKey = new KeyBind { Group = "Dialogs", Description = LanguageMgr.Get("CreaturesOpenClose"), function = KeybindOptions.Creature, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
             list.Add(InputKey);
             InputKey = new KeyBind { Group = "Dialogs", Description = LanguageMgr.Get("MountOpenClose"), function = KeybindOptions.MountWindow, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyJ };
@@ -353,23 +336,6 @@ namespace Client
             InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("SkillbarAltSlot")+" 7", function = KeybindOptions.Bar2Skill7, RequireAlt = 2, RequireShift = 0, RequireTilde = 0, RequireCtrl = 2, Key = Keys.F7 };
             list.Add(InputKey);
             InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("SkillbarAltSlot")+" 8", function = KeybindOptions.Bar2Skill8, RequireAlt = 2, RequireShift = 0, RequireTilde = 0, RequireCtrl = 2, Key = Keys.F8 };
-            list.Add(InputKey);
-
-            InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("HeroSkillbarSlot")+" 1", function = KeybindOptions.HeroSkill1, RequireAlt = 2, RequireShift = 1, RequireTilde = 0, RequireCtrl = 0, Key = Keys.F1 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("HeroSkillbarSlot")+" 2", function = KeybindOptions.HeroSkill2, RequireAlt = 2, RequireShift = 1, RequireTilde = 0, RequireCtrl = 0, Key = Keys.F2 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("HeroSkillbarSlot")+" 3", function = KeybindOptions.HeroSkill3, RequireAlt = 2, RequireShift = 1, RequireTilde = 0, RequireCtrl = 0, Key = Keys.F3 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("HeroSkillbarSlot")+" 4", function = KeybindOptions.HeroSkill4, RequireAlt = 2, RequireShift = 1, RequireTilde = 0, RequireCtrl = 0, Key = Keys.F4 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("HeroSkillbarSlot")+" 5", function = KeybindOptions.HeroSkill5, RequireAlt = 2, RequireShift = 1, RequireTilde = 0, RequireCtrl = 0, Key = Keys.F5 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("HeroSkillbarSlot")+" 6", function = KeybindOptions.HeroSkill6, RequireAlt = 2, RequireShift = 1, RequireTilde = 0, RequireCtrl = 0, Key = Keys.F6 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("HeroSkillbarSlot")+" 7", function = KeybindOptions.HeroSkill7, RequireAlt = 2, RequireShift = 1, RequireTilde = 0, RequireCtrl = 0, Key = Keys.F7 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("HeroSkillbarSlot")+" 8", function = KeybindOptions.HeroSkill8, RequireAlt = 2, RequireShift = 1, RequireTilde = 0, RequireCtrl = 0, Key = Keys.F8 };
             list.Add(InputKey);
 
             InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("RotateBelt"), function = KeybindOptions.BeltFlip, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 1, Key = Keys.KeyZ };

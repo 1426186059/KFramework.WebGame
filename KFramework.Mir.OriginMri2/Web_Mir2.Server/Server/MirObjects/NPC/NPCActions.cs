@@ -102,9 +102,6 @@
         RollDie,
         RollYut,
         Drop,
-        ReviveHero,
-        SealHero,
-        DeleteHero,
         ConquestRepairAll,
         BuyGT,
         TeleportGT,
@@ -114,7 +111,5 @@
         DisplayGTRentalDays,
         GTSale,
         GTCancelSale,
-        HeroGiveSkill,
-        HeroRemoveSkill,
     }
 }

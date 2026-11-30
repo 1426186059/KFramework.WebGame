@@ -87,7 +87,6 @@ namespace Client.MirScenes
                     case ItemType.Gem:
                     case ItemType.Potion:
                     case ItemType.Transform:
-                    case ItemType.SealedHero:
                         break;
                     case ItemType.Pets:
                         if ((HoverItem.Info.Shape == 26 || HoverItem.Info.Shape == 28) && HoverItem.CurrentDura > 0)//WonderDrug, Knapsack
@@ -223,9 +222,6 @@ namespace Client.MirScenes
                     break;
                 case ItemType.MonsterSpawn:
                     baseText = LanguageMgr.Get("ItemTypeMonsterSpawn");
-                    break;
-                case ItemType.SealedHero:
-                    baseText = LanguageMgr.Get("ItemTypeSealedHero");
                     break;
             }
 
@@ -824,29 +820,6 @@ namespace Client.MirScenes
             }
 
 
-
-            if (addedStats[Stat.Hero] > 0)
-            {
-                ClientHeroInformation heroInfo = HeroInfoList.FirstOrDefault(x => x.Index == addedStats[Stat.Hero]);
-                if (heroInfo != null)
-                {
-                    count++;
-                    text = heroInfo.ToString();
-
-                    MirLabel heroLabel = new MirLabel
-                    {
-                        AutoSize = true,
-                        ForeColour = CommonColor.White,
-                        Location = new Point(4, ItemLabel.DisplayRectangle.Bottom),
-                        OutLine = true,
-                        Parent = ItemLabel,
-                        Text = text
-                    };
-
-                    ItemLabel.Size = new Size(Math.Max(ItemLabel.Size.Width, heroLabel.DisplayRectangle.Right + 4),
-                        Math.Max(ItemLabel.Size.Height, heroLabel.DisplayRectangle.Bottom));
-                }
-            }
 
 
             if (count > 0)
@@ -2084,22 +2057,6 @@ namespace Client.MirScenes
             }
 
 
-
-            if (HoverItem.Info.Bind != BindMode.None && HoverItem.Info.Bind.HasFlag(BindMode.NoHero))
-            {
-                count++;
-                MirLabel No_HeroLabel = new MirLabel
-                {
-                    AutoSize = true,
-                    ForeColour = CommonColor.Yellow,
-                    Location = new Point(4, ItemLabel.DisplayRectangle.Bottom),
-                    OutLine = true,
-                    Parent = ItemLabel,
-                    Text = LanguageMgr.Get("CannotBeUsedByHero")};
-
-                ItemLabel.Size = new Size(Math.Max(ItemLabel.Size.Width, No_HeroLabel.DisplayRectangle.Right + 4),
-                    Math.Max(ItemLabel.Size.Height, No_HeroLabel.DisplayRectangle.Bottom));
-            }
 
 
 

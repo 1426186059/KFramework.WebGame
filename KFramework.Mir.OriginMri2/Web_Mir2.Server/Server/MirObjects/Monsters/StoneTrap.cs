@@ -61,7 +61,6 @@ namespace Server.MirObjects.Monsters
                             switch (ob.Race)
                             {
                                 case ObjectType.Monster:
-                                case ObjectType.Hero:
 
                                     MonsterInfoTable mInfo = Envir.GetMonsterInfo(ob.Name);
                                     if (mInfo == null)

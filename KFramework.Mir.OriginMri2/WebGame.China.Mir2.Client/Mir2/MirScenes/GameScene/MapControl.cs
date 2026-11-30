@@ -21,12 +21,6 @@ public sealed partial class MapControl : MirControl
         set { MapObject.User = value; }
     }
 
-    public static UserHeroObject Hero
-    {
-        get { return MapObject.Hero; }
-        set { MapObject.Hero = value; }
-    }
-
     public static Dictionary<uint, MapObject> Objects = new Dictionary<uint, MapObject>();
     public static List<MapObject> ObjectsList = new List<MapObject>();
 
@@ -1155,18 +1149,6 @@ public sealed partial class MapControl : MirControl
 
                     if (CMain.Ctrl)
                     {
-                        HeroObject hero = MapObject.MouseObject as HeroObject;
-
-                        if (hero != null &&
-                            hero.ObjectID != (Hero is null ? 0 : Hero.ObjectID) &&
-                            CMain.Time >= GameScene.InspectTime)
-                        {
-                            GameScene.InspectTime = CMain.Time + 500;
-                            InspectDialog.InspectID = hero.ObjectID;
-                            Network.Enqueue(new C.Inspect { ObjectID = hero.ObjectID, Hero = true });
-                            return;
-                        }
-
                         PlayerObject player = MapObject.MouseObject as PlayerObject;
 
                         if (player != null &&
@@ -1206,7 +1188,7 @@ public sealed partial class MapControl : MirControl
 
         if (GameScene.SelectedCell != null)
         {
-            if (GameScene.SelectedCell.GridType != MirGridType.Inventory && GameScene.SelectedCell.GridType != MirGridType.HeroInventory)
+            if (GameScene.SelectedCell.GridType != MirGridType.Inventory)
             {
                 GameScene.SelectedCell = null;
                 return;
@@ -1229,8 +1211,7 @@ public sealed partial class MapControl : MirControl
                     Network.Enqueue(new C.DropItem
                     {
                         UniqueID = cell.Item.UniqueID,
-                        Count = 1,
-                        HeroInventory = cell.GridType == MirGridType.HeroInventory
+                        Count = 1
                     });
 
                     cell.Locked = true;
@@ -1247,8 +1228,7 @@ public sealed partial class MapControl : MirControl
                     Network.Enqueue(new C.DropItem
                     {
                         UniqueID = cell.Item.UniqueID,
-                        Count = (ushort)amountBox.Amount,
-                        HeroInventory = cell.GridType == MirGridType.HeroInventory
+                        Count = (ushort)amountBox.Amount
                     });
 
                     cell.Locked = true;
@@ -1297,13 +1277,19 @@ public sealed partial class MapControl : MirControl
         if ((MouseControl == this) && (MapButtons != MouseButtons.None)) AutoHit = false;//mouse actions stop mining even when frozen!
         if (!CanRideAttack()) AutoHit = false;
 
-        if (CMain.Time < InputDelay || User.Poison.HasFlag(PoisonType.Paralysis) || User.Poison.HasFlag(PoisonType.LRParalysis) || User.Poison.HasFlag(PoisonType.Frozen) || User.Fishing) return;
+        if (User.Poison.HasFlag(PoisonType.Paralysis) || User.Poison.HasFlag(PoisonType.LRParalysis) || User.Poison.HasFlag(PoisonType.Frozen) || User.Fishing) return;
 
-        // 手动施法优先：玩家按键/点击技能栏设置的 NextMagic 必须先于自动战斗消费，
-        // 否则自动战斗在前面 return 会把手动技能吞掉（表现为"自动战斗时按技能没反应"）。
+        // 手动施法必须在 InputDelay 之前处理：InputDelay 是“移动输入延迟”，
+        // 不该吞掉跑动中按下的野蛮冲撞/技能键（否则手感就是按了没反应、停一下才出）。
         if (User.NextMagic != null && !User.RidingMount)
         {
             UseMagic(User.NextMagic, User);
+            return;
+        }
+
+        if (CMain.Time < InputDelay)
+        {
+            GameScene.DashDebug($"CheckInput被InputDelay挡住 剩余={InputDelay - CMain.Time}ms");
             return;
         }
 

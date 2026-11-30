@@ -370,7 +370,7 @@ namespace Client.MirScenes.Dialogs
             };
         }
 
-        public void RefreshInferface(bool IsHero)
+        public void RefreshInferface()
         {
             int offSet = Gender == MirGender.Male ? 0 : 1;
 
@@ -414,12 +414,12 @@ namespace Client.MirScenes.Dialogs
 
             //ObserveButton.Visible = AllowObserve; //Use this to allow observe button to be shown only if the player has Observe Enabled, pressing this wont bypass Observe being false.
 
-            ObserveButton.Visible = !IsHero;
+            ObserveButton.Visible = true;
 
-            TradeButton.Visible = !IsHero;
-            MailButton.Visible = !IsHero;
-            FriendButton.Visible = !IsHero;
-            GroupButton.Visible = !IsHero;
+            TradeButton.Visible = true;
+            MailButton.Visible = true;
+            FriendButton.Visible = true;
+            GroupButton.Visible = true;
 
         }
 

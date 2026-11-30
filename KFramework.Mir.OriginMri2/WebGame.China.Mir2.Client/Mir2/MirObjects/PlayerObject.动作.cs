@@ -28,10 +28,22 @@ namespace Client.MirObjects
                 }
             }
 
-            if (User == this && !GameScene.Observing && CMain.Time < MapControl.NextAction)
+            // 走路/跑步会给 MapControl.NextAction 挂 2.5s 锁，靠服务端 S.UserLocation 回包清掉。
+            // 技能动作不能被这个移动锁挡住，否则跑动中按野蛮冲撞会一直没反应，停下来才放得出来。
+            bool spellAction = NextAction != null &&
+                               (NextAction.Action == MirAction.Spell || NextAction.Action == MirAction.DashAttack);
+            if (User == this && !GameScene.Observing && !spellAction && CMain.Time < MapControl.NextAction)
             {
+                GameScene.DashDebug($"SetAction被NextAction挡住 动作={NextAction?.Action} 剩余={MapControl.NextAction - CMain.Time}ms Queued={User.QueuedAction?.Action}");
                 return;
             }
+
+            if (spellAction && CMain.Time < MapControl.NextAction)
+            {
+                GameScene.DashDebug($"技能动作绕过NextAction锁 动作={NextAction?.Action} 剩余={MapControl.NextAction - CMain.Time}ms");
+            }
+
+            MirAction previousAction = CurrentAction;
 
             if (ActionFeed.Count == 0)
             {
@@ -383,7 +395,18 @@ namespace Client.MirObjects
                         case MirAction.Standing:
                         case MirAction.MountStanding:
                             Network.Enqueue(new C.Turn { Direction = Direction });
-                            MapControl.NextAction = CMain.Time + 2500;
+                            // 冲撞动画刚结束时不能再挂 2.5s 输入锁：服务端终点包已经解锁过，
+                            // 这里再锁会让玩家随后走路/转向全部堆在队列里，约 2 秒后才突然执行。
+                            if (previousAction == MirAction.DashL || previousAction == MirAction.DashR ||
+                                previousAction == MirAction.DashAttack || previousAction == MirAction.DashFail ||
+                                previousAction == MirAction.Jump)
+                            {
+                                MapControl.NextAction = 0;
+                            }
+                            else
+                            {
+                                MapControl.NextAction = CMain.Time + 2500;
+                            }
                             GameScene.CanRun = false;
                             break;
                         case MirAction.Walking:
@@ -393,14 +416,14 @@ namespace Client.MirObjects
                             Network.Enqueue(new C.Walk { Direction = Direction });
                             GameScene.Scene.MapControl.FloorValid = false;
                             GameScene.CanRun = true;
-                            MapControl.NextAction = CMain.Time + 2500;
+                            MapControl.NextAction = CMain.Time + GameScene.ServerMoveDelay;
                             break;
                         case MirAction.Running:
                         case MirAction.MountRunning:
                             GameScene.LastRunTime = CMain.Time;
                             Network.Enqueue(new C.Run { Direction = Direction });
                             GameScene.Scene.MapControl.FloorValid = false;
-                            MapControl.NextAction = CMain.Time + (Sprint ? 1000 : 2500);
+                            MapControl.NextAction = CMain.Time + (Sprint ? 1000 : GameScene.ServerMoveDelay);
                             break;
                         case MirAction.Pushed:
                             GameScene.LastRunTime = CMain.Time;

@@ -18,10 +18,6 @@ namespace Client.MirScenes
             ClientMagic magic = p.Magic;
 
             UserObject actor = User;
-            if (p.Hero)
-            {
-                actor = Hero;
-            }
 
             ClientMagic existing = actor.Magics.Find(m => m.Spell == magic.Spell);
             if (existing != null)
@@ -51,7 +47,7 @@ namespace Client.MirScenes
 
         private void MagicLeveled(S.MagicLeveled p)
         {
-            UserObject actor = p.ObjectID == Hero?.ObjectID ? Hero : User;
+            UserObject actor = User;
 
             for (int i = 0; i < actor.Magics.Count; i++)
             {
@@ -93,11 +89,7 @@ namespace Client.MirScenes
 
         private void MagicDelay(S.MagicDelay p)
         {
-            ClientMagic magic;
-            if (p.ObjectID == Hero?.ObjectID)
-                magic = Hero.GetMagic(p.Spell);
-            else
-                magic = User.GetMagic(p.Spell);
+            ClientMagic magic = User.GetMagic(p.Spell);
             magic.Delay = p.Delay;
         }
 
@@ -113,12 +105,6 @@ namespace Client.MirScenes
         private void ObjectMagic(S.ObjectMagic p)
         {
             if (p.SelfBroadcast == false && p.ObjectID == User.ObjectID && !Observing) return;
-
-            if (p.ObjectID == Hero?.ObjectID && p.Cast)
-            {
-                ClientMagic magic = Hero.GetMagic(p.Spell);
-                magic.CastTime = CMain.Time;
-            }
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
@@ -240,7 +226,10 @@ namespace Client.MirScenes
                         ob.Effects.Add(new Effect(Libraries.Magic3, 46, 8, 800, ob));
                         break;
                     case SpellEffect.MagicShieldUp:
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Hero) return;
+                        if (ob.Race != ObjectType.Player)
+                        {
+                            return;
+                        }
                         player = (PlayerObject)ob;
                         if (player.ShieldEffect != null)
                         {
@@ -251,7 +240,10 @@ namespace Client.MirScenes
                         player.Effects.Add(player.ShieldEffect = new Effect(Libraries.Magic, 3890, 3, 600, ob) { Repeat = true });
                         break;
                     case SpellEffect.MagicShieldDown:
-                        if (ob.Race != ObjectType.Player && ob.Race != ObjectType.Hero) return;
+                        if (ob.Race != ObjectType.Player)
+                        {
+                            return;
+                        }
                         player = (PlayerObject)ob;
                         if (player.ShieldEffect != null)
                         {
@@ -544,13 +536,6 @@ namespace Client.MirScenes
         private void SpellToggle(S.SpellToggle p)
         {
             UserObject actor = User;
-            string prefix = string.Empty;
-
-            if (p.ObjectID == Hero?.ObjectID)
-            {
-                actor = Hero;
-                prefix = LanguageMgr.Get("Hero");
-            }
 
             switch (p.Spell)
             {
@@ -561,32 +546,27 @@ namespace Client.MirScenes
                 case Spell.刺杀剑术: // 刺杀剑术
                     actor.Thrusting = p.CanUse;
                     ChatDialog.ReceiveChat(
-                        prefix + (actor.Thrusting ? LanguageMgr.Get("UseThrusting"): LanguageMgr.Get("DoNotUseThrusting")),
+                        (actor.Thrusting ? LanguageMgr.Get("UseThrusting"): LanguageMgr.Get("DoNotUseThrusting")),
                         ChatType.System);
                     break;
                 case Spell.半月弯刀: // 半月弯刀
                     actor.HalfMoon = p.CanUse;
                     ChatDialog.ReceiveChat(
-                        prefix + (actor.HalfMoon ? LanguageMgr.Get("UseHalfMoon"): LanguageMgr.Get("DoNotUseHalfMoon")),
+                        (actor.HalfMoon ? LanguageMgr.Get("UseHalfMoon"): LanguageMgr.Get("DoNotUseHalfMoon")),
                         ChatType.System);
                     break;
                 case Spell.烈火剑法: // 烈火剑法
                     actor.FlamingSword = p.CanUse;
                     if (actor.FlamingSword)
-                        ChatDialog.ReceiveChat(prefix + LanguageMgr.Get("WeaponSpiritFire"), ChatType.System);
+                        ChatDialog.ReceiveChat(LanguageMgr.Get("WeaponSpiritFire"), ChatType.System);
                     else
-                        ChatDialog.ReceiveChat(prefix + LanguageMgr.Get("SpiritsFireDisappeared"), ChatType.System);
+                        ChatDialog.ReceiveChat(LanguageMgr.Get("SpiritsFireDisappeared"), ChatType.System);
                     break;
             }
         }
 
         private void ObjectHealth(S.ObjectHealth p)
         {
-            if (p.ObjectID == Hero?.ObjectID)
-            {
-                Hero.HP = p.HP; Hero.MaxHP = p.MaxHP;
-            }
-
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
                 ob.HealthTime = CMain.Time + p.Expire * 1000;
@@ -596,9 +576,6 @@ namespace Client.MirScenes
 
         private void ObjectMana(S.ObjectMana p)
         {
-            if (p.ObjectID == Hero?.ObjectID)
-                Hero.PercentMana = p.Percent;
-
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
                 ob.PercentMana = p.Percent;
         }
@@ -800,28 +777,6 @@ namespace Client.MirScenes
                 }
             }
 
-            if (Hero != null)
-            {
-                for (int i = 0; i < Hero.Inventory.Length; i++)
-                {
-                    if (Hero.Inventory[i] != null && Hero.Inventory[i].UniqueID == p.Item.UniqueID)
-                    {
-                        Hero.Inventory[i] = p.Item;
-                        Hero.RefreshStats();
-                        return;
-                    }
-                }
-
-                for (int i = 0; i < Hero.Equipment.Length; i++)
-                {
-                    if (Hero.Equipment[i] != null && Hero.Equipment[i].UniqueID == p.Item.UniqueID)
-                    {
-                        Hero.Equipment[i] = p.Item;
-                        Hero.RefreshStats();
-                        return;
-                    }
-                }
-            }
         }
 
         private void ObjectSpell(S.ObjectSpell p)
@@ -846,9 +801,18 @@ namespace Client.MirScenes
             // "CMain.Time < NextAction → return" 会把 Dash 动作卡在 ActionFeed 里不播放，
             // 位置却被同步到终点 = 瞬移。
             MapControl.NextAction = 0;
+            GameScene.DashDebugUntil = CMain.Time + 2000;
+            GameScene.DashDebug($"UserDash 终点={p.Location} 起点={User.DashStartLocation} 队列={User.ActionFeed.Count}");
+
+            // 必须清掉冲撞前/起手期间残留的 Walking/Running：那些动作的 Location 是按冲撞前
+            // CurrentLocation 预测的，DashL 播完后被消费会把玩家写回旧格，下一次走路就与服务端
+            // 权威终点分叉，随后被 S.UserLocation 拉回。QueuedAction 同理要先清掉。
+            User.QueuedAction = null;
+            User.ActionFeed.Clear();
+
             // Params[0] 存冲撞起点（起手施法时记录的真实起点），供 SetAction/Process 按起点→终点距离插值。
             Point dashStart = User.DashStartLocation;
-            User.ActionFeed.Insert(0, new QueuedAction
+            User.ActionFeed.Add(new QueuedAction
             {
                 Action = MirAction.DashL,
                 Direction = p.Direction,
@@ -860,6 +824,10 @@ namespace Client.MirScenes
         private void UserDashFail(S.UserDashFail p)
         {
             MapControl.NextAction = 0;
+            GameScene.DashDebugUntil = CMain.Time + 2000;
+            GameScene.DashDebug($"UserDashFail 位置={p.Location}");
+            User.QueuedAction = null;
+            User.ActionFeed.Clear();
             User.ActionFeed.Add(new QueuedAction { Action = MirAction.DashFail, Direction = p.Direction, Location = p.Location });
         }
 
@@ -870,7 +838,9 @@ namespace Client.MirScenes
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
                 // 与 UserDash 一致：整段冲撞一个终点包、一个动作、一次动画。
+                // 清掉旧行走/受击预测，避免Dash播完后被旧动作写回旧格。
                 Point dashStart = ob.CurrentLocation;
+                ob.ActionFeed.Clear();
                 ob.ActionFeed.Add(new QueuedAction
                 {
                     Action = MirAction.DashL,
@@ -970,7 +940,7 @@ namespace Client.MirScenes
 
         private void SetConcentration(S.SetConcentration p)
         {
-            if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && (ob.Race == ObjectType.Player || ob.Race == ObjectType.Hero))
+            if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && ob.Race == ObjectType.Player)
             {
                 var player = (PlayerObject)ob;
                 player.Concentrating = p.Enabled;
@@ -986,7 +956,7 @@ namespace Client.MirScenes
 
         private void SetElemental(S.SetElemental p)
         {
-            if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && (ob.Race == ObjectType.Player || ob.Race == ObjectType.Hero))
+            if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && ob.Race == ObjectType.Player)
             {
                 var player = (PlayerObject)ob;
                 player.HasElements = p.Enabled;
@@ -1135,13 +1105,6 @@ namespace Client.MirScenes
             }
 
             UserObject actor = User;
-            if (key > 16)
-            {
-                if (HeroObject == null || CMain.Time < HeroSpellTime) return;
-
-                actor = Hero;
-                HeroSpellTime = CMain.Time + 200;
-            }
 
             if (actor.Dead || actor.RidingMount || actor.Fishing) return;
 
@@ -1166,12 +1129,17 @@ namespace Client.MirScenes
 
             if (magic == null) return;
 
+            if (magic.Spell == Spell.野蛮冲撞)
+            {
+                GameScene.DashDebugUntil = CMain.Time + 2000;
+                GameScene.DashDebug($"UseSpell 按键触发 key={key} 移动目标={MapControl.MapLocation} 鼠标方向={MapControl.MouseDirection()}");
+            }
+
             switch (magic.Spell)
             {
             }
 
             int cost;
-            string prefix = actor == Hero ? LanguageMgr.Get("Hero"): string.Empty;
             // 214 条技能全部用原始 id：按效果 Spell 路由到已有的被动/开关分支。
             Spell effectSpell = SkillDescriptionHelper.EffectSpellOf(magic);
             if (effectSpell == Spell.无) effectSpell = magic.Spell;
@@ -1202,9 +1170,12 @@ namespace Client.MirScenes
                     actor.NextMagicLocation = MapControl.MapLocation;
                     actor.NextMagicDirection = MapControl.MouseDirection();
 
-                    if (actor == Hero)
+                    // 玩家在这里立即进 UseMagic。原来只设 NextMagic 等 CheckInput
+                    // 消费，但一直按着鼠标左键移动时移动输入会占住这一帧，技能表现为“松手才放得出来”。
+                    // UseMagic 内部会 ClearMagic，所以不会重复施放。
+                    if (actor == User)
                     {
-                        MapControl.UseMagic(Hero.NextMagic, Hero);
+                        MapControl.UseMagic(actor.NextMagic, actor);
                     }
                     break;
             }

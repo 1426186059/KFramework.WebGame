@@ -59,7 +59,6 @@ namespace Server
             FireWallCount = new TextBox();
             FireWallCheckBox = new CheckBox();
             RequiredGroupCheckBox = new CheckBox();
-            NoHeroesCheckbox = new CheckBox();
             NoExperienceCheckbox = new CheckBox();
             NoIntelligentCreatureCheckbox = new CheckBox();
             RequiredGroupTextBox = new TextBox();
@@ -430,7 +429,6 @@ namespace Server
             tabPage6.Controls.Add(FireWallCount);
             tabPage6.Controls.Add(FireWallCheckBox);
             tabPage6.Controls.Add(RequiredGroupCheckBox);
-            tabPage6.Controls.Add(NoHeroesCheckbox);
             tabPage6.Controls.Add(NoExperienceCheckbox);
             tabPage6.Controls.Add(NoIntelligentCreatureCheckbox);
             tabPage6.Controls.Add(RequiredGroupTextBox);
@@ -501,17 +499,6 @@ namespace Server
             RequiredGroupCheckBox.Text = "Group Required";
             RequiredGroupCheckBox.UseVisualStyleBackColor = true;
             RequiredGroupCheckBox.CheckedChanged += RequiredGroupCheckBox_CheckedChanged;
-            // 
-            // NoHeroesCheckbox
-            // 
-            NoHeroesCheckbox.AutoSize = true;
-            NoHeroesCheckbox.Location = new Point(203, 218);
-            NoHeroesCheckbox.Name = "NoHeroesCheckbox";
-            NoHeroesCheckbox.Size = new Size(82, 19);
-            NoHeroesCheckbox.TabIndex = 54;
-            NoHeroesCheckbox.Text = "No Heroes";
-            NoHeroesCheckbox.UseVisualStyleBackColor = true;
-            NoHeroesCheckbox.CheckedChanged += NoHeroesCheckbox_CheckedChanged;
             // 
             // NoExperienceCheckbox
             // 
@@ -2027,7 +2014,6 @@ namespace Server
         private TextBox RequiredGroupTextBox;
         private CheckBox noGroupCheckbox;
         private CheckBox NoExperienceCheckbox;
-        private CheckBox NoHeroesCheckbox;
         private CheckBox RequiredGroupCheckBox;
         private TextBox FireWallCount;
         private CheckBox FireWallCheckBox;

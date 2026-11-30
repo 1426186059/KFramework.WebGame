@@ -340,11 +340,6 @@ namespace Server.MirObjects
                         if (!CanAccessStorage()) return text;
                         array = Info.AccountInfo.Storage;
                         break;
-                    case MirGridType.HeroInventory:
-                        if (!HasHero || !HeroSpawned)
-                            return text;
-                        array = CurrentHero.Inventory;
-                        break;
                     default:
                         continue;
                 }

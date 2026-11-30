@@ -127,8 +127,7 @@ namespace Client.MirScenes.Dialogs
 
             bool show = !target.Dead && target != MapObject.User &&
                 (target.Race == ObjectType.Monster ||
-                 target.Race == ObjectType.Player ||
-                 target.Race == ObjectType.Hero);
+                 target.Race == ObjectType.Player);
 
             Visible = show;
             _nameLabel.Visible = show;

@@ -31,14 +31,35 @@ public sealed partial class MapControl
 
     public void UseMagic(ClientMagic magic, UserObject actor)
     {
-        if (CMain.Time < GameScene.SpellTime || actor.Poison.HasFlag(PoisonType.Stun))
+        if (actor.Poison.HasFlag(PoisonType.Stun))
+        {
+            actor.ClearMagic();
+            return;
+        }
+
+        // 冲撞这一击必须是纯冲撞：自动战斗刚挑好的攻杀/刺杀预备技能若还挂在 LastUsedSpell，
+        // 会被 ApplyAttackSpell 借到同一次攻击上，表现成“按了野蛮却打出刺杀/攻杀”。
+        if (magic.Spell == Spell.野蛮冲撞)
+        {
+            actor.LastUsedSpell = Spell.无;
+            actor.LastUsedSpellTime = 0;
+        }
+
+        if (magic.Spell == Spell.野蛮冲撞)
+        {
+            GameScene.DashDebug($"UseMagic 进入 冷却剩余={magic.CastTime + magic.Delay - CMain.Time}ms MP={actor.MP}/{magic.BaseCost} 目标={actor.NextMagicLocation}");
+        }
+
+        // 野蛮冲撞是位移技能：绕过全局 SpellTime/公共CD，否则跑动中按下去只会被本地静默吞掉。
+        // 技能自身冷却仍由下面的 CastTime+Delay 和服务端 CD 控制。
+        if (magic.Spell != Spell.野蛮冲撞 && CMain.Time < GameScene.SpellTime)
         {
             actor.ClearMagic();
             return;
         }
 
         // 原始传奇公共CD：刚放过技能（commonCd=1）时，850ms 内所有技能都放不出来。
-        if (GameScene.InCommonCD)
+        if (magic.Spell != Spell.野蛮冲撞 && GameScene.InCommonCD)
         {
             actor.ClearMagic();
             return;
@@ -46,6 +67,11 @@ public sealed partial class MapControl
 
         if ((CMain.Time <= magic.CastTime + magic.Delay))
         {
+            if (magic.Spell == Spell.野蛮冲撞)
+            {
+                GameScene.DashDebug($"UseMagic 被自身冷却挡住 剩余={magic.CastTime + magic.Delay - CMain.Time}ms");
+            }
+
             if (CMain.Time >= OutputDelay)
             {
                 OutputDelay = CMain.Time + 1000;
@@ -240,6 +266,9 @@ public sealed partial class MapControl
         {
             // 统一口径：已学 + CD 转好 + MP 足够，所有技能都先过这一关。
             if (!GameScene.IsMagicReady(magic, User.MP)) continue;
+
+            // 野蛮冲撞是位移技能，会打乱自动战斗的站位/引怪，只能手动按。
+            if (magic.Spell == Spell.野蛮冲撞) continue;
 
             if (GameScene.IsPassiveMagic(magic))
             {

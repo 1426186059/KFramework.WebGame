@@ -673,53 +673,16 @@ namespace ClientPackets
 
         public ulong UniqueID;
         public ushort Count;
-        public bool HeroInventory = false;
 
         protected override void ReadPacket(BinaryReader reader)
         {
             UniqueID = reader.ReadUInt64();
             Count = reader.ReadUInt16();
-            HeroInventory = reader.ReadBoolean();
         }
         protected override void WritePacket(BinaryWriter writer)
         {
             writer.Write(UniqueID);
             writer.Write(Count);
-            writer.Write(HeroInventory);
-        }
-    }
-
-    public sealed class TakeBackHeroItem : Packet
-    {
-        public override short Index { get { return (short)ClientPacketIds.TakeBackHeroItem; } }
-
-        public int From, To;
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            From = reader.ReadInt32();
-            To = reader.ReadInt32();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(From);
-            writer.Write(To);
-        }
-    }
-
-    public sealed class TransferHeroItem : Packet
-    {
-        public override short Index { get { return (short)ClientPacketIds.TransferHeroItem; } }
-
-        public int From, To;
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            From = reader.ReadInt32();
-            To = reader.ReadInt32();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(From);
-            writer.Write(To);
         }
     }
     public sealed class DropGold : Packet
@@ -757,20 +720,17 @@ namespace ClientPackets
 
         public uint ObjectID;
         public bool Ranking = false;
-        public bool Hero = false;
 
         protected override void ReadPacket(BinaryReader reader)
         {
             ObjectID = reader.ReadUInt32();
             Ranking = reader.ReadBoolean();
-            Hero = reader.ReadBoolean();
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
             writer.Write(ObjectID);
             writer.Write(Ranking);
-            writer.Write(Hero);
         }
     }
     public sealed class Observe : Packet
@@ -1258,97 +1218,6 @@ namespace ClientPackets
         protected override void WritePacket(BinaryWriter writer)
         {
             writer.Write(AcceptInvite);
-        }
-    }
-
-    public sealed class NewHero : Packet
-    {
-        public override short Index { get { return (short)ClientPacketIds.NewHero; } }
-
-        public string Name = string.Empty;
-        public MirGender Gender;
-        public MirClass Class;
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Name = reader.ReadString();
-            Gender = (MirGender)reader.ReadByte();
-            Class = (MirClass)reader.ReadByte();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(Name);
-            writer.Write((byte)Gender);
-            writer.Write((byte)Class);
-        }
-    }
-
-    public sealed class SetAutoPotValue : Packet
-    {
-        public override short Index { get { return (short)ClientPacketIds.SetAutoPotValue; } }
-
-        public Stat Stat;
-        public uint Value;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Stat = (Stat)reader.ReadByte();
-            Value = reader.ReadUInt32();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write((byte)Stat);
-            writer.Write(Value);
-        }
-    }
-
-    public sealed class SetAutoPotItem : Packet
-    {
-        public override short Index { get { return (short)ClientPacketIds.SetAutoPotItem; } }
-
-        public MirGridType Grid;
-        public int ItemIndex;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Grid = (MirGridType)reader.ReadByte();
-            ItemIndex = reader.ReadInt32();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write((byte)Grid);
-            writer.Write(ItemIndex);
-        }
-    }
-
-    public sealed class SetHeroBehaviour : Packet
-    {
-        public override short Index { get { return (short)ClientPacketIds.SetHeroBehaviour; } }
-
-        public HeroBehaviour Behaviour;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Behaviour = (HeroBehaviour)reader.ReadByte();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write((byte)Behaviour);
-        }
-    }
-
-    public sealed class ChangeHero : Packet
-    {
-        public override short Index { get { return (short)ClientPacketIds.ChangeHero; } }
-
-        public int ListIndex;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            ListIndex = reader.ReadInt32();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(ListIndex);
         }
     }
 
@@ -2779,19 +2648,16 @@ namespace ClientPackets
 
         public ulong UniqueID;
         public ushort Count;
-        public bool HeroInventory = false;
 
         protected override void ReadPacket(BinaryReader reader)
         {
             UniqueID = reader.ReadUInt64();
             Count = reader.ReadUInt16();
-            HeroInventory = reader.ReadBoolean();
         }
         protected override void WritePacket(BinaryWriter writer)
         {
             writer.Write(UniqueID);
             writer.Write(Count);
-            writer.Write(HeroInventory);
         }
     }
 }

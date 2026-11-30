@@ -19,50 +19,40 @@ namespace Client.MirScenes
             set { MapObject.User = value; }
         }
 
-        public static UserHeroObject Hero
-        {
-            get { return MapObject.Hero; }
-            set { MapObject.Hero = value; }
-        }
-        public static HeroObject HeroObject
-        {
-            get { return MapObject.HeroObject; }
-            set { MapObject.HeroObject = value; }
-        }
-
         /// <summary>采样用：地图加载链路起点（收到 MapInformation / MapChanged 的时刻）。</summary>
         public static DateTime MapLoadStart;
 
-        public static long MoveTime, AttackTime, NextRunTime, LogTime, LastRunTime, ChangePModeTime, ChangeAModeTime, HeroSpellTime, IntelligentCreaturePickupTime;
+        public static long MoveTime, AttackTime, NextRunTime, LogTime, LastRunTime, ChangePModeTime, ChangeAModeTime, IntelligentCreaturePickupTime;
         public static bool CanMove, CanRun;
 
         // 原始传奇公共CD：放 commonCd=1 的技能后，850ms(global[35701] 战士档) 内所有攻击/技能被锁。
         public const long CommonCDDuration = 850;
+
+        // 服务端 HumanObject.MoveDelay = 600ms：两次成功走/跑之间的最小间隔。
+        // 客户端必须在收到 S.UserLocation 后按这个节奏解锁，否则会提前预测下一步被服务端拒绝。
+        public const long ServerMoveDelay = 600;
+
         public static long CommonCDEnd;
         public static bool InCommonCD => CMain.Time < CommonCDEnd;
 
-        private bool hasHero;
-        public bool HasHero
+        // 野蛮冲撞后 2 秒诊断窗口：只在 DEBUG 下记录位置校正/输入锁时序，定位偶发卡顿。
+        public static long DashDebugUntil;
+        public static long DashDebugNextLog;
+        public static void DashDebug(string text)
         {
-            get { return hasHero; }
-            set
-            {
-                if (hasHero == value) return;
-
-                hasHero = value;
-                MainDialog.HeroSummonButton.Visible = value;
-            }
+#if DEBUG
+            if (CMain.Time > DashDebugUntil || CMain.Time < DashDebugNextLog) return;
+            DashDebugNextLog = CMain.Time + 100;
+            PrintTool.Log("[野蛮冲撞诊断] " + text);
+#endif
         }
-        public HeroSpawnState HeroSpawnState;
+
         public MapControl MapControl;
         public MainDialog MainDialog;
         public ChatDialog ChatDialog;
         public InventoryDialog InventoryDialog;
         public CharacterDialog CharacterDialog;
         public CharacterSkillDialog CharacterSkillDialog;
-        public CharacterDialog HeroDialog;
-        public HeroInventoryDialog HeroInventoryDialog;
-        public HeroManageDialog HeroManageDialog;
         public CraftDialog CraftDialog;
         public StorageDialog StorageDialog;
         public BeltDialog BeltDialog;
@@ -87,16 +77,12 @@ namespace Client.MirScenes
         public GuildDialog GuildDialog;
         public GuildTerritoryDialog GuildTerritoryDialog;
         public GMDialog GMDialog;
-        public NewCharacterDialog NewHeroDialog;
-        public HeroBeltDialog HeroBeltDialog;
 
         public BigMapDialog BigMapDialog;
         public TrustMerchantDialog TrustMerchantDialog;
         public TradeDialog TradeDialog;
         public GuestTradeDialog GuestTradeDialog;
 
-        public HeroMenuPanel HeroMenuPanel;
-        public HeroBehaviourPanel HeroBehaviourPanel;
         public SocketDialog SocketDialog;
 
         public SkillBarDialog SkillBarDialogs;
@@ -153,11 +139,8 @@ namespace Client.MirScenes
         public static List<GameShopItem> GameShopInfoList = new List<GameShopItem>();
         public static List<ClientRecipeInfo> RecipeInfoList = new List<ClientRecipeInfo>();
         public static Dictionary<int, BigMapRecord> MapInfoList = new Dictionary<int, BigMapRecord>();
-        public static List<ClientHeroInformation> HeroInfoList = new List<ClientHeroInformation>();
-        public static ClientHeroInformation[] HeroStorage = new ClientHeroInformation[8];
         public static Dictionary<long, RankCharacterInfo> RankingList = new Dictionary<long, RankCharacterInfo>();
         public static int TeleportToNPCCost;
-        public static int MaximumHeroCount;
 
         public static List<ClientMonsterInfo> MonsterInfoList = new List<ClientMonsterInfo>();
         public static List<ClientNPCInfo> NPCInfoList = new List<ClientNPCInfo>();
@@ -346,23 +329,6 @@ namespace Client.MirScenes
             gmButton.Label.Text = "GM";
             gmButton.Label.ForeColour = CommonColor.White;
             gmButton.Click += (o, e) => GMDialog.Toggle();
-            NewHeroDialog = new NewCharacterDialog { Parent = this, Visible = false };
-            NewHeroDialog.TitleLabel.Index = 847;
-            NewHeroDialog.TitleLabel.Location = new Point(246, 11);
-            NewHeroDialog.OnCreateCharacter += (o, e) =>
-            {
-                Network.Enqueue(new C.NewHero
-                {
-                    Name = NewHeroDialog.NameTextBox.Text,
-                    Class = NewHeroDialog.Class,
-                    Gender = NewHeroDialog.Gender
-                });
-            };
-
-            HeroMenuPanel = new HeroMenuPanel(this) { Visible = false };
-            HeroBehaviourPanel = new HeroBehaviourPanel { Parent = this, Visible = false };
-            HeroManageDialog = new HeroManageDialog { Parent = this, Visible = false };
-
             BigMapDialog = new BigMapDialog { Parent = this, Visible = false };
             TrustMerchantDialog = new TrustMerchantDialog { Parent = this, Visible = false };
             TradeDialog = new TradeDialog { Parent = this, Visible = false };

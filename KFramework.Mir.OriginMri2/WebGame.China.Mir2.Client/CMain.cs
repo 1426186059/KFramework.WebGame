@@ -593,12 +593,6 @@ namespace WebGame.Mir2.MonoGame.Client
                     return true;
                 }
 
-                if (bind.function >= KeybindOptions.HeroSkill1 && bind.function <= KeybindOptions.HeroSkill8)
-                {
-                    slot = (int)(bind.function - KeybindOptions.HeroSkill1) + 17;
-                    return true;
-                }
-
                 return false;
             }
 

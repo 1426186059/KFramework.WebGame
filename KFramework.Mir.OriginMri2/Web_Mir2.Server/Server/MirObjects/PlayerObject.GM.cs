@@ -190,56 +190,6 @@ namespace Server.MirObjects
                         ReceiveChat(LanguageMgr.Get("CouldNotLevelPlayer"), ChatType.System);
                         break;
 
-                    case "LEVELHERO":
-                        if ((!IsGM && !Settings.TestServer) || parts.Length < 2) return;
-
-                        if (parts.Length >= 3)
-                        {
-                            if (!IsGM) return;
-
-                            if (ushort.TryParse(parts[2], out level))
-                            {
-                                if (level == 0) return;
-                                player = Envir.GetPlayer(parts[1]);
-                                if (player == null) return;
-                                HeroObject hero = player.GetHero();
-                                if (hero == null) return;
-                                old = hero.Level;
-                                hero.Level = level;
-                                hero.LevelUp();
-
-                                ReceiveChat(LanguageMgr.Get("PlayerHeroLevelled", player.Name, old, hero.Level), ChatType.System);
-                                MessageQueue.Enqueue(string.Format("Player {0}'s hero has been Levelled {1} -> {2} by {3}", player.Name, old, hero.Level, Name));
-                                Helpers.ChatSystem.SystemMessage(chatMessage: LanguageMgr.Get("PlayerHeroLevelledByGM", player.Name, old, hero.Level, Name));
-                                return;
-                            }
-                        }
-                        else
-                        {
-                            HeroObject hero = GetHero();
-                            if (hero == null) return;
-
-                            if (parts[1] == "-1")
-                            {
-                                parts[1] = ushort.MaxValue.ToString();
-                            }
-
-                            if (ushort.TryParse(parts[1], out level))
-                            {
-                                if (level == 0) return;
-                                old = hero.Level;
-                                hero.Level = level;
-                                hero.LevelUp();
-
-                                ReceiveChat(string.Format("{0} {1} -> {2}.", LanguageMgr.Get("LevelUp"), old, hero.Level), ChatType.System);
-                                MessageQueue.Enqueue(string.Format("Player {0}'s hero has been Leveled {1} -> {2} by {3}", Name, old, hero.Level, Name));
-                                return;
-                            }
-                        }
-
-                        ReceiveChat(LanguageMgr.Get("CouldNotLevelPlayer"), ChatType.System);
-                        break;
-
                     case "MAKE":
                         {
                             if ((!IsGM && !Settings.TestServer) || parts.Length < 2) return;
@@ -1285,9 +1235,6 @@ namespace Server.MirObjects
                     case "RIDE":
                         ToggleRide();
 
-                        if (HasHero && HeroSpawned && Hero.RidingMount != RidingMount)
-                            Hero.ToggleRide();
-
                         ChatTime = 0;
                         break;
                     case "SETFLAG":
@@ -1640,28 +1587,6 @@ namespace Server.MirObjects
                                 ReceiveChat(LanguageMgr.Get("LowGold"), ChatType.System);
                             }
                             ChatTime = 0;
-                        }
-                        break;
-
-                    case "SUMMONHERO":
-                        {
-                            if (!HasHero) return;
-
-                        if (!HeroSpawned)
-                                SummonHero();
-                        else if (Hero != null)
-                        {
-                            long remaining = Hero.LogTime - Envir.Time;
-                            if (remaining > 0)
-                            {
-                                int remainingSeconds = (int)Math.Ceiling(remaining / 1000D);
-                                ReceiveChat(LanguageMgr.Get("HeroDesummonCountdown", remainingSeconds), ChatType.System);
-                                return;
-                            }
-
-                            DespawnHero();
-                            Info.HeroSpawned = false;
-                        }
                         }
                         break;
 

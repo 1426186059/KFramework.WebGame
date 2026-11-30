@@ -65,11 +65,9 @@ namespace Server.MirObjects.Monsters
             else if (attacker.Master != null)
             {
                 if (EXPOwner == null || EXPOwner.Dead)
-                    EXPOwner = attacker.Master switch
-                    {
-                        HeroObject hero => hero.Owner,
-                        _ => attacker.Master
-                    };
+                {
+                    EXPOwner = attacker.Master;
+                }
 
                 if (EXPOwner == attacker.Master)
                     EXPOwnerTime = Envir.Time + EXPOwnerDelay;

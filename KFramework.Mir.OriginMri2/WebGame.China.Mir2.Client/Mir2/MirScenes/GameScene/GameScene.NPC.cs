@@ -515,33 +515,6 @@ namespace Client.MirScenes
                 }
             }
 
-            if (Hero != null)
-            {
-                if (item == null)
-                {
-                    for (int i = 0; i < Hero.Inventory.Length; i++)
-                    {
-                        if (Hero.Inventory[i] != null && Hero.Inventory[i].UniqueID == p.UniqueID)
-                        {
-                            item = Hero.Inventory[i];
-                            break;
-                        }
-                    }
-                }
-
-                if (item == null)
-                {
-                    for (int i = 0; i < Hero.Equipment.Length; i++)
-                    {
-                        if (Hero.Equipment[i] != null && Hero.Equipment[i].UniqueID == p.UniqueID)
-                        {
-                            item = Hero.Equipment[i];
-                            break;
-                        }
-                    }
-                }
-            }
-
             if (item == null) return;
 
             item.MaxDura = p.MaxDura;
@@ -578,33 +551,6 @@ namespace Client.MirScenes
                 }
             }
 
-            if (Hero != null)
-            {
-                if (item == null)
-                {
-                    for (int i = 0; i < Hero.Inventory.Length; i++)
-                    {
-                        if (Hero.Inventory[i] != null && Hero.Inventory[i].UniqueID == p.UniqueID)
-                        {
-                            item = Hero.Inventory[i];
-                            break;
-                        }
-                    }
-                }
-
-                if (item == null)
-                {
-                    for (int i = 0; i < Hero.Equipment.Length; i++)
-                    {
-                        if (Hero.Equipment[i] != null && Hero.Equipment[i].UniqueID == p.UniqueID)
-                        {
-                            item = Hero.Equipment[i];
-                            break;
-                        }
-                    }
-                }
-            }
-
             if (item == null) return;
 
             item.SetSlotSize(p.SlotSize);
@@ -634,33 +580,6 @@ namespace Client.MirScenes
                 }
             }
 
-            if (Hero != null)
-            {
-                if (item == null)
-                {
-                    for (int i = 0; i < Hero.Inventory.Length; i++)
-                    {
-                        if (Hero.Inventory[i] != null && Hero.Inventory[i].UniqueID == p.UniqueID)
-                        {
-                            item = Hero.Inventory[i];
-                            break;
-                        }
-                    }
-                }
-
-                if (item == null)
-                {
-                    for (int i = 0; i < Hero.Equipment.Length; i++)
-                    {
-                        if (Hero.Equipment[i] != null && Hero.Equipment[i].UniqueID == p.UniqueID)
-                        {
-                            item = Hero.Equipment[i];
-                            break;
-                        }
-                    }
-                }
-            }
-
             if (item == null) return;
 
             item.SealedInfo = new SealedInfo { ExpiryDate = p.ExpiryDate };
@@ -685,19 +604,6 @@ namespace Client.MirScenes
                 }
             }
 
-            if (item == null && Hero != null)
-            {
-                for (int i = 0; i < Hero.Inventory.Length; i++)
-                {
-                    if (Hero.Inventory[i] != null && Hero.Inventory[i].UniqueID == p.Item.UniqueID)
-                    {
-                        item = Hero.Inventory[i];
-                        grid = MirGridType.HeroInventory;
-                        break;
-                    }
-                }
-            }
-
             if (item == null) return;
 
             item.AddedStats.Clear();
@@ -710,9 +616,6 @@ namespace Client.MirScenes
             {
                 case MirGridType.Inventory:
                     InventoryDialog.DisplayItemGridEffect(item.UniqueID, 0);
-                    break;
-                case MirGridType.HeroInventory:
-                    HeroInventoryDialog.DisplayItemGridEffect(item.UniqueID, 0);
                     break;
             }
 

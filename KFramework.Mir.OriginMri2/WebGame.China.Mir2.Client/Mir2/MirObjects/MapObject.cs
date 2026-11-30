@@ -12,8 +12,6 @@ namespace Client.MirObjects
         public static List<MirLabel> LabelList = new List<MirLabel>();
 
         public static UserObject User;
-        public static UserHeroObject Hero;
-        public static HeroObject HeroObject;
         public static MapObject MouseObject, TargetObject, MagicObject;
         // 脚底选中环的"当前选中对象"：点击任意可交互实体（NPC/怪物/玩家）即设为它，
         // 单一变量天然互斥（新选中覆盖旧选中）；对象离场时由 Remove() 清理。
@@ -266,9 +264,6 @@ namespace Client.MirObjects
             MapControl.ObjectsList.Remove(this);
             GameScene.Scene.MapControl.RemoveObject(this);
 
-            if (ObjectID == Hero?.ObjectID)
-                HeroObject = null;
-
             if (ObjectID != GameScene.NPCID) return;
 
             GameScene.NPCID = 0;
@@ -300,7 +295,6 @@ namespace Client.MirObjects
                 {
                     case ObjectType.Player:
                     case ObjectType.Monster:
-                    case ObjectType.Hero:
                         targetObjectID = ObjectID;
                         TargetObject = this;
                         break;
@@ -632,8 +626,14 @@ namespace Client.MirObjects
 
         public void DrawHealth()
         {
-            if (Dead) return;
-            if (Race != ObjectType.Player && Race != ObjectType.Monster && Race != ObjectType.Hero) return;
+            if (Dead)
+            {
+                return;
+            }
+            if (Race != ObjectType.Player && Race != ObjectType.Monster)
+            {
+                return;
+            }
 
             if (CMain.Time >= HealthTime)
             {

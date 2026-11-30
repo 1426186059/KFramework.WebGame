@@ -52,7 +52,6 @@ namespace Server.ExcelConfig
         public bool NoGroup { get; set; } = false;
         public bool NoPets { get; set; }
         public bool NoIntelligentCreatures { get; set; }
-        public bool NoHero { get; set; }
         public bool RequiredGroup { get; set; } = false;
         public bool FireWallLimit { get; set; }
 
@@ -147,7 +146,7 @@ namespace Server.ExcelConfig
                 NoGroup = reader.ReadBoolean();
                 NoPets = reader.ReadBoolean();
                 NoIntelligentCreatures = reader.ReadBoolean();
-                NoHero = reader.ReadBoolean();
+                reader.ReadBoolean(); // 旧地图格式中的 NoHero 占位
                 RequiredGroupSize = reader.ReadInt32();
                 RequiredGroup = reader.ReadBoolean();
                 FireWallLimit = reader.ReadBoolean();
@@ -217,7 +216,7 @@ namespace Server.ExcelConfig
             writer.Write(NoGroup);
             writer.Write(NoPets);
             writer.Write(NoIntelligentCreatures);
-            writer.Write(NoHero);
+            writer.Write(false); // 旧地图格式中的 NoHero 占位
             writer.Write(RequiredGroupSize);
             writer.Write(RequiredGroup);
             writer.Write(FireWallLimit);

@@ -67,8 +67,6 @@ namespace Client.MirScenes
             User = new UserObject(p.ObjectID);
             User.Load(p);
             MainDialog.PModeLabel.Visible = User.Class == MirClass.Wizard || User.Class == MirClass.Taoist;
-            HasHero = p.HasHero;
-            HeroBehaviourPanel.UpdateBehaviour(p.HeroBehaviour);
             Gold = p.Gold;
             Credit = p.Credit;
             LegendCoin = p.LegendCoin;
@@ -87,8 +85,32 @@ namespace Client.MirScenes
 
         private void UserLocation(S.UserLocation p)
         {
-            MapControl.NextAction = 0;
-            if (User.CurrentLocation == p.Location && User.Direction == p.Direction) return;
+            // 移动锁已在 SetAction 发起走/跑时按服务端 MoveDelay(600ms) 起算，
+            // 这里不能再用回包时刻二次延长，否则每次都会多锁一个网络往返（日志里 17~67ms 空档）。
+            // 只有转向回包才需要立刻解锁，避免 Standing 的 2.5s 锁拖住后续移动。
+            if (User.CurrentAction == MirAction.Standing || User.CurrentAction == MirAction.MountStanding ||
+                User.CurrentAction == MirAction.Stance || User.CurrentAction == MirAction.Stance2)
+            {
+                MapControl.NextAction = 0;
+            }
+
+            // 冲撞终点包与位置校正包可能先后到达；这时不要把冲撞动画或玩家在冲撞期间按下的
+            // 下一次移动输入清掉，也不要加 400ms 输入延迟，否则冲撞结束后会感觉“顿一下”。
+            bool dashRecent = CMain.Time < GameScene.DashDebugUntil;
+            bool locationSame = User.CurrentLocation == p.Location;
+            bool dashPending = User.CurrentAction == MirAction.DashL || User.CurrentAction == MirAction.DashAttack;
+            for (int i = 0; i < User.ActionFeed.Count; i++)
+            {
+                MirAction queued = User.ActionFeed[i].Action;
+                if (queued == MirAction.DashL || queued == MirAction.DashAttack || queued == MirAction.DashFail)
+                {
+                    dashPending = true;
+                    break;
+                }
+            }
+
+            GameScene.DashDebug($"UserLocation 本地={User.CurrentLocation} 服务端={p.Location} 动作={User.CurrentAction} dashPending={dashPending} 本地朝向={User.Direction} 服务端朝向={p.Direction}");
+            if (locationSame && User.Direction == p.Direction) return;
 
             // 临时诊断：自动战斗跑动被服务端校正时，打印本地预测位置 vs 服务端位置。
             if (GameScene.Scene != null && GameScene.Scene.MapControl != null && GameScene.Scene.MapControl.AutoFight)
@@ -100,16 +122,24 @@ namespace Client.MirScenes
             MapControl.AddObject(User);
 
             MapControl.FloorValid = false;
-            MapControl.InputDelay = CMain.Time + 400;
+            // 冲撞刚结束时服务端仍可能因 ActionTime 未到拒绝一步行走，只是回了个朝向校正；
+            // 位置没变就不要惩罚输入，否则表现为冲撞后偶发顿 400ms。
+            MapControl.InputDelay = dashPending || (dashRecent && locationSame) ? 0 : CMain.Time + 400;
 
             if (User.Dead) return;
 
             User.ClearMagic();
-            User.QueuedAction = null;
+            if (!dashPending && !(dashRecent && locationSame))
+            {
+                User.QueuedAction = null;
+            }
 
             for (int i = User.ActionFeed.Count - 1; i >= 0; i--)
             {
-                if (User.ActionFeed[i].Action == MirAction.Pushed) continue;
+                MirAction action = User.ActionFeed[i].Action;
+                // 冲撞终点包与位置校正包可能先后到达；不能把服务端终点包排好的 Dash 动画清掉，
+                // 否则位置被校正到终点但动画直接瞬移。
+                if (action == MirAction.Pushed || action == MirAction.DashL || action == MirAction.DashAttack) continue;
                 User.ActionFeed.RemoveAt(i);
             }
 
@@ -123,15 +153,6 @@ namespace Client.MirScenes
         {
             PlayerObject player = new PlayerObject(p.ObjectID);
             player.Load(p);
-        }
-
-        private void ObjectHero(S.ObjectHero p)
-        {
-            HeroObject hero = new HeroObject(p.ObjectID);
-            hero.Load(p);
-
-            if (p.ObjectID == Hero?.ObjectID)
-                HeroObject = hero;
         }
 
         private void ObjectRemove(S.ObjectRemove p)
@@ -156,9 +177,6 @@ namespace Client.MirScenes
         {
             if (p.ObjectID == User.ObjectID && !Observing) return;
 
-            if (p.ObjectID == Hero?.ObjectID)
-                Hero.CurrentLocation = p.Location;
-
             if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob))
                 ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Walking, Direction = p.Direction, Location = p.Location });
         }
@@ -166,9 +184,6 @@ namespace Client.MirScenes
         private void ObjectRun(S.ObjectRun p)
         {
             if (p.ObjectID == User.ObjectID && !Observing) return;
-
-            if (p.ObjectID == Hero?.ObjectID)
-                Hero.CurrentLocation = p.Location;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob))
                 ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Running, Direction = p.Direction, Location = p.Location });

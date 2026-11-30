@@ -440,7 +440,7 @@ namespace Server.MirObjects
                 return false;
             }
 
-            return ob.Race == ObjectType.Monster || ob.Race == ObjectType.Player || ob.Race == ObjectType.Hero;
+            return ob.Race == ObjectType.Monster || ob.Race == ObjectType.Player;
         }
 
         public bool IsAttackTarget(MapObject attacker)
@@ -461,8 +461,6 @@ namespace Server.MirObjects
             {
                 case ObjectType.Player:
                     return IsAttackTarget((PlayerObject)attacker);
-                case ObjectType.Hero:
-                    return IsAttackTarget((HeroObject)attacker);
                 case ObjectType.Monster:
                     return IsAttackTarget((MonsterObject)attacker);
                 default:
@@ -550,8 +548,6 @@ namespace Server.MirObjects
             {
                 case ObjectType.Player:
                     return IsFriendlyTarget((PlayerObject)ally);
-                case ObjectType.Hero:
-                    return IsFriendlyTarget((HeroObject)ally);
                 case ObjectType.Monster:
                     return IsFriendlyTarget((MonsterObject)ally);
                 default:
@@ -1023,11 +1019,7 @@ namespace Server.MirObjects
         {
             get 
             { 
-                return owner switch
-                {
-                    HeroObject hero => hero.Owner,
-                    _ => owner
-                };
+                return owner;
             }
             set { owner = value; }
         }

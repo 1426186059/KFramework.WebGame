@@ -33,7 +33,7 @@ namespace Client.MirObjects
         public virtual BuffDialog GetBuffDialog => GameScene.Scene.BuffsDialog;
 
         public UserItem[] Inventory = new UserItem[InventoryLayout.InitialSlots], Equipment = new UserItem[Enum.GetNames(typeof(EquipmentSlot)).Length], Trade = new UserItem[10], QuestInventory = new UserItem[40];
-        public int BeltIdx = InventoryLayout.BeltSlots, HeroBeltIdx = 2;
+        public int BeltIdx = InventoryLayout.BeltSlots;
         public bool HasExpandedStorage = false;
         public bool HasStoragePassword = false;
         public bool RequireStoragePassword = true;
@@ -162,7 +162,13 @@ namespace Client.MirObjects
         {
             if (QueuedAction != null && !GameScene.Observing)
             {
-                if ((ActionFeed.Count == 0) || (ActionFeed.Count == 1 && NextAction.Action == MirAction.Stance))
+                // 日志实测：冲撞后偶发回拉是客户端拿旧预测落点执行了 Running，
+                // 而服务端刚刷出的怪挡住了路。入队前必须按当前场景重检整条落点。
+                if (!ValidateQueuedMove(QueuedAction))
+                {
+                    QueuedAction = null;
+                }
+                else if ((ActionFeed.Count == 0) || (ActionFeed.Count == 1 && NextAction.Action == MirAction.Stance))
                 {
                     ActionFeed.Clear();
                     ActionFeed.Add(QueuedAction);
@@ -172,13 +178,40 @@ namespace Client.MirObjects
 
             base.SetAction();
         }
+
+        private bool ValidateQueuedMove(QueuedAction action)
+        {
+            if (action == null) return true;
+
+            bool isWalk = action.Action == MirAction.Walking || action.Action == MirAction.MountWalking || action.Action == MirAction.Sneek;
+            bool isRun = action.Action == MirAction.Running || action.Action == MirAction.MountRunning;
+            if (!isWalk && !isRun) return true;
+
+            MapControl map = GameScene.Scene?.MapControl;
+            if (map == null) return false;
+
+            if (isWalk)
+            {
+                return map.EmptyCell(action.Location);
+            }
+
+            int distance = Math.Max(1, (int)Functions.MaxDistance(CurrentLocation, action.Location));
+            for (int i = 1; i <= distance; i++)
+            {
+                if (!map.EmptyCell(Functions.PointMove(CurrentLocation, action.Direction, i)))
+                {
+                    return false;
+                }
+            }
+            return map.EmptyCell(action.Location);
+        }
         public override void ProcessFrames()
         {
-            bool clear = CMain.Time >= NextMotion;
-
             base.ProcessFrames();
 
-            if (clear) QueuedAction = null;
+            // 绝不能按 NextMotion 帧推进去清 QueuedAction：冲撞动画每推进一帧都会命中 clear，
+            // 玩家在冲撞期间按下的下一次移动/技能输入会被直接丢掉，表现为冲撞后偶尔卡顿/按键没反应。
+            // QueuedAction 只在 UserObject.SetAction 成功把它转进 ActionFeed 时才清空。
             if ((CurrentAction == MirAction.Standing || CurrentAction == MirAction.MountStanding || CurrentAction == MirAction.Stance || CurrentAction == MirAction.Stance2 || CurrentAction == MirAction.DashFail) && (QueuedAction != null || NextAction != null))
                 SetAction();
         }

@@ -446,56 +446,6 @@ namespace Server.MirEnvir
             }
         }
 
-        public bool CanCreateHero(ClientPackets.NewHero p, MirConnection c, bool IsGm)
-        {
-            if (!Settings.AllowNewHero)
-            {
-                c.Enqueue(new S.NewHero { Result = 0 });
-                return false;
-            }
-
-            if (!CharacterReg.IsMatch(p.Name))
-            {
-                c.Enqueue(new S.NewHero { Result = 1 });
-                return false;
-            }
-
-            if (!IsGm && DisabledCharNames.Contains(p.Name.ToUpper()))
-            {
-                c.Enqueue(new S.NewHero { Result = 1 });
-                return false;
-            }
-
-            if (p.Gender != MirGender.Male && p.Gender != MirGender.Female)
-            {
-                c.Enqueue(new S.NewHero { Result = 2 });
-                return false;
-            }
-
-            if (p.Class != MirClass.Warrior && p.Class != MirClass.Wizard && p.Class != MirClass.Taoist && p.Class != MirClass.Assassin && p.Class != MirClass.Archer)
-            {
-                c.Enqueue(new S.NewHero { Result = 3 });
-                return false;
-            }
-
-            if (p.Class == MirClass.Warrior && !Settings.Hero_CanCreateClass[0] || p.Class == MirClass.Wizard && !Settings.Hero_CanCreateClass[1] || p.Class == MirClass.Taoist && !Settings.Hero_CanCreateClass[2] || p.Class == MirClass.Assassin && !Settings.Hero_CanCreateClass[3] || p.Class == MirClass.Archer && !Settings.Hero_CanCreateClass[4])
-            {
-                c.Enqueue(new S.NewHero { Result = 3 });
-                return false;
-            }
-
-            lock (AccountLock)
-            {
-                if (CharacterExists(p.Name))
-                {
-                    c.Enqueue(new S.NewHero { Result = 5 });
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
         public bool AccountExists(string accountID)
         {
             for (var i = 0; i < AccountList.Count; i++)

@@ -36,9 +36,6 @@ namespace Client.MirScenes
                 case (short)ServerPacketIds.ObjectPlayer:
                     ObjectPlayer((S.ObjectPlayer)p);
                     break;
-                case (short)ServerPacketIds.ObjectHero:
-                    ObjectHero((S.ObjectHero)p);
-                    break;
                 case (short)ServerPacketIds.ObjectRemove:
                     ObjectRemove((S.ObjectRemove)p);
                     break;
@@ -111,12 +108,6 @@ namespace Client.MirScenes
                 case (short)ServerPacketIds.DropItem:
                     DropItem((S.DropItem)p);
                     break;
-                case (short)ServerPacketIds.TakeBackHeroItem:
-                    TakeBackHeroItem((S.TakeBackHeroItem)p);
-                    break;
-                case (short)ServerPacketIds.TransferHeroItem:
-                    TransferHeroItem((S.TransferHeroItem)p);
-                    break;
                 case (short)ServerPacketIds.PlayerUpdate:
                     PlayerUpdate((S.PlayerUpdate)p);
                     break;
@@ -186,9 +177,6 @@ namespace Client.MirScenes
                 case (short)ServerPacketIds.HealthChanged:
                     HealthChanged((S.HealthChanged)p);
                     break;
-                case (short)ServerPacketIds.HeroHealthChanged:
-                    HeroHealthChanged((S.HeroHealthChanged)p);
-                    break;
                 case (short)ServerPacketIds.DeleteItem:
                     DeleteItem((S.DeleteItem)p);
                     break;
@@ -210,14 +198,8 @@ namespace Client.MirScenes
                 case (short)ServerPacketIds.GainExperience:
                     GainExperience((S.GainExperience)p);
                     break;
-                case (short)ServerPacketIds.GainHeroExperience:
-                    GainHeroExperience((S.GainHeroExperience)p);
-                    break;
                 case (short)ServerPacketIds.LevelChanged:
                     LevelChanged((S.LevelChanged)p);
-                    break;
-                case (short)ServerPacketIds.HeroLevelChanged:
-                    HeroLevelChanged((S.HeroLevelChanged)p);
                     break;
                 case (short)ServerPacketIds.ObjectLeveled:
                     ObjectLeveled((S.ObjectLeveled)p);
@@ -457,9 +439,6 @@ namespace Client.MirScenes
                 case (short)ServerPacketIds.BaseStatsInfo:
                     BaseStatsInfo((S.BaseStatsInfo)p);
                     break;
-                case (short)ServerPacketIds.HeroBaseStatsInfo:
-                    HeroBaseStatsInfo((S.HeroBaseStatsInfo)p);
-                    break;
                 case (short)ServerPacketIds.UserName:
                     UserName((S.UserName)p);
                     break;
@@ -495,36 +474,6 @@ namespace Client.MirScenes
                     break;
                 case (short)ServerPacketIds.GuildRequestWar:
                     GuildRequestWar((S.GuildRequestWar)p);
-                    break;
-                case (short)ServerPacketIds.HeroCreateRequest:
-                    HeroCreateRequest((S.HeroCreateRequest)p);
-                    break;
-                case (short)ServerPacketIds.NewHero:
-                    NewHero((S.NewHero)p);
-                    break;
-                case (short)ServerPacketIds.HeroInformation:
-                    HeroInformation((S.HeroInformation)p);
-                    break;
-                case (short)ServerPacketIds.UpdateHeroSpawnState:
-                    UpdateHeroSpawnState((S.UpdateHeroSpawnState)p);
-                    break;
-                case (short)ServerPacketIds.UnlockHeroAutoPot:
-                    UnlockHeroAutoPot(true);
-                    break;
-                case (short)ServerPacketIds.SetAutoPotValue:
-                    SetAutoPotValue((S.SetAutoPotValue)p);
-                    break;
-                case (short)ServerPacketIds.SetHeroBehaviour:
-                    SetHeroBehaviour((S.SetHeroBehaviour)p);
-                    break;
-                case (short)ServerPacketIds.SetAutoPotItem:
-                    SetAutoPotItem((S.SetAutoPotItem)p);
-                    break;
-                case (short)ServerPacketIds.ManageHeroes:
-                    ManageHeroes((S.ManageHeroes)p);
-                    break;
-                case (short)ServerPacketIds.ChangeHero:
-                    ChangeHero((S.ChangeHero)p);
                     break;
                 case (short)ServerPacketIds.DefaultNPC:
                     DefaultNPC((S.DefaultNPC)p);

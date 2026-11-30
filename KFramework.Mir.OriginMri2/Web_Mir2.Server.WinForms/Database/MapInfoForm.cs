@@ -113,7 +113,6 @@ namespace Server
                 NoExperienceCheckbox.Checked = false;
                 noGroupCheckbox.Checked = false;
                 NoPetsCheckbox.Checked = false;
-                NoHeroesCheckbox.Checked = false;
                 RequiredGroupTextBox.Text = string.Empty;
                 RequiredGroupCheckBox.Checked = false;
 
@@ -181,7 +180,6 @@ namespace Server
             noGroupCheckbox.Checked = mi.NoGroup;
             NoPetsCheckbox.Checked = mi.NoPets;
             NoIntelligentCreatureCheckbox.Checked = mi.NoIntelligentCreatures;
-            NoHeroesCheckbox.Checked = mi.NoHero;
             RequiredGroupTextBox.Text = mi.RequiredGroupSize.ToString();
             RequiredGroupCheckBox.Checked = mi.RequiredGroup;
 
@@ -234,7 +232,6 @@ namespace Server
                 if (noGroupCheckbox.Checked != mi.NoGroup) noGroupCheckbox.Checked = false;
                 if (NoPetsCheckbox.Checked != mi.NoPets) NoPetsCheckbox.Checked = false;
                 if (NoIntelligentCreatureCheckbox.Checked != mi.NoIntelligentCreatures) NoIntelligentCreatureCheckbox.Checked = false;
-                if (NoHeroesCheckbox.Checked != mi.NoHero) NoHeroesCheckbox.Checked = false;
                 if (RequiredGroupTextBox.Text != mi.RequiredGroupSize.ToString()) RequiredGroupTextBox.Text = string.Empty;
                 if (RequiredGroupCheckBox.Checked != (mi.RequiredGroupSize > 0)) RequiredGroupCheckBox.Checked = false;
 
@@ -1599,7 +1596,6 @@ namespace Server
             if (map.NoGroup) textOut += " NOGROUP";
             if (map.NoPets) textOut += " NOPETS";
             if (map.NoIntelligentCreatures) textOut += " NOINTELLIGENTCREATURES";
-            if (map.NoHero) textOut += " NOHERO";
             if (map.RequiredGroupSize > 1) textOut += " REQUIREDGROUP(" + map.RequiredGroupSize + ")";
             if (map.FireWallLimit && map.FireWallCount > 0) textOut += " FIREWALL(" + map.FireWallCount + ")";
             return textOut;
@@ -1977,13 +1973,6 @@ namespace Server
                 _selectedMapInfos[i].NoIntelligentCreatures = NoIntelligentCreatureCheckbox.Checked;
         }
         
-        private void NoHeroesCheckbox_CheckedChanged(object sender, EventArgs e)
-        {
-            if (ActiveControl != sender) return;
-            for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoHero = NoHeroesCheckbox.Checked;
-        }
-
         private void RequiredGroupTextBox_TextChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;

@@ -262,9 +262,6 @@ namespace Client.MirControls
                 case (short)ServerPacketIds.NewRecipeInfo:
                     NewRecipeInfo((S.NewRecipeInfo)p);
                     break;
-                case (short)ServerPacketIds.NewHeroInfo:
-                    NewHeroInfo((S.NewHeroInfo)p);
-                    break;
             }
         }
 
@@ -286,21 +283,6 @@ namespace Client.MirControls
             GameScene.NPCInfoList.RemoveAll(x => x.Index == info.Info.Index);
             GameScene.NPCInfoList.Add(info.Info);
             GameScene.OnNPCInfoReceived(info.Info.Index);
-        }
-
-        private void NewHeroInfo(S.NewHeroInfo info)
-        {
-            AddHeroInformation(info.Info, info.StorageIndex);
-        }
-
-        public void AddHeroInformation(ClientHeroInformation info, int storageIndex = -1)
-        {
-            if (info == null) return;
-            GameScene.HeroInfoList.RemoveAll(x => x.Index == info.Index);
-            GameScene.HeroInfoList.Add(info);
-
-            if (storageIndex < 0) return;
-            GameScene.HeroStorage[storageIndex] = info;
         }
 
         private void NewChatItem(S.NewChatItem p)

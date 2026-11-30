@@ -389,14 +389,6 @@ namespace Client.MirScenes
             User.HP = p.HP;
             User.MP = p.MP;
         }
-        private void HeroHealthChanged(S.HeroHealthChanged p)
-        {
-            Hero.HP = p.HP;
-            Hero.MP = p.MP;
-
-            Hero.PercentMana = (byte)(Hero.MP / (float)Hero.Stats[Stat.MP] * 100);
-        }
-
         private void DeleteQuestItem(S.DeleteQuestItem p)
         {
             for (int i = 0; i < User.QuestInventory.Length; i++)
@@ -478,74 +470,6 @@ namespace Client.MirScenes
                     else
                         item.Count -= p.Count;
                     actor = User;
-                }
-            }
-
-            if (Hero != null && actor == null)
-            {
-                for (int i = 0; i < Hero.Inventory.Length; i++)
-                {
-                    if (actor != null) break;
-                    UserItem item = Hero.Inventory[i];
-
-                    if (item != null && item.Slots.Length > 0)
-                    {
-                        for (int j = 0; j < item.Slots.Length; j++)
-                        {
-                            UserItem slotItem = item.Slots[j];
-
-                            if (slotItem == null || slotItem.UniqueID != p.UniqueID) continue;
-
-                            if (slotItem.Count == p.Count)
-                                item.Slots[j] = null;
-                            else
-                                slotItem.Count -= p.Count;
-                            actor = Hero;
-                            break;
-                        }
-                    }
-
-                    if (item == null || item.UniqueID != p.UniqueID) continue;
-
-                    if (item.Count == p.Count)
-                        User.Inventory[i] = null;
-                    else
-                        item.Count -= p.Count;
-                    actor = Hero;
-                }
-
-                if (actor == null)
-                {
-                    for (int i = 0; i < Hero.Equipment.Length; i++)
-                    {
-                        if (actor != null) break;
-                        UserItem item = Hero.Equipment[i];
-
-                        if (item != null && item.Slots.Length > 0)
-                        {
-                            for (int j = 0; j < item.Slots.Length; j++)
-                            {
-                                UserItem slotItem = item.Slots[j];
-
-                                if (slotItem == null || slotItem.UniqueID != p.UniqueID) continue;
-
-                                if (slotItem.Count == p.Count)
-                                    item.Slots[j] = null;
-                                else
-                                    slotItem.Count -= p.Count;
-                                actor = Hero;
-                                break;
-                            }
-                        }
-
-                        if (item == null || item.UniqueID != p.UniqueID) continue;
-
-                        if (item.Count == p.Count)
-                            User.Equipment[i] = null;
-                        else
-                            item.Count -= p.Count;
-                        actor = Hero;
-                    }
                 }
             }
 
@@ -632,11 +556,6 @@ namespace Client.MirScenes
             MapObject.User.SExp = p.SExp;
         }
 
-        private void GainHeroExperience(S.GainHeroExperience p)
-        {
-            OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> 英雄经验 x{p.Amount}");
-            MapObject.Hero.Experience += p.Amount;
-        }
         private void LevelChanged(S.LevelChanged p)
         {
             User.Level = p.Level;
@@ -648,16 +567,6 @@ namespace Client.MirScenes
             User.Effects.Add(new OriginLevelUpEffect(User));
             SoundManager.PlaySound(SoundList.LevelUp);
         }
-        private void HeroLevelChanged(S.HeroLevelChanged p)
-        {
-            Hero.Level = p.Level;
-            Hero.Experience = p.Experience;
-            Hero.MaxExperience = p.MaxExperience;
-            Hero.RefreshStats();
-            SoundManager.PlaySound(SoundList.LevelUp);
-            MainDialog.HeroInfoPanel.Update();
-        }
-
         private void ObjectLeveled(S.ObjectLeveled p)
         {
             //其他玩家升级, 暂不处理  

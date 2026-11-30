@@ -15,14 +15,16 @@ namespace Server.MirObjects
     {
         public void Turn(MirDirection dir)
         {
-            _stepCounter = 0;
-
             if (CanMove)
             {
                 ActionTime = Envir.Time + GetDelayTime(TurnDelay);
 
                 Direction = dir;
                 if (CheckMovement(CurrentLocation)) return;
+
+                // 不在 Turn 里清 _stepCounter：跑动中变向时客户端会先发 Turn 再发 Run，
+                // 清掉后紧跟着的 Run 因 CanRun=false 被拒，服务端回 S.UserLocation 拉回 = 卡顿。
+                // 停步超时由 Process() 的 CellTime+700 兜底清零。
 
                 SafeZoneInfo szi = CurrentMap.GetSafeZone(CurrentLocation);
 
@@ -386,7 +388,6 @@ namespace Server.MirObjects
         public override bool IsAttackTarget(HumanObject attacker)
         {
             if (attacker == null || attacker.Node == null) return false;
-            if (attacker.Race == ObjectType.Hero) attacker = ((HeroObject)attacker).Owner;
             if (Dead || InSafeZone || attacker.InSafeZone || attacker == this || GMGameMaster) return false;
             if (CurrentMap.Info.NoFight) return false;
 
@@ -453,7 +454,6 @@ namespace Server.MirObjects
         public override bool IsFriendlyTarget(HumanObject ally)
         {
             if (ally == this) return true;
-            if (ally == Hero) return true;
 
             switch (ally.AMode)
             {
@@ -826,16 +826,6 @@ namespace Server.MirObjects
                     fromArray = Info.Equipment;
                     fromGrid = MirGridType.Equipment;
                     break;
-                case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    toArray = CurrentHero.Inventory;
-                    fromArray = CurrentHero.Equipment;
-                    fromGrid = MirGridType.HeroEquipment;
-                    break;
                 default:
                     Enqueue(p);
                     return;
@@ -890,16 +880,8 @@ namespace Server.MirObjects
                 toArray[to] = temp;
                 p.Success = true;
                 Enqueue(p);
-                if (grid == MirGridType.HeroInventory)
-                {
-                    Hero.RefreshStats();
-                    Hero.Broadcast(GetUpdateInfo());
-                }
-                else
-                {
-                    RefreshStats();
-                    Broadcast(GetUpdateInfo());
-                }
+                RefreshStats();
+                Broadcast(GetUpdateInfo());
 
                 Report.ItemMoved(temp, fromGrid, grid, index, to);
 
@@ -1101,14 +1083,6 @@ namespace Server.MirObjects
                     break;
                 case MirGridType.Refine:
                     array = Info.Refine;
-                    break;
-                case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    array = CurrentHero.Inventory;
                     break;
                 default:
                     Enqueue(p);
@@ -1376,14 +1350,6 @@ namespace Server.MirObjects
                 case MirGridType.Storage:
                     toArray = Info.Equipment;
                     break;
-                case MirGridType.HeroInventory:
-                    if (HasHero && HeroSpawned && !Hero.Dead)
-                    {
-                        toArray = CurrentHero.Equipment;
-                        toGrid = MirGridType.HeroEquipment;
-                        actor = Hero;
-                    }
-                    break;
             }
 
             if (toArray == null || to < 0 || to >= toArray.Length)
@@ -1423,14 +1389,6 @@ namespace Server.MirObjects
                         return;
                     }
                     array = Account.Storage;
-                    break;
-                case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    array = CurrentHero.Inventory;
                     break;
                 default:
                     Enqueue(p);
@@ -1514,105 +1472,9 @@ namespace Server.MirObjects
 
                 p.Success = true;
                 Enqueue(p);
-                if (toGrid == MirGridType.HeroEquipment)
-                    Hero.RefreshStats();
-                else
-                    RefreshStats();
+                RefreshStats();
 
                 //Broadcast(GetUpdateInfo());
-                return;
-            }
-            Enqueue(p);
-        }
-        public void TakeBackHeroItem(int from, int to)
-        {
-            S.TakeBackHeroItem p = new S.TakeBackHeroItem { From = from, To = to, Success = false };
-
-            if (!HasHero || !HeroSpawned || Hero.Dead)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (from < 0 || from >= CurrentHero.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (to < 0 || to >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            UserItem temp = CurrentHero.Inventory[from];
-
-            if (temp == null)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (Info.Inventory[to] == null)
-            {
-                Info.Inventory[to] = temp;
-                CurrentHero.Inventory[from] = null;
-
-                Report.ItemMoved(temp, MirGridType.HeroInventory, MirGridType.Inventory, from, to);
-
-                p.Success = true;
-                Enqueue(p);
-
-                return;
-            }
-            Enqueue(p);
-        }
-        public void TransferHeroItem(int from, int to)
-        {
-            S.TransferHeroItem p = new S.TransferHeroItem { From = from, To = to, Success = false };
-
-            if (!HasHero || !HeroSpawned || Hero.Dead)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (from < 0 || from >= Info.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (to < 0 || to >= CurrentHero.Inventory.Length)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            UserItem temp = Info.Inventory[from];
-
-            if (temp == null)
-            {
-                Enqueue(p);
-                return;
-            }
-
-            if (temp.Info.Bind.HasFlag(BindMode.NoHero))
-            {
-                Enqueue(p);
-                return;
-            }
-            if (CurrentHero.Inventory[to] == null)
-            {
-                CurrentHero.Inventory[to] = temp;
-                Info.Inventory[from] = null;
-
-                Report.ItemMoved(temp, MirGridType.Inventory, MirGridType.HeroInventory, from, to);
-
-                p.Success = true;
-                Enqueue(p);
-
                 return;
             }
             Enqueue(p);
@@ -2001,30 +1863,6 @@ namespace Server.MirObjects
                                 ReceiveChat(LanguageMgr.Get("WonNothing"), ChatType.System);
                             }
                             break;
-                        case 13://Hero unlock autopot
-                            if (!HeroSpawned || Hero.AutoPot)
-                            {
-                                Enqueue(p);
-                                return;
-                            }
-                            Hero.AutoPot = true;
-                            Enqueue(new S.UnlockHeroAutoPot());
-                            ReceiveChat(LanguageMgr.Get("HeroAutoPotUnlocked"), ChatType.System);
-                            break;
-                        case 14: //Increase maximum hero count
-                            if (Info.MaximumHeroCount >= Settings.MaximumHeroCount)
-                            {
-                                ReceiveChat(LanguageMgr.Get("MaximumHeroCountReached"), ChatType.System);
-                                Enqueue(p);
-                                return;
-                            }
-                            Info.MaximumHeroCount++;
-                            Array.Resize(ref Info.Heroes, Info.MaximumHeroCount);
-                            break;
-                        case 15: //Increase Hero Inventory
-                            ReceiveChat(LanguageMgr.Get("MustBeUsedOnHero"), ChatType.System);
-                            Enqueue(p);
-                            break;
                     }
                     break;
                 case ItemType.Book:
@@ -2264,14 +2102,6 @@ namespace Server.MirObjects
                 case ItemType.SiegeAmmo:
                     //TODO;
                     break;
-                case ItemType.SealedHero:
-                    HeroInfo heroInfo = Envir.GetHeroInfo(item.AddedStats[Stat.Hero]);
-                    if (heroInfo == null || !AddHero(heroInfo))
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    break;
                 default:
                     return;
             }
@@ -2283,12 +2113,6 @@ namespace Server.MirObjects
 
             p.Success = true;
             Enqueue(p);
-        }
-        public void HeroUseItem(ulong id)
-        {
-            if (!HasHero || !HeroSpawned)
-                return;
-            Hero.UseItem(id);
         }
         public void SplitItem(MirGridType grid, ulong id, ushort count)
         {
@@ -2462,22 +2286,6 @@ namespace Server.MirObjects
                     }
                     arrayFrom = Info.Equipment[(int)EquipmentSlot.Weapon].Slots;
                     break;
-                case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayFrom = CurrentHero.Inventory;
-                    break;
-                case MirGridType.HeroEquipment:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayFrom = CurrentHero.Equipment;
-                    break;
                 default:
                     Enqueue(p);
                     return;
@@ -2525,22 +2333,6 @@ namespace Server.MirObjects
                         return;
                     }
                     arrayTo = Info.Equipment[(int)EquipmentSlot.Weapon].Slots;
-                    break;
-                case MirGridType.HeroInventory:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayTo = CurrentHero.Inventory;
-                    break;
-                case MirGridType.HeroEquipment:
-                    if (!HasHero || !HeroSpawned)
-                    {
-                        Enqueue(p);
-                        return;
-                    }
-                    arrayTo = CurrentHero.Equipment;
                     break;
                 default:
                     Enqueue(p);
@@ -2640,10 +2432,6 @@ namespace Server.MirObjects
             {
                 case MirGridType.Inventory:
                     array = Info.Inventory;
-                    break;
-                case MirGridType.HeroInventory:
-                    if (HasHero && HeroSpawned)
-                        array = CurrentHero.Inventory;
                     break;
             }
 
@@ -3060,8 +2848,6 @@ namespace Server.MirObjects
             {
                 case MirGridType.Inventory:
                     break;
-                case MirGridType.HeroInventory:
-                    break;
             }
 
             if (canRepair && array[indexTo] != null)
@@ -3264,7 +3050,7 @@ namespace Server.MirObjects
             UserItem item = null;
             int idx = -1;
 
-            // Only delete from PLAYER inventory (no Hero inventory here)
+            // 只处理玩家背包物品。
             var array = Info.Inventory;
 
             // Find by UniqueID
@@ -3296,9 +3082,9 @@ namespace Server.MirObjects
         }
 
         //Gems granting multiple stat types are not compatible with this method.        
-        public void DropItem(ulong id, ushort count, bool isHeroItem)
+        public void DropItem(ulong id, ushort count)
         {
-            S.DropItem p = new S.DropItem { UniqueID = id, Count = count, HeroItem = isHeroItem, Success = false };
+            S.DropItem p = new S.DropItem { UniqueID = id, Count = count, Success = false };
             if (Dead)
             {
                 Enqueue(p);
@@ -3314,37 +3100,16 @@ namespace Server.MirObjects
 
             UserItem temp = null;
             int index = -1;
-            HeroObject currentHero = null;
 
-            if (!isHeroItem)
+            for (int i = 0; i < Info.Inventory.Length; i++)
             {
-                for (int i = 0; i < Info.Inventory.Length; i++)
+                temp = Info.Inventory[i];
+                if (temp == null || temp.UniqueID != id)
                 {
-                    temp = Info.Inventory[i];
-                    if (temp == null || temp.UniqueID != id) continue;
-                    index = i;
-                    break;
+                    continue;
                 }
-            }
-            else
-            {
-                currentHero = Envir.Heroes.FirstOrDefault(h => h.Info.Index == Info.CurrentHeroIndex);
-
-                if (currentHero != null)
-                {
-                    for (int i = 0; i < currentHero.Info.Inventory.Length; i++)
-                    {
-                        temp = currentHero.Info.Inventory[i];
-                        if (temp == null || temp.UniqueID != id) continue;
-                        index = i;
-                        break;
-                    }
-                }
-                else
-                {
-                    Enqueue(p);
-                    return;
-                }
+                index = i;
+                break;
             }
 
             if (temp == null || index == -1 || count > temp.Count || count < 1)
@@ -3368,45 +3133,34 @@ namespace Server.MirObjects
             if (temp.Count == count)
             {
                 if (!temp.Info.Bind.HasFlag(BindMode.DestroyOnDrop))
+                {
                     if (!DropItem(temp))
                     {
                         Enqueue(p);
                         return;
                     }
-
-                if (p.HeroItem)
-                {
-                    currentHero.Info.Inventory[index] = null;
-                }
-                else
-                {
-                    Info.Inventory[index] = null;
                 }
 
+                Info.Inventory[index] = null;
             }
             else
             {
                 UserItem temp2 = Envir.CreateFreshItem(temp.Info);
                 temp2.Count = count;
                 if (!temp.Info.Bind.HasFlag(BindMode.DestroyOnDrop))
+                {
                     if (!DropItem(temp2))
                     {
                         Enqueue(p);
                         return;
                     }
+                }
                 temp.Count -= count;
             }
             p.Success = true;
             Enqueue(p);
 
-            if (p.HeroItem)
-            {
-                currentHero.Report.ItemChangedHero(temp, count, 1);
-            }
-            else
-            {
-                Report.ItemChanged(temp, count, 1);
-            }
+            Report.ItemChanged(temp, count, 1);
         }
         public void DropGold(uint gold)
         {
@@ -3852,9 +3606,6 @@ namespace Server.MirObjects
                 case MirGridType.Storage:
                     if (!CanAccessStorage()) return false;
                     array = Account.Storage;
-                    break;
-                case MirGridType.HeroInventory:
-                    array = CurrentHero.Inventory;
                     break;
                 default:
                     return false;

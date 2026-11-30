@@ -132,12 +132,6 @@ namespace Server.MirDatabase
         public Dictionary<int, int> GSpurchases = new Dictionary<int, int>();
         public int[] Rank = new int[2];//dont save this in db!(and dont send it to clients :p)
         
-        public int MaximumHeroCount = 1;
-        public HeroInfo[] Heroes;
-        public int CurrentHeroIndex;
-        public bool HeroSpawned;
-        public HeroBehaviour HeroBehaviour;
-
         public CharacterInfo() { }
 
         public CharacterInfo(ClientPackets.NewCharacter p, MirConnection c)
@@ -145,7 +139,6 @@ namespace Server.MirDatabase
             Name = p.Name;
             Class = p.Class;
             Gender = p.Gender;
-            Heroes = new HeroInfo[MaximumHeroCount];
 
             CreationIP = c.IPAddress;
             CreationDate = Envir.Now;
@@ -159,6 +152,61 @@ namespace Server.MirDatabase
         public CharacterInfo(BinaryReader reader, int version, int customVersion)
         {
             Load(reader, version, customVersion);            
+        }
+
+        private static void SkipLegacyHeroInfo(BinaryReader reader, int version, int customVersion)
+        {
+            reader.ReadInt32();
+            reader.ReadString();
+            reader.ReadUInt16();
+            reader.ReadByte();
+            reader.ReadByte();
+            reader.ReadByte();
+            reader.ReadInt64();
+            reader.ReadBoolean();
+            reader.ReadInt64();
+            reader.ReadInt32();
+            reader.ReadInt32();
+            reader.ReadInt64();
+
+            int count = reader.ReadInt32();
+            for (int i = 0; i < count; i++)
+            {
+                if (reader.ReadBoolean())
+                {
+                    new UserItem(reader, version, customVersion);
+                }
+            }
+
+            count = reader.ReadInt32();
+            for (int i = 0; i < count; i++)
+            {
+                if (reader.ReadBoolean())
+                {
+                    new UserItem(reader, version, customVersion);
+                }
+            }
+
+            count = reader.ReadInt32();
+            for (int i = 0; i < count; i++)
+            {
+                new MagicInfoRunItem(reader, version, customVersion);
+            }
+
+            if (version > 99)
+            {
+                reader.ReadBoolean();
+                reader.ReadByte();
+                reader.ReadInt32();
+                reader.ReadInt32();
+                reader.ReadByte();
+                reader.ReadByte();
+            }
+
+            if (version > 101)
+            {
+                reader.ReadUInt16();
+            }
         }
 
         public virtual void Load(BinaryReader reader, int version, int customVersion)
@@ -415,33 +463,34 @@ namespace Server.MirDatabase
                 }
             }
 
+            // 英雄系统已删除：保留旧存档字段的读取/跳过，避免账号二进制流错位。
             if (version > 98)
             {
-                MaximumHeroCount = reader.ReadInt32();
-                Heroes = new HeroInfo[MaximumHeroCount];
+                int legacyHeroCount = reader.ReadInt32();
                 if (version > 102)
                 {
-                    for (int i = 0; i < MaximumHeroCount; i++)
+                    for (int i = 0; i < legacyHeroCount; i++)
                     {
-                        int heroIndex = reader.ReadInt32();
-                        if (heroIndex > 0)
-                            Heroes[i] = Envir.GetHeroInfo(heroIndex);
+                        reader.ReadInt32();
                     }
                 }
                 else
                 {
-                    for (int i = 0; i < MaximumHeroCount; i++)
-                        Heroes[i] = new HeroInfo(reader, version, customVersion);
+                    for (int i = 0; i < legacyHeroCount; i++)
+                    {
+                        SkipLegacyHeroInfo(reader, version, customVersion);
+                    }
                 }
 
                 if (version < 104) reader.ReadInt32();
-                CurrentHeroIndex = reader.ReadInt32();
-                HeroSpawned = reader.ReadBoolean();
+                reader.ReadInt32(); // CurrentHeroIndex
+                reader.ReadBoolean(); // HeroSpawned
             }
-            else Heroes = new HeroInfo[MaximumHeroCount];
 
             if (version > 100)
-                HeroBehaviour = (HeroBehaviour)reader.ReadByte();
+            {
+                reader.ReadByte(); // HeroBehaviour
+            }
 
             // 装扮系统 active id（Envir.Version 117 → 118 新增；旧档(version<=117)无此段，跳过保持默认 0）。
             // 额外用剩余字节数防御：避免 v118 过渡档（仅写了 7 个 int）在更高版本下读越界。
@@ -656,12 +705,11 @@ namespace Server.MirDatabase
                 writer.Write(item.Value);
             }
 
-            writer.Write(MaximumHeroCount);
-            for (int i = 0; i < Heroes.Length; i++)
-                writer.Write(Heroes[i] != null ? Heroes[i].Index : 0);            
-            writer.Write(CurrentHeroIndex);
-            writer.Write(HeroSpawned);
-            writer.Write((byte)HeroBehaviour);
+            // 英雄系统已删除：保留旧存档字段占位，避免账号文件格式变化。
+            writer.Write(0); // MaximumHeroCount
+            writer.Write(0); // CurrentHeroIndex
+            writer.Write(false); // HeroSpawned
+            writer.Write((byte)0); // HeroBehaviour
 
             // 装扮系统 active id（与 Load 的 version>117 段对应；Save 无条件写入，由调用方写入版本号）
             writer.Write(ActiveZhuangBan);

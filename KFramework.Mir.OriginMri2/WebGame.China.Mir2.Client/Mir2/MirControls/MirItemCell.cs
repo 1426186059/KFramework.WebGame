@@ -96,15 +96,6 @@ namespace Client.MirControls
                         return CraftDialog.Slots;
                     case MirGridType.Socket:
                         return GameScene.SelectedItem?.Slots;
-                    case MirGridType.HeroEquipment:
-                        return MapObject.Hero.Equipment;
-                    case MirGridType.HeroInventory:
-                        return MapObject.Hero.Inventory;
-                    case MirGridType.HeroHPItem:
-                        return MapObject.Hero.HPItem;
-                    case MirGridType.HeroMPItem:
-                        return MapObject.Hero.MPItem;
-
                     default:
                         throw new NotImplementedException();
                 }
@@ -302,9 +293,6 @@ namespace Client.MirControls
                     }
                     //Add support for ALT + click to sell quickly
 
-                    else if ((GridType == MirGridType.HeroHPItem || GridType == MirGridType.HeroMPItem) && GameScene.SelectedCell == null && Item != null)
-                        Network.Enqueue(new C.SetAutoPotItem { Grid = GridType, ItemIndex = 0 });
-
                     else MoveItem();
                     break;
             }
@@ -360,14 +348,15 @@ namespace Client.MirControls
             GameScene.Scene.SocketDialog.Show(GridType, Item);
         }
 
-        private bool HeroGridType => GridType == MirGridType.HeroInventory || GridType == MirGridType.HeroEquipment;
-
         /// <summary>角色立绘上的部位热区点击：手上拿着物品就穿戴到本槽，否则卸下本槽装备。
         /// 复用现有的拖放穿戴 / 卸下流程，避免为立绘另写一套协议逻辑。</summary>
         public void HandleModelSlotClick()
         {
             if (Locked || GameScene.Observing) return;
-            if (GridType != MirGridType.Equipment && GridType != MirGridType.HeroEquipment) return;
+            if (GridType != MirGridType.Equipment)
+            {
+                return;
+            }
 
             if (GameScene.SelectedCell != null && GameScene.SelectedCell != this && GameScene.SelectedCell.Item != null)
             {
@@ -383,7 +372,10 @@ namespace Client.MirControls
         {
             if (Locked || GridType == MirGridType.Inspect || GridType == MirGridType.TrustMerchant || GridType == MirGridType.GuildStorage || GridType == MirGridType.Craft) return;
 
-            if (!HeroGridType && MapObject.User.Fishing) return;
+            if (MapObject.User.Fishing)
+            {
+                return;
+            }
             if (MapObject.User.RidingMount && Item.Info.Type != ItemType.Scroll && Item.Info.Type != ItemType.Potion && Item.Info.Type != ItemType.Torch) return;
 
             if (GridType == MirGridType.BuyBack)
@@ -398,28 +390,17 @@ namespace Client.MirControls
                 return;
             }
 
-            if (GridType == MirGridType.HeroEquipment)
+            if ((GridType != MirGridType.Inventory && GridType != MirGridType.Storage) || Item == null || !CanUseItem() || GameScene.SelectedCell == this)
             {
-                RemoveHeroItem();
                 return;
             }
 
-            if ((GridType != MirGridType.Inventory && GridType != MirGridType.Storage && GridType != MirGridType.HeroInventory) || Item == null || !CanUseItem() || GameScene.SelectedCell == this) return;
-
             CharacterDialog dialog = GameScene.Scene.CharacterDialog;
             UserObject actor = GameScene.User;
-            if (HeroGridType)
-            {
-                dialog = GameScene.Scene.HeroDialog;
-                actor = GameScene.Hero;
 
-                if (Item.SoulBoundId != -1 && MapObject.Hero.Id != Item.SoulBoundId)
-                    return;
-            }
-            else
+            if (Item.SoulBoundId != -1 && MapObject.User.Id != Item.SoulBoundId)
             {
-                if (Item.SoulBoundId != -1 && MapObject.User.Id != Item.SoulBoundId)
-                    return;
+                return;
             }
             
 
@@ -503,7 +484,7 @@ namespace Client.MirControls
                     {
                         if (dialog.Grid[(int)EquipmentSlot.Amulet].Item.Info == Item.Info && dialog.Grid[(int)EquipmentSlot.Amulet].Item.Count < dialog.Grid[(int)EquipmentSlot.Amulet].Item.Info.StackSize)
                         {
-                            Network.Enqueue(new C.MergeItem { GridFrom = GridType, GridTo = GridType == MirGridType.HeroInventory ? MirGridType.HeroEquipment : MirGridType.Equipment, IDFrom = Item.UniqueID, IDTo = dialog.Grid[(int)EquipmentSlot.Amulet].Item.UniqueID });
+                            Network.Enqueue(new C.MergeItem { GridFrom = GridType, GridTo = MirGridType.Equipment, IDFrom = Item.UniqueID, IDTo = dialog.Grid[(int)EquipmentSlot.Amulet].Item.UniqueID });
 
                             Locked = true;
                             return;
@@ -558,8 +539,7 @@ namespace Client.MirControls
                 case ItemType.Transform:
                 case ItemType.Deco:
                 case ItemType.MonsterSpawn:
-                case ItemType.SealedHero:
-                    if (CanUseItem() && (GridType == MirGridType.Inventory || GridType == MirGridType.HeroInventory))
+                    if (CanUseItem() && GridType == MirGridType.Inventory)
                     {
                         if (CMain.Time < GameScene.UseItemTime) return;
                         if (Item.Info.Type == ItemType.Potion && Item.Info.Shape == 4)
@@ -590,32 +570,18 @@ namespace Client.MirControls
 
                         Network.Enqueue(new C.UseItem { UniqueID = Item.UniqueID, Grid = GridType });
 
-                        if (HeroGridType)
+                        if (Item.Count == 1 && ItemSlot < GameScene.User.BeltIdx)
                         {
-                            if (Item.Count == 1 && ItemSlot < GameScene.User.HeroBeltIdx)
+                            for (int i = GameScene.User.BeltIdx; i < GameScene.User.Inventory.Length; i++)
                             {
-                                for (int i = GameScene.User.HeroBeltIdx; i < GameScene.Hero.Inventory.Length; i++)
-                                    if (ItemArray[i] != null && ItemArray[i].Info == Item.Info)
-                                    {
-                                        Network.Enqueue(new C.MoveItem { Grid = MirGridType.HeroInventory, From = i, To = ItemSlot });
-                                        GameScene.Scene.HeroInventoryDialog.Grid[i - GameScene.User.HeroBeltIdx].Locked = true;
-                                        break;
-                                    }
+                                if (ItemArray[i] != null && ItemArray[i].Info == Item.Info)
+                                {
+                                    Network.Enqueue(new C.MoveItem { Grid = MirGridType.Inventory, From = i, To = ItemSlot });
+                                    GameScene.Scene.InventoryDialog.Grid[i - GameScene.User.BeltIdx].Locked = true;
+                                    break;
+                                }
                             }
                         }
-                        else
-                        {
-                            if (Item.Count == 1 && ItemSlot < GameScene.User.BeltIdx)
-                            {
-                                for (int i = GameScene.User.BeltIdx; i < GameScene.User.Inventory.Length; i++)
-                                    if (ItemArray[i] != null && ItemArray[i].Info == Item.Info)
-                                    {
-                                        Network.Enqueue(new C.MoveItem { Grid = MirGridType.Inventory, From = i, To = ItemSlot });
-                                        GameScene.Scene.InventoryDialog.Grid[i - GameScene.User.BeltIdx].Locked = true;
-                                        break;
-                                    }
-                            }
-                        }                        
 
                         Locked = true;
                     }
@@ -919,69 +885,6 @@ namespace Client.MirControls
             }
         }
 
-        public void RemoveHeroItem()
-        {
-            int count = 0;
-            if (GameScene.Hero == null || GameScene.Hero.Dead) return;
-
-            for (int i = 0; i < GameScene.Hero.Inventory.Length; i++)
-            {
-                MirItemCell itemCell = i < GameScene.User.HeroBeltIdx ? GameScene.Scene.HeroBeltDialog.Grid[i] : GameScene.Scene.HeroInventoryDialog.Grid[i - GameScene.User.HeroBeltIdx];
-
-                if (itemCell.Item == null) count++;
-            }
-
-            if (Item == null || count < 1 || (MapObject.Hero.RidingMount && Item.Info.Type != ItemType.Torch)) return;
-
-            if (Item.Info.StackSize > 1)
-            {
-                UserItem item = null;
-
-                for (int i = 0; i < GameScene.Hero.Inventory.Length; i++)
-                {
-                    MirItemCell itemCell = i < GameScene.User.HeroBeltIdx ? GameScene.Scene.HeroBeltDialog.Grid[i] : GameScene.Scene.HeroInventoryDialog.Grid[i - GameScene.User.HeroBeltIdx];
-
-                    if (itemCell.Item == null || itemCell.Item.Info != Item.Info) continue;
-
-                    item = itemCell.Item;
-                }
-
-                if (item != null && ((item.Count + Item.Count) <= item.Info.StackSize))
-                {
-                    //Merge.
-                    Network.Enqueue(new C.MergeItem { GridFrom = GridType, GridTo = MirGridType.Inventory, IDFrom = Item.UniqueID, IDTo = item.UniqueID });
-
-                    Locked = true;
-
-                    PlayItemSound();
-                    return;
-                }
-            }
-
-            for (int i = 0; i < GameScene.Hero.Inventory.Length; i++)
-            {
-                MirItemCell itemCell;
-
-                if (Item.Info.Type == ItemType.Amulet)
-                {
-                    itemCell = i < GameScene.User.HeroBeltIdx ? GameScene.Scene.HeroBeltDialog.Grid[i] : GameScene.Scene.HeroInventoryDialog.Grid[i - GameScene.User.HeroBeltIdx];
-                }
-                else
-                {
-                    itemCell = i < (GameScene.Hero.Inventory.Length - GameScene.User.HeroBeltIdx) ? GameScene.Scene.HeroInventoryDialog.Grid[i] : GameScene.Scene.HeroBeltDialog.Grid[i - GameScene.Hero.Inventory.Length];
-                }
-
-                if (itemCell.Item != null) continue;
-
-                Network.Enqueue(new C.RemoveItem { Grid = MirGridType.HeroInventory, UniqueID = Item.UniqueID, To = itemCell.ItemSlot });
-
-                Locked = true;
-
-                PlayItemSound();
-                break;
-            }
-        }
-
         private void MoveItem()
         {
             if (GridType == MirGridType.BuyBack || GridType == MirGridType.DropPanel || GridType == MirGridType.Inspect || GridType == MirGridType.TrustMerchant || GridType == MirGridType.Craft) return;
@@ -1276,59 +1179,6 @@ namespace Client.MirControls
                                     return;
                                 }
 
-                                break;
-                            case MirGridType.HeroInventory:
-                                if (GameScene.Hero == null || GameScene.Hero.Dead)
-                                    return;
-                                if (Item != null && GameScene.SelectedCell.Item.Info.Type == ItemType.Amulet)
-                                {
-                                    if (GameScene.SelectedCell.Item.Info == Item.Info && Item.Count < Item.Info.StackSize)
-                                    {
-                                        Network.Enqueue(new C.MergeItem { GridFrom = GameScene.SelectedCell.GridType, GridTo = GridType, IDFrom = GameScene.SelectedCell.Item.UniqueID, IDTo = Item.UniqueID });
-
-                                        Locked = true;
-                                        GameScene.SelectedCell.Locked = true;
-                                        GameScene.SelectedCell = null;
-                                        return;
-                                    }
-                                }
-
-                                if (Item != null)
-                                {
-                                    if (GameScene.SelectedCell.Item.Info == Item.Info && Item.Count < Item.Info.StackSize)
-                                    {
-                                        Network.Enqueue(new C.MergeItem { GridFrom = GameScene.SelectedCell.GridType, GridTo = GridType, IDFrom = GameScene.SelectedCell.Item.UniqueID, IDTo = Item.UniqueID });
-
-                                        Locked = true;
-                                        GameScene.SelectedCell.Locked = true;
-                                        GameScene.SelectedCell = null;
-                                        return;
-                                    }
-                                }
-
-
-                                if (Item == null)
-                                {
-                                    Network.Enqueue(new C.TakeBackHeroItem { From = GameScene.SelectedCell.ItemSlot, To = ItemSlot });
-
-                                    Locked = true;
-                                    GameScene.SelectedCell.Locked = true;
-                                    GameScene.SelectedCell = null;
-                                    return;
-                                }
-
-                                for (int x = 6; x < ItemArray.Length; x++)
-                                    if (ItemArray[x] == null)
-                                    {
-                                        Network.Enqueue(new C.TakeBackHeroItem { From = GameScene.SelectedCell.ItemSlot, To = x });
-
-                                        MirItemCell temp = x < GameScene.User.BeltIdx ? GameScene.Scene.BeltDialog.Grid[x] : GameScene.Scene.InventoryDialog.Grid[x - GameScene.User.BeltIdx];
-
-                                        if (temp != null) temp.Locked = true;
-                                        GameScene.SelectedCell.Locked = true;
-                                        GameScene.SelectedCell = null;
-                                        return;
-                                    }
                                 break;
                         }
                         break;
@@ -1805,184 +1655,6 @@ namespace Client.MirControls
                             }
                         }
                         break;
-                    case MirGridType.HeroInventory:
-                        if (GameScene.Hero == null || GameScene.Hero.Dead)
-                            return;
-                        switch (GameScene.SelectedCell.GridType)
-                        {
-                            case MirGridType.HeroInventory:
-                                if (Item != null)
-                                {
-                                    if (CMain.Ctrl)
-                                    {
-                                        MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("YouWantCombineItems"), MirMessageBoxButtons.YesNo);
-                                        messageBox.YesButton.Click += (o, e) =>
-                                        {
-                                            //Combine
-                                            Network.Enqueue(new C.CombineItem { Grid = GameScene.SelectedCell.GridType, IDFrom = GameScene.SelectedCell.Item.UniqueID, IDTo = Item.UniqueID });
-                                            Locked = true;
-                                            GameScene.SelectedCell.Locked = true;
-                                            GameScene.SelectedCell = null;
-                                        };
-
-                                        messageBox.Show();
-                                        return;
-                                    }
-
-                                    if (GameScene.SelectedCell.Item.Info == Item.Info && Item.Count < Item.Info.StackSize)
-                                    {
-                                        //Merge
-                                        Network.Enqueue(new C.MergeItem { GridFrom = GameScene.SelectedCell.GridType, GridTo = GridType, IDFrom = GameScene.SelectedCell.Item.UniqueID, IDTo = Item.UniqueID });
-
-                                        Locked = true;
-                                        GameScene.SelectedCell.Locked = true;
-                                        GameScene.SelectedCell = null;
-                                        return;
-                                    }
-                                }
-
-                                Network.Enqueue(new C.MoveItem { Grid = GridType, From = GameScene.SelectedCell.ItemSlot, To = ItemSlot });
-
-                                Locked = true;
-                                GameScene.SelectedCell.Locked = true;
-                                GameScene.SelectedCell = null;
-                                return;
-                            case MirGridType.HeroEquipment:
-                                if (Item != null && GameScene.SelectedCell.Item.Info.Type == ItemType.Amulet)
-                                {
-                                    if (GameScene.SelectedCell.Item.Info == Item.Info && Item.Count < Item.Info.StackSize)
-                                    {
-                                        Network.Enqueue(new C.MergeItem { GridFrom = GameScene.SelectedCell.GridType, GridTo = GridType, IDFrom = GameScene.SelectedCell.Item.UniqueID, IDTo = Item.UniqueID });
-
-                                        Locked = true;
-                                        GameScene.SelectedCell.Locked = true;
-                                        GameScene.SelectedCell = null;
-                                        return;
-                                    }
-                                }
-
-                                if (!CanRemoveItem(GameScene.SelectedCell.Item))
-                                {
-                                    GameScene.SelectedCell = null;
-                                    return;
-                                }
-                                if (Item == null)
-                                {
-                                    Network.Enqueue(new C.RemoveItem { Grid = GridType, UniqueID = GameScene.SelectedCell.Item.UniqueID, To = ItemSlot });
-
-                                    Locked = true;
-                                    GameScene.SelectedCell.Locked = true;
-                                    GameScene.SelectedCell = null;
-                                    return;
-                                }
-
-                                for (int x = 2; x < ItemArray.Length; x++)
-                                    if (ItemArray[x] == null)
-                                    {
-                                        Network.Enqueue(new C.RemoveItem { Grid = GridType, UniqueID = GameScene.SelectedCell.Item.UniqueID, To = x });
-
-                                        MirItemCell temp = x < GameScene.User.HeroBeltIdx ? GameScene.Scene.HeroBeltDialog.Grid[x] : GameScene.Scene.HeroInventoryDialog.Grid[x - GameScene.User.HeroBeltIdx];
-
-                                        if (temp != null) temp.Locked = true;
-                                        GameScene.SelectedCell.Locked = true;
-                                        GameScene.SelectedCell = null;
-                                        return;
-                                    }
-                                break;
-                            case MirGridType.Inventory:
-                                if (Item != null && GameScene.SelectedCell.Item.Info.Type == ItemType.Amulet)
-                                {
-                                    if (GameScene.SelectedCell.Item.Info == Item.Info && Item.Count < Item.Info.StackSize)
-                                    {
-                                        Network.Enqueue(new C.MergeItem { GridFrom = GameScene.SelectedCell.GridType, GridTo = GridType, IDFrom = GameScene.SelectedCell.Item.UniqueID, IDTo = Item.UniqueID });
-
-                                        Locked = true;
-                                        GameScene.SelectedCell.Locked = true;
-                                        GameScene.SelectedCell = null;
-                                        return;
-                                    }
-                                }
-                                if (Item != null)
-                                {
-                                    if (GameScene.SelectedCell.Item.Info == Item.Info && Item.Count < Item.Info.StackSize)
-                                    {
-                                        Network.Enqueue(new C.MergeItem { GridFrom = GameScene.SelectedCell.GridType, GridTo = GridType, IDFrom = GameScene.SelectedCell.Item.UniqueID, IDTo = Item.UniqueID });
-
-                                        Locked = true;
-                                        GameScene.SelectedCell.Locked = true;
-                                        GameScene.SelectedCell = null;
-                                        return;
-                                    }
-                                }
-
-
-                                if (Item == null)
-                                {
-                                    Network.Enqueue(new C.TransferHeroItem { From = GameScene.SelectedCell.ItemSlot, To = ItemSlot });
-
-                                    Locked = true;
-                                    GameScene.SelectedCell.Locked = true;
-                                    GameScene.SelectedCell = null;
-                                    return;
-                                }
-
-                                for (int x = 2; x < ItemArray.Length; x++)
-                                    if (ItemArray[x] == null)
-                                    {
-                                        Network.Enqueue(new C.TransferHeroItem { From = GameScene.SelectedCell.ItemSlot, To = x });
-
-                                        MirItemCell temp = x < GameScene.User.HeroBeltIdx ? GameScene.Scene.HeroBeltDialog.Grid[x] : GameScene.Scene.HeroInventoryDialog.Grid[x - GameScene.User.HeroBeltIdx];
-
-                                        if (temp != null) temp.Locked = true;
-                                        GameScene.SelectedCell.Locked = true;
-                                        GameScene.SelectedCell = null;
-                                        return;
-                                    }
-                                break;
-                        }
-                        break;
-                    case MirGridType.HeroEquipment:
-
-                        if (GameScene.SelectedCell.GridType != MirGridType.HeroInventory) return;
-                        if (GameScene.Hero == null || GameScene.Hero.Dead)
-                            return;
-
-                        if (Item != null && GameScene.SelectedCell.Item.Info.Type == ItemType.Amulet)
-                        {
-                            if (GameScene.SelectedCell.Item.Info == Item.Info && Item.Count < Item.Info.StackSize)
-                            {
-                                Network.Enqueue(new C.MergeItem { GridFrom = GameScene.SelectedCell.GridType, GridTo = GridType, IDFrom = GameScene.SelectedCell.Item.UniqueID, IDTo = Item.UniqueID });
-
-                                Locked = true;
-                                GameScene.SelectedCell.Locked = true;
-                                GameScene.SelectedCell = null;
-                                return;
-                            }
-                        }
-
-                        if (CorrectSlot(GameScene.SelectedCell.Item, GameScene.SelectedCell.GridType))
-                        {
-                            if (CanWearItem(GameScene.Hero, GameScene.SelectedCell.Item))
-                            {
-                                Network.Enqueue(new C.EquipItem { Grid = GameScene.SelectedCell.GridType, UniqueID = GameScene.SelectedCell.Item.UniqueID, To = ItemSlot });
-                                Locked = true;
-                                GameScene.SelectedCell.Locked = true;
-                            }
-                            GameScene.SelectedCell = null;
-                        }
-                        return;
-                    case MirGridType.HeroHPItem:
-                    case MirGridType.HeroMPItem:
-                        if (GameScene.SelectedCell.GridType != MirGridType.HeroInventory) return;
-                        if (GameScene.Hero == null || GameScene.Hero.Dead)
-                            return;
-                        if (GameScene.SelectedCell.Item.Info.Type != ItemType.Potion || GameScene.SelectedCell.Item.Info.Shape > 1)
-                            return;
-
-                        Network.Enqueue(new C.SetAutoPotItem { Grid = GridType, ItemIndex = GameScene.SelectedCell.Item.Info.Index });
-                        GameScene.SelectedCell = null;
-
-                        return;
                 }
 
                 return;
@@ -2060,10 +1732,6 @@ namespace Client.MirControls
                     if (grid != MirGridType.Inventory && grid != MirGridType.Storage)
                         return false;
                     break;
-                case MirGridType.HeroEquipment:
-                    if (grid != MirGridType.HeroInventory)
-                        return false;
-                    break;                
             }
 
             switch ((EquipmentSlot)ItemSlot)
@@ -2115,8 +1783,6 @@ namespace Client.MirControls
             if (Item == null) return false;
 
             UserObject actor = GameScene.User;
-            if (HeroGridType)
-                actor = GameScene.Hero;
 
             switch (actor.Gender)
             {
@@ -2294,9 +1960,6 @@ namespace Client.MirControls
         private bool CanWearItem(UserObject actor, UserItem i)
         {
             if (i == null) return false;
-
-            if (actor == GameScene.Hero && actor.Dead)
-                return false;
 
             //If Can remove;
 

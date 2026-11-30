@@ -662,12 +662,6 @@ namespace Server.MirObjects
                     member.Enqueue(new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time, HP = Health, MaxHP = MaxHealth });
                     Enqueue(new S.ObjectHealth { ObjectID = member.ObjectID, Percent = member.PercentHealth, Expire = time, HP = member.Health, MaxHP = member.MaxHealth });
 
-                    if (Hero != null)
-                        member.Enqueue(new S.ObjectHealth { ObjectID = Hero.ObjectID, Percent = Hero.PercentHealth, Expire = time, HP = Hero.Health, MaxHP = Hero.MaxHealth });
-
-                    if (member.Hero != null)
-                        Enqueue(new S.ObjectHealth { ObjectID = member.Hero.ObjectID, Percent = member.Hero.PercentHealth, Expire = time, HP = member.Hero.Health, MaxHP = member.Hero.MaxHealth });
-
                     for (int j = 0; j < member.Pets.Count; j++)
                     {
                         MonsterObject pet = member.Pets[j];

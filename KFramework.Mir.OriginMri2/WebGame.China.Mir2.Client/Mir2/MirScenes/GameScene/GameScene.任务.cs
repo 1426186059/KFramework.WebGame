@@ -190,7 +190,7 @@ namespace Client.MirScenes
             InspectDialog.LoverName = p.LoverName;
             InspectDialog.AllowObserve = p.AllowObserve;
 
-            InspectDialog.RefreshInferface(p.IsHero);
+            InspectDialog.RefreshInferface();
             InspectDialog.Show();
         }
         private void LogOutSuccess(S.LogOutSuccess p)

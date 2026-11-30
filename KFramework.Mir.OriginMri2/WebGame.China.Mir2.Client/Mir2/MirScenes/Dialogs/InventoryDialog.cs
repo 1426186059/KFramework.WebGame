@@ -551,7 +551,7 @@ namespace Client.MirScenes.Dialogs
 
             void DoDelete(ushort amt)
             {
-                SendDeleteItem(item.UniqueID, amt, false);
+                SendDeleteItem(item.UniqueID, amt);
 
                 CancelDelete();
             }
@@ -583,9 +583,9 @@ namespace Client.MirScenes.Dialogs
             }
         }
 
-        private void SendDeleteItem(ulong uniqueId, ushort count, bool heroInventory)
+        private void SendDeleteItem(ulong uniqueId, ushort count)
         {
-            Network.Enqueue(new C.DeleteItem { UniqueID = uniqueId, Count = count, HeroInventory = heroInventory });
+            Network.Enqueue(new C.DeleteItem { UniqueID = uniqueId, Count = count });
         }
 
         public override void Show()

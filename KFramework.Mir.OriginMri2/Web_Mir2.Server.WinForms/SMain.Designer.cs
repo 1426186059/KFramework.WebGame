@@ -111,7 +111,6 @@ namespace Server
             gemToolStripMenuItem = new ToolStripMenuItem();
             conquestToolStripMenuItem = new ToolStripMenuItem();
             respawnsToolStripMenuItem = new ToolStripMenuItem();
-            heroesToolStripMenuItem = new ToolStripMenuItem();
             monsterTunerToolStripMenuItem = new ToolStripMenuItem();
             dropBuilderToolStripMenuItem = new ToolStripMenuItem();
             CharacterToolStripMenuItem = new ToolStripMenuItem();
@@ -625,7 +624,7 @@ namespace Server
             // 
             // systemToolStripMenuItem
             // 
-            systemToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { dragonSystemToolStripMenuItem, miningToolStripMenuItem, guildsToolStripMenuItem, fishingToolStripMenuItem, mailToolStripMenuItem, goodsToolStripMenuItem, refiningToolStripMenuItem, relationshipToolStripMenuItem, mentorToolStripMenuItem, gemToolStripMenuItem, conquestToolStripMenuItem, respawnsToolStripMenuItem, heroesToolStripMenuItem });
+            systemToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { dragonSystemToolStripMenuItem, miningToolStripMenuItem, guildsToolStripMenuItem, fishingToolStripMenuItem, mailToolStripMenuItem, goodsToolStripMenuItem, refiningToolStripMenuItem, relationshipToolStripMenuItem, mentorToolStripMenuItem, gemToolStripMenuItem, conquestToolStripMenuItem, respawnsToolStripMenuItem });
             systemToolStripMenuItem.Name = "systemToolStripMenuItem";
             systemToolStripMenuItem.Size = new Size(152, 22);
             systemToolStripMenuItem.Text = "系统";
@@ -701,12 +700,6 @@ namespace Server
             respawnsToolStripMenuItem.Name = "respawnsToolStripMenuItem";
             respawnsToolStripMenuItem.Size = new Size(139, 22);
             respawnsToolStripMenuItem.Text = "刷新点";
-            // 
-            // heroesToolStripMenuItem
-            // 
-            heroesToolStripMenuItem.Name = "heroesToolStripMenuItem";
-            heroesToolStripMenuItem.Size = new Size(139, 22);
-            heroesToolStripMenuItem.Text = "英雄";
             // 
             // monsterTunerToolStripMenuItem
             // 
@@ -857,7 +850,6 @@ namespace Server
         private ColumnHeader columnHeader5;
         private ColumnHeader columnHeader6;
         private ToolStripTextBox UpTimeLabel;
-        private ToolStripMenuItem heroesToolStripMenuItem;
         private ToolStripMenuItem CharacterToolStripMenuItem;
         private ToolStripMenuItem recipeToolStripMenuItem;
         private ToolStripMenuItem accountsToolStripMenuItem1;

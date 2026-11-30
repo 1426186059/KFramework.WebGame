@@ -88,7 +88,6 @@ namespace Server.MirEnvir
             GTMapList.Clear();
             GameshopLog.Clear();
             CustomCommands.Clear();
-            Heroes.Clear();
             MonsterCount = 0;
 
             LoadExcelConfig();
@@ -223,7 +222,6 @@ namespace Server.MirEnvir
             StartItems.Clear();
             Objects.Clear();
             Players.Clear();
-            Heroes.Clear();
             GTMapList.Clear();
 
             CleanUp();

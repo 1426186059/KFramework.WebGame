@@ -70,8 +70,6 @@ namespace Server.MirObjects
             BuyUsedKey = "[@BUYUSED]",
             BuyNewKey = "[@BUYNEW]",
             BuySellNewKey = "[@BUYSELLNEW]",
-            HeroCreateKey = "[@CREATEHERO]",
-            HeroManageKey = "[@MANAGEHERO]",
 
             TradeKey = "[TRADE]",
             RecipeKey = "[RECIPE]",
@@ -1223,21 +1221,6 @@ namespace Server.MirObjects
                         player.CheckItem(Goods[i]);
 
                     player.Enqueue(new S.NPCPearlGoods { List = Goods, Rate = PriceRate(player), Type = PanelType.Buy });
-                    break;
-                case HeroCreateKey:
-                    if (player.Info.Level < Settings.Hero_RequiredLevel)
-                    {
-                        player.ReceiveChat(LanguageMgr.Get("YouMustBeLevelToCreateHero", Settings.Hero_RequiredLevel), ChatType.System);
-                        break;
-                    }
-                    player.CanCreateHero = true;
-                    player.Enqueue(new S.HeroCreateRequest()
-                    {
-                        CanCreateClass = Settings.Hero_CanCreateClass
-                    });
-                    break;
-                case HeroManageKey:
-                    player.ManageHeroes();
                     break;
                 case GuildTerritoryKey:
                     player.GetGuildTerritories(0);

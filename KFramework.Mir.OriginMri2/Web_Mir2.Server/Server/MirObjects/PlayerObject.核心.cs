@@ -74,9 +74,6 @@ namespace Server.MirObjects
                 MyGuild = Envir.GetGuild(Info.GuildIndex);
             }
 
-            if (info.CurrentHeroIndex > 0)
-                CurrentHero = Envir.GetHeroInfo(info.CurrentHeroIndex);
-
             RefreshStats();
 
             if (HP == 0)
@@ -247,8 +244,6 @@ namespace Server.MirObjects
                 }
             }
 
-            if (HeroSpawned)
-                DespawnHero();
 
             for (int i = 0; i < Info.Magics.Count; i++)
             {
@@ -525,8 +520,6 @@ namespace Server.MirObjects
 
             UnSummonIntelligentCreature(SummonedCreatureType);
 
-            if (HeroSpawned)
-                DespawnHero();
 
             for (int i = Pets.Count - 1; i >= 0; i--)
             {
@@ -767,12 +760,6 @@ namespace Server.MirObjects
                 GainExp((uint)expPoint);
             }
 
-            if (HeroSpawned && !Hero.Dead)
-            {
-                expPoint = Hero.ReduceExp(amount, targetLevel);
-                expPoint = (int)(expPoint * Settings.ExpRate);
-                Hero.GainExp((uint)expPoint);
-            }
         }
         public override void GainExp(uint amount)
         {

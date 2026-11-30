@@ -608,8 +608,6 @@ namespace ServerPackets
 
         public LevelEffects LevelEffects;
 
-        public bool HasHero;
-        public HeroBehaviour HeroBehaviour;
         public UserItem[] Inventory, Equipment, QuestInventory;
         // 三种货币：金币/元宝/传奇币，均不区分绑定与非绑定（绑定也并入同一字段）
         public uint Gold, Credit, LegendCoin;
@@ -652,8 +650,6 @@ namespace ServerPackets
             MaxExperience = reader.ReadInt64();
 
             LevelEffects = (LevelEffects)reader.ReadUInt16();
-            HasHero = reader.ReadBoolean();
-            HeroBehaviour = (HeroBehaviour)reader.ReadByte();
 
             if (reader.ReadBoolean())
             {
@@ -736,8 +732,6 @@ namespace ServerPackets
             writer.Write(MaxExperience);
 
             writer.Write((ushort)LevelEffects);
-            writer.Write(HasHero);
-            writer.Write((byte)HeroBehaviour);
 
             writer.Write(Inventory != null);
             if (Inventory != null)
@@ -1091,29 +1085,6 @@ namespace ServerPackets
         }
     }
 
-    public sealed class ObjectHero : ObjectPlayer
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.ObjectHero; }
-        }
-
-        public string OwnerName;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            base.ReadPacket(reader);
-
-            OwnerName = reader.ReadString();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            base.WritePacket(writer);
-
-            writer.Write(OwnerName);
-        }
-    }
     public sealed class ObjectRemove : Packet
     {
         public override short Index
@@ -1317,28 +1288,6 @@ namespace ServerPackets
         protected override void WritePacket(BinaryWriter writer)
         {
             Info.Save(writer);
-        }
-    }
-    public sealed class NewHeroInfo : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.NewHeroInfo; }
-        }
-
-        public ClientHeroInformation Info;
-        public int StorageIndex = -1;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Info = new ClientHeroInformation(reader);
-            StorageIndex = reader.ReadInt32();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            Info.Save(writer);
-            writer.Write(StorageIndex);
         }
     }
     public sealed class NewChatItem : Packet
@@ -1776,14 +1725,12 @@ namespace ServerPackets
 
         public ulong UniqueID;
         public ushort Count;
-        public bool HeroItem = false;
         public bool Success;
 
         protected override void ReadPacket(BinaryReader reader)
         {
             UniqueID = reader.ReadUInt64();
             Count = reader.ReadUInt16();
-            HeroItem = reader.ReadBoolean();
             Success = reader.ReadBoolean();
         }
 
@@ -1791,57 +1738,6 @@ namespace ServerPackets
         {
             writer.Write(UniqueID);
             writer.Write(Count);
-            writer.Write(HeroItem);
-            writer.Write(Success);
-        }
-    }
-
-    public sealed class TakeBackHeroItem : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.TakeBackHeroItem; }
-        }
-
-        public int From, To;
-        public bool Success;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            From = reader.ReadInt32();
-            To = reader.ReadInt32();
-            Success = reader.ReadBoolean();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(From);
-            writer.Write(To);
-            writer.Write(Success);
-        }
-    }
-
-    public sealed class TransferHeroItem : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.TransferHeroItem; }
-        }
-
-        public int From, To;
-        public bool Success;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            From = reader.ReadInt32();
-            To = reader.ReadInt32();
-            Success = reader.ReadBoolean();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(From);
-            writer.Write(To);
             writer.Write(Success);
         }
     }
@@ -1901,7 +1797,6 @@ namespace ServerPackets
         public ushort Level;
         public string LoverName;
         public bool AllowObserve;
-        public bool IsHero = false;
 
         protected override void ReadPacket(BinaryReader reader)
         {
@@ -1921,7 +1816,6 @@ namespace ServerPackets
             Level = reader.ReadUInt16();
             LoverName = reader.ReadString();
             AllowObserve = reader.ReadBoolean();
-            IsHero = reader.ReadBoolean();
         }
 
         protected override void WritePacket(BinaryWriter writer)
@@ -1943,7 +1837,6 @@ namespace ServerPackets
             writer.Write(Level);
             writer.Write(LoverName);
             writer.Write(AllowObserve);
-            writer.Write(IsHero);
         }
     }
 
@@ -2668,27 +2561,6 @@ namespace ServerPackets
         }
     }
 
-    public sealed class HeroHealthChanged : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.HeroHealthChanged; }
-        }
-
-        public int HP, MP;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            HP = reader.ReadInt32();
-            MP = reader.ReadInt32();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(HP);
-            writer.Write(MP);
-        }
-    }
     public sealed class DeleteItem : Packet
     {
         public override short Index
@@ -2853,25 +2725,6 @@ namespace ServerPackets
         }
     }
 
-    public sealed class GainHeroExperience : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.GainHeroExperience; }
-        }
-
-        public uint Amount;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Amount = reader.ReadUInt32();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(Amount);
-        }
-    }
     public sealed class LevelChanged : Packet
     {
         public override short Index
@@ -2897,30 +2750,6 @@ namespace ServerPackets
         }
     }
 
-    public sealed class HeroLevelChanged : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.HeroLevelChanged; }
-        }
-
-        public ushort Level;
-        public long Experience, MaxExperience;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Level = reader.ReadUInt16();
-            Experience = reader.ReadInt64();
-            MaxExperience = reader.ReadInt64();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(Level);
-            writer.Write(Experience);
-            writer.Write(MaxExperience);
-        }
-    }
     public sealed class ObjectLeveled : Packet
     {
         public override short Index
@@ -3514,17 +3343,14 @@ namespace ServerPackets
         }
 
         public ClientMagic Magic;
-        public bool Hero;
         protected override void ReadPacket(BinaryReader reader)
         {
             Magic = new ClientMagic(reader);
-            Hero = reader.ReadBoolean();
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
             Magic.Save(writer);
-            writer.Write(Hero);
         }
     }
     public sealed class RemoveMagic : Packet
@@ -4608,26 +4434,6 @@ namespace ServerPackets
         }
     }
 
-    public sealed class HeroBaseStatsInfo : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.HeroBaseStatsInfo; }
-        }
-
-        public BaseStats Stats;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Stats = new BaseStats(reader);
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            Stats.Save(writer);
-        }
-    }
-
     public sealed class UserName : Packet
     {
         public override short Index { get { return (short)ServerPacketIds.UserName; } }
@@ -4909,309 +4715,6 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-        }
-    }
-
-    public sealed class HeroCreateRequest : Packet
-    {
-        public override short Index { get { return (short)ServerPacketIds.HeroCreateRequest; } }
-
-        public bool[] CanCreateClass;
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            int count = reader.ReadInt32();
-            CanCreateClass = new bool[count];
-            for (int i = 0; i < count; i++)
-                CanCreateClass[i] = reader.ReadBoolean();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(CanCreateClass.Length);
-            for (int i = 0; i < CanCreateClass.Length; i++)
-                writer.Write(CanCreateClass[i]);
-        }
-    }
-
-    public sealed class NewHero : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.NewHero; }
-        }
-
-        /*
-         * 0: Disabled.
-         * 1: Bad Character Name
-         * 2: Bad Gender
-         * 3: Bad Class
-         * 4: Max Heroes
-         * 5: Name Exists.
-         * */
-        public byte Result;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Result = reader.ReadByte();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(Result);
-        }
-    }
-
-    public sealed class HeroInformation : UserInformation
-    {
-        public bool AutoPot;
-        public byte AutoHPPercent;
-        public byte AutoMPPercent;
-        public int HPItemIndex;
-        public int MPItemIndex;
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.HeroInformation; }
-        }
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            ObjectID = reader.ReadUInt32();
-            Name = reader.ReadString();
-            Class = (MirClass)reader.ReadByte();
-            Gender = (MirGender)reader.ReadByte();
-            Level = reader.ReadUInt16();
-            Hair = reader.ReadByte();
-
-            HP = reader.ReadInt32();
-            MP = reader.ReadInt32();
-
-            Experience = reader.ReadInt64();
-            MaxExperience = reader.ReadInt64();
-
-            if (reader.ReadBoolean())
-            {
-                Inventory = new UserItem[reader.ReadInt32()];
-                for (int i = 0; i < Inventory.Length; i++)
-                {
-                    if (!reader.ReadBoolean()) continue;
-                    Inventory[i] = new UserItem(reader);
-                }
-            }
-
-            if (reader.ReadBoolean())
-            {
-                Equipment = new UserItem[reader.ReadInt32()];
-                for (int i = 0; i < Equipment.Length; i++)
-                {
-                    if (!reader.ReadBoolean()) continue;
-                    Equipment[i] = new UserItem(reader);
-                }
-            }
-
-            int count = reader.ReadInt32();
-
-            for (int i = 0; i < count; i++)
-            {
-                Magics.Add(new ClientMagic(reader));
-            }
-
-            AutoPot = reader.ReadBoolean();
-            AutoHPPercent = reader.ReadByte();
-            AutoMPPercent = reader.ReadByte();
-            HPItemIndex = reader.ReadInt32();
-            MPItemIndex = reader.ReadInt32();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(ObjectID);
-            writer.Write(Name);
-            writer.Write((byte)Class);
-            writer.Write((byte)Gender);
-            writer.Write(Level);
-            writer.Write(Hair);
-
-            writer.Write(HP);
-            writer.Write(MP);
-
-            writer.Write(Experience);
-            writer.Write(MaxExperience);
-
-            writer.Write(Inventory != null);
-            if (Inventory != null)
-            {
-                writer.Write(Inventory.Length);
-                for (int i = 0; i < Inventory.Length; i++)
-                {
-                    writer.Write(Inventory[i] != null);
-                    if (Inventory[i] == null) continue;
-
-                    Inventory[i].Save(writer);
-                }
-
-            }
-
-            writer.Write(Equipment != null);
-            if (Equipment != null)
-            {
-                writer.Write(Equipment.Length);
-                for (int i = 0; i < Equipment.Length; i++)
-                {
-                    writer.Write(Equipment[i] != null);
-                    if (Equipment[i] == null) continue;
-
-                    Equipment[i].Save(writer);
-                }
-            }
-
-            writer.Write(Magics.Count);
-            for (int i = 0; i < Magics.Count; i++)
-            {
-                Magics[i].Save(writer);
-            }
-
-            writer.Write(AutoPot);
-            writer.Write(AutoHPPercent);
-            writer.Write(AutoMPPercent);
-            writer.Write(HPItemIndex);
-            writer.Write(MPItemIndex);
-        }
-    }
-
-    public sealed class UpdateHeroSpawnState : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.UpdateHeroSpawnState; }
-        }
-
-        public HeroSpawnState State;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            State = (HeroSpawnState)reader.ReadByte();
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write((byte)State);
-        }
-    }
-    public sealed class UnlockHeroAutoPot : Packet
-    {
-        public override short Index { get { return (short)ServerPacketIds.UnlockHeroAutoPot; } }
-        protected override void ReadPacket(BinaryReader reader) { }
-        protected override void WritePacket(BinaryWriter writer) { }
-    }
-
-    public sealed class SetAutoPotValue : Packet
-    {
-        public override short Index { get { return (short)ServerPacketIds.SetAutoPotValue; } }
-
-        public Stat Stat;
-        public uint Value;
-        protected override void ReadPacket(BinaryReader reader) 
-        {
-            Stat = (Stat)reader.ReadByte();
-            Value = reader.ReadUInt32();
-        }
-        protected override void WritePacket(BinaryWriter writer) 
-        {
-            writer.Write((byte)Stat);
-            writer.Write(Value);
-        }
-    }
-
-    public sealed class SetAutoPotItem : Packet
-    {
-        public override short Index { get { return (short)ServerPacketIds.SetAutoPotItem; } }
-
-        public MirGridType Grid;
-        public int ItemIndex;
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Grid = (MirGridType)reader.ReadByte();
-            ItemIndex = reader.ReadInt32();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write((byte)Grid);
-            writer.Write(ItemIndex);
-        }
-    }
-
-    public sealed class SetHeroBehaviour : Packet
-    {
-        public override short Index { get { return (short)ServerPacketIds.SetHeroBehaviour; } }
-
-        public HeroBehaviour Behaviour;
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Behaviour = (HeroBehaviour)reader.ReadByte();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write((byte)Behaviour);
-        }
-    }
-
-    public sealed class ManageHeroes : Packet
-    {
-        public int MaximumCount;
-        public ClientHeroInformation CurrentHero;
-        public ClientHeroInformation[] Heroes;
-        public override short Index { get { return (short)ServerPacketIds.ManageHeroes; } }
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            MaximumCount = reader.ReadInt32();
-
-            if (reader.ReadBoolean())
-                CurrentHero = new ClientHeroInformation(reader);
-
-            if (reader.ReadBoolean())
-            {
-                int count = reader.ReadInt32();
-                Heroes = new ClientHeroInformation[count];
-                for (int i = 0; i < count; i++)
-                {
-                    if (reader.ReadBoolean())
-                        Heroes[i] = new ClientHeroInformation(reader);
-                }
-            }
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(MaximumCount);
-
-            writer.Write(CurrentHero != null);
-            if (CurrentHero != null)
-                CurrentHero.Save(writer);
-
-            writer.Write(Heroes != null);
-            if (Heroes != null)
-            {
-                writer.Write(Heroes.Length);
-                for (int i = 0; i < Heroes.Length; i++)
-                {
-                    writer.Write(Heroes[i] != null);
-                    if (Heroes[i] != null)
-                        Heroes[i].Save(writer);
-                }
-            }
-        }
-    }
-
-    public sealed class ChangeHero : Packet
-    {
-        public override short Index { get { return (short)ServerPacketIds.ChangeHero; } }
-
-        public int FromIndex;
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            FromIndex = reader.ReadInt32();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write(FromIndex);
         }
     }
 
