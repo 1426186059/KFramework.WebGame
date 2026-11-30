@@ -18,7 +18,7 @@ namespace Client.MirScenes.Dialogs
     /// + 技能点 + 经验条 + 右侧"设置/清空"按钮。
     /// 数字键绑定逻辑（用户要求整合）：点每行"设置/清空"→ 弹 SkillHotKeyPop(数字键面板=AssignKeyPanel)，
     /// 该技能若已在快捷栏则显示"清空"并可直接解绑。与 JS RolePop_jnRender.onTouch→uim.show(773) 一致。
-    /// 主角快捷栏 key = 1..16（对应数字键面板 slot 0..15），英雄走 CharacterDialog，与本类无关。
+    /// 快捷栏 key = 1..16（对应数字键面板 slot 0..15）。
     /// </summary>
     public sealed class CharacterSkillDialog : MirImageControl
     {
@@ -311,7 +311,7 @@ namespace Client.MirScenes.Dialogs
         {
             public Action<ClientMagic> OnAssignKey;
             private readonly MirImageControl _icon;
-            private readonly MirLabel _name, _level, _point, _state;
+            private readonly MirLabel _name, _level, _point, _state, _key;
             private readonly MirImageControl _expBar, _levelBar, _dim;
             private ClientMagic _magic;
 
@@ -364,6 +364,20 @@ namespace Client.MirScenes.Dialogs
                     DrawFormat = new TextStyle(TextAnchor.MiddleLeft), NotControl = true,
                 };
 
+                // 技能图标右下角显示当前实际绑定的快捷键（跟随按键设置变化）。
+                _key = new MirLabel
+                {
+                    Parent = this,
+                    Location = new Point(12, 51),
+                    Size = new Size(56, 16),
+                    Font = FontConst.F10,
+                    ForeColour = CommonColor.White,
+                    OutLine = true,
+                    OutLineColour = CommonColor.Black,
+                    DrawFormat = new TextStyle(TextAnchor.LowerRight),
+                    NotControl = true,
+                };
+
                 // "设置"文字（JS txt_state @234,50，带下划线）：只有点它才弹技能快捷键面板。
                 _state = new MirLabel
                 {
@@ -410,6 +424,7 @@ namespace Client.MirScenes.Dialogs
                 _level.ForeColour = LearnColour;
                 _point.Text = learned ? magic.Experience.ToString() : "未学习";
                 _point.ForeColour = learned ? CommonColor.LightGray : UnlearnColour;
+                _key.Text = GetSkillKeyName(magic.Key);
                 _expBar.Visible = learned;
                 _dim.Visible = !learned;
 
@@ -421,6 +436,26 @@ namespace Client.MirScenes.Dialogs
                     bool assigned = GameScene.User != null && GameScene.User.Magics.Exists(m => m.Key > 0 && m.Spell == magic.Spell);
                     _state.Text = assigned ? "清空" : "设置";
                 }
+            }
+
+            private static string GetSkillKeyName(byte key)
+            {
+                if (key == 0)
+                {
+                    return string.Empty;
+                }
+
+                KeybindOptions option = key <= 8
+                    ? KeybindOptions.Bar1Skill1 + (key - 1)
+                    : KeybindOptions.Bar2Skill1 + (key - 9);
+
+                string text = CMain.InputKeys.GetKey(option);
+                if (string.IsNullOrEmpty(text))
+                {
+                    return string.Empty;
+                }
+
+                return text.Replace("Digit", string.Empty).Replace("Numpad", "Num").Replace(" + ", "+");
             }
         }
     }
@@ -1142,20 +1177,18 @@ namespace Client.MirScenes.Dialogs
     // 技能描述（从原 MagicButton.Update 的 switch 提取，供技能栏/技能面板共用）
     public static class SkillDescriptionHelper
     {
-        /// <summary>被动技能：不能也不该绑定技能快捷键（与 GameScene.UseSpell 的被动 return 列表一致）。</summary>
+        /// <summary>被动技能：不能也不该绑定技能快捷键，统一按 GameScene 的权威被动列表判定。</summary>
         public static bool IsPassive(ClientMagic magic)
         {
-            Spell spell = EffectSpellOf(magic);
-            if (spell == Spell.无) spell = magic.Spell;
-            return IsPassive(spell);
+            return GameScene.IsPassiveMagic(magic);
         }
         public static bool IsPassive(Spell spell)
         {
             switch (spell)
             {
                 case Spell.基本剑术: // 基本剑术
-                case Spell.精神力战法: // 精神力战法
                 case Spell.攻杀剑术: // 攻杀剑术
+                    return true;
                 default:
                     return false;
             }
