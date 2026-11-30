@@ -103,10 +103,15 @@ namespace Client.MirObjects
             // 原始传奇 CDN 独立图集：分层复合（法阵→足迹→坐骑→翅膀→身体→武器→旋光→称号→徽记），每层一个 origin model/{n}。
             // 身体/武器来自 cm.item[col17]（装扮/幻武可覆盖）；装扮类来自 cm.title[id].model。
             // 纯线上：origin 未就绪/缺失时不再回落 .Lib，直接跳过模型绘制（仅保留通用特效层）。
-            // 野蛮冲撞的 origin 绘制必须把 OffSetMove 加回去：Process 把 Movement 回退到起点，
-            // 逐帧位移全在 OffSetMove 里；不加就会整段停在起点、终点再瞬移。
+            // 玩家本体始终留在屏幕中心（和走路一致）；冲撞位移体现在 OffSetMove 里让地图滚动。
+            // 拖影则按同一位移的反方向后退，形成身后的残影，不会把角色画离屏幕中心。
             bool isDashDraw = CurrentAction == MirAction.DashL || CurrentAction == MirAction.DashR;
-            Point drawLocation = isDashDraw ? DrawLocation.Add(OffSetMove) : DrawLocation;
+            Point dashPixelOffset = Point.Zero;
+            if (isDashDraw)
+            {
+                TryGetDashPixelOffset(out dashPixelOffset);
+            }
+            Point drawLocation = DrawLocation;
             if (_originModel > 0)
             {
                 int action = Mir2OriginObjectLibrary.MapAction(CurrentAction);
@@ -114,6 +119,12 @@ namespace Client.MirObjects
                 // 原始传奇 5 方向精灵：逻辑方向 5/6/7（左下/左/左上）复用右侧真帧 3/2/1，绘制时需水平翻转。
                 bool mirror = (int)Direction >= 5;
                 KFramework.MonoGame.SpriteEffects fx = mirror ? KFramework.MonoGame.SpriteEffects.FlipHorizontally : KFramework.MonoGame.SpriteEffects.None;
+
+                if (isDashDraw && DashSteps > 0)
+                {
+                    DrawDashTrail(action, dir, fx, dashPixelOffset);
+                }
+
                 // 局部：绘制一个 origin 层（请求+锚定绘制）。每层用自己的 standx/standy（来自 2config.modelInfo），
                 // 各部件按自身枢轴对齐角色点、自然合成正确人形；不强制共享单一枢轴
                 // （之前强制成盔甲注册点会把武器/护肩等彼此错开，模型“散架/画歪”）。
@@ -267,6 +278,47 @@ namespace Client.MirObjects
             }
         }
 
+
+        private void DrawDashTrail(int action, int dir, KFramework.MonoGame.SpriteEffects fx, Point dashPixelOffset)
+        {
+            int bodyModel = _originModel;
+            int hairModel = PlayerHairModel();
+            int weaponModel = PlayerWeaponModel();
+
+            int standX, standY;
+            int baseBody = Gender == MirGender.Female ? 9002 : 9001;
+            if (!Mir2OriginObjectLibrary.TryGetStand(bodyModel, action, out standX, out standY)
+                && !Mir2OriginObjectLibrary.TryGetStand(baseBody, action, out standX, out standY))
+            {
+                Mir2OriginObjectLibrary.TryGetStand(9001, action, out standX, out standY);
+            }
+
+            // 不按时间采样快照，而是按当前真实冲撞位移反推 4 个等比位置：
+            // 每帧都重新算，天然丝滑；本体随后不透明地覆盖在最前面，不会把角色画透明。
+            for (int k = 4; k >= 1; k--)
+            {
+                float t = 1f - k * 0.2f;
+                Point trailLocation = DrawLocation.Add(new Point((int)(-dashPixelOffset.X * t), (int)(-dashPixelOffset.Y * t)));
+                int trailFrame = Math.Max(0, FrameIndex - k);
+                KFramework.MonoGame.Color trailColour = CommonColor.FromArgb(140 - k * 22, 255, 255, 255);
+
+                void DrawTrailLayer(int model)
+                {
+                    if (model <= 0 || Mir2OriginObjectLibrary.IsMissing(Mir2ObjectKind.Player, model, action, dir))
+                    {
+                        return;
+                    }
+
+                    Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Player, model, action, dir, trailFrame,
+                        trailLocation.X, trailLocation.Y, trailColour, fx,
+                        standX: standX, standY: standY);
+                }
+
+                DrawTrailLayer(bodyModel);
+                DrawTrailLayer(hairModel);
+                DrawTrailLayer(weaponModel);
+            }
+        }
 
         public override void DrawBlend()
         {

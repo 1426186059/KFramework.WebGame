@@ -744,6 +744,33 @@ namespace Client.MirObjects
         /// 拆成起手(PlayOriginCastEffects)/命中飞行(PlayOriginHitEffects)两段，分别在施法动作起始/释放帧调用，
         /// 保证时序与原始一致。查不到 skillEffects 时返回 false，让调用方回退旧 switch。
         /// </summary>
+        /// <summary>野蛮冲撞当前帧相对起点的像素位移（正向=角色前进方向）。</summary>
+        private bool TryGetDashPixelOffset(out Point offset)
+        {
+            offset = Point.Zero;
+            if (CurrentAction != MirAction.DashL && CurrentAction != MirAction.DashR)
+            {
+                return false;
+            }
+
+            Point dashStart = DashStartLocation;
+            if ((dashStart.X == 0 && dashStart.Y == 0) || dashStart == CurrentLocation)
+            {
+                dashStart = Functions.PointMove(CurrentLocation, Direction, -DashSteps);
+            }
+
+            float progress = (FrameIndex + 1f) / Math.Max(1, Frame == null ? 1 : Frame.Count);
+            if (progress > 1f)
+            {
+                progress = 1f;
+            }
+
+            offset = new Point(
+                (int)((CurrentLocation.X - dashStart.X) * MapControl.CellWidth * progress),
+                (int)((CurrentLocation.Y - dashStart.Y) * MapControl.CellHeight * progress));
+            return true;
+        }
+
         public override void Process()
         {
             bool update = CMain.Time >= NextMotion || GameScene.CanMove;
@@ -838,6 +865,12 @@ namespace Client.MirObjects
                     }
 
                     OffSetMove = new Point(OffSetMove.X % 2 + OffSetMove.X, OffSetMove.Y % 2 + OffSetMove.Y);
+                    if ((CurrentAction == MirAction.DashL || CurrentAction == MirAction.DashR)
+                        && TryGetDashPixelOffset(out Point dashOffset))
+                    {
+                        // 玩家本体保持屏幕中心，地图/其它实体按相反方向滚动，跟普通走路一致。
+                        OffSetMove = new Point(-dashOffset.X, -dashOffset.Y);
+                    }
                     break;
                 default:
                     OffSetMove = Point.Zero;

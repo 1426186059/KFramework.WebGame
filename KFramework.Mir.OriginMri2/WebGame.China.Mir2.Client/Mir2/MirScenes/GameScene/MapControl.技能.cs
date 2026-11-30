@@ -219,6 +219,13 @@ public sealed partial class MapControl
 
         GameScene.LogTime = CMain.Time + Globals.LogDelay;
 
+        // 野蛮冲撞的服务端分支在通用尾部之前 return，以前客户端 CastTime 不更新，
+        // 按住技能键时每 100ms 就会再发一次。这里先本地锁 CD，随后服务端 S.MagicCast 再校准。
+        if (magic.Spell == Spell.野蛮冲撞)
+        {
+            magic.CastTime = CMain.Time;
+        }
+
         if (actor == User)
         {
             User.QueuedAction = new QueuedAction { Action = MirAction.Spell, Direction = dir, Location = User.CurrentLocation, Params = new List<object>() };
@@ -397,8 +404,12 @@ public sealed partial class MapControl
             return true;
         }
 
-        // 随攻击技能 / 被动兜底：单独方法设置预备，等挥刀那一刀 C.UseSkill 携带。
+        // 随攻击技能 / 被动兜底：设置预备后必须立刻排挥刀动作。
+        // 之前这里只 SetAutoLastSpell 并返回 false，ProcessAutoFight 会继续按 1 格普攻距离判断，
+        // 目标在 2~4 格时直接去追击，等贴上才挥刀，看起来就是"先僵住 1 秒再劈砍"。
         SetAutoLastSpell(picked);
-        return false;
+        MirDirection face = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
+        User.QueuedAction = new QueuedAction { Action = MirAction.Attack1, Direction = face, Location = User.CurrentLocation };
+        return true;
     }
 }

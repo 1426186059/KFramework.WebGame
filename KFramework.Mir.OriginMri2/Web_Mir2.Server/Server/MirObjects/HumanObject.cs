@@ -3540,6 +3540,9 @@ namespace Server.MirObjects
                 case Spell.野蛮冲撞: // 野蛮冲撞
                     ShoulderDash(magic, target);
                     magic.CastTime = Envir.Time;  // 位移技能不走通用尾部，需在此记 CD 起始
+                    // 必须显式回 S.MagicCast：这个分支在通用尾部 return，否则客户端 CastTime 永远是 0，
+                    // 按住技能键时每 100ms 会重新发起一次冲撞，表现为"自己自动冲撞"。
+                    Enqueue(new S.MagicCast { Spell = spell });
                     return;
                 case Spell.地狱雷光: // 地狱雷光
                 case Spell.狂雷紫电: // 狂雷紫电
