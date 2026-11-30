@@ -1150,12 +1150,18 @@ namespace Client.MirScenes
                 // 不再是 SendSpellToggle 开关；服务端按 5config 的 handlerType/Aoe 结算。
                 // handlerType 取值见本文件 IsPassiveMagic 上方注释（1=标准伤害/10=刺杀/12=开天逐日/13=纯被动/14=攻杀被动等）。
                 default:
-                    // "下一击技能"（刺杀/烈火/半月，服务端 Attack switch 支持的主动技能）：
-                    // 配置表 passive=0 是主动技能，但 action=0（随攻击施放），所以按技能键只预备、
-                    // 不设 NextMagic —— 等攻击那一刻由 ApplyAttackSpell 塞进 C.UseSkill，服务端按 switch 真正结算。
-                    // 开天斩/逐日(handlerType=12) 服务端走 Magic() 独立结算，不在此列，走下面 C.UseSkill。
+                    // "下一击技能"（刺杀/烈火/半月/开天/逐日/十步）：
+                    // 配置表 passive=0、action=0（随攻击施放），按技能键只预备、不设 NextMagic ——
+                    // 等攻击那一刻由 ApplyAttackSpell 塞进 C.UseSkill，服务端按 switch 真正结算。
+                    // 必须在这里过 CD/MP：以前没判，逐日 CD 中按键仍会写 LastUsedSpell，
+                    // 下一刀照发请求，服务端降级普攻，看起来就像技能没 CD。
                     if (IsNextAttackSpell(effectSpell))
                     {
+                        if (!GameScene.IsMagicReady(magic, actor.MP))
+                        {
+                            break;
+                        }
+
                         if (actor == User)
                         {
                             User.LastUsedSpell = magic.Spell;

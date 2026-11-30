@@ -1103,9 +1103,13 @@ namespace Client.MirObjects
 
             if (User.LastUsedSpell != Spell.无 && CMain.Time - User.LastUsedSpellTime <= UserObject.LastAttackSkillWindow)
             {
-                Spell = User.LastUsedSpell;
-                SpellLevel = User.GetMagic(Spell)?.Level ?? 0;
-                User.LastUsedSpell = Spell.无; // 只影响第一下
+                ClientMagic prepared = User.GetMagic(User.LastUsedSpell);
+                if (prepared != null && GameScene.IsMagicReady(prepared, User.MP))
+                {
+                    Spell = User.LastUsedSpell;
+                    SpellLevel = prepared.Level;
+                }
+                User.LastUsedSpell = Spell.无; // 只影响第一下，CD/MP 不就绪也消费掉，不留给下一刀
                 return;
             }
 

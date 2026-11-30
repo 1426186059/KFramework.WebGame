@@ -97,8 +97,6 @@ namespace Client.MirObjects
         {
             DrawBehindEffects(Settings.Effect);
 
-            DrawDashGhosts();
-
             float oldOpacity = DXManager.Opacity;
             if (Hidden && !DXManager.Blending) DXManager.SetOpacity(0.5F);
 
@@ -106,7 +104,7 @@ namespace Client.MirObjects
             // 身体/武器来自 cm.item[col17]（装扮/幻武可覆盖）；装扮类来自 cm.title[id].model。
             // 纯线上：origin 未就绪/缺失时不再回落 .Lib，直接跳过模型绘制（仅保留通用特效层）。
             // 野蛮冲撞的 origin 绘制必须把 OffSetMove 加回去：Process 把 Movement 回退到起点，
-            // 逐帧位移全在 OffSetMove 里；不加就会整段停在起点、终点再瞬移，残影也全叠在同一格看不见。
+            // 逐帧位移全在 OffSetMove 里；不加就会整段停在起点、终点再瞬移。
             bool isDashDraw = CurrentAction == MirAction.DashL || CurrentAction == MirAction.DashR;
             Point drawLocation = isDashDraw ? DrawLocation.Add(OffSetMove) : DrawLocation;
             if (_originModel > 0)
@@ -269,66 +267,6 @@ namespace Client.MirObjects
             }
         }
 
-
-        private void DrawDashGhosts()
-        {
-            if (_dashGhosts.Count == 0 || _originModel <= 0)
-            {
-                return;
-            }
-
-            bool oldBlending = DXManager.Blending;
-            float oldBlendingRate = DXManager.BlendingRate;
-            var oldBlendingMode = DXManager.BlendingMode;
-
-            int action = Mir2OriginObjectLibrary.MapAction(CurrentAction);
-            int bodyModel = _originModel;
-            int hairModel = PlayerHairModel();
-            int weaponModel = PlayerWeaponModel();
-
-            for (int i = 0; i < _dashGhosts.Count; i++)
-            {
-                DashGhostFrame ghost = _dashGhosts[i];
-                float life = 1f - (CMain.Time - ghost.Time) / (float)DashGhostLife;
-                if (life <= 0f)
-                {
-                    continue;
-                }
-
-                DXManager.SetBlend(true, 0.55f * life, oldBlendingMode);
-
-                int dir = Mir2OriginObjectLibrary.GetDir(Mir2OriginObjectLibrary.DefaultTotalDir, (int)ghost.Direction);
-                bool mirror = (int)ghost.Direction >= 5;
-                KFramework.MonoGame.SpriteEffects effects = mirror
-                    ? KFramework.MonoGame.SpriteEffects.FlipHorizontally
-                    : KFramework.MonoGame.SpriteEffects.None;
-
-                int standX, standY;
-                if (!Mir2OriginObjectLibrary.TryGetStand(bodyModel, action, out standX, out standY))
-                {
-                    standX = 0;
-                    standY = 0;
-                }
-
-                void DrawGhostLayer(int model)
-                {
-                    if (model <= 0 || Mir2OriginObjectLibrary.IsMissing(Mir2ObjectKind.Player, model, action, dir))
-                    {
-                        return;
-                    }
-
-                    Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Player, model, action, dir, ghost.Frame,
-                        ghost.Location.X, ghost.Location.Y, DrawColour, effects,
-                        standX: standX, standY: standY);
-                }
-
-                DrawGhostLayer(bodyModel);
-                DrawGhostLayer(hairModel);
-                DrawGhostLayer(weaponModel);
-            }
-
-            DXManager.SetBlend(oldBlending, oldBlendingRate, oldBlendingMode);
-        }
 
         public override void DrawBlend()
         {

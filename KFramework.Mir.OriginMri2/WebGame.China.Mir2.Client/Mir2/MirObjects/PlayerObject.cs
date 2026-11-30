@@ -36,17 +36,6 @@ namespace Client.MirObjects
         // 起手施法时的真实起点（服务端终点包到达前，CurrentLocation 可能已被心跳同步到终点）。
         public Point DashStartLocation;
 
-        private struct DashGhostFrame
-        {
-            public Point Location;
-            public int Frame;
-            public MirDirection Direction;
-            public long Time;
-            public long Expire;
-        }
-        private const long DashGhostLife = 260;
-        private readonly System.Collections.Generic.List<DashGhostFrame> _dashGhosts = new();
-
         // 各层【页游 id】（服务端在 ObjectPlayer 下发）。0 = 走裸身/不绘制回退。
         // 身体/武器来自 cm.item[col17]；装扮类(装扮/幻武/足迹/称号/徽记/法阵/旋光)来自 cm.title[id].model。
         protected int _pgArmour, _pgWeapon, _pgWing, _pgMount;
@@ -869,12 +858,6 @@ namespace Client.MirObjects
                 DrawLocation.Offset(-OffSetMove.X, -OffSetMove.Y);
             }
 
-            PruneDashGhosts();
-            if (DashSteps > 0 && (CurrentAction == MirAction.DashL || CurrentAction == MirAction.DashR))
-            {
-                RecordDashGhost();
-            }
-
             if (BodyLibrary != null && update)
             {
                 FinalDrawLocation = DrawLocation.Add(BodyLibrary.GetOffSet(DrawFrame));
@@ -905,38 +888,6 @@ namespace Client.MirObjects
             }
         }
 
-        private void PruneDashGhosts()
-        {
-            for (int i = _dashGhosts.Count - 1; i >= 0; i--)
-            {
-                if (CMain.Time >= _dashGhosts[i].Expire)
-                {
-                    _dashGhosts.RemoveAt(i);
-                }
-            }
-        }
-
-        private void RecordDashGhost()
-        {
-            if (_dashGhosts.Count > 0 && CMain.Time - _dashGhosts[_dashGhosts.Count - 1].Time < 45)
-            {
-                return;
-            }
-
-            _dashGhosts.Add(new DashGhostFrame
-            {
-                Location = DrawLocation.Add(OffSetMove),
-                Frame = FrameIndex,
-                Direction = Direction,
-                Time = CMain.Time,
-                Expire = CMain.Time + DashGhostLife
-            });
-
-            while (_dashGhosts.Count > 5)
-            {
-                _dashGhosts.RemoveAt(0);
-            }
-        }
     }
 
 
