@@ -350,12 +350,12 @@ namespace Client.MirScenes.Dialogs
                 {
                     Parent = this,
                     AtlasNameKey = RoleSheet + "#role_jn_img0",
-                    Location = new Point(200, 12),
+                    Location = new Point(190, 12),
                     NotControl = true,
                 };
                 _level = new MirLabel
                 {
-                    Parent = this, Location = new Point(230, 7), Size = new Size(42, 30),
+                    Parent = this, Location = new Point(220, 7), Size = new Size(42, 30),
                     DrawFormat = new TextStyle(TextAnchor.MiddleCenter), NotControl = true,
                 };
                 _point = new MirLabel
@@ -424,7 +424,23 @@ namespace Client.MirScenes.Dialogs
                 _name.ForeColour = learned ? LearnColour : UnlearnColour;
                 _level.Text = !learned ? string.Empty : maxed ? "Max" : magic.Level.ToString();
                 _level.ForeColour = LearnColour;
-                _point.Text = !learned ? "未学习" : maxed ? "-" : magic.Experience.ToString();
+
+                string expText;
+                if (!learned)
+                {
+                    expText = "未学习";
+                }
+                else if (maxed)
+                {
+                    expText = "-";
+                }
+                else
+                {
+                    ushort needExp = magic.GetNeedExperience(magic.Level);
+                    expText = needExp > 0 ? $"{magic.Experience}/{needExp}" : magic.Experience.ToString();
+                }
+
+                _point.Text = expText;
                 _point.ForeColour = learned ? CommonColor.LightGray : UnlearnColour;
                 _key.Text = GetSkillKeyName(magic.Key);
                 _expBar.Visible = learned;
