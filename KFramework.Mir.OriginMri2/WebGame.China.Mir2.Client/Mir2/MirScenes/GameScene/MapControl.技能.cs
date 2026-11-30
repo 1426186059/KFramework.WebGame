@@ -299,12 +299,12 @@ public sealed partial class MapControl
     {
         List<ClientMagic> castCandidates = new List<ClientMagic>();
         List<ClientMagic> nextAttackCandidates = new List<ClientMagic>();
-        List<ClientMagic> passiveCandidates = new List<ClientMagic>();
 
         foreach (ClientMagic magic in User.Magics)
         {
-            // 5config.isshow=0 的隐藏副本不参与自动战斗，否则逐日/开天会走 C.UseSkill 播施法动作。
-            if (magic.IsHiddenOriginal) continue;
+            // 原始配置两道总闸：isshow=1 才显示/生效，isAuto=1 才允许自动战斗选用。
+            // 不再硬编码神龙系列/普通攻击等 id，全部由 5config.skill 决定。
+            if (magic.IsHiddenOriginal || !magic.IsAuto) continue;
 
             // 统一口径：已学 + CD 转好 + MP 足够，所有技能都先过这一关。
             if (!GameScene.IsMagicReady(magic, User.MP)) continue;
@@ -314,20 +314,13 @@ public sealed partial class MapControl
 
             if (GameScene.IsPassiveMagic(magic))
             {
-                // 被动技能不能主动施放；只有"随普攻触发伤害"的被动(攻杀)才收进兜底候选，
-                // 其余纯属性/状态被动(基本剑术/狮子吼等)不参与攻击选择。
-                if (GameScene.IsAttackTriggerPassive(magic)
-                    && Functions.InRange(User.CurrentLocation, target.CurrentLocation, Math.Max(1, (int)magic.Range)))
-                {
-                    passiveCandidates.Add(magic);
-                }
+                // 纯被动不主动发包；攻杀由服务端掷骰授权 Slaying，ApplyAttackSpell 在挥刀时自动借用。
                 continue;
             }
 
             if (GameScene.IsNextAttackSpell(magic.Spell))
             {
-                // 随攻击施放的主动技能：passive=0、action=0，不独立施法。
-                // 必须按 releaseDis 判定能否打到：逐日/开天 4 格、刺杀 2 格，不再贴到 1 格才用。
+                // 随攻击施放的主动技能：必须按 releaseDis 判定能否打到：逐日/开天 4 格、刺杀 2 格。
                 if (Functions.InRange(User.CurrentLocation, target.CurrentLocation, Math.Max(1, (int)magic.Range)))
                 {
                     nextAttackCandidates.Add(magic);
@@ -351,9 +344,7 @@ public sealed partial class MapControl
 
         ClientMagic picked = PickBySkillOrder(castCandidates);
         if (picked != null) return picked;
-        picked = PickBySkillOrder(nextAttackCandidates);
-        if (picked != null) return picked;
-        return PickBySkillOrder(passiveCandidates); // 被动兜底，没有则返回 null
+        return PickBySkillOrder(nextAttackCandidates);
     }
 
     /// <summary>

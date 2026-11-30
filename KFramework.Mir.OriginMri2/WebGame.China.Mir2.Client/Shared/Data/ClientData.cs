@@ -119,6 +119,16 @@ public class ClientMagic
         }
     }
 
+    /// <summary>原始 5config.skill.isAuto：1=允许自动战斗选用。</summary>
+    public bool IsAuto
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill != null && _skill.isAuto == 1;
+        }
+    }
+
     public ClientMagic() { }
 
     public ClientMagic(BinaryReader reader)

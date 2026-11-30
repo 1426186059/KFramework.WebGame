@@ -252,6 +252,10 @@ public class SkillTable
     // 是否触发公共冷却：1=触发。
     [JsonPropertyName("commonCd")]
     public int commonCd { get; set; }
+
+    // 是否允许自动战斗选用：1=允许（5config.skill.isAuto）。
+    [JsonPropertyName("isAuto")]
+    public int isAuto { get; set; }
 }
 
 /// <summary>整个 5config 分片 JSON 的 DTO；字典键保持原始 JSON 的字符串形态。</summary>

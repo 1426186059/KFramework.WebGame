@@ -1052,16 +1052,6 @@ namespace Client.MirScenes
         }
 
         /// <summary>
-        /// 被动技能里唯一能"随普攻触发额外伤害"的：攻杀剑术(id=11021, handlerType=14, passive=1)。
-        /// 其余被动（基本剑术/狮子吼/困龙诀等 handlerType=13）只提供属性加成或状态，不产生攻击伤害，
-        /// 不能作为自动战斗的攻击兜底。magic.Spell 对玩家技能就是原始配置 id。
-        /// </summary>
-        internal static bool IsAttackTriggerPassive(ClientMagic magic)
-        {
-            return magic != null && (int)magic.Spell == 11021;
-        }
-
-        /// <summary>
         /// 技能是否"可用"的统一口径：已解锁(MaxLevel>0) + CD 转好 + MP 足够。
         /// 自动战斗挑技能、手动普攻的攻杀兜底都走这里，避免两处判断漂移。
         /// Delay 是技能施法/CD 时长，CastTime 是上次按下/回包的时刻，二者相加为下次可用时刻。
