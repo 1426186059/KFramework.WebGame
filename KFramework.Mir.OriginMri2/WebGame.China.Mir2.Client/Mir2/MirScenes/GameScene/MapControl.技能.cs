@@ -98,6 +98,15 @@ public sealed partial class MapControl
         return false;
     }
 
+    /// <summary>自动战斗已排好随攻击技能的这一刀：不能被下一帧追击/移动指令覆盖。</summary>
+    private static bool IsNextAttackPending()
+    {
+        if (User == null || User.QueuedAction == null) return false;
+        if (User.QueuedAction.Action != MirAction.Attack1) return false;
+        return User.LastUsedSpell != Spell.无
+               && CMain.Time - User.LastUsedSpellTime <= UserObject.LastAttackSkillWindow;
+    }
+
     public void UseMagic(ClientMagic magic, UserObject actor)
     {
         if (actor.Poison.HasFlag(PoisonType.Stun))

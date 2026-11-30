@@ -1716,6 +1716,10 @@ public sealed partial class MapControl : MirControl
 
         if (target != null && !target.Dead && Functions.InRange(target.CurrentLocation, User.CurrentLocation, AutoFightSearchRange))
         {
+            // 上一帧已经排好刺杀/逐日/开天这一刀时，本帧不能再按“目标不在 1 格内”去追击，
+            // 否则 QueuedAction 会被 Running 覆盖，服务端收到的就是朝空方向挥刀。
+            if (IsNextAttackPending()) return;
+
             // 先按技能自身 releaseDis 尝试施法：逐日/开天 4 格、刺杀 2 格，
             // 绝不因为"近战普攻只有 1 格"就先把角色走到怪物跟前。
             if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD)
