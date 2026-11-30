@@ -163,12 +163,12 @@ namespace Server.MirObjects
                     }
                     foreach (MapObject ob in aoeTargets.Take(maxTargets))
                     {
-                        ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defence, false));
+                        ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + delay, ob, damage, defence, false, magic.Spell));
                     }
                 }
                 else
                 {
-                    ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + delay, target, damage, defence, false));
+                    ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + delay, target, damage, defence, false, magic.Spell));
                 }
 
                 LevelMagic(magic);
@@ -231,7 +231,7 @@ namespace Server.MirObjects
             long hitDelay = magic.Info.hurtDelay > 0 ? magic.Info.hurtDelay : 500;
             foreach (MapObject ob in candidates.Take(maxTargets))
             {
-                ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + hitDelay, ob, damage, defence, false));
+                ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + hitDelay, ob, damage, defence, false, magic.Spell));
             }
 
             LevelMagic(magic);

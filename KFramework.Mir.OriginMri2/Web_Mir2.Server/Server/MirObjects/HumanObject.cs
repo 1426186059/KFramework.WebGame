@@ -8,7 +8,7 @@ using S = ServerPackets;
 
 namespace Server.MirObjects
 {
-    /// <summary>人形战斗单位基类：玩家/英雄/人形怪共用——移动、攻击、施法、装备属性、物品栏、buff、PK、死亡复活等通用战斗逻辑。</summary>
+    /// <summary>人形战斗单位基类：玩家/人形怪共用——移动、攻击、施法、装备属性、物品栏、buff、PK、死亡复活等通用战斗逻辑。</summary>
     public partial class HumanObject : MapObject
     {
         public override ObjectType Race
@@ -2774,7 +2774,7 @@ namespace Server.MirObjects
                     if (target.CurrentLocation != location)
                         location = target.CurrentLocation;
 
-                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, target, damage, DefenceType.ACAgility, true);
+                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + delay, target, damage, DefenceType.ACAgility, true, Spell.无);
                     ActionList.Add(action);
                 }
                 else
@@ -2834,15 +2834,16 @@ namespace Server.MirObjects
                 spell = Spell.无;
             }
 
-            // 服务端只校验客户端发起的这一刀是否合法：客户端 ApplyAttackSpell 选好技能（含被动攻杀）
-            // 塞进 C.Attack.Spell，服务端按已解锁(MaxLevel>0，0级也算) + CD + MP 校验，
-            // 通过则保留 spell 记 CD/扣蓝；不通过降为普攻。服务端不再自己独立裁决被动技能。
+            // 服务端只校验客户端发起的这一刀是否合法：随攻击技能（含被动攻杀）按已解锁
+            // (MaxLevel>0，0级也算) + 服务端授权(Slaying) + CD + MP 校验，通过则保留 spell 记 CD/扣蓝，
+            // 不通过降为普攻。攻杀的触发掷骰完全由服务端负责，客户端不能自行裁决。
             if (spell != Spell.无)
             {
                 magic = GetMagic(spell);
                 int skillCost = magic == null ? 0 : magic.GetMpCost();
                 bool usable = magic != null
                               && magic.IsLearned()
+                              && (spell != Spell.攻杀剑术 || Slaying)
                               && Envir.Time >= magic.CastTime + magic.GetDelay()
                               && skillCost <= MP;
 
@@ -2864,27 +2865,29 @@ namespace Server.MirObjects
                         ChangeMP(-skillCost);
                     }
                     magic.CastTime = Envir.Time; // 记 CD 起始，客户端按 GetDelay 显示冷却
-                    // 攻杀虽是被动，但由客户端 ApplyAttackSpell 选中后随 C.Attack 发来；此处只做合法性校验。
-                    // Slaying 保留为"已启用攻杀"状态，仅用于登录同步 S.SpellToggle，不参与伤害结算。
                     if (spell == Spell.攻杀剑术)
                     {
-                        Slaying = true;
+                        // 授权只覆盖这一刀；用完立即回收，下一刀是否再次触发由服务端重新掷骰。
+                        Slaying = false;
+                        Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.攻杀剑术, CanUse = false });
                     }
-                    // 下一击技能（烈火/半月/刺杀/攻杀）走 C.Attack，服务端不会走通用 S.Magic 回包，
+                    // 下一击技能（烈火/半月/刺杀/攻杀）走统一 C.UseSkill，服务端不会走通用 S.Magic 回包，
                     // 必须显式发 S.MagicCast 通知客户端启动 CD，否则技能栏永远看不到冷却。
                     Enqueue(new S.MagicCast { Spell = spell });
                 }
                 else
                 {
-                    spell = Spell.无; // 没学好/冷却中/蓝不够 → 这一下就是普攻
+                    spell = Spell.无; // 没学好/冷却中/蓝不够/授权失效 → 这一下就是普攻
                 }
             }
+
+            RollNextSlaying();
 
             Direction = dir;
 
             if (RidingMount) DecreaseMountLoyalty(3);
 
-            // 表现层直接用客户端发起的 spell（含攻杀），无需再单独用 Slaying 拼表现。
+            // 表现层直接用这一刀最终生效的 spell（含服务端授权的攻杀）。
             Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
             Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell, Level = level });
 
@@ -2894,7 +2897,7 @@ namespace Server.MirObjects
 
             // 随攻击施放的直线群攻技能（配置表 5config.skill action=0，战士近身无独立施法动作）：
             // 开天斩/逐日在 Magic() 里已有完整的方向群攻+位移结算(HeavenlySword/SlashingBurst)，
-            // 这里随 C.Attack 进来时复用同一套逻辑，随后 return，避免再走下面"前方 1 格单体"结算造成重复伤害。
+            // 这里随 C.UseSkill 进来时复用同一套逻辑，随后 return，避免再走下面"前方 1 格单体"结算造成重复伤害。
             // 合法性（已学/CD/MP）上面已按 spell 校验并扣蓝记 CD，此处只做伤害结算。
             if (spell == Spell.开天斩)
             {
@@ -2902,7 +2905,7 @@ namespace Server.MirObjects
                 if (magic != null)
                 {
                     HeavenlySword(magic);
-                    LevelMagic(magic); // 原 Magic() 路径靠尾部统一涨熟练度，这里提前 return 需自行补上
+                    // 熟练度由 Map.CompleteMagic 命中后统一加，这里不要再补，否则一次命中涨两次。
                 }
                 return;
             }
@@ -2912,7 +2915,7 @@ namespace Server.MirObjects
                 if (magic != null)
                 {
                     SlashingBurst(magic);
-                    LevelMagic(magic);
+                    // 熟练度由 Map.CompleteMagic 命中后统一加，这里不要再补，否则一次命中涨两次。
                 }
                 return;
             }
@@ -3116,7 +3119,7 @@ namespace Server.MirObjects
                 }
 
                 //if (ob.Attacked(this, damage, defence) <= 0) break;
-                action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, ob, damageFinal, defence, true);
+                action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, ob, damageFinal, defence, true, spell);
                 ActionList.Add(action);
                 break;
             }
@@ -5173,7 +5176,7 @@ namespace Server.MirObjects
             if (Functions.InRange(CurrentLocation, target.CurrentLocation, 1) == false) return;
             if (Envir.Random.Next(10) > magic.Level + 6) return;
             Enqueue(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = magic.Spell, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SelfBroadcast = true });
-            DelayedAction action = new DelayedAction(DelayedType.Damage, AttackTime, target, damageFinal, DefenceType.AC, true);
+            DelayedAction action = new DelayedAction(DelayedType.Damage, AttackTime, target, damageFinal, DefenceType.AC, true, magic.Spell);
             ActionList.Add(action);
             LevelMagic(magic);
             CounterAttack = false;
@@ -5346,15 +5349,17 @@ namespace Server.MirObjects
                                 //Only targets
                                 if (target.IsAttackTarget(this))
                                 {
-                                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + AttackSpeed, target, damageFinal, DefenceType.AC, true);
+                                    DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + AttackSpeed, target, damageFinal, DefenceType.AC, true, magic.Spell);
                                     ActionList.Add(action);
                                 }
                                 break;
                         }
                     }
-                    LevelMagic(magic);
                 }
             }
+
+            // 一次施法只加一次熟练度，不能在每个方向循环里重复加。
+            LevelMagic(magic);
         }
 
         private void FlashDash(MagicInfoRunItem magic)
@@ -5429,7 +5434,7 @@ namespace Server.MirObjects
                                     int dashBase = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
                                     int dashDamage = magic.GetDamage(dashBase);
                                     MessageQueue.Enqueue($"[伤害诊断] 十步一杀 Lv{magic.Level} DC基础={dashBase} 倍率={magic.GetMultiplier():F2} 附加={magic.GetPower()} 最终={dashDamage} 目标={ob.Name}");
-                                    DelayedAction action = new DelayedAction(DelayedType.Damage, AttackTime, ob, dashDamage, DefenceType.AC, true);
+                                    DelayedAction action = new DelayedAction(DelayedType.Damage, AttackTime, ob, dashDamage, DefenceType.AC, true, magic.Spell);
                                     ActionList.Add(action);
                                     success = true;
                                     if ((((ob.Race != ObjectType.Player) || Settings.PvpCanResistPoison) && (Envir.Random.Next(Settings.PoisonAttackWeight) >= ob.Stats[Stat.PoisonResist])) && (Envir.Random.Next(15) <= magic.Level + 1))
@@ -6174,10 +6179,13 @@ namespace Server.MirObjects
             bool damageWeapon = (bool)data[3];
             MagicInfoRunItem runMagic = null;
             bool finalHit = false;
-            if (data.Count >= 5)
-                runMagic = (MagicInfoRunItem)data[4];
-            if (data.Count >= 6)
-                finalHit = (bool)data[5];
+            Spell attackSpell = Spell.无;
+            for (int i = 4; i < data.Count; i++)
+            {
+                if (data[i] is MagicInfoRunItem magic) runMagic = magic;
+                else if (data[i] is Spell spell) attackSpell = spell;
+                else if (data[i] is bool hit) finalHit = hit;
+            }
             if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null) return;
 
             if (FatalSword)
@@ -6221,15 +6229,20 @@ namespace Server.MirObjects
                 }
             }
 
-            // 被动技能熟练度同样按 magic.Spell 判定（理由同 RefreshSkills）。
-            foreach (MagicInfoRunItem magic in Info.Magics)
+            // 纯被动属性技能只在普通攻击命中时涨熟练度：
+            // 用烈火/逐日等主动技能时，只涨该主动技能，不再顺带涨基本剑术/精神力战法；
+            // 攻杀剑术是另一条随普攻触发的独立路径，也不在这里重复涨。
+            if (attackSpell == Spell.无)
             {
-                switch (magic.Spell)
+                foreach (MagicInfoRunItem magic in Info.Magics)
                 {
-                    case Spell.基本剑术: // 基本剑术
-                    case Spell.精神力战法: // 精神力战法
-                        LevelMagic(magic);
-                        break;
+                    switch (magic.Spell)
+                    {
+                        case Spell.基本剑术: // 基本剑术
+                        case Spell.精神力战法: // 精神力战法
+                            LevelMagic(magic);
+                            break;
+                    }
                 }
             }
         }
@@ -6319,6 +6332,29 @@ namespace Server.MirObjects
             }
 
             return null;
+        }
+        private void RollNextSlaying()
+        {
+            if (Slaying)
+            {
+                return;
+            }
+
+            MagicInfoRunItem magic = GetMagic(Spell.攻杀剑术);
+            if (magic == null || !magic.IsLearned())
+            {
+                return;
+            }
+
+            // 原始传奇 5config/2config 没有攻杀触发概率字段；沿用 Crystal 旧 Mir2 的掷骰口径：
+            // 技能等级 Lv0~Lv3 对应 1/12~4/12，等级越高越容易触发，授权只保留到下一刀。
+            if (Envir.Random.Next(12) > magic.Level)
+            {
+                return;
+            }
+
+            Slaying = true;
+            Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.攻杀剑术, CanUse = true });
         }
         public void LevelMagic(MagicInfoRunItem magic)
         {

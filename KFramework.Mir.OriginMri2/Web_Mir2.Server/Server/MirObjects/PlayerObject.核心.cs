@@ -116,7 +116,7 @@ namespace Server.MirObjects
             if (Info == null) return;
 
             // 5config.skill.isshow != 1 的技能本来就不出现在原版技能面板，玩家没有入口使用。
-            // 旧版本把它们也写进角色存档后，技能面板重复、自动战斗错误走 C.Magic 播放施法动作、
+            // 旧版本把它们也写进角色存档后，技能面板重复、自动战斗错误走 C.UseSkill 播放施法动作、
             // 熟练度涨到隐藏副本上。登录时一律清掉，只保留 isshow==1 的可见技能。
             for (int i = Info.Magics.Count - 1; i >= 0; i--)
             {

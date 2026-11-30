@@ -797,24 +797,6 @@ namespace ClientPackets
             writer.Write(AllowTrade);
         }
     }
-    public sealed class Attack : Packet
-    {
-        public override short Index { get { return (short)ClientPacketIds.Attack; } }
-
-        public MirDirection Direction;
-        public Spell Spell;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Direction = (MirDirection) reader.ReadByte();
-            Spell = (Spell) reader.ReadInt32();
-        }
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            writer.Write((byte)Direction);
-            writer.Write((int)Spell);
-        }
-    }
     public sealed class RangeAttack : Packet //ArcherTest
     {
         public override short Index { get { return (short)ClientPacketIds.RangeAttack; } }
@@ -1132,9 +1114,9 @@ namespace ClientPackets
             writer.Write(OldKey);
         }
     }
-    public sealed class Magic : Packet
+    public sealed class UseSkill : Packet
     {
-        public override short Index { get { return (short)ClientPacketIds.Magic; } }
+        public override short Index { get { return (short)ClientPacketIds.UseSkill; } }
 
         public Spell Spell;
         public MirDirection Direction;

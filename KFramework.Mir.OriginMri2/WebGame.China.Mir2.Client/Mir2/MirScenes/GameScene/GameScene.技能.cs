@@ -1075,7 +1075,7 @@ namespace Client.MirScenes
         }
 
         /// <summary>
-        /// "下一击技能"：按技能键只预备、不独立施放，等攻击那一刻由普攻 C.Attack 带 Spell 交给服务端结算。
+        /// "下一击技能"：按技能键只预备、不独立施放，等攻击那一刻由普攻 C.UseSkill 带 Spell 交给服务端结算。
         /// 与服务端 HumanObject.Attack(dir, spell) 的 switch case 一一对应。
         /// 战士没有独立施法动作（近身战斗），配置表 5config.skill 里这些技能 action=0（随攻击施放），
         /// 故开天斩(11071,handlerType=12)、逐日剑法(11081,handlerType=12)也走这条随攻击链路，
@@ -1136,27 +1136,24 @@ namespace Client.MirScenes
                 GameScene.DashDebug($"UseSpell 按键触发 key={key} 移动目标={MapControl.MapLocation} 鼠标方向={MapControl.MouseDirection()}");
             }
 
-            switch (magic.Spell)
-            {
-            }
-
             int cost;
             // 214 条技能全部用原始 id：按效果 Spell 路由到已有的被动/开关分支。
             Spell effectSpell = SkillDescriptionHelper.EffectSpellOf(magic);
             if (effectSpell == Spell.无) effectSpell = magic.Spell;
             switch (effectSpell)
             {
-                case Spell.基本剑术: // 基本剑术
-                case Spell.精神力战法: // 精神力战法
-                case Spell.攻杀剑术: // 攻杀剑术 (5config handlerType=14 + passive=1：随普攻触发的被动，上面被动分支已 return)
-                // 战士攻击技能一律即时释放：按技能栏直接走 default → NextMagic → C.Magic，
+                case Spell.基本剑术: // 纯被动，不发包
+                case Spell.精神力战法: // 纯被动，不发包
+                case Spell.攻杀剑术: // 随普攻由服务端掷骰授权，不接受按键直接施放
+                    return;
+                // 战士攻击技能一律即时释放：按技能栏直接走 default → NextMagic → C.UseSkill，
                 // 不再是 SendSpellToggle 开关；服务端按 5config 的 handlerType/Aoe 结算。
                 // handlerType 取值见本文件 IsPassiveMagic 上方注释（1=标准伤害/10=刺杀/12=开天逐日/13=纯被动/14=攻杀被动等）。
                 default:
                     // "下一击技能"（刺杀/烈火/半月，服务端 Attack switch 支持的主动技能）：
                     // 配置表 passive=0 是主动技能，但 action=0（随攻击施放），所以按技能键只预备、
-                    // 不设 NextMagic —— 等攻击那一刻由 ApplyAttackSpell 塞进 C.Attack，服务端按 switch 真正结算。
-                    // 开天斩/逐日(handlerType=12) 服务端走 Magic() 独立结算，不在此列，走下面 C.Magic。
+                    // 不设 NextMagic —— 等攻击那一刻由 ApplyAttackSpell 塞进 C.UseSkill，服务端按 switch 真正结算。
+                    // 开天斩/逐日(handlerType=12) 服务端走 Magic() 独立结算，不在此列，走下面 C.UseSkill。
                     if (IsNextAttackSpell(effectSpell))
                     {
                         if (actor == User)

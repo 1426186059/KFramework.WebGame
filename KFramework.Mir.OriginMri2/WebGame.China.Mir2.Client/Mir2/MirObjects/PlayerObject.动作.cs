@@ -271,7 +271,7 @@ namespace Client.MirObjects
                                     MapControl.NextAction = 0;
                                     GameScene.SpellTime = CMain.Time + 2500; //Spell Delay
 
-                                    Network.Enqueue(new C.Magic
+                                    Network.Enqueue(new C.UseSkill
                                     {
                                         ObjectID = GameScene.User.ObjectID,
                                         Spell = Spell,
@@ -327,7 +327,7 @@ namespace Client.MirObjects
                                     {
                                         MapControl.NextAction = CMain.Time;
                                         GameScene.SpellTime = CMain.Time + 250; //Spell Delay
-                                        if (JumpDistance != 0) Network.Enqueue(new C.Magic { Spell = Spell, Direction = Direction });
+                                        if (JumpDistance != 0) Network.Enqueue(new C.UseSkill { Spell = Spell, Direction = Direction });
                                     }
                                 }
                                 break;
@@ -442,7 +442,7 @@ namespace Client.MirObjects
                             //CanSetAction = false;
                             break;
                         case MirAction.Mine:
-                            Network.Enqueue(new C.Attack { Direction = Direction, Spell = Spell.无 });
+                            Network.Enqueue(new C.UseSkill { Spell = Spell.无, Direction = Direction });
                             GameScene.AttackTime = CMain.Time + (1400 - Math.Min(370, (User.Level * 14)));
                             MapControl.NextAction = CMain.Time + 2500;
                             break;
@@ -468,9 +468,8 @@ namespace Client.MirObjects
                                 PlayOriginCastEffects(Spell, SpellLevel);
                             }
 
-                            // 下一击技能（攻杀/刺杀/半月/烈火）由客户端 ApplyAttackSpell 选好后直接发包；
-                            // 服务端只校验合法性（已学/CD/MP）再结算伤害，不再自己独立裁决被动。
-                            // 攻杀虽是被动（不需玩家按键），但这里也要把它发给服务端。
+                            // 下一击技能统一走 C.UseSkill：服务端按配置分流到攻击结算或独立施法，
+                            // 攻杀是否可用由服务端掷骰后通过 S.SpellToggle 授权，客户端只按授权状态携带。
                             Spell attackPacketSpell = Spell;
 
                             if (attackPacketSpell != Spell.无)
@@ -482,7 +481,7 @@ namespace Client.MirObjects
                                 }
                             }
 
-                            Network.Enqueue(new C.Attack { Direction = Direction, Spell = attackPacketSpell });
+                            Network.Enqueue(new C.UseSkill { Spell = attackPacketSpell, Direction = Direction });
 
                             GameScene.AttackTime = CMain.Time + User.AttackSpeed;
                             MapControl.NextAction = CMain.Time + 2500;
@@ -526,7 +525,7 @@ namespace Client.MirObjects
                                     GameScene.CommonCDEnd = CMain.Time + GameScene.CommonCDDuration;
                                 }
 
-                                Network.Enqueue(new C.Magic { ObjectID = GameScene.User.ObjectID, Spell = Spell, Direction = Direction, TargetID = targetID, Location = location });
+                                Network.Enqueue(new C.UseSkill { ObjectID = GameScene.User.ObjectID, Spell = Spell, Direction = Direction, TargetID = targetID, Location = location });
 
                                 if (Spell == Spell.十步一杀)
                                 {
@@ -1094,8 +1093,8 @@ namespace Client.MirObjects
 
         /// <summary>
         /// 第一下普攻的技能选择：1 秒内按过"下一击技能"（刺杀/烈火等）→ 用它（只借用一次，用后清空）；
-        /// 没按主动技能且攻杀剑术已学、MP 足够时，自动选中攻杀 Spell。
-        /// 攻杀是被动技能，不需要玩家按键，但必须随 C.Attack 发给服务端；服务端只校验合法性（已学/CD/MP）再结算伤害。
+        /// 没按主动技能时，只有服务端通过 S.SpellToggle 授权过 Slaying 才借用攻杀 Spell。
+        /// 客户端不再自己掷骰/判定被动；服务端掷骰并授权，客户端只按授权状态发包与播放刀光。
         /// </summary>
         private void ApplyAttackSpell()
         {
@@ -1110,13 +1109,16 @@ namespace Client.MirObjects
                 return;
             }
 
-            // 攻杀剑术(passive handlerType=14) 无需玩家按键：与自动战斗同一口径判断
-            //（已解锁 + CD 转好 + MP 足够），避免 CD 中也被选中、白发包被服务端拒。
-            ClientMagic slay = User.GetMagic(Spell.攻杀剑术);
-            if (GameScene.IsMagicReady(slay, User.MP))
+            // 攻杀剑术(passive handlerType=14)：Slaying 由服务端掷骰后下发，
+            // 这里只允许在授权窗口内借用，且仍要 CD/MP 就绪，避免预测一个必被服务端降级的技能。
+            if (User.Slaying)
             {
-                Spell = Spell.攻杀剑术;
-                SpellLevel = slay.Level;
+                ClientMagic slay = User.GetMagic(Spell.攻杀剑术);
+                if (GameScene.IsMagicReady(slay, User.MP))
+                {
+                    Spell = Spell.攻杀剑术;
+                    SpellLevel = slay.Level;
+                }
             }
         }
 

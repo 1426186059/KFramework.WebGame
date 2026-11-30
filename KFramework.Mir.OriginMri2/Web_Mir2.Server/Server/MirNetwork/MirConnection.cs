@@ -497,9 +497,6 @@ namespace Server.MirNetwork
                 case (short)ClientPacketIds.ChangeTrade:
                     ChangeTrade((C.ChangeTrade)p);
                     break;
-                case (short)ClientPacketIds.Attack:
-                    Attack((C.Attack)p);
-                    break;
                 case (short)ClientPacketIds.RangeAttack:
                     RangeAttack((C.RangeAttack)p);
                     break;
@@ -529,9 +526,6 @@ namespace Server.MirNetwork
                     break;
                 case (short)ClientPacketIds.MagicKey:
                     MagicKey((C.MagicKey)p);
-                    break;
-                case (short)ClientPacketIds.Magic:
-                    Magic((C.Magic)p);
                     break;
                 case (short)ClientPacketIds.SwitchGroup:
                     SwitchGroup((C.SwitchGroup)p);
@@ -782,6 +776,9 @@ namespace Server.MirNetwork
                     return;
                 case (short)ClientPacketIds.DeleteItem:
                     DeleteItem((C.DeleteItem)p);
+                    break;
+                case (short)ClientPacketIds.UseSkill:
+                    UseSkill((C.UseSkill)p);
                     break;
                 default:
                     MessageQueue.Enqueue(string.Format("Invalid packet received. Index : {0}", p.Index));
@@ -1491,14 +1488,79 @@ namespace Server.MirNetwork
 
             Player.AllowTrade = p.AllowTrade;
         }
-        private void Attack(C.Attack p)
+        private void UseSkill(C.UseSkill p)
         {
-            if (Stage != GameStage.Game) return;
+            if (Stage != GameStage.Game)
+            {
+                return;
+            }
 
-            if (!Player.Dead && (Player.ActionTime > Envir.Time || Player.AttackTime > Envir.Time))
+            HumanObject actor = Player;
+            if (actor.Dead)
+            {
+                return;
+            }
+
+            bool followAttack = false;
+            if (p.Spell != Spell.无)
+            {
+                MagicInfoRunItem magic = actor.GetMagic(p.Spell);
+                if (magic == null)
+                {
+                    // 未学/未知技能属于客户端无效请求，不是服务端配置异常；直接忽略，避免伪造包刷异常日志。
+                    return;
+                }
+
+                if (magic.Info == null)
+                {
+                    // 玩家已持有该技能但配置缺失，属于服务端数据异常，必须暴露。
+                    throw new InvalidOperationException($"[技能 {p.Spell}] 缺少 5config.skill 配置");
+                }
+
+                if (magic.Info.passive == 1)
+                {
+                    // 被动技能不接受客户端自行发起：只有攻杀在服务端授权 Slaying 后可随这一刀结算。
+                    if (p.Spell == Spell.攻杀剑术 && actor.Slaying)
+                    {
+                        followAttack = true;
+                    }
+                    else
+                    {
+                        p.Spell = Spell.无;
+                    }
+                }
+                else if (p.Spell == Spell.刺杀剑术
+                         || p.Spell == Spell.烈火剑法
+                         || p.Spell == Spell.半月弯刀
+                         || p.Spell == Spell.开天斩
+                         || p.Spell == Spell.逐日剑法
+                         || p.Spell == Spell.十步一杀)
+                {
+                    // 与客户端 IsNextAttackSpell / HumanObject.Attack 的 switch 一一对应。
+                    // 野蛮冲撞/神龙系列虽也是 action=0，但走 Magic() 的独立结算，不能塞进 Attack。
+                    followAttack = true;
+                }
+            }
+
+            if (p.Spell == Spell.无 || followAttack)
+            {
+                if (actor.ActionTime > Envir.Time || actor.AttackTime > Envir.Time)
+                {
+                    _retryList.Enqueue(p);
+                    return;
+                }
+
+                actor.Attack(p.Direction, p.Spell);
+                return;
+            }
+
+            if (actor.ActionTime > Envir.Time || actor.SpellTime > Envir.Time)
+            {
                 _retryList.Enqueue(p);
-            else
-                Player.Attack(p.Direction, p.Spell);
+                return;
+            }
+
+            actor.BeginMagic(p.Spell, p.Direction, p.TargetID, p.Location, p.SpellTargetLock);
         }
         private void RangeAttack(C.RangeAttack p)
         {
@@ -1617,30 +1679,6 @@ namespace Server.MirNetwork
                 magic.Key = p.Key;
             }
         }
-        private void Magic(C.Magic p)
-        {
-            if (Stage != GameStage.Game)
-            {
-                return;
-            }
-
-            HumanObject actor = Player;
-
-            if (actor.Dead)
-            {
-                return;
-            }
-
-            if (actor.ActionTime > Envir.Time || actor.SpellTime > Envir.Time)
-            {
-                _retryList.Enqueue(p);
-            }
-            else
-            {
-                actor.BeginMagic(p.Spell, p.Direction, p.TargetID, p.Location, p.SpellTargetLock);
-            }
-        }
-
         private void SwitchGroup(C.SwitchGroup p)
         {
             if (Stage != GameStage.Game) return;

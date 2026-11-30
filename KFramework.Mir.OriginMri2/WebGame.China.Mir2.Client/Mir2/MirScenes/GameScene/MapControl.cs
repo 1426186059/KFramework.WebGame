@@ -1710,8 +1710,8 @@ public sealed partial class MapControl : MirControl
             int attackRange = (User.Class == MirClass.Archer && User.HasClassWeapon) ? Globals.MaxAttackRange : 1;
             if (Functions.InRange(target.CurrentLocation, User.CurrentLocation, attackRange))
             {
-                // 自动战斗：TryAutoCastSpell 一次选好技能——主动技能走 C.Magic 直接返回；
-                // 否则已把就绪的下一击技能写入 LastUsedSpell（或保持无=纯普攻），下面排普攻 C.Attack。
+                // 自动战斗：TryAutoCastSpell 一次选好技能——主动技能走 C.UseSkill 直接返回；
+                // 否则已把就绪的下一击技能写入 LastUsedSpell（或保持无=纯普攻），下面排普攻 C.UseSkill。
                 if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD)
                 {
                     if (TryAutoCastSpell(target)) return;

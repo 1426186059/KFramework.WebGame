@@ -1714,7 +1714,6 @@ public enum ClientPacketIds : short
     ChangeAMode,
     ChangePMode,
     ChangeTrade,
-    Attack,
     RangeAttack,
     Harvest,
     CallNPC,
@@ -1725,7 +1724,6 @@ public enum ClientPacketIds : short
     BuyItemBack,
     SRepairItem,
     MagicKey,
-    Magic,
     SwitchGroup,
     AddMember,
     DellMember,
@@ -1826,6 +1824,7 @@ public enum ClientPacketIds : short
     SortInventory,
     TrackQuest, // 旧协议，保留 ID 占位；已合并进 QuestCmd
     QuestCmd,
+    UseSkill,
 }
 
 public enum ConquestType : byte

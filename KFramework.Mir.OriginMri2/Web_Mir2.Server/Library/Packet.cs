@@ -197,8 +197,6 @@ public abstract class Packet
                 return new C.ChangePMode();
             case (short)ClientPacketIds.ChangeTrade:
                 return new C.ChangeTrade();
-            case (short)ClientPacketIds.Attack:
-                return new C.Attack();
             case (short)ClientPacketIds.RangeAttack:
                 return new C.RangeAttack();
             case (short)ClientPacketIds.Harvest:
@@ -219,8 +217,6 @@ public abstract class Packet
                 return new C.SRepairItem();
             case (short)ClientPacketIds.MagicKey:
                 return new C.MagicKey();
-            case (short)ClientPacketIds.Magic:
-                return new C.Magic();
             case (short)ClientPacketIds.SwitchGroup:
                 return new C.SwitchGroup();
             case (short)ClientPacketIds.AddMember:
@@ -393,6 +389,8 @@ public abstract class Packet
                 return new C.TrackQuest();
             case (short)ClientPacketIds.QuestCmd:
                 return new C.QuestCmd();
+            case (short)ClientPacketIds.UseSkill:
+                return new C.UseSkill();
             default:
                 return null;
         }
