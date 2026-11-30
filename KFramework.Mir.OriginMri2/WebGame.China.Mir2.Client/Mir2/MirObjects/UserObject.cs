@@ -162,9 +162,17 @@ namespace Client.MirObjects
         {
             if (QueuedAction != null && !GameScene.Observing)
             {
+                // 野蛮冲撞必须能打断还在排队的 Running/Walking：跑动中按下技能时，
+                // 旧逻辑只在 ActionFeed 为空时才入队，导致 Spell 被下一帧移动输入顶掉。
+                if (MapControl.IsDashCollisionAction(QueuedAction))
+                {
+                    ActionFeed.Clear();
+                    ActionFeed.Add(QueuedAction);
+                    QueuedAction = null;
+                }
                 // 日志实测：冲撞后偶发回拉是客户端拿旧预测落点执行了 Running，
                 // 而服务端刚刷出的怪挡住了路。入队前必须按当前场景重检整条落点。
-                if (!ValidateQueuedMove(QueuedAction))
+                else if (!ValidateQueuedMove(QueuedAction))
                 {
                     QueuedAction = null;
                 }

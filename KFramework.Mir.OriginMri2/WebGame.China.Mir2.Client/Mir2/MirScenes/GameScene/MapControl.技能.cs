@@ -61,6 +61,43 @@ public sealed partial class MapControl
         return GetNextAttackRange(User.LastUsedSpell, User);
     }
 
+    /// <summary>动作是否是已经按键确认的野蛮冲撞施法段。</summary>
+    internal static bool IsDashCollisionAction(QueuedAction action)
+    {
+        return action != null
+               && action.Action == MirAction.Spell
+               && action.Params != null
+               && action.Params.Count > 0
+               && action.Params[0] is Spell spell
+               && spell == Spell.野蛮冲撞;
+    }
+
+    /// <summary>野蛮冲撞是否已入队/正在入队：此时跑动输入不能再覆盖它。</summary>
+    private static bool IsDashCollisionPending()
+    {
+        if (User == null) return false;
+        return IsDashCollisionAction(User.QueuedAction) || IsDashCollisionAction(User.NextAction);
+    }
+
+    /// <summary>
+    /// 随攻击直线技能必须落在角色当前朝向的 8 向格线上。
+    /// Functions.InRange 是切比雪夫距离，(2,1) 也算 2 格，但服务端只做 PointMove(dir,1/2)，必然劈空。
+    /// </summary>
+    internal static bool IsNextAttackLineTarget(Point from, Point to, int range)
+    {
+        if (range <= 0) return false;
+
+        MirDirection dir = Functions.DirectionFromPoint(from, to);
+        for (int step = 1; step <= range; step++)
+        {
+            if (Functions.PointMove(from, dir, step) == to)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void UseMagic(ClientMagic magic, UserObject actor)
     {
         if (actor.Poison.HasFlag(PoisonType.Stun))
@@ -179,6 +216,15 @@ public sealed partial class MapControl
                 {
                     actor.ClearMagic();
                     return;
+                }
+                break;
+            case Spell.野蛮冲撞: // 野蛮冲撞
+                // 点地面后 CanAttackTargetObject 仍保留给手动施法，但 bAutoAttackSelectTarget=false
+                // 表示玩家已经取消选中；此时冲撞方向只认按键瞬间的鼠标方向，不能撞向残留目标。
+                if (MapObject.bAutoAttackSelectTarget && MapObject.CanAttackTargetObject != null && !MapObject.CanAttackTargetObject.Dead &&
+                    MapObject.CanAttackTargetObject.Race != ObjectType.Item && MapObject.CanAttackTargetObject.Race != ObjectType.Merchant)
+                {
+                    target = MapObject.CanAttackTargetObject;
                 }
                 break;
             default:
@@ -320,8 +366,10 @@ public sealed partial class MapControl
 
             if (GameScene.IsNextAttackSpell(magic.Spell))
             {
-                // 随攻击施放的主动技能：必须按 releaseDis 判定能否打到：逐日/开天 4 格、刺杀 2 格。
-                if (Functions.InRange(User.CurrentLocation, target.CurrentLocation, Math.Max(1, (int)magic.Range)))
+                // 随攻击施放的主动技能：服务端按 direction 走 PointMove(dir,1/2/4)，
+                // 目标必须正好落在 8 向格线上；只用 InRange 会把 (2,1) 这种斜偏目标也算进去，必然劈空。
+                int nextAttackRange = Math.Max(1, (int)magic.Range);
+                if (IsNextAttackLineTarget(User.CurrentLocation, target.CurrentLocation, nextAttackRange))
                 {
                     nextAttackCandidates.Add(magic);
                 }

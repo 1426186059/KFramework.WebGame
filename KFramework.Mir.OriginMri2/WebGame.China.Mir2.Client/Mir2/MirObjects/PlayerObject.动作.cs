@@ -250,18 +250,10 @@ namespace Client.MirObjects
                                 // 唯一表现交给服务端终点包驱动的那一次 action4 冲撞动画。
                                 Frame = new Frame(0, 1, 0, 1);
 
-                                // 有选中目标就朝目标真实位置冲；没有目标才用鼠标/键盘给出的方向。
-                                MapObject dashTarget = MapObject.CanAttackTargetObject ?? MapObject.SelectionTarget;
-                                if (dashTarget != null && !dashTarget.Dead)
-                                {
-                                    Direction = Functions.DirectionFromPoint(CurrentLocation, dashTarget.CurrentLocation);
-                                }
-                                else
-                                {
-                                    // 没有选中目标：按鼠标当前位置方向冲撞（不是施法前的朝向）。
-                                    Direction = MapControl.MouseDirection();
-                                    dashTarget = null;
-                                }
+                                // 方向必须在按键那一刻锁定：UseMagic 已按“真正选中的目标 / 鼠标位置”算好 action.Direction。
+                                // 不能在此重读 CanAttackTargetObject（点地面后仍残留）或当前鼠标位置，否则偶尔会撞向旧目标/跑偏。
+                                Direction = action.Direction;
+                                uint dashTargetID = (uint)action.Params[1];
 
                                 if (this == User)
                                 {
@@ -276,7 +268,7 @@ namespace Client.MirObjects
                                         ObjectID = GameScene.User.ObjectID,
                                         Spell = Spell,
                                         Direction = Direction,
-                                        TargetID = dashTarget != null ? dashTarget.ObjectID : 0,
+                                        TargetID = dashTargetID,
                                     });
                                 }
                                 break;
