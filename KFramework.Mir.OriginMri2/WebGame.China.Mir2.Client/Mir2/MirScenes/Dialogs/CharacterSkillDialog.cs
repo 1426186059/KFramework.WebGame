@@ -422,12 +422,12 @@ namespace Client.MirScenes.Dialogs
                 bool maxed = learned && (normalAttack || magic.Level >= magic.MaxLevel);
                 _name.Text = magic.Name;
                 _name.ForeColour = learned ? LearnColour : UnlearnColour;
-                _level.Text = !learned ? string.Empty : maxed ? "Lv:Max" : magic.Level.ToString();
+                _level.Text = !learned ? string.Empty : maxed ? "Max" : magic.Level.ToString();
                 _level.ForeColour = LearnColour;
-                _point.Text = !learned ? "未学习" : maxed ? "Exp:-" : magic.Experience.ToString();
+                _point.Text = !learned ? "未学习" : maxed ? "-" : magic.Experience.ToString();
                 _point.ForeColour = learned ? CommonColor.LightGray : UnlearnColour;
                 _key.Text = GetSkillKeyName(magic.Key);
-                _expBar.Visible = learned && !maxed;
+                _expBar.Visible = learned;
                 _dim.Visible = !learned;
 
                 // 被动技能和普通攻击不能绑定快捷键：不显示"设置/清空"，点击行也不弹 AssignKeyPanel。
