@@ -32,7 +32,10 @@ namespace Client.MirObjects
             // 技能动作不能被这个移动锁挡住，否则跑动中按野蛮冲撞会一直没反应，停下来才放得出来。
             bool spellAction = NextAction != null &&
                                (NextAction.Action == MirAction.Spell || NextAction.Action == MirAction.DashAttack);
-            if (User == this && !GameScene.Observing && !spellAction && CMain.Time < MapControl.NextAction)
+            // 施法动画播完回到站立是表现收尾，不是新动作；不能被施法时挂的 2.5s 移动锁挡住，
+            // 否则角色会停在施法最后一帧 1~2 秒。移动锁本身保留，玩家仍要等锁结束才能走。
+            bool spellFinishing = CurrentAction == MirAction.Spell && Frame != null && FrameIndex >= Frame.Count - 1;
+            if (User == this && !GameScene.Observing && !spellAction && !spellFinishing && CMain.Time < MapControl.NextAction)
             {
                 GameScene.DashDebug($"SetAction被NextAction挡住 动作={NextAction?.Action} 剩余={MapControl.NextAction - CMain.Time}ms Queued={User.QueuedAction?.Action}");
                 return;

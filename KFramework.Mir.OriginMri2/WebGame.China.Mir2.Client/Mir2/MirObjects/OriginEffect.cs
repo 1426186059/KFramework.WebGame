@@ -136,7 +136,7 @@ namespace Client.MirObjects
             Mir2OriginObjectLibrary.DrawAnchored(
                 Mir2ObjectKind.Monster, _model, _action, _direction, CurrentFrame,
                 screenX, screenY, CommonColor.White, scale: _scale,
-                blend: _addBlend ? MirBlend.Additive : MirBlend.Normal);
+                blend: _addBlend ? MirBlend.AdditiveFull : MirBlend.Normal);
 
             if (DebugDrawAnchor) DrawAnchorMark(screenX, screenY, new KFramework.MonoGame.Color(255, 60, 60));
         }
@@ -356,7 +356,7 @@ namespace Client.MirObjects
             Mir2OriginObjectLibrary.DrawAnchored(
                 Mir2ObjectKind.Monster, _model, _action, _direction, frame,
                 screenX, screenY, CommonColor.White, scale: 1f,
-                blend: _addBlend ? MirBlend.Additive : MirBlend.Normal, rotation: rotation);
+                blend: _addBlend ? MirBlend.AdditiveFull : MirBlend.Normal, rotation: rotation);
 
             if (OriginEffect.DebugDrawAnchor)
                 OriginEffect.DrawAnchorMark(screenX, screenY, new KFramework.MonoGame.Color(60, 220, 220));
