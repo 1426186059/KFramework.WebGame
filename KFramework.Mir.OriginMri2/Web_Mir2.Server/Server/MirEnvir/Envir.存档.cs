@@ -94,11 +94,9 @@ namespace Server.MirEnvir
                 writer.Write(NextAccountID);
                 writer.Write(NextCharacterID);
                 writer.Write(NextUserItemID);
-                writer.Write(0); // 旧账号库格式中的 NextHeroID 占位
 
                 writer.Write(GuildList.Count);
                 writer.Write(NextGuildID);
-                writer.Write(0); // 旧账号库格式中的英雄数量占位
                 writer.Write(AccountList.Count);
                 for (var i = 0; i < AccountList.Count; i++)
                     AccountList[i].Save(writer);

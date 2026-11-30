@@ -154,61 +154,6 @@ namespace Server.MirDatabase
             Load(reader, version, customVersion);            
         }
 
-        private static void SkipLegacyHeroInfo(BinaryReader reader, int version, int customVersion)
-        {
-            reader.ReadInt32();
-            reader.ReadString();
-            reader.ReadUInt16();
-            reader.ReadByte();
-            reader.ReadByte();
-            reader.ReadByte();
-            reader.ReadInt64();
-            reader.ReadBoolean();
-            reader.ReadInt64();
-            reader.ReadInt32();
-            reader.ReadInt32();
-            reader.ReadInt64();
-
-            int count = reader.ReadInt32();
-            for (int i = 0; i < count; i++)
-            {
-                if (reader.ReadBoolean())
-                {
-                    new UserItem(reader, version, customVersion);
-                }
-            }
-
-            count = reader.ReadInt32();
-            for (int i = 0; i < count; i++)
-            {
-                if (reader.ReadBoolean())
-                {
-                    new UserItem(reader, version, customVersion);
-                }
-            }
-
-            count = reader.ReadInt32();
-            for (int i = 0; i < count; i++)
-            {
-                new MagicInfoRunItem(reader, version, customVersion);
-            }
-
-            if (version > 99)
-            {
-                reader.ReadBoolean();
-                reader.ReadByte();
-                reader.ReadInt32();
-                reader.ReadInt32();
-                reader.ReadByte();
-                reader.ReadByte();
-            }
-
-            if (version > 101)
-            {
-                reader.ReadUInt16();
-            }
-        }
-
         public virtual void Load(BinaryReader reader, int version, int customVersion)
         {
             Index = reader.ReadInt32();
@@ -463,35 +408,6 @@ namespace Server.MirDatabase
                 }
             }
 
-            // 英雄系统已删除：保留旧存档字段的读取/跳过，避免账号二进制流错位。
-            if (version > 98)
-            {
-                int legacyHeroCount = reader.ReadInt32();
-                if (version > 102)
-                {
-                    for (int i = 0; i < legacyHeroCount; i++)
-                    {
-                        reader.ReadInt32();
-                    }
-                }
-                else
-                {
-                    for (int i = 0; i < legacyHeroCount; i++)
-                    {
-                        SkipLegacyHeroInfo(reader, version, customVersion);
-                    }
-                }
-
-                if (version < 104) reader.ReadInt32();
-                reader.ReadInt32(); // CurrentHeroIndex
-                reader.ReadBoolean(); // HeroSpawned
-            }
-
-            if (version > 100)
-            {
-                reader.ReadByte(); // HeroBehaviour
-            }
-
             // 装扮系统 active id（Envir.Version 117 → 118 新增；旧档(version<=117)无此段，跳过保持默认 0）。
             // 额外用剩余字节数防御：避免 v118 过渡档（仅写了 7 个 int）在更高版本下读越界。
             if (version > 117 && reader.BaseStream.Position + 7 * 4 <= reader.BaseStream.Length)
@@ -704,12 +620,6 @@ namespace Server.MirDatabase
                 writer.Write(item.Key);
                 writer.Write(item.Value);
             }
-
-            // 英雄系统已删除：保留旧存档字段占位，避免账号文件格式变化。
-            writer.Write(0); // MaximumHeroCount
-            writer.Write(0); // CurrentHeroIndex
-            writer.Write(false); // HeroSpawned
-            writer.Write((byte)0); // HeroBehaviour
 
             // 装扮系统 active id（与 Load 的 version>117 段对应；Save 无条件写入，由调用方写入版本号）
             writer.Write(ActiveZhuangBan);

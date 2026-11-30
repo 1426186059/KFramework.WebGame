@@ -56,26 +56,10 @@ namespace Server.MirEnvir
                     NextAccountID = reader.ReadInt32();
                     NextCharacterID = reader.ReadInt32();
                     NextUserItemID = reader.ReadUInt64();
-                    if (LoadVersion > 98)
-                    {
-                        reader.ReadInt32(); // 旧账号库格式中的 NextHeroID
-                    }
-
                     GuildCount = reader.ReadInt32();
                     NextGuildID = reader.ReadInt32();
 
-                    int count;
-                    if (LoadVersion > 102)
-                    {
-                        count = reader.ReadInt32();
-
-                        for (var i = 0; i < count; i++)
-                        {
-                            SkipLegacyHeroInfo(reader, LoadVersion, LoadCustomVersion);
-                        }
-                    }
-
-                    count = reader.ReadInt32();
+                    int count = reader.ReadInt32();
 
                     AccountList.Clear();
                     CharacterList.Clear();
@@ -166,61 +150,6 @@ namespace Server.MirEnvir
                         }
                     }
                 }
-            }
-        }
-
-        private static void SkipLegacyHeroInfo(BinaryReader reader, int version, int customVersion)
-        {
-            reader.ReadInt32();
-            reader.ReadString();
-            reader.ReadUInt16();
-            reader.ReadByte();
-            reader.ReadByte();
-            reader.ReadByte();
-            reader.ReadInt64();
-            reader.ReadBoolean();
-            reader.ReadInt64();
-            reader.ReadInt32();
-            reader.ReadInt32();
-            reader.ReadInt64();
-
-            int count = reader.ReadInt32();
-            for (int i = 0; i < count; i++)
-            {
-                if (reader.ReadBoolean())
-                {
-                    new UserItem(reader, version, customVersion);
-                }
-            }
-
-            count = reader.ReadInt32();
-            for (int i = 0; i < count; i++)
-            {
-                if (reader.ReadBoolean())
-                {
-                    new UserItem(reader, version, customVersion);
-                }
-            }
-
-            count = reader.ReadInt32();
-            for (int i = 0; i < count; i++)
-            {
-                new MagicInfoRunItem(reader, version, customVersion);
-            }
-
-            if (version > 99)
-            {
-                reader.ReadBoolean();
-                reader.ReadByte();
-                reader.ReadInt32();
-                reader.ReadInt32();
-                reader.ReadByte();
-                reader.ReadByte();
-            }
-
-            if (version > 101)
-            {
-                reader.ReadUInt16();
             }
         }
 
