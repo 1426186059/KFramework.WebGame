@@ -1334,7 +1334,9 @@ public sealed partial class MapControl : MirControl
                     //  return;
                 }
 
-                else if (Functions.InRange(MapObject.TargetObject.CurrentLocation, User.CurrentLocation, 1))
+                // 手动按键预备的下一击技能按自身 releaseDis 判定：逐日/开天 4 格、刺杀 2 格，
+                // 没有预备技能时仍保持近战 1 格，避免普通攻击隔空挥刀。
+                else if (Functions.InRange(MapObject.TargetObject.CurrentLocation, User.CurrentLocation, GetPreparedNextAttackRange()))
                 {
                     if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD && CanRideAttack() && !User.Poison.HasFlag(PoisonType.Dazed))
                     {
@@ -1661,7 +1663,7 @@ public sealed partial class MapControl : MirControl
         if (MapObject.TargetObject == null || MapObject.TargetObject.Dead) return;
         if (((!MapObject.TargetObject.Name.EndsWith(")") && !(MapObject.TargetObject is PlayerObject)) || !CMain.Shift) &&
             (MapObject.TargetObject.Name.EndsWith(")") || !(MapObject.TargetObject is MonsterObject))) return;
-        if (Functions.InRange(MapObject.TargetObject.CurrentLocation, User.CurrentLocation, 1)) return;
+        if (Functions.InRange(MapObject.TargetObject.CurrentLocation, User.CurrentLocation, GetPreparedNextAttackRange())) return;
         if (User.Class == MirClass.Archer && User.HasClassWeapon && (MapObject.TargetObject is MonsterObject || MapObject.TargetObject is PlayerObject)) return; //ArcherTest - stop walking
         direction = Functions.DirectionFromPoint(User.CurrentLocation, MapObject.TargetObject.CurrentLocation);
 
@@ -1706,25 +1708,26 @@ public sealed partial class MapControl : MirControl
 
         if (target != null && !target.Dead && Functions.InRange(target.CurrentLocation, User.CurrentLocation, AutoFightSearchRange))
         {
-            // 已在攻击范围（近战 1 格 / 弓手最大射程）→ 面向目标并攻击。
+            // 先按技能自身 releaseDis 尝试施法：逐日/开天 4 格、刺杀 2 格，
+            // 绝不因为"近战普攻只有 1 格"就先把角色走到怪物跟前。
+            if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD)
+            {
+                if (TryAutoCastSpell(target)) return;
+            }
+
+            // 没挑到可用技能 → 只有普通近战(1 格)/弓手射程内才挥刀，否则继续追击。
             int attackRange = (User.Class == MirClass.Archer && User.HasClassWeapon) ? Globals.MaxAttackRange : 1;
             if (Functions.InRange(target.CurrentLocation, User.CurrentLocation, attackRange))
             {
-                // 自动战斗：TryAutoCastSpell 一次选好技能——主动技能走 C.UseSkill 直接返回；
-                // 否则已把就绪的下一击技能写入 LastUsedSpell（或保持无=纯普攻），下面排普攻 C.UseSkill。
-                if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD)
-                {
-                    if (TryAutoCastSpell(target)) return;
-
-                    MirDirection face = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
-                    User.QueuedAction = new QueuedAction { Action = MirAction.Attack1, Direction = face, Location = User.CurrentLocation };
-                }
-                return;
+                MirDirection face = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
+                User.QueuedAction = new QueuedAction { Action = MirAction.Attack1, Direction = face, Location = User.CurrentLocation };
             }
-
-            // 未在攻击范围 → 统一交给 ChaseTarget：用一条有记忆的 A* 路径追到底，
-            // 不再每帧用无记忆的 CanWalk 贪心贴墙（那会在墙角左右偏交替、两格间来回震荡）。
-            ChaseTarget(target);
+            else
+            {
+                // 未在攻击范围 → 统一交给 ChaseTarget：用一条有记忆的 A* 路径追到底，
+                // 不再每帧用无记忆的 CanWalk 贪心贴墙（那会在墙角左右偏交替、两格间来回震荡）。
+                ChaseTarget(target);
+            }
             return;
         }
 

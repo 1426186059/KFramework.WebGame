@@ -29,6 +29,37 @@ public sealed partial class MapControl
         }
     }
 
+    /// <summary>
+    /// 随攻击技能的有效距离取原始配置 releaseDis（ClientMagic.Range），没有配置时按 1 格。
+    /// 逐日/开天是 4 格，刺杀是 2 格，不能再用"走到怪跟前 1 格"的硬编码。
+    /// </summary>
+    private static int GetNextAttackRange(Spell spell, UserObject actor)
+    {
+        if (spell == Spell.无 || actor == null)
+        {
+            return 1;
+        }
+
+        ClientMagic magic = actor.GetMagic(spell);
+        if (magic == null || magic.Range <= 0)
+        {
+            return 1;
+        }
+
+        return magic.Range;
+    }
+
+    /// <summary>手动按键后 1 秒窗口内预备的下一击技能，决定本次挥刀允许的最大距离。</summary>
+    private int GetPreparedNextAttackRange()
+    {
+        if (User.LastUsedSpell == Spell.无 || CMain.Time - User.LastUsedSpellTime > UserObject.LastAttackSkillWindow)
+        {
+            return 1;
+        }
+
+        return GetNextAttackRange(User.LastUsedSpell, User);
+    }
+
     public void UseMagic(ClientMagic magic, UserObject actor)
     {
         if (actor.Poison.HasFlag(PoisonType.Stun))
@@ -277,7 +308,8 @@ public sealed partial class MapControl
             {
                 // 被动技能不能主动施放；只有"随普攻触发伤害"的被动(攻杀)才收进兜底候选，
                 // 其余纯属性/状态被动(基本剑术/狮子吼等)不参与攻击选择。
-                if (GameScene.IsAttackTriggerPassive(magic))
+                if (GameScene.IsAttackTriggerPassive(magic)
+                    && Functions.InRange(User.CurrentLocation, target.CurrentLocation, Math.Max(1, (int)magic.Range)))
                 {
                     passiveCandidates.Add(magic);
                 }
@@ -287,7 +319,11 @@ public sealed partial class MapControl
             if (GameScene.IsNextAttackSpell(magic.Spell))
             {
                 // 随攻击施放的主动技能：passive=0、action=0，不独立施法。
-                nextAttackCandidates.Add(magic);
+                // 必须按 releaseDis 判定能否打到：逐日/开天 4 格、刺杀 2 格，不再贴到 1 格才用。
+                if (Functions.InRange(User.CurrentLocation, target.CurrentLocation, Math.Max(1, (int)magic.Range)))
+                {
+                    nextAttackCandidates.Add(magic);
+                }
                 continue;
             }
 

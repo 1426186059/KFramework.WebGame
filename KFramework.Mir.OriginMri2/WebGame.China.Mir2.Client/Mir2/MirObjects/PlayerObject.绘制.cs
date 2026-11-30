@@ -97,6 +97,8 @@ namespace Client.MirObjects
         {
             DrawBehindEffects(Settings.Effect);
 
+            DrawDashGhosts();
+
             float oldOpacity = DXManager.Opacity;
             if (Hidden && !DXManager.Blending) DXManager.SetOpacity(0.5F);
 
@@ -263,6 +265,66 @@ namespace Client.MirObjects
             }
         }
 
+
+        private void DrawDashGhosts()
+        {
+            if (_dashGhosts.Count == 0 || _originModel <= 0)
+            {
+                return;
+            }
+
+            bool oldBlending = DXManager.Blending;
+            float oldBlendingRate = DXManager.BlendingRate;
+            var oldBlendingMode = DXManager.BlendingMode;
+
+            int action = Mir2OriginObjectLibrary.MapAction(CurrentAction);
+            int bodyModel = _originModel;
+            int hairModel = PlayerHairModel();
+            int weaponModel = PlayerWeaponModel();
+
+            for (int i = 0; i < _dashGhosts.Count; i++)
+            {
+                DashGhostFrame ghost = _dashGhosts[i];
+                float life = 1f - (CMain.Time - ghost.Time) / (float)DashGhostLife;
+                if (life <= 0f)
+                {
+                    continue;
+                }
+
+                DXManager.SetBlend(true, 0.38f * life, oldBlendingMode);
+
+                int dir = Mir2OriginObjectLibrary.GetDir(Mir2OriginObjectLibrary.DefaultTotalDir, (int)ghost.Direction);
+                bool mirror = (int)ghost.Direction >= 5;
+                KFramework.MonoGame.SpriteEffects effects = mirror
+                    ? KFramework.MonoGame.SpriteEffects.FlipHorizontally
+                    : KFramework.MonoGame.SpriteEffects.None;
+
+                int standX, standY;
+                if (!Mir2OriginObjectLibrary.TryGetStand(bodyModel, action, out standX, out standY))
+                {
+                    standX = 0;
+                    standY = 0;
+                }
+
+                void DrawGhostLayer(int model)
+                {
+                    if (model <= 0 || Mir2OriginObjectLibrary.IsMissing(Mir2ObjectKind.Player, model, action, dir))
+                    {
+                        return;
+                    }
+
+                    Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Player, model, action, dir, ghost.Frame,
+                        ghost.Location.X, ghost.Location.Y, DrawColour, effects,
+                        standX: standX, standY: standY);
+                }
+
+                DrawGhostLayer(bodyModel);
+                DrawGhostLayer(hairModel);
+                DrawGhostLayer(weaponModel);
+            }
+
+            DXManager.SetBlend(oldBlending, oldBlendingRate, oldBlendingMode);
+        }
 
         public override void DrawBlend()
         {
