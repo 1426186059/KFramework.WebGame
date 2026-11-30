@@ -390,7 +390,7 @@ namespace Client.MirScenes.Dialogs
                 };
                 _state.Click += (o, e) =>
                 {
-                    if (_magic != null && !SkillDescriptionHelper.IsPassive(_magic))
+                    if (_magic != null && !SkillDescriptionHelper.IsNonBindable(_magic))
                         OnAssignKey?.Invoke(_magic);
                 };
 
@@ -428,9 +428,9 @@ namespace Client.MirScenes.Dialogs
                 _expBar.Visible = learned;
                 _dim.Visible = !learned;
 
-                // 被动技能不能绑定快捷键：不显示"设置/清空"，点击行也不弹 AssignKeyPanel。
-                bool passive = SkillDescriptionHelper.IsPassive(magic);
-                _state.Visible = learned && !passive;
+                // 被动技能和普通攻击不能绑定快捷键：不显示"设置/清空"，点击行也不弹 AssignKeyPanel。
+                bool cannotBind = SkillDescriptionHelper.IsNonBindable(magic);
+                _state.Visible = learned && !cannotBind;
                 if (_state.Visible)
                 {
                     bool assigned = GameScene.User != null && GameScene.User.Magics.Exists(m => m.Key > 0 && m.Spell == magic.Spell);
@@ -610,7 +610,7 @@ namespace Client.MirScenes.Dialogs
                     HasSkill = true;
                     ClientMagic magic = MapObject.User.GetMagic(m.Spell);
                     if (magic == null) continue;
-                    if (SkillDescriptionHelper.IsPassive(magic)) continue;   // 被动技能不占快捷键栏
+                    if (SkillDescriptionHelper.IsNonBindable(magic)) continue;   // 被动技能和普通攻击不占快捷键栏
 
                     // 原始传奇技能图标：ResUrl.url(icon,9)=icon/skills/{OriginIcon}.png，纯 CDN 无本地回落。
                     Cells[row].ImageUrl = Mir2OriginObjectLibrary.SkillIconPath(magic.OriginIcon);
@@ -1192,6 +1192,22 @@ namespace Client.MirScenes.Dialogs
                 default:
                     return false;
             }
+        }
+
+        /// <summary>不能绑定技能快捷键：被动技能 + 普通攻击（10101）。</summary>
+        public static bool IsNonBindable(ClientMagic magic)
+        {
+            if (magic == null)
+            {
+                return true;
+            }
+
+            if ((int)magic.Spell == 10101)
+            {
+                return true;
+            }
+
+            return IsPassive(magic);
         }
 
         /// <summary>原始技能 id → 引擎效果 Spell 值（与服务端 HumanObject.OriginEffectSpellBySkillId 一致）。
