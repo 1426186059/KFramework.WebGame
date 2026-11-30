@@ -253,9 +253,9 @@ public class SkillTable
     [JsonPropertyName("commonCd")]
     public int commonCd { get; set; }
 
-    // 是否允许自动战斗选用：1=允许（5config.skill.isAuto）。
+    // 是否允许自动战斗选用：1=允许（5config.skill.isAuto）。原表部分技能为 null，按不允许处理。
     [JsonPropertyName("isAuto")]
-    public int isAuto { get; set; }
+    public int? isAuto { get; set; }
 }
 
 /// <summary>整个 5config 分片 JSON 的 DTO；字典键保持原始 JSON 的字符串形态。</summary>
