@@ -870,7 +870,7 @@ namespace Client.MirObjects
             }
 
             PruneDashGhosts();
-            if (CurrentAction == MirAction.DashL || CurrentAction == MirAction.DashR)
+            if (DashSteps > 0 && (CurrentAction == MirAction.DashL || CurrentAction == MirAction.DashR))
             {
                 RecordDashGhost();
             }
@@ -925,7 +925,7 @@ namespace Client.MirObjects
 
             _dashGhosts.Add(new DashGhostFrame
             {
-                Location = DrawLocation,
+                Location = DrawLocation.Add(OffSetMove),
                 Frame = FrameIndex,
                 Direction = Direction,
                 Time = CMain.Time,

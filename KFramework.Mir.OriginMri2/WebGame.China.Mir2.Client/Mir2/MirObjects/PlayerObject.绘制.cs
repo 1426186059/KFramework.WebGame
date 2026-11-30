@@ -105,6 +105,10 @@ namespace Client.MirObjects
             // 原始传奇 CDN 独立图集：分层复合（法阵→足迹→坐骑→翅膀→身体→武器→旋光→称号→徽记），每层一个 origin model/{n}。
             // 身体/武器来自 cm.item[col17]（装扮/幻武可覆盖）；装扮类来自 cm.title[id].model。
             // 纯线上：origin 未就绪/缺失时不再回落 .Lib，直接跳过模型绘制（仅保留通用特效层）。
+            // 野蛮冲撞的 origin 绘制必须把 OffSetMove 加回去：Process 把 Movement 回退到起点，
+            // 逐帧位移全在 OffSetMove 里；不加就会整段停在起点、终点再瞬移，残影也全叠在同一格看不见。
+            bool isDashDraw = CurrentAction == MirAction.DashL || CurrentAction == MirAction.DashR;
+            Point drawLocation = isDashDraw ? DrawLocation.Add(OffSetMove) : DrawLocation;
             if (_originModel > 0)
             {
                 int action = Mir2OriginObjectLibrary.MapAction(CurrentAction);
@@ -121,7 +125,7 @@ namespace Client.MirObjects
                     if (m <= 0) return;
                     EResLoadPriority pr = (this == User) ? EResLoadPriority.User : EResLoadPriority.Visible;
                     Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Player, m, action, dir, pr);
-                    Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Player, m, action, dir, FrameIndex, DrawLocation.X, DrawLocation.Y, DrawColour, fx, standX: sx, standY: sy);
+                    Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Player, m, action, dir, FrameIndex, drawLocation.X, drawLocation.Y, DrawColour, fx, standX: sx, standY: sy);
                 }
                 // 地图玩家部件对齐原始传奇 UIModelUtil.setFirstPlayerModel/showPlayerModel，只显示：
                 //   Body(衣服) + Weapon(武器) + Head(斗笠) + Miansha(面纱)。
@@ -161,7 +165,7 @@ namespace Client.MirObjects
                 // 各层已恢复各自 standx/standy，身体层用的就是它自己的注册点，命中框据此计算即贴合身体。
                 // 名字定位已改到 MapObject.DrawName 里相对脚底基准 DrawLocation 固定定位，不依赖此处。
                 if (Mir2OriginObjectLibrary.TryGetDrawRect(Mir2ObjectKind.Player, bodyModel, action, dir, FrameIndex,
-                        DrawLocation.X, DrawLocation.Y, out var bodyRect, 1f, mirror: (int)Direction >= 5, standX: charSx, standY: charSy))
+                        drawLocation.X, drawLocation.Y, out var bodyRect, 1f, mirror: (int)Direction >= 5, standX: charSx, standY: charSy))
                 {
                     DisplayRectangle = new Rectangle(bodyRect.X, bodyRect.Y, bodyRect.Width, bodyRect.Height);
                     DrawRectangleMarker(DisplayRectangle);
@@ -291,7 +295,7 @@ namespace Client.MirObjects
                     continue;
                 }
 
-                DXManager.SetBlend(true, 0.38f * life, oldBlendingMode);
+                DXManager.SetBlend(true, 0.55f * life, oldBlendingMode);
 
                 int dir = Mir2OriginObjectLibrary.GetDir(Mir2OriginObjectLibrary.DefaultTotalDir, (int)ghost.Direction);
                 bool mirror = (int)ghost.Direction >= 5;

@@ -52,7 +52,8 @@ public sealed partial class MapControl
     /// <summary>手动按键后 1 秒窗口内预备的下一击技能，决定本次挥刀允许的最大距离。</summary>
     private int GetPreparedNextAttackRange()
     {
-        if (User.LastUsedSpell == Spell.无 || CMain.Time - User.LastUsedSpellTime > UserObject.LastAttackSkillWindow)
+        if (User.LastUsedSpell == Spell.无 || User.LastUsedSpell == Spell.野蛮冲撞
+            || CMain.Time - User.LastUsedSpellTime > UserObject.LastAttackSkillWindow)
         {
             return 1;
         }
