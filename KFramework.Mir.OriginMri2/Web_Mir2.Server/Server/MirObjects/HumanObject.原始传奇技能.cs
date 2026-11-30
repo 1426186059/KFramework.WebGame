@@ -28,7 +28,7 @@ namespace Server.MirObjects
             // 由 OriginMagicCast 按 5config 的 Aoe 结算（半月3x3群、烈火单体），避免路由到无 case 的 switch。
             {11051, Spell.野蛮冲撞},  // 野蛮冲撞 ht5 突进
             {11071, Spell.开天斩}, // 开天斩 ht12 直线DC
-            {11081, Spell.逐日剑法}, // 逐日剑法 ht12 直线+突进
+            {11081, Spell.逐日剑法}, // 逐日剑法 ht12 直线剑气（无位移）
             {11101, Spell.狮子吼},      // 狮子吼 ht13 控场
             {11201, Spell.十步一杀},     // 十步一杀 ht8 突进
             // 法师 Wizard

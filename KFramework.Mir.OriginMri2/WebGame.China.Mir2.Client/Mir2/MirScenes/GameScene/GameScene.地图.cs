@@ -133,13 +133,13 @@ namespace Client.MirScenes
 
             MapControl.FloorValid = false;
 
-            // 逐日剑法等随攻击位移技能：服务端发来的位置校正到达时，本地 Attack1 刚把
-            // NextAction 锁到 +2500ms。若不在这里解锁，SetAction() 会被移动锁挡掉，
-            // 角色帧停在攻击最后一帧，表现为一直卡在施法/挥刀动作。
+            // 随攻击位移技能（十步一杀）服务端位置校正到达时，本地 Attack1 刚把 NextAction
+            // 锁到 +2500ms。若不在这里解锁，SetAction() 会被移动锁挡掉，角色帧停在攻击最后一帧。
+            // 逐日剑法已改为原地释放剑气，正常只收到同位置回包，不会走这里。
             bool attackAction = User.CurrentAction == MirAction.Attack1 || User.CurrentAction == MirAction.MountAttack;
             if (attackAction && CMain.Time < MapControl.NextAction)
             {
-                PrintTool.Log($"[逐日诊断] 服务端位置校正解锁 动作={User.CurrentAction} 本地={User.CurrentLocation} 服务端={p.Location} NextAction剩余={MapControl.NextAction - CMain.Time}ms");
+                PrintTool.Log($"[位移技能诊断] 服务端位置校正解锁 动作={User.CurrentAction} 本地={User.CurrentLocation} 服务端={p.Location} NextAction剩余={MapControl.NextAction - CMain.Time}ms");
                 MapControl.NextAction = 0;
             }
 

@@ -2896,7 +2896,7 @@ namespace Server.MirObjects
             RegenTime = Envir.Time + RegenDelay;
 
             // 随攻击施放的直线群攻技能（配置表 5config.skill action=0，战士近身无独立施法动作）：
-            // 开天斩/逐日在 Magic() 里已有完整的方向群攻+位移结算(HeavenlySword/SlashingBurst)，
+            // 开天斩/逐日都是原地直线剑气，分别走 HeavenlySword/SlashingBurst；十步一杀才是突进(FlashDash)。
             // 这里随 C.UseSkill 进来时复用同一套逻辑，随后 return，避免再走下面"前方 1 格单体"结算造成重复伤害。
             // 合法性（已学/CD/MP）上面已按 spell 校验并扣蓝记 CD，此处只做伤害结算。
             if (spell == Spell.开天斩)
@@ -5108,42 +5108,15 @@ namespace Server.MirObjects
         {
             int damageBase = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             int damageFinal = magic.GetDamage(damageBase);
-            MessageQueue.Enqueue($"[伤害诊断] 逐日剑法 Lv{magic.Level} DC基础={damageBase} 倍率={magic.GetMultiplier():F2} 附加={magic.GetPower()} 最终={damageFinal}");
+            int cellCount = magic.Info != null && magic.Info.areaDis > 0 ? magic.Info.areaDis : 4;
+            int hurtDelay = magic.Info != null && magic.Info.hurtDelay > 0 ? magic.Info.hurtDelay : 300;
 
-            DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + 500, this, magic, damageFinal, CurrentLocation, Direction, 1);
+            // 逐日剑法是原地释放剑气，攻击身前 areaDis 格（原始配置 areaDis=4）；不做任何位置变更。
+            // 十步一杀(handlerType=8)才是突进技能，走 FlashDash。
+            MessageQueue.Enqueue($"[伤害诊断] 逐日剑法 Lv{magic.Level} DC基础={damageBase} 倍率={magic.GetMultiplier():F2} 附加={magic.GetPower()} 最终={damageFinal} 格数={cellCount} 延迟={hurtDelay}");
+
+            DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + hurtDelay, this, magic, damageFinal, CurrentLocation, Direction, cellCount);
             CurrentMap.ActionList.Add(action);
-
-            Point location = Functions.PointMove(CurrentLocation, Direction, 2);
-
-            if (!CurrentMap.ValidPoint(location)) return;
-
-            Cell cInfo = CurrentMap.GetCell(location);
-
-            bool blocked = false;
-            if (cInfo.Objects != null)
-            {
-                for (int c = 0; c < cInfo.Objects.Count; c++)
-                {
-                    MapObject ob = cInfo.Objects[c];
-                    if (!ob.Blocking) continue;
-                    blocked = true;
-                    if ((cInfo.Objects == null) || blocked) break;
-                }
-            }
-
-            if (blocked) return;
-
-            CurrentMap.GetCell(CurrentLocation).Remove(this);
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
-            RemoveObjects(Direction, 2);
-
-            CurrentLocation = location;
-            InTrapRock = false;
-
-            CurrentMap.GetCell(CurrentLocation).Add(this);
-            BroadcastInfo();
-            AddObjects(Direction, 2);
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
         }
         private void FurySpell(MagicInfoRunItem magic, out bool cast)
         {

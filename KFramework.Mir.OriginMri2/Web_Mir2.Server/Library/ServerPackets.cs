@@ -5262,7 +5262,7 @@ namespace ServerPackets
         }
     }
 
-    public sealed class UserAttackMove : Packet//warrior skill - SlashingBurst move packet 
+    public sealed class UserAttackMove : Packet // 旧协议占位：逐日剑法已改为原地剑气，不再发位移包
     {
         public override short Index
         {
