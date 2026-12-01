@@ -175,11 +175,9 @@ namespace Server.MirObjects
                 String.Equals(NPCPage.Key, NPCScript.BuyNewKey, StringComparison.CurrentCultureIgnoreCase) ||
                 String.Equals(NPCPage.Key, NPCScript.BuySellNewKey, StringComparison.CurrentCultureIgnoreCase)))
             {
-                MessageQueue.Enqueue($"[商店诊断] BuyItem 被白名单拦截 index={index} NPCPage={NPCPage?.Key ?? "null"}");
                 ReceiveOutputMessage("购买失败，当前对话不允许购买物品。", OutputMessageType.Error);
                 return;
             }
-            MessageQueue.Enqueue($"[商店诊断] BuyItem 通过 index={index} count={count} NPCPage={NPCPage.Key}");
 
             for (int i = 0; i < CurrentMap.NPCs.Count; i++)
             {
