@@ -233,8 +233,10 @@ namespace Client.MirScenes
                         player = (PlayerObject)ob;
                         if (player.ShieldEffect != null)
                         {
-                            player.ShieldEffect.Clear();
-                            player.ShieldEffect.Remove();
+                            // 原始 JS ARpgBuffManager.addBuff 用 e.hasEff(effectId) 去重：
+                            // 同一 shield effect 已挂载就不重复创建（受击扣时长会再次广播 Up，不能重置盾特效）。
+                            player.MagicShield = true;
+                            return;
                         }
                         player.MagicShield = true;
                         player.Effects.Add(player.ShieldEffect = PlayerObject.CreateMagicShieldEffect(ob));

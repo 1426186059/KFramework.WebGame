@@ -15,7 +15,10 @@ public class EffectTable
     [JsonPropertyName("intval")]
     public int intval { get; set; }
 
-    /// <summary>动画资源模型号。</summary>
+    /// <summary>动画资源模型号 = CDN 上的 model/{model}/{1000*model+10*action+dir}.png|json。
+    /// 由 SkillEffectTable.effect（effect 表主键）查到本条后取用；
+    /// 火墙：effect616→model12006（火环闪光）、effect646→model12036（地面火焰）；
+    /// 魔法盾：effect622→model12012（施法闪光）、effect623→model12013（常驻盾）。</summary>
     [JsonPropertyName("model")]
     public int model { get; set; }
 
@@ -85,7 +88,14 @@ public class SkillEffectTable
     [JsonPropertyName("frame")]
     public int frame { get; set; }
 
-    /// <summary>特效类型：0=起手(挂施法者)、2=飞行子弹、1=命中(挂目标)。</summary>
+    /// <summary>特效类型，对应原始传奇 JS initEffects / playTargetEffects 的三路分派：
+    /// 0=起手特效：JS initEffects 里 addEffect(effect, null, t.x, t.y, ..., t.dir)，画在施法者位置，方向传 t.dir（跟随朝向，见 NormalEffect.start 对 totaldir>1 的处理）。
+    /// 1=命中/目标特效：JS 先收集到 targetEffect，playTargetEffects 里 addEffect(effect, target, targetX, targetY-e, ..., void 0)，画在目标位置，方向固定用 effect.dir。
+    /// 2=飞行子弹：JS addSkillBullet(effect, 起点, 终点, ...)，飞抵后由 flyComplete 触发 type=1 命中特效。
+    ///    注意：bufferEffects 表里也有 type=2，它不是子弹，而是 addEntityEffect 挂在实体上的持续特效
+    ///    （如火墙 bufferEffects[3143] type2 effect646=地面火焰、狂雷紫电 3152 type2 effect781）。
+    ///    区分依据看 efftype，不要只看 type。
+    /// 注意 pos 字段不是"挂谁"，它只是 addEffect 的 layer 参数（1→5，否则→3）。</summary>
     [JsonPropertyName("type")]
     public int type { get; set; }
 
@@ -93,11 +103,22 @@ public class SkillEffectTable
     [JsonPropertyName("pos")]
     public int pos { get; set; }
 
-    /// <summary>引用的特效资源号/模型号，配合 efftype 一起解析。</summary>
+    /// <summary>特效 id = 5config.effect 表的主键（不是模型号！）。
+    /// 用法：ExcelTableMgr.TryGetEffect(effect, out var e) → e.model/action/dir/intval/blendmode 才是资源。
+    /// 例：火墙 skillEffects 的 effect=616 → effect[616].model=12006（施法火环闪光，一次性）；
+    ///     火墙 bufferEffects 的 effect=646 → effect[646].model=12036（地面燃烧火焰，循环）；
+    ///     魔法盾施法 effect=622 → model=12012；魔法盾常驻 effect=623 → model=12013。</summary>
     [JsonPropertyName("effect")]
     public int effect { get; set; }
 
-    /// <summary>特效表现类型，决定按模型特效还是其它特效处理。</summary>
+    /// <summary>【决定这条特效走哪张表 / 哪条播放链路】——不是"表现类型"这种模糊说法：
+    ///   0 = skillEffects 表：SkillBase 施法时序触发，addEffect(loop=1) 一次性播放，Effect_Wait_Time=500 后销毁。
+    ///       例：火墙 skillEffects[1209101] type0 effect616 = 施法瞬间的火环闪光（一次性，不是地面火焰）。
+    ///   1 = bufferEffects 表：ARpgBuffManager.addBuff 挂载 addEntityEffect(loop=-1) 无限循环、removeBuff 销毁。
+    ///       例：火墙 buffeffect=3143 → bufferEffects[3143] effect646 = 地面常驻燃烧火焰；
+    ///           魔法盾 buffeffect=1212101 → bufferEffects[1212101] effect623 = 常驻护盾。
+    /// 本字段只在 bufferEffects 表内恒为 1；skillEffects 表内恒为 0。两类都走 5config.effect 的
+    /// model/action/dir/intval 帧播放，区别只在【一次性 vs 循环】与【触发时机】。</summary>
     [JsonPropertyName("efftype")]
     public int efftype { get; set; }
 
@@ -258,6 +279,31 @@ public class SkillTable
     public int? isAuto { get; set; }
 }
 
+/// <summary>5config.buff 单条记录：持续效果定义。客户端只需 buffeffect（→ bufferEffects 取常驻特效）。</summary>
+public class BuffTable
+{
+    [JsonPropertyName("id")]
+    public int id { get; set; }
+
+    [JsonPropertyName("name")]
+    public string name { get; set; } = "";
+
+    /// <summary>图标号，等于技能 icon（魔法盾=12121），用于按技能反查 buff。</summary>
+    [JsonPropertyName("icon")]
+    public string icon { get; set; } = "";
+
+    /// <summary>buff 显示名（如 "火墙Lv1"、"魔法盾Lv1"）；火墙所有等级共用此名，用于按技能反查 buffeffect。</summary>
+    [JsonPropertyName("buffName")]
+    public string buffName { get; set; } = "";
+
+    /// <summary>指向 bufferEffects 表的键（不是 effect id！）。
+    /// 用法：cm.bufferEffects[buffeffect] → 里面每条的 effect 才是 5config.effect 表主键。
+    /// 火墙 buff 90020301..31407 的 buffeffect=3143 → bufferEffects[3143] → effect646 → model12036；
+    /// 魔法盾 buff 90020201..204 的 buffeffect=1212101 → bufferEffects[1212101] → effect623 → model12013。</summary>
+    [JsonPropertyName("buffeffect")]
+    public int buffeffect { get; set; }
+}
+
 /// <summary>整个 5config 分片 JSON 的 DTO；字典键保持原始 JSON 的字符串形态。</summary>
 public class OriginMir2Config5
 {
@@ -269,9 +315,19 @@ public class OriginMir2Config5
     [JsonPropertyName("damage")]
     public Dictionary<string, DamageTable> damage { get; set; } = new();
 
-    /// <summary>技能 key（skillId 或 skillId*100+等级）→ 特效时序列表。</summary>
+    /// <summary>技能 key（skillId 或 skillId*100+等级）→ 特效时序列表（efftype=0，一次性施法特效）。
+    /// 由 SkillBase.initEffects 按 type 分派：0 起手 / 1 命中 / 2 子弹。</summary>
     [JsonPropertyName("skillEffects")]
     public Dictionary<string, List<SkillEffectTable>> skillEffects { get; set; } = new();
+
+    /// <summary>buff id → buff 定义（含 buffeffect）。</summary>
+    [JsonPropertyName("buff")]
+    public Dictionary<int, BuffTable> buff { get; set; } = new();
+
+    /// <summary>buff key（buffeffect id）→ 持续特效时序。原始 JS addBuff 用 cm.bufferEffects[n.buffeffect]
+    /// 挂 addEntityEffect(...,-1) 循环播放，buff 移除时销毁；与一次性施法特效 skillEffects 是两条独立链路。</summary>
+    [JsonPropertyName("bufferEffects")]
+    public Dictionary<string, List<SkillEffectTable>> bufferEffects { get; set; } = new();
 
     /// <summary>音效 type → index → 记录；type=3 是地图 BGM。</summary>
     [JsonPropertyName("soundnormal")]

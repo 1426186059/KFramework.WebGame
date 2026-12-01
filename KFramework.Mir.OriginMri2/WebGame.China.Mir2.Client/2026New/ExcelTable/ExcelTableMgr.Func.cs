@@ -38,6 +38,65 @@ public static partial class ExcelTableMgr
         return _config5.effect.TryGetValue(effectId, out effect) && effect != null;
     }
 
+    /// <summary>
+    /// 取 buff 的持续特效时序（5config.bufferEffects[buffeffect]）。
+    /// 这是 efftype=1 的特效链路：原始 JS ARpgBuffManager.addBuff 里
+    /// cm.bufferEffects[n.buffeffect] → addEntityEffect(e,effect,x,y,-1,pos,delaytime)，
+    /// 第 5 参 -1=无限循环，hasEff(eid) 防重复挂；removeBuff 时 die+removeEffect 销毁。
+    /// 与 efftype=0 的一次性施法特效 skillEffects 是两条独立链路，不要混用。
+    /// 表内每条仍然是 type=1（挂目标/角色），pos 只决定 layer。
+    /// </summary>
+    public static bool TryGetBufferEffects(int buffeffect, [NotNullWhen(true)] out List<SkillEffectTable>? list)
+    {
+        list = null;
+        if (_config5?.bufferEffects == null) return false;
+        return _config5.bufferEffects.TryGetValue(buffeffect.ToString(), out list) && list != null && list.Count > 0;
+    }
+
+    /// <summary>
+    /// 按技能图标 + 运行时等级取对应 buff 的 buffeffect id。原始 JS 的 buff 由服务端下发 buffId，
+    /// 客户端这里从 5config.buff 反查（name 末尾数字=配置等级，icon=技能图标），避免硬编码 buff id。
+    /// 注意运行时 Level 是 0 起（Crystal MagicInfo.Level 0~7），buff name 的配置等级是 1 起，故 +1。
+    /// </summary>
+    public static bool TryGetBuffEffectBySkillIconAndLevel(int skillIcon, int runtimeLevel, out int buffeffect)
+    {
+        buffeffect = 0;
+        if (_config5?.buff == null) return false;
+        int configLevel = Math.Max(1, runtimeLevel + 1);
+        foreach (var kv in _config5.buff)
+        {
+            var b = kv.Value;
+            if (b == null || b.icon != skillIcon.ToString() || b.buffeffect <= 0) continue;
+            // name 形如 "魔法盾5"：末尾必须恰好是配置等级数字（如 "魔法盾1" 不能匹配 "魔法盾11"）
+            string suffix = configLevel.ToString();
+            if (!b.name.EndsWith(suffix, System.StringComparison.Ordinal)) continue;
+            if (b.name.Length > suffix.Length && char.IsDigit(b.name[b.name.Length - suffix.Length - 1])) continue;
+            buffeffect = b.buffeffect;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// 按 buff 显示名（buffName，如 "火墙Lv1"）取 buffeffect id。
+    /// 用于火墙这类"地面持续区域"技能：服务端下发的是 SpellObject 不是 AddBuff，
+    /// 客户端只能从 5config.buff 反查其持续特效走哪条 bufferEffects 链路。
+    /// </summary>
+    public static bool TryGetBuffEffectByBuffName(string buffName, out int buffeffect)
+    {
+        buffeffect = 0;
+        if (_config5?.buff == null) return false;
+        foreach (var kv in _config5.buff)
+        {
+            var b = kv.Value;
+            if (b == null || b.buffeffect <= 0) continue;
+            if (!string.Equals(b.buffName, buffName, System.StringComparison.Ordinal)) continue;
+            buffeffect = b.buffeffect;
+            return true;
+        }
+        return false;
+    }
+
     /// <summary>取战斗飘血配置（5config.damage），原始 BloodMovie.showBloodEffect 的数据源。</summary>
     public static bool TryGetDamage(int Piaozi_DamageId, [NotNullWhen(true)] out DamageTable? damage)
     {

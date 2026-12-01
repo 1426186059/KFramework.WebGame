@@ -1062,28 +1062,9 @@ namespace Client.MirObjects
                 }
             }
 
-            if (MagicShield)
+            if (MagicShield && ShieldEffect == null)
             {
-                switch (CurrentAction)
-                {
-                    case MirAction.Struck:
-                    case MirAction.MountStruck:
-                        if (ShieldEffect != null)
-                        {
-                            ShieldEffect.Clear();
-                            ShieldEffect.Remove();
-                        }
-
-                        ShieldEffect = CreateMagicShieldEffect(this);
-                        ShieldEffect.HoldLastFrame = false;
-                        ShieldEffect.Complete += (o, e) => Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
-                        Effects.Add(ShieldEffect);
-                        break;
-                    default:
-                        if (ShieldEffect == null)
-                            Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
-                        break;
-                }
+                Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
             }
 
         }

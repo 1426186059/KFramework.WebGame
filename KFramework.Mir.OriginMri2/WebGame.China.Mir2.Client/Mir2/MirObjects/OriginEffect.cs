@@ -15,9 +15,6 @@ namespace Client.MirObjects
         /// <summary>调试开关：在特效锚点画一个青色十字，用于核对子弹终点/命中特效落点是否重合。</summary>
         public static bool DebugDrawAnchor = false;
 
-        /// <summary>播完后停在最后一帧（常驻护盾这类效果用），不回到第一帧重播。</summary>
-        public bool HoldLastFrame;
-
         private readonly int _model;
         private readonly int _action;
         private readonly int _direction;
@@ -45,7 +42,7 @@ namespace Client.MirObjects
 
             _model = effect.model;
             _action = effect.action > 0 ? effect.action : 1;
-            // totaldir==1 表示该特效不区分方向，保持配置 dir；否则跟随施法者方向 + 配置 dir 作为基准偏移。
+            // 原始 JS NormalEffect.start：totaldir<=1 用配置 dir，否则用传入的施法方向（无偏移/取反）。
             _direction = effect.totaldir <= 1 ? effect.dir : (direction >= 0 ? direction : effect.dir);
             _intval = effect.intval > 0 ? effect.intval : 50;
             _addBlend = effect.blendmode == "add";
@@ -69,13 +66,6 @@ namespace Client.MirObjects
             CurrentFrame++;
             if (CurrentFrame >= count)
             {
-                if (HoldLastFrame)
-                {
-                    CurrentFrame = count - 1;
-                    NextFrame = long.MaxValue;
-                    GameScene.Scene.MapControl.TextureValid = false;
-                    return;
-                }
                 if (Repeat)
                 {
                     CurrentFrame = 0;

@@ -19,6 +19,9 @@ namespace Server.ExcelConfig
         [JsonPropertyName("soundnormal")] public Dictionary<string, Dictionary<string, OriginSoundNormalTable>> soundnormal { get; set; } = new(); // 地图背景音（4组：group → mapId → 音频记录），MapInfoEditor 用
         [JsonPropertyName("skillEffects")] public Dictionary<string, List<OriginSkillEffectTable>> skillEffects { get; set; } = new(); // 技能特效归属（key=技能id或技能id*100+等级 → 特效记录数组），服务端随技能下发 / 动画导出用
         [JsonPropertyName("effect")] public Dictionary<string, OriginEffectTable> effect { get; set; } = new(); // 特效表（2336）：effectId → model，动画导出取名用
+        // buff 持续特效表（26）：key = buff.buffeffect（不是技能 id / effect id）。efftype=1 循环链路。
+        // 火墙 buffeffect=3143 → effect646/model12036（地面火焰）；魔法盾 buffeffect=1212101 → effect623/model12013（常驻盾）。
+        [JsonPropertyName("bufferEffects")] public Dictionary<string, List<OriginBufferEffectTable>> bufferEffects { get; set; } = new();
         [JsonPropertyName("title")] public Dictionary<string, OriginTitleTable> title { get; set; } = new(); // 称号表（2503）：称号 model 特效取名用
     }
 }

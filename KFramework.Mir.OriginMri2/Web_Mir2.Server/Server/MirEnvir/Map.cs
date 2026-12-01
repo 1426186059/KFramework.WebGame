@@ -1100,23 +1100,18 @@ namespace Server.MirEnvir
 
                             if (!cast) continue;
 
-                            // 25 格不能同一时刻生效，否则所有火雨一起落地、伤害节奏完全统一。
-                            // 按离中心的距离 + 坐标扰动错开每格 StartTime，越靠中心越先落。
-                            int fallSteps = Math.Max(Math.Abs(x - location.X), Math.Abs(y - location.Y));
-                            int fallJitter = ((x * 7 + y * 13) % 5) * 60;
-
                             SpellObject ob = new SpellObject
                             {
                                 Spell = Spell.流星火雨,
                                 Value = value,
-                                ExpireTime = Envir.Time + 3200 + fallSteps * 90 + fallJitter,
+                                ExpireTime = Envir.Time + 3000,
                                 TickSpeed = 440,
                                 Caster = player,
                                 CurrentLocation = new Point(x, y),
                                 CastLocation = location,
                                 Show = show,
                                 CurrentMap = this,
-                                StartTime = Envir.Time + 800 + fallSteps * 90 + fallJitter,
+                                StartTime = Envir.Time + 800,
                             };
 
                             show = false;

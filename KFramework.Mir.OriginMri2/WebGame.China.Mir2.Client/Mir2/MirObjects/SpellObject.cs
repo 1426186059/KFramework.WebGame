@@ -21,7 +21,6 @@ namespace Client.MirObjects
         public Spell Spell;
         public Point AnimationOffset = new(0, 0);
         public int FrameCount, FrameInterval, FrameIndex;
-        public int FrameStep = 1; // 每次推进几帧：流星火雨 30 帧每帧几十颗火点，跳帧来降密度
         public bool Repeat, Ended;
 
         // 安全区边沿光柱：原始传奇 initSafeZone 对 safeArea 每格 addEffect(261)=model 11081。
@@ -40,26 +39,48 @@ namespace Client.MirObjects
         }
 
         /// <summary>
-        /// 地面持续技能原始数据驱动：取 skillEffects 的 type=0 effect→model 走 CDN 循环渲染。
+        /// <summary>
+        /// 地面持续技能原始数据驱动：按【efftype】选正确的特效表和播放方式：
+        ///   efftype=0 skillEffects：施法一次性特效（addEffect loop=1），如流星火雨 type1 从天而降的火雨；
+        ///   efftype=1 bufferEffects：buff 常驻特效（addEntityEffect loop=-1 循环），如火墙 buffeffect=3143
+        ///     → effect646/model12036 地面燃烧火焰（不是 skillEffects 的 effect616 火环闪光！）。
         /// 返回 false 表示无原始数据，调用方回退旧 .Lib switch。
         /// </summary>
         private bool TryLoadOriginGroundEffect()
         {
-            // 地面持续技能必须按当前技能等级取 effect：流星火雨 Lv1~4/5/6/7 用的是完全不同的 effect/model，
-            // 固定按配置 Lv1 会让高等级火雨一直播 12032 的低级帧。
-            int level = GameScene.User != null && GameScene.User.GetMagic(Spell) != null
-                ? GameScene.User.GetMagic(Spell).Level
-                : 0;
-            if (!ExcelTableMgr.TryGetSkillEffects((int)Spell, level, out var steps) || steps == null) return false;
+            SkillEffectTable step;
 
-            // 流星火雨的 type0（model 12032/12042/12054/12063）是地面魔法阵，
-            // type1（model 12033/12043/12055/12064）才是“从天而降的火雨”。
-            // 其它持续区域技能（火墙/狂雷紫电）type0 本身就是地面主体，不能一刀切。
-            int wantedType = Spell == Spell.流星火雨 ? 1 : 0;
-            var step = steps.FirstOrDefault(s => s.type == wantedType && s.effect > 0)
+            if (Spell == Spell.火墙)
+            {
+                // 火墙地面火焰走 bufferEffects（efftype=1）：buff 表按 buffName "火墙Lv1" 反查 buffeffect=3143。
+                // skillEffects[1209101] 的 effect616 只是施法瞬间的火环闪光，由 PlayOriginCastEffects 一次性播放，
+                // 不能拿来做地面常驻，否则就是"很多小特效一直循环"。
+                if (!ExcelTableMgr.TryGetBuffEffectByBuffName("火墙Lv1", out int buffeffect)
+                    || !ExcelTableMgr.TryGetBufferEffects(buffeffect, out var bufferSteps)
+                    || bufferSteps == null)
+                {
+                    return false;
+                }
+                step = bufferSteps[0];
+                Repeat = true;   // efftype=1 的 buffer 特效是 addEntityEffect loop=-1 无限循环
+            }
+            else
+            {
+                // 其它技能按等级从 skillEffects 取（流星火雨 Lv1~4/5/6/7 用完全不同的 effect/model）。
+                int level = GameScene.User != null && GameScene.User.GetMagic(Spell) != null
+                    ? GameScene.User.GetMagic(Spell).Level
+                    : 0;
+                if (!ExcelTableMgr.TryGetSkillEffects((int)Spell, level, out var steps) || steps == null) return false;
+
+                // 流星火雨 type0 是地面魔法阵、type1 才是从天而降的火雨主体，取 type1。
+                int wantedType = Spell == Spell.流星火雨 ? 1 : 0;
+                step = steps.FirstOrDefault(s => s.type == wantedType && s.effect > 0)
                        ?? steps.FirstOrDefault(s => s.type == 0 && s.effect > 0);
+                if (step == null) return false;
+                Repeat = false;  // efftype=0 的一次性特效
+            }
 
-            if (step == null || !ExcelTableMgr.TryGetEffect(step.effect, out var effect) || effect.model <= 0)
+            if (!ExcelTableMgr.TryGetEffect(step.effect, out var effect) || effect.model <= 0)
                 return false;
 
             _originModel = effect.model;
@@ -67,23 +88,15 @@ namespace Client.MirObjects
             _originDir = effect.dir;
             FrameInterval = effect.intval > 0 ? effect.intval : 100;
             FrameCount = 1;  // Process 里按实际帧数刷新
-            // 每格一个 SpellObject，落地节奏靠服务端错开 StartTime；客户端这里必须逐帧播放，
-            // 跳帧会把 30 帧的下落过程切成几个突变，看起来像同时落地。
-            FrameStep = 1;
             Blend = effect.blendmode == "add";
-            Repeat = true;
             BodyLibrary = null;
             if (step.sound > 0) SoundManager.PlayOriginSound(step.sound);
 
+            // bufferEffects.delaytime 是相对施法时刻，服务端 SpellObject 已延迟下发，
+            // 这里再叠加会晚 1~2 秒才看到火焰。不设 NextMotion，让 Load() 末尾按 FrameInterval 初始化。
+
             Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _originModel, _originAction, _originDir,
                                             EResLoadPriority.Visible);
-
-            // 服务端 25 格的伤害 StartTime 已错开；客户端没有 StartTime 字段，用相同的坐标扰动
-            // 错开每格火雨动画起点，避免整片 5x5 同时从天而降。
-            if (Spell == Spell.流星火雨)
-            {
-                NextMotion = CMain.Time + ((CurrentLocation.X * 7 + CurrentLocation.Y * 13) % 5) * 120;
-            }
             return true;
         }
 
@@ -94,7 +107,7 @@ namespace Client.MirObjects
             GameScene.Scene.MapControl.AddObject(this);
             Spell = info.Spell;
             Direction = info.Direction;
-            Repeat = true;
+            Repeat = false;
             Ended = false;
 
             // 原始传奇数据驱动：地面持续技能（火墙/毒云/暴风雪/流星火雨等）用 skillEffects type=0 的
@@ -113,6 +126,7 @@ namespace Client.MirObjects
                     FrameInterval = OriginIntval;
                     FrameCount = 8;
                     Blend = true;
+                    Repeat = true;   // 安全区光柱是持续装饰，不是一次性技能特效
                     Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _originModel, 1, OriginDir,
                                                     EResLoadPriority.Visible);
                     break;
@@ -158,7 +172,7 @@ namespace Client.MirObjects
 
             if (CMain.Time >= NextMotion)
             {
-                FrameIndex += FrameStep;
+                FrameIndex++;
                 if (FrameIndex >= FrameCount)
                 {
                     if (Repeat)

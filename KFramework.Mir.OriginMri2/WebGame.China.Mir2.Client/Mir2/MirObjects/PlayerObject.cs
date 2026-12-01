@@ -629,7 +629,12 @@ namespace Client.MirObjects
         }
 
         /// <summary>
-        /// 魔法盾持续特效：经典 .Lib 图集已移除，必须用原始传奇 CDN effect（Lv1~4=622 / Lv5~8=772）。
+        /// 魔法盾持续特效（efftype=1 的 buff 链路）：原版 addBuff 用 cm.bufferEffects[buff.buffeffect]
+        /// 挂 addEntityEffect(...,-1) 无限循环，buff 移除时销毁。
+        /// 与 efftype=0 的施法链路是两条独立链路：
+        ///   skillEffects[1212101/1212105] 的 type=1 effect=622/772 是施法瞬间的一次性闪光；
+        ///   bufferEffects[1212101/1212105] 的 type=1 effect=623/773 才是盾持续期间的循环特效。
+        /// 持续盾 effect：Lv1~4=623(model12013) / Lv5~8=773(model12068)。
         /// </summary>
         public static OriginEffect CreateMagicShieldEffect(MapObject owner)
         {
@@ -644,12 +649,18 @@ namespace Client.MirObjects
                 }
             }
 
-            if (!ExcelTableMgr.TryGetSkillEffects((int)Spell.魔法盾, level, out var steps) || steps == null || steps.Count == 0)
+            // buff 表按 icon=12121 + name 末尾等级查到 buffeffect（1212101/1212105），再取其 bufferEffects。
+            if (!ExcelTableMgr.TryGetBuffEffectBySkillIconAndLevel(12121, level, out int buffeffect)
+                || !ExcelTableMgr.TryGetBufferEffects(buffeffect, out var steps))
             {
-                throw new System.InvalidOperationException($"[魔法盾] 技能等级 {level} 没有配置 skillEffects，无法创建持续护盾特效");
+                throw new System.InvalidOperationException($"[魔法盾] 技能等级 {level} 没有配置 bufferEffects，无法创建持续护盾特效");
             }
 
-            return new OriginEffect(steps[0].effect, owner) { HoldLastFrame = true };
+            // bufferEffects.delaytime 是相对【施法时刻】的延迟，不是 buff 到达时刻。
+            // 服务端加 buff 本身已经延迟 500ms（HumanObject 500ms 后广播 MagicShieldUp），
+            // 这里再叠加 delaytime 就变成 1~2 秒才播盾。buff 到达即立即挂循环盾特效。
+            var step = steps[0];
+            return new OriginEffect(step.effect, owner) { Repeat = true };
         }
 
         public virtual void SetEffects()
@@ -663,14 +674,16 @@ namespace Client.MirObjects
 
             if (CurrentEffect == SpellEffect.MagicShieldUp)
             {
+                // 与 JS hasEff 一致：已有盾特效就不重复挂。
                 if (ShieldEffect != null)
                 {
-                    ShieldEffect.Clear();
-                    ShieldEffect.Remove();
+                    MagicShield = true;
                 }
-
-                MagicShield = true;
-                Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
+                else
+                {
+                    MagicShield = true;
+                    Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
+                }
             }
 
             if (WingEffect >= 100)

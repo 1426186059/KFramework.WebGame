@@ -2,7 +2,12 @@
 // 原始传奇（fugu_20201203）技能特效处理（客户端）
 // 数据来自 5config.skillEffects：skills_condition[skill][level].effLevelID → skillEffects。
 // 全部特效/音效客户端本地按配置时序播放，服务端施法包只带伤害数据。
-// type=0 起手特效、type=1 命中特效、type=2 飞行物（OriginMissile）。
+// type 分派（严格对齐原始传奇 JS initEffects / playTargetEffects）：
+//   type=0 起手特效：addEffect(effect, null, caster.x, caster.y, ..., caster.dir)，画在施法者，方向跟随施法者朝向；
+//   type=1 命中特效：addEffect(effect, target, targetX, targetY-e, ..., void 0)，画在目标，方向固定用 effect.dir；
+//   type=2 飞行子弹：addSkillBullet(...)，飞抵终点后由 flyComplete 触发 type=1 命中特效。
+// pos 字段不是"挂施法者还是挂目标"，它只是 addEffect 的 layer（1→5，否则→3）。
+// efftype=0 走这里的 skillEffects；efftype=1 走 bufferEffects（buff 持续特效，由 S.ObjectEffect 驱动）。
 // ============================================================================
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
@@ -19,8 +24,10 @@ namespace Client.MirObjects
             return ExcelTableMgr.TryGetSkillEffects((int)spell, level, out steps) && steps != null && steps.Count > 0;
         }
 
-        /// <summary>起手特效(type=0)：施法瞬间在施法者身上播放。原始传奇 type=0 是角色起手动作，
-        /// pos 字段对它无意义（雷电术 type=0 的 pos=1 不是让特效挂到怪物身上）。在施法动作起始帧调用。</summary>
+        /// <summary>起手特效(type=0)：施法瞬间在施法者身上播放。
+        /// 原始 JS initEffects 对 type=0 调 addEffect(effect, null, t.x, t.y, ..., t.dir)：
+        /// 画在施法者坐标、方向传施法者朝向 t.dir（totaldir<=1 的特效内部回退 effect.dir）。
+        /// pos 对它只是 layer（1→5，否则→3），不是"挂谁"。在施法动作起始帧调用。</summary>
         private bool PlayOriginCastEffects(Spell spell, int level)
         {
             if (!TryGetOriginSteps(spell, level, out var steps))
@@ -33,9 +40,10 @@ namespace Client.MirObjects
             _originCastTime = CMain.Time;
 
             bool any = false;
-            // 战士刀光必须跟随施法朝向；法师/道士特效按 effect 配置固定 dir（原始传奇就是这样）。
+            // 原始 JS initEffects：type0 addEffect(..., t.dir) 传施法者朝向；
+            // totaldir<=1 的特效由 OriginEffect 内部回退到 effect.dir。所有职业一律传 Direction。
             bool followDir = Class == MirClass.Warrior;
-            int dir = followDir ? (int)Direction : -1;
+            int dir = (int)Direction;
             foreach (var s in steps)
             {
                 if (s.type != 0 || s.effect <= 0)
@@ -70,8 +78,9 @@ namespace Client.MirObjects
         /// <summary>
         /// 命中/飞行特效(type=1/2)：在施法释放帧(Cast)调用，全部客户端本地播放——与原始传奇 JS 一致：
         /// 所有技能都由本地 skillEffects 时序驱动特效，服务端施法包只带伤害数据。
-        /// 有 type=2 时本地建 OriginMissile 子弹（起点抬 SKILL_HitTestY），飞抵后挂 type=1 命中；
-        /// 无子弹技能（雷电术）则 type=1 命中按“相对施法起始”的 delaytime 挂到目标（已过时刻则立即播放）。
+        /// type=2：JS addSkillBullet 建飞行物，飞抵终点后 flyComplete 触发 type=1 命中；这里用 OriginMissile 实现。
+        /// type=1：JS playTargetEffects 用 addEffect(effect, target, targetX, targetY-e, ..., void 0)——
+        ///         画在目标坐标、方向固定用 effect.dir（不跟随施法者）；pos 只决定 layer。
         /// 灵魂火符走旧 switch 里精心调校的 OriginMissile(653/752→654/754)，这里不重复。
         /// </summary>
         private bool PlayOriginHitEffects(Spell spell, int level, MapObject target, Point targetPoint)
