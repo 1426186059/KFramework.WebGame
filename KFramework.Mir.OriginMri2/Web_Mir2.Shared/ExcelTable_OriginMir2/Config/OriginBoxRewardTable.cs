@@ -4,7 +4,7 @@ namespace Web_Mir2.Shared
     /// 原始传奇 2config.box.items 单条奖励项的 1:1 DTO，字段对应原版按 '-' 拆分的位置。
     /// 构建期 Mir2QuestConverter 与服务器共用同一结构名，任务奖励用 List 承载，替代旧的平行数组。
     /// </summary>
-    public class OriginBoxRewardTable
+    public sealed class OriginBoxRewardTable
     {
         public int ItemId { get; set; }      // [0] 物品id：4=经验，1/499=金币，其余为真实物品 Index
         public int Count { get; set; }       // [1] 数量

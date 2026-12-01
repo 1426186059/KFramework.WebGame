@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginEffectTable
+    public sealed class OriginEffectTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 特效 id（本表主键；被 skillEffects/bufferEffects 的 effect 字段引用）
 

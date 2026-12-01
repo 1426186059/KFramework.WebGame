@@ -5,7 +5,7 @@ namespace Web_Mir2.Shared
     // 静态配置 DTO：只保存 QuestInfo.json 里的原始列，不保存任何运行期解析结果或 NPC 绑定。
     // 运行期数据全部在 QuestInfoRunItem（QuestInfoRunItem.cs）。
 
-    public class QuestOriginReward
+    public sealed class QuestOriginReward
     {
         public int ItemIndex { get; set; }
         public uint Count { get; set; }
@@ -13,7 +13,7 @@ namespace Web_Mir2.Shared
         public bool ItemResolved { get; set; }
     }
 
-    public class QuestOriginKill
+    public sealed class QuestOriginKill
     {
         public int MonsterIndex { get; set; }
         public int Count { get; set; }
@@ -21,7 +21,7 @@ namespace Web_Mir2.Shared
         public bool MonsterResolved { get; set; }
     }
 
-    public class QuestOriginSkillGoal
+    public sealed class QuestOriginSkillGoal
     {
         public int Career { get; set; }
         public int BookId { get; set; }
@@ -29,7 +29,7 @@ namespace Web_Mir2.Shared
         public int GoalId { get; set; }
     }
 
-    public class QuestOriginAlternate
+    public sealed class QuestOriginAlternate
     {
         public string Name { get; set; } = "";
         public string Tip3 { get; set; } = "";
@@ -40,7 +40,7 @@ namespace Web_Mir2.Shared
         public int FinishNpcId { get; set; }
     }
 
-    public class QuestInfoTable
+    public sealed class QuestInfoTable
     {
         public int Index { get; set; }
 

@@ -9,7 +9,7 @@ namespace Web_Mir2.Shared
     /// TargetLevel=原版目标等级（1=1级书激活，4/5/6/7=升级书）；
     /// NeedLevel/Career/SubType=使用门槛（col24/col52/col21）。
     /// </summary>
-    public class SkillBookInfoTable
+    public sealed class SkillBookInfoTable
     {
         public int Index { get; set; }
         public string Name { get; set; } = string.Empty;

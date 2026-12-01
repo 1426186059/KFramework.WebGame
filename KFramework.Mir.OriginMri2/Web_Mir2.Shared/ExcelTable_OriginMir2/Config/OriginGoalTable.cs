@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Web_Mir2.Shared
 {
     // 5config.goals：任务目标表，key = 目标 id（如 532000001）。mapId/x/y 原始为字符串，保持 string。
-    public class OriginGoalTable
+    public sealed class OriginGoalTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 目标 id
         [JsonPropertyName("type")] public int type { get; set; } // 目标类型（335=击杀 516=学技能 等）

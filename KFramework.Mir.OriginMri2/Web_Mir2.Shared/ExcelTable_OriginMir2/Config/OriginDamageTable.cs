@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class DamageTable
+    public sealed class DamageTable
     {
         [JsonPropertyName("id")] public int id { get; set; }
         [JsonPropertyName("side")] public int side { get; set; }

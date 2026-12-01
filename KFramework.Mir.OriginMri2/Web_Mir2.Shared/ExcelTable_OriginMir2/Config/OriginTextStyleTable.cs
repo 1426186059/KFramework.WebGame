@@ -4,7 +4,7 @@ namespace Web_Mir2.Shared
 {
     // 5config.textstyle：富文本样式表（任务追踪文字颜色来源）。
     // 原版 Logic.getCol(id) = cm.textstyle[id].textColor；任务追踪 info0=31(白) / info1=32(绿+下划线) / 标题=28/29(金)。
-    public class OriginTextStyleTable
+    public sealed class OriginTextStyleTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 样式 id（31=白 32=绿+下划线）
         [JsonPropertyName("stroke")] public int stroke { get; set; } // 描边宽度

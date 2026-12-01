@@ -2,7 +2,7 @@ namespace Web_Mir2.Shared
 {
 using System.Text.RegularExpressions;
 
-public class ItemInfoTable
+public sealed class ItemInfoTable
 {
     private static readonly int[] FishingRodShapes = new int[] { 49, 50 };
 

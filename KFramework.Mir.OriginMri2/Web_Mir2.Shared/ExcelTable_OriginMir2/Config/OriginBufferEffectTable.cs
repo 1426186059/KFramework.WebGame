@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginBufferEffectTable
+    public sealed class OriginBufferEffectTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 记录 id
 

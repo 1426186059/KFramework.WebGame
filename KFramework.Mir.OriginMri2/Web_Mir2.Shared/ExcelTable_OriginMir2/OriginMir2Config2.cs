@@ -8,8 +8,8 @@ using System.Text.Json.Serialization;
 namespace Web_Mir2.Shared
 {
     // ===================== 2config 顶层容器 =====================
-    // 已建具体 DTO 的表：_task_tx / skills_condition / box；其余 84 张表由基类 ExtraTables 全量兜底。
-    public class OriginMir2Config2 : OriginConfigRoot
+    // 声明的表：_task_tx / skills_condition / box / modelInfo。
+    public sealed class OriginMir2Config2
     {
         [JsonPropertyName("_task_tx")] public Dictionary<string, OriginTaskTable> _task_tx { get; set; } = new(); // 任务文本线（id → 任务）
         [JsonPropertyName("skills_condition")] public Dictionary<string, Dictionary<string, OriginSkillConditionTable>> skills_condition { get; set; } = new(); // 技能等级条件（技能id → 等级 → 条件）

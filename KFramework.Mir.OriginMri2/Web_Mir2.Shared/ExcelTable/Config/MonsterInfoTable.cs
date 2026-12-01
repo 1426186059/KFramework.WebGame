@@ -9,7 +9,7 @@ namespace Web_Mir2.Shared
 using System.Text.Json.Serialization;
 
 /// <summary>怪物配置表 MonsterInfo.json 的单条记录（完整映射服务端 MonsterInfo 字段）。</summary>
-public class MonsterInfoTable
+public sealed class MonsterInfoTable
 {
     [JsonPropertyName("Index")]
     public int Index { get; set; }
@@ -96,7 +96,7 @@ public class MonsterInfoTable
 }
 
 /// <summary>MonsterInfo.DropSettings 的单条（对应服务端 MonsterInfo.MonsterDropSetting）。</summary>
-public class MonsterDropSettingTable
+public sealed class MonsterDropSettingTable
 {
     [JsonPropertyName("Chance")]
     public int Chance { get; set; }

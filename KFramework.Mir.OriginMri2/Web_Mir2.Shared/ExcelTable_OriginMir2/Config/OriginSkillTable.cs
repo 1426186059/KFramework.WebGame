@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Web_Mir2.Shared
 {
     // 5config.skill：技能表，key = 技能 id（Spell id）。
-    public class OriginSkillTable
+    public sealed class OriginSkillTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 技能 id（与服务端 Spell 枚举同值；DTO 不依赖协议枚举程序集）
         [JsonPropertyName("name")] public string name { get; set; } = ""; // 技能名

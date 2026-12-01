@@ -1,6 +1,4 @@
 using Web_Mir2.Shared;
-using Web_Mir2.Shared;
-using System.Text.Json;
 
 namespace Server.MirEnvir
 {
@@ -44,7 +42,6 @@ namespace Server.MirEnvir
                     return;
                 }
 
-                bool hasBuffs = cfg5.ExtraTables.TryGetValue("buff", out JsonElement buffs);
                 foreach (var skill in cfg2.skills_condition)
                 {
                     if (!int.TryParse(skill.Key, out int skillId) || skill.Value == null)
@@ -60,7 +57,7 @@ namespace Server.MirEnvir
                             continue;
                         }
 
-                        string text = BuildAttributes(condition.Value, cfg0, hasBuffs ? buffs : default);
+                        string text = BuildAttributes(condition.Value, cfg0, cfg5.buff);
                         if (!string.IsNullOrEmpty(text))
                         {
                             levels[level] = text;
@@ -71,7 +68,7 @@ namespace Server.MirEnvir
                 }
             }
 
-            private static string BuildAttributes(OriginSkillConditionTable cond, OriginMir2Config0 cfg0, JsonElement buffs)
+            private static string BuildAttributes(OriginSkillConditionTable cond, OriginMir2Config0 cfg0, Dictionary<string, OriginBuffTable> buffs)
             {
                 var parts = new List<string>();
                 foreach (string token in (cond.buffers ?? string.Empty).Split('#'))
@@ -127,24 +124,20 @@ namespace Server.MirEnvir
                 return string.Join("；", parts);
             }
 
-            private static string GetBuffText(JsonElement buffs, string id)
+            private static string GetBuffText(Dictionary<string, OriginBuffTable> buffs, string id)
             {
-                if (buffs.ValueKind != JsonValueKind.Object || !buffs.TryGetProperty(id, out JsonElement buff))
+                if (!buffs.TryGetValue(id, out OriginBuffTable buff) || buff == null)
                 {
                     return string.Empty;
                 }
 
-                if (buff.TryGetProperty("txt", out JsonElement txt) && txt.ValueKind == JsonValueKind.String)
+                string txt = buff.txt ?? string.Empty;
+                if (!string.IsNullOrEmpty(txt))
                 {
-                    return (txt.GetString() ?? string.Empty).Replace("<br>", " ").Replace("<br/>", " ").Trim();
+                    return txt.Replace("<br>", " ").Replace("<br/>", " ").Trim();
                 }
 
-                if (buff.TryGetProperty("txt1", out JsonElement txt1) && txt1.ValueKind == JsonValueKind.String)
-                {
-                    return (txt1.GetString() ?? string.Empty).Replace("<br>", " ").Replace("<br/>", " ").Trim();
-                }
-
-                return string.Empty;
+                return (buff.txt1 ?? string.Empty).Replace("<br>", " ").Replace("<br/>", " ").Trim();
             }
 
             private static string AttrName(OriginMir2Config0 cfg0, int id, string fallback)

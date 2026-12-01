@@ -3,7 +3,7 @@
 namespace Web_Mir2.Shared
 {
     // 原始传奇 NPC 内嵌配置：非 null 表示对话/功能数据直接来自配置表，不走 Envir/NPCs/*.txt。
-    public class NPCOriginSettings
+    public sealed class NPCOriginSettings
     {
         public int OriginNpcId { get; set; }
         public string Title { get; set; } = "";
@@ -21,7 +21,7 @@ namespace Web_Mir2.Shared
         public int ScalePercent { get; set; } = 100;
     }
 
-    public class NPCPlacement
+    public sealed class NPCPlacement
     {
         public int MapId { get; set; }
         public int X { get; set; }

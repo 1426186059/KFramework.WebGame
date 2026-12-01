@@ -12,41 +12,34 @@ namespace Server.MirObjects
 
         /// <summary>
         /// 按原始传奇 3config.deliver 表的 deliverId 传送玩家。
-        /// 配置已由 Envir.LoadOriginMir2Configs 全量加载在 OriginConfigs[3].ExtraTables["deliver"]，
-        /// 不另建配置表。配置缺失/地图不存在一律抛异常，不静默失败。
+        /// 配置为强类型 DTO：OriginMir2Config3.deliver。配置缺失/地图不存在一律抛异常，不静默失败。
         /// toMapId 缺失时按原始传奇 deliverToFindNpc 的 toNpcId 分支，传送到目标 NPC 的第一个摆放点。
         /// </summary>
         public void DeliverTo(int deliverId)
         {
-            if (!Envir.OriginConfigs.TryGetValue(3, out OriginConfigRoot cfg3) || cfg3 == null)
+            OriginMir2Config3 config3 = Envir.OriginConfig3;
+            if (config3 == null)
             {
                 throw new InvalidOperationException($"[传送员] 3config 未加载，无法处理 deliverId={deliverId}");
             }
 
-            if (!cfg3.ExtraTables.TryGetValue("deliver", out JsonElement deliverTable))
-            {
-                throw new InvalidOperationException($"[传送员] 3config.deliver 表不存在，无法处理 deliverId={deliverId}");
-            }
-
-            if (!deliverTable.TryGetProperty(deliverId.ToString(), out JsonElement row) || row.ValueKind != JsonValueKind.Object)
+            if (!config3.deliver.TryGetValue(deliverId.ToString(), out OriginDeliverTable row) || row == null)
             {
                 throw new InvalidOperationException($"[传送员] deliverId={deliverId} 在 3config.deliver 中不存在");
             }
 
-            string name = row.TryGetProperty("showName", out JsonElement nameElement)
-                ? nameElement.GetString() ?? string.Empty
-                : string.Empty;
+            string name = row.showName ?? string.Empty;
 
             int toMapId, x, y;
-            if (row.TryGetProperty("toMapId", out JsonElement mapElement))
+            if (row.toMapId.HasValue)
             {
-                toMapId = mapElement.GetInt32();
-                x = row.TryGetProperty("x", out JsonElement xe) ? xe.GetInt32() : 0;
-                y = row.TryGetProperty("y", out JsonElement ye) ? ye.GetInt32() : 0;
+                toMapId = row.toMapId.Value;
+                x = row.x ?? 0;
+                y = row.y ?? 0;
             }
-            else if (row.TryGetProperty("toNpcId", out JsonElement npcElement))
+            else if (row.toNpcId.HasValue)
             {
-                int toNpcId = npcElement.GetInt32();
+                int toNpcId = row.toNpcId.Value;
                 if (!Envir.MapNpcPlacements.TryGetValue(toNpcId, out List<NPCPlacement> placements) || placements.Count == 0)
                 {
                     throw new InvalidOperationException($"[传送员] deliverId={deliverId}({name}) 的 toNpcId={toNpcId} 没有摆放点");

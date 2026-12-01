@@ -35,7 +35,7 @@
 - **字段 1:1 映射，不擅自增删**。源表有哪些字段，DTO 就有哪些字段；某个字段即使当前样本全为 `null`、客户端似乎不读，也是权威数据的一部分，不得随意删除。要动字段必须先回到源分片和原始传奇 JS 取证。
 - **字段语义以原始传奇 JS 实测为准**。`Tools/原始传奇-资源提取/原始传奇-资源参考/` 下的 `main*.min.js` 是最终行为标准；跨表数据、转换工具冲突时，一律以 JS 逐字段访问实测结果为准（例如 `OriginItemTable` 的 col12/18/22 曾与别的推断冲突，以 JS 为准）。
 - **注释一行写清**：`// 列 N：类型，条数。语义（关键证据）。`，写来源事实，不写「备用」「未用」「本地不参与逻辑」这类降级表述。
-- **单表 DTO 字段类型明确，禁止用 `JsonElement` 当字段类型**。源数据稀疏时用 `int?`/`string?` 等可空具体类型承载。只有根类 `OriginConfigRoot.ExtraTables` 对「尚未建 DTO 的表」做兜底时才使用 `JsonElement`，那是不丢数据的加载机制，不是单表字段的偷懒写法。
+- **单表 DTO 字段类型明确，禁止用 `JsonElement` 当字段类型**，也不允许根类 `ExtraTables`/`JsonExtensionData` 兜底。源数据稀疏时用 `int?`/`string?` 等可空具体类型承载；用到的表必须建对应 DTO，不建就不读。
 - **不做兼容字段/兼容分支**。发现旧结构残留（如并行数组、旧版字段别名）直接删除，只保留权威的一种表示，不留双轨回退。
 - **多义字段用中性名**。同一列在不同子类型下含义不同的（如 `OriginItemTable` 的 col21/22/26），字段名保持中性并在注释中逐案说明，不要硬塞成某个单一语义的名字。
 
@@ -46,14 +46,13 @@
 | 位置 | 说明 |
 | --- | --- |
 | `Web_Mir2.Server.Version/ExcelConfig/0config*.json` ~ `5config*.json` | 原始传奇权威分片 JSON，服务端的加载输入 |
-| `Server/ExcelConfig_OriginMir2/OriginConfigRoot.cs` | 六个分片根类的公共基类；未声明表经 `[JsonExtensionData]` 收进 `ExtraTables`，不丢数据 |
-| `Server/ExcelConfig_OriginMir2/OriginMir2Config0.cs` ~ `5.cs` | 各分片根类，已建 DTO 的表走强类型属性 |
+| `Server/ExcelConfig_OriginMir2/OriginMir2Config0.cs` ~ `5.cs` | 六个分片根类，只声明需要的表，全部走强类型 DTO |
 | `Server/ExcelConfig_OriginMir2/ConfigTable/*.cs` | 21 个单表 DTO（`OriginItemTable`/`OriginTaskTable`/`OriginMonsterTable`/`OriginBoxTable` 等） |
 | `Server/ExcelConfig/*.cs` | 我们自己运行时表的 DTO（`ItemInfoTable`/`QuestInfoTable` 等） |
 | `Server/MirEnvir/Envir.配置表.cs` | 配置表统一加载入口与派生索引 |
 | `Library/Json/JsonTool.cs` | AOT 源生成上下文 `AppJsonContext`，注册 6 个分片根类 |
 
-**给某张表建 DTO 的方式**：在 `ConfigTable/` 新建单表类，再到对应分片根类加一个 `[JsonPropertyName]` 强类型属性；该表会自动从 `ExtraTables` 转为强类型，其余表继续兜底。
+**给某张表建 DTO 的方式**：在 `Config/` 新建单表类，再到对应分片根类加一个 `[JsonPropertyName]` 强类型属性。
 
 ## 加载链路
 
@@ -61,7 +60,7 @@
 
 1. `LoadMyExcelConfig` —— 读取我们自己的 `ExcelConfig/*.json`。
 2. `LoadOriginMir2Configs` —— 两阶段：
-   - 阶段一：`0`~`5config` 六个分片 DTO 全量加载进 `OriginConfigs`（强类型表走属性，其余表走 `ExtraTables`）；
+   - 阶段一：`0`~`5config` 六个分片 DTO 分别加载进 `Envir.OriginConfig0`~`5` 强类型字段，使用时直接读字段，不用字典兜底；
    - 阶段二：全部加载完后统一派生运行时索引（条件 `OriginConditions`、奖励包 `OriginBoxes`、任务 `OriginTasks`、目标 `OriginGoals`、商店 `OriginStores`、文字样式 `OriginTextStyles`、类型前缀 `OriginTaskTypeNames`、NPC 摆放 `MapNpcPlacements`）。
 3. `PostLoadExcelConfig` —— 我们的运行时表收尾绑定。
 

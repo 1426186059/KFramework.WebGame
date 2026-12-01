@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginItemTable
+    public sealed class OriginItemTable
     {
         // 列 0：int，全表必有。物品唯一 id（Index），JS 中 cm.item 的 key 即此值。
         [JsonPropertyName("0")] public int Id { get; set; }

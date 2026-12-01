@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginAttributeScoreTable
+    public sealed class OriginAttributeScoreTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 属性 id（item.col40 的 key）
         [JsonPropertyName("name")] public string name { get; set; } = ""; // 属性英文名（hp/atk/...）

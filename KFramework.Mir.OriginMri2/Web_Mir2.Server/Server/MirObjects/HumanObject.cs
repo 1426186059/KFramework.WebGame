@@ -2363,10 +2363,28 @@ namespace Server.MirObjects
         {
             return false;
         }
+        private static long _walkRejectLogTime;
+
+        private void LogWalkReject(string reason, Point target, MirDirection dir)
+        {
+            if (Envir.Time < _walkRejectLogTime) return;
+            _walkRejectLogTime = Envir.Time + 1000;
+            string objs = "";
+            if (CurrentMap != null)
+            {
+                Cell cell = CurrentMap.GetCell(target);
+                if (cell != null && cell.Objects != null)
+                    foreach (MapObject ob in cell.Objects)
+                        objs += $"[{ob.Race}#{ob.ObjectID}@{ob.CurrentLocation} B={ob.Blocking}]";
+            }
+            System.Console.WriteLine($"[Walk拒绝] {Name} 当前={CurrentLocation} 目标={target} dir={dir} 旧朝向={Direction} 原因={reason} 动作锁剩余={ActionTime - Envir.Time}ms CanMove={CanMove} CanWalk={CanWalk} InTrapRock={InTrapRock} Dead={Dead} 格上对象={objs}");
+        }
+
         public bool Walk(MirDirection dir)
         {
             if (!CanMove || !CanWalk)
             {
+                LogWalkReject("动作锁/状态", Functions.PointMove(CurrentLocation, dir, 1), dir);
                 Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
                 return false;
             }
@@ -2375,6 +2393,7 @@ namespace Server.MirObjects
 
             if (!CurrentMap.ValidPoint(location))
             {
+                LogWalkReject("越界/无效格", location, dir);
                 Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
                 return false;
             }
@@ -2398,6 +2417,7 @@ namespace Server.MirObjects
                         if (!ob.Blocking || (CheckCellTime && ob.CellTime >= Envir.Time)) continue;
                     }
 
+                    LogWalkReject($"格上对象 {ob.Race}#{ob.ObjectID}", location, dir);
                     Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
                     return false;
                 }

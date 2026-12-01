@@ -140,9 +140,13 @@ namespace Server.MirEnvir
         /// <summary>原始传奇 2config.box 奖励包表（id → 包，Rewards 已按 OriginBoxRewardTable 解析）。</summary>
         public Dictionary<int, OriginBoxTable> OriginBoxes = new Dictionary<int, OriginBoxTable>();
 
-        /// <summary>原始传奇 0config~5config 六个分片根类（key = 分片号）。所有顶层表全量加载：
-        /// 根类里声明过的表走强类型，其余表在 OriginConfigRoot.ExtraTables（表名 → JsonElement），以后用到再补具体 DTO。</summary>
-        public Dictionary<int, OriginConfigRoot> OriginConfigs = new Dictionary<int, OriginConfigRoot>();
+        /// <summary>原始传奇 0config~5config 六个分片根类，各自强类型，不使用字典兜底。</summary>
+        public OriginMir2Config0 OriginConfig0;
+        public OriginMir2Config1 OriginConfig1;
+        public OriginMir2Config2 OriginConfig2;
+        public OriginMir2Config3 OriginConfig3;
+        public OriginMir2Config4 OriginConfig4;
+        public OriginMir2Config5 OriginConfig5;
 
         public DragonInfoRunItem DragonInfoRunItem = new DragonInfoRunItem();
         public List<QuestInfoRunItem> QuestInfoList = new List<QuestInfoRunItem>();

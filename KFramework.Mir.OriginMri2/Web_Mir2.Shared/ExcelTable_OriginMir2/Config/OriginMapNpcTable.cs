@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Web_Mir2.Shared
 {
     // 5config.mapnpc：NPC 摆放表，key = 摆放记录 id。
-    public class OriginMapNpcTable
+    public sealed class OriginMapNpcTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 摆放记录 id
         [JsonPropertyName("npcid")] public int npcid { get; set; } // NPC id

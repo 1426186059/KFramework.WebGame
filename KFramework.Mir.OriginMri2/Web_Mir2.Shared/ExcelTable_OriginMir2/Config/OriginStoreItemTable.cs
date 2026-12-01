@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Web_Mir2.Shared
 {
     /// <summary>4config.npcstore 单条商品记录。</summary>
-    public class OriginStoreItemTable
+    public sealed class OriginStoreItemTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 商品记录 id
         [JsonPropertyName("storeId")] public int storeId { get; set; } // 所属商店 id

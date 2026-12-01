@@ -5,7 +5,7 @@ namespace Web_Mir2.Shared
 using System.Text.Json.Serialization;
 
 /// <summary>配置表 "modelInfo" 的单条记录（modelId → actionId → 此记录）。standx/standy 为对齐枢轴。</summary>
-public class ModelInfoTable
+public sealed class ModelInfoTable
 {
     // 模型ID
     [JsonPropertyName("id")]

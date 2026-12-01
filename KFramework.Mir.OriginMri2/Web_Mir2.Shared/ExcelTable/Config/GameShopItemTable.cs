@@ -3,7 +3,7 @@
 
 namespace Web_Mir2.Shared
 {
-public class GameShopItemTable
+public sealed class GameShopItemTable
 {
     public int ItemIndex { get; set; }
     public int GIndex { get; set; }

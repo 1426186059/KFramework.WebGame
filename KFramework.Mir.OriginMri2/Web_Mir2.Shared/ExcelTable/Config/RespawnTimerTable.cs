@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Web_Mir2.Shared
 {
-    public class RespawnSave
+    public sealed class RespawnSave
     {
         public bool Spawned { get; set; }
         public ulong NextSpawnTick { get; set; }
@@ -27,14 +27,14 @@ namespace Web_Mir2.Shared
         }
     }
 
-    public class RespawnTickOption
+    public sealed class RespawnTickOption
     {
         public int UserCount { get; set; } = 1;
         public double DelayLoss { get; set; } = 1.0;
     }
 
     // RespawnTimer.json 静态字段；Process/GetTickSpeed 等运行期逻辑在服务端 RespawnTimerRunItem。
-    public class RespawnTimerTable
+    public sealed class RespawnTimerTable
     {
         public byte BaseSpawnRate { get; set; } = 20;
         public List<RespawnTickOption> Respawn { get; set; } = new List<RespawnTickOption>();

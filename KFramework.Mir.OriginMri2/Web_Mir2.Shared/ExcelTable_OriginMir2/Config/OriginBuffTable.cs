@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginBuffTable
+    public sealed class OriginBuffTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // Buff 配置 id
         [JsonPropertyName("name")] public string name { get; set; } = ""; // 配置内部名

@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Web_Mir2.Shared
 {
     // 4config._task / 2config._task_tx：任务表 DTO（两表字段集合一致，共用）。key = 任务 id。
-    public class OriginTaskTable
+    public sealed class OriginTaskTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 任务 id
         [JsonPropertyName("name")] public string name { get; set; } = ""; // 任务名

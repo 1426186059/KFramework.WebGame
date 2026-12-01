@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginNPCTable
+    public sealed class OriginNPCTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // NPC id
         [JsonPropertyName("name")] public string name { get; set; } = ""; // NPC 名

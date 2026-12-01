@@ -168,7 +168,8 @@ namespace Server.MirEnvir
         public bool TryGetOriginAutoUseRewards(int itemIndex, out List<(int ItemIndex, int Count)> rewards)
         {
             rewards = new List<(int, int)>();
-            if (!OriginConfigs.TryGetValue(1, out OriginConfigRoot cfg) || cfg is not OriginMir2Config1 cfg1)
+            OriginMir2Config1 cfg1 = OriginConfig1;
+            if (cfg1 == null)
             {
                 return false;
             }

@@ -9,7 +9,7 @@ using System.Text.Json.Serialization;
 
 
 /// <summary>配置表 "map" 的单条记录</summary>
-public class MapTable
+public sealed class MapTable
 {
     // 地图ID
     [JsonPropertyName("id")]

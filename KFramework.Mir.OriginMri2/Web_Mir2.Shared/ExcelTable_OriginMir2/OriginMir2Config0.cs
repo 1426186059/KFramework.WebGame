@@ -1,14 +1,14 @@
 // 原始传奇配置分片 0config 的表 DTO（对应 0config10.25341.1.json）。
-// 已建具体 DTO 的表：conditions / global；其余 100 张表由基类 ExtraTables 全量兜底。
+// 声明的表：conditions / global / map / attribute_score。
 // 单表 DTO 定义在 ConfigTable/ 子目录。
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    /// <summary>0config 分片根类（conditions/global 强类型，其余表走基类 ExtraTables）。
+    /// <summary>0config 分片根类（只声明需要的表）。
     /// key 用 string：原始配置里存在 "undefined" 等非数字 key，用 int 会让整表反序列化失败。</summary>
-    public class OriginMir2Config0 : OriginConfigRoot
+    public sealed class OriginMir2Config0
     {
         [JsonPropertyName("conditions")] public Dictionary<string, OriginConditionTable> conditions { get; set; } = new(); // 条件表（id → 条件）
         [JsonPropertyName("global")] public Dictionary<string, OriginGlobalTable> global { get; set; } = new(); // 全局配置表（id → 值）

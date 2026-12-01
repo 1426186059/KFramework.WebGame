@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginTitleTable
+    public sealed class OriginTitleTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 称号 id
         [JsonPropertyName("name")] public string name { get; set; } = ""; // 称号名

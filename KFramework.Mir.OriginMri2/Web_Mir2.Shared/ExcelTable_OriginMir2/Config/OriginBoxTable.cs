@@ -6,7 +6,7 @@ namespace Web_Mir2.Shared
     // 2config.box：奖励包表，key = 奖励包 id。
     // items 形如 "4-1800-100;1405002-1-1-1;499-500-100"，按 ';' 拆项，每项按 '-' 拆位：
     //   [0]=物品id（4=经验、1/499=金币）、[1]=数量、[2]=权重、[3]=职业、[4]=性别、[5]/[6]=开服天数区间。
-    public class OriginBoxTable
+    public sealed class OriginBoxTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 奖励包 id
         [JsonPropertyName("isShow")] public int isShow { get; set; } // 是否展示（1=展示）

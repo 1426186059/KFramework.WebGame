@@ -8,8 +8,8 @@ using System.Text.Json.Serialization;
 namespace Web_Mir2.Shared
 {
     // ===================== 5config 顶层容器 =====================
-    // 已建具体 DTO 的表：buff / goals / mapnpc / skill / textstyle；其余表由基类 ExtraTables 全量兜底。
-    public class OriginMir2Config5 : OriginConfigRoot
+    // 声明的表：buff / goals / mapnpc / skill / textstyle / soundnormal / skillEffects / effect / bufferEffects / title / damage。
+    public sealed class OriginMir2Config5
     {
         [JsonPropertyName("buff")] public Dictionary<string, OriginBuffTable> buff { get; set; } = new(); // Buff 表（buffId → 配置），魔法盾持续时间等
         [JsonPropertyName("goals")] public Dictionary<string, OriginGoalTable> goals { get; set; } = new(); // 任务目标表（id → 目标）

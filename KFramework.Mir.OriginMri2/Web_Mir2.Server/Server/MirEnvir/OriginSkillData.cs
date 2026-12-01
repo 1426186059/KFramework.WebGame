@@ -58,7 +58,8 @@ namespace Server.MirEnvir
                 return null;
             }
 
-            if (!(Envir.OriginConfigs.TryGetValue(2, out OriginConfigRoot root) && root is OriginMir2Config2 cfg))
+            OriginMir2Config2 cfg = Envir.OriginConfig2;
+            if (cfg == null)
             {
                 throw new InvalidOperationException($"[技能 {id}] 2config.skills_condition 未加载");
             }
@@ -96,7 +97,8 @@ namespace Server.MirEnvir
                 throw new InvalidOperationException($"[技能 {skillId}] buffers 首项不是合法 buff id：{first}");
             }
 
-            if (!(Envir.OriginConfigs.TryGetValue(5, out OriginConfigRoot root) && root is OriginMir2Config5 cfg5))
+            OriginMir2Config5 cfg5 = Envir.OriginConfig5;
+            if (cfg5 == null)
             {
                 throw new InvalidOperationException($"[技能 {skillId}] 5config 未加载，无法读取 buff {buffId}");
             }
@@ -135,7 +137,8 @@ namespace Server.MirEnvir
                 throw new InvalidOperationException($"[技能 {skillId}] buffers 首项不是合法 buff id：{mainBuffIdText}");
             }
 
-            if (!(Envir.OriginConfigs.TryGetValue(5, out OriginConfigRoot root) && root is OriginMir2Config5 cfg5))
+            OriginMir2Config5 cfg5 = Envir.OriginConfig5;
+            if (cfg5 == null)
             {
                 throw new InvalidOperationException($"[技能 {skillId}] 5config 未加载，无法读取 buff {mainBuffId}");
             }

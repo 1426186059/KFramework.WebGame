@@ -168,7 +168,7 @@ namespace Web_Mir2.Shared
     }
 
     // 物品随机属性模板（原 Library/Data/ItemData.cs 的纯数据部分，构造逻辑留服务端）。
-    public class RandomItemStat
+    public sealed class RandomItemStat
     {
         public byte MaxDuraChance { get; set; }
         public byte MaxDuraStatChance { get; set; }

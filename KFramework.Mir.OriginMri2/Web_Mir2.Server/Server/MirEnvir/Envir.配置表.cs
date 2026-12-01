@@ -104,12 +104,17 @@ namespace Server.MirEnvir
 
         /// <summary>
         /// 统一加载原始传奇全部静态配置（0config~5config）：
-        /// 第一阶段把 6 个分片 DTO 全部加载进 OriginConfigs（已声明表强类型，其余表 ExtraTables 兜底）；
+        /// 第一阶段把 6 个分片 DTO 全部加载进对应强类型字段；
         /// 第二阶段等全部表都加载完，再从根类统一派生运行时索引（商店/条件/任务/目标/文字样式/奖励包/NPC 摆放）。
         /// </summary>
         private void LoadOriginMir2Configs(string baseDir)
         {
-            OriginConfigs.Clear();
+            OriginConfig0 = null;
+            OriginConfig1 = null;
+            OriginConfig2 = null;
+            OriginConfig3 = null;
+            OriginConfig4 = null;
+            OriginConfig5 = null;
             OriginStores.Clear();
             OriginConditions.Clear();
             OriginBoxes.Clear();
@@ -122,22 +127,18 @@ namespace Server.MirEnvir
             try
             {
                 // ===== 阶段一：6 个分片 DTO 全部加载（先加载完，再处理逻辑） =====
-                LoadOriginConfig<OriginMir2Config0>(baseDir, 0, AppJsonContext.Default.OriginMir2Config0);
-                LoadOriginConfig<OriginMir2Config1>(baseDir, 1, AppJsonContext.Default.OriginMir2Config1);
-                LoadOriginConfig<OriginMir2Config2>(baseDir, 2, AppJsonContext.Default.OriginMir2Config2);
-                LoadOriginConfig<OriginMir2Config3>(baseDir, 3, AppJsonContext.Default.OriginMir2Config3);
-                LoadOriginConfig<OriginMir2Config4>(baseDir, 4, AppJsonContext.Default.OriginMir2Config4);
-                LoadOriginConfig<OriginMir2Config5>(baseDir, 5, AppJsonContext.Default.OriginMir2Config5);
+                OriginConfig0 = LoadOriginConfig<OriginMir2Config0>(baseDir, 0, AppJsonContext.Default.OriginMir2Config0);
+                OriginConfig1 = LoadOriginConfig<OriginMir2Config1>(baseDir, 1, AppJsonContext.Default.OriginMir2Config1);
+                OriginConfig2 = LoadOriginConfig<OriginMir2Config2>(baseDir, 2, AppJsonContext.Default.OriginMir2Config2);
+                OriginConfig3 = LoadOriginConfig<OriginMir2Config3>(baseDir, 3, AppJsonContext.Default.OriginMir2Config3);
+                OriginConfig4 = LoadOriginConfig<OriginMir2Config4>(baseDir, 4, AppJsonContext.Default.OriginMir2Config4);
+                OriginConfig5 = LoadOriginConfig<OriginMir2Config5>(baseDir, 5, AppJsonContext.Default.OriginMir2Config5);
 
                 // ===== 阶段二：所有表加载完后，统一派生运行时索引（全是内存操作，不再读文件） =====
-                OriginConfigs.TryGetValue(0, out var root0);
-                OriginConfigs.TryGetValue(2, out var root2);
-                OriginConfigs.TryGetValue(4, out var root4);
-                OriginConfigs.TryGetValue(5, out var root5);
-                var cfg0 = root0 as OriginMir2Config0;
-                var cfg2 = root2 as OriginMir2Config2;
-                var cfg4 = root4 as OriginMir2Config4;
-                var cfg5 = root5 as OriginMir2Config5;
+                var cfg0 = OriginConfig0;
+                var cfg2 = OriginConfig2;
+                var cfg4 = OriginConfig4;
+                var cfg5 = OriginConfig5;
 
                 // 原始传奇技能提示的运行时只读索引；配置表本身不写任何派生字段。
                 SkillTips.Build(cfg0, cfg2, cfg5);
@@ -204,7 +205,10 @@ namespace Server.MirEnvir
                     if (npc.OriginSettings?.Placements != null && npc.OriginSettings.Placements.Count > 0)
                         MapNpcPlacements[npc.Index] = npc.OriginSettings.Placements;
 
-                MessageQueue.Enqueue($"[{InstanceTag}] 原始传奇配置表: {OriginConfigs.Count}/6 分片 / 未声明表 {OriginConfigs.Sum(kv => kv.Value.ExtraTables.Count)} 张 / " +
+                int loadedShards = (OriginConfig0 == null ? 0 : 1) + (OriginConfig1 == null ? 0 : 1) +
+                                   (OriginConfig2 == null ? 0 : 1) + (OriginConfig3 == null ? 0 : 1) +
+                                   (OriginConfig4 == null ? 0 : 1) + (OriginConfig5 == null ? 0 : 1);
+                MessageQueue.Enqueue($"[{InstanceTag}] 原始传奇配置表: {loadedShards}/6 分片 / " +
                     $"奖励包 {OriginBoxes.Count} / 任务 {OriginTasks.Count} / 目标 {OriginGoals.Count} / 商店 {OriginStores.Count} / " +
                     $"条件 {OriginConditions.Count} / 文字样式 {OriginTextStyles.Count} / 类型前缀 {OriginTaskTypeNames.Count} / 摆放点 {MapNpcPlacements.Sum(kv => kv.Value.Count)} / 技能提示 {SkillTips.Count}");
             }
@@ -214,8 +218,8 @@ namespace Server.MirEnvir
             }
         }
 
-        /// <summary>加载单个分片根类并存进 OriginConfigs；文件不存在或解析失败只记日志，不影响其它分片。</summary>
-        private T LoadOriginConfig<T>(string baseDir, int index, JsonTypeInfo<T> typeInfo) where T : OriginConfigRoot
+        /// <summary>加载单个分片根类并返回；文件不存在或解析失败只记日志，不影响其它分片。</summary>
+        private T LoadOriginConfig<T>(string baseDir, int index, JsonTypeInfo<T> typeInfo) where T : class
         {
             string file = Directory.GetFiles(baseDir, index + "config*.json").FirstOrDefault();
             if (file == null)
@@ -223,9 +227,7 @@ namespace Server.MirEnvir
                 MessageQueue.Enqueue($"原始传奇配置表未找到 {index}config*.json（ExcelConfig 目录）");
                 return null;
             }
-            var cfg = JsonTool.FromJson<T>(File.ReadAllText(file), typeInfo);
-            if (cfg != null) OriginConfigs[index] = cfg;
-            return cfg;
+            return JsonTool.FromJson<T>(File.ReadAllText(file), typeInfo);
         }
 
         private void PostLoadExcelConfig()

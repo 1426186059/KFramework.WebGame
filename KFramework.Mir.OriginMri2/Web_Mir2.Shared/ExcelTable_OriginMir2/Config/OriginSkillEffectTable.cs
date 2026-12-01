@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginSkillEffectTable
+    public sealed class OriginSkillEffectTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 记录 id
 
@@ -31,7 +31,7 @@ namespace Web_Mir2.Shared
         [JsonPropertyName("pos")] public int pos { get; set; }
 
         // efftype：【决定走哪张表/播法】0=skillEffects 一次性(addEffect loop=1)；1=bufferEffects 循环(addEntityEffect loop=-1)。
-        // skillEffects 表里恒为 0；bufferEffects 表里恒为 1。服务端当前 DTO 未声明此字段会落进 ExtraTables。
+        // skillEffects 表里恒为 0；bufferEffects 表里恒为 1。
         [JsonPropertyName("efftype")] public int efftype { get; set; }
 
         [JsonPropertyName("sound")] public int sound { get; set; } // 音效 id（0=无）

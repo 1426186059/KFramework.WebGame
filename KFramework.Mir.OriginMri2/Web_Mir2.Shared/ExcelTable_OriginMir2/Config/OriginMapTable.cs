@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginMapTable
+    public sealed class OriginMapTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 地图 id
         [JsonPropertyName("name")] public string name { get; set; } = ""; // 地图名

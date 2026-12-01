@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    public class OriginSoundNormalTable
+    public sealed class OriginSoundNormalTable
     {
         [JsonPropertyName("id")] public int id { get; set; } // 音效 id
         [JsonPropertyName("index")] public int index { get; set; } // 索引（通常是 mapId 或音效编号）
