@@ -1585,7 +1585,6 @@ namespace Server.MirNetwork
         private void CallNPC(C.CallNPC p)
         {
             if (Stage != GameStage.Game) return;
-            MessageQueue.Enqueue($"[NPC诊断] 收到 CallNPC 包: ObjectID={p.ObjectID} Key={p.Key} Stage={Stage}");
 
             if (p.Key.Length > 30) //No NPC Key should be that long.
             {
@@ -1595,7 +1594,6 @@ namespace Server.MirNetwork
 
             if (p.ObjectID == Envir.DefaultNPC.LoadedObjectID && Player.NPCObjectID == Envir.DefaultNPC.LoadedObjectID)
             {
-                MessageQueue.Enqueue($"[NPC诊断] 走 DefaultNPC(服务端) 分支: Key={p.Key}");
                 Player.CallDefaultNPC(p.Key);
                 return;
             }
@@ -1618,10 +1616,8 @@ namespace Server.MirNetwork
                 // 用 ObjectID 找到当前地图上的具体 NPC 摆放实例，再由 PlayerHasQuestAt 判定任务关联。
                 NPCObject questNPC = Envir.NPCs.FirstOrDefault(n => n != null && n.ObjectID == p.ObjectID);
                 openQuestPanel = questNPC != null && NPCScript.PlayerHasQuestAt(Player, questNPC);
-                MessageQueue.Enqueue($"[NPC诊断] 任务面板自动判定: ObjectID={p.ObjectID} hasQuest={openQuestPanel}");
             }
 
-            MessageQueue.Enqueue($"[NPC诊断] 转发到 Player.CallNPC: ObjectID={p.ObjectID} Key={p.Key} openQuestPanel={openQuestPanel}");
             Player.CallNPC(p.ObjectID, p.Key, openQuestPanel);
         }
 

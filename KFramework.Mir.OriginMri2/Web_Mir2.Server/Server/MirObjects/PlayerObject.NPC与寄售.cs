@@ -88,7 +88,6 @@ namespace Server.MirObjects
         {
             if (Dead)
             {
-                MessageQueue.Enqueue($"[NPC诊断] CallNPC 被拒: 玩家已死亡");
                 return;
             }
 
@@ -117,26 +116,19 @@ namespace Server.MirObjects
                 return;
             }
 
-            MessageQueue.Enqueue($"[NPC诊断] Player.CallNPC: objectID={objectID} key={key} Map={CurrentMap.Info.Index} NPCs.Count={CurrentMap.NPCs.Count} NPCObjectID(本次交互)={NPCObjectID}");
-
-            bool found = false;
             for (int i = 0; i < CurrentMap.NPCs.Count; i++)
             {
                 NPCObject ob = CurrentMap.NPCs[i];
                 if (ob.ObjectID != objectID) continue;
-                found = true;
                 bool inRange = Functions.InRange(ob.CurrentLocation, CurrentLocation, Globals.DataRange);
                 ob.CheckVisible(this);
                 bool vis = ob.VisibleLog.ContainsKey(Info.Index) && ob.VisibleLog[Info.Index] && ob.Visible;
-                MessageQueue.Enqueue($"[NPC诊断] 匹配到 NPC: Name={ob.Name} ObjectID={ob.ObjectID} InRange={inRange} Visible={vis} ScriptID={ob.ScriptID} NPCInfo.Index={ob.Info.Index}");
                 if (!inRange)
                 {
-                    MessageQueue.Enqueue($"[NPC诊断] 距离超限 (DataRange={Globals.DataRange})，return");
                     return;
                 }
                 if (!vis)
                 {
-                    MessageQueue.Enqueue($"[NPC诊断] NPC 不可见，return");
                     return;
                 }
 
@@ -147,15 +139,10 @@ namespace Server.MirObjects
                 }
 
                 var script = NPCScript.Get(scriptID);
-                MessageQueue.Enqueue($"[NPC诊断] NPCScript.Get(scriptID={scriptID}) => {(script == null ? "null" : "OK")}");
-                if (script != null)
-                    MessageQueue.Enqueue($"[NPC诊断] 脚本 FileName={script.FileName}");
                 script.Call(this, objectID, key);
 
                 break;
             }
-
-            if (!found) MessageQueue.Enqueue($"[NPC诊断] 未在 CurrentMap.NPCs 找到 ObjectID={objectID}（可能来自其他地图或客户端发错 ID）");
 
             // 本次没有产生 NPCResponse 时也要清除，避免误影响下一次普通对话。
             OpenQuestPanelOnNextNPCResponse = false;

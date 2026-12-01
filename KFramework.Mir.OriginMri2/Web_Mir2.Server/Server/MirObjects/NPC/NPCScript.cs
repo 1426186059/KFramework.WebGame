@@ -840,9 +840,6 @@ namespace Server.MirObjects
         public void Call(PlayerObject player, uint objectID, string key)
         {
             key = key.ToUpper();
-            MessageQueue.Enqueue($"[NPC诊断] NPCScript.Call(玩家): script={FileName} key={key} NPCDelayed={player.NPCDelayed} NPCObjectID={player.NPCObjectID} targetObjectID={objectID} NPCPages.Count={NPCPages.Count}");
-            var matchedPages = NPCPages.Where(pg => string.Equals(pg.Key, key, StringComparison.CurrentCultureIgnoreCase)).ToList();
-            MessageQueue.Enqueue($"[NPC诊断]   匹配 key={key} 的页面数={matchedPages.Count}" + (matchedPages.Count == 0 ? " （[@MAIN] 可能缺失或脚本未加载）" : ""));
 
             if (!player.NPCDelayed)
             {
@@ -1286,11 +1283,9 @@ namespace Server.MirObjects
 
             if (goods == null || count == 0 || count > goods.Info.StackSize)
             {
-                MessageQueue.Enqueue($"[商店诊断] Buy 找不到商品 index={index} count={count} goods={(goods == null ? "null" : goods.Info?.Name)} stack={goods?.Info?.StackSize} storeId={callingNPC?.Info?.OriginSettings?.StoreId}");
                 player.ReceiveOutputMessage("购买失败，该商品不存在或已下架。", OutputMessageType.Error);
                 return;
             }
-            MessageQueue.Enqueue($"[商店诊断] Buy 找到商品 {goods.Info?.Name} price={goods.ShopPrice} cur={goods.ShopCurrencyType}");
 
             if ((isBuyBack || isUsed) && count > goods.Count)
                 count = goods.Count;
@@ -1313,7 +1308,6 @@ namespace Server.MirObjects
                     case 1: // 元宝 Credit
                         if (cost > player.Info.Credit)
                         {
-                            MessageQueue.Enqueue($"[商店诊断] 元宝不足 cost={cost} have={player.Info.Credit}");
                             player.ReceiveOutputMessage("购买失败，元宝不足", OutputMessageType.Error);
                             return;
                         }
@@ -1321,7 +1315,6 @@ namespace Server.MirObjects
                     case 2: // 传奇币 LegendCoin
                         if (cost > player.Info.LegendCoin)
                         {
-                            MessageQueue.Enqueue($"[商店诊断] 传奇币不足 cost={cost} have={player.Info.LegendCoin}");
                             player.ReceiveOutputMessage("购买失败，传奇币不足", OutputMessageType.Error);
                             return;
                         }
@@ -1329,7 +1322,6 @@ namespace Server.MirObjects
                     default: // 金币
                         if (cost > player.Info.Gold)
                         {
-                            MessageQueue.Enqueue($"[商店诊断] 金币不足 cost={cost} have={player.Info.Gold}");
                             player.ReceiveOutputMessage("购买失败，金币不足", OutputMessageType.Error);
                             return;
                         }

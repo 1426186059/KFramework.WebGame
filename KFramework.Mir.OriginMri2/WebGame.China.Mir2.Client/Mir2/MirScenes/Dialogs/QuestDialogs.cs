@@ -92,8 +92,6 @@ namespace Client.MirScenes.Dialogs
             _PlayerTaskTalk.Click += (o, e) =>
             {
                 if (SelectedQuest == null || SelectedQuest.QuestInfo == null) return;
-                KFramework.MonoGame.PrintTool.Log($"[任务面板诊断] 点击命令: id={SelectedQuest.QuestInfo.Index} " +
-                    $"taken={SelectedQuest.Taken} completed={SelectedQuest.Completed}");
 
                 if (!SelectedQuest.Taken)
                 {
@@ -202,8 +200,6 @@ namespace Client.MirScenes.Dialogs
         /// </summary>
         public void OnQuestStateChanged(ClientQuestProgress quest, QuestState state)
         {
-            KFramework.MonoGame.PrintTool.Log($"[任务面板诊断] OnQuestStateChanged: state={state} Visible={Visible} " +
-                $"id={quest?.Id} taken={quest?.Taken} completed={quest?.Completed}");
             if (!Visible) return;
 
             if (state == QuestState.Add && quest != null && quest.Taken)

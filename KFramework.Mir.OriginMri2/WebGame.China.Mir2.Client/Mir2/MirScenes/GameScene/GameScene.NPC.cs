@@ -56,7 +56,6 @@ namespace Client.MirScenes
             // 服务端已按 checknpcTaskDialog 判定该弹任务面板时直接弹；不再被本地 npcHasQuest 挡掉
             // （商店 NPC 打开购买面板后本地任务绑定可能尚未刷新，导致买了药任务推进却不切面板）。
             bool showQuestPanel = p.OpenQuestPanel || (npcHasQuest && !hasNpcContent);
-            KFramework.MonoGame.PrintTool.Log($"[任务面板诊断] NPCID={NPCID} Open={p.OpenQuestPanel} 本地有任务={npcHasQuest} 页面内容={hasNpcContent} 显示任务面板={showQuestPanel}");
             if (showQuestPanel)
             {
                 NPCDialog.Hide();
@@ -322,12 +321,11 @@ namespace Client.MirScenes
         {
             // 收到商店商品包说明服务端已确认商店请求，清掉购买链接的节流，保证关闭后可再次打开
             NPCTime = 0;
-            KFramework.MonoGame.PrintTool.Log($"[商店诊断] 收到NPCGoods 商品数={p.List.Count} Type={p.Type} NPCDialog.Visible={NPCDialog.Visible}");
             for (int i = 0; i < p.List.Count; i++)
             {
                 p.List[i].Info = GetItemInfo(p.List[i].ItemIndex);
                 // 原始传奇商店价格：从包里的并行数组填入
-                if (i < p.CurrencyTypes.Count)
+                if (i < p.CurrencyTypes.Count && i < p.Prices.Count)
                 {
                     p.List[i].ShopCurrencyType = p.CurrencyTypes[i];
                     p.List[i].ShopPrice = p.Prices[i];
@@ -338,8 +336,8 @@ namespace Client.MirScenes
             NPCPanelType = p.Type;
             HideAddedStoreStats = p.HideAddedStats;
 
-            if (!NPCDialog.Visible) return;
-
+            // 原始传奇商店：服务端对 @BuySell 故意抑制了 S.NPCResponse，主对话框并不一定会保持可见，
+            // 不能再以 NPCDialog.Visible 为前提静默丢掉商品包，否则点击"购买"表现为完全没反应。
             switch (NPCPanelType)
             {
                 case PanelType.Buy:

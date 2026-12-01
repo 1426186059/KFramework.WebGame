@@ -117,8 +117,13 @@ public abstract class Packet
 
             ms.Position = 0;
             ms.SetLength(0);
-            Writer.Seek(2, SeekOrigin.Begin);
-            Writer.Write((ushort)(mem.Length + 4));
+
+            // 与经典 Mir2 权威实现一致：[length][id][压缩后的包体] 从偏移 0 连续写入。
+            // 之前误写 Seek(2)，把 length 写到偏移 2、Id 写到偏移 4，接收端解析必然错位，
+            // S.NPCGoods 是唯一启用压缩的包，因此所有商店商品包都被丢弃并堵死后续包。
+            var compressedLength = (int)(mem.Length + 4);
+            Writer.Seek(0, SeekOrigin.Begin);
+            Writer.Write((ushort)compressedLength);
             Writer.Write(Index);
             Writer.Write(mem);
             Writer.Flush();
