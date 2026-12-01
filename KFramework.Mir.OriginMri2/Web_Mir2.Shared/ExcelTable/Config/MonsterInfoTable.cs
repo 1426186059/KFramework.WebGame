@@ -17,6 +17,10 @@ public sealed class MonsterInfoTable
     [JsonPropertyName("Name")]
     public string Name { get; set; } = "";
 
+    // 客户端 ClientMonsterInfo.GameName（tooltip 显示名），本地表缺省回退到 Name。
+    [JsonPropertyName("GameName")]
+    public string GameName { get; set; } = "";
+
     [JsonPropertyName("Image")]
     public int Image { get; set; }
 

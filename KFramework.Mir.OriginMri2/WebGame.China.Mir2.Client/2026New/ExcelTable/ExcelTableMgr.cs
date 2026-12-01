@@ -119,6 +119,8 @@ public static partial class ExcelTableMgr
             await LoadItemsAsync(ct).ConfigureAwait(false);
             // 3) 怪物表独立加载（含原始传奇 walk/attack/die audio，按 Image 建索引）
             await LoadMonstersAsync(ct).ConfigureAwait(false);
+            // 4) 任务表 / NPC 表：服务端改为只下发配置 ID，客户端必须本地加载后按 ID 重建。
+            await LoadQuestsAndNPCsAsync(ct).ConfigureAwait(false);
         }
         catch (Exception ex)
         {

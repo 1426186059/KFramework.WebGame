@@ -31,7 +31,9 @@ namespace Client.MirScenes
 
                     if (p.AutoGuide)
                     {
-                        AutoGuideToQuestNPC(p.Quest.QuestInfo.StartNpcObjectID);
+                        // 服务端改为只下发任务配置 ID，StartNpcObjectID 不再随包下发；
+                        // 用本地表重建的 StartNpcIndex 在当前地图反查 NPC 摆放实例。
+                        AutoGuideToQuestNPC(p.Quest.QuestInfo.StartNpcIndex);
                     }
 
                     // 任务面板刷新：对齐原始传奇 TaskState —— 接取后若任务立刻完成(Finish)则保持面板
@@ -146,16 +148,24 @@ namespace Client.MirScenes
         /// 该 NPC 必须在当前地图才有效；跨图时客户端没有这个 NPC 对象，自动寻路自然 no-op，
         /// 由任务追踪栏继续给出指引（跨图自动移动需另行接传送逻辑）。
         /// </summary>
-        private void AutoGuideToQuestNPC(uint npcObjectID)
+        private void AutoGuideToQuestNPC(int npcIndex)
         {
-            if (npcObjectID == 0) return;
+            if (npcIndex <= 0) return;
             if (MapObject.User == null) return;
 
             var map = Scene.MapControl;
             if (map.M2CellInfo == null) return;
 
-            if (!MapControl.Objects.TryGetValue(npcObjectID, out MapObject ob) || !(ob is NPCObject npc))
-                return;
+            NPCObject npc = null;
+            foreach (MapObject ob in MapControl.Objects.Values)
+            {
+                if (ob is NPCObject candidate && candidate.ConfigIndex == npcIndex)
+                {
+                    npc = candidate;
+                    break;
+                }
+            }
+            if (npc == null) return;
 
             Point target = npc.CurrentLocation;
             Point from = MapObject.User.CurrentLocation;

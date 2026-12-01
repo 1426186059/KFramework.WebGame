@@ -208,12 +208,6 @@ public abstract class Packet
                 return new C.PickUp();
             case (short)ClientPacketIds.RequestMapInfo:
                 return new C.RequestMapInfo();
-            case (short)ClientPacketIds.RequestMonsterInfo:
-                return new C.RequestMonsterInfo();
-            case (short)ClientPacketIds.RequestNPCInfo:
-                return new C.RequestNPCInfo();
-            case (short)ClientPacketIds.RequestItemInfo:
-                return new C.RequestItemInfo();
             case (short)ClientPacketIds.TeleportToNPC:
                 return new C.TeleportToNPC();
             case (short)ClientPacketIds.TeleportToQuestTarget:
@@ -499,14 +493,8 @@ public abstract class Packet
                 return new S.Chat();
             case (short)ServerPacketIds.ObjectChat:
                 return new S.ObjectChat();
-            case (short)ServerPacketIds.NewItemInfo:
-                return new S.NewItemInfo();
             case (short)ServerPacketIds.RefreshInventory:
                 return new S.RefreshInventory();
-            case (short)ServerPacketIds.NewMonsterInfo:
-                return new S.NewMonsterInfo();
-            case (short)ServerPacketIds.NewNPCInfo:
-                return new S.NewNPCInfo();
             case (short)ServerPacketIds.NewChatItem:
                 return new S.NewChatItem();
             case (short)ServerPacketIds.MoveItem:
@@ -815,8 +803,6 @@ public abstract class Packet
                 return new S.CompleteQuest();
             case (short)ServerPacketIds.ShareQuest:
                 return new S.ShareQuest();
-            case (short)ServerPacketIds.NewQuestInfo:
-                return new S.NewQuestInfo();
             case (short)ServerPacketIds.GainedQuestItem:
                 return new S.GainedQuestItem();
             case (short)ServerPacketIds.DeleteQuestItem:

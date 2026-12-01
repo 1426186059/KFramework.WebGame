@@ -460,20 +460,7 @@ namespace Server.MirDatabase
         {
             if (viewer?.Connection == null) return;
 
-            switch (linkType)
-            {
-                case "ITEM":
-                    var itemInfo = Envir.GetItemInfo(index);
-                    if (itemInfo != null)
-                        viewer.Connection.CheckItemInfo(itemInfo);
-                    break;
-                case "MONSTER":
-                    viewer.Connection.CheckMonsterInfo(index);
-                    break;
-                case "NPC":
-                    viewer.Connection.CheckNPCInfo(index);
-                    break;
-            }
+            // 配置表已由客户端本地全量提供，服务端不再为对话链接预下发物品/怪物/NPC 配置。
         }
 
         public override string ToString()

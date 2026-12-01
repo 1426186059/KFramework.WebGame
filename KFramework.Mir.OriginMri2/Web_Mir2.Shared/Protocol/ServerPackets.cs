@@ -1268,27 +1268,6 @@ namespace ServerPackets
             }
         }
     }
-    public sealed class NewItemInfo : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.NewItemInfo; }
-        }
-
-        public override bool Observable => false;
-
-        public ItemInfoTable Info;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Info = new ItemInfoTable(reader);
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            Info.Save(writer);
-        }
-    }
     public sealed class NewChatItem : Packet
     {
         public override short Index
@@ -5014,26 +4993,6 @@ namespace ServerPackets
     }
 
 
-    public sealed class NewQuestInfo : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.NewQuestInfo; }
-        }
-
-        public ClientQuestInfo Info;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Info = new ClientQuestInfo(reader);
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            Info.Save(writer);
-        }
-    }
-
     public sealed class GainedQuestItem : Packet
     {
         public override short Index
@@ -6518,46 +6477,4 @@ namespace ServerPackets
         }
     }
 
-    public sealed class NewMonsterInfo : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.NewMonsterInfo; }
-        }
-
-        public override bool Observable => false;
-
-        public ClientMonsterInfo Info;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Info = new ClientMonsterInfo(reader);
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            Info.Save(writer);
-        }
-    }
-    public sealed class NewNPCInfo : Packet
-    {
-        public override short Index
-        {
-            get { return (short)ServerPacketIds.NewNPCInfo; }
-        }
-
-        public override bool Observable => false;
-
-        public ClientNPCInfo Info;
-
-        protected override void ReadPacket(BinaryReader reader)
-        {
-            Info = new ClientNPCInfo(reader);
-        }
-
-        protected override void WritePacket(BinaryWriter writer)
-        {
-            Info.Save(writer);
-        }
-    }
 }

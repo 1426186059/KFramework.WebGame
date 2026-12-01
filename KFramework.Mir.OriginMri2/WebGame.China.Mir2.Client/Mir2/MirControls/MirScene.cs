@@ -244,45 +244,13 @@ namespace Client.MirControls
                     Disconnect((S.Disconnect) p);
                     Network.Disconnect();
                     break;
-                case (short)ServerPacketIds.NewItemInfo:
-                    NewItemInfo((S.NewItemInfo) p);
-                    break;
-                case (short)ServerPacketIds.NewMonsterInfo:
-                    NewMonsterInfo((S.NewMonsterInfo)p);
-                    break;
-                case (short)ServerPacketIds.NewNPCInfo:
-                    NewNPCInfo((S.NewNPCInfo)p);
-                    break;
                 case (short)ServerPacketIds.NewChatItem:
                     NewChatItem((S.NewChatItem)p);
-                    break;
-                case (short)ServerPacketIds.NewQuestInfo:
-                    NewQuestInfo((S.NewQuestInfo)p);
                     break;
                 case (short)ServerPacketIds.NewRecipeInfo:
                     NewRecipeInfo((S.NewRecipeInfo)p);
                     break;
             }
-        }
-
-        private void NewItemInfo(S.NewItemInfo info)
-        {
-            GameScene.ItemInfoList.Add(info.Info);
-            GameScene.OnItemInfoReceived(info.Info.Index);
-        }
-
-        private void NewMonsterInfo(S.NewMonsterInfo info)
-        {
-            GameScene.MonsterInfoList.RemoveAll(x => x.Index == info.Info.Index);
-            GameScene.MonsterInfoList.Add(info.Info);
-            GameScene.OnMonsterInfoReceived(info.Info.Index);
-        }
-
-        private void NewNPCInfo(S.NewNPCInfo info)
-        {
-            GameScene.NPCInfoList.RemoveAll(x => x.Index == info.Info.Index);
-            GameScene.NPCInfoList.Add(info.Info);
-            GameScene.OnNPCInfoReceived(info.Info.Index);
         }
 
         private void NewChatItem(S.NewChatItem p)
@@ -291,20 +259,6 @@ namespace Client.MirControls
 
             GameScene.Bind(p.Item);
             GameScene.ChatItemList.Add(p.Item);
-        }
-
-        private void NewQuestInfo(S.NewQuestInfo info)
-        {
-            for (int i = 0; i < GameScene.QuestInfoList.Count; i++)
-            {
-                if (GameScene.QuestInfoList[i].Index != info.Info.Index)
-                {
-                    continue;
-                }
-                GameScene.QuestInfoList[i] = info.Info;
-                return;
-            }
-            GameScene.QuestInfoList.Add(info.Info);
         }
 
         private void NewRecipeInfo(S.NewRecipeInfo info)

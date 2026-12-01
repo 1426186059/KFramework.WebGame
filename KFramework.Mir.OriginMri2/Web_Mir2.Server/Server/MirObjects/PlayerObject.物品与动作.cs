@@ -3237,36 +3237,6 @@ namespace Server.MirObjects
                 ReceiveChat(LanguageMgr.Get("CannotPickupNotOwner"), ChatType.System);
 
         }
-        public void RequestItemInfo(int itemIndex)
-        {
-            if (itemIndex <= 0 || Connection == null) return;
-
-            var info = Envir.GetItemInfo(itemIndex);
-            if (info == null) return;
-
-            Connection.CheckItemInfo(info);
-        }
-
-        public void RequestMonsterInfo(int monsterIndex)
-        {
-            if (monsterIndex <= 0 || Connection == null) return;
-
-            var info = Envir.GetMonsterInfo(monsterIndex);
-            if (info == null) return;
-
-            Connection.CheckMonsterInfo(info);
-        }
-
-        public void RequestNPCInfo(int npcIndex)
-        {
-            if (npcIndex <= 0 || Connection == null) return;
-
-            var info = Envir.GetNPCInfo(npcIndex);
-            if (info == null) return;
-
-            Connection.CheckNPCInfo(info);
-        }
-
         public void RequestMapInfo(int mapIndex)
         {
             var info = Envir.GetMapInfo(mapIndex);

@@ -728,12 +728,6 @@ namespace Client.MirScenes
                 case (short)ServerPacketIds.GuildTerritoryPage:
                     GuildTerritoryPage((S.GuildTerritoryPage)p);
                     break;
-                case (short)ServerPacketIds.NewMonsterInfo:
-                    NewMonsterInfo((S.NewMonsterInfo)p);
-                    break;
-                case (short)ServerPacketIds.NewNPCInfo:
-                    NewNPCInfo((S.NewNPCInfo)p);
-                    break;
                 default:
                     base.ProcessPacket(p);
                     break;

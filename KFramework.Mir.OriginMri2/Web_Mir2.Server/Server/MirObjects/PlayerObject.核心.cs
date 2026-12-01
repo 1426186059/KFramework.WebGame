@@ -926,11 +926,10 @@ namespace Server.MirObjects
                 return;
             }
         }
+        // 任务配置表已完全由客户端本地 QuestInfo.json 提供，服务端不再下发配置包。
+        // 保留签名是因为登录全量循环还在调用（任务调度仍在同处触发）。
         public void CheckQuestInfo(QuestInfoRunItem info)
         {
-            if (Connection.SentQuestInfo.Contains(info)) return;
-            Enqueue(new S.NewQuestInfo { Info = info.CreateClientQuestInfo(this) });
-            Connection.SentQuestInfo.Add(info);
         }
         public void CheckRecipeInfo(RecipeInfo info)
         {

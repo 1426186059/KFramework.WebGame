@@ -462,15 +462,6 @@ namespace Server.MirNetwork
                 case (short)ClientPacketIds.RequestMapInfo:
                     RequestMapInfo((C.RequestMapInfo)p);
                     break;
-                case (short)ClientPacketIds.RequestMonsterInfo:
-                    RequestMonsterInfo((C.RequestMonsterInfo)p);
-                    break;
-                case (short)ClientPacketIds.RequestNPCInfo:
-                    RequestNPCInfo((C.RequestNPCInfo)p);
-                    break;
-                case (short)ClientPacketIds.RequestItemInfo:
-                    RequestItemInfo((C.RequestItemInfo)p);
-                    break;
                 case (short)ClientPacketIds.TeleportToNPC:
                     TeleportToNPC((C.TeleportToNPC)p);
                     break;
@@ -1399,27 +1390,6 @@ namespace Server.MirNetwork
             Player.RequestMapInfo(p.MapIndex);
         }
 
-        private void RequestMonsterInfo(C.RequestMonsterInfo p)
-        {
-            if (Stage != GameStage.Game) return;
-
-            Player.RequestMonsterInfo(p.MonsterIndex);
-        }
-
-        private void RequestNPCInfo(C.RequestNPCInfo p)
-        {
-            if (Stage != GameStage.Game) return;
-
-            Player.RequestNPCInfo(p.NPCIndex);
-        }
-
-        private void RequestItemInfo(C.RequestItemInfo p)
-        {
-            if (Stage != GameStage.Game) return;
-
-            Player.RequestItemInfo(p.ItemIndex);
-        }
-
         private void TeleportToNPC(C.TeleportToNPC p)
         {
             if (Stage != GameStage.Game) return;
@@ -2328,60 +2298,12 @@ namespace Server.MirNetwork
             Player.ConfirmItemRental();
         }
 
+        // 物品配置表已完全由客户端本地 ItemInfo.json 提供，服务端不再下发配置包。
+        // 保留签名是因为 CheckItem 等大量调用点还在传物品实例（实例数据走 RefreshInventory 等包）。
         public void CheckItemInfo(ItemInfoRunItem info, bool dontLoop = false)
         {
-            if ((dontLoop == false) && (info.ClassBased | info.LevelBased)) //send all potential data so client can display it
-            {
-                for (int i = 0; i < Envir.ItemInfoList.Count; i++)
-                {
-                    if ((Envir.ItemInfoList[i] != info) && (Envir.ItemInfoList[i].Name.StartsWith(info.Name)))
-                        CheckItemInfo(Envir.ItemInfoList[i], true);
-                }
-            }
-
-            foreach (MirConnection observer in Observers)
-                observer.CheckItemInfo(info, dontLoop);
-
-            if (SentItemInfo.Contains(info)) return;
-            Enqueue(new S.NewItemInfo { Info = info.Info });
-            SentItemInfo.Add(info);
         }
 
-        public void CheckMonsterInfo(int monsterIndex)
-        {
-            CheckMonsterInfo(Envir.GetMonsterInfo(monsterIndex));
-        }
-
-        public void CheckMonsterInfo(MonsterInfoRunItem info)
-        {
-            if (info == null) return;
-
-            foreach (MirConnection observer in Observers)
-                observer.CheckMonsterInfo(info);
-
-            if (SentMonsterInfo.Contains(info)) return;
-
-            Enqueue(new S.NewMonsterInfo { Info = info.ClientInformation });
-            SentMonsterInfo.Add(info);
-        }
-
-        public void CheckNPCInfo(int npcIndex)
-        {
-            CheckNPCInfo(Envir.GetNPCInfo(npcIndex));
-        }
-
-        public void CheckNPCInfo(NPCInfoRunItem info)
-        {
-            if (info == null) return;
-
-            foreach (MirConnection observer in Observers)
-                observer.CheckNPCInfo(info);
-
-            if (SentNPCInfo.Contains(info)) return;
-
-            Enqueue(new S.NewNPCInfo { Info = info.ClientInformation });
-            SentNPCInfo.Add(info);
-        }
         public void CheckItem(UserItem item)
         {
             CheckItemInfo(item.Info);

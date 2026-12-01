@@ -1198,20 +1198,7 @@ namespace Server.MirObjects
         {
             if (player?.Connection == null) return;
 
-            switch (linkType)
-            {
-                case "ITEM":
-                    var itemInfo = Envir.GetItemInfo(index);
-                    if (itemInfo != null)
-                        player.Connection.CheckItemInfo(itemInfo);
-                    break;
-                case "MONSTER":
-                    player.Connection.CheckMonsterInfo(index);
-                    break;
-                case "NPC":
-                    player.Connection.CheckNPCInfo(index);
-                    break;
-            }
+            // 配置表已由客户端本地全量提供，服务端不再为对话链接预下发物品/怪物/NPC 配置。
         }
 
         public string ReplaceValue(PlayerObject player, string param)

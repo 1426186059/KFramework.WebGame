@@ -637,9 +637,7 @@ namespace Client.MirScenes.Dialogs
                         }
                         else
                         {
-                            GameScene.RequestMonsterInfo(monsterIdx);
-                            title = LanguageMgr.Get("MonsterIndexTitle", linkName);
-                            content = LanguageMgr.Get("MonsterInfoLoading");
+                            throw new System.InvalidOperationException($"本地 MonsterInfo.json 缺少怪物配置 ID={monsterIdx}，无法展示怪物链接。");
                         }
                     }
                     else
@@ -669,9 +667,7 @@ namespace Client.MirScenes.Dialogs
                         }
                         else
                         {
-                            GameScene.RequestNPCInfo(npcIdx);
-                            title = LanguageMgr.Get("NPCIndexTitle", linkName);
-                            content = LanguageMgr.Get("NPCInfoLoading");
+                            throw new System.InvalidOperationException($"本地 NPCInfo.json 缺少 NPC 配置 ID={npcIdx}，无法展示 NPC 链接。");
                         }
                     }
                     else
@@ -698,9 +694,7 @@ namespace Client.MirScenes.Dialogs
                         }
                         else
                         {
-                            GameScene.RequestItemInfo(itemIdx);
-                            title = LanguageMgr.Get("ItemIndexTitle", linkName);
-                            content = LanguageMgr.Get("ItemInfoLoading");
+                            throw new System.InvalidOperationException($"本地 ItemInfo.json 缺少物品配置 ID={itemIdx}，无法展示物品链接。");
                         }
                     }
                     else
@@ -811,8 +805,7 @@ namespace Client.MirScenes.Dialogs
                         LanguageMgr.Get("MonsterTooltipMAC", monster.Stats[Stat.MinMAC], monster.Stats[Stat.MaxMAC])
                     });
                 }
-                GameScene.RequestMonsterInfo(idx);
-                return LanguageMgr.Get("MonsterIndexLoading", idx);
+                return LanguageMgr.Get("InvalidMonsterIndex");
             }
             return LanguageMgr.Get("InvalidMonsterIndex");
         }
@@ -870,8 +863,7 @@ namespace Client.MirScenes.Dialogs
 
                     return string.Join("\n", npcInfoLines);
                 }
-                GameScene.RequestNPCInfo(idx);
-                return LanguageMgr.Get("NPCIndexLoading", idx);
+                return LanguageMgr.Get("InvalidNPCIndex");
             }
             return LanguageMgr.Get("InvalidNPCIndex");
         }
@@ -905,8 +897,7 @@ namespace Client.MirScenes.Dialogs
                     return string.Join("\n", infoLines);
                 }
 
-                GameScene.RequestItemInfo(idx);
-                return LanguageMgr.Get("ItemIndexLoading", idx);
+                return LanguageMgr.Get("InvalidItemIndex");
             }
 
             return LanguageMgr.Get("InvalidItemIndex");
@@ -928,21 +919,18 @@ namespace Client.MirScenes.Dialogs
                         if (item != null)
                         return item.FriendlyName ?? item.Name ?? $"Item {idx}";
 
-                        GameScene.RequestItemInfo(idx);
                         return $"Item {idx}";
                     case "MONSTER":
                         var monster = GameScene.MonsterInfoList.FirstOrDefault(x => x.Index == idx);
                         if (monster != null)
                         return string.IsNullOrEmpty(monster.GameName) ? monster.Name : monster.GameName;
 
-                        GameScene.RequestMonsterInfo(idx);
                         return $"Monster {idx}";
                     case "NPC":
                         var npc = GameScene.NPCInfoList.FirstOrDefault(x => x.Index == idx);
                         if (npc != null)
                         return npc.Name;
 
-                        GameScene.RequestNPCInfo(idx);
                         return $"NPC {idx}";
                     default:
                         return linkIdx;
