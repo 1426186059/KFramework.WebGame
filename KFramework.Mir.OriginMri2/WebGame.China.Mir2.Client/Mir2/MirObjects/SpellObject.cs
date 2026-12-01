@@ -112,6 +112,14 @@ namespace Client.MirObjects
             Repeat = false;
             Ended = false;
 
+            // 服务端 S.ObjectSpell.Param = Show：流星火雨 5x5=25 格只有中心格 Show=true。
+            // 火雨精灵(12033)本身是覆盖整片区域的大图，25 格各画一张会叠 25 次。
+            // 其余格只保留对象做伤害判定，不画特效。
+            if (Spell == Spell.流星火雨 && !info.Param)
+            {
+                return;
+            }
+
             // 原始传奇数据驱动：地面持续技能（火墙/毒云/暴风雪/流星火雨等）用 skillEffects type=0 的
             // effect→model 走 CDN 精灵循环渲染，替代已移除的 Libraries.Magic* 旧帧。
             // TrapHexagon 是安全区光柱(effect261)，已有专用的 model 11081 + 枢轴，跳过通用逻辑。
@@ -155,6 +163,9 @@ namespace Client.MirObjects
 
         public override void Process()
         {
+            // 火雨非中心格（Param=false）早退未初始化，只做伤害判定不画特效，不推进帧。
+            if (Spell == Spell.流星火雨 && _originModel <= 0) return;
+
             // CDN 精灵的安全区光柱：资源就绪后按实际帧数循环（model 11081 单动作多帧）
             if (_originModel > 0 &&
                 Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _originModel, _originAction, _originDir, out int originFrames) &&

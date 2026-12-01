@@ -264,7 +264,11 @@ namespace Server.MirObjects
                         ObjectID = ObjectID,
                         Location = CurrentLocation,
                         Spell = Spell,
-                        Direction = Direction
+                        Direction = Direction,
+                        // Show 表示这一格要不要画特效：流星火雨 5x5=25 格只有中心格 Show=true，
+                        // 火雨精灵(model12033)本身就是覆盖整片区域的大图，25 格各画一张会叠 25 次过曝。
+                        // 服务端 Map.cs 已设 show=false 给其余格，这里必须下发，客户端才知道只画一次。
+                        Param = Show
                     };
             }
 
