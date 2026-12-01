@@ -4,7 +4,17 @@ namespace Server.MirDatabase
 {
     public class MapInfoRunItem
     {
+        //静态配置表
         public MapInfoTable Info { get; set; } = new MapInfoTable();
+
+        // 运行期集合：由 MapInfoTable 的静态数据解析而来（不回写 Table）。
+        public List<SafeZoneInfo> SafeZones { get; set; } = new List<SafeZoneInfo>();
+        public List<MovementInfo> Movements { get; set; } = new List<MovementInfo>();
+        public List<RespawnInfo> Respawns { get; set; } = new List<RespawnInfo>();
+        public List<NPCInfoRunItem> NPCs { get; set; } = new List<NPCInfoRunItem>();
+        public List<MineZone> MineZones { get; set; } = new List<MineZone>();
+        public List<Point> ActiveCoords { get; set; } = new List<Point>();
+
         protected static Envir Envir
         {
             get { return Envir.Main; }
@@ -229,15 +239,7 @@ namespace Server.MirDatabase
             get { return Info.LightningDamage; }
         }
 
-        // 运行期集合：由 MapInfoTable 的静态数据解析而来（不回写 Table）。
-        public List<SafeZoneInfo> SafeZones { get; set; } = new List<SafeZoneInfo>();
-        public List<MovementInfo> Movements { get; set; } = new List<MovementInfo>();
-        public List<RespawnInfo> Respawns { get; set; } = new List<RespawnInfo>();
-        public List<NPCInfoRunItem> NPCs { get; set; } = new List<NPCInfoRunItem>();
-        public List<MineZone> MineZones { get; set; } = new List<MineZone>();
-        public List<Point> ActiveCoords { get; set; } = new List<Point>();
         public WeatherSetting WeatherParticles
-
         {
             get { return Info.WeatherParticles; }
         }

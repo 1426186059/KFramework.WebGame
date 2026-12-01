@@ -122,6 +122,13 @@ namespace Server.MirEnvir
         public List<MonsterInfoRunItem> MonsterInfoList = new List<MonsterInfoRunItem>();
         public List<OriginSkillTable> MagicInfoList = new List<OriginSkillTable>();
         public List<NPCInfoRunItem> NPCInfoList = new List<NPCInfoRunItem>();
+        public DragonInfoRunItem DragonInfoRunItem = new DragonInfoRunItem();
+        public List<QuestInfoRunItem> QuestInfoList = new List<QuestInfoRunItem>();
+        public List<GameShopItemRunItem> GameShopList = new List<GameShopItemRunItem>();
+        public List<RecipeInfo> RecipeInfoList = new List<RecipeInfo>();
+        public List<BuffInfo> BuffInfoList = new List<BuffInfo>();
+        public List<ConquestInfoRunItem> ConquestInfoList = new List<ConquestInfoRunItem>();
+        public List<GTMap> GTMapList = new List<GTMap>();
 
         /// <summary>原始传奇 0config~5config 六个分片根类，各自强类型，使用方直接读字段。</summary>
         public OriginMir2Config0 OriginConfig0;
@@ -130,14 +137,6 @@ namespace Server.MirEnvir
         public OriginMir2Config3 OriginConfig3;
         public OriginMir2Config4 OriginConfig4;
         public OriginMir2Config5 OriginConfig5;
-
-        public DragonInfoRunItem DragonInfoRunItem = new DragonInfoRunItem();
-        public List<QuestInfoRunItem> QuestInfoList = new List<QuestInfoRunItem>();
-        public List<GameShopItemRunItem> GameShopList = new List<GameShopItemRunItem>();
-        public List<RecipeInfo> RecipeInfoList = new List<RecipeInfo>();
-        public List<BuffInfo> BuffInfoList = new List<BuffInfo>();
-        public List<ConquestInfoRunItem> ConquestInfoList = new List<ConquestInfoRunItem>();
-        public List<GTMap> GTMapList = new List<GTMap>();
 
         //User DB
         public int NextAccountID, NextCharacterID, NextGuildID;
