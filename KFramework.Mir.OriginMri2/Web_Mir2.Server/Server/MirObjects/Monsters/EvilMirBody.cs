@@ -22,7 +22,7 @@ namespace Server.MirObjects.Monsters
         protected override bool CanAttack { get { return false; } }
         protected override bool CanMove { get { return false; } }
 
-        protected internal EvilMirBody(MonsterInfoTable info)
+        protected internal EvilMirBody(MonsterInfoRunItem info)
             : base(info)
         {
             DragonLink = true;

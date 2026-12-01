@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         public virtual byte TeleportEffect { get { return 4; } }
 
-        protected internal GlacierWarrior(MonsterInfoTable info)
+        protected internal GlacierWarrior(MonsterInfoRunItem info)
             : base(info)
         {
         }

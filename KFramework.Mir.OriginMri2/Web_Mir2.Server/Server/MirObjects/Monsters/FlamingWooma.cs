@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class FlamingWooma : MonsterObject
     {
-        protected internal FlamingWooma(MonsterInfoTable info) : base(info)
+        protected internal FlamingWooma(MonsterInfoRunItem info) : base(info)
         {
         }
         

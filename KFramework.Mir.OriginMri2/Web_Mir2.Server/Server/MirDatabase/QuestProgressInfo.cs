@@ -1,6 +1,7 @@
 using Server.MirObjects;
 using Server.MirEnvir;
 using System.Text.RegularExpressions;
+using Server.MirDatabase;
 
 namespace Server.MirDatabase
 {
@@ -380,14 +381,14 @@ namespace Server.MirDatabase
 
         #region Need Requirement
 
-        public bool NeedItem(ItemInfoTable iInfo)
+        public bool NeedItem(ItemInfoRunItem iInfo)
         {
             return ItemTaskCount.Where((task, i) => task.Info.Item == iInfo && !task.Complete).Any();
         }
 
         // 原始传奇 goal.type=335 多候选怪：params 里任一 id 命中即算，共享同一进度。
         // 空 AltMonsterIds 时退化为经典 Mir2 按怪物名前缀匹配。
-        private static bool KillMatches(QuestKillTaskProgress task, MonsterInfoTable mInfo)
+        private static bool KillMatches(QuestKillTaskProgress task, MonsterInfoRunItem mInfo)
         {
             List<int> alts = task.Info?.AltMonsterIds;
             if (alts != null && alts.Count > 0)
@@ -397,7 +398,7 @@ namespace Server.MirDatabase
                    mInfo.Name.StartsWith(task.Info.Monster.Name, StringComparison.OrdinalIgnoreCase);
         }
 
-        public bool NeedKill(MonsterInfoTable mInfo)
+        public bool NeedKill(MonsterInfoRunItem mInfo)
         {
             return KillTaskCount.Where(task => !task.Complete && KillMatches(task, mInfo)).Any();
         }
@@ -411,7 +412,7 @@ namespace Server.MirDatabase
 
         #region Process Quest Task
 
-        public void ProcessKill(MonsterInfoTable mInfo)
+        public void ProcessKill(MonsterInfoRunItem mInfo)
         {
             if (Info.KillTasks.Count < 1) return;
 
@@ -663,14 +664,14 @@ namespace Server.MirDatabase
         #region Quest Target Helpers
 
         /// <summary>在目标地图上找离 goal 原始坐标最近、且属于本任务候选怪列表的怪物。</summary>
-        private MonsterInfoTable FindNearestCandidateMonster(MonsterInfoTable fallback, int mapId, int x, int y)
+        private MonsterInfoRunItem FindNearestCandidateMonster(MonsterInfoRunItem fallback, int mapId, int x, int y)
         {
             if (Info == null || Info.KillTasks.Count == 0) return fallback;
 
             List<int> ids = Info.KillTasks[0].AltMonsterIds;
             if (ids == null || ids.Count == 0) return fallback;
 
-            MonsterInfoTable best = null;
+            MonsterInfoRunItem best = null;
             int bestDist = int.MaxValue;
 
             for (int m = 0; m < Envir.MapList.Count; m++)
@@ -686,7 +687,7 @@ namespace Server.MirDatabase
                     int dist = Math.Abs(spawn.Info.Location.X - x) + Math.Abs(spawn.Info.Location.Y - y);
                     if (dist >= bestDist) continue;
 
-                    MonsterInfoTable candidate = Envir.GetMonsterInfo(spawn.Info.MonsterIndex);
+                    MonsterInfoRunItem candidate = Envir.GetMonsterInfo(spawn.Info.MonsterIndex);
                     if (candidate == null || !ids.Contains(candidate.Index)) continue;
 
                     bestDist = dist;
@@ -697,7 +698,7 @@ namespace Server.MirDatabase
             return best ?? fallback;
         }
 
-        private QuestTaskTarget MakeMonsterTarget(MonsterInfoTable monster)
+        private QuestTaskTarget MakeMonsterTarget(MonsterInfoRunItem monster)
         {
             if (monster == null) return null;
 
@@ -706,7 +707,7 @@ namespace Server.MirDatabase
             // 否则几个任务的传送目标全落在洞蛆身上。优先用原始坐标，找不到对应怪时再回退代表怪。
             if (Info != null && Info.goalmapid > 0 && Info.goalx > 0 && Info.goaly > 0)
             {
-                MonsterInfoTable goalMonster = FindNearestCandidateMonster(monster, Info.goalmapid, Info.goalx, Info.goaly);
+                MonsterInfoRunItem goalMonster = FindNearestCandidateMonster(monster, Info.goalmapid, Info.goalx, Info.goaly);
                 return new QuestTaskTarget
                 {
                     Type = QuestTargetType.Monster,
@@ -765,7 +766,7 @@ namespace Server.MirDatabase
 
         private QuestTaskTarget MakeNPCTarget()
         {
-            NPCInfoTable npc = Info.NpcInfo;
+            NPCInfoRunItem npc = Info.NpcInfo;
             // 兜底：只用配置索引 fnpc/tnpc 查 NPCInfo；NpcIndex/FinishNpcIndex 现在也是策划表 Index，
             // 但运行时 ObjectID 已分离到 NpcObjectID/FinishNpcObjectID，不再混用。
             if (npc == null && Info.fnpc > 0)
@@ -836,7 +837,7 @@ namespace Server.MirDatabase
             }
 
             // 实例尚未生成：退回 NPCInfo 配置摆放（第一个 Placement）
-            NPCInfoTable npcInfo = Envir.GetNPCInfo(npcConfigIndex);
+            NPCInfoRunItem npcInfo = Envir.GetNPCInfo(npcConfigIndex);
             if (npcInfo != null)
                 return new QuestTaskTarget
                 {
@@ -905,7 +906,7 @@ namespace Server.MirDatabase
 
                 for (int m = 0; m < Envir.MonsterInfoList.Count; m++)
                 {
-                    MonsterInfoTable monster = Envir.MonsterInfoList[m];
+                    MonsterInfoRunItem monster = Envir.MonsterInfoList[m];
                     if (monster?.Drops == null) continue;
 
                     bool dropsItem = false;

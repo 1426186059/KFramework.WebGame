@@ -15,7 +15,7 @@ namespace Server.MirObjects.Monsters
 
         protected override bool CanMove { get { return false; } }
 
-        protected internal GreatFoxSpirit(MonsterInfoTable info)
+        protected internal GreatFoxSpirit(MonsterInfoRunItem info)
             : base(info)
         {
         }

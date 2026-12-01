@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
         public byte AttackRange = 6;
         public bool Summoned;
 
-        protected internal HumanWizard(MonsterInfoTable info)
+        protected internal HumanWizard(MonsterInfoRunItem info)
             : base(info)
         {
             Direction = MirDirection.Down;

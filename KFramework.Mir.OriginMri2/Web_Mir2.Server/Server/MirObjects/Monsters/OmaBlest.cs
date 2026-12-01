@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class OmaBlest : MonsterObject
     {
-        protected internal OmaBlest(MonsterInfoTable info)
+        protected internal OmaBlest(MonsterInfoRunItem info)
             : base(info)
         {
         }

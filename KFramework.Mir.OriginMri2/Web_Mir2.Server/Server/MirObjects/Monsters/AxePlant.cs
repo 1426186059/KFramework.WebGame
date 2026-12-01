@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class AxePlant : MonsterObject
     {
-        protected internal AxePlant(MonsterInfoTable info)
+        protected internal AxePlant(MonsterInfoRunItem info)
             : base(info)
         {
         }

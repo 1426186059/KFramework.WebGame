@@ -1,6 +1,6 @@
-using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
 using Server.MirEnvir;
 using Server.MirObjects;
+using Web_Mir2.Shared;
 
 namespace Server.MirDatabase
 {
@@ -285,7 +285,7 @@ namespace Server.MirDatabase
 
         // ===== 运行期数据 =====
 
-        public NPCInfoTable NpcInfo;
+        public NPCInfoRunItem NpcInfo;
         public uint NpcIndex;
         public uint NpcObjectID;
 
@@ -367,7 +367,7 @@ namespace Server.MirDatabase
             {
                 if (originReward == null || originReward.ItemId == 4 || originReward.ItemId == 1 || originReward.ItemId == 499) continue;
 
-                ItemInfoTable item = Envir.GetItemInfo(originReward.ItemId);
+                ItemInfoRunItem item = Envir.GetItemInfo(originReward.ItemId);
                 if (item == null) continue;
 
                 ushort count = (ushort)(originReward.Count > 65535 ? 65535 : (originReward.Count < 1 ? 1 : originReward.Count));
@@ -378,7 +378,7 @@ namespace Server.MirDatabase
             {
                 foreach (var k in originKillRefs)
                 {
-                    MonsterInfoTable monster = Envir.GetMonsterInfo(k.MonsterIndex);
+                    MonsterInfoRunItem monster = Envir.GetMonsterInfo(k.MonsterIndex);
                     if (monster == null) continue;
 
                     var task = new QuestKillTask { Monster = monster, Count = k.Count, Message = "" };
@@ -525,7 +525,7 @@ namespace Server.MirDatabase
 
     public class QuestKillTask
     {
-        public MonsterInfoTable Monster { get; set; }
+        public MonsterInfoRunItem Monster { get; set; }
         public int Count { get; set; }
         public string Message { get; set; }
         public List<int> AltMonsterIds { get; set; } = new List<int>();
@@ -533,7 +533,7 @@ namespace Server.MirDatabase
 
     public class QuestItemTask
     {
-        public ItemInfoTable Item { get; set; }
+        public ItemInfoRunItem Item { get; set; }
         public ushort Count { get; set; }
         public string Message { get; set; }
     }

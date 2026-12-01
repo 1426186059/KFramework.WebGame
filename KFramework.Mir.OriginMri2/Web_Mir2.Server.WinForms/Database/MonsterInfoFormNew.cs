@@ -135,7 +135,7 @@ namespace Server.Database
                 Table.Columns.Add(col.DataPropertyName, col.ValueType);
             }
 
-            foreach (ExcelConfig.MonsterInfoTable item in Envir.MonsterInfoList)
+            foreach (MonsterInfoRunItem item in Envir.MonsterInfoList)
             {
                 DataRow row = Table.NewRow();
 
@@ -206,11 +206,11 @@ namespace Server.Database
                     continue;
                 }
 
-                MonsterInfoTable monster;
+                MonsterInfoRunItem monster;
 
                 if (string.IsNullOrEmpty((string)row.Cells["MonsterIndex"].FormattedValue))
                 {
-                    Envir.MonsterInfoList.Add(monster = new MonsterInfoTable());
+                    Envir.MonsterInfoList.Add(monster = new MonsterInfoRunItem());
 
                     monster.Index = ++lastIndex;
                 }

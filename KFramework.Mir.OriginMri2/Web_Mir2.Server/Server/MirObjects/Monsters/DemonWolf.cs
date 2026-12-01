@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
 
         public List<MonsterObject> Pack = new List<MonsterObject>();
 
-        protected internal DemonWolf(MonsterInfoTable info)
+        protected internal DemonWolf(MonsterInfoRunItem info)
             : base(info)
         {
         }

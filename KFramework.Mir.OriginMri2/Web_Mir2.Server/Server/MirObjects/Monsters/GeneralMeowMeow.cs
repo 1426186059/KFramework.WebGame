@@ -30,7 +30,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal GeneralMeowMeow(MonsterInfoTable info)
+        protected internal GeneralMeowMeow(MonsterInfoRunItem info)
             : base(info)
         {
             ShieldUpDuration = Settings.Second * 30;

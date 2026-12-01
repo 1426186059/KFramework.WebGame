@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class AssassinBird : MonsterObject
     {
-        protected internal AssassinBird(MonsterInfoTable info)
+        protected internal AssassinBird(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         private const byte AttackRange = 3;
         private long _thrustTime;
 
-        protected internal ManectricClaw(MonsterInfoTable info)
+        protected internal ManectricClaw(MonsterInfoRunItem info)
             : base(info)
         {
         }

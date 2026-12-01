@@ -1,4 +1,4 @@
-﻿using Client.MirControls;
+using Client.MirControls;
 using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System.Collections.Concurrent;

@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -29,7 +29,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal Yimoogi(MonsterInfoTable info)
+        protected internal Yimoogi(MonsterInfoRunItem info)
             : base(info)
         {
             SpawnTime = Envir.Time + 4000;

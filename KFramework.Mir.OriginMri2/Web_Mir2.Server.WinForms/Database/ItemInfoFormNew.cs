@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic;
+using Server.MirDatabase;
 using Server.MirEnvir;
 
 namespace Server.Database
@@ -224,7 +225,7 @@ namespace Server.Database
                 Table.Columns.Add(col.DataPropertyName, col.ValueType);
             }
 
-            foreach (ItemInfoTable item in Envir.ItemInfoList)
+            foreach (ItemInfoRunItem item in Envir.ItemInfoList)
             {
                 DataRow row = Table.NewRow();
 
@@ -330,11 +331,11 @@ namespace Server.Database
                     continue;
                 }
 
-                ItemInfoTable item;
+                ItemInfoRunItem item;
 
                 if (string.IsNullOrEmpty((string)row.Cells["ItemIndex"].FormattedValue))
                 {
-                    Envir.ItemInfoList.Add(item = new ItemInfoTable());
+                    Envir.ItemInfoList.Add(item = new ItemInfoRunItem());
 
                     item.Index = ++lastIndex;
                 }

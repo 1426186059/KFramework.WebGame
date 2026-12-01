@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         public bool Active = true;
         protected override bool CanMove { get { return false; } }
 
-        protected internal GuardianRock(MonsterInfoTable info)
+        protected internal GuardianRock(MonsterInfoRunItem info)
             : base(info)
         {
             Direction = MirDirection.Up;

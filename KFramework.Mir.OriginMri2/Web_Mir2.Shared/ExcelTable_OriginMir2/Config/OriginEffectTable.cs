@@ -2,7 +2,7 @@
 // 客户端/服务端都通过 SkillEffectTable.effect 或 bufferEffects 条目的 effect（本表主键）查到这里，再取 model 去 CDN 找帧图集。
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     public class OriginEffectTable
     {

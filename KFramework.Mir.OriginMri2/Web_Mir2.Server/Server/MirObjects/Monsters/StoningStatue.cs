@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
 
         private const byte AttackRange = 2;
 
-        protected internal StoningStatue(MonsterInfoTable info)
+        protected internal StoningStatue(MonsterInfoRunItem info)
             : base(info)
         {
         }

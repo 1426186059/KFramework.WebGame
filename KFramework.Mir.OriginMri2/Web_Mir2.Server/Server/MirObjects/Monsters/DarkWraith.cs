@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         private const byte AttackRange = 4;
         public long LineAttackTime;
 
-        protected internal DarkWraith(MonsterInfoTable info)
+        protected internal DarkWraith(MonsterInfoRunItem info)
             : base(info)
         {
         }

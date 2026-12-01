@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class ThunderElement : MonsterObject
     {
-        protected internal ThunderElement(MonsterInfoTable info)
+        protected internal ThunderElement(MonsterInfoRunItem info)
             : base(info)
         {
         }

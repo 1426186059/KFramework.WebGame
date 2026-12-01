@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class AvengingSpirit : AxeSkeleton
     {
-        protected internal AvengingSpirit(MonsterInfoTable info)
+        protected internal AvengingSpirit(MonsterInfoRunItem info)
             : base(info)
         {
         }

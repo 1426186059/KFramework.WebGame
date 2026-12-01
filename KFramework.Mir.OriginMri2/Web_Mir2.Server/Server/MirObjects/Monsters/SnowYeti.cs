@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
     {
         private const byte AttackRange = 9;
 
-        protected internal SnowYeti(MonsterInfoTable info)
+        protected internal SnowYeti(MonsterInfoRunItem info)
             : base(info)
         {
         }

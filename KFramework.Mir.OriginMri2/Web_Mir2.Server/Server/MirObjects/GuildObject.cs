@@ -1,6 +1,7 @@
 using Server.MirEnvir;
 using Server.MirDatabase;
 using Server.Library.MirDatabase;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -1059,7 +1060,7 @@ namespace Server.MirObjects
 
     public class GuildItemVolume
     {
-        public ItemInfoTable Item;
+        public ItemInfoRunItem Item;
         public string ItemName;
         public uint Amount;
     }

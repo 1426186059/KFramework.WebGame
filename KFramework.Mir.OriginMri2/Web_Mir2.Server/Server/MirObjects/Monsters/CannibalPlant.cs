@@ -28,7 +28,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal CannibalPlant(MonsterInfoTable info)
+        protected internal CannibalPlant(MonsterInfoRunItem info)
             : base(info)
         {
             Visible = false;

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     // 2config.box：奖励包表，key = 奖励包 id。
     // items 形如 "4-1800-100;1405002-1-1-1;499-500-100"，按 ';' 拆项，每项按 '-' 拆位：

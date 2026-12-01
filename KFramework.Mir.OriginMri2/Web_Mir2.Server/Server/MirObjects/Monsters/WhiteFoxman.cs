@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         public long FearTime, TeleportTime;
         public byte AttackRange = 6;
 
-        protected internal WhiteFoxman(MonsterInfoTable info)
+        protected internal WhiteFoxman(MonsterInfoRunItem info)
             : base(info)
         {
         }

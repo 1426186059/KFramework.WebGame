@@ -22,7 +22,7 @@ namespace Server.MirForms.Systems
         {
             ComboBox comboBox = (ComboBox)sender;
 
-            MonsterInfoTable monster = (MonsterInfoTable)comboBox.SelectedItem;
+            MonsterInfoRunItem monster = (MonsterInfoRunItem)comboBox.SelectedItem;
 
             if (monster == null) return;
 
@@ -50,7 +50,7 @@ namespace Server.MirForms.Systems
 
         private void updateButton_Click(object sender, EventArgs e)
         {
-            MonsterInfoTable monster = (MonsterInfoTable)SelectMonsterComboBox.SelectedItem;
+            MonsterInfoRunItem monster = (MonsterInfoRunItem)SelectMonsterComboBox.SelectedItem;
 
             if (monster == null) return;
 
@@ -97,7 +97,7 @@ namespace Server.MirForms.Systems
         {
             for (int i = 0; i < SelectMonsterComboBox.Items.Count; i++)
             {
-                MonsterInfoTable mob = (MonsterInfoTable)SelectMonsterComboBox.Items[i];
+                MonsterInfoRunItem mob = (MonsterInfoRunItem)SelectMonsterComboBox.Items[i];
 
                 if (mob == null) continue;
 

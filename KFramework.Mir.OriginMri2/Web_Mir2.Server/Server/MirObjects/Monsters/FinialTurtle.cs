@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
     {
         private const byte AttackRange = 6;
 
-        protected internal FinialTurtle(MonsterInfoTable info)
+        protected internal FinialTurtle(MonsterInfoRunItem info)
             : base(info)
         {
         }

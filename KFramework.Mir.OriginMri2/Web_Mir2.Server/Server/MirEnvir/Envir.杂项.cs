@@ -19,6 +19,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Server.MirDatabase;
 
 namespace Server.MirEnvir
 {
@@ -119,7 +120,7 @@ namespace Server.MirEnvir
         {
             foreach (WorldMapIcon wmi in Settings.WorldMapSetup.Icons)
             {
-                MapInfoTable info = GetMapInfo(wmi.MapIndex);
+                MapInfoRunItem info = GetMapInfo(wmi.MapIndex);
 
                 if (info == null)
                     return wmi;

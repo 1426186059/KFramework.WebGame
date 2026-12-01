@@ -16,7 +16,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal RightGuard(MonsterInfoTable info)
+        protected internal RightGuard(MonsterInfoRunItem info)
             : base(info)
         {
         }

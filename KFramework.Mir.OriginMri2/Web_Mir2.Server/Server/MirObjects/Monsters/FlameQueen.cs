@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         public byte AttackRange = 3;
         private long MassAttackTime;
 
-        protected internal FlameQueen(MonsterInfoTable info)
+        protected internal FlameQueen(MonsterInfoRunItem info)
             : base(info)
         {
         }

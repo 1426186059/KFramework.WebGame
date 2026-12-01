@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class OmaWitchDoctor : MonsterObject
     {
-        protected internal OmaWitchDoctor(MonsterInfoTable info)
+        protected internal OmaWitchDoctor(MonsterInfoRunItem info)
             : base(info)
         {
         }

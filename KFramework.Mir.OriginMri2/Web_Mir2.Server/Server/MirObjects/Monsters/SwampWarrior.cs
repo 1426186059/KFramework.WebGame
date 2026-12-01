@@ -16,7 +16,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal SwampWarrior(MonsterInfoTable info)
+        protected internal SwampWarrior(MonsterInfoRunItem info)
             : base(info)
         {
         }

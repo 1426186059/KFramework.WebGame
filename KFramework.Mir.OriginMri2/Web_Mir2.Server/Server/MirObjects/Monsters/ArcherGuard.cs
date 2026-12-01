@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class ArcherGuard : Guard
     {
-        protected internal ArcherGuard(MonsterInfoTable info)
+        protected internal ArcherGuard(MonsterInfoRunItem info)
             : base(info)
         {
 

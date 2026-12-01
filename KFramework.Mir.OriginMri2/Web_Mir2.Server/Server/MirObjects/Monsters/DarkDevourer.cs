@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class DarkDevourer : MonsterObject
     {
-        protected internal DarkDevourer(MonsterInfoTable info)
+        protected internal DarkDevourer(MonsterInfoRunItem info)
             : base(info)
         {
         }

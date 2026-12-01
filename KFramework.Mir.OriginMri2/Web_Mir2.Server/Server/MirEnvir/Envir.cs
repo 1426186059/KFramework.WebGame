@@ -18,7 +18,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
+using Web_Mir2.Shared;
 
 namespace Server.MirEnvir
 {
@@ -82,7 +82,7 @@ namespace Server.MirEnvir
         public readonly Stopwatch Stopwatch = Stopwatch.StartNew();
 
         public long Time { get; private set; }
-        public RespawnTimerTable RespawnTick = new RespawnTimerTable();
+        public RespawnTimerRunItem RespawnTick = new RespawnTimerRunItem();
 
         private static List<string> DisabledCharNames = new List<string>();
         private static List<string> LineMessages = new List<string>();
@@ -117,11 +117,11 @@ namespace Server.MirEnvir
 
         //Server DB
         public int MapIndex, ItemIndex, MonsterIndex, NPCIndex, QuestIndex, GameshopIndex, ConquestIndex, RespawnIndex, ScriptIndex;
-        public List<MapInfoTable> MapInfoList = new List<MapInfoTable>();
-        public List<ItemInfoTable> ItemInfoList = new List<ItemInfoTable>();
-        public List<MonsterInfoTable> MonsterInfoList = new List<MonsterInfoTable>();
+        public List<MapInfoRunItem> MapInfoList = new List<MapInfoRunItem>();
+        public List<ItemInfoRunItem> ItemInfoList = new List<ItemInfoRunItem>();
+        public List<MonsterInfoRunItem> MonsterInfoList = new List<MonsterInfoRunItem>();
         public List<OriginSkillTable> MagicInfoList = new List<OriginSkillTable>();
-        public List<NPCInfoTable> NPCInfoList = new List<NPCInfoTable>();
+        public List<NPCInfoRunItem> NPCInfoList = new List<NPCInfoRunItem>();
 
         /// <summary>mapnpc 摆放点：NPC id → 全部摆放点。由 LoadOriginMir2Configs 从 NPCInfo 内嵌数据派生。</summary>
         public Dictionary<int, List<NPCPlacement>> MapNpcPlacements = new Dictionary<int, List<NPCPlacement>>();
@@ -144,12 +144,12 @@ namespace Server.MirEnvir
         /// 根类里声明过的表走强类型，其余表在 OriginConfigRoot.ExtraTables（表名 → JsonElement），以后用到再补具体 DTO。</summary>
         public Dictionary<int, OriginConfigRoot> OriginConfigs = new Dictionary<int, OriginConfigRoot>();
 
-        public DragonInfoTable DragonInfoTable = new DragonInfoTable();
+        public DragonInfoRunItem DragonInfoRunItem = new DragonInfoRunItem();
         public List<QuestInfoRunItem> QuestInfoList = new List<QuestInfoRunItem>();
-        public List<GameShopItemTable> GameShopList = new List<GameShopItemTable>();
+        public List<GameShopItemRunItem> GameShopList = new List<GameShopItemRunItem>();
         public List<RecipeInfo> RecipeInfoList = new List<RecipeInfo>();
         public List<BuffInfo> BuffInfoList = new List<BuffInfo>();
-        public List<ConquestInfoTable> ConquestInfoList = new List<ConquestInfoTable>();
+        public List<ConquestInfoRunItem> ConquestInfoList = new List<ConquestInfoRunItem>();
         public List<GTMap> GTMapList = new List<GTMap>();
 
         //User DB
@@ -168,7 +168,7 @@ namespace Server.MirEnvir
         public bool Saving = false;
         public List<Map> MapList = new List<Map>();
         public List<SafeZoneInfo> StartPoints = new List<SafeZoneInfo>();
-        public List<ItemInfoTable> StartItems = new List<ItemInfoTable>();
+        public List<ItemInfoRunItem> StartItems = new List<ItemInfoRunItem>();
 
         public List<PlayerObject> Players = new List<PlayerObject>();
         public List<SpellObject> Spells = new List<SpellObject>();

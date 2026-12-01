@@ -16,7 +16,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal FurbolgCommander(MonsterInfoTable info)
+        protected internal FurbolgCommander(MonsterInfoRunItem info)
             : base(info)
         {
         }

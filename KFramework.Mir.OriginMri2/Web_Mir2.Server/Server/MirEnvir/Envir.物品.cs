@@ -19,6 +19,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Server.MirDatabase;
 
 namespace Server.MirEnvir
 {
@@ -30,28 +31,28 @@ namespace Server.MirEnvir
         }
         public void CreateMapInfo()
         {
-            MapInfoList.Add(new MapInfoTable { Index = ++MapIndex });
+            MapInfoList.Add(new MapInfoRunItem { Index = ++MapIndex });
         }
         public void CreateItemInfo(ItemType type = ItemType.Nothing)
         {
-            ItemInfoList.Add(new ItemInfoTable { Index = ++ItemIndex, Type = type, RandomStatsId = 255 });
+            ItemInfoList.Add(new ItemInfoRunItem { Index = ++ItemIndex, Type = type, RandomStatsId = 255 });
         }
         public void CreateMonsterInfo()
         {
-            MonsterInfoList.Add(new MonsterInfoTable { Index = ++MonsterIndex });
+            MonsterInfoList.Add(new MonsterInfoRunItem { Index = ++MonsterIndex });
         }
         public void CreateNPCInfo()
         {
-            NPCInfoList.Add(new NPCInfoTable { Index = ++NPCIndex });
+            NPCInfoList.Add(new NPCInfoRunItem { Index = ++NPCIndex });
         }
         public void CreateQuestInfo()
         {
             QuestInfoList.Add(new QuestInfoRunItem(new QuestInfoTable { Index = ++QuestIndex }));
         }
 
-        public void AddToGameShop(ItemInfoTable Info)
+        public void AddToGameShop(ItemInfoRunItem Info)
         {
-            GameShopList.Add(new GameShopItemTable
+            GameShopList.Add(new GameShopItemRunItem
             {
                 GIndex = ++GameshopIndex,
                 GoldPrice = (uint)(1000 * Settings.CredxGold),
@@ -64,21 +65,21 @@ namespace Server.MirEnvir
             });
         }
 
-        public void Remove(MapInfoTable info)
+        public void Remove(MapInfoRunItem info)
         {
             MapInfoList.Remove(info);
             //Desync all objects\
         }
-        public void Remove(ItemInfoTable info)
+        public void Remove(ItemInfoRunItem info)
         {
             ItemInfoList.Remove(info);
         }
-        public void Remove(MonsterInfoTable info)
+        public void Remove(MonsterInfoRunItem info)
         {
             MonsterInfoList.Remove(info);
             //Desync all objects\
         }
-        public void Remove(NPCInfoTable info)
+        public void Remove(NPCInfoRunItem info)
         {
             NPCInfoList.Remove(info);
             //Desync all objects\
@@ -89,7 +90,7 @@ namespace Server.MirEnvir
             //Desync all objects\
         }
 
-        public void Remove(GameShopItemTable info)
+        public void Remove(GameShopItemRunItem info)
         {
             GameShopList.Remove(info);
 
@@ -101,7 +102,7 @@ namespace Server.MirEnvir
             //Desync all objects\
         }
 
-        public UserItem CreateFreshItem(ItemInfoTable info)
+        public UserItem CreateFreshItem(ItemInfoRunItem info)
         {
             var item = new UserItem(info)
             {
@@ -118,7 +119,7 @@ namespace Server.MirEnvir
         {
             return CreateDropItem(GetItemInfo(index));
         }
-        public UserItem CreateDropItem(ItemInfoTable info)
+        public UserItem CreateDropItem(ItemInfoRunItem info)
         {
             if (info == null) return null;
 
@@ -137,7 +138,7 @@ namespace Server.MirEnvir
             return item;
         }
 
-        public UserItem CreateShopItem(ItemInfoTable info, ulong id)
+        public UserItem CreateShopItem(ItemInfoRunItem info, ulong id)
         {
             if (info == null) return null;
 
@@ -261,7 +262,7 @@ namespace Server.MirEnvir
             return false;
         }
 
-        public bool BindGameShop(GameShopItemTable item, bool editEnvir = true)
+        public bool BindGameShop(GameShopItemRunItem item, bool editEnvir = true)
         {
             for (var i = 0; i < Edit.ItemInfoList.Count; i++)
             {

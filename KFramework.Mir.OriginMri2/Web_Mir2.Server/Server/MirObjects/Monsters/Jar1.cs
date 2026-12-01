@@ -24,7 +24,7 @@ namespace Server.MirObjects.Monsters
             return CurrentMap == Target.CurrentMap && Functions.InRange(CurrentLocation, Target.CurrentLocation, AttackRange);
         }
 
-        protected internal Jar1(MonsterInfoTable info)
+        protected internal Jar1(MonsterInfoRunItem info)
             : base(info)
         {
 

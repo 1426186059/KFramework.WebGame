@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class LeftGuard : RightGuard
     {
-        protected internal LeftGuard(MonsterInfoTable info)
+        protected internal LeftGuard(MonsterInfoRunItem info)
             : base(info)
         {
         }

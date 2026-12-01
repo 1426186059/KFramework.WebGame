@@ -1,9 +1,10 @@
 using System.Drawing;
-﻿using Server.MirEnvir;
+using Server;
+using Server.MirEnvir;
 
-namespace Server.ExcelConfig
+namespace Server.MirDatabase
 {
-    public class DragonInfoTable
+    public class DragonInfoRunItem
     {
         protected static Envir Envir
         {
@@ -28,7 +29,7 @@ namespace Server.ExcelConfig
         public byte Level { get; set; }
         public long Experience { get; set; }
 
-        public DragonInfoTable()
+        public DragonInfoRunItem()
         {
             //Default values
             Enabled = false;
@@ -50,7 +51,7 @@ namespace Server.ExcelConfig
                 Drops[i] = new List<DropInfo>();
             }
         }
-        public DragonInfoTable(BinaryReader reader)
+        public DragonInfoRunItem(BinaryReader reader)
         {
             Enabled = reader.ReadBoolean();
             MapFileName = reader.ReadString();
@@ -149,7 +150,7 @@ namespace Server.ExcelConfig
         public class DropInfo
         {
             public int Chance { get; set; }
-            public ItemInfoTable Item { get; set; }
+            public ItemInfoRunItem Item { get; set; }
             public uint Gold { get; set; }
             public byte level { get; set; }
 

@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
         protected override bool CanAttack { get { return false; } }
         protected override bool CanRegen { get { return false; } }
 
-        protected internal Tree(MonsterInfoTable info)
+        protected internal Tree(MonsterInfoRunItem info)
             : base(info)
         {
             Direction = MirDirection.Up;

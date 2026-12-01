@@ -1,5 +1,5 @@
-using Web_Mir2.Shared.ExcelTable_OriginMir2;
-using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
+using Web_Mir2.Shared;
+using Web_Mir2.Shared;
 using System;
 using System.Collections.Generic;
 

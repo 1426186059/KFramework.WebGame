@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class Mantis : MonsterObject
     {
-        protected internal Mantis(MonsterInfoTable info)
+        protected internal Mantis(MonsterInfoRunItem info)
             : base(info)
         {
         }

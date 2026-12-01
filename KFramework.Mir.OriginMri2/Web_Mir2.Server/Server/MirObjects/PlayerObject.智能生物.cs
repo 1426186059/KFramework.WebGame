@@ -7,6 +7,7 @@ using Server.MirNetwork;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -32,7 +33,7 @@ namespace Server.MirObjects
             {
                 if (Info.IntelligentCreatures[i].PetType != pType) continue;
 
-                MonsterInfoTable mInfo = Envir.GetMonsterInfo(64, (byte)pType);
+                MonsterInfoRunItem mInfo = Envir.GetMonsterInfo(64, (byte)pType);
                 if (mInfo == null) return;
 
                 MonsterObject monster = MonsterObject.GetMonster(mInfo);
@@ -252,7 +253,7 @@ namespace Server.MirObjects
         }
         public bool IntelligentCreatureProduceBlackStone()
         {
-            ItemInfoTable iInfo = Envir.GetItemInfo(Settings.CreatureBlackStoneName);
+            ItemInfoRunItem iInfo = Envir.GetItemInfo(Settings.CreatureBlackStoneName);
             if (iInfo == null) return false;
 
             UserItem item = Envir.CreateDropItem(iInfo);

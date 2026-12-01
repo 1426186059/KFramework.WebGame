@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         public virtual byte TeleportEffect { get { return 4; } }
 
-        protected internal MutatedManworm(MonsterInfoTable info)
+        protected internal MutatedManworm(MonsterInfoRunItem info)
             : base(info)
         {
         }

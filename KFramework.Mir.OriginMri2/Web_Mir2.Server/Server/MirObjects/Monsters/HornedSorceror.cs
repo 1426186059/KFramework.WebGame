@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -22,7 +22,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal HornedSorceror(MonsterInfoTable info)
+        protected internal HornedSorceror(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -21,7 +21,7 @@ namespace Server.MirObjects.Monsters
 
         private int AttackRange = 5;
 
-        protected internal WingedTigerLord(MonsterInfoTable info) 
+        protected internal WingedTigerLord(MonsterInfoRunItem info) 
             : base(info)
         {
         }

@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         private long _ShieldTime;
         protected byte AttackRange = 4;
 
-        protected internal HornedWarrior(MonsterInfoTable info)
+        protected internal HornedWarrior(MonsterInfoRunItem info)
             : base(info)
         {       
         }

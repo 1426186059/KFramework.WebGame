@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 
 namespace Server.MirObjects.Monsters
@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
         public long FearTime;
         public long teleportTime = 5000;
 
-        protected internal Doe(MonsterInfoTable info)
+        protected internal Doe(MonsterInfoRunItem info)
             : base(info)
         {
         }

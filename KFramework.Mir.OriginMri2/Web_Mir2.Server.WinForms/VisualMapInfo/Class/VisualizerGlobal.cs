@@ -15,8 +15,8 @@ namespace Server.MirForms.VisualMapInfo.Class
                 FocusModeActivated(null, null);
         }
 
-        public static Server.ExcelConfig.MapInfoTable
-            MapInfoTable;
+        public static MapInfoRunItem
+            MapInfoRunItem;
 
         public static int
             ZoomLevel = 1; // 1 - 6
@@ -33,7 +33,7 @@ namespace Server.MirForms.VisualMapInfo.Class
             }
         }
 
-        public static MapInfoTable
+        public static MapInfoRunItem
             ActiveMap;
 
         public static Bitmap

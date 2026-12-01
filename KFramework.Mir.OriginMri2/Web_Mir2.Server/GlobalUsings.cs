@@ -1,9 +1,13 @@
-// 配置表 DTO 分两个命名空间：
-//   Server.ExcelConfig = 服务端业务表（Server/ExcelConfig/：ItemInfo/MonsterInfo/NPCInfo/QuestInfo 等）；
-//   ExcelConfig        = 原始传奇配置表（Server/ExcelConfig_OriginMir2/，与客户端 2026New/OriginConfig/ 同一套，
-//                        两边命名空间统一为 ExcelConfig，DTO 可直接对照移植）。
+// 配置表 DTO 统一在共享工程 Web_Mir2.Shared；服务端运行时类为 Server.MirDatabase.*RunItem。
 global using System.Drawing;
-global using Server.ExcelConfig;
-global using ExcelConfig;
-// 共享协议源里的商城物品字段用统一别名，服务端绑定业务配置表，客户端绑定包内数据类。
-global using PacketGameShopItem = Server.ExcelConfig.GameShopItemTable;
+// 共享协议源的商城/物品载荷字段用统一别名，服务端绑定业务 RunItem。
+global using PacketGameShopItem = Server.MirDatabase.GameShopItemRunItem;
+global using PacketItemInfo = Server.MirDatabase.ItemInfoRunItem;
+// 协议源按平台绑定的物品类型；同时消歧共享静态 DTO 与服务端的同名类型。
+global using ItemInfoTable = Server.MirDatabase.ItemInfoRunItem;
+global using DropInfo = Server.MirDatabase.DropInfo;
+global using NPCPlacement = Server.MirDatabase.NPCPlacement;
+// 静态配置表 DTO 来自共享工程，运行期对象是同名的 *RunItem。
+global using QuestInfoTable = Web_Mir2.Shared.QuestInfoTable;
+// RespawnSave 已随刷新定时器表移入共享工程。
+global using RespawnSave = Web_Mir2.Shared.RespawnSave;

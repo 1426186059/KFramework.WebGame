@@ -19,7 +19,7 @@ namespace Server.MirObjects.Monsters
             get { return base.Experience * (100 - (25 * RevivalCount)) / 100; }
         }
 
-        protected internal DemonGuard(MonsterInfoTable info)
+        protected internal DemonGuard(MonsterInfoRunItem info)
             : base(info)
         {
             RevivalCount = 0;

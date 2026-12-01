@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 
 namespace Server.MirObjects.Monsters
@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         private const long TeleDelay = 10000;
         private byte _stage = 7;
 
-        protected internal WoomaTaurus(MonsterInfoTable info)
+        protected internal WoomaTaurus(MonsterInfoRunItem info)
             : base(info)
         {
         }

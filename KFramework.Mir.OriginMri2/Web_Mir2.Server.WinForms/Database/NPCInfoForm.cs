@@ -11,7 +11,7 @@ namespace Server
 
         public Envir Envir => SMain.EditEnvir;
 
-        private List<NPCInfoTable> _selectedNPCInfos;
+        private List<NPCInfoRunItem> _selectedNPCInfos;
 
         public NPCInfoForm()
         {
@@ -56,7 +56,7 @@ namespace Server
 
         private void UpdateInterface()
         {
-            _selectedNPCInfos = NPCInfoListBox.SelectedItems.Cast<NPCInfoTable>().ToList();
+            _selectedNPCInfos = NPCInfoListBox.SelectedItems.Cast<NPCInfoRunItem>().ToList();
 
             if (_selectedNPCInfos.Count == 0)
             {
@@ -64,7 +64,7 @@ namespace Server
                 return;
             }
 
-            NPCInfoTable info = _selectedNPCInfos[0];
+            NPCInfoRunItem info = _selectedNPCInfos[0];
 
             tabPage1.Enabled = true;
             tabPage2.Enabled = true;
@@ -144,7 +144,7 @@ namespace Server
         {
             if (_selectedNPCInfos.Count > 0)
             {
-                NPCInfoTable info = _selectedNPCInfos[0];
+                NPCInfoRunItem info = _selectedNPCInfos[0];
                 LoadImage(info.Image);
             }
             else
@@ -277,7 +277,7 @@ namespace Server
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
             {
-                MapInfoTable temp = (MapInfoTable)MapComboBox.SelectedItem;
+                MapInfoRunItem temp = (MapInfoRunItem)MapComboBox.SelectedItem;
                 _selectedNPCInfos[i].MapIndex = temp.Index;
             }
 
@@ -305,7 +305,7 @@ namespace Server
 
 
             //for (int i = 1; i < npcs.Length; i++)
-            //    NPCInfoTable.FromText(npcs[i]);
+            //    NPCInfoRunItem.FromText(npcs[i]);
 
             UpdateInterface();
         }
@@ -317,12 +317,12 @@ namespace Server
 
         private void ExportSelected_Click(object sender, EventArgs e)
         {
-            var list = NPCInfoListBox.SelectedItems.Cast<NPCInfoTable>().ToList();
+            var list = NPCInfoListBox.SelectedItems.Cast<NPCInfoRunItem>().ToList();
 
             ExportNPCs(list);
         }
 
-        public void ExportNPCs(List<NPCInfoTable> NPCs)
+        public void ExportNPCs(List<NPCInfoRunItem> NPCs)
         {
             if (NPCs.Count == 0) return;
 
@@ -362,7 +362,7 @@ namespace Server
             {
                 try
                 {
-                    NPCInfoTable.FromText(m);
+                    NPCInfoRunItem.FromText(m);
                 }
                 catch { }
             }
@@ -580,7 +580,7 @@ namespace Server
 
             int conquestIndex = 0;
 
-            if (ConquestHidden_combo.SelectedItem is ConquestInfoTable conquestInfo)
+            if (ConquestHidden_combo.SelectedItem is ConquestInfoRunItem conquestInfo)
             {
                 conquestIndex = conquestInfo.Index;
             }

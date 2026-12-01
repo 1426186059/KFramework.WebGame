@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         public MonsterObject Parent;
         public bool Visible;
 
-        protected internal BlockingObject(MonsterObject parent, MonsterInfoTable info) : base(info)
+        protected internal BlockingObject(MonsterObject parent, MonsterInfoRunItem info) : base(info)
         {
             Parent = parent;
             Visible = true;

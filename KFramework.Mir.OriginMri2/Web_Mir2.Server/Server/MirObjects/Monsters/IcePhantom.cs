@@ -16,7 +16,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal IcePhantom(MonsterInfoTable info)
+        protected internal IcePhantom(MonsterInfoRunItem info)
             : base(info)
         {
         }

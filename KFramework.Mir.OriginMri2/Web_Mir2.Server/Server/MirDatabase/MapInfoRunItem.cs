@@ -2,9 +2,9 @@ using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
 
-namespace Server.ExcelConfig
+namespace Server.MirDatabase
 {
-    public class MapInfoTable
+    public class MapInfoRunItem
     {
         protected static Envir Envir
         {
@@ -65,17 +65,17 @@ namespace Server.ExcelConfig
         public List<SafeZoneInfo> SafeZones { get; set; } = new List<SafeZoneInfo>();
         public List<MovementInfo> Movements { get; set; } = new List<MovementInfo>();
         public List<RespawnInfo> Respawns { get; set; } = new List<RespawnInfo>();
-        public List<NPCInfoTable> NPCs { get; set; } = new List<NPCInfoTable>();
+        public List<NPCInfoRunItem> NPCs { get; set; } = new List<NPCInfoRunItem>();
         public List<MineZone> MineZones { get; set; } = new List<MineZone>();
         public List<Point> ActiveCoords { get; set; } = new List<Point>();
         public WeatherSetting WeatherParticles { get; set; } = WeatherSetting.None;
 
-        public MapInfoTable()
+        public MapInfoRunItem()
         {
 
         }
 
-        public MapInfoTable(BinaryReader reader)
+        public MapInfoRunItem(BinaryReader reader)
         {
             Index = reader.ReadInt32();
             FileName = reader.ReadString();
@@ -227,7 +227,7 @@ namespace Server.ExcelConfig
         {
             for (int j = 0; j < Envir.NPCInfoList.Count; j++)
             {
-                NPCInfoTable npc = Envir.NPCInfoList[j];
+                NPCInfoRunItem npc = Envir.NPCInfoList[j];
 
                 // 原始传奇 NPC：摆放点以 5config.mapnpc 表为准，一个定义可落在多张地图 / 多个坐标。
                 // 内嵌配置（OriginSettings）没有摆放点时，才退回旧的单个 MapIndex + Location。
@@ -273,7 +273,7 @@ namespace Server.ExcelConfig
 
         public void CreateNPCInfo()
         {
-            NPCs.Add(new NPCInfoTable());
+            NPCs.Add(new NPCInfoRunItem());
         }
 
         public void CreateMovementInfo()
@@ -287,7 +287,7 @@ namespace Server.ExcelConfig
 
             if (data.Length < 8) return;
 
-            MapInfoTable info = new MapInfoTable {FileName = data[0], Title = data[1]};
+            MapInfoRunItem info = new MapInfoRunItem {FileName = data[0], Title = data[1]};
 
 
             if (!ushort.TryParse(data[2], out ushort miniMap)) return;
@@ -380,7 +380,7 @@ namespace Server.ExcelConfig
 
             for (int i = 0; i < npcCount; i++)
             {
-                NPCInfoTable temp = new NPCInfoTable { FileName = data[start + (i * 6)], Name = data[start + 1 + (i * 6)] };
+                NPCInfoRunItem temp = new NPCInfoRunItem { FileName = data[start + (i * 6)], Name = data[start + 1 + (i * 6)] };
                 int x, y;
 
                 if (!int.TryParse(data[start + 2 + (i * 6)], out x)) return;

@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class BoneSpearman : MonsterObject
     {
-        protected internal BoneSpearman(MonsterInfoTable info)
+        protected internal BoneSpearman(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         public bool slaves1 = false;
         public bool slaves2 = false;
 
-        protected internal HoodedSummoner(MonsterInfoTable info)
+        protected internal HoodedSummoner(MonsterInfoRunItem info)
             : base(info)
         {
         }

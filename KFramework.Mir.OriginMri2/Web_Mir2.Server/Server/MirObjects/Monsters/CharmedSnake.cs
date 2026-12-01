@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         public long AliveTime;
         public MapObject MasterTotem;
 
-        protected internal CharmedSnake(MonsterInfoTable info) : base(info)
+        protected internal CharmedSnake(MonsterInfoRunItem info) : base(info)
         {
             ActionTime = Envir.Time + 1000;
         }

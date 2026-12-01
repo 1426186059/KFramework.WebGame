@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Web_Mir2.Shared.ExcelTable.Config
+namespace Web_Mir2.Shared
 {
     /// <summary>
     /// 原始传奇技能书映射（Tools 构建期从 1config.item 导出，ExcelConfig/SkillBookInfo.json）：
@@ -18,23 +18,5 @@ namespace Web_Mir2.Shared.ExcelTable.Config
         public int NeedLevel { get; set; }
         public int Career { get; set; }
         public int SubType { get; set; }
-
-        private static Dictionary<int, SkillBookInfoTable> _byIndex;
-
-        /// <summary>按物品 id 查表。</summary>
-        public static SkillBookInfoTable Find(int itemIndex)
-        {
-            if (_byIndex != null) return _byIndex.TryGetValue(itemIndex, out var info) ? info : null;
-            return null;
-        }
-
-        public static void BuildIndex(List<SkillBookInfoTable> list)
-        {
-            _byIndex = new Dictionary<int, SkillBookInfoTable>();
-            if (list == null) return;
-            foreach (var info in list)
-                if (info != null && info.Index > 0 && !_byIndex.ContainsKey(info.Index))
-                    _byIndex[info.Index] = info;
-        }
     }
 }

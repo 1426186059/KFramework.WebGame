@@ -16,7 +16,7 @@ namespace Server.MirObjects.Monsters
         public byte AttackRange = 6;
         public bool Summoned;
 
-        protected internal SepHighArcher(MonsterInfoTable info)
+        protected internal SepHighArcher(MonsterInfoRunItem info)
             : base(info)
         {
         }

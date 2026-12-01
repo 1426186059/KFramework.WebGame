@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -89,7 +89,7 @@ namespace Server.MirObjects
         public override bool IgnoresNoPetRestriction => true;
 
 
-        public IntelligentCreatureObject(MonsterInfoTable info) : base(info)
+        public IntelligentCreatureObject(MonsterInfoRunItem info) : base(info)
         {
             ActionTime = Envir.Time + 1000;
             PetType = (IntelligentCreatureType)info.Effect;

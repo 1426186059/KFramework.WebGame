@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class ScalyBeast : MonsterObject
     {
-        protected internal ScalyBeast(MonsterInfoTable info)
+        protected internal ScalyBeast(MonsterInfoRunItem info)
             : base(info)
         {
         }

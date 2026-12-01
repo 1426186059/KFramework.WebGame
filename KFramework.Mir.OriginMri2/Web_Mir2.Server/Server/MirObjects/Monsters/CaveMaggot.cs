@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class CaveMaggot : HarvestMonster
     {
-        protected internal CaveMaggot(MonsterInfoTable info)
+        protected internal CaveMaggot(MonsterInfoRunItem info)
             : base(info)
         {
         }

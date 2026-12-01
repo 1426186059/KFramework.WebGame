@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class ToxicGhoul : HarvestMonster
     {
-        protected internal ToxicGhoul(MonsterInfoTable info)
+        protected internal ToxicGhoul(MonsterInfoRunItem info)
             : base(info)
         {
         }

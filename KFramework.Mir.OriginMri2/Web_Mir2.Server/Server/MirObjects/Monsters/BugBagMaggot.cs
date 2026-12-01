@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         protected override bool CanMove { get { return false; } }
 
-        protected internal BugBagMaggot(MonsterInfoTable info) : base(info)
+        protected internal BugBagMaggot(MonsterInfoRunItem info) : base(info)
         {
             Direction = MirDirection.Up;
         }

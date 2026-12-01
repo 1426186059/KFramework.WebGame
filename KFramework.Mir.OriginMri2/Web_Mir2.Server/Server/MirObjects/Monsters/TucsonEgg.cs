@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
     {
         protected override bool CanMove { get { return false; } }
 
-        protected internal TucsonEgg(MonsterInfoTable info)
+        protected internal TucsonEgg(MonsterInfoRunItem info)
             : base(info)
         {
         }

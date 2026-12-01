@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class DeathCrawler : MonsterObject
     {
-        protected internal DeathCrawler(MonsterInfoTable info)
+        protected internal DeathCrawler(MonsterInfoRunItem info)
             : base(info)
         {
         }

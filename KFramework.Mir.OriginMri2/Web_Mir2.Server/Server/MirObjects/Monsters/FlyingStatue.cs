@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -18,7 +18,7 @@ namespace Server.MirObjects.Monsters
     {
         public long _BlizzardCooldown;
 
-        protected internal FlyingStatue(MonsterInfoTable info)
+        protected internal FlyingStatue(MonsterInfoRunItem info)
             : base(info)
         {
         }

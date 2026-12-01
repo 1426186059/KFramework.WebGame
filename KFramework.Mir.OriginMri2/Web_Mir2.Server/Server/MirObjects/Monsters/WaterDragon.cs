@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class WaterDragon : EvilCentipede
     {
-        protected internal WaterDragon(MonsterInfoTable info)
+        protected internal WaterDragon(MonsterInfoRunItem info)
             : base(info)
         {
         }

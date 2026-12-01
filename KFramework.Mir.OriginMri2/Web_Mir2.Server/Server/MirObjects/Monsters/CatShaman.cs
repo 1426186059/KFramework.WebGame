@@ -16,7 +16,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal CatShaman(MonsterInfoTable info)
+        protected internal CatShaman(MonsterInfoRunItem info)
             : base(info)
         {
         }

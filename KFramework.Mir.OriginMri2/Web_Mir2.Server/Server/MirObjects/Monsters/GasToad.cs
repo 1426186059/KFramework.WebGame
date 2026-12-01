@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class GasToad : MonsterObject
     {
-        protected internal GasToad(MonsterInfoTable info)
+        protected internal GasToad(MonsterInfoRunItem info)
             : base(info)
         {
         }

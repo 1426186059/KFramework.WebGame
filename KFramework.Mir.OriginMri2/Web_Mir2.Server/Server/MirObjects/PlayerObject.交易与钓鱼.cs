@@ -7,6 +7,7 @@ using Server.MirNetwork;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -502,7 +503,7 @@ namespace Server.MirObjects
             {
                 if (temp == null) continue;
 
-                ItemInfoTable realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
+                ItemInfoRunItem realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
 
                 switch (realItem.Type)
                 {

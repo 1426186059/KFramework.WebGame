@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class ShamanZombie : MonsterObject
     {
-        protected internal ShamanZombie(MonsterInfoTable info)
+        protected internal ShamanZombie(MonsterInfoRunItem info)
             : base(info)
         {
         }

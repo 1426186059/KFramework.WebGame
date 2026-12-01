@@ -1,3 +1,4 @@
+using Server.MirDatabase;
 using Server.MirEnvir;
 
 namespace Server
@@ -5,7 +6,7 @@ namespace Server
     public partial class GameShop : Form
     {
 
-        private List<GameShopItemTable> SelectedItems;
+        private List<GameShopItemRunItem> SelectedItems;
 
         public Envir Envir => SMain.EditEnvir;
 
@@ -84,7 +85,7 @@ namespace Server
 
         public void UpdateInterface(bool refreshList = false)
         {
-            SelectedItems = GameShopListBox.SelectedItems.Cast<GameShopItemTable>().ToList();
+            SelectedItems = GameShopListBox.SelectedItems.Cast<GameShopItemRunItem>().ToList();
 
             if (SelectedItems.Count == 0)
             {
@@ -419,8 +420,8 @@ namespace Server
                 ? SMain.EditEnvir.GameShopList.Max(item => item.GIndex) + 1
                 : 1;
 
-            // Create the new GameShopItemTable
-            var newItem = new GameShopItemTable
+            // Create the new GameShopItemRunItem
+            var newItem = new GameShopItemRunItem
             {
                 GIndex = nextGIndex,
                 GoldPrice = 0,
@@ -444,7 +445,7 @@ namespace Server
 
         private void ItemComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            // Ensure we have a selected GameShopItemTable
+            // Ensure we have a selected GameShopItemRunItem
             if (SelectedItems == null || SelectedItems.Count == 0)
                 return;
 
@@ -453,14 +454,14 @@ namespace Server
             if (string.IsNullOrEmpty(selectedName) || selectedName == "None")
                 return;
 
-            // Find the corresponding ItemInfoTable object by name
+            // Find the corresponding ItemInfoRunItem object by name
             var newItemInfo = SMain.EditEnvir.ItemInfoList
                 .FirstOrDefault(x => x.Name == selectedName);
 
             if (newItemInfo == null)
                 return;
 
-            // Update the selected GameShopItemTable
+            // Update the selected GameShopItemRunItem
             var selectedGameShopItem = SelectedItems[0];
             selectedGameShopItem.ItemIndex = newItemInfo.Index;
             selectedGameShopItem.Info = newItemInfo;
@@ -521,7 +522,7 @@ namespace Server
 
             foreach (var obj in GameShopListBox.Items)
             {
-                if (obj is GameShopItemTable item && item.Info != null)
+                if (obj is GameShopItemRunItem item && item.Info != null)
                 {
                     string name = item.Info.Name;
                     uint gp = item.CreditPrice;

@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -20,7 +20,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal EarthGolem(MonsterInfoTable info)
+        protected internal EarthGolem(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         protected byte AttackRange = 6;
         public long SitDownTime;
 
-        protected internal FrostTiger(MonsterInfoTable info)
+        protected internal FrostTiger(MonsterInfoRunItem info)
             : base(info)
         {
             SitDownTime = NewSitDownTime();

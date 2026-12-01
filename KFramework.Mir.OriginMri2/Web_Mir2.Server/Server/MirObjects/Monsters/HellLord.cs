@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -28,7 +28,7 @@ namespace Server.MirObjects.Monsters
         private int _quakeSpreadMax = 15;
         private int _quakeCount = 5;
 
-        protected internal HellLord(MonsterInfoTable info) : base(info)
+        protected internal HellLord(MonsterInfoRunItem info) : base(info)
         {
             Direction = MirDirection.Up;
             _begin = true;

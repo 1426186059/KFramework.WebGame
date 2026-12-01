@@ -7,7 +7,8 @@ using Server.MirNetwork;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
-using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
+using Web_Mir2.Shared;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -168,7 +169,7 @@ namespace Server.MirObjects
         }
 
         // 确保任务已解析出起始/交付 NPC 的运行时信息（NpcInfo 引用 + 世界唯一索引 ObjectID）。
-        // 若任务写在某 NPC 脚本 [Quests] 段，ParseQuests 已写入；否则按配置索引(NpcIndex/FinishNpcIndex) 反查 NPCInfoTable，
+        // 若任务写在某 NPC 脚本 [Quests] 段，ParseQuests 已写入；否则按配置索引(NpcIndex/FinishNpcIndex) 反查 NPCInfoRunItem，
         // 再从已生成的 NPC 实例中取运行时 ObjectID，供客户端按 ObjectID 匹配、以及服务端反查 NPC 实例使用。
         // 不依赖任务是否登记在脚本里，避免 NpcIndex=0 时"寻找NPC"整体失效（任务追踪栏只是回退显示任务名）。
         private void EnsureQuestNPC(QuestInfoRunItem info)
@@ -200,7 +201,7 @@ namespace Server.MirObjects
         {
             if (info == null) return null;
 
-            // 1. 已链接的 NPCInfoTable 引用（ParseQuests 写入，最精确）
+            // 1. 已链接的 NPCInfoRunItem 引用（ParseQuests 写入，最精确）
             if (info.NpcInfo != null)
             {
                 foreach (var ob in Envir.NPCs)
@@ -491,7 +492,7 @@ namespace Server.MirObjects
         /// <summary>是否已学会技能书对应的技能（MaxLevel > 0 即已解锁；Level 0 是已学会正攒熟练度的有效状态）。</summary>
         private bool HasLearnedSkillBook(int bookId)
         {
-            SkillBookInfoTable book = SkillBookInfoTable.Find(bookId);
+            SkillBookInfoRunItem book = SkillBookInfoRunItem.Find(bookId);
             if (book == null) return false;
 
             OriginSkillTable magic = null;
@@ -671,7 +672,7 @@ namespace Server.MirObjects
             });
         }
 
-        public void CheckGroupQuestKill(MonsterInfoTable mInfo)
+        public void CheckGroupQuestKill(MonsterInfoRunItem mInfo)
         {
             if (GroupMembers != null)
             {
@@ -755,7 +756,7 @@ namespace Server.MirObjects
 
             return false;
         }
-        public void CheckNeedQuestKill(MonsterInfoTable mInfo)
+        public void CheckNeedQuestKill(MonsterInfoRunItem mInfo)
         {
             foreach (QuestProgressInfo quest in CurrentQuests.
                     Where(e => e.KillTaskCount.Count > 0).

@@ -1,7 +1,7 @@
 // 5config.soundnormal：地图背景音表（4 组）。MapInfoEditor 用：soundnormal["3"][mapId].file → 地图 BGM。结构 Group → mapId → 记录。
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     public class OriginSoundNormalTable
     {

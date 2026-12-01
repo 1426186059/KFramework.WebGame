@@ -162,9 +162,9 @@ namespace Server.MirEnvir
             LoadDisabledChars();
             LoadLineMessages();
 
-            if (DragonInfoTable.Enabled)
+            if (DragonInfoRunItem.Enabled)
             {
-                DragonSystem = new Dragon(DragonInfoTable);
+                DragonSystem = new Dragon(DragonInfoRunItem);
                 if (DragonSystem != null)
                 {
                     if (DragonSystem.Load()) DragonSystem.Info.LoadDrops();

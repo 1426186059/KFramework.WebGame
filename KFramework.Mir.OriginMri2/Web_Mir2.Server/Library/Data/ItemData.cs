@@ -1,9 +1,11 @@
+using Server.MirDatabase;
+
 public class UserItem
 {
     public ulong UniqueID;
     public int ItemIndex;
 
-    public ItemInfoTable Info;
+    public ItemInfoRunItem Info;
     public ushort CurrentDura, MaxDura;
     public ushort Count = 1,
         GemCount = 0;
@@ -50,7 +52,7 @@ public class UserItem
 
     public bool GMMade { get; set; }
 
-    public UserItem(ItemInfoTable info)
+    public UserItem(ItemInfoRunItem info)
     {
         SoulBoundId = -1;
         ItemIndex = info.Index;

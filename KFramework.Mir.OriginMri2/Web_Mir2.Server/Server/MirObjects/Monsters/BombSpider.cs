@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         public long ExplosionTime;
 
-        protected internal BombSpider(MonsterInfoTable info) 
+        protected internal BombSpider(MonsterInfoRunItem info) 
             : base(info)
         {
             ExplosionTime = Envir.Time + 1000 * 60 * 5;

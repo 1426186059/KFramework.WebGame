@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         public long BuffTime;
 
-        protected internal HornedArcher(MonsterInfoTable info)
+        protected internal HornedArcher(MonsterInfoRunItem info)
             : base(info)
         {
         }

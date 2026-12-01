@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class IncarnatedGhoul : MonsterObject
     {
-        protected internal IncarnatedGhoul(MonsterInfoTable info) : base(info)
+        protected internal IncarnatedGhoul(MonsterInfoRunItem info) : base(info)
         {
         }
 

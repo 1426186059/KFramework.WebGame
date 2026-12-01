@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         public byte AttackRange = 3;
         private long MassAttackTime;
 
-        protected internal ManectricKing(MonsterInfoTable info)
+        protected internal ManectricKing(MonsterInfoRunItem info)
             : base(info)
         {
         }

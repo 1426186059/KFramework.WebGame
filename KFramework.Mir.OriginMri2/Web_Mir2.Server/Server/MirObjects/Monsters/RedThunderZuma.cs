@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         private const byte AttackRange = 9;
 
-        protected internal RedThunderZuma(MonsterInfoTable info) : base(info)
+        protected internal RedThunderZuma(MonsterInfoRunItem info) : base(info)
         {
         }
 

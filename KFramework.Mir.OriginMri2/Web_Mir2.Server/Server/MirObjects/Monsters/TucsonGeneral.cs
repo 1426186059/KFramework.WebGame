@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -15,7 +15,7 @@ namespace Server.MirObjects.Monsters
 
         private const int _RockCount = 15;
 
-        protected internal TucsonGeneral(MonsterInfoTable info)
+        protected internal TucsonGeneral(MonsterInfoRunItem info)
             : base(info)
         {
         }

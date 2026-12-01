@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class ElephantMan : MonsterObject
     {
-        protected internal ElephantMan(MonsterInfoTable info)
+        protected internal ElephantMan(MonsterInfoRunItem info)
             : base(info)
         {
 

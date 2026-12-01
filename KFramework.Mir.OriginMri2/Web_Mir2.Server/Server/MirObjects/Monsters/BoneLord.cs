@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         public byte AttackRange = 7;
         public byte _stage = 3;
 
-        protected internal BoneLord(MonsterInfoTable info)
+        protected internal BoneLord(MonsterInfoRunItem info)
             : base(info)
         {
         }

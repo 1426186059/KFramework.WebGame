@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         public byte AttackRange = 6;
 
-        protected internal AvengingWarrior(MonsterInfoTable info)
+        protected internal AvengingWarrior(MonsterInfoRunItem info)
             : base(info)
         {
         }

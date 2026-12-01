@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     /// <summary>0config.conditions 单条条件（原始传奇 Logic.checkCondition 用）。</summary>
     public class OriginConditionTable

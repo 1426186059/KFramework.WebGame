@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class TurtleGrass : ZumaMonster
     {
-        protected internal TurtleGrass(MonsterInfoTable info)
+        protected internal TurtleGrass(MonsterInfoRunItem info)
             : base(info)
         {
         }

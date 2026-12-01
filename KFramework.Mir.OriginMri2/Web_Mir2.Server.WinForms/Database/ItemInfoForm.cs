@@ -1,3 +1,4 @@
+using Server.MirDatabase;
 using Server.MirEnvir;
 
 namespace Server
@@ -7,7 +8,7 @@ namespace Server
         public string ItemListPath = Path.Combine(Settings.ExportPath, "ItemList.txt");
 
         public Envir Envir => SMain.EditEnvir;
-        private List<ItemInfoTable> _selectedItemInfos;
+        private List<ItemInfoRunItem> _selectedItemInfos;
 
         public class ComboBoxItem
         {
@@ -99,7 +100,7 @@ namespace Server
                 }
             }
 
-            _selectedItemInfos = ItemInfoListBox.SelectedItems.Cast<ItemInfoTable>().ToList();
+            _selectedItemInfos = ItemInfoListBox.SelectedItems.Cast<ItemInfoRunItem>().ToList();
 
 
             if (_selectedItemInfos.Count == 0)
@@ -204,7 +205,7 @@ namespace Server
                 return;
             }
 
-            ItemInfoTable info = _selectedItemInfos[0];
+            ItemInfoRunItem info = _selectedItemInfos[0];
 
             ItemInfoPanel.Enabled = true;
 
@@ -977,7 +978,7 @@ namespace Server
 
             //for (int i = 1; i < items.Length; i++)
             //{
-            //    ItemInfoTable info = ItemInfoTable.FromText(items[i]);
+            //    ItemInfoRunItem info = ItemInfoRunItem.FromText(items[i]);
 
             //    if (info == null) continue;
             //    info.Index = ++Envir.ItemIndex;
@@ -999,14 +1000,14 @@ namespace Server
 
         private void ExportSelectedButton_Click(object sender, EventArgs e)
         {
-            //var list = ItemInfoListBox.SelectedItems.Cast<ItemInfoTable>().ToList();
+            //var list = ItemInfoListBox.SelectedItems.Cast<ItemInfoRunItem>().ToList();
 
             //ExportItems(list);
         }
 
-        private void ExportItems(IEnumerable<ItemInfoTable> items)
+        private void ExportItems(IEnumerable<ItemInfoRunItem> items)
         {
-            //var itemInfos = items as ItemInfoTable[] ?? items.ToArray();
+            //var itemInfos = items as ItemInfoRunItem[] ?? items.ToArray();
             //var list = itemInfos.Select(item => item.ToText()).ToList();
 
             //File.WriteAllLines(ItemListPath, list);
@@ -1035,7 +1036,7 @@ namespace Server
             //var items = data.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
 
             //var count = 0;
-            //foreach (var info in items.Select(ItemInfoTable.FromText).Where(info => info != null))
+            //foreach (var info in items.Select(ItemInfoRunItem.FromText).Where(info => info != null))
             //{
             //    count++;
             //    info.Index = ++Envir.ItemIndex;

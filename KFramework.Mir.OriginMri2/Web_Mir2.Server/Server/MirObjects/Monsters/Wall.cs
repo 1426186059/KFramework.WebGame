@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         public ConquestObject Conquest;
         public int WallIndex;
 
-        protected internal Wall(MonsterInfoTable info) : base(info)
+        protected internal Wall(MonsterInfoRunItem info) : base(info)
         {
             Direction = MirDirection.Up;
         }

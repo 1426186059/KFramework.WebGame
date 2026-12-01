@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
         private long _PoisonTime;
         private long _PoisonRainTime;
 
-        protected internal PeacockSpider(MonsterInfoTable info)
+        protected internal PeacockSpider(MonsterInfoRunItem info)
             : base(info)
         {
         }

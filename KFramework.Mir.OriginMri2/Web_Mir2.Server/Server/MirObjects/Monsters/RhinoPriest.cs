@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class RhinoPriest : AxeSkeleton
     {
-        protected internal RhinoPriest(MonsterInfoTable info)
+        protected internal RhinoPriest(MonsterInfoRunItem info)
             : base(info)
         {
         }

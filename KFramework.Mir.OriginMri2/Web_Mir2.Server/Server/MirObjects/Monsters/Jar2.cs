@@ -17,7 +17,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal Jar2(MonsterInfoTable info)
+        protected internal Jar2(MonsterInfoRunItem info)
             : base(info)
         {
 

@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         public bool Summoned;
 
-        protected internal BoneFamiliar(MonsterInfoTable info) : base(info)
+        protected internal BoneFamiliar(MonsterInfoRunItem info) : base(info)
         {
             Direction = MirDirection.DownLeft;
         }

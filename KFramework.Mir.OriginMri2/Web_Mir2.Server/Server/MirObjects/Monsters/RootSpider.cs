@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class RootSpider : BugBagMaggot
     {
-        protected internal RootSpider(MonsterInfoTable info) 
+        protected internal RootSpider(MonsterInfoRunItem info) 
             : base(info)
         {
             byte randomdirection = (byte)Envir.Random.Next(3);

@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         protected override bool CanMove { get { return false; } }
         protected override bool CanRegen { get { return false; } }
 
-        protected internal IcePillar(MonsterInfoTable info)
+        protected internal IcePillar(MonsterInfoRunItem info)
             : base(info)
         {
             Direction = MirDirection.Up;

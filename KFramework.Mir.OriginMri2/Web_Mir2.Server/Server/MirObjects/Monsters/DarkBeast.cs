@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class DarkBeast : MonsterObject
     {
-        protected internal DarkBeast(MonsterInfoTable info)
+        protected internal DarkBeast(MonsterInfoRunItem info)
             : base(info)
         {
         }

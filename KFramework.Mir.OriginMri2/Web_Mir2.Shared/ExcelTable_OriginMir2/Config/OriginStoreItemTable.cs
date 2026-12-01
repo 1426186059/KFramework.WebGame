@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     /// <summary>4config.npcstore 单条商品记录。</summary>
     public class OriginStoreItemTable

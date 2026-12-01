@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class VenomSpider : MonsterObject
     {
-        protected internal VenomSpider(MonsterInfoTable info)
+        protected internal VenomSpider(MonsterInfoRunItem info)
             : base(info)
         {
         }

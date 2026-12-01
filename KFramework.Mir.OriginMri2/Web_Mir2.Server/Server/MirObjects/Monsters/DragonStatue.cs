@@ -14,7 +14,7 @@ namespace Server.MirObjects.Monsters
 
         protected override bool CanMove { get { return false; } }
 
-        protected internal DragonStatue(MonsterInfoTable info)
+        protected internal DragonStatue(MonsterInfoRunItem info)
             : base(info)
         {
             Direction = (MirDirection)Math.Min((byte)5, (byte)Direction);

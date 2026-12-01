@@ -1,7 +1,7 @@
 // 4config.monster：怪物表（4848 条）。Mir2MonsterConverter 用：导出 MonsterInfo.json（名字/模型/等级/属性/掉落）。
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     public class OriginMonsterTable
     {

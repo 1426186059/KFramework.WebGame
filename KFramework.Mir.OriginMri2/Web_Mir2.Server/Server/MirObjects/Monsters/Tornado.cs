@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         private const byte AttackRange = 5;
 
-        protected internal Tornado(MonsterInfoTable info)
+        protected internal Tornado(MonsterInfoRunItem info)
             : base(info)
         {
         }

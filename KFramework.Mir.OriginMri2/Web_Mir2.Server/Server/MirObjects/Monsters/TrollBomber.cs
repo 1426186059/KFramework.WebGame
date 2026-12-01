@@ -7,7 +7,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class TrollBomber : AxeSkeleton
     {
-        protected internal TrollBomber(MonsterInfoTable info)
+        protected internal TrollBomber(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -34,7 +34,7 @@ namespace Server.MirObjects.Monsters
         public override void Die() { }
         public override void ReceiveChat(string text, ChatType type) { }
 
-        protected internal Trainer(MonsterInfoTable info)
+        protected internal Trainer(MonsterInfoRunItem info)
             : base(info) { }
 
         public override void Spawned()

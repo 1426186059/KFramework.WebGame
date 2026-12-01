@@ -1,7 +1,7 @@
 using System.Drawing;
 using Server.MirEnvir;
 
-namespace Server.ExcelConfig
+namespace Server.MirDatabase
 {
     // 原始传奇 NPC 内嵌配置：非 null 表示对话/功能数据直接来自配置表，不走 Envir/NPCs/*.txt。
     public class NPCOriginSettings
@@ -30,7 +30,7 @@ namespace Server.ExcelConfig
         public bool MapResolved { get; set; }
     }
 
-    public class NPCInfoTable
+    public class NPCInfoRunItem
     {
         protected static Envir EditEnvir
         {
@@ -69,28 +69,28 @@ namespace Server.ExcelConfig
         // 本 NPC 在脚本 [Quests] 段中声明的任务索引数组（由 NPCScript.ParseQuests 加载时填充）：
         //   CollectQuestIndexes —— 可由本 NPC 接取（发放/起始）的任务；加载时回填 QuestInfoRunItem.NpcIndex。
         //   FinishQuestIndexes  —— 需在本 NPC 处交付（完成）的任务；加载时回填 QuestInfoRunItem.FinishNpcIndex。
-        // 即：NPCInfoTable 是“谁发放/谁交付某任务”的权威来源，运行绑定写在 QuestInfoRunItem，不写静态表。
+        // 即：NPCInfoRunItem 是“谁发放/谁交付某任务”的权威来源，运行绑定写在 QuestInfoRunItem，不写静态表。
         public List<int> CollectQuestIndexes { get; set; } = new List<int>();
         public List<int> FinishQuestIndexes { get; set; } = new List<int>();
 
         // 旧表没有该字段（反序列化为 null），继续走 FileName 指向的脚本。
         public NPCOriginSettings OriginSettings { get; set; }
 
-        public NPCInfoTable() { }
+        public NPCInfoRunItem() { }
 
         /// <summary>
         /// 按 mapnpc 表的一个摆放点生成浅拷贝：共享静态配置（名字 / model / OriginSettings / 任务），
         /// 只覆盖 Location，使同一个 NPC 定义能在多张地图、多个坐标各生成一个实例。
         /// 仅运行时使用，不写回配置表。
         /// </summary>
-        public NPCInfoTable CloneAt(int x, int y)
+        public NPCInfoRunItem CloneAt(int x, int y)
         {
-            var copy = (NPCInfoTable)MemberwiseClone();
+            var copy = (NPCInfoRunItem)MemberwiseClone();
             copy.Location = new Point(x, y);
             return copy;
         }
 
-        public NPCInfoTable(BinaryReader reader)
+        public NPCInfoRunItem(BinaryReader reader)
         {
             Index = reader.ReadInt32();
             MapIndex = reader.ReadInt32();
@@ -195,7 +195,7 @@ namespace Server.ExcelConfig
 
             if (data.Length < 6) return;
 
-            NPCInfoTable info;
+            NPCInfoRunItem info;
             bool isNew = false;
             if (!int.TryParse(data[0], out var index))
             {
@@ -203,7 +203,7 @@ namespace Server.ExcelConfig
             }
             if (index == -1 || (info = EditEnvir.NPCInfoList.FirstOrDefault(d => d.Index == index)) == null)
             {
-                info = new NPCInfoTable() { Index = ++EditEnvir.NPCIndex };
+                info = new NPCInfoRunItem() { Index = ++EditEnvir.NPCIndex };
                 isNew = true;
             }
             info.FileName = data[1];

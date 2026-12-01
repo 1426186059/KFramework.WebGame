@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     public class FrozenAxeman : MonsterObject
     {
         public long PullTime;
-        protected internal FrozenAxeman(MonsterInfoTable info)
+        protected internal FrozenAxeman(MonsterInfoRunItem info)
             : base(info)
         {
         }

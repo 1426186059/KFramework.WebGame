@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class ElementGuard : MonsterObject
     {
-        protected internal ElementGuard(MonsterInfoTable info)
+        protected internal ElementGuard(MonsterInfoRunItem info)
             : base(info)
         {
         }

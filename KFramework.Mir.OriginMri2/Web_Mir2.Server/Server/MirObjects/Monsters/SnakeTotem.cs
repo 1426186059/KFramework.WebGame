@@ -14,7 +14,7 @@ namespace Server.MirObjects.Monsters
         public long DieTime;
         public int MaxMinions;
 
-        protected internal SnakeTotem(MonsterInfoTable info) : base(info)
+        protected internal SnakeTotem(MonsterInfoRunItem info) : base(info)
         {
             ActionTime = Envir.Time + 1000;
             Direction = MirDirection.Up;
@@ -134,7 +134,7 @@ namespace Server.MirObjects.Monsters
         {
             if (Pets.Count >= MaxMinions) return false;
 
-            MonsterInfoTable info = Envir.GetMonsterInfo(Settings.SnakesName);
+            MonsterInfoRunItem info = Envir.GetMonsterInfo(Settings.SnakesName);
             if (info == null) return false;
 
             MonsterObject monster;

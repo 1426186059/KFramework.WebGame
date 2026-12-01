@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class SackWarrior : MonsterObject
     {
-        protected internal SackWarrior(MonsterInfoTable info)
+        protected internal SackWarrior(MonsterInfoRunItem info)
             : base(info)
         {
         }

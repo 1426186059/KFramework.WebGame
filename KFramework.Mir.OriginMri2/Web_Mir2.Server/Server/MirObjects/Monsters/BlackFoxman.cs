@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class BlackFoxman : MonsterObject
     {
-        protected internal BlackFoxman(MonsterInfoTable info)
+        protected internal BlackFoxman(MonsterInfoRunItem info)
             : base(info)
         {
         }

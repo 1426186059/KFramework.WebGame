@@ -17,7 +17,7 @@ namespace Server.MirObjects.Monsters
         public bool Summoned;
         public long DieTime;
 
-        protected internal StoneTrap(MonsterInfoTable info) : base(info)
+        protected internal StoneTrap(MonsterInfoRunItem info) : base(info)
         {
             Direction = MirDirection.Up;
         }
@@ -62,7 +62,7 @@ namespace Server.MirObjects.Monsters
                             {
                                 case ObjectType.Monster:
 
-                                    MonsterInfoTable mInfo = Envir.GetMonsterInfo(ob.Name);
+                                    MonsterInfoRunItem mInfo = Envir.GetMonsterInfo(ob.Name);
                                     if (mInfo == null)
                                     {
                                         continue;

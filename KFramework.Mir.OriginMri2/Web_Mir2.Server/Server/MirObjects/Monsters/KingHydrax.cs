@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class KingHydrax : MonsterObject
     {
-        protected internal KingHydrax(MonsterInfoTable info)
+        protected internal KingHydrax(MonsterInfoRunItem info)
             : base(info)
         {
         }

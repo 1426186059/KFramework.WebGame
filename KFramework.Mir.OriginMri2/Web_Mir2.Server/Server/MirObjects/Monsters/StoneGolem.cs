@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -18,7 +18,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal StoneGolem(MonsterInfoTable info)
+        protected internal StoneGolem(MonsterInfoRunItem info)
             : base(info)
         {
         }

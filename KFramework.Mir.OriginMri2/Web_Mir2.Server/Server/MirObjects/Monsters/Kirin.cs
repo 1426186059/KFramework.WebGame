@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
     {
 
         private byte AttackRange = 3;
-        protected internal Kirin(MonsterInfoTable info) : base(info)
+        protected internal Kirin(MonsterInfoRunItem info) : base(info)
         {
         }
 

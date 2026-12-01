@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class SnowWolf : MonsterObject
     {
-        protected internal SnowWolf(MonsterInfoTable info)
+        protected internal SnowWolf(MonsterInfoRunItem info)
             : base(info)
         {
         }

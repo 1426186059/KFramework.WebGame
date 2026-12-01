@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
     {
         private long _areaTime;
 
-        protected internal DarkDevil(MonsterInfoTable info) : base(info)
+        protected internal DarkDevil(MonsterInfoRunItem info) : base(info)
         {
         }
 

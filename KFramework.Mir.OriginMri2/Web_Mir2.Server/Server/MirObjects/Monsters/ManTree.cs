@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class ManTree : ZumaMonster
     {
-        protected internal ManTree(MonsterInfoTable info)
+        protected internal ManTree(MonsterInfoRunItem info)
             : base(info)
         {
         }

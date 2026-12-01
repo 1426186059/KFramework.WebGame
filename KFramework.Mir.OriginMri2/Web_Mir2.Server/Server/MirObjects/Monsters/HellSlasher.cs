@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class HellSlasher : MonsterObject
     {
-        protected internal HellSlasher(MonsterInfoTable info)
+        protected internal HellSlasher(MonsterInfoRunItem info)
             : base(info)
         {
         }

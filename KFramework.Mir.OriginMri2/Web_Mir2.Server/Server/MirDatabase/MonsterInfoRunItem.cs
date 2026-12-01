@@ -1,9 +1,10 @@
 using System.Text.RegularExpressions;
+using Server;
 using Server.MirEnvir;
 
-namespace Server.ExcelConfig
+namespace Server.MirDatabase
 {
-    public class MonsterInfoTable
+    public class MonsterInfoRunItem
     {
         protected static Envir Envir
         {
@@ -62,12 +63,12 @@ namespace Server.ExcelConfig
 
         public Stats Stats { get; set; }
 
-        public MonsterInfoTable()
+        public MonsterInfoRunItem()
         {
             Stats = new Stats();
         }
 
-        public MonsterInfoTable(BinaryReader reader)
+        public MonsterInfoRunItem(BinaryReader reader)
         {
             Index = reader.ReadInt32();
             Name = reader.ReadString();
@@ -243,7 +244,7 @@ namespace Server.ExcelConfig
 
             if (data.Length < 28) return; //28
 
-            MonsterInfoTable info = new MonsterInfoTable {Name = data[0]};
+            MonsterInfoRunItem info = new MonsterInfoRunItem {Name = data[0]};
             ushort image;
             if (!ushort.TryParse(data[1], out image)) return;
             info.Image = (Monster) image;
@@ -318,7 +319,7 @@ namespace Server.ExcelConfig
 
     public class DropRewardInfo
     {
-        public List<ItemInfoTable> Items;
+        public List<ItemInfoRunItem> Items;
         public uint Gold;
     }
 
@@ -355,7 +356,7 @@ namespace Server.ExcelConfig
         }
 
         public int Chance { get; set; }
-        public ItemInfoTable Item { get; set; }
+        public ItemInfoRunItem Item { get; set; }
         public uint Gold { get; set; }
         public GroupDropInfo GroupedDrop { get; set; }
 
@@ -619,7 +620,7 @@ namespace Server.ExcelConfig
             }
 
             uint gold = 0;
-            var items = new List<ItemInfoTable>();
+            var items = new List<ItemInfoRunItem>();
 
             if (Gold > 0)
             {
@@ -641,7 +642,7 @@ namespace Server.ExcelConfig
             }
             else if (GroupedDrop != null)
             {
-                var tempItems = new List<ItemInfoTable>();
+                var tempItems = new List<ItemInfoRunItem>();
 
                 foreach (var item in GroupedDrop)
                 {

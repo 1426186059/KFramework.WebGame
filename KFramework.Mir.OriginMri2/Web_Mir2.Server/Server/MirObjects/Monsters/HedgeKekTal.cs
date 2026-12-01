@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class HedgeKekTal : RightGuard
     {
-        protected internal HedgeKekTal(MonsterInfoTable info)
+        protected internal HedgeKekTal(MonsterInfoRunItem info)
             : base(info)
         {
         }

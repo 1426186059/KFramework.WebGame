@@ -17,7 +17,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal BlackTortoise(MonsterInfoTable info)
+        protected internal BlackTortoise(MonsterInfoRunItem info)
             : base(info)
         {
         }

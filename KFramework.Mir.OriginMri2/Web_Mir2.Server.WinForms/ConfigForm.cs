@@ -1,3 +1,4 @@
+using Server.MirDatabase;
 using Server.MirEnvir;
 using System.Net;
 using System.Text.RegularExpressions;
@@ -298,7 +299,7 @@ namespace Server
 
                         if (string.IsNullOrEmpty(itemName)) continue;
 
-                        foreach (ItemInfoTable item in itemLookup[itemName])
+                        foreach (ItemInfoRunItem item in itemLookup[itemName])
                         {
                             if (item.RequiredClass == RequiredClass.None) continue;
                             if (!item.RequiredClass.HasFlag(targetClass)) continue;

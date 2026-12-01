@@ -9,6 +9,7 @@ using C = ClientPackets;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Server.Utils;
+using Server.MirDatabase;
 
 namespace Server.MirNetwork
 {
@@ -63,13 +64,13 @@ namespace Server.MirNetwork
         public List<MirConnection> Observers = new List<MirConnection>();
         public MirConnection Observing;
 
-        public List<ItemInfoTable> SentItemInfo = new List<ItemInfoTable>();
-        public List<MonsterInfoTable> SentMonsterInfo = new List<MonsterInfoTable>();
-        public List<NPCInfoTable> SentNPCInfo = new List<NPCInfoTable>();
+        public List<ItemInfoRunItem> SentItemInfo = new List<ItemInfoRunItem>();
+        public List<MonsterInfoRunItem> SentMonsterInfo = new List<MonsterInfoRunItem>();
+        public List<NPCInfoRunItem> SentNPCInfo = new List<NPCInfoRunItem>();
         public List<QuestInfoRunItem> SentQuestInfo = new List<QuestInfoRunItem>();
         public List<RecipeInfo> SentRecipeInfo = new List<RecipeInfo>();
         public List<UserItem> SentChatItem = new List<UserItem>(); //TODO - Add Expiry time
-        public List<MapInfoTable> SentMapInfo = new List<MapInfoTable>();
+        public List<MapInfoRunItem> SentMapInfo = new List<MapInfoRunItem>();
         public bool WorldMapSetupSent;
         public bool StorageSent;
         public Dictionary<long, DateTime> SentRankings = new Dictionary<long, DateTime>();
@@ -2334,7 +2335,7 @@ namespace Server.MirNetwork
             Player.ConfirmItemRental();
         }
 
-        public void CheckItemInfo(ItemInfoTable info, bool dontLoop = false)
+        public void CheckItemInfo(ItemInfoRunItem info, bool dontLoop = false)
         {
             if ((dontLoop == false) && (info.ClassBased | info.LevelBased)) //send all potential data so client can display it
             {
@@ -2358,7 +2359,7 @@ namespace Server.MirNetwork
             CheckMonsterInfo(Envir.GetMonsterInfo(monsterIndex));
         }
 
-        public void CheckMonsterInfo(MonsterInfoTable info)
+        public void CheckMonsterInfo(MonsterInfoRunItem info)
         {
             if (info == null) return;
 
@@ -2376,7 +2377,7 @@ namespace Server.MirNetwork
             CheckNPCInfo(Envir.GetNPCInfo(npcIndex));
         }
 
-        public void CheckNPCInfo(NPCInfoTable info)
+        public void CheckNPCInfo(NPCInfoRunItem info)
         {
             if (info == null) return;
 

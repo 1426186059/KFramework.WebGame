@@ -1,4 +1,6 @@
-namespace Server.MirEnvir
+using Server.MirEnvir;
+
+namespace Server.MirDatabase
 {
     public class RespawnSave
     {
@@ -48,7 +50,7 @@ namespace Server.MirEnvir
         }
     }
 
-    public class RespawnTimerTable
+    public class RespawnTimerRunItem
     {
         protected static Envir Envir
         {
@@ -62,14 +64,14 @@ namespace Server.MirEnvir
         public long CurrentDelay { get; set; } = 0;
         public List<RespawnTickOption> Respawn { get; set; } = new List<RespawnTickOption>();
 
-        public RespawnTimerTable()
+        public RespawnTimerRunItem()
         {
             RespawnTickOption Option = new RespawnTickOption { UserCount = 0, DelayLoss = 1.0 };
             Respawn.Add(Option);
             //LastTick = Envir.Time;
         }
 
-        public RespawnTimerTable(BinaryReader reader)
+        public RespawnTimerRunItem(BinaryReader reader)
         {
             BaseSpawnRate = reader.ReadByte();
             CurrentTickcounter = reader.ReadUInt64();

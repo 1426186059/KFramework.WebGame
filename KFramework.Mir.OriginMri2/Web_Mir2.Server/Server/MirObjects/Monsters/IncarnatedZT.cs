@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class IncarnatedZT : ZumaMonster
     {
-        protected internal IncarnatedZT(MonsterInfoTable info) : base(info)
+        protected internal IncarnatedZT(MonsterInfoRunItem info) : base(info)
         {
             AvoidFireWall = false;
             Stoned = false;

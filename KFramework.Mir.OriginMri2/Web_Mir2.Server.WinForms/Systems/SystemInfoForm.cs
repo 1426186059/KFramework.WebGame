@@ -1,3 +1,4 @@
+using Server.MirDatabase;
 using Server.MirEnvir;
 
 
@@ -48,7 +49,7 @@ namespace Server
                 FishingMobIndexComboBox.Items.Add(Envir.MonsterInfoList[i]);
             }
 
-            ExcelConfig.MonsterInfoTable fishingMob = Envir.GetMonsterInfo(Settings.FishingMonster);
+            MonsterInfoRunItem fishingMob = Envir.GetMonsterInfo(Settings.FishingMonster);
 
             if (fishingMob != null)
                 FishingMobIndexComboBox.SelectedIndex = Envir.GetMonsterInfo(Settings.FishingMonster).Index - 1;
@@ -253,7 +254,7 @@ namespace Server
         {
             if (ActiveControl != sender) return;
 
-            ExcelConfig.MonsterInfoTable mob = Envir.MonsterInfoList[FishingMobIndexComboBox.SelectedIndex];
+            MonsterInfoRunItem mob = Envir.MonsterInfoList[FishingMobIndexComboBox.SelectedIndex];
 
             if (mob == null) return;
 

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     // 5config.mapnpc：NPC 摆放表，key = 摆放记录 id。
     public class OriginMapNpcTable

@@ -1,4 +1,5 @@
 using CustomFormControl;
+using Server.MirDatabase;
 using Server.Account;
 using Server.Database;
 using Server.MirDatabase;
@@ -167,7 +168,7 @@ namespace Server
             ListItem.SubItems.Add(character.Class.ToString());
             ListItem.SubItems.Add(character.Gender.ToString());
 
-            string mapName = MapInfoTable.GetMapTitleByIndex(character.CurrentMapIndex);
+            string mapName = MapInfoRunItem.GetMapTitleByIndex(character.CurrentMapIndex);
             ListItem.SubItems.Add($"{mapName}");
 
             return ListItem;

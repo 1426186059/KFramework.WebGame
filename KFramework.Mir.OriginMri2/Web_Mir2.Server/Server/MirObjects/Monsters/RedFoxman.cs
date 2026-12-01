@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         public long FearTime, TeleportTime;
         public byte AttackRange = 6;
 
-        protected internal RedFoxman(MonsterInfoTable info)
+        protected internal RedFoxman(MonsterInfoRunItem info)
             : base(info)
         {
         }

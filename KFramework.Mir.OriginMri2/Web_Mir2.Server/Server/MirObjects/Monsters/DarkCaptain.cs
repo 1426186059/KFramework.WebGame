@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         protected long _MassThunderTime;
         protected long _OrbTime;
 
-        protected internal DarkCaptain(MonsterInfoTable info)
+        protected internal DarkCaptain(MonsterInfoRunItem info)
             : base(info)
         {
             _ThunderTime = Envir.Time + 10000;

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Web_Mir2.Shared.ExcelTable.Config
+namespace Web_Mir2.Shared
 {
     // 静态配置 DTO：只保存 QuestInfo.json 里的原始列，不保存任何运行期解析结果或 NPC 绑定。
     // 运行期数据全部在 QuestInfoRunItem（QuestInfoRunItem.cs）。

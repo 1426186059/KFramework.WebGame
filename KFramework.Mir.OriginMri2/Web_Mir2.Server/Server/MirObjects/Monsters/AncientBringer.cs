@@ -18,7 +18,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal AncientBringer(MonsterInfoTable info)
+        protected internal AncientBringer(MonsterInfoRunItem info)
             : base(info)
         {
         }

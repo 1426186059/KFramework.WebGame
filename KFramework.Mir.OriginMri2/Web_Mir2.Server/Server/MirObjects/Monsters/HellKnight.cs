@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         public bool Summoned;
         public HellLord Lord;
 
-        protected internal HellKnight(MonsterInfoTable info)
+        protected internal HellKnight(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -24,7 +24,7 @@ namespace Server.MirObjects.Monsters
             get { return false; }
         }
 
-        protected internal Guard(MonsterInfoTable info)
+        protected internal Guard(MonsterInfoRunItem info)
             : base(info)
         {
             NameColour = Color.SkyBlue;

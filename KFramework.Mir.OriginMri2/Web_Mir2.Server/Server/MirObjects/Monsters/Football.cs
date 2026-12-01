@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 
 namespace Server.MirObjects.Monsters
 {
@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
 
         private int _ballMoveDistance = 4;
 
-        protected internal Football(MonsterInfoTable info)
+        protected internal Football(MonsterInfoRunItem info)
             : base(info)
         {
 

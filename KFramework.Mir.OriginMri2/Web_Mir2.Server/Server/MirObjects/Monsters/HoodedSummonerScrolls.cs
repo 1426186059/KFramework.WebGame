@@ -21,7 +21,7 @@ namespace Server.MirObjects.Monsters
     {
         public long FearTime;
 
-        protected internal HoodedSummonerScrolls(MonsterInfoTable info)
+        protected internal HoodedSummonerScrolls(MonsterInfoRunItem info)
             : base(info)
         {
         }

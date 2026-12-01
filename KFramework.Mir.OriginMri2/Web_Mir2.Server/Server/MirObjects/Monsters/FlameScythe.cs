@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
         public long FearTime;
         public byte AttackRange = 2;
 
-        protected internal FlameScythe(MonsterInfoTable info)
+        protected internal FlameScythe(MonsterInfoRunItem info)
             : base(info)
         {
         }

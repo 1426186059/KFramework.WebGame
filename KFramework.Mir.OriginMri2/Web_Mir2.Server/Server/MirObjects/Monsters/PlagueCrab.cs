@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class PlagueCrab : MonsterObject
     {
-        protected internal PlagueCrab(MonsterInfoTable info)
+        protected internal PlagueCrab(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -1,14 +1,14 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
 using C = ClientPackets;
-using Server.ExcelConfig;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
-using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
+using Web_Mir2.Shared;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -1135,7 +1135,7 @@ namespace Server.MirObjects
 
             if (items.Count == 0) return;
 
-            // 1) 同类可堆叠合并：同一 ItemInfoTable、未满堆，把后面的数量并进前面的堆，腾出格子
+            // 1) 同类可堆叠合并：同一 ItemInfoRunItem、未满堆，把后面的数量并进前面的堆，腾出格子
             for (int i = 0; i < items.Count; i++)
             {
                 UserItem dst = items[i];
@@ -1144,7 +1144,7 @@ namespace Server.MirObjects
                 for (int j = i + 1; j < items.Count && dst.Count < dst.Info.StackSize; j++)
                 {
                     UserItem src = items[j];
-                    // 按 Index 判定同类（GetRealItem 可能对同一配置生成不同 ItemInfoTable 实例）
+                    // 按 Index 判定同类（GetRealItem 可能对同一配置生成不同 ItemInfoRunItem 实例）
                     if (src == null || src.Info == null || src.Info.Index != dst.Info.Index) continue;
 
                     int take = Math.Min((int)Math.Min(dst.Info.StackSize, ushort.MaxValue) - dst.Count, (int)src.Count);
@@ -1160,7 +1160,7 @@ namespace Server.MirObjects
             // 2) 排序：大类聚拢，同类按品质→需求等级→Index→数量
             items.Sort((a, b) =>
             {
-                ItemInfoTable ia = a.Info, ib = b.Info;
+                ItemInfoRunItem ia = a.Info, ib = b.Info;
                 if (ia == null || ib == null) return 0;
 
                 int c = ((int)ia.Type).CompareTo((int)ib.Type);          // 物品大类
@@ -1507,8 +1507,8 @@ namespace Server.MirObjects
                 return;
             }
 
-            // 原始传奇技能书：SkillBookInfoTable 映射（物品 id → 技能/目标等级），转换器产出 Type=0 不走 ItemType.Book。
-            SkillBookInfoTable book = SkillBookInfoTable.Find(item.Info.Index);
+            // 原始传奇技能书：SkillBookInfoRunItem 映射（物品 id → 技能/目标等级），转换器产出 Type=0 不走 ItemType.Book。
+            SkillBookInfoRunItem book = SkillBookInfoRunItem.Find(item.Info.Index);
             if (book != null)
             {
                 OriginSkillTable learned = null;
@@ -1608,7 +1608,7 @@ namespace Server.MirObjects
                 List<UserItem> rewardItems = new List<UserItem>();
                 foreach ((int rewardId, int rewardCount) in originRewards)
                 {
-                    ItemInfoTable rewardInfo = Envir.GetItemInfo(rewardId);
+                    ItemInfoRunItem rewardInfo = Envir.GetItemInfo(rewardId);
                     if (rewardInfo == null)
                     {
                         throw new InvalidOperationException($"[使用物品] 礼盒 {item.Info.Index} 的奖励物品 {rewardId} 不在物品表中");
@@ -3670,7 +3670,7 @@ namespace Server.MirObjects
 
             AddQuestItem(item);
         }
-        public void TakeQuestItem(ItemInfoTable uItem, ushort count)
+        public void TakeQuestItem(ItemInfoRunItem uItem, ushort count)
         {
             for (int o = 0; o < Info.QuestInventory.Length; o++)
             {

@@ -14,7 +14,7 @@ namespace Server
 
         private void UpdateInterface()
         {
-            DragonInfoTable info = Envir.DragonInfoTable;
+            DragonInfoRunItem info = Envir.DragonInfoRunItem;
             if (info == null) return;
 
             EnableDragonCheckBox.CheckState = info.Enabled ? CheckState.Checked : CheckState.Unchecked;
@@ -58,7 +58,7 @@ namespace Server
         {
             if (ActiveControl != sender) return;
 
-            Envir.DragonInfoTable.MapFileName = ActiveControl.Text;
+            Envir.DragonInfoRunItem.MapFileName = ActiveControl.Text;
         }
 
         private void XTextBox_TextChanged(object sender, EventArgs e)
@@ -74,9 +74,9 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
 
-            Point location = Envir.DragonInfoTable.Location;
+            Point location = Envir.DragonInfoRunItem.Location;
             location.X = temp;
-            Envir.DragonInfoTable.Location = location;
+            Envir.DragonInfoRunItem.Location = location;
         }
 
         private void YTextBox_TextChanged(object sender, EventArgs e)
@@ -92,23 +92,23 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
 
-            Point location = Envir.DragonInfoTable.Location;
+            Point location = Envir.DragonInfoRunItem.Location;
             location.Y = temp;
-            Envir.DragonInfoTable.Location = location;
+            Envir.DragonInfoRunItem.Location = location;
         }
 
         private void MonsterNameTextBox_TextChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
-            Envir.DragonInfoTable.MonsterName = ActiveControl.Text;
+            Envir.DragonInfoRunItem.MonsterName = ActiveControl.Text;
         }
 
         private void BodyNameTextBox_TextChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
-            Envir.DragonInfoTable.BodyName = ActiveControl.Text;
+            Envir.DragonInfoRunItem.BodyName = ActiveControl.Text;
         }
 
         private void DragonInfoForm_FormClosed(object sender, FormClosedEventArgs e)
@@ -119,7 +119,7 @@ namespace Server
         {
             if (ActiveControl != sender) return;
 
-            Envir.DragonInfoTable.Enabled = EnableDragonCheckBox.Checked;
+            Envir.DragonInfoRunItem.Enabled = EnableDragonCheckBox.Checked;
             UpdateInterface();
         }
 
@@ -136,9 +136,9 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
 
-            Point area = Envir.DragonInfoTable.DropAreaTop;
+            Point area = Envir.DragonInfoRunItem.DropAreaTop;
             area.X = temp;
-            Envir.DragonInfoTable.DropAreaTop = area;
+            Envir.DragonInfoRunItem.DropAreaTop = area;
         }
 
         private void DropAreaTopYTextBox_TextChanged(object sender, EventArgs e)
@@ -154,9 +154,9 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
 
-            Point area = Envir.DragonInfoTable.DropAreaTop;
+            Point area = Envir.DragonInfoRunItem.DropAreaTop;
             area.Y = temp;
-            Envir.DragonInfoTable.DropAreaTop = area;
+            Envir.DragonInfoRunItem.DropAreaTop = area;
         }
 
         private void DropAreaBottomXTextBox_TextChanged(object sender, EventArgs e)
@@ -172,9 +172,9 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
 
-            Point area = Envir.DragonInfoTable.DropAreaBottom;
+            Point area = Envir.DragonInfoRunItem.DropAreaBottom;
             area.X = temp;
-            Envir.DragonInfoTable.DropAreaBottom = area;
+            Envir.DragonInfoRunItem.DropAreaBottom = area;
         }
 
         private void DropAreaBottomYTextBox_TextChanged(object sender, EventArgs e)
@@ -190,9 +190,9 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
 
-            Point area = Envir.DragonInfoTable.DropAreaBottom;
+            Point area = Envir.DragonInfoRunItem.DropAreaBottom;
             area.Y = temp;
-            Envir.DragonInfoTable.DropAreaBottom = area;
+            Envir.DragonInfoRunItem.DropAreaBottom = area;
         }
 
         private void Level1ExpTextBox_TextChanged(object sender, EventArgs e)
@@ -208,7 +208,7 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
 
-            Envir.DragonInfoTable.Exps[Convert.ToInt32(ActiveControl.Tag)] = temp;
+            Envir.DragonInfoRunItem.Exps[Convert.ToInt32(ActiveControl.Tag)] = temp;
         }
     }
 }

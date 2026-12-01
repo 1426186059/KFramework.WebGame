@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         public long AliveTime;
         public long deadTime;
 
-        protected internal SpittingToad(MonsterInfoTable info) : base(info)
+        protected internal SpittingToad(MonsterInfoRunItem info) : base(info)
         {
             ActionTime = Envir.Time + 1000;
         }

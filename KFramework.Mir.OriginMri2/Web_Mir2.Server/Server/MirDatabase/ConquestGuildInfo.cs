@@ -1,3 +1,4 @@
+using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
 using Server.MirObjects.Monsters;
@@ -19,7 +20,7 @@ namespace Server.MirDatabase
         public int AttackerID;
         public byte NPCRate = 0;
 
-        public ConquestInfoTable Info;
+        public ConquestInfoRunItem Info;
 
         public bool NeedSave = false;
 
@@ -132,7 +133,7 @@ namespace Server.MirDatabase
         {
             if (Gate != null) Gate.Despawn();
 
-            MonsterInfoTable monsterInfo = Envir.GetMonsterInfo(Info.MobIndex);
+            MonsterInfoRunItem monsterInfo = Envir.GetMonsterInfo(Info.MobIndex);
 
             if (monsterInfo == null) return;
             if (monsterInfo.AI != 72) return;
@@ -217,7 +218,7 @@ namespace Server.MirDatabase
 
         public void Spawn()
         {
-            NPCInfoTable npcInfo = new NPCInfoTable
+            NPCInfoRunItem npcInfo = new NPCInfoRunItem
             {
                 Name = Info.Name,
                 FileName = Info.FileName,
@@ -314,7 +315,7 @@ namespace Server.MirDatabase
         {
             if (Wall != null) Wall.Despawn();
 
-            MonsterInfoTable monsterInfo = Envir.GetMonsterInfo(Info.MobIndex);
+            MonsterInfoRunItem monsterInfo = Envir.GetMonsterInfo(Info.MobIndex);
 
             if (monsterInfo == null) return;
 
@@ -414,7 +415,7 @@ namespace Server.MirDatabase
         {
             if (Gate != null) Gate.Despawn();
 
-            MonsterInfoTable monsterInfo = Envir.GetMonsterInfo(Info.MobIndex);
+            MonsterInfoRunItem monsterInfo = Envir.GetMonsterInfo(Info.MobIndex);
 
             if (monsterInfo == null) return;
             if (monsterInfo.AI != 81) return;
@@ -519,7 +520,7 @@ namespace Server.MirDatabase
         {
             if (Revive) Alive = true;
 
-            MonsterInfoTable monsterInfo = Envir.GetMonsterInfo(Info.MobIndex);
+            MonsterInfoRunItem monsterInfo = Envir.GetMonsterInfo(Info.MobIndex);
 
             if (monsterInfo == null) return;
             if (monsterInfo.AI != 80) return;

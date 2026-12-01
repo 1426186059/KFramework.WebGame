@@ -1,3 +1,4 @@
+using Server.MirDatabase;
 using System.Drawing;
 ﻿namespace Server.MirDatabase
 {
@@ -33,14 +34,14 @@ using System.Drawing;
             }
         }
 
-        public void SetDrops(List<ItemInfoTable> items)
+        public void SetDrops(List<ItemInfoRunItem> items)
         {
             if (DropsSet) return;
             for (int i = 0; i < Drops.Count; i++)
             {
                 for (int j = 0; j < items.Count; j++)
                 {
-                    ItemInfoTable info = items[j];
+                    ItemInfoRunItem info = items[j];
                     if (String.Compare(info.Name.Replace(" ", ""), Drops[i].ItemName, StringComparison.OrdinalIgnoreCase) != 0) continue;
                     Drops[i].Item = info;
                     break;
@@ -60,7 +61,7 @@ using System.Drawing;
     public class MineDrop
     {
         public string ItemName;
-        public ItemInfoTable Item;
+        public ItemInfoRunItem Item;
         public byte MinSlot = 0;
         public byte MaxSlot = 0;
         public byte MinDura = 1;

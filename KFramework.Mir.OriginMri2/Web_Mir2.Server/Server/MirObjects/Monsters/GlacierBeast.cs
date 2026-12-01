@@ -7,7 +7,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class GlacierBeast : CrazyManworm
     {
-        protected internal GlacierBeast(MonsterInfoTable info)
+        protected internal GlacierBeast(MonsterInfoRunItem info)
             : base(info)
         {
         }

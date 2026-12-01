@@ -1318,7 +1318,7 @@ namespace Server
                 Guild_BuffList[i].Save(reader, i);
             }
         }
-        public static void LinkGuildCreationItems(List<ItemInfoTable> ItemList)
+        public static void LinkGuildCreationItems(List<ItemInfoRunItem> ItemList)
         {
             for (int i = 0; i < Guild_CreationCostList.Count; i++)
             {

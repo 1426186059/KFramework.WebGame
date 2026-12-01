@@ -7,6 +7,7 @@ using Server.MirNetwork;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -14,7 +15,7 @@ namespace Server.MirObjects
     {
         #region Gameshop
 
-        public void GameShopStock(GameShopItemTable item)
+        public void GameShopStock(GameShopItemRunItem item)
         {
             int purchased;
             int StockLevel;
@@ -40,8 +41,8 @@ namespace Server.MirObjects
         {
             if (Quantity < 1 || Quantity > 99) return;
 
-            List<GameShopItemTable> shopList = Envir.GameShopList;
-            GameShopItemTable Product = null;
+            List<GameShopItemRunItem> shopList = Envir.GameShopList;
+            GameShopItemRunItem Product = null;
 
             int purchased;
             bool stockAvailable = false;

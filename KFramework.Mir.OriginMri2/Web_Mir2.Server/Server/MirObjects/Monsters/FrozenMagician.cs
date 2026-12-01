@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
     {
         private const byte AttackRange = 9;
 
-        protected internal FrozenMagician(MonsterInfoTable info)
+        protected internal FrozenMagician(MonsterInfoRunItem info)
             : base(info)
         {
         }

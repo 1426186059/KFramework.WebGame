@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
     {
         public byte AttackRange = 7;
 
-        protected internal OmaKing(MonsterInfoTable info) 
+        protected internal OmaKing(MonsterInfoRunItem info) 
             : base(info)
         {
         }

@@ -20,7 +20,7 @@
     <ProjectReference Include="..\Web_Mir2.Shared\Web_Mir2.Shared.csproj" />
     <Compile Remove="Server\ExcelConfig_OriginMir2\**\*.cs" />
     <Compile Remove="Library\Enums.cs;Library\ClientPackets.cs;Library\ServerPackets.cs;Library\Packet.cs" />
-    <Compile Include="..\Web_Mir2.Shared\Protocol\*.cs" Link="Protocol\%(Filename)%(Extension)" />
+    <Compile Include="..\Web_Mir2.Shared\Protocol\ClientPackets.cs" Link="Protocol\ClientPackets.cs" /><Compile Include="..\Web_Mir2.Shared\Protocol\ServerPackets.cs" Link="Protocol\ServerPackets.cs" /><Compile Include="..\Web_Mir2.Shared\Protocol\Packet.cs" Link="Protocol\Packet.cs" />
   </ItemGroup>
 
   <ItemGroup>

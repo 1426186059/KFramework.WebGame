@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class HardenRhino : MonsterObject
     {
-        protected internal HardenRhino(MonsterInfoTable info)
+        protected internal HardenRhino(MonsterInfoRunItem info)
             : base(info)
         {
 

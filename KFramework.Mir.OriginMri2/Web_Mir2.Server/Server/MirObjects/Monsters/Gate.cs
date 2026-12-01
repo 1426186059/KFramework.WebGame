@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class Gate : CastleGate
     {
-        protected internal Gate(MonsterInfoTable info) : base(info)
+        protected internal Gate(MonsterInfoRunItem info) : base(info)
         {
             switch (info.Effect)
             {

@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class LightTurtle : MonsterObject
     {
-        protected internal LightTurtle(MonsterInfoTable info)
+        protected internal LightTurtle(MonsterInfoRunItem info)
             : base(info)
         {
         }

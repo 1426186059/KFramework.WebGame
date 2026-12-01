@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -15,7 +15,7 @@ namespace Server.MirObjects.Monsters
         public bool Summoned;
         public long ExplosionTime;
 
-        protected internal HumanAssassin(MonsterInfoTable info)
+        protected internal HumanAssassin(MonsterInfoRunItem info)
             : base(info)
         {
             ExplosionTime = Envir.Time + 1000 * 10;

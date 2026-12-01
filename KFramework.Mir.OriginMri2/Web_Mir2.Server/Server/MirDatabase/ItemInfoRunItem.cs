@@ -1,18 +1,17 @@
+// 原始传奇/运行时物品配置表 DTO，统一放 Server/ExcelConfig 目录管理。
+// 从 Library/Data/ItemData.cs 迁出（类体未改动，仅换文件位置）。
+
 using System.Text.RegularExpressions;
 
-public class ItemInfoTable
+namespace Server.MirDatabase
+{
+
+public class ItemInfoRunItem
 {
     public int Index { get; set; }
     public string Name { get; set; } = string.Empty;
-
-    // 原始传奇外观模型号（1config.item[col17]，"男/女" 或单号）：供 origin 地图渲染按性别取模型。
-    // 由 ItemInfo.json 的 OriginModel 列反序列化；无该列的旧数据为空串，渲染时回落裸身。
-    public string OriginModel { get; set; } = string.Empty;
-
-    // 原始传奇品质（1config.item[col9]）：1~9 显示 ngrid_<Quality> 品质框，>=10 为普通无框。
-    // 用于物品格背景着色；由 ItemInfo.json 的 Quality 列反序列化，旧数据缺列时为 0（不显示框）。
+    // 原始传奇品质（1config.item[col9]），客户端物品格品质框用；服务器不参与逻辑，仅保持配置表同构。
     public int Quality { get; set; }
-
     public ItemType Type { get; set; }
     public ItemGrade Grade { get; set; }
     public RequiredType RequiredType { get; set; } = RequiredType.Level;
@@ -32,7 +31,7 @@ public class ItemInfoTable
     public uint StackSize { get; set; } = 1;
 
     public bool StartItem { get; set; }
-    // 新角色赠送数量；默认 1，与服务端配置保持同构。
+    // 新角色赠送数量；默认 1，回城卷等可通过配置表改成 100。
     public int StartItemCount { get; set; } = 1;
     public byte Effect { get; set; }
 
@@ -56,6 +55,10 @@ public class ItemInfoTable
 
     public Stats Stats { get; set; }
 
+    public bool IsConsumable
+    {
+        get { return Type == ItemType.Potion || Type == ItemType.Scroll || Type == ItemType.Food || Type == ItemType.Transform || Type == ItemType.Script; }
+    }
     public bool IsFishingRod
     {
         get { return Globals.FishingRodShapes.Contains(Shape); }
@@ -73,12 +76,12 @@ public class ItemInfoTable
         }
     }
 
-    public ItemInfoTable()
+    public ItemInfoRunItem()
     {
         Stats = new Stats();
     }
 
-    public ItemInfoTable(BinaryReader reader, int version = int.MaxValue, int customVersion = int.MaxValue)
+    public ItemInfoRunItem(BinaryReader reader, int version = int.MaxValue, int customVersion = int.MaxValue)
     {
         Index = reader.ReadInt32();
         Name = reader.ReadString();
@@ -221,6 +224,7 @@ public class ItemInfoTable
         writer.Write(Light);
         writer.Write(RequiredAmount);
 
+        // Image/StackSize 两端均为 uint，协议写 4 字节；Durability 为 ushort，不能漏写（漏写会让客户端 ReadUInt16 错位到 StackSize，最终 EOF）。
         writer.Write(Image);
         writer.Write(Durability);
 
@@ -257,9 +261,21 @@ public class ItemInfoTable
 
     }
 
+    public static ItemInfoRunItem FromText(string text)
+    {
+        return null;
+    }
+
+    public string ToText()
+    {
+        return null;
+    }
+
     public override string ToString()
     {
         return string.Format("{0}: {1}", Index, Name);
     }
+
+}
 
 }

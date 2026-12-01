@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -31,7 +31,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal TrapRock(MonsterInfoTable info)
+        protected internal TrapRock(MonsterInfoRunItem info)
             : base(info)
         {
             Visible = false;

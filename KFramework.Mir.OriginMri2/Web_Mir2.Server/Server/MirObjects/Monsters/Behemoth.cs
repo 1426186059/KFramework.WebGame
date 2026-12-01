@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
     {
         public byte AttackRange = 10;
 
-        protected internal Behemoth(MonsterInfoTable info)
+        protected internal Behemoth(MonsterInfoRunItem info)
             : base(info)
         {
         }

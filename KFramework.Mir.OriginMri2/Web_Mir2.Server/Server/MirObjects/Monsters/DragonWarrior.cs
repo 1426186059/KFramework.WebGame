@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class DragonWarrior : MonsterObject
     {
-        protected internal DragonWarrior(MonsterInfoTable info)
+        protected internal DragonWarrior(MonsterInfoRunItem info)
             : base(info)
         {
         }

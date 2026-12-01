@@ -8,6 +8,7 @@ using S = ServerPackets;
 using Timer = Server.MirEnvir.Timer;
 using Server.MirNetwork;
 using Server.Library.MirDatabase;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -2822,7 +2823,7 @@ namespace Server.MirObjects
                 byte tempByte;
                 Packet p;
 
-                MonsterInfoTable monInfo;
+                MonsterInfoRunItem monInfo;
 
                 NPCActions act = acts[i];
                 List<string> param = act.Params.ToList();

@@ -17,7 +17,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal Deer(MonsterInfoTable info)
+        protected internal Deer(MonsterInfoRunItem info)
             : base(info)
         {
             if (Info.AI != 2) return;

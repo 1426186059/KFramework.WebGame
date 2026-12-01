@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class SpittingSpider : HarvestMonster
     {
-        protected internal SpittingSpider(MonsterInfoTable info)
+        protected internal SpittingSpider(MonsterInfoRunItem info)
             : base(info)
         {
         }

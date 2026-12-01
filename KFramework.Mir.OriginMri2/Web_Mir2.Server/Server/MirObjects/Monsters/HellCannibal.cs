@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class HellCannibal : MonsterObject
     {
-        protected internal HellCannibal(MonsterInfoTable info)
+        protected internal HellCannibal(MonsterInfoRunItem info)
             : base(info)
         {
         }

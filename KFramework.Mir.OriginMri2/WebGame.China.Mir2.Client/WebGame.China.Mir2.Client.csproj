@@ -23,7 +23,7 @@
 	<ProjectReference Include="..\Web_Mir2.Shared\Web_Mir2.Shared.csproj" />
 	<Compile Remove="2026New\ExcelConfig_OriginMir2\**\*.cs;2026New\ExcelTable\Config\DamageTable.cs" />
 	<Compile Remove="Shared\Enums.cs;Shared\ClientPackets.cs;Shared\ServerPackets.cs;Shared\Packet.cs" />
-	<Compile Include="..\Web_Mir2.Shared\Protocol\*.cs" Link="Protocol\%(Filename)%(Extension)" />
+	<Compile Include="..\Web_Mir2.Shared\Protocol\ClientPackets.cs" Link="Protocol\ClientPackets.cs" /><Compile Include="..\Web_Mir2.Shared\Protocol\ServerPackets.cs" Link="Protocol\ServerPackets.cs" /><Compile Include="..\Web_Mir2.Shared\Protocol\Packet.cs" Link="Protocol\Packet.cs" />
 	</ItemGroup>
 
 

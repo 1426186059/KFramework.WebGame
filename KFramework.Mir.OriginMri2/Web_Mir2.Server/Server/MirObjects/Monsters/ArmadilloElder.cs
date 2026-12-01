@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class ArmadilloElder : Armadillo
     {
-        protected internal ArmadilloElder(MonsterInfoTable info)
+        protected internal ArmadilloElder(MonsterInfoRunItem info)
             : base(info)
         {
         }

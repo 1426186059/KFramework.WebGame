@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class WhiteMammoth : MonsterObject
     {
-        protected internal WhiteMammoth(MonsterInfoTable info)
+        protected internal WhiteMammoth(MonsterInfoRunItem info)
             : base(info)
         {
         }

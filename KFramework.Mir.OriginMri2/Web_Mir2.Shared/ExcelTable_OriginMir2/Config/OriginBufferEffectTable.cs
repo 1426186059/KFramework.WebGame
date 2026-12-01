@@ -4,7 +4,7 @@
 // 与 efftype=0 的 skillEffects（施法一次性）是两条独立链路。
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     public class OriginBufferEffectTable
     {

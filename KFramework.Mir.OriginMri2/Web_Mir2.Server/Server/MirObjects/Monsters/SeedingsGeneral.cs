@@ -17,7 +17,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal SeedingsGeneral(MonsterInfoTable info)
+        protected internal SeedingsGeneral(MonsterInfoRunItem info)
             : base(info)
         {
         }

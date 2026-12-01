@@ -7,6 +7,7 @@ using Server.MirNetwork;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -194,7 +195,7 @@ namespace Server.MirObjects
                         {
                             if ((!IsGM && !Settings.TestServer) || parts.Length < 2) return;
 
-                            ItemInfoTable iInfo;
+                            ItemInfoRunItem iInfo;
                             int itemIndex = 0;
 
                             if (Int32.TryParse(parts[1], out itemIndex))
@@ -813,7 +814,7 @@ namespace Server.MirObjects
                             return;
                         }
 
-                        MonsterInfoTable mInfo = null;
+                        MonsterInfoRunItem mInfo = null;
                         int monsterIndex = 0;
 
                         if (Int32.TryParse(parts[1], out monsterIndex))
@@ -874,7 +875,7 @@ namespace Server.MirObjects
                     case "RECALLMOB":
                         if ((!IsGM && !Settings.TestServer) || parts.Length < 2) return;
 
-                        MonsterInfoTable mInfo2 = null;
+                        MonsterInfoRunItem mInfo2 = null;
                         int monsterIndex2 = 0;
 
                         if (Int32.TryParse(parts[1], out monsterIndex2))
@@ -1420,7 +1421,7 @@ namespace Server.MirObjects
                             {
                                 if (temp == null) continue;
 
-                                ItemInfoTable realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
+                                ItemInfoRunItem realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
 
                                 if (realItem.Type == type)
                                 {
@@ -1459,7 +1460,7 @@ namespace Server.MirObjects
                             {
                                 if (temp == null) continue;
 
-                                ItemInfoTable realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
+                                ItemInfoRunItem realItem = Functions.GetRealItem(temp.Info, Info.Level, Info.Class, Envir.ItemInfoList);
 
                                 if (realItem.Type == type)
                                 {

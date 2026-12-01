@@ -2,6 +2,7 @@ using System.Drawing;
 ﻿using Server.MirDatabase;
 using S = ServerPackets;
 using Server.MirEnvir;
+using Server.MirDatabase;
 
 namespace Server.MirObjects.Monsters
 {
@@ -15,7 +16,7 @@ namespace Server.MirObjects.Monsters
 
         private byte _stage = 5;
 
-        protected internal TurtleKing(MonsterInfoTable info)
+        protected internal TurtleKing(MonsterInfoRunItem info)
             : base(info)
         {
         }

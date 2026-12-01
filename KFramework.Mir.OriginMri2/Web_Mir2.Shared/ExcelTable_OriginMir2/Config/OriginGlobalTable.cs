@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     /// <summary>0config.global 单条全局配置（任务类型名 global[9201] 用）。</summary>
     public class OriginGlobalTable

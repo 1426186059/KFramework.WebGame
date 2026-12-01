@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class FlamingMutant : MonsterObject
     {
-        protected internal FlamingMutant(MonsterInfoTable info)
+        protected internal FlamingMutant(MonsterInfoRunItem info)
             : base(info)
         {
         }

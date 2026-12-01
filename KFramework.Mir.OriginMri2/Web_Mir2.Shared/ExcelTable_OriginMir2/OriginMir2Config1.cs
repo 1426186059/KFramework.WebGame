@@ -1,10 +1,9 @@
 // 原始传奇配置分片 1config 的根类（对应 1config10.25341.1.json）。
 // 1config 只有 item 一张表（17166 条，稀疏列对象），用 OriginItemTable 显式声明整表（56 列带注释）。
-using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2
+namespace Web_Mir2.Shared
 {
     public class OriginMir2Config1 : OriginConfigRoot
     {

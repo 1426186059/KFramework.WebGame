@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
     {
         public override byte TeleportEffect { get { return 7; } }
 
-        protected internal Mandrill(MonsterInfoTable info)
+        protected internal Mandrill(MonsterInfoRunItem info)
             : base(info)
         {
         }

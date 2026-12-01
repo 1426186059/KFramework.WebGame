@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     public class WoodBox : MonsterObject
     {
         protected override bool CanMove { get { return false; } }
-        protected internal WoodBox(MonsterInfoTable info)
+        protected internal WoodBox(MonsterInfoRunItem info)
             : base(info)
         {
         }

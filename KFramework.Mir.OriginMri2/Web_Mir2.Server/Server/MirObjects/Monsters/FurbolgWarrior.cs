@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
     public class FurbolgWarrior : MonsterObject
     {
 
-        protected internal FurbolgWarrior(MonsterInfoTable info)
+        protected internal FurbolgWarrior(MonsterInfoRunItem info)
             : base(info)
         {
         }

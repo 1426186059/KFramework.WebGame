@@ -22,7 +22,7 @@ namespace Server.MirObjects
 
         #region Move Actions
 
-        public void MapChange(MapInfoTable oldMap, MapInfoTable newMap, [CallerMemberName] string source = "")
+        public void MapChange(MapInfoRunItem oldMap, MapInfoRunItem newMap, [CallerMemberName] string source = "")
         {
             string message = $"Moved Map {oldMap.FileName} => {newMap.FileName}";
 
@@ -85,7 +85,7 @@ namespace Server.MirObjects
             LogMessage(message, source);
         }
 
-        public void ItemGSBought(GameShopItemTable item, uint amount, uint CreditCost, uint GoldCost, [CallerMemberName] string source = "")
+        public void ItemGSBought(GameShopItemRunItem item, uint amount, uint CreditCost, uint GoldCost, [CallerMemberName] string source = "")
         {
             string message = $"Purchased {item.Info.FriendlyName} x{amount} for {CreditCost} Credits and {GoldCost} Gold.";
 

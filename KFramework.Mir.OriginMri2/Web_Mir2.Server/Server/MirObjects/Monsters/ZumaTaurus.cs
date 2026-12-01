@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         private byte _stage = 7;
 
-        protected internal ZumaTaurus(MonsterInfoTable info) : base(info)
+        protected internal ZumaTaurus(MonsterInfoRunItem info) : base(info)
         {
             Direction = MirDirection.DownLeft;
             AvoidFireWall = false;

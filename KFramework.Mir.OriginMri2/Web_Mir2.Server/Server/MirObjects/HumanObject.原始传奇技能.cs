@@ -1,10 +1,10 @@
 using System.Drawing;
-using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
 using Server.MirObjects.Monsters;
 using System.Numerics;
 using S = ServerPackets;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {

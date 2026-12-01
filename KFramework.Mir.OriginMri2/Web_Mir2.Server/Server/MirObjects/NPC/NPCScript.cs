@@ -1,9 +1,9 @@
 using System.Drawing;
-using Server.ExcelConfig;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using System.Text.RegularExpressions;
 using S = ServerPackets;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -261,7 +261,7 @@ namespace Server.MirObjects
                 }
                 else if (Type == NPCScriptType.AutoMonster)
                 {
-                    MonsterInfoTable MobInfo;
+                    MonsterInfoRunItem MobInfo;
                     if (lines[i].ToUpper().Contains("SPAWN"))
                     {
                         Regex regex = new Regex(@"\((.*?)\)");
@@ -666,7 +666,7 @@ namespace Server.MirObjects
 
                     var data = lines[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
-                    ItemInfoTable info = Envir.GetItemInfo(data[0]);
+                    ItemInfoRunItem info = Envir.GetItemInfo(data[0]);
                     if (info == null)
                         continue;
 
@@ -772,7 +772,7 @@ namespace Server.MirObjects
 
                     var data = lines[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
-                    ItemInfoTable info = Envir.GetItemInfo(data[0]);
+                    ItemInfoRunItem info = Envir.GetItemInfo(data[0]);
                     if (info == null)
                         continue;
 
@@ -1348,7 +1348,7 @@ namespace Server.MirObjects
                 List<UserItem> rewardItems = new List<UserItem>();
                 foreach ((int rewardId, int rewardCount) in originRewards)
                 {
-                    ItemInfoTable rewardInfo = Envir.GetItemInfo(rewardId);
+                    ItemInfoRunItem rewardInfo = Envir.GetItemInfo(rewardId);
                     if (rewardInfo == null)
                     {
                         throw new InvalidOperationException($"[商店] 礼盒 {item.Info.Index} 的奖励物品 {rewardId} 不在物品表中");

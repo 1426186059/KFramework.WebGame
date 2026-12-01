@@ -13,7 +13,7 @@ namespace Server.MirObjects
 
         public ConquestGuildInfo GuildInfo;
 
-        public ConquestInfoTable Info
+        public ConquestInfoRunItem Info
         {
             get { return GuildInfo.Info; }
             set { GuildInfo.Info = value; }

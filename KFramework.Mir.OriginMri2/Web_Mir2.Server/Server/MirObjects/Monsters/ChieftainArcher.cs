@@ -21,7 +21,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal ChieftainArcher(MonsterInfoTable info)
+        protected internal ChieftainArcher(MonsterInfoRunItem info)
             : base(info)
         {
         }

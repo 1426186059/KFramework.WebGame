@@ -15,7 +15,7 @@ namespace Server.MirObjects.Monsters
         public byte AttackRange = 5;
         public bool Summoned;
 
-        protected internal SepHighTaoist(MonsterInfoTable info)
+        protected internal SepHighTaoist(MonsterInfoRunItem info)
             : base(info)
         {
         }
@@ -108,7 +108,7 @@ namespace Server.MirObjects.Monsters
             {
                 MonsterObject monster;
 
-                MonsterInfoTable info = Envir.GetMonsterInfo(Settings.ShinsuName);
+                MonsterInfoRunItem info = Envir.GetMonsterInfo(Settings.ShinsuName);
                 if (info == null) return;
 
                 monster = MonsterObject.GetMonster(info);

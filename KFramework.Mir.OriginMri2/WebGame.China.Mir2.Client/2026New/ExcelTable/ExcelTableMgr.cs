@@ -2,11 +2,22 @@ using KFramework.MonoGame;
 
 public static partial class ExcelTableMgr
 {
-    // ── 预加载的 config 分片 ──
+    //Crystal 移植过来的配置表
+    public static List<ItemInfoTable> _items;
+    public static Dictionary<int, ItemInfoTable> _itemsByIndex;
+    public static List<MonsterInfoTable> _monsters;
+    public static Dictionary<int, MonsterInfoTable> _monstersByImage;
+
+    // ── 原始传奇 预加载的 config 分片 ──
     // 0config / 2config / 5config：直接整文件反序列化为 DTO，避免逐条二次解析
     public static OriginMir2Config0 _config0;
     public static OriginMir2Config2 _config2;
     public static OriginMir2Config5 _config5;   // 5config.effect：数据驱动施法特效
+
+
+
+
+
 
     // ── 已加载的表（直接从 config DTO 派生，无需在 InitializeAsync 里单独赋值）──
     // Maps：从 0config.map（ExcelConfig.OriginMapTable，string 键，字段名与原表一致）转成
@@ -62,47 +73,27 @@ public static partial class ExcelTableMgr
             return _config0 != null && _config2 != null;
         }
     }
-
-    // ── 物品表（独立于 config 分片，从本地 MyRes/ExcelConfig/ItemInfo.json 加载）──
-    // GM 面板等需要全量物品的场合直接取 ExcelTableMgr.Items，不再各自异步拉表。
-    public static List<ItemInfoTable> _items;
-    public static Dictionary<int, ItemInfoTable> _itemsByIndex;   // Index → ItemInfoTable 索引（查原始 uint 图标号、OriginModel 模型号等）
+    
     public static List<ItemInfoTable> Items
     {
-        get
-        {
-            return _items ?? new List<ItemInfoTable>();
-        }
+        get { return _items ?? new List<ItemInfoTable>(); }
     }
+
     public static bool ItemsReady
     {
-        get
-        {
-            return _items != null;
-        }
+        get { return _items != null; }
     }
-
-    /// <summary>按物品 Index 查本地表的 ItemInfoTable。用于补全被网络协议截断的字段
-    ///（Image 协议传输曾是 ushort，换表后 46% 图标号 >65535 被截断；本地表存原始 uint）与 OriginModel 外观模型号。</summary>
-    public static bool TryGetItem(int index, out ItemInfoTable item)
+        
+    public static List<MonsterInfoTable> Monsters
     {
-        item = null;
-        return _itemsByIndex != null && _itemsByIndex.TryGetValue(index, out item) && item != null;
+        get { return _monsters ?? new List<MonsterInfoTable>(); }
     }
-
-    // ── 怪物表（独立于 config 分片，从本地 MyRes/ExcelConfig/MonsterInfo.json 加载）──
-    // 完整映射服务端 MonsterInfo（2773 项），MonsterObject 按 Image 查怪物专属音效等。
-    public static List<MonsterInfoTable> _monsters;
-    public static Dictionary<int, MonsterInfoTable> _monstersByImage;   // Image(模型号) → 记录
-    public static List<MonsterInfoTable> Monsters => _monsters ?? new List<MonsterInfoTable>();
-    public static bool MonstersReady => _monsters != null;
-
-    /// <summary>按怪物 Image(模型号) 查 MonsterInfoTable（用于取 walk/attack/die audio）。</summary>
-    public static bool TryGetMonster(int image, out MonsterInfoTable info)
+    public static bool MonstersReady
     {
-        info = null;
-        return _monstersByImage != null && _monstersByImage.TryGetValue(image, out info) && info != null;
+        get { return _monsters != null; }
     }
+
+    // 各表的调用方法按功能拆到 partial：ExcelTableMgr.物品表.cs / .怪物表.cs / .模型表.cs / .技能表.cs / .特效表.cs。
 
     /// <summary>
     /// 现阶段所有配置表统一在此串行加载完成，保证进游戏前全部就绪、结果确定。

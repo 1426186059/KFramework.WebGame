@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class HornedMage : AxeSkeleton
     {
-        protected internal HornedMage(MonsterInfoTable info)
+        protected internal HornedMage(MonsterInfoRunItem info)
             : base(info)
         {
         }

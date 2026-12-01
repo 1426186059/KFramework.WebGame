@@ -17,7 +17,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal CreeperPlant(MonsterInfoTable info)
+        protected internal CreeperPlant(MonsterInfoRunItem info)
             : base(info)
         {
             

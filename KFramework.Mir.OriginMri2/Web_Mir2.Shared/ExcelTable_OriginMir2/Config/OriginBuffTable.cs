@@ -1,7 +1,7 @@
 // 5config.buff：Buff 表，key = buff id。
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     public class OriginBuffTable
     {

@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class TucsonWarrior : MonsterObject
     {
-        protected internal TucsonWarrior(MonsterInfoTable info)
+        protected internal TucsonWarrior(MonsterInfoRunItem info)
             : base(info)
         {
         }

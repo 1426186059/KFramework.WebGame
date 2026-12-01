@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class OmaCannibal : MonsterObject
     {
-        protected internal OmaCannibal(MonsterInfoTable info)
+        protected internal OmaCannibal(MonsterInfoRunItem info)
             : base(info)
         {
         }

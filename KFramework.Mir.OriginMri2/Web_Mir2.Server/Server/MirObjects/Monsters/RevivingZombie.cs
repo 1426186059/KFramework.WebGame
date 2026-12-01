@@ -17,7 +17,7 @@ namespace Server.MirObjects.Monsters
             get { return (uint)(base.Experience * (100 - (25 * RevivalCount)) / 100); }
         }
 
-        protected internal RevivingZombie(MonsterInfoTable info)
+        protected internal RevivingZombie(MonsterInfoRunItem info)
             : base(info)
         {
             RevivalCount = 0;

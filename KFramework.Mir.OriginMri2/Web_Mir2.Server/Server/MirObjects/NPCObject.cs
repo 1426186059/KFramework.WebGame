@@ -28,7 +28,7 @@ namespace Server.MirObjects
 
         public int ScriptID { get; set; }
 
-        public NPCInfoTable Info;
+        public NPCInfoRunItem Info;
         private const long TurnDelay = 10000, SpeechDelay = 5000;
         public long TurnTime, UsedGoodsTime, VisTime, SpeechTime;
         public bool Visible = true;
@@ -43,7 +43,7 @@ namespace Server.MirObjects
 
         public bool NeedSave;
 
-        public NPCObject(NPCInfoTable info)
+        public NPCObject(NPCInfoRunItem info)
         {
             Info = info;
             NameColour = Color.Lime;

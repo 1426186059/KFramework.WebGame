@@ -14,7 +14,7 @@ namespace Server.MirObjects.Monsters
             get { return 6; }
         }
 
-        protected internal TreeGuardian(MonsterInfoTable info)
+        protected internal TreeGuardian(MonsterInfoRunItem info)
             : base(info)
         {
         }

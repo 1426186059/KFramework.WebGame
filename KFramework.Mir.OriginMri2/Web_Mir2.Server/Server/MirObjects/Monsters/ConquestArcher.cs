@@ -16,7 +16,7 @@ namespace Server.MirObjects.Monsters
             get { return Route.Count > 0 && !Dead && Envir.Time > MoveTime && Envir.Time > ActionTime && Envir.Time > ShockTime; }
         }
 
-        protected internal ConquestArcher(MonsterInfoTable info) 
+        protected internal ConquestArcher(MonsterInfoRunItem info) 
             : base(info) 
         { 
         }

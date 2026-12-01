@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class SandSnail : MonsterObject
     {   
-        protected internal SandSnail(MonsterInfoTable info)
+        protected internal SandSnail(MonsterInfoRunItem info)
             : base(info)
         {
         }

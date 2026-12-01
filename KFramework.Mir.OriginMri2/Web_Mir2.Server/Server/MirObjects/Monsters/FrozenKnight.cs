@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class FrozenKnight : MonsterObject
     {
-        protected internal FrozenKnight(MonsterInfoTable info)
+        protected internal FrozenKnight(MonsterInfoRunItem info)
             : base(info)
         {
         }

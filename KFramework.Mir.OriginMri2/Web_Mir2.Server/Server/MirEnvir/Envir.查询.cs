@@ -1,6 +1,5 @@
 // partial 文件：Envir 类按功能拆分，方法体从原 Envir.cs 原样迁入。
 using ClientPackets;
-using Server.ExcelConfig;
 using Server.Library.MirDatabase;
 using Server.Library.Utils;
 using Server.MirDatabase;
@@ -20,8 +19,8 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
-using Web_Mir2.Shared.ExcelTable_OriginMir2;
+using Web_Mir2.Shared;
+using Server.MirDatabase;
 
 namespace Server.MirEnvir
 {
@@ -42,7 +41,7 @@ namespace Server.MirEnvir
             return MapList.FirstOrDefault(t => t.Info.Title.StartsWith(name, StringComparison.CurrentCultureIgnoreCase) && t.Info.BigMap > 0);
         }
 
-        public MapInfoTable GetMapInfo(int index)
+        public MapInfoRunItem GetMapInfo(int index)
         {
             return MapInfoList.FirstOrDefault(t => t.Index == index);
         }
@@ -66,7 +65,7 @@ namespace Server.MirEnvir
             return Objects.Where(x => x.CurrentMapIndex == map && x.Race == race).ToList();
         }
 
-        public MonsterInfoTable GetMonsterInfo(int index)
+        public MonsterInfoRunItem GetMonsterInfo(int index)
         {
             for (var i = 0; i < MonsterInfoList.Count; i++)
                 if (MonsterInfoList[i].Index == index) return MonsterInfoList[i];
@@ -74,7 +73,7 @@ namespace Server.MirEnvir
             return null;
         }
 
-        public NPCInfoTable GetNPCInfo(int index)
+        public NPCInfoRunItem GetNPCInfo(int index)
         {
             for (var i = 0; i < NPCInfoList.Count; i++)
             {
@@ -85,7 +84,7 @@ namespace Server.MirEnvir
             return null;
         }
 
-        public MonsterInfoTable GetMonsterInfo(int ai, int effect = -1)
+        public MonsterInfoRunItem GetMonsterInfo(int ai, int effect = -1)
         {
             for (var i = 0; i < MonsterInfoList.Count; i++)
                 if (MonsterInfoList[i].AI == ai && (MonsterInfoList[i].Effect == effect || effect < 0)) return MonsterInfoList[i];
@@ -103,7 +102,7 @@ namespace Server.MirEnvir
             return MapList.SelectMany(t1 => t1.NPCs.Where(t => t.Info.GameName.StartsWith(name, StringComparison.CurrentCultureIgnoreCase) && t.Info.ShowOnBigMap)).FirstOrDefault();
         }
 
-        public MonsterInfoTable GetMonsterInfo(int id, bool strict = false)
+        public MonsterInfoRunItem GetMonsterInfo(int id, bool strict = false)
         {
             String monsterName = MonsterInfoList.FirstOrDefault(x => x.Index == id)?.Name;
 
@@ -117,7 +116,7 @@ namespace Server.MirEnvir
             }
         }
 
-        public MonsterInfoTable GetMonsterInfo(string name, bool Strict = false)
+        public MonsterInfoRunItem GetMonsterInfo(string name, bool Strict = false)
         {
             for (var i = 0; i < MonsterInfoList.Count; i++)
             {
@@ -169,7 +168,7 @@ namespace Server.MirEnvir
 
             return null;
         }
-        public ItemInfoTable GetItemInfo(int index)
+        public ItemInfoRunItem GetItemInfo(int index)
         {
             for (var i = 0; i < ItemInfoList.Count; i++)
             {
@@ -221,7 +220,7 @@ namespace Server.MirEnvir
             return rewards.Count > 0;
         }
 
-        public ItemInfoTable GetItemInfo(string name)
+        public ItemInfoRunItem GetItemInfo(string name)
         {
             for (var i = 0; i < ItemInfoList.Count; i++)
             {
@@ -232,7 +231,7 @@ namespace Server.MirEnvir
             return null;
         }
 
-        public ItemInfoTable GetBook(short Skill)
+        public ItemInfoRunItem GetBook(short Skill)
         {
             for (var i = 0; i < ItemInfoList.Count; i++)
             {

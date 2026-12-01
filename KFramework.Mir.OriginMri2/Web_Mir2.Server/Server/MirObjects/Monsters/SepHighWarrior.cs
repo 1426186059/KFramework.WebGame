@@ -15,7 +15,7 @@ namespace Server.MirObjects.Monsters
         public byte AttackRange = 1;
         public bool Summoned;
 
-        protected internal SepHighWarrior(MonsterInfoTable info)
+        protected internal SepHighWarrior(MonsterInfoRunItem info)
             : base(info)
         {
         }

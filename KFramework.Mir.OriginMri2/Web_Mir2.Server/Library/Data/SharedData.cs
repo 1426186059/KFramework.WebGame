@@ -1,3 +1,4 @@
+using Server.MirDatabase;
 using System.Drawing;
 
 public class SelectInfo
@@ -67,7 +68,7 @@ public class RankCharacterInfo
 
 public class QuestItemReward
 {
-    public ItemInfoTable Item { get; set; }
+    public ItemInfoRunItem Item { get; set; }
     public ushort Count { get; set; } = 1;
 
     // 原始传奇 box 奖励的职业限制：0=不限，1=战士，2=法师，3=道士（MirClass + 1）。
@@ -78,7 +79,7 @@ public class QuestItemReward
 
     public QuestItemReward(BinaryReader reader)
     {
-        Item = new ItemInfoTable(reader);
+        Item = new ItemInfoRunItem(reader);
         Count = reader.ReadUInt16();
     }
 

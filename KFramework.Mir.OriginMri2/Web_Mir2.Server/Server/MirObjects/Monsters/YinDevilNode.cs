@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     {
         protected override bool CanMove { get { return false; } }
 
-        protected internal YinDevilNode(MonsterInfoTable info) 
+        protected internal YinDevilNode(MonsterInfoRunItem info) 
             : base(info)
         {
         }

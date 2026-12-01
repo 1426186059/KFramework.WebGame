@@ -15,7 +15,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal MinotaurKing(MonsterInfoTable info)
+        protected internal MinotaurKing(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -1,9 +1,9 @@
 using System.Drawing;
-﻿using Server.MirEnvir;
+using Server.MirEnvir;
 
-namespace Server.ExcelConfig
+namespace Server.MirDatabase
 {
-    public class ConquestInfoTable
+    public class ConquestInfoRunItem
     {
         public int Index { get; set; }
         public bool FullMap { get; set; }
@@ -48,9 +48,9 @@ namespace Server.ExcelConfig
         public List<ConquestFlagInfo> ControlPoints { get; set; } = new List<ConquestFlagInfo>();
         public int ControlPointIndex { get; set; }
 
-        public ConquestInfoTable() { }
+        public ConquestInfoRunItem() { }
 
-        public ConquestInfoTable(BinaryReader reader)
+        public ConquestInfoRunItem(BinaryReader reader)
         {
             Index = reader.ReadInt32();
 

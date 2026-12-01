@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -36,7 +36,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal DigOutZombie(MonsterInfoTable info)
+        protected internal DigOutZombie(MonsterInfoRunItem info)
             : base(info)
         {
             Visible = false;

@@ -2,8 +2,7 @@
 // LoadExcelConfig → LoadMyExcelConfig（我们自己的 ExcelConfig/*.json）
 //                → LoadOriginMir2Configs（原始传奇 0config~5config 六个分片，先全加载再派生索引）
 //                → PostLoadExcelConfig。只由运行时实例调用。
-using Web_Mir2.Shared.ExcelTable_OriginMir2;
-using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
+using Web_Mir2.Shared;
 using Server.MirDatabase;
 using Server.MirObjects;
 using Shared.Helpers;
@@ -29,7 +28,7 @@ namespace Server.MirEnvir
         {
             try
             {
-                // 本地配置表目录：Web_Mir2.Server.Version/ExcelConfig/（ItemInfoTable/MonsterInfoTable/.../Meta 等 *.json）
+                // 本地配置表目录：Web_Mir2.Server.Version/ExcelConfig/（ItemInfoRunItem/MonsterInfoRunItem/.../Meta 等 *.json）
                 string baseDir = Settings.ExcelConfigPath;
                 if (!Directory.Exists(baseDir))
                 {
@@ -69,16 +68,16 @@ namespace Server.MirEnvir
         /// <summary>加载我们自己的 ExcelConfig/*.json 表（Item/Monster/NPC/Quest/Magic/Shop 等）。</summary>
         private void LoadMyExcelConfig(string baseDir)
         {
-            MapInfoList = JsonTool.FromJson<List<MapInfoTable>>(
-                NormalizeMapInfoJson(File.ReadAllText(Path.Combine(Settings.MapPath, "MapInfo_Fix.json"))), MapInfoJsonOptions) ?? new List<MapInfoTable>();
+            MapInfoList = JsonTool.FromJson<List<MapInfoRunItem>>(
+                NormalizeMapInfoJson(File.ReadAllText(Path.Combine(Settings.MapPath, "MapInfo_Fix.json"))), MapInfoJsonOptions) ?? new List<MapInfoRunItem>();
             // SafeZoneInfo.Info 已 [JsonIgnore]，反序列化后手动挂回所属地图（SetBind 依赖 szi.Info.Index）。
-            foreach (MapInfoTable mi in MapInfoList)
+            foreach (MapInfoRunItem mi in MapInfoList)
                 foreach (SafeZoneInfo sz in mi.SafeZones)
                     sz.Info = mi;
 
-            ItemInfoList = LoadConfigList<ItemInfoTable>(baseDir, "ItemInfo.json");
-            MonsterInfoList = LoadConfigList<MonsterInfoTable>(baseDir, "MonsterInfo.json");
-            NPCInfoList = LoadConfigList<NPCInfoTable>(baseDir, "NPCInfo.json");
+            ItemInfoList = LoadConfigList<ItemInfoRunItem>(baseDir, "ItemInfo.json");
+            MonsterInfoList = LoadConfigList<MonsterInfoRunItem>(baseDir, "MonsterInfo.json");
+            NPCInfoList = LoadConfigList<NPCInfoRunItem>(baseDir, "NPCInfo.json");
             // NameUI 为空时默认等于 Name（界面显示名），需显式配置的（重名 NPC）以配置为准。
             foreach (var npc in NPCInfoList) if (string.IsNullOrEmpty(npc.NameUI)) npc.NameUI = npc.Name;
 
@@ -87,17 +86,17 @@ namespace Server.MirEnvir
             // JSON 只提供静态配置，运行数据由 QuestInfoRunItem.LoadInfo() 重建。
             foreach (var quest in QuestInfoList) quest.LoadInfo();
 
-            DragonInfoTable = LoadConfig<DragonInfoTable>(baseDir, "DragonInfo.json");
+            DragonInfoRunItem = LoadConfig<DragonInfoRunItem>(baseDir, "DragonInfo.json");
             // 技能表不再读 MagicInfo.json：由 LoadOriginMir2Configs 直接持有原始 5config.skill 记录。
             // 原始传奇技能书映射：物品 id → 技能/目标等级（构建期从 1config.item 导出）。
-            SkillBookInfoTable.BuildIndex(LoadConfigList<SkillBookInfoTable>(baseDir, "SkillBookInfo.json"));
+            SkillBookInfoRunItem.BuildIndex(LoadConfigList<SkillBookInfoRunItem>(baseDir, "SkillBookInfo.json"));
 
             if (LoadVersion >= 63)
-                GameShopList = LoadConfigList<GameShopItemTable>(baseDir, "GameShopItem.json");
+                GameShopList = LoadConfigList<GameShopItemRunItem>(baseDir, "GameShopItem.json");
             if (LoadVersion >= 66)
-                ConquestInfoList = LoadConfigList<ConquestInfoTable>(baseDir, "ConquestInfo.json");
+                ConquestInfoList = LoadConfigList<ConquestInfoRunItem>(baseDir, "ConquestInfo.json");
             if (LoadVersion > 67)
-                RespawnTick = LoadConfig<RespawnTimerTable>(baseDir, "RespawnTimer.json");
+                RespawnTick = LoadConfig<RespawnTimerRunItem>(baseDir, "RespawnTimer.json");
         }
 
         /// <summary>
@@ -354,7 +353,7 @@ namespace Server.MirEnvir
                     continue;
                 }
 
-                ItemInfoTable info = GetItemInfo(itemIndex);
+                ItemInfoRunItem info = GetItemInfo(itemIndex);
                 if (info == null) continue;
 
                 UserItem item = CreateShopItem(info, (ulong)(storeId * 100000L + rec.id));
@@ -406,7 +405,7 @@ namespace Server.MirEnvir
             public int customVersion { get; set; }
         }
 
-        // MapInfoTable 不再使用 ReferenceHandler.Preserve：SafeZoneInfo.Info 已用 [JsonIgnore] 排除，
+        // MapInfoRunItem 不再使用 ReferenceHandler.Preserve：SafeZoneInfo.Info 已用 [JsonIgnore] 排除，
         // 因此文件里不再出现 $id/$ref/$values 元数据（编辑器曾误把 $id 写成数字导致加载失败）。
         private static readonly JsonSerializerOptions MapInfoJsonOptions = new JsonSerializerOptions
         {

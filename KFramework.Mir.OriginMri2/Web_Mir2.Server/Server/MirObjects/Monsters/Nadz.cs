@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class Nadz : MonsterObject
     {
-        protected internal Nadz(MonsterInfoTable info)
+        protected internal Nadz(MonsterInfoRunItem info)
             : base(info)
         {
         }

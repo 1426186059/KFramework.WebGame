@@ -1,3 +1,4 @@
+using Server.MirDatabase;
 using System.Drawing;
 using System.IO.Compression;
 using System.Runtime.Serialization.Formatters.Binary;
@@ -355,7 +356,7 @@ public static class Functions
                 return dir;
         }
     }
-    public static ItemInfoTable GetRealItem(ItemInfoTable Origin, ushort Level, MirClass job, List<ItemInfoTable> ItemList)
+    public static ItemInfoRunItem GetRealItem(ItemInfoRunItem Origin, ushort Level, MirClass job, List<ItemInfoRunItem> ItemList)
     {
         if (Origin.ClassBased && Origin.LevelBased)
             return GetClassAndLevelBasedItem(Origin, job, Level, ItemList);
@@ -365,23 +366,23 @@ public static class Functions
             return GetLevelBasedItem(Origin, Level, ItemList);
         return Origin;
     }
-    public static ItemInfoTable GetLevelBasedItem(ItemInfoTable Origin, ushort level, List<ItemInfoTable> ItemList)
+    public static ItemInfoRunItem GetLevelBasedItem(ItemInfoRunItem Origin, ushort level, List<ItemInfoRunItem> ItemList)
     {
-        ItemInfoTable output = Origin;
+        ItemInfoRunItem output = Origin;
         for (int i = 0; i < ItemList.Count; i++)
         {
-            ItemInfoTable info = ItemList[i];
+            ItemInfoRunItem info = ItemList[i];
             if (info.Name.StartsWith(Origin.Name))
                 if ((info.RequiredType == RequiredType.Level) && (info.RequiredAmount <= level) && (output.RequiredAmount < info.RequiredAmount) && (Origin.RequiredGender == info.RequiredGender))
                     output = info;
         }
         return output;
     }
-    public static ItemInfoTable GetClassBasedItem(ItemInfoTable Origin, MirClass job, List<ItemInfoTable> ItemList)
+    public static ItemInfoRunItem GetClassBasedItem(ItemInfoRunItem Origin, MirClass job, List<ItemInfoRunItem> ItemList)
     {
         for (int i = 0; i < ItemList.Count; i++)
         {
-            ItemInfoTable info = ItemList[i];
+            ItemInfoRunItem info = ItemList[i];
             if (info.Name.StartsWith(Origin.Name))
                 if (((byte)info.RequiredClass == (1 << (byte)job)) && (Origin.RequiredGender == info.RequiredGender))
                     return info;
@@ -389,12 +390,12 @@ public static class Functions
         return Origin;
     }
 
-    public static ItemInfoTable GetClassAndLevelBasedItem(ItemInfoTable Origin, MirClass job, ushort level, List<ItemInfoTable> ItemList)
+    public static ItemInfoRunItem GetClassAndLevelBasedItem(ItemInfoRunItem Origin, MirClass job, ushort level, List<ItemInfoRunItem> ItemList)
     {
-        ItemInfoTable output = Origin;
+        ItemInfoRunItem output = Origin;
         for (int i = 0; i < ItemList.Count; i++)
         {
-            ItemInfoTable info = ItemList[i];
+            ItemInfoRunItem info = ItemList[i];
             if (info.Name.StartsWith(Origin.Name))
                 if ((byte)info.RequiredClass == (1 << (byte)job))
                     if ((info.RequiredType == RequiredType.Level) && (info.RequiredAmount <= level) && (output.RequiredAmount <= info.RequiredAmount) && (Origin.RequiredGender == info.RequiredGender))

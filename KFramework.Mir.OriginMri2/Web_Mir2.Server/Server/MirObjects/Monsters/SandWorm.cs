@@ -7,7 +7,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class SandWorm : SpittingSpider
     {
-        protected internal SandWorm(MonsterInfoTable info)
+        protected internal SandWorm(MonsterInfoRunItem info)
             : base(info)
         {
         }

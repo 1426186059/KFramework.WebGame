@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 
 namespace Server.MirObjects.Monsters
@@ -38,7 +38,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal CastleGate(MonsterInfoTable info)
+        protected internal CastleGate(MonsterInfoRunItem info)
             : base(info)
         {
             Closed = true;
@@ -51,7 +51,7 @@ namespace Server.MirObjects.Monsters
 
             if (BlockArray == null) return;
 
-            MonsterInfoTable bInfo = new MonsterInfoTable
+            MonsterInfoRunItem bInfo = new MonsterInfoRunItem
             {
                 Image = Monster.EvilMirBody,
                 CanTame = false,

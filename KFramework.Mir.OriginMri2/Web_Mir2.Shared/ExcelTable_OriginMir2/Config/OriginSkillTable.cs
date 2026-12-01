@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     // 5config.skill：技能表，key = 技能 id（Spell id）。
     public class OriginSkillTable

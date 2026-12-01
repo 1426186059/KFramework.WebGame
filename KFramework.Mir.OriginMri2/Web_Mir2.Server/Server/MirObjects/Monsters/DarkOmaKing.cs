@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -21,7 +21,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal DarkOmaKing(MonsterInfoTable info) 
+        protected internal DarkOmaKing(MonsterInfoRunItem info) 
             : base(info)
         {
             _MassThunderTime = Envir.Time + 10000;

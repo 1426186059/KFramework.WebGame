@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using S = ServerPackets;
 
 namespace Server.MirObjects.Monsters
@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
         public long PullTime;
         public bool Range;
 
-        protected internal Khazard(MonsterInfoTable info)
+        protected internal Khazard(MonsterInfoRunItem info)
             : base(info)
         {
             PullTime = Envir.Time;

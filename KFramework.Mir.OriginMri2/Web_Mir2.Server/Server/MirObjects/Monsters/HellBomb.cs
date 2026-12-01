@@ -14,7 +14,7 @@ namespace Server.MirObjects.Monsters
         protected override bool CanMove { get { return false; } }
         protected override bool CanRegen { get { return false; } }
 
-        protected internal HellBomb(MonsterInfoTable info)
+        protected internal HellBomb(MonsterInfoRunItem info)
             : base(info)
         {
             ExplosionTime = Envir.Time + (10 * Settings.Second);

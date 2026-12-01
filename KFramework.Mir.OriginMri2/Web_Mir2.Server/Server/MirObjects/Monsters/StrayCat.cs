@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class StrayCat : MonsterObject
     {
-        protected internal StrayCat(MonsterInfoTable info)
+        protected internal StrayCat(MonsterInfoRunItem info)
             : base(info)
         {
         }

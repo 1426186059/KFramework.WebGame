@@ -7,7 +7,7 @@ namespace Server
     {
         public Envir Envir => SMain.EditEnvir;
 
-        private ConquestInfoTable selectedConquest;
+        private ConquestInfoRunItem selectedConquest;
         private ConquestArcherInfo selectedArcher;
         private ConquestGateInfo selectedGate;
         private ConquestWallInfo selectedWall;
@@ -198,7 +198,7 @@ namespace Server
                 }
             }
 
-            selectedConquest = (ConquestInfoTable)ConquestInfoListBox.SelectedItem;
+            selectedConquest = (ConquestInfoRunItem)ConquestInfoListBox.SelectedItem;
 
             if (selectedConquest != null)
             {
@@ -321,7 +321,7 @@ namespace Server
 
         private void AddConq_button_Click(object sender, EventArgs e)
         {
-            Envir.ConquestInfoList.Add(new ConquestInfoTable { Index = ++Envir.ConquestIndex, Location = new Point(0, 0), Size = 10, Name = "Conquest Wall", MapIndex = 1, PalaceIndex = 2});
+            Envir.ConquestInfoList.Add(new ConquestInfoRunItem { Index = ++Envir.ConquestIndex, Location = new Point(0, 0), Size = 10, Name = "Conquest Wall", MapIndex = 1, PalaceIndex = 2});
             UpdateInterface();
         }
 
@@ -350,7 +350,7 @@ namespace Server
         {
             if (selectedConquest != null && ExtraMaps_combo.SelectedIndex != -1)
             {
-                MapInfoTable temp = (MapInfoTable)ExtraMaps_combo.SelectedItem;
+                MapInfoRunItem temp = (MapInfoRunItem)ExtraMaps_combo.SelectedItem;
                 selectedConquest.ExtraMaps.Add(temp.Index);
                 UpdateInterface();
             }
@@ -463,7 +463,7 @@ namespace Server
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
 
-            MapInfoTable temp = (MapInfoTable)ConquestMap_combo.SelectedItem;
+            MapInfoRunItem temp = (MapInfoRunItem)ConquestMap_combo.SelectedItem;
             selectedConquest.MapIndex = temp.Index;
         }
 
@@ -472,7 +472,7 @@ namespace Server
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
 
-            MapInfoTable temp = (MapInfoTable)PalaceMap_combo.SelectedItem;
+            MapInfoRunItem temp = (MapInfoRunItem)PalaceMap_combo.SelectedItem;
             selectedConquest.PalaceIndex = temp.Index;
         }
 
@@ -481,7 +481,7 @@ namespace Server
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
 
-            MonsterInfoTable temp = (MonsterInfoTable)ArcherIndex_combo.SelectedItem;
+            MonsterInfoRunItem temp = (MonsterInfoRunItem)ArcherIndex_combo.SelectedItem;
             selectedArcher.MobIndex = temp.Index;
         }
 
@@ -537,7 +537,7 @@ namespace Server
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
 
-            MonsterInfoTable temp = (MonsterInfoTable)GateIndex_combo.SelectedItem;
+            MonsterInfoRunItem temp = (MonsterInfoRunItem)GateIndex_combo.SelectedItem;
             selectedGate.MobIndex = temp.Index;
         }
 
@@ -586,7 +586,7 @@ namespace Server
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
 
-            MonsterInfoTable temp = (MonsterInfoTable)WallIndex_combo.SelectedItem;
+            MonsterInfoRunItem temp = (MonsterInfoRunItem)WallIndex_combo.SelectedItem;
             selectedWall.MobIndex = temp.Index;
         }
 
@@ -787,7 +787,7 @@ namespace Server
         {
             if (selectedConquest == null) return;
             if (Maps_listbox.SelectedItem != null)
-                selectedConquest.ExtraMaps.Remove(((MapInfoTable)Maps_listbox.SelectedItem).Index);
+                selectedConquest.ExtraMaps.Remove(((MapInfoRunItem)Maps_listbox.SelectedItem).Index);
 
             UpdateInterface(); 
         }
@@ -974,7 +974,7 @@ namespace Server
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
 
-            MonsterInfoTable temp = (MonsterInfoTable)SiegeIndex_combo.SelectedItem;
+            MonsterInfoRunItem temp = (MonsterInfoRunItem)SiegeIndex_combo.SelectedItem;
             selectedSiege.MobIndex = temp.Index;
         }
 

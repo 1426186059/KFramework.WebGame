@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     public class CargoBox : MonsterObject
     {
         protected override bool CanMove { get { return false; } }
-        protected internal CargoBox(MonsterInfoTable info)
+        protected internal CargoBox(MonsterInfoRunItem info)
             : base(info)
         {
         }

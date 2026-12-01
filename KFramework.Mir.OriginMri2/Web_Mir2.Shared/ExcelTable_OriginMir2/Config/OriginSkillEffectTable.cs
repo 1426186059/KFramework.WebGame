@@ -3,7 +3,7 @@
 // buff 常驻特效走 bufferEffects 表（efftype=1），不要混用。
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     public class OriginSkillEffectTable
     {

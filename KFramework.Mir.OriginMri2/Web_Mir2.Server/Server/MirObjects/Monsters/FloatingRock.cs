@@ -3,6 +3,7 @@ using System.Drawing;
 using Server.MirEnvir;
 using S = ServerPackets;
 using Shared.Extensions;
+using Server.MirDatabase;
 
 namespace Server.MirObjects.Monsters
 {
@@ -13,7 +14,7 @@ namespace Server.MirObjects.Monsters
     {
         protected override bool CanMove { get { return false; } }
 
-        protected internal FloatingRock(MonsterInfoTable info)
+        protected internal FloatingRock(MonsterInfoRunItem info)
             : base(info)
         {
         }

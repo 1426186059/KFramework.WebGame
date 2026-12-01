@@ -18,7 +18,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal AxeSkeleton(MonsterInfoTable info)
+        protected internal AxeSkeleton(MonsterInfoRunItem info)
             : base(info)
         {
         }

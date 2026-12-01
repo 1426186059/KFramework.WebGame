@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
         protected override bool CanAttack { get { return false; } }
         protected override bool CanRegen { get { return false; } }
 
-        protected internal BoulderSpirit(MonsterInfoTable info)
+        protected internal BoulderSpirit(MonsterInfoRunItem info)
             : base(info)
         {
         }

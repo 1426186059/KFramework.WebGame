@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirObjects;
 using Server.MirObjects.Monsters;
 
@@ -54,10 +54,10 @@ namespace Server.MirEnvir
         };
 
 
-        public DragonInfoTable Info;
+        public DragonInfoRunItem Info;
         public MonsterObject LinkedMonster;
 
-        public Dragon(DragonInfoTable info)
+        public Dragon(DragonInfoRunItem info)
         {
             Info = info;
         }
@@ -65,7 +65,7 @@ namespace Server.MirEnvir
         {
             try
             {
-                MonsterInfoTable info = Envir.GetMonsterInfo(Info.MonsterName);
+                MonsterInfoRunItem info = Envir.GetMonsterInfo(Info.MonsterName);
                 if (info == null)
                 {
                     MessageQueue.Enqueue("Failed to load Dragon (bad monster name): " + Info.MonsterName);
@@ -95,7 +95,7 @@ namespace Server.MirEnvir
                             mob.DragonLink = true;
                         }
                     }
-                    MonsterInfoTable bodyinfo = Envir.GetMonsterInfo(Info.BodyName);
+                    MonsterInfoRunItem bodyinfo = Envir.GetMonsterInfo(Info.BodyName);
                     if (bodyinfo != null)
                     {
                         MonsterObject bodymob;
@@ -153,11 +153,11 @@ namespace Server.MirEnvir
             if (level > Info.Drops.Length) return;
             if (Info.Drops[level - 1] == null) return;
             if (LinkedMonster == null) return;
-            List<DragonInfoTable.DropInfo> droplist = new List<DragonInfoTable.DropInfo>(Info.Drops[level - 1]);
+            List<DragonInfoRunItem.DropInfo> droplist = new List<DragonInfoRunItem.DropInfo>(Info.Drops[level - 1]);
 
             for (int i = 0; i < droplist.Count; i++)
             {
-                DragonInfoTable.DropInfo drop = droplist[i];
+                DragonInfoRunItem.DropInfo drop = droplist[i];
 
                 int rate = (int)(drop.Chance / Settings.DropRate); if (rate < 1) rate = 1;
                 if (Envir.Random.Next(rate) != 0) continue;

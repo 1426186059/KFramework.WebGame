@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class FrozenZombie : MonsterObject
     {
-        protected internal FrozenZombie(MonsterInfoTable info)
+        protected internal FrozenZombie(MonsterInfoRunItem info)
             : base(info)
         {
         }

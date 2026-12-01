@@ -1,4 +1,5 @@
 using System.Globalization;
+using Server.MirDatabase;
 using Server.Library.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
@@ -247,7 +248,7 @@ namespace Server
             }
             else
             {
-                Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].Item = (ItemInfoTable)GuildItemNamecomboBox.SelectedItem;
+                Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].Item = (ItemInfoRunItem)GuildItemNamecomboBox.SelectedItem;
                 Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].ItemName = Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].Item.Name;
             }
             UpdateGuildInterface();

@@ -28,7 +28,7 @@ namespace Server.MirObjects.Monsters
             }
         }
 
-        protected internal EvilCentipede(MonsterInfoTable info)
+        protected internal EvilCentipede(MonsterInfoRunItem info)
             : base(info)
         {
             Visible = false;

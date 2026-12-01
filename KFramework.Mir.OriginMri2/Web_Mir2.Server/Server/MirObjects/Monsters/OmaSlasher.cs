@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class OmaSlasher : MonsterObject
     {
-        protected internal OmaSlasher(MonsterInfoTable info)
+        protected internal OmaSlasher(MonsterInfoRunItem info)
             : base(info)
         {
         }

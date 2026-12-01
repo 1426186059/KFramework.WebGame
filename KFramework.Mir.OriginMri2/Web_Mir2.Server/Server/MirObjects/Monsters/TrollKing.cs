@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
         public long FearTime;
         public byte AttackRange = 7;
 
-        protected internal TrollKing(MonsterInfoTable info)
+        protected internal TrollKing(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -1,3 +1,4 @@
+using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
 
@@ -30,7 +31,7 @@ namespace Server.MirDatabase
 
         public RecipeInfo(string name)
         {
-            ItemInfoTable itemInfo = Envir.GetItemInfo(name);
+            ItemInfoRunItem itemInfo = Envir.GetItemInfo(name);
             if (itemInfo == null)
             {
                 MessageQueue.Enqueue(string.Format("Could not find Item: {0}", name));
@@ -94,7 +95,7 @@ namespace Server.MirDatabase
                         {
                             var data = lines[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
-                            ItemInfoTable info = Envir.GetItemInfo(data[0]);
+                            ItemInfoRunItem info = Envir.GetItemInfo(data[0]);
 
                             if (info == null)
                             {
@@ -111,7 +112,7 @@ namespace Server.MirDatabase
                         {
                             var data = lines[i].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
 
-                            ItemInfoTable info = Envir.GetItemInfo(data[0]);
+                            ItemInfoRunItem info = Envir.GetItemInfo(data[0]);
 
                             if (info == null)
                             {

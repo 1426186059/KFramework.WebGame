@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class BlueSoul : AxeSkeleton
     {
-        protected internal BlueSoul(MonsterInfoTable info)
+        protected internal BlueSoul(MonsterInfoRunItem info)
             : base(info)
         {
         }

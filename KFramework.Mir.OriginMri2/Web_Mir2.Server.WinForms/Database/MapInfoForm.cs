@@ -8,12 +8,12 @@ namespace Server
     {
         public Envir Envir => SMain.EditEnvir;
 
-        private List<MapInfoTable> _selectedMapInfos;
+        private List<MapInfoRunItem> _selectedMapInfos;
         private List<SafeZoneInfo> _selectedSafeZoneInfos;
         private List<RespawnInfo> _selectedRespawnInfos;
         private List<MovementInfo> _selectedMovementInfos;
         private List<MineZone> _selectedMineZones;
-        private MapInfoTable _info;
+        private MapInfoRunItem _info;
 
         public MapInfoForm()
         {
@@ -27,7 +27,7 @@ namespace Server
 
             LightsComboBox.Items.AddRange(Enum.GetValues(typeof(LightSetting)).Cast<object>().ToArray());
 
-            List<MonsterInfoTable> monsterInfoItems = new();
+            List<MonsterInfoRunItem> monsterInfoItems = new();
             Envir.MonsterInfoList.ForEach(x => monsterInfoItems.Add(x));
             MonsterInfoComboBox.DataSource = monsterInfoItems;
 
@@ -50,7 +50,7 @@ namespace Server
 
             if (refresh || MapInfoListBox.Items.Count != Envir.MapInfoList.Count)
             {
-                MapInfoTable selectedMap = MapInfoListBox.SelectedItem as MapInfoTable;
+                MapInfoRunItem selectedMap = MapInfoListBox.SelectedItem as MapInfoRunItem;
 
                 MapInfoListBox.Items.Clear();
                 DestMapComboBox.Items.Clear();
@@ -73,7 +73,7 @@ namespace Server
             }
             MapInfoListBox.SelectedIndexChanged += MapInfoListBox_SelectedIndexChanged;
 
-            _selectedMapInfos = MapInfoListBox.SelectedItems.Cast<MapInfoTable>().ToList();
+            _selectedMapInfos = MapInfoListBox.SelectedItems.Cast<MapInfoRunItem>().ToList();
 
             if (_selectedMapInfos == null || _selectedMapInfos.Count == 0)
             {
@@ -120,7 +120,7 @@ namespace Server
             }
 
 
-            MapInfoTable mi = _selectedMapInfos[0];
+            MapInfoRunItem mi = _selectedMapInfos[0];
 
             MapTabs.Enabled = true;
 
@@ -672,7 +672,7 @@ namespace Server
             MZListlistBox.Items.Clear();
             lstParticles.SelectedItems.Clear();
 
-            _selectedMapInfos = MapInfoListBox.SelectedItems.Cast<MapInfoTable>().ToList();
+            _selectedMapInfos = MapInfoListBox.SelectedItems.Cast<MapInfoRunItem>().ToList();
 
             if (_selectedMapInfos == null || _selectedMapInfos.Count == 0)
             {
@@ -851,7 +851,7 @@ namespace Server
         {
             if (ActiveControl != sender) return;
 
-            MonsterInfoTable info = MonsterInfoComboBox.SelectedItem as MonsterInfoTable;
+            MonsterInfoRunItem info = MonsterInfoComboBox.SelectedItem as MonsterInfoRunItem;
 
             if (info == null) return;
 
@@ -1147,7 +1147,7 @@ namespace Server
         {
             if (ActiveControl != sender) return;
 
-            MapInfoTable info = DestMapComboBox.SelectedItem as MapInfoTable;
+            MapInfoRunItem info = DestMapComboBox.SelectedItem as MapInfoRunItem;
 
             if (info == null) return;
 
@@ -1193,7 +1193,7 @@ namespace Server
 
 
             for (int i = 1; i < maps.Length; i++)
-                MapInfoTable.FromText(maps[i]);
+                MapInfoRunItem.FromText(maps[i]);
 
             UpdateInterface();
         }
@@ -1570,7 +1570,7 @@ namespace Server
             }
             MessageBox.Show("Map Info Export Complete");
         }
-        private String PrintMapAttributes(MapInfoTable map)
+        private String PrintMapAttributes(MapInfoRunItem map)
         {
             string textOut = string.Empty;
             if (map.NoTeleport) textOut += " NOTELEPORT";
@@ -1662,7 +1662,7 @@ namespace Server
                 {
                     for (int j = 0; j < _selectedMapInfos[i].Respawns.Count; j++)
                     {
-                        MonsterInfoTable mob = Envir.GetMonsterInfo(_selectedMapInfos[i].Respawns[j].MonsterIndex);
+                        MonsterInfoRunItem mob = Envir.GetMonsterInfo(_selectedMapInfos[i].Respawns[j].MonsterIndex);
 
                         if (mob == null) continue;
 
@@ -1689,12 +1689,12 @@ namespace Server
                 return;
 
             MirForms.VisualMapInfo.VForm VForm = new MirForms.VisualMapInfo.VForm();
-            MirForms.VisualMapInfo.Class.VisualizerGlobal.MapInfoTable = _selectedMapInfos[0];
+            MirForms.VisualMapInfo.Class.VisualizerGlobal.MapInfoRunItem = _selectedMapInfos[0];
             VForm.FormClosed += VForm_Disposed;
 
             VForm.ShowDialog();
 
-            _selectedMapInfos[0] = MirForms.VisualMapInfo.Class.VisualizerGlobal.MapInfoTable;
+            _selectedMapInfos[0] = MirForms.VisualMapInfo.Class.VisualizerGlobal.MapInfoRunItem;
             UpdateMineZoneInterface();
             UpdateRespawnInterface();
         }
@@ -1833,7 +1833,7 @@ namespace Server
 
                 if (cmb.SelectedIndex >= 0)
                 {
-                    ConquestInfoTable info = Envir.ConquestInfoList.FirstOrDefault(x => x.Name == ConquestComboBox.SelectedItem.ToString());
+                    ConquestInfoRunItem info = Envir.ConquestInfoList.FirstOrDefault(x => x.Name == ConquestComboBox.SelectedItem.ToString());
 
                     if (info != null)
                     {

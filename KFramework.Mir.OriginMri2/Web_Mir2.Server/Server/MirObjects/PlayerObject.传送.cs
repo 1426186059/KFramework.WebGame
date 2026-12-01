@@ -1,6 +1,5 @@
 // partial 文件：原始传奇传送员（net.DeliverModel.ins().send1(deliverId)）的服务端实现。
-using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
-using Server.ExcelConfig;
+using Web_Mir2.Shared;
 using Server.MirEnvir;
 using System.Drawing;
 using System.Text.Json;

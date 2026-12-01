@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     class FrozenMiner : MonsterObject
     {
 
-        protected internal FrozenMiner(MonsterInfoTable info)
+        protected internal FrozenMiner(MonsterInfoRunItem info)
             : base(info)
         {
         }

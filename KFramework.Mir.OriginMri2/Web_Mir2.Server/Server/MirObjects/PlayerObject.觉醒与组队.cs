@@ -7,6 +7,7 @@ using Server.MirNetwork;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
@@ -161,7 +162,7 @@ namespace Server.MirObjects
 
                 if (Info.Gold >= item.DisassemblePrice())
                 {
-                    List<ItemInfoTable> dropList = new List<ItemInfoTable>();
+                    List<ItemInfoRunItem> dropList = new List<ItemInfoRunItem>();
                     foreach (DropInfo drop in Envir.AwakeningDrops)
                     {
                         if (drop.Item.Grade == item.Info.Grade - 1 ||
@@ -277,9 +278,9 @@ namespace Server.MirObjects
                             idx++;
                         }
 
-                        ItemInfoTable[] materials = new ItemInfoTable[2];
+                        ItemInfoRunItem[] materials = new ItemInfoRunItem[2];
 
-                        foreach (ItemInfoTable info in Envir.ItemInfoList)
+                        foreach (ItemInfoRunItem info in Envir.ItemInfoList)
                         {
                             if (item.Info.Grade == info.Grade &&
                                 info.Type == ItemType.Awakening)

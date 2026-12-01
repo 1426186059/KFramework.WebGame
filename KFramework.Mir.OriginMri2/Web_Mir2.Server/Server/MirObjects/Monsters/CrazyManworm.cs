@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class CrazyManworm : MonsterObject
     {
-        protected internal CrazyManworm(MonsterInfoTable info)
+        protected internal CrazyManworm(MonsterInfoRunItem info)
             : base(info)
         {
         }

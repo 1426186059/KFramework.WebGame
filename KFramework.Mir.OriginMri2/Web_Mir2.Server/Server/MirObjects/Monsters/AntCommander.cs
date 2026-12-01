@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class AntCommander : MonsterObject
     {
-        protected internal AntCommander(MonsterInfoTable info)
+        protected internal AntCommander(MonsterInfoRunItem info)
             : base(info)
         {
         }

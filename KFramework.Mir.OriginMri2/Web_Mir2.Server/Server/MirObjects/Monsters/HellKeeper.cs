@@ -13,7 +13,7 @@ namespace Server.MirObjects.Monsters
         protected override bool CanRegen { get { return false; } }
         
 
-        protected internal HellKeeper(MonsterInfoTable info) : base(info)
+        protected internal HellKeeper(MonsterInfoRunItem info) : base(info)
         {
             Direction = MirDirection.Up;
         }

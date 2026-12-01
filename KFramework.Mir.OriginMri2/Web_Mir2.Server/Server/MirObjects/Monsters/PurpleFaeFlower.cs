@@ -11,7 +11,7 @@ namespace Server.MirObjects.Monsters
     {
         protected override bool CanMove { get { return false; } }
 
-        protected internal PurpleFaeFlower(MonsterInfoTable info)
+        protected internal PurpleFaeFlower(MonsterInfoRunItem info)
             : base(info)
         {
         }

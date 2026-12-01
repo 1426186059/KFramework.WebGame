@@ -6,12 +6,13 @@ using Server.MirObjects.Monsters;
 using System.Diagnostics.Eventing.Reader;
 using Shared;
 using S = ServerPackets;
+using Server.MirDatabase;
 
 namespace Server.MirObjects
 {
     public class MonsterObject : MapObject
     {
-        public static MonsterObject GetMonster(MonsterInfoTable info)
+        public static MonsterObject GetMonster(MonsterInfoRunItem info)
         {
             if (info == null) return null;
 
@@ -500,7 +501,7 @@ namespace Server.MirObjects
         
         public virtual bool IgnoresNoPetRestriction => false;
         
-        public MonsterInfoTable Info;
+        public MonsterInfoRunItem Info;
         public MapRespawn Respawn;
         public MonsterType MonsterType { get; private set; } = MonsterType.Normal;
         private long NextRecallTime;
@@ -670,7 +671,7 @@ namespace Server.MirObjects
                     (!CurrentPoison.HasFlag(PoisonType.Stun) || (Info.Light == 10 || Info.Light == 5));
             }
         }
-        protected internal MonsterObject(MonsterInfoTable info)
+        protected internal MonsterObject(MonsterInfoRunItem info)
         {
             Info = info;
 

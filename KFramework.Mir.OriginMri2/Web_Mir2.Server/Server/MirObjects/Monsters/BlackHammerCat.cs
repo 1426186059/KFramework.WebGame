@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class BlackHammerCat : MonsterObject
     {
-        protected internal BlackHammerCat(MonsterInfoTable info)
+        protected internal BlackHammerCat(MonsterInfoRunItem info)
             : base(info)
         {
         }

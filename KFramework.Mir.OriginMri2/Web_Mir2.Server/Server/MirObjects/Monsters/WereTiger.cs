@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class WereTiger : MonsterObject
     {
-        protected internal WereTiger(MonsterInfoTable info)
+        protected internal WereTiger(MonsterInfoRunItem info)
             : base(info)
         {
         }

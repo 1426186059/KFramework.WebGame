@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
     {
         private bool _SpawnedSlaves;
 
-        protected internal SnowWolfKing(MonsterInfoTable info)
+        protected internal SnowWolfKing(MonsterInfoRunItem info)
             : base(info)
         {
         }

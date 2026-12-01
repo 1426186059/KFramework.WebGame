@@ -202,7 +202,7 @@ namespace Server.MirForms.VisualMapInfo.Control
 
         private void MonsterComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            MonsterInfoTable info = MonsterComboBox.SelectedItem as MonsterInfoTable;
+            MonsterInfoRunItem info = MonsterComboBox.SelectedItem as MonsterInfoRunItem;
             if (info == null) return;
             MonsterIndex = info.Index;
         }

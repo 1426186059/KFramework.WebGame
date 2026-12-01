@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
         protected int RemainingSkinCount;
         private List<UserItem> _drops;
 
-        protected internal HarvestMonster(MonsterInfoTable info)
+        protected internal HarvestMonster(MonsterInfoRunItem info)
             : base(info)
         {
             RemainingSkinCount = 2;

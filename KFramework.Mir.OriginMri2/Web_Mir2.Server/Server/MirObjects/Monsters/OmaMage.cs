@@ -8,7 +8,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class OmaMage : MonsterObject
     {
-        protected internal OmaMage(MonsterInfoTable info)
+        protected internal OmaMage(MonsterInfoRunItem info)
             : base(info)
         {
         }

@@ -1,7 +1,7 @@
 // 0config.attribute_score：属性名表（150 条）。Mir2ItemConverter（DumpAttributeScore）用：id → 属性显示名，供物品 col40 属性串解析。
 using System.Text.Json.Serialization;
 
-namespace Web_Mir2.Shared.ExcelTable_OriginMir2.Config
+namespace Web_Mir2.Shared
 {
     public class OriginAttributeScoreTable
     {

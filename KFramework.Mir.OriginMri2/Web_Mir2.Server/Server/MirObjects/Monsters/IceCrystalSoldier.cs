@@ -10,7 +10,7 @@ namespace Server.MirObjects.Monsters
     public class IceCrystalSoldier : MonsterObject
     {
         private long _areaTime;
-        protected internal IceCrystalSoldier(MonsterInfoTable info)
+        protected internal IceCrystalSoldier(MonsterInfoRunItem info)
             : base(info)
         {
         }

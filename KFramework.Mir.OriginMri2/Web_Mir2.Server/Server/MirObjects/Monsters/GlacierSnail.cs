@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     /// </summary>
     public class GlacierSnail : MonsterObject
     {
-        protected internal GlacierSnail(MonsterInfoTable info)
+        protected internal GlacierSnail(MonsterInfoRunItem info)
             : base(info)
         {
         }

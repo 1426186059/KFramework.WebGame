@@ -1,5 +1,5 @@
 using System.Drawing;
-﻿using Server.MirDatabase;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using S = ServerPackets;
 
@@ -12,7 +12,7 @@ namespace Server.MirObjects.Monsters
     {
         private int _attackCount = 0;
 
-        protected internal ManectricBlest(MonsterInfoTable info)
+        protected internal ManectricBlest(MonsterInfoRunItem info)
             : base(info)
         {
         }

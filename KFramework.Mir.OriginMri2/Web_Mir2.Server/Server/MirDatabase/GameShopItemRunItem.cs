@@ -1,13 +1,13 @@
 // 元宝商城物品配置表 DTO，统一放 Server/ExcelConfig 目录管理。
 // 从 Library/Data/ItemData.cs 迁出（类体未改动，仅换文件位置）。
 
-namespace Server.ExcelConfig
+namespace Server.MirDatabase
 {
-public class GameShopItemTable
+public class GameShopItemRunItem
 {
     public int ItemIndex { get; set; }
     public int GIndex { get; set; }
-    public ItemInfoTable Info { get; set; }
+    public ItemInfoRunItem Info { get; set; }
     public uint GoldPrice { get; set; } = 0;
     public uint CreditPrice { get; set; } = 0;
     public ushort Count { get; set; } = 1;
@@ -21,11 +21,11 @@ public class GameShopItemTable
     public bool CanBuyGold { get; set; } = false;
     public bool CanBuyCredit { get; set; } = false;
 
-    public GameShopItemTable()
+    public GameShopItemRunItem()
     {
     }
 
-    public GameShopItemTable(BinaryReader reader, int version = int.MaxValue, int Customversion = int.MaxValue)
+    public GameShopItemRunItem(BinaryReader reader, int version = int.MaxValue, int Customversion = int.MaxValue)
     {
         ItemIndex = reader.ReadInt32();
         GIndex = reader.ReadInt32();
@@ -54,11 +54,11 @@ public class GameShopItemTable
 
     }
 
-    public GameShopItemTable(BinaryReader reader, bool packet = false)
+    public GameShopItemRunItem(BinaryReader reader, bool packet = false)
     {
         ItemIndex = reader.ReadInt32();
         GIndex = reader.ReadInt32();
-        Info = new ItemInfoTable(reader);
+        Info = new ItemInfoRunItem(reader);
         GoldPrice = reader.ReadUInt32();
         CreditPrice = reader.ReadUInt32();
         Count = reader.ReadUInt16();

@@ -9,7 +9,7 @@ namespace Server.MirObjects.Monsters
     {
         public long FearTime;
 
-        protected internal FlameAssassin(MonsterInfoTable info)
+        protected internal FlameAssassin(MonsterInfoRunItem info)
             : base(info)
         {
         }
