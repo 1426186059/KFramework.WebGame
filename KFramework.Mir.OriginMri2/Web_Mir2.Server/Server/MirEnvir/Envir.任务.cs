@@ -1,5 +1,6 @@
 // partial 文件：Envir 任务域业务方法（技能学习 / 任务查询 / 跨天清理）。
 // 配置表一律在 Envir.配置表.cs 的 LoadExcelConfig 里加载，这里只读内存中的 QuestInfoList/MagicInfoList。
+using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
 using Server.Library.MirDatabase;
 using Server.MirDatabase;
 using Server.MirObjects;

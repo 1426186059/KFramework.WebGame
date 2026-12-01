@@ -10,17 +10,24 @@
     <RootNamespace>Mir2Server</RootNamespace>
     <!-- 高仿/协议类型有意覆盖框架同名类型（去系统依赖），抑制其刷屏警告 -->
     <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <!-- 协议源码与客户端共用一份，平台差异由该常量在 Packet.cs 内分流 -->
+    <DefineConstants>$(DefineConstants);MIR2_SERVER</DefineConstants>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 配置表 DTO 与协议定义改由 Web_Mir2.Shared 统一维护；协议源码在本工程内链接编译，
+         以便继续绑定 System.Drawing.Color / System.Drawing.Point 与服务端数据类。 -->
+    <ProjectReference Include="..\Web_Mir2.Shared\Web_Mir2.Shared.csproj" />
+    <Compile Remove="Server\ExcelConfig_OriginMir2\**\*.cs" />
+    <Compile Remove="Library\Enums.cs;Library\ClientPackets.cs;Library\ServerPackets.cs;Library\Packet.cs" />
+    <Compile Include="..\Web_Mir2.Shared\Protocol\*.cs" Link="Protocol\%(Filename)%(Extension)" />
+  </ItemGroup>
 
   <ItemGroup>
     <!-- Mir2 服务器逻辑使用 System.Drawing 的几何/颜色类型（Point/Color/Rectangle 等），
          浏览器无 GDI+，但服务器跑在 Windows 上，引用 System.Drawing.Common 即可。 -->
     <PackageReference Include="System.Drawing.Common" Version="10.0.0" />
     <PackageReference Include="log4net" Version="3.3.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Server\ExcelConfig_OriginMir2\ConfigTable\" />
   </ItemGroup>
 
 </Project>

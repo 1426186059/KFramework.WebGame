@@ -11,12 +11,21 @@
          该警告会为每个使用点刷屏，属预期行为，统一抑制。 -->
     <NoWarn>$(NoWarn);CS0436</NoWarn>
 	<RunAotCompilation>true</RunAotCompilation>
-  </PropertyGroup>
+	<!-- 协议源码与服务端共用一份，平台差异由该常量在 Packet.cs 内分流 -->
+	<DefineConstants>$(DefineConstants);MIR2_CLIENT</DefineConstants>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGameExtend\KFramework.MonoGameExtend.csproj" />
-    <ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGame\KFramework.MonoGame.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+	<ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGameExtend\KFramework.MonoGameExtend.csproj" />
+	<ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGame\KFramework.MonoGame.csproj" />
+	<!-- 配置表 DTO 与协议定义改由 Web_Mir2.Shared 统一维护；协议源码在本工程内链接编译，
+	     以便继续绑定 KFramework.MonoGame.Color / Point 与客户端数据类。 -->
+	<ProjectReference Include="..\Web_Mir2.Shared\Web_Mir2.Shared.csproj" />
+	<Compile Remove="2026New\ExcelConfig_OriginMir2\**\*.cs;2026New\ExcelTable\Config\DamageTable.cs" />
+	<Compile Remove="Shared\Enums.cs;Shared\ClientPackets.cs;Shared\ServerPackets.cs;Shared\Packet.cs" />
+	<Compile Include="..\Web_Mir2.Shared\Protocol\*.cs" Link="Protocol\%(Filename)%(Extension)" />
+	</ItemGroup>
+
 
   <ItemGroup>
     <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />

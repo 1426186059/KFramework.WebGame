@@ -523,4 +523,27 @@ public static class Functions
             }
         }
     }
+
+    // 协议压缩走 Span 重载：服务端多线程，不能用客户端那种静态共享 MemoryStream，
+    // 这里每次用局部流，避免连接之间互相踩踏。
+    public static ReadOnlySpan<byte> CompressBytes(ReadOnlySpan<byte> raw)
+    {
+        var memory = new MemoryStream();
+        using (var gzip = new GZipStream(memory, CompressionMode.Compress, true))
+        {
+            gzip.Write(raw);
+        }
+        return memory.GetBuffer().AsSpan(0, (int)memory.Length);
+    }
+
+    public static ReadOnlySpan<byte> DecompressBytes(ReadOnlySpan<byte> gzip)
+    {
+        using var input = new MemoryStream(gzip.ToArray(), false);
+        var output = new MemoryStream();
+        using (var stream = new GZipStream(input, CompressionMode.Decompress))
+        {
+            stream.CopyTo(output, 4096);
+        }
+        return output.GetBuffer().AsSpan(0, (int)output.Length);
+    }
 }

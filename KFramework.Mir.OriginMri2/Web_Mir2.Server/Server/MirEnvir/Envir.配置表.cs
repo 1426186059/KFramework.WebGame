@@ -2,6 +2,8 @@
 // LoadExcelConfig → LoadMyExcelConfig（我们自己的 ExcelConfig/*.json）
 //                → LoadOriginMir2Configs（原始传奇 0config~5config 六个分片，先全加载再派生索引）
 //                → PostLoadExcelConfig。只由运行时实例调用。
+using Web_Mir2.Shared.ExcelTable_OriginMir2;
+using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
 using Server.MirDatabase;
 using Server.MirObjects;
 using Shared.Helpers;

@@ -1,4 +1,5 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
+using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
 using Server.ExcelConfig;
 using Server.MirDatabase;
 using Server.MirEnvir;

@@ -1,4 +1,5 @@
 using System;
+using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
 using Server.MirEnvir;
 using S = ServerPackets;
 

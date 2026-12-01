@@ -303,7 +303,7 @@ namespace Client.MirScenes
                     }
 
                     int side = obj.LastDamageSide;
-                    int Piaozi_DamageId = p.Piaozi_DamageId;
+                    int Piaozi_DamageId = p.DamageId;
                     switch (p.Type)
                     {
                         case DamageType.Hit: // 服务端下发技能 Piaozi_DamageId；0 表示原始传奇默认 damage id=0

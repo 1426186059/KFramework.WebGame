@@ -8,6 +8,7 @@ using Server.MirNetwork;
 using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
+using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
 
 namespace Server.MirObjects
 {

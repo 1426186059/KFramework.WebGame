@@ -1,6 +1,7 @@
 // ExcelTableMgr 的“模型×动作”查询扩展。
 // 把原来 (long)model * 1000 + action 这种把二维（模型/动作）硬塞进一维 long 键的 hack，
 // 改为直接按 model + action 两个参数从 2config.modelInfo（model→action→记录）查询。
+using Web_Mir2.Shared.ExcelTable_OriginMir2.Config;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
@@ -64,7 +65,7 @@ public static partial class ExcelTableMgr
         return true;
     }
 
-    private static SkillEffectTable ToSkillEffect(ExcelConfig.OriginBufferEffectTable b)
+    private static SkillEffectTable ToSkillEffect(OriginBufferEffectTable b)
     {
         return new SkillEffectTable
         {
