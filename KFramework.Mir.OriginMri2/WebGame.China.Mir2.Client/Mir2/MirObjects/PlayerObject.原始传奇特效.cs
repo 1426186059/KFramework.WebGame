@@ -28,11 +28,22 @@ namespace Client.MirObjects
         /// 原始 JS initEffects 对 type=0 调 addEffect(effect, null, t.x, t.y, ..., t.dir)：
         /// 画在施法者坐标、方向传施法者朝向 t.dir（totaldir<=1 的特效内部回退 effect.dir）。
         /// pos 对它只是 layer（1→5，否则→3），不是"挂谁"。在施法动作起始帧调用。</summary>
-        private bool PlayOriginCastEffects(Spell spell, int level)
+        private bool PlayOriginCastEffects(Spell spell, int level, MapObject target = null)
         {
             if (!TryGetOriginSteps(spell, level, out var steps))
             {
                 return false;
+            }
+
+            // 原始 JS initEffects 的 type0 用 t.x,t.y（t=e.from=施法者）。但 releaseType=2 的区域技能
+            // （狂雷紫电）雷云/天雷要轰击目标：JS playTargetEffects 里 t=e.target 才是"目标"，
+            // type0 特效挂到目标实体上（与 type1 蓝环一致），不要自己用 targetPoint-CurrentLocation
+            // 算像素偏移——那个 delta 在施法动画帧里基准会错，导致雷电劈到十万八千里外。
+            MapObject castOwner = this;
+            if (target != null && ExcelTableMgr.TryGetSkill((int)spell, out var originSkill) &&
+                originSkill.releaseType == 2 && spell == Spell.狂雷紫电)
+            {
+                castOwner = target;
             }
 
             // JS: SkillBase.release() 里 initEffects() 在技能状态进入时立即执行，delaytime 从这一刻起算。
@@ -60,9 +71,10 @@ namespace Client.MirObjects
                 // 原始传奇 JS：addEffect(effect, null, t.x, t.y, ..., u.x, u.y) —— 起手特效画在施法者坐标，
                 // 只加 skillEffects 自身的 x/y 像素偏移（配置里通常是 0），不做额外抬升（yOffset=0）。
                 int xOffset = s.x, yOffset = -s.y;  // OriginEffect 的 yOffset 语义是“向上”，配置 y 是“向下”
-                Effects.Add(new OriginEffect(s.effect, this, starttime: start,
-                                             xOffset: xOffset, yOffset: yOffset,
-                                             direction: dir, front: followDir ? s.front : 0));
+                castOwner.Effects.Add(new OriginEffect(s.effect, castOwner, starttime: start,
+                                                       xOffset: xOffset, yOffset: yOffset,
+                                                       direction: dir, front: followDir ? s.front : 0,
+                                                       pos: s.pos));
                 if (s.sound > 0)
                 {
                     // SoundManager.PlayOriginSound 第二参数是 loop 不是 delay，不能传 frameDelay
@@ -126,7 +138,8 @@ namespace Client.MirObjects
 
                     owner.Effects.Add(new OriginEffect(s.effect, owner, starttime: start,
                                                        xOffset: hitX, yOffset: hitY,
-                                                       direction: dir, front: followDir ? s.front : 0));
+                                                       direction: dir, front: followDir ? s.front : 0,
+                                                       pos: s.pos));
                     if (s.sound > 0)
                     {
                         SoundManager.PlayOriginSound(s.sound);
@@ -155,6 +168,7 @@ namespace Client.MirObjects
             {
                 int hitEffect = s.effect, hitSound = s.sound;
                 int hitFront = followDirHit ? s.front : 0;
+                int hitPos = s.pos;
                 MapObject hitOwner = target ?? this;
                 missile.Complete += (o, e) =>
                 {
@@ -164,7 +178,7 @@ namespace Client.MirObjects
                     }
 
                     hitOwner.Effects.Add(new OriginEffect(hitEffect, hitOwner,
-                                                          direction: hitDir, front: hitFront));
+                                                          direction: hitDir, front: hitFront, pos: hitPos));
                     if (hitSound > 0)
                     {
                         SoundManager.PlaySound(hitSound);

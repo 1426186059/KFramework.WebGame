@@ -15,6 +15,9 @@ namespace Client.MirObjects
         /// <summary>调试开关：在特效锚点画一个青色十字，用于核对子弹终点/命中特效落点是否重合。</summary>
         public static bool DebugDrawAnchor = false;
 
+        /// <summary>调试开关：输出每个 OriginEffect 的 effect/model/资源就绪状态，用于排查"特效看不到"。</summary>
+        public static bool DebugLogSpawn = false;
+
         private readonly int _model;
         private readonly int _action;
         private readonly int _direction;
@@ -26,11 +29,16 @@ namespace Client.MirObjects
         private readonly int _frontSteps;  // skillEffects.front：>0 时把特效锚点沿施法方向前移的格数
 
         /// <param name="direction">施法者逻辑方向（MirDirection 的 int）；-1 表示用 effect 配置的固定 dir（不跟随朝向）。</param>
+        /// <param name="pos">skillEffects.pos：原始 JS addEffect 的 layer 参数（1→layer5 画在实体之上，否则→layer3 画在实体之下）。
+        /// 用 Effect.DrawBehind 还原：pos=1 → DrawBehind=false，pos=0 → DrawBehind=true。</param>
         public OriginEffect(int effectId, MapObject owner, long starttime = 0,
                             int xOffset = 0, int yOffset = 0, float scale = 1f,
-                            int direction = -1, int front = 0)
+                            int direction = -1, int front = 0, int pos = 1)
             : base(null, 0, 1, 0, owner, starttime)
         {
+            // 原始 JS addEffect(..., layer, ...)：layer = 1==pos ? 5 : 3。
+            // layer3 在实体之下（被遮挡），layer5 在实体之上。
+            DrawBehind = pos != 1;
             _xOffset = xOffset;
             _yOffset = yOffset;
             _frontSteps = front > 0 ? front : 0;

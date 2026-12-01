@@ -680,7 +680,7 @@ namespace Client.MirObjects
 
                         // 原始传奇数据驱动起手特效优先：有 skillEffects 配置的技能走 CDN 特效，
                         // 跳过下面全部 Libraries.Magic* 旧帧（旧 Lib 已移除，雷电术等旧帧看不到）。
-                        if (PlayOriginCastEffects(Spell, SpellLevel))
+                        if (PlayOriginCastEffects(Spell, SpellLevel, MapControl.GetObject(TargetID)))
                         {
                         }
                         else

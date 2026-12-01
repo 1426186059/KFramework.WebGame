@@ -88,6 +88,8 @@ namespace Client.MirObjects
             _originDir = effect.dir;
             FrameInterval = effect.intval > 0 ? effect.intval : 100;
             FrameCount = 1;  // Process 里按实际帧数刷新
+            // 原始 JS：config.blendmode === egret.BlendMode.ADD（="add"）→ 加法混合，按配置还原。
+            // （普通混合会让火雨精灵的黑色底透出来发黑，不能用。）
             Blend = effect.blendmode == "add";
             BodyLibrary = null;
             if (step.sound > 0) SoundManager.PlayOriginSound(step.sound);
@@ -137,17 +139,6 @@ namespace Client.MirObjects
                     FrameCount = 6;
                     Light = 3;
                     Blend = true;
-                    break;
-                case Spell.流星火雨: // 流星火雨
-                    AnimationOffset = new Point(0, -20);
-                    MapControl.Effects.Add(new Effect(Libraries.Magic2, 1600, 10, 800, CurrentLocation) { Repeat = true, RepeatUntil = CMain.Time + 3000 });
-                    BodyLibrary = Libraries.Magic2;
-                    DrawFrame = 1610;
-                    FrameInterval = 100;
-                    FrameCount = 30;
-                    Light = 3;
-                    Blend = true;
-                    Repeat = false;
                     break;
                 case Spell.玄冰刃: // 陷阱
                     BodyLibrary = Libraries.Magic2;
