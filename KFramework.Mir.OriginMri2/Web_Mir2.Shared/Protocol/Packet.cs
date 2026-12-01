@@ -1,6 +1,7 @@
 ﻿using C = ClientPackets;
 using S = ServerPackets;
 using System.Buffers.Binary;
+using Web_Mir2.Shared;
 #if !MIR2_SERVER
 using KFramework.MonoGameExtend;
 #endif
@@ -21,36 +22,6 @@ public abstract class Packet
     private static BinaryReader Reader => reader ??= new BinaryReader(Stream);
     private static BinaryWriter Writer => writer ??= new BinaryWriter(Stream);
 
-#if MIR2_SERVER
-    public static Packet ReceivePacket(byte[] rawBytes, out byte[] extra)
-    {
-        extra = rawBytes;
-
-        if (rawBytes.Length < 4) return null; //| 2Bytes: Packet Size | 2Bytes: Packet ID |
-
-        var length = BinaryPrimitives.ReadUInt16LittleEndian(rawBytes);
-        var id = BinaryPrimitives.ReadInt16LittleEndian(rawBytes.AsSpan(2));
-
-        if (length > rawBytes.Length || length < 2) return null;
-
-        try
-        {
-            var p = ReceiveCore(id, rawBytes.AsSpan(4, length - 4));
-            if (p == null)
-            {
-                extra = Array.Empty<byte>();
-                return null;
-            }
-
-            extra = length == rawBytes.Length ? Array.Empty<byte>() : rawBytes.AsSpan(length).ToArray();
-            return p;
-        }
-        catch (Exception e)
-        {
-            throw new InvalidDataException($"Packet (ID: {id}): {e.Message}", e);
-        }
-    }
-#else
     public static Packet ReceivePacket(NetBufferCache rawBytes)
     {
         if (rawBytes.Length < 4) return null; //| 2Bytes: Packet Size | 2Bytes: Packet ID |
@@ -73,11 +44,14 @@ public abstract class Packet
         }
         catch (Exception e)
         {
+#if MIR2_SERVER
+            throw new InvalidDataException($"Packet (ID: {id}): {e.Message}", e);
+#else
             PrintTool.LogError($"Packet.ReceivePacket: Exception while reading packet (ID: {id})", e);
             throw new InvalidDataException($"Packet (ID: {id}): {e.Message}", e);
+#endif
         }
     }
-#endif
 
     private static Packet ReceiveCore(short id, ReadOnlySpan<byte> payload)
     {

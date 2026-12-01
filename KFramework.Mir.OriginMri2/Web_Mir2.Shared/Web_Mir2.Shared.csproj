@@ -5,6 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <RootNamespace>Web_Mir2.Shared</RootNamespace>
+    <!-- NetBufferCache 使用 NativeMemory + 指针，服务端与客户端均需编译进本程序集 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NoWarn>$(NoWarn);CS0436;CS8632</NoWarn>
   </PropertyGroup>
 

@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net.Sockets;
 using System.IO;
-using Library.Network;
+using Web_Mir2.Shared;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
@@ -55,7 +55,7 @@ namespace Server.MirNetwork
         // 单条 WebSocket 消息超 64KB 的诊断日志节流（Envir.Time，毫秒），避免进游戏时连续几帧刷屏。
         private long _lastLargeSendLogTime;
 
-        byte[] _rawData = new byte[0];
+        NetBufferCache _receiveBuffer = new NetBufferCache(8 * 1024);
         byte[] _rawBytes = new byte[8 * 1024];
 
         public AccountInfo Account;
@@ -163,14 +163,11 @@ namespace Server.MirNetwork
             {
                 byte[] rawBytes = result.AsyncState as byte[];
 
-                byte[] temp = _rawData;
-                _rawData = new byte[dataRead + temp.Length];
-                Buffer.BlockCopy(temp, 0, _rawData, 0, temp.Length);
-                Buffer.BlockCopy(rawBytes, 0, _rawData, temp.Length, dataRead);
+                _receiveBuffer.WriteFrom(rawBytes.AsSpan(0, dataRead));
 
                 Packet p;
 
-                while ((p = Packet.ReceivePacket(_rawData, out _rawData)) != null)
+                while ((p = Packet.ReceivePacket(_receiveBuffer)) != null)
                     _receiveList.Enqueue(p);
             }
             catch
@@ -831,7 +828,7 @@ namespace Server.MirNetwork
             _sendList = null;
             _receiveList = null;
             _retryList = null;
-            _rawData = null;
+            _receiveBuffer.Dispose();
 
             if (_stream != null)
             {

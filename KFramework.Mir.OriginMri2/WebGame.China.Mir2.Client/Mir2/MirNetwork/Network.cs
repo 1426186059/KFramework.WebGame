@@ -1,8 +1,8 @@
 using Client.MirControls;
 using KFramework.MonoGame;
-using KFramework.MonoGameExtend;
 using System.Collections.Concurrent;
 using WebGame.Mir2.MonoGame.Client;
+using Web_Mir2.Shared;
 using C = ClientPackets;
 
 namespace Client.MirNetwork
