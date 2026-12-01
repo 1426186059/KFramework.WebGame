@@ -103,9 +103,20 @@ namespace Client.MirObjects
                 foreach (var s in hits)
                 {
                     long start = Math.Max(CMain.Time, baseTime + Math.Max(0, s.delaytime));
-                    MapObject owner = s.pos == 0 ? this : (target ?? this);
+                    // 原始 JS playTargetEffects：所有 type=1 都用 addEffect(effect, target, targetX, targetY-e)，
+                    // pos 只是 addEffect 的 layer 参数（1→5，否则→3），不是“挂自己还是挂目标”。
+                    // 之前按 pos==0 挂施法者是错的，狂雷紫电/范围技能命中特效因此看不到。
+                    MapObject owner = target ?? this;
+                    int hitX = s.x, hitY = -s.y;
+                    if (target == null && (targetPoint.X > 0 || targetPoint.Y > 0))
+                    {
+                        Point delta = targetPoint - CurrentLocation;
+                        hitX += delta.X * MapControl.CellWidth;
+                        hitY -= delta.Y * MapControl.CellHeight;
+                    }
+
                     owner.Effects.Add(new OriginEffect(s.effect, owner, starttime: start,
-                                                       xOffset: s.x, yOffset: -s.y,
+                                                       xOffset: hitX, yOffset: hitY,
                                                        direction: dir, front: followDir ? s.front : 0));
                     if (s.sound > 0)
                     {

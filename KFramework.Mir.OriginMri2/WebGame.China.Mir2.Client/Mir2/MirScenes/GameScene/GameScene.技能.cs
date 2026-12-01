@@ -1120,6 +1120,9 @@ namespace Client.MirScenes
 
             if (magic == null) return;
 
+            // 原始 JS：手动释放 freeAutoSkills 里的技能会写入 freeAutoSkllID，自动战斗随后沿用。
+            MapControl.RememberManualAutoSkill(magic.Spell);
+
             if (magic.Spell == Spell.野蛮冲撞)
             {
                 GameScene.DashDebugUntil = CMain.Time + 2000;

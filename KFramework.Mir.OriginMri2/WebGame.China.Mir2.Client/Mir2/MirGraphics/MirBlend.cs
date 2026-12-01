@@ -19,8 +19,6 @@ namespace Client.MirGraphics
         Normal,
         /// <summary>加法发光 / 叠加特效（引擎 Additive）。</summary>
         Additive,
-        /// <summary>全加法发光：忽略源 alpha，黑底直接消失，用于原始传奇 add 类特效。</summary>
-        AdditiveFull,
         /// <summary>乘法压暗（引擎 Multiply；昼夜 / 光照）。</summary>
         Multiply,
         /// <summary>颜色源因子=One 的覆盖混合（引擎 AlphaBlend）。</summary>
@@ -36,7 +34,6 @@ namespace Client.MirGraphics
         {
             MirBlend.Normal => BlendState.NonPremultiplied,
             MirBlend.Additive => BlendState.Additive,
-            MirBlend.AdditiveFull => BlendState.AdditiveFull,
             MirBlend.Multiply => BlendState.Multiply,
             MirBlend.AlphaBlend => BlendState.AlphaBlend,
             _ => BlendState.NonPremultiplied,

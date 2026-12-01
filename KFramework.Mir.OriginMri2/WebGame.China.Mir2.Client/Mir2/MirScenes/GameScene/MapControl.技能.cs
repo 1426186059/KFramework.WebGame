@@ -258,6 +258,16 @@ public sealed partial class MapControl
 
         uint targetID = target != null ? target.ObjectID : 0;
 
+        // 自身增益/召唤类（魔法盾/魔法盾类 targetType=3）的 target 必须锁定施法者自己，
+        // 否则 UseMagic 默认分支会把“当前选中的怪”或鼠标位置当成目标点，
+        // 命中特效就跑到鼠标区域也播一遍。
+        if (magic.TargetType == 3)
+        {
+            target = null;
+            targetID = 0;
+            location = actor.CurrentLocation;
+        }
+
         if (magic.Spell == Spell.十步一杀)
             dir = actor.Direction;
 
@@ -303,6 +313,31 @@ public sealed partial class MapControl
     // 一次决策完成：优先主动施放技能(C.UseSkill) → 其次下一击技能(C.UseSkill 带 Spell) → 都没有则纯普攻。
     // 所有"技能可用"判断统一走 GameScene.IsMagicReady（已学 + CD + MP）。
     private long _autoCastNextTry;
+
+    // 原始传奇 JS ArpgInstanceData.freeAutoSkills 默认值：只有这些技能能被自动战斗选用。
+    // 火球术(12011)不在白名单里；雷电术(12051)/冰咆哮(12131)/灭天火(12141)/流星火雨(12151)在。
+    private static readonly int[] AutoFightSkillWhitelist =
+    {
+        11031, 11041, 12051, 12081, 12131, 12141, 12151, 13041, 13141, 10101
+    };
+
+    // JS freeAutoSkllID：玩家手动用过白名单里的技能后，自动战斗优先沿用那一个。
+    private static int _lastManualAutoSkillId;
+
+    internal static void RememberManualAutoSkill(Spell spell)
+    {
+        int id = (int)spell;
+        if (id >= 1000000 && id < 1000256) id -= 1000000;
+        if (Array.IndexOf(AutoFightSkillWhitelist, id) >= 0)
+        {
+            _lastManualAutoSkillId = id;
+        }
+    }
+
+    private static bool IsAutoFightSkill(ClientMagic magic)
+    {
+        return magic != null && Array.IndexOf(AutoFightSkillWhitelist, magic.OriginSkillId) >= 0;
+    }
 
     /// <summary>
     /// 自动战斗施法节流是否允许尝试独立施法（C.UseSkill）。300ms 节流/SpellTime/公共CD 只作用于独立施法，
@@ -357,9 +392,9 @@ public sealed partial class MapControl
 
         foreach (ClientMagic magic in User.Magics)
         {
-            // 原始配置两道总闸：isshow=1 才显示/生效，isAuto=1 才允许自动战斗选用。
-            // 不再硬编码神龙系列/普通攻击等 id，全部由 5config.skill 决定。
-            if (magic.IsHiddenOriginal || !magic.IsAuto) continue;
+            // 原始配置两道总闸 + JS freeAutoSkills 白名单：
+            // isshow=1/isAuto=1 才生效，且只有原始 JS 写入 freeAutoSkills 的技能进自动战斗候选。
+            if (magic.IsHiddenOriginal || !magic.IsAuto || !IsAutoFightSkill(magic)) continue;
 
             // 统一口径：已学 + CD 转好 + MP 足够，所有技能都先过这一关。
             if (!GameScene.IsMagicReady(magic, User.MP)) continue;
@@ -397,6 +432,13 @@ public sealed partial class MapControl
             }
 
             castCandidates.Add(magic);
+        }
+
+        // JS freeAutoSkllID：手动用过白名单技能后，自动战斗优先沿用那一个。
+        if (_lastManualAutoSkillId > 0)
+        {
+            ClientMagic preferred = castCandidates.FirstOrDefault(m => m.OriginSkillId == _lastManualAutoSkillId);
+            if (preferred != null) return preferred;
         }
 
         ClientMagic picked = PickBySkillOrder(castCandidates);

@@ -21,6 +21,7 @@ namespace Client.MirObjects
         public Spell Spell;
         public Point AnimationOffset = new(0, 0);
         public int FrameCount, FrameInterval, FrameIndex;
+        public int FrameStep = 1; // 每次推进几帧：流星火雨 30 帧每帧几十颗火点，跳帧来降密度
         public bool Repeat, Ended;
 
         // 安全区边沿光柱：原始传奇 initSafeZone 对 safeArea 每格 addEffect(261)=model 11081。
@@ -44,9 +45,20 @@ namespace Client.MirObjects
         /// </summary>
         private bool TryLoadOriginGroundEffect()
         {
-            if (!ExcelTableMgr.TryGetSkillEffectsByConfigLevel((int)Spell, 1, out var steps) || steps == null) return false;
+            // 地面持续技能必须按当前技能等级取 effect：流星火雨 Lv1~4/5/6/7 用的是完全不同的 effect/model，
+            // 固定按配置 Lv1 会让高等级火雨一直播 12032 的低级帧。
+            int level = GameScene.User != null && GameScene.User.GetMagic(Spell) != null
+                ? GameScene.User.GetMagic(Spell).Level
+                : 0;
+            if (!ExcelTableMgr.TryGetSkillEffects((int)Spell, level, out var steps) || steps == null) return false;
 
-            var step = steps.FirstOrDefault(s => s.type == 0 && s.effect > 0);
+            // 流星火雨的 type0（model 12032/12042/12054/12063）是地面魔法阵，
+            // type1（model 12033/12043/12055/12064）才是“从天而降的火雨”。
+            // 其它持续区域技能（火墙/狂雷紫电）type0 本身就是地面主体，不能一刀切。
+            int wantedType = Spell == Spell.流星火雨 ? 1 : 0;
+            var step = steps.FirstOrDefault(s => s.type == wantedType && s.effect > 0)
+                       ?? steps.FirstOrDefault(s => s.type == 0 && s.effect > 0);
+
             if (step == null || !ExcelTableMgr.TryGetEffect(step.effect, out var effect) || effect.model <= 0)
                 return false;
 
@@ -55,6 +67,9 @@ namespace Client.MirObjects
             _originDir = effect.dir;
             FrameInterval = effect.intval > 0 ? effect.intval : 100;
             FrameCount = 1;  // Process 里按实际帧数刷新
+            // 每格一个 SpellObject，落地节奏靠服务端错开 StartTime；客户端这里必须逐帧播放，
+            // 跳帧会把 30 帧的下落过程切成几个突变，看起来像同时落地。
+            FrameStep = 1;
             Blend = effect.blendmode == "add";
             Repeat = true;
             BodyLibrary = null;
@@ -62,6 +77,13 @@ namespace Client.MirObjects
 
             Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _originModel, _originAction, _originDir,
                                             EResLoadPriority.Visible);
+
+            // 服务端 25 格的伤害 StartTime 已错开；客户端没有 StartTime 字段，用相同的坐标扰动
+            // 错开每格火雨动画起点，避免整片 5x5 同时从天而降。
+            if (Spell == Spell.流星火雨)
+            {
+                NextMotion = CMain.Time + ((CurrentLocation.X * 7 + CurrentLocation.Y * 13) % 5) * 120;
+            }
             return true;
         }
 
@@ -136,10 +158,18 @@ namespace Client.MirObjects
 
             if (CMain.Time >= NextMotion)
             {
-                if (++FrameIndex >= FrameCount && Repeat)
+                FrameIndex += FrameStep;
+                if (FrameIndex >= FrameCount)
                 {
-                    FrameIndex = 0;
-                    Ended = true;
+                    if (Repeat)
+                    {
+                        FrameIndex %= FrameCount;
+                        Ended = true;
+                    }
+                    else
+                    {
+                        FrameIndex = FrameCount - 1;
+                    }
                 }
 
                 NextMotion = CMain.Time + FrameInterval;
@@ -167,7 +197,8 @@ namespace Client.MirObjects
                 int? sy = _originStandY >= 0 ? _originStandY : null;
                 Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Monster, _originModel, _originAction, _originDir,
                                                      FrameIndex, DrawLocation.X, DrawLocation.Y, CommonColor.White,
-                                                     standX: sx, standY: sy);
+                                                     standX: sx, standY: sy,
+                                                     blend: Blend ? MirBlend.Additive : MirBlend.Normal);
                 return;
             }
 

@@ -55,6 +55,9 @@ public class ClientMagic
         }
     }
 
+    /// <summary>协议里可能带 1000000 偏移；自动战斗白名单按原始 5config.skill id 比对。</summary>
+    public int OriginSkillId => GetOriginSkillId();
+
     public string Show
     {
         get
