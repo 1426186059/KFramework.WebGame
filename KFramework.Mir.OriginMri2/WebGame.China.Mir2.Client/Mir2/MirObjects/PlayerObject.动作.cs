@@ -529,8 +529,11 @@ namespace Client.MirObjects
                                 }
                                 else
                                 {
-                                    GameScene.SpellTime = Spell == Spell.狂雷紫电 ? CMain.Time + 2500 : CMain.Time + 1800;
-                                    MapControl.NextAction = CMain.Time + 2500;
+                                    // 原始传奇 useSkill：busyTime = gd.player.attIntval + 200（统一的攻击/施法硬直），
+                                    // 不再硬编码 1800/2500，也不对单个技能特判。用户攻速变化会自然影响硬直。
+                                    int spellBusy = Math.Max(300, User.AttackSpeed + 200);
+                                    GameScene.SpellTime = CMain.Time + spellBusy;
+                                    MapControl.NextAction = CMain.Time + spellBusy;
                                 }
                             }
                             break;                         
@@ -680,7 +683,7 @@ namespace Client.MirObjects
 
                         // 原始传奇数据驱动起手特效优先：有 skillEffects 配置的技能走 CDN 特效，
                         // 跳过下面全部 Libraries.Magic* 旧帧（旧 Lib 已移除，雷电术等旧帧看不到）。
-                        if (PlayOriginCastEffects(Spell, SpellLevel, MapControl.GetObject(TargetID)))
+                        if (PlayOriginCastEffects(Spell, SpellLevel))
                         {
                         }
                         else

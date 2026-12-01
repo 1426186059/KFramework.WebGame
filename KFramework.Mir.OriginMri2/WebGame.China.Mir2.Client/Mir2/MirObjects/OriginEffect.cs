@@ -18,15 +18,15 @@ namespace Client.MirObjects
         /// <summary>调试开关：输出每个 OriginEffect 的 effect/model/资源就绪状态，用于排查"特效看不到"。</summary>
         public static bool DebugLogSpawn = false;
 
-        private readonly int _model;
-        private readonly int _action;
-        private readonly int _direction;
-        private readonly int _intval;
-        private readonly bool _addBlend;
-        private readonly int _xOffset;     // skillEffects.x：相对目标/施法者的屏幕 X 像素偏移
-        private readonly int _yOffset;     // 向上为正；skillEffects.y(向下为正)取反，或子弹终点补偿
-        private readonly float _scale;     // 原始传奇 action show/100 缩放；<=0 表示不缩放
-        private readonly int _frontSteps;  // skillEffects.front：>0 时把特效锚点沿施法方向前移的格数
+        private int _model;
+        private int _action;
+        private int _direction;
+        private int _intval;
+        private bool _addBlend;
+        private int _xOffset;     // skillEffects.x：相对目标/施法者的屏幕 X 像素偏移
+        private int _yOffset;     // 向上为正；skillEffects.y(向下为正)取反，或子弹终点补偿
+        private float _scale;     // 原始传奇 action show/100 缩放；<=0 表示不缩放
+        private int _frontSteps;  // skillEffects.front：>0 时把特效锚点沿施法方向前移的格数
 
         /// <param name="direction">施法者逻辑方向（MirDirection 的 int）；-1 表示用 effect 配置的固定 dir（不跟随朝向）。</param>
         /// <param name="pos">skillEffects.pos：原始 JS addEffect 的 layer 参数（1→layer5 画在实体之上，否则→layer3 画在实体之下）。
@@ -35,6 +35,11 @@ namespace Client.MirObjects
                             int xOffset = 0, int yOffset = 0, float scale = 1f,
                             int direction = -1, int front = 0, int pos = 1)
             : base(null, 0, 1, 0, owner, starttime)
+        {
+            InitEffect(effectId, scale, direction, front, pos, xOffset, yOffset);
+        }
+
+        private void InitEffect(int effectId, float scale, int direction, int front, int pos, int xOffset, int yOffset)
         {
             // 原始 JS addEffect(..., layer, ...)：layer = 1==pos ? 5 : 3。
             // layer3 在实体之下（被遮挡），layer5 在实体之上。
@@ -74,7 +79,9 @@ namespace Client.MirObjects
             CurrentFrame++;
             if (CurrentFrame >= count)
             {
-                if (Repeat)
+                // 与基类 Effect.Process 一致：Repeat 也要受 RepeatUntil 时限约束，
+                // 否则 buff 型循环特效（如狂雷紫电落雷 781）会永久挂在目标身上。
+                if (Repeat && (RepeatUntil == 0 || CMain.Time < RepeatUntil))
                 {
                     CurrentFrame = 0;
                 }

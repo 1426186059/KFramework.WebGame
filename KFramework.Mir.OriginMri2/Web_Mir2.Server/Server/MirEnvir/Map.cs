@@ -819,7 +819,15 @@ namespace Server.MirEnvir
                     location = (Point)data[3];
                     dir = (MirDirection)data[4];
 
-                    for (int i = 0; i < 6; i++)
+                    // 原始传奇 5config.skill[12101].areaDis=9 是直线射程（格数），不再硬编码 6。
+                    // 配置缺失/非法直接抛异常，不静默兜底（遵守项目准则：数据异常不静默）。
+                    int lightningRange = magic != null && magic.Info != null ? magic.Info.areaDis : 0;
+                    if (lightningRange <= 0)
+                    {
+                        throw new System.InvalidOperationException(
+                            $"[疾光电影] 技能 {magic?.Spell} 的 areaDis 配置无效：{lightningRange}");
+                    }
+                    for (int i = 0; i < lightningRange; i++)
                     {
                         location = Functions.PointMove(location, dir, 1);
 

@@ -78,6 +78,26 @@ public static partial class ExcelTableMgr
     }
 
     /// <summary>
+    /// 按技能 id 取该技能命中时挂在目标身上的 buff 持续特效（efftype=1 链路）：
+    ///   5config.skill[skillId].params → 5config.buff[params].buffeffect → 5config.bufferEffects[buffeffect]。
+    /// 原始 JS：技能命中包 bufferList 带 buffid，ARpgBuffManager.addBuff 对目标挂
+    /// addEntityEffect(bufferEffects[buffeffect].effect, x, y, -1, ...) 循环特效，buff 到时移除。
+    /// 本工程服务端不下发该显示 buff，客户端按配置反查本地播放（全表仅狂雷紫电 12161 走此链）。
+    /// totalTimeOut = buff 总时长(ms)，用于 RepeatUntil 让落雷在 buff 结束时停止。
+    /// </summary>
+    public static bool TryGetSkillBufferEffects(int skillId, [NotNullWhen(true)] out List<SkillEffectTable>? list, out int totalTimeOut)
+    {
+        list = null;
+        totalTimeOut = 0;
+        if (_config5?.skill == null || _config5.buff == null || _config5.bufferEffects == null) return false;
+        if (!_config5.skill.TryGetValue(skillId, out var skill) || skill == null || skill.Params <= 0) return false;
+        if (!_config5.buff.TryGetValue(skill.Params, out var buff) || buff == null || buff.buffeffect <= 0) return false;
+        if (!_config5.bufferEffects.TryGetValue(buff.buffeffect.ToString(), out list) || list == null || list.Count == 0) return false;
+        totalTimeOut = buff.totalTime;
+        return true;
+    }
+
+    /// <summary>
     /// 按 buff 显示名（buffName，如 "火墙Lv1"）取 buffeffect id。
     /// 用于火墙这类"地面持续区域"技能：服务端下发的是 SpellObject 不是 AddBuff，
     /// 客户端只能从 5config.buff 反查其持续特效走哪条 bufferEffects 链路。

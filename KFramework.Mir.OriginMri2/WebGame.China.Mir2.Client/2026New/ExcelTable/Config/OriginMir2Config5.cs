@@ -277,6 +277,11 @@ public class SkillTable
     // 是否允许自动战斗选用：1=允许（5config.skill.isAuto）。原表部分技能为 null，按不允许处理。
     [JsonPropertyName("isAuto")]
     public int? isAuto { get; set; }
+
+    // 技能关联的 buff id（5config.skill.params）。原始 JS 命中后把该 buff 挂到目标，
+    // 再由 buff.buffeffect → bufferEffects 触发持续特效（如狂雷紫电 90020510 → 3152 → 落雷 781）。
+    [JsonPropertyName("params")]
+    public int Params { get; set; }
 }
 
 /// <summary>5config.buff 单条记录：持续效果定义。客户端只需 buffeffect（→ bufferEffects 取常驻特效）。</summary>
@@ -299,9 +304,14 @@ public class BuffTable
     /// <summary>指向 bufferEffects 表的键（不是 effect id！）。
     /// 用法：cm.bufferEffects[buffeffect] → 里面每条的 effect 才是 5config.effect 表主键。
     /// 火墙 buff 90020301..31407 的 buffeffect=3143 → bufferEffects[3143] → effect646 → model12036；
-    /// 魔法盾 buff 90020201..204 的 buffeffect=1212101 → bufferEffects[1212101] → effect623 → model12013。</summary>
+    /// 魔法盾 buff 90020201..204 的 buffeffect=1212101 → bufferEffects[1212101] → effect623 → model12013；
+    /// 狂雷紫电 buff 90020510 的 buffeffect=3152 → bufferEffects[3152] → effect781 → model11029。</summary>
     [JsonPropertyName("buffeffect")]
     public int buffeffect { get; set; }
+
+    /// <summary>buff 持续总时长(ms)：循环型 bufferEffects 特效用 RepeatUntil 在此时刻自动结束（对齐 buff 移除）。</summary>
+    [JsonPropertyName("totalTime")]
+    public int totalTime { get; set; }
 }
 
 /// <summary>整个 5config 分片 JSON 的 DTO；字典键保持原始 JSON 的字符串形态。</summary>
