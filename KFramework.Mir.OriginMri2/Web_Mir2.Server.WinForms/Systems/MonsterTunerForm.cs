@@ -57,10 +57,10 @@ namespace Server.MirForms.Systems
             try
             {
                 monster.Stats[Stat.HP] = int.Parse(HPTextBox.Text);
-                monster.Effect = byte.Parse(EffectTextBox.Text);
-                monster.Level = ushort.Parse(LevelTextBox.Text);
-                monster.ViewRange = byte.Parse(ViewRangeTextBox.Text);
-                monster.CoolEye = byte.Parse(CoolEyeTextBox.Text);
+                monster.Info.Effect = byte.Parse(EffectTextBox.Text);
+                monster.Info.Level = ushort.Parse(LevelTextBox.Text);
+                monster.Info.ViewRange = byte.Parse(ViewRangeTextBox.Text);
+                monster.Info.CoolEye = byte.Parse(CoolEyeTextBox.Text);
                 monster.Stats[Stat.MinAC] = ushort.Parse(MinACTextBox.Text);
                 monster.Stats[Stat.MaxAC] = ushort.Parse(MaxACTextBox.Text);
                 monster.Stats[Stat.MinMAC] = ushort.Parse(MinMACTextBox.Text);
@@ -73,8 +73,8 @@ namespace Server.MirForms.Systems
                 monster.Stats[Stat.MaxSC] = ushort.Parse(MaxSCTextBox.Text);
                 monster.Stats[Stat.Accuracy] = byte.Parse(AccuracyTextBox.Text);
                 monster.Stats[Stat.Agility] = byte.Parse(AgilityTextBox.Text);
-                monster.AttackSpeed = ushort.Parse(ASpeedTextBox.Text);
-                monster.MoveSpeed = ushort.Parse(MSpeedTextBox.Text);
+                monster.Info.AttackSpeed = ushort.Parse(ASpeedTextBox.Text);
+                monster.Info.MoveSpeed = ushort.Parse(MSpeedTextBox.Text);
             }
             catch
             {

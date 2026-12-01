@@ -51,13 +51,13 @@ namespace Server.MirObjects.Monsters
 
             if (BlockArray == null) return;
 
-            MonsterInfoRunItem bInfo = new MonsterInfoRunItem
+            MonsterInfoRunItem bInfo = new MonsterInfoRunItem(new MonsterInfoTable
             {
-                Image = Monster.EvilMirBody,
+                Image = (int)Monster.EvilMirBody,
                 CanTame = false,
                 CanPush = false,
                 AutoRev = false
-            };
+            });
 
             bInfo.Stats[Stat.HP] = this.Stats[Stat.HP];
 

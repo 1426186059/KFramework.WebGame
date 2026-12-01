@@ -41,121 +41,98 @@ namespace Server.MirDatabase
         public int Index
         {
             get { return Info.Index; }
-            set { Info.Index = value; }
         }
 
         public string FileName
         {
             get { return Info.FileName; }
-            set { Info.FileName = value; }
         }
         public string Name
         {
             get { return Info.Name; }
-            set { Info.Name = value; }
         }
         public string NameUI
         {
             get { return Info.NameUI; }
-            set { Info.NameUI = value; }
         }
 
         public int MapIndex
         {
             get { return Info.MapIndex; }
-            set { Info.MapIndex = value; }
         }
         public Point Location { get; set; }
         public ushort Rate
         {
             get { return Info.Rate; }
-            set { Info.Rate = value; }
         }
         public ushort Image
         {
             get { return Info.Image; }
-            set { Info.Image = value; }
         }
         public Color Colour { get; set; }
         public bool TimeVisible
         {
             get { return Info.TimeVisible; }
-            set { Info.TimeVisible = value; }
         }
         public byte HourStart
         {
             get { return Info.HourStart; }
-            set { Info.HourStart = value; }
         }
         public byte MinuteStart
         {
             get { return Info.MinuteStart; }
-            set { Info.MinuteStart = value; }
         }
         public byte HourEnd
         {
             get { return Info.HourEnd; }
-            set { Info.HourEnd = value; }
         }
         public byte MinuteEnd
         {
             get { return Info.MinuteEnd; }
-            set { Info.MinuteEnd = value; }
         }
         public short MinLev
         {
             get { return Info.MinLev; }
-            set { Info.MinLev = value; }
         }
         public short MaxLev
         {
             get { return Info.MaxLev; }
-            set { Info.MaxLev = value; }
         }
         public string DayofWeek
         {
             get { return Info.DayofWeek; }
-            set { Info.DayofWeek = value; }
         }
         public string ClassRequired
         {
             get { return Info.ClassRequired; }
-            set { Info.ClassRequired = value; }
         }
         public bool Sabuk
         {
             get { return Info.Sabuk; }
-            set { Info.Sabuk = value; }
         }
         public int FlagNeeded
         {
             get { return Info.FlagNeeded; }
-            set { Info.FlagNeeded = value; }
         }
         public int Conquest
         {
             get { return Info.Conquest; }
-            set { Info.Conquest = value; }
         }
         public bool ShowOnBigMap
         {
             get { return Info.ShowOnBigMap; }
-            set { Info.ShowOnBigMap = value; }
         }
         public int BigMapIcon
         {
             get { return Info.BigMapIcon; }
-            set { Info.BigMapIcon = value; }
         }
         public bool CanTeleportTo
         {
             get { return Info.CanTeleportTo; }
-            set { Info.CanTeleportTo = value; }
         }
         public bool ConquestVisible
         {
             get { return Info.ConquestVisible; }
-            set { Info.ConquestVisible = value; }
         }
 
         // 本 NPC 在脚本 [Quests] 段中声明的任务索引数组（由 NPCScript.ParseQuests 加载时填充）：
@@ -169,6 +146,7 @@ namespace Server.MirDatabase
         public NPCInfoRunItem(NPCInfoTable info)
         {
             Info = info ?? new NPCInfoTable();
+            Location = new Point(Info.Location.X, Info.Location.Y);
         }
 
         public NPCInfoRunItem() { }
@@ -186,8 +164,8 @@ namespace Server.MirDatabase
 
         public NPCInfoRunItem(BinaryReader reader)
         {
-            Index = reader.ReadInt32();
-            MapIndex = reader.ReadInt32();
+            Info.Index = reader.ReadInt32();
+            Info.MapIndex = reader.ReadInt32();
 
             int count = reader.ReadInt32();
             for (int i = 0; i < count; i++)
@@ -197,51 +175,51 @@ namespace Server.MirDatabase
             for (int i = 0; i < count; i++)
                 FinishQuestIndexes.Add(reader.ReadInt32());
 
-            FileName = reader.ReadString();
-            Name = reader.ReadString();
+            Info.FileName = reader.ReadString();
+            Info.Name = reader.ReadString();
 
             Location = new Point(reader.ReadInt32(), reader.ReadInt32());
 
             if (Envir.LoadVersion >= 72)
             {
-                Image = reader.ReadUInt16();
+                Info.Image = reader.ReadUInt16();
             }
             else
             {
-                Image = reader.ReadByte();
+                Info.Image = reader.ReadByte();
             }
 
-            Rate = reader.ReadUInt16();
+            Info.Rate = reader.ReadUInt16();
 
             if (Envir.LoadVersion >= 64)
             {
-                TimeVisible = reader.ReadBoolean();
-                HourStart = reader.ReadByte();
-                MinuteStart = reader.ReadByte();
-                HourEnd = reader.ReadByte();
-                MinuteEnd = reader.ReadByte();
-                MinLev = reader.ReadInt16();
-                MaxLev = reader.ReadInt16();
-                DayofWeek = reader.ReadString();
-                ClassRequired = reader.ReadString();
+                Info.TimeVisible = reader.ReadBoolean();
+                Info.HourStart = reader.ReadByte();
+                Info.MinuteStart = reader.ReadByte();
+                Info.HourEnd = reader.ReadByte();
+                Info.MinuteEnd = reader.ReadByte();
+                Info.MinLev = reader.ReadInt16();
+                Info.MaxLev = reader.ReadInt16();
+                Info.DayofWeek = reader.ReadString();
+                Info.ClassRequired = reader.ReadString();
                 if (Envir.LoadVersion >= 66)
-                    Conquest = reader.ReadInt32();
+                    Info.Conquest = reader.ReadInt32();
                 else
-                    Sabuk = reader.ReadBoolean();
-                FlagNeeded = reader.ReadInt32();
+                    Info.Sabuk = reader.ReadBoolean();
+                Info.FlagNeeded = reader.ReadInt32();
             }
 
             if (Envir.LoadVersion > 95)
             {
-                ShowOnBigMap = reader.ReadBoolean();
-                BigMapIcon = reader.ReadInt32();
+                Info.ShowOnBigMap = reader.ReadBoolean();
+                Info.BigMapIcon = reader.ReadInt32();
             }
             if (Envir.LoadVersion > 96)
-                CanTeleportTo = reader.ReadBoolean();
+                Info.CanTeleportTo = reader.ReadBoolean();
 
             if (Envir.LoadVersion >= 107)
             {
-                ConquestVisible = reader.ReadBoolean();
+                Info.ConquestVisible = reader.ReadBoolean();
             }
         }
         public void Save(BinaryWriter writer)
@@ -296,19 +274,19 @@ namespace Server.MirDatabase
             }
             if (index == -1 || (info = EditEnvir.NPCInfoList.FirstOrDefault(d => d.Index == index)) == null)
             {
-                info = new NPCInfoRunItem() { Index = ++EditEnvir.NPCIndex };
+                info = new NPCInfoRunItem(new NPCInfoTable { Index = ++EditEnvir.NPCIndex });
                 isNew = true;
             }
-            info.FileName = data[1];
+            info.Info.FileName = data[1];
 
-            info.MapIndex = EditEnvir.MapInfoList.Where(d => d.FileName == data[2]).FirstOrDefault().Index;
+            info.Info.MapIndex = EditEnvir.MapInfoList.Where(d => d.FileName == data[2]).FirstOrDefault().Index;
 
             if (!int.TryParse(data[3], out int x)) return;
             if (!int.TryParse(data[4], out int y)) return;
 
             info.Location = new Point(x, y);
 
-            info.Name = data[5];
+            info.Info.Name = data[5];
 
             if (!ushort.TryParse(data[6], out ushort image)) return;
             if (!ushort.TryParse(data[7], out ushort rate)) return;
@@ -325,19 +303,19 @@ namespace Server.MirDatabase
             if (!byte.TryParse(data[17], out byte hourEnd)) return;
             if (!byte.TryParse(data[18], out byte minuteEnd)) return;
 
-            info.Image = image;
-            info.Rate = rate;
-            info.ShowOnBigMap = showOnBigMap;
-            info.BigMapIcon = bigMapIcon;
-            info.CanTeleportTo = canTeleportTo;
-            info.ConquestVisible = conquestVisible;
-            info.MinLev = minLev;
-            info.MaxLev = maxLev;
-            info.TimeVisible = timeVisible;
-            info.HourStart = hourStart;
-            info.MinuteStart = minuteStart;
-            info.HourEnd = hourEnd;
-            info.MinuteEnd = minuteEnd;
+            info.Info.Image = image;
+            info.Info.Rate = rate;
+            info.Info.ShowOnBigMap = showOnBigMap;
+            info.Info.BigMapIcon = bigMapIcon;
+            info.Info.CanTeleportTo = canTeleportTo;
+            info.Info.ConquestVisible = conquestVisible;
+            info.Info.MinLev = minLev;
+            info.Info.MaxLev = maxLev;
+            info.Info.TimeVisible = timeVisible;
+            info.Info.HourStart = hourStart;
+            info.Info.MinuteStart = minuteStart;
+            info.Info.HourEnd = hourEnd;
+            info.Info.MinuteEnd = minuteEnd;
 
             if (isNew) EditEnvir.NPCInfoList.Add(info);
         }

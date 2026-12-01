@@ -58,7 +58,7 @@ namespace Server
         {
             if (ActiveControl != sender) return;
 
-            Envir.DragonInfoRunItem.MapFileName = ActiveControl.Text;
+            Envir.DragonInfoRunItem.Info.MapFileName = ActiveControl.Text;
         }
 
         private void XTextBox_TextChanged(object sender, EventArgs e)
@@ -101,14 +101,14 @@ namespace Server
         {
             if (ActiveControl != sender) return;
 
-            Envir.DragonInfoRunItem.MonsterName = ActiveControl.Text;
+            Envir.DragonInfoRunItem.Info.MonsterName = ActiveControl.Text;
         }
 
         private void BodyNameTextBox_TextChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
-            Envir.DragonInfoRunItem.BodyName = ActiveControl.Text;
+            Envir.DragonInfoRunItem.Info.BodyName = ActiveControl.Text;
         }
 
         private void DragonInfoForm_FormClosed(object sender, FormClosedEventArgs e)
@@ -119,7 +119,7 @@ namespace Server
         {
             if (ActiveControl != sender) return;
 
-            Envir.DragonInfoRunItem.Enabled = EnableDragonCheckBox.Checked;
+            Envir.DragonInfoRunItem.Info.Enabled = EnableDragonCheckBox.Checked;
             UpdateInterface();
         }
 

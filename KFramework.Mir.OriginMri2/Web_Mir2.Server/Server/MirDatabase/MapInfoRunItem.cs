@@ -19,256 +19,214 @@ namespace Server.MirDatabase
 
         {
             get { return Info.Index; }
-            set { Info.Index = value; }
         }
         public string FileName
 
         {
             get { return Info.FileName; }
-            set { Info.FileName = value; }
         }
         public string Title
 
         {
             get { return Info.Title; }
-            set { Info.Title = value; }
         }
         public ushort MiniMap
 
         {
             get { return Info.MiniMap; }
-            set { Info.MiniMap = value; }
         }
         public ushort BigMap
 
         {
             get { return Info.BigMap; }
-            set { Info.BigMap = value; }
         }
         public ushort Music
 
         {
             get { return Info.Music; }
-            set { Info.Music = value; }
         }
         public LightSetting Light
 
         {
             get { return Info.Light; }
-            set { Info.Light = value; }
         }
         public byte MapDarkLight
 
         {
             get { return Info.MapDarkLight; }
-            set { Info.MapDarkLight = value; }
         }
         public byte MineIndex
 
         {
             get { return Info.MineIndex; }
-            set { Info.MineIndex = value; }
         }
         public byte GTIndex
 
         {
             get { return Info.GTIndex; }
-            set { Info.GTIndex = value; }
         }
 
         public bool NoTeleport
 
         {
             get { return Info.NoTeleport; }
-            set { Info.NoTeleport = value; }
         }
         public bool NoReconnect
 
         {
             get { return Info.NoReconnect; }
-            set { Info.NoReconnect = value; }
         }
         public bool NoRandom
 
         {
             get { return Info.NoRandom; }
-            set { Info.NoRandom = value; }
         }
         public bool NoEscape
 
         {
             get { return Info.NoEscape; }
-            set { Info.NoEscape = value; }
         }
         public bool NoRecall
 
         {
             get { return Info.NoRecall; }
-            set { Info.NoRecall = value; }
         }
         public bool NoDrug
 
         {
             get { return Info.NoDrug; }
-            set { Info.NoDrug = value; }
         }
         public bool NoPosition
 
         {
             get { return Info.NoPosition; }
-            set { Info.NoPosition = value; }
         }
         public bool NoFight
 
         {
             get { return Info.NoFight; }
-            set { Info.NoFight = value; }
         }
         public bool NoThrowItem
 
         {
             get { return Info.NoThrowItem; }
-            set { Info.NoThrowItem = value; }
         }
         public bool NoDropPlayer
 
         {
             get { return Info.NoDropPlayer; }
-            set { Info.NoDropPlayer = value; }
         }
         public bool NoDropMonster
 
         {
             get { return Info.NoDropMonster; }
-            set { Info.NoDropMonster = value; }
         }
         public bool NoNames
 
         {
             get { return Info.NoNames; }
-            set { Info.NoNames = value; }
         }
         public bool NoMount
 
         {
             get { return Info.NoMount; }
-            set { Info.NoMount = value; }
         }
         public bool NeedBridle
 
         {
             get { return Info.NeedBridle; }
-            set { Info.NeedBridle = value; }
         }
         public bool Fight
 
         {
             get { return Info.Fight; }
-            set { Info.Fight = value; }
         }
         public bool NeedHole
 
         {
             get { return Info.NeedHole; }
-            set { Info.NeedHole = value; }
         }
         public bool Fire
 
         {
             get { return Info.Fire; }
-            set { Info.Fire = value; }
         }
         public bool Lightning
 
         {
             get { return Info.Lightning; }
-            set { Info.Lightning = value; }
         }
         public bool NoTownTeleport
 
         {
             get { return Info.NoTownTeleport; }
-            set { Info.NoTownTeleport = value; }
         }
         public bool NoReincarnation
 
         {
             get { return Info.NoReincarnation; }
-            set { Info.NoReincarnation = value; }
         }
         public bool GT
 
         {
             get { return Info.GT; }
-            set { Info.GT = value; }
         }
         public bool NoExperience
 
         {
             get { return Info.NoExperience; }
-            set { Info.NoExperience = value; }
         }
         public bool NoGroup
 
         {
             get { return Info.NoGroup; }
-            set { Info.NoGroup = value; }
         }
         public bool NoPets
 
         {
             get { return Info.NoPets; }
-            set { Info.NoPets = value; }
         }
         public bool NoIntelligentCreatures
 
         {
             get { return Info.NoIntelligentCreatures; }
-            set { Info.NoIntelligentCreatures = value; }
         }
         public bool RequiredGroup
 
         {
             get { return Info.RequiredGroup; }
-            set { Info.RequiredGroup = value; }
         }
         public bool FireWallLimit
 
         {
             get { return Info.FireWallLimit; }
-            set { Info.FireWallLimit = value; }
         }
 
         public int RequiredGroupSize
 
         {
             get { return Info.RequiredGroupSize; }
-            set { Info.RequiredGroupSize = value; }
         }
         public int FireWallCount
 
         {
             get { return Info.FireWallCount; }
-            set { Info.FireWallCount = value; }
         }
 
         public string NoReconnectMap
 
         {
             get { return Info.NoReconnectMap; }
-            set { Info.NoReconnectMap = value; }
         }
         public int FireDamage
 
         {
             get { return Info.FireDamage; }
-            set { Info.FireDamage = value; }
         }
         public int LightningDamage
 
         {
             get { return Info.LightningDamage; }
-            set { Info.LightningDamage = value; }
         }
 
         // 运行期集合：由 MapInfoTable 的静态数据解析而来（不回写 Table）。
@@ -282,7 +240,6 @@ namespace Server.MirDatabase
 
         {
             get { return Info.WeatherParticles; }
-            set { Info.WeatherParticles = value; }
         }
 
         public MapInfoRunItem(MapInfoTable info)
@@ -341,13 +298,13 @@ namespace Server.MirDatabase
 
         public MapInfoRunItem(BinaryReader reader)
         {
-            Index = reader.ReadInt32();
-            FileName = reader.ReadString();
-            Title = reader.ReadString();
-            MiniMap = reader.ReadUInt16();
-            Light = (LightSetting)reader.ReadByte();
+            Info.Index = reader.ReadInt32();
+            Info.FileName = reader.ReadString();
+            Info.Title = reader.ReadString();
+            Info.MiniMap = reader.ReadUInt16();
+            Info.Light = (LightSetting)reader.ReadByte();
 
-            BigMap = reader.ReadUInt16();
+            Info.BigMap = reader.ReadUInt16();
 
             int count = reader.ReadInt32();
             for (int i = 0; i < count; i++)
@@ -360,59 +317,59 @@ namespace Server.MirDatabase
             for (int i = 0; i < count; i++)
                 Movements.Add(new MovementInfo(reader));
 
-            NoTeleport = reader.ReadBoolean();
-            NoReconnect = reader.ReadBoolean();
-            NoReconnectMap = reader.ReadString();
+            Info.NoTeleport = reader.ReadBoolean();
+            Info.NoReconnect = reader.ReadBoolean();
+            Info.NoReconnectMap = reader.ReadString();
 
-            NoRandom = reader.ReadBoolean();
-            NoEscape = reader.ReadBoolean();
-            NoRecall = reader.ReadBoolean();
-            NoDrug = reader.ReadBoolean();
-            NoPosition = reader.ReadBoolean();
-            NoThrowItem = reader.ReadBoolean();
-            NoDropPlayer = reader.ReadBoolean();
-            NoDropMonster = reader.ReadBoolean();
-            NoNames = reader.ReadBoolean();
-            Fight = reader.ReadBoolean();
-            Fire = reader.ReadBoolean();
-            FireDamage = reader.ReadInt32();
-            Lightning = reader.ReadBoolean();
-            LightningDamage = reader.ReadInt32();
-            MapDarkLight = reader.ReadByte();
+            Info.NoRandom = reader.ReadBoolean();
+            Info.NoEscape = reader.ReadBoolean();
+            Info.NoRecall = reader.ReadBoolean();
+            Info.NoDrug = reader.ReadBoolean();
+            Info.NoPosition = reader.ReadBoolean();
+            Info.NoThrowItem = reader.ReadBoolean();
+            Info.NoDropPlayer = reader.ReadBoolean();
+            Info.NoDropMonster = reader.ReadBoolean();
+            Info.NoNames = reader.ReadBoolean();
+            Info.Fight = reader.ReadBoolean();
+            Info.Fire = reader.ReadBoolean();
+            Info.FireDamage = reader.ReadInt32();
+            Info.Lightning = reader.ReadBoolean();
+            Info.LightningDamage = reader.ReadInt32();
+            Info.MapDarkLight = reader.ReadByte();
             count = reader.ReadInt32();
             for (int i = 0; i < count; i++)
                 MineZones.Add(new MineZone(reader));
-            MineIndex = reader.ReadByte();
-            NoMount = reader.ReadBoolean();
-            NeedBridle = reader.ReadBoolean();
-            NoFight = reader.ReadBoolean();
-            Music = reader.ReadUInt16();
+            Info.MineIndex = reader.ReadByte();
+            Info.NoMount = reader.ReadBoolean();
+            Info.NeedBridle = reader.ReadBoolean();
+            Info.NoFight = reader.ReadBoolean();
+            Info.Music = reader.ReadUInt16();
 
             if (Envir.LoadVersion < 78) return;
-            NoTownTeleport = reader.ReadBoolean();
+            Info.NoTownTeleport = reader.ReadBoolean();
             if (Envir.LoadVersion < 79) return;
-            NoReincarnation = reader.ReadBoolean();
+            Info.NoReincarnation = reader.ReadBoolean();
 
             if (Envir.LoadVersion >= 110)
             {
-                WeatherParticles = (WeatherSetting)reader.ReadUInt16();
+                Info.WeatherParticles = (WeatherSetting)reader.ReadUInt16();
             }
 
             if (Envir.LoadVersion >= 111)
             {
-                GT = reader.ReadBoolean();
-                GTIndex = reader.ReadByte();
+                Info.GT = reader.ReadBoolean();
+                Info.GTIndex = reader.ReadByte();
             }
             if (Envir.LoadVersion >= 114)
             {
-                NoExperience = reader.ReadBoolean();
-                NoGroup = reader.ReadBoolean();
-                NoPets = reader.ReadBoolean();
-                NoIntelligentCreatures = reader.ReadBoolean();
-                RequiredGroupSize = reader.ReadInt32();
-                RequiredGroup = reader.ReadBoolean();
-                FireWallLimit = reader.ReadBoolean();
-                FireWallCount = reader.ReadInt32();
+                Info.NoExperience = reader.ReadBoolean();
+                Info.NoGroup = reader.ReadBoolean();
+                Info.NoPets = reader.ReadBoolean();
+                Info.NoIntelligentCreatures = reader.ReadBoolean();
+                Info.RequiredGroupSize = reader.ReadInt32();
+                Info.RequiredGroup = reader.ReadBoolean();
+                Info.FireWallLimit = reader.ReadBoolean();
+                Info.FireWallCount = reader.ReadInt32();
             }
         }
 
@@ -547,12 +504,12 @@ namespace Server.MirDatabase
             string[] data = text.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             if (data.Length < 8) return;
 
-            MapInfoRunItem info = new MapInfoRunItem {FileName = data[0], Title = data[1]};
+            MapInfoRunItem info = new MapInfoRunItem(new MapInfoTable { FileName = data[0], Title = data[1] });
             if (!ushort.TryParse(data[2], out ushort miniMap)) return;
-            info.MiniMap = miniMap;
+            info.Info.MiniMap = miniMap;
 
             if (!Enum.TryParse(data[3], out LightSetting light)) return;
-            info.Light = light;
+            info.Info.Light = light;
             int sziCount, miCount, riCount, npcCount;
 
             if (!int.TryParse(data[4], out sziCount)) return;
@@ -633,7 +590,7 @@ namespace Server.MirDatabase
 
             for (int i = 0; i < npcCount; i++)
             {
-                NPCInfoRunItem temp = new NPCInfoRunItem { FileName = data[start + (i * 6)], Name = data[start + 1 + (i * 6)] };
+                NPCInfoRunItem temp = new NPCInfoRunItem(new NPCInfoTable { FileName = data[start + (i * 6)], Name = data[start + 1 + (i * 6)] });
                 int x, y;
 
                 if (!int.TryParse(data[start + 2 + (i * 6)], out x)) return;
@@ -643,13 +600,13 @@ namespace Server.MirDatabase
 
                 if (!ushort.TryParse(data[start + 4 + (i * 6)], out ushort rate)) return;
                 if (!ushort.TryParse(data[start + 5 + (i * 6)], out ushort image)) return;
-                temp.Rate = rate;
-                temp.Image = image;
+                temp.Info.Rate = rate;
+                temp.Info.Image = image;
 
                 info.NPCs.Add(temp);
             }
 
-            info.Index = ++EditEnvir.MapIndex;
+            info.Info.Index = ++EditEnvir.MapIndex;
             EditEnvir.MapInfoList.Add(info);
         }
         public static string GetMapTitleByIndex(int index) // For Players Online tab

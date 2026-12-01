@@ -31,19 +31,19 @@ namespace Server.MirEnvir
         }
         public void CreateMapInfo()
         {
-            MapInfoList.Add(new MapInfoRunItem { Index = ++MapIndex });
+            MapInfoList.Add(new MapInfoRunItem(new MapInfoTable { Index = ++MapIndex }));
         }
         public void CreateItemInfo(ItemType type = ItemType.Nothing)
         {
-            ItemInfoList.Add(new ItemInfoRunItem { Index = ++ItemIndex, Type = type, RandomStatsId = 255 });
+            ItemInfoList.Add(new ItemInfoRunItem(new ItemInfoTable { Index = ++ItemIndex, Type = type, RandomStatsId = 255 }));
         }
         public void CreateMonsterInfo()
         {
-            MonsterInfoList.Add(new MonsterInfoRunItem { Index = ++MonsterIndex });
+            MonsterInfoList.Add(new MonsterInfoRunItem(new MonsterInfoTable { Index = ++MonsterIndex }));
         }
         public void CreateNPCInfo()
         {
-            NPCInfoList.Add(new NPCInfoRunItem { Index = ++NPCIndex });
+            NPCInfoList.Add(new NPCInfoRunItem(new NPCInfoTable { Index = ++NPCIndex }));
         }
         public void CreateQuestInfo()
         {
@@ -52,17 +52,7 @@ namespace Server.MirEnvir
 
         public void AddToGameShop(ItemInfoRunItem Info)
         {
-            GameShopList.Add(new GameShopItemRunItem
-            {
-                GIndex = ++GameshopIndex,
-                GoldPrice = (uint)(1000 * Settings.CredxGold),
-                CreditPrice = 1000,
-                ItemIndex = Info.Index,
-                Item = Info,
-                Date = Now,
-                Class = "All",
-                Category = Info.Type.ToString()
-            });
+            GameShopList.Add(new GameShopItemRunItem(new GameShopItemTable { GIndex = ++GameshopIndex, GoldPrice = (uint)(1000 * Settings.CredxGold), CreditPrice = 1000, ItemIndex = Info.Index, Date = Now, Class = "All", Category = Info.Type.ToString() }) { Item = Info });
         }
 
         public void Remove(MapInfoRunItem info)

@@ -321,7 +321,17 @@ namespace Server
 
         private void AddConq_button_Click(object sender, EventArgs e)
         {
-            Envir.ConquestInfoList.Add(new ConquestInfoRunItem { Index = ++Envir.ConquestIndex, Location = new Point(0, 0), Size = 10, Name = "Conquest Wall", MapIndex = 1, PalaceIndex = 2});
+            Envir.ConquestInfoList.Add(new ConquestInfoRunItem(new Web_Mir2.Shared.ConquestInfoTable
+            {
+                Index = ++Envir.ConquestIndex,
+                Size = 10,
+                Name = "Conquest Wall",
+                MapIndex = 1,
+                PalaceIndex = 2
+            })
+            {
+                Location = new Point(0, 0)
+            });
             UpdateInterface();
         }
 
@@ -329,7 +339,7 @@ namespace Server
         {       
             if (selectedConquest != null)
             {
-                 selectedConquest.ConquestGuards.Add(new ConquestArcherInfo { Location = new Point(0, 0), Name = "Guard", Index = ++selectedConquest.GuardIndex, MobIndex = 1, RepairCost = 1000 });
+                 selectedConquest.ConquestGuards.Add(new ConquestArcherInfo { Location = new Point(0, 0), Name = "Guard", Index = ++selectedConquest.Info.GuardIndex, MobIndex = 1, RepairCost = 1000 });
                  UpdateInterface();
             }    
         }
@@ -364,7 +374,7 @@ namespace Server
         {
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
-            selectedConquest.Name = ActiveControl.Text;
+            selectedConquest.Info.Name = ActiveControl.Text;
         }
 
         private void LocX_textbox_TextChanged(object sender, EventArgs e)
@@ -419,7 +429,7 @@ namespace Server
             }
             ActiveControl.BackColor = SystemColors.Window;
 
-            selectedConquest.Size = temp;
+            selectedConquest.Info.Size = temp;
         }
 
         private void ArchXLoc_textbox_TextChanged(object sender, EventArgs e)
@@ -464,7 +474,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             MapInfoRunItem temp = (MapInfoRunItem)ConquestMap_combo.SelectedItem;
-            selectedConquest.MapIndex = temp.Index;
+            selectedConquest.Info.MapIndex = temp.Index;
         }
 
         private void PalaceMap_combo_SelectedIndexChanged(object sender, EventArgs e)
@@ -473,7 +483,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             MapInfoRunItem temp = (MapInfoRunItem)PalaceMap_combo.SelectedItem;
-            selectedConquest.PalaceIndex = temp.Index;
+            selectedConquest.Info.PalaceIndex = temp.Index;
         }
 
         private void ArcherIndex_combo_SelectedIndexChanged(object sender, EventArgs e)
@@ -496,7 +506,7 @@ namespace Server
         {
             if (selectedConquest != null)
             {
-                selectedConquest.ConquestGates.Add(new ConquestGateInfo { Location = new Point(0, 0), Name = "Gate", Index = ++selectedConquest.GateIndex, MobIndex = 1, RepairCost = 1000 });
+                selectedConquest.ConquestGates.Add(new ConquestGateInfo { Location = new Point(0, 0), Name = "Gate", Index = ++selectedConquest.Info.GateIndex, MobIndex = 1, RepairCost = 1000 });
                 UpdateInterface();
             }
         }
@@ -563,7 +573,7 @@ namespace Server
         {
             if (selectedConquest != null)
             {
-                selectedConquest.ConquestWalls.Add(new ConquestWallInfo { Location = new Point(0, 0), Name = "Wall", Index = ++selectedConquest.WallIndex, MobIndex = 1, RepairCost = 1000 });
+                selectedConquest.ConquestWalls.Add(new ConquestWallInfo { Location = new Point(0, 0), Name = "Wall", Index = ++selectedConquest.Info.WallIndex, MobIndex = 1, RepairCost = 1000 });
                 UpdateInterface();
             }
         }
@@ -698,14 +708,14 @@ namespace Server
         {
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
-                selectedConquest.Type = (ConquestType)WarType_combo.SelectedItem;
+                selectedConquest.Info.Type = (ConquestType)WarType_combo.SelectedItem;
         }
 
         private void WarMode_combo_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
-            selectedConquest.Game = (ConquestGame)WarMode_combo.SelectedItem;
+            selectedConquest.Info.Game = (ConquestGame)WarMode_combo.SelectedItem;
         }
 
         private void WarTimes_gb_Enter(object sender, EventArgs e)
@@ -717,57 +727,57 @@ namespace Server
         {
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
-                selectedConquest.StartHour = (byte)StartHour_num.Value;
+                selectedConquest.Info.StartHour = (byte)StartHour_num.Value;
         }
 
         private void WarLength_num_ValueChanged(object sender, EventArgs e)
         {
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
-                selectedConquest.WarLength = (int)WarLength_num.Value;
+                selectedConquest.Info.WarLength = (int)WarLength_num.Value;
         }
 
         private void Mon_checkbox_CheckedChanged(object sender, EventArgs e)
         {
             if (selectedConquest == null) return;
-            selectedConquest.Monday = Mon_checkbox.Checked;
+            selectedConquest.Info.Monday = Mon_checkbox.Checked;
         }
 
         private void Tue_checkbox_CheckedChanged(object sender, EventArgs e)
         {
             if (selectedConquest == null) return;
 
-            selectedConquest.Tuesday = Tue_checkbox.Checked;
+            selectedConquest.Info.Tuesday = Tue_checkbox.Checked;
         }
 
         private void Wed_checkbox_CheckedChanged(object sender, EventArgs e)
         {
             if (selectedConquest == null) return;
-            selectedConquest.Wednesday = Wed_checkbox.Checked;
+            selectedConquest.Info.Wednesday = Wed_checkbox.Checked;
         }
 
         private void Thu_checkbox_CheckedChanged(object sender, EventArgs e)
         {
             if (selectedConquest == null) return;
-            selectedConquest.Thursday = Thu_checkbox.Checked;
+            selectedConquest.Info.Thursday = Thu_checkbox.Checked;
         }
 
         private void Fri_checkbox_CheckedChanged(object sender, EventArgs e)
         {
             if (selectedConquest == null) return;
-            selectedConquest.Friday = Fri_checkbox.Checked;
+            selectedConquest.Info.Friday = Fri_checkbox.Checked;
         }
 
         private void Sat_checkbox_CheckedChanged(object sender, EventArgs e)
         {
             if (selectedConquest == null) return;
-            selectedConquest.Saturday = Sat_checkbox.Checked;
+            selectedConquest.Info.Saturday = Sat_checkbox.Checked;
         }
 
         private void Sun_checkbox_CheckedChanged(object sender, EventArgs e)
         {
             if (selectedConquest == null) return;
-            selectedConquest.Sunday = Sun_checkbox.Checked;
+            selectedConquest.Info.Sunday = Sun_checkbox.Checked;
         }
 
         private void RemoveConq_button_Click(object sender, EventArgs e)
@@ -876,7 +886,7 @@ namespace Server
             }
             ActiveControl.BackColor = SystemColors.Window;
 
-            selectedConquest.KingSize = temp;
+            selectedConquest.Info.KingSize = temp;
         }
 
         private void Siege_listbox_SelectedIndexChanged(object sender, EventArgs e)
@@ -896,7 +906,7 @@ namespace Server
         {
             if (selectedConquest != null)
             {
-                selectedConquest.ConquestSieges.Add(new ConquestSiegeInfo { Location = new Point(0, 0), Name = "Siege", Index = ++selectedConquest.SiegeIndex, MobIndex = 1, RepairCost = 1000 });
+                selectedConquest.ConquestSieges.Add(new ConquestSiegeInfo { Location = new Point(0, 0), Name = "Siege", Index = ++selectedConquest.Info.SiegeIndex, MobIndex = 1, RepairCost = 1000 });
                 UpdateInterface();
             }
         }
@@ -992,7 +1002,7 @@ namespace Server
             if (selectedConquest == null) return;
             if (selectedConquest != null)
             {
-                selectedConquest.ConquestFlags.Add(new ConquestFlagInfo { Location = new Point(0, 0), Name = "Flag", Index = ++selectedConquest.FlagIndex });
+                selectedConquest.ConquestFlags.Add(new ConquestFlagInfo { Location = new Point(0, 0), Name = "Flag", Index = ++selectedConquest.Info.FlagIndex });
                 UpdateInterface();
             }
         }
@@ -1064,7 +1074,7 @@ namespace Server
         {
             if (selectedConquest == null) return;
             if (ActiveControl != sender) return;
-            selectedConquest.FullMap = FullMap_checkbox.Checked;
+            selectedConquest.Info.FullMap = FullMap_checkbox.Checked;
         }
 
 
@@ -1087,7 +1097,7 @@ namespace Server
             if (selectedConquest == null) return;
             if (selectedConquest != null)
             {
-                selectedConquest.ControlPoints.Add(new ConquestFlagInfo { Location = new Point(0, 0), Name = "Control Point", Index = ++selectedConquest.ControlPointIndex });
+                selectedConquest.ControlPoints.Add(new ConquestFlagInfo { Location = new Point(0, 0), Name = "Control Point", Index = ++selectedConquest.Info.ControlPointIndex });
                 UpdateInterface();
             }
         }

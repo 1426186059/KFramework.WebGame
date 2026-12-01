@@ -38,53 +38,53 @@ namespace Server.MirForms
                     MapInfoRunItem newMapInfo = null;
                     if ((newMapInfo = EditEnvir.MapInfoList.FirstOrDefault(it => it.FileName == fileName)) == null)
                     {
-                        newMapInfo = new Server.MirDatabase.MapInfoRunItem { Index = ++EditEnvir.MapIndex, FileName = fileName };
+                        newMapInfo = new Server.MirDatabase.MapInfoRunItem(new Web_Mir2.Shared.MapInfoTable { Index = ++EditEnvir.MapIndex, FileName = fileName });
                         isNew=true;
                     }
-                    newMapInfo.Title = b[1].Replace("*", " "); // Assign MapName from variable, replacing asterisk with space
+                    newMapInfo.Info.Title = b[1].Replace("*", " "); // Assign MapName from variable, replacing asterisk with space
 
                     List<string> mapAttributes = new List<string>(); // Group of all attributes associated with that map
                     mapAttributes.AddRange(a[1].Split(' '));
 
-                    newMapInfo.NoTeleport = mapAttributes.Any(s => s.Contains("NOTELEPORT".ToUpper()));
-                    newMapInfo.NoRandom = mapAttributes.Any(s => s.Contains("NORANDOMMOVE".ToUpper()));
-                    newMapInfo.NoEscape = mapAttributes.Any(s => s.Contains("NOESCAPE".ToUpper()));
-                    newMapInfo.NoRecall = mapAttributes.Any(s => s.Contains("NORECALL".ToUpper()));
-                    newMapInfo.NoDrug = mapAttributes.Any(s => s.Contains("NODRUG".ToUpper()));
-                    newMapInfo.NoPosition = mapAttributes.Any(s => s.Contains("NOPOSITIONMOVE".ToUpper()));
-                    newMapInfo.NoThrowItem = mapAttributes.Any(s => s.Contains("NOTHROWITEM".ToUpper()));
-                    newMapInfo.NoDropPlayer = mapAttributes.Any(s => s.Contains("NOPLAYERDROP".ToUpper()));
-                    newMapInfo.NoDropMonster = mapAttributes.Any(s => s.Contains("NOMONSTERDROP".ToUpper()));
-                    newMapInfo.NoNames = mapAttributes.Any(s => s.Contains("NONAMES".ToUpper()));
-                    newMapInfo.NoFight = mapAttributes.Any(s => s.Contains("NOFIGHT".ToUpper()));
-                    newMapInfo.NoMount = mapAttributes.Any(s => s.Contains("NOMOUNT".ToUpper()));
-                    newMapInfo.NeedBridle = mapAttributes.Any(s => s.Contains("NEEDBRIDLE".ToUpper()));
-                    newMapInfo.Fight = mapAttributes.Any(s => s.Contains("FIGHT".ToUpper()));
-                    newMapInfo.NoTownTeleport = mapAttributes.Any(s => s.Contains("NOTOWNTELEPORT".ToUpper()));
-                    newMapInfo.NoExperience = mapAttributes.Any(s => s.Contains("NOEXPERIENCE".ToUpper()));
-                    newMapInfo.NoGroup = mapAttributes.Any(s => s.Contains("NOGROUP".ToUpper()));
-                    newMapInfo.NoPets = mapAttributes.Any(s => s.Contains("NOPETS".ToUpper()));
-                    newMapInfo.NoIntelligentCreatures =
+                    newMapInfo.Info.NoTeleport = mapAttributes.Any(s => s.Contains("NOTELEPORT".ToUpper()));
+                    newMapInfo.Info.NoRandom = mapAttributes.Any(s => s.Contains("NORANDOMMOVE".ToUpper()));
+                    newMapInfo.Info.NoEscape = mapAttributes.Any(s => s.Contains("NOESCAPE".ToUpper()));
+                    newMapInfo.Info.NoRecall = mapAttributes.Any(s => s.Contains("NORECALL".ToUpper()));
+                    newMapInfo.Info.NoDrug = mapAttributes.Any(s => s.Contains("NODRUG".ToUpper()));
+                    newMapInfo.Info.NoPosition = mapAttributes.Any(s => s.Contains("NOPOSITIONMOVE".ToUpper()));
+                    newMapInfo.Info.NoThrowItem = mapAttributes.Any(s => s.Contains("NOTHROWITEM".ToUpper()));
+                    newMapInfo.Info.NoDropPlayer = mapAttributes.Any(s => s.Contains("NOPLAYERDROP".ToUpper()));
+                    newMapInfo.Info.NoDropMonster = mapAttributes.Any(s => s.Contains("NOMONSTERDROP".ToUpper()));
+                    newMapInfo.Info.NoNames = mapAttributes.Any(s => s.Contains("NONAMES".ToUpper()));
+                    newMapInfo.Info.NoFight = mapAttributes.Any(s => s.Contains("NOFIGHT".ToUpper()));
+                    newMapInfo.Info.NoMount = mapAttributes.Any(s => s.Contains("NOMOUNT".ToUpper()));
+                    newMapInfo.Info.NeedBridle = mapAttributes.Any(s => s.Contains("NEEDBRIDLE".ToUpper()));
+                    newMapInfo.Info.Fight = mapAttributes.Any(s => s.Contains("FIGHT".ToUpper()));
+                    newMapInfo.Info.NoTownTeleport = mapAttributes.Any(s => s.Contains("NOTOWNTELEPORT".ToUpper()));
+                    newMapInfo.Info.NoExperience = mapAttributes.Any(s => s.Contains("NOEXPERIENCE".ToUpper()));
+                    newMapInfo.Info.NoGroup = mapAttributes.Any(s => s.Contains("NOGROUP".ToUpper()));
+                    newMapInfo.Info.NoPets = mapAttributes.Any(s => s.Contains("NOPETS".ToUpper()));
+                    newMapInfo.Info.NoIntelligentCreatures =
                         mapAttributes.Any(s => s.Contains("NOINTELLIGENTCREATURES".ToUpper())) ||
                         mapAttributes.Any(s => s.Contains("NOINTELLIGENTCREATURE".ToUpper()));
                     // --- RequiredGroup (supports legacy flag and REQUIREDGROUP(n), plus typo REQUIREGROUP) ---
-                    newMapInfo.RequiredGroupSize = 0;
+                    newMapInfo.Info.RequiredGroupSize = 0;
 
                     // numeric form: REQUIREDGROUP(n) / REQUIREGROUP(n)
                     bool hasReqSize =
                         mapAttributes.Any(x => x.StartsWith("REQUIREDGROUP(".ToUpper())) ||
                         mapAttributes.Any(x => x.StartsWith("REQUIREGROUP(".ToUpper()));
 
-                    newMapInfo.FireWallLimit = mapAttributes.Any(x => x.StartsWith("FIREWALL(", StringComparison.OrdinalIgnoreCase));
+                    newMapInfo.Info.FireWallLimit = mapAttributes.Any(x => x.StartsWith("FIREWALL(", StringComparison.OrdinalIgnoreCase));
                     if (newMapInfo.FireWallLimit)
                     {
                         int index = mapAttributes.FindIndex(x => x.StartsWith("FIREWALL(", StringComparison.OrdinalIgnoreCase));
                         var token = mapAttributes[index].Trim();
                         var inner = token.Substring("FIREWALL(".Length).TrimEnd(')');
                         if (int.TryParse(inner, out var parsed) && parsed > 0)
-                            newMapInfo.FireWallCount = parsed;
+                            newMapInfo.Info.FireWallCount = parsed;
                         else
-                            newMapInfo.FireWallCount = 1; // sensible fallback
+                            newMapInfo.Info.FireWallCount = 1; // sensible fallback
                     }
 
                     if (hasReqSize)
@@ -96,58 +96,58 @@ namespace Server.MirForms
                         int l = token.IndexOf('(');
                         int r = token.LastIndexOf(')');
                         if (l >= 0 && r > l)
-                            newMapInfo.RequiredGroupSize = Convert.ToInt32(token.Substring(l + 1, r - l - 1));
+                            newMapInfo.Info.RequiredGroupSize = Convert.ToInt32(token.Substring(l + 1, r - l - 1));
                     }
                     else if (mapAttributes.Any(s => s.Contains("REQUIREDGROUP".ToUpper())) ||
                              mapAttributes.Any(s => s.Contains("REQUIREGROUP".ToUpper())))
                     {
                         // legacy bare flag -> default to 2
-                        newMapInfo.RequiredGroupSize = 2;
+                        newMapInfo.Info.RequiredGroupSize = 2;
                     }
 
-                    newMapInfo.Fire = mapAttributes.Any(x => x.StartsWith("FIRE(".ToUpper()));
+                    newMapInfo.Info.Fire = mapAttributes.Any(x => x.StartsWith("FIRE(".ToUpper()));
                     if (newMapInfo.Fire)
                     {
                         int index = mapAttributes.FindIndex(x => x.StartsWith("FIRE(".ToUpper()));
-                        newMapInfo.FireDamage = Convert.ToInt16(mapAttributes[index].TrimStart("FIRE(".ToCharArray()).TrimEnd(')'));
+                        newMapInfo.Info.FireDamage = Convert.ToInt16(mapAttributes[index].TrimStart("FIRE(".ToCharArray()).TrimEnd(')'));
                     }
-                    newMapInfo.Lightning = mapAttributes.Any(x => x.StartsWith("LIGHTNING(".ToUpper()));
+                    newMapInfo.Info.Lightning = mapAttributes.Any(x => x.StartsWith("LIGHTNING(".ToUpper()));
                     if (newMapInfo.Lightning)
                     {
                         int index = mapAttributes.FindIndex(x => x.StartsWith("LIGHTNING(".ToUpper()));
-                        newMapInfo.LightningDamage = Convert.ToInt16(mapAttributes[index].TrimStart("LIGHTNING(".ToCharArray()).TrimEnd(')'));
+                        newMapInfo.Info.LightningDamage = Convert.ToInt16(mapAttributes[index].TrimStart("LIGHTNING(".ToCharArray()).TrimEnd(')'));
                     }
-                    newMapInfo.NoReconnect = mapAttributes.Any(x => x.StartsWith("NORECONNECT(".ToUpper()));
+                    newMapInfo.Info.NoReconnect = mapAttributes.Any(x => x.StartsWith("NORECONNECT(".ToUpper()));
                     if (newMapInfo.NoReconnect)
                     {
                         int index = mapAttributes.FindIndex(x => x.StartsWith("NORECONNECT(".ToUpper()));
-                        newMapInfo.NoReconnectMap = mapAttributes[index].TrimStart("NORECONNECT(".ToCharArray()).TrimEnd(')');
+                        newMapInfo.Info.NoReconnectMap = mapAttributes[index].TrimStart("NORECONNECT(".ToCharArray()).TrimEnd(')');
                     }
 
                     if (mapAttributes.Any(x => x.StartsWith("MINIMAP(".ToUpper())))
                     {
                         int index = mapAttributes.FindIndex(x => x.StartsWith("MINIMAP(".ToUpper()));
-                        newMapInfo.MiniMap = Convert.ToUInt16(mapAttributes[index].TrimStart("MINIMAP(".ToCharArray()).TrimEnd(')'));
+                        newMapInfo.Info.MiniMap = Convert.ToUInt16(mapAttributes[index].TrimStart("MINIMAP(".ToCharArray()).TrimEnd(')'));
                     }
                     if (mapAttributes.Any(x => x.StartsWith("BIGMAP(".ToUpper())))
                     {
                         int index = mapAttributes.FindIndex(x => x.StartsWith("BIGMAP(".ToUpper()));
-                        newMapInfo.BigMap = Convert.ToUInt16(mapAttributes[index].TrimStart("BIGMAP(".ToCharArray()).TrimEnd(')'));
+                        newMapInfo.Info.BigMap = Convert.ToUInt16(mapAttributes[index].TrimStart("BIGMAP(".ToCharArray()).TrimEnd(')'));
                     }
                     if (mapAttributes.Any(s => s.Contains("MINE(".ToUpper())))
                     {
                         int index = mapAttributes.FindIndex(x => x.StartsWith("MINE(".ToUpper()));
-                        newMapInfo.MineIndex = Convert.ToByte(mapAttributes[index].TrimStart("MINE(".ToCharArray()).TrimEnd(')'));
+                        newMapInfo.Info.MineIndex = Convert.ToByte(mapAttributes[index].TrimStart("MINE(".ToCharArray()).TrimEnd(')'));
                     }
                     if (mapAttributes.Any(s => s.Contains("MAPLIGHT(".ToUpper())))
                     {
                         int index = mapAttributes.FindIndex(x => x.StartsWith("MAPLIGHT(".ToUpper()));
-                        newMapInfo.MapDarkLight = Convert.ToByte(mapAttributes[index].TrimStart("MAPLIGHT(".ToCharArray()).TrimEnd(')'));
+                        newMapInfo.Info.MapDarkLight = Convert.ToByte(mapAttributes[index].TrimStart("MAPLIGHT(".ToCharArray()).TrimEnd(')'));
                     }
                     if (mapAttributes.Any(s => s.Contains("MUSIC(".ToUpper())))
                     {
                         int index = mapAttributes.FindIndex(x => x.StartsWith("MUSIC(".ToUpper()));
-                        newMapInfo.Music = Convert.ToUInt16(mapAttributes[index].TrimStart("MUSIC(".ToCharArray()).TrimEnd(')'));
+                        newMapInfo.Info.Music = Convert.ToUInt16(mapAttributes[index].TrimStart("MUSIC(".ToCharArray()).TrimEnd(')'));
                     }
                     if (mapAttributes.Any(x => x.StartsWith("LIGHT(".ToUpper()))) // Check if there is a LIGHT attribute and get its value
                     {
@@ -155,32 +155,32 @@ namespace Server.MirForms
                         switch (mapAttributes[index].TrimStart("LIGHT(".ToCharArray()).TrimEnd(')'))
                         {
                             case "Dawn":
-                                newMapInfo.Light = LightSetting.Dawn;
+                                newMapInfo.Info.Light = LightSetting.Dawn;
                                 break;
                             case "Day":
-                                newMapInfo.Light = LightSetting.Day;
+                                newMapInfo.Info.Light = LightSetting.Day;
                                 break;
                             case "Evening":
-                                newMapInfo.Light = LightSetting.Evening;
+                                newMapInfo.Info.Light = LightSetting.Evening;
                                 break;
                             case "Night":
-                                newMapInfo.Light = LightSetting.Night;
+                                newMapInfo.Info.Light = LightSetting.Night;
                                 break;
                             case "Normal":
-                                newMapInfo.Light = LightSetting.Normal;
+                                newMapInfo.Info.Light = LightSetting.Normal;
                                 break;
                             default:
-                                newMapInfo.Light = LightSetting.Normal;
+                                newMapInfo.Info.Light = LightSetting.Normal;
                                 break;
                         }
                     }
-                    else newMapInfo.Light = LightSetting.Normal;
+                    else newMapInfo.Info.Light = LightSetting.Normal;
 
                     // Check for light type
                     if (mapAttributes.Any(s => s.Contains("DAY".ToUpper()))) // DAY = Day
-                        newMapInfo.Light = LightSetting.Day;
+                        newMapInfo.Info.Light = LightSetting.Day;
                     else if (mapAttributes.Any(s => s.Contains("DARK".ToUpper()))) // DARK = Night
-                        newMapInfo.Light = LightSetting.Night;
+                        newMapInfo.Info.Light = LightSetting.Night;
 
                     if(isNew) EditEnvir.MapInfoList.Add(newMapInfo); // Add map to list
                 }

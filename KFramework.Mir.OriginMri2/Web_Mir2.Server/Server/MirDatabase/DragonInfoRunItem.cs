@@ -21,22 +21,18 @@ namespace Server.MirDatabase
         public bool Enabled
         {
             get { return Info.Enabled; }
-            set { Info.Enabled = value; }
         }
         public string MapFileName
         {
             get { return Info.MapFileName; }
-            set { Info.MapFileName = value; }
         }
         public string MonsterName
         {
             get { return Info.MonsterName; }
-            set { Info.MonsterName = value; }
         }
         public string BodyName
         {
             get { return Info.BodyName; }
-            set { Info.BodyName = value; }
         }
         public Point Location { get; set; }
         public Point DropAreaTop { get; set; }
@@ -48,15 +44,21 @@ namespace Server.MirDatabase
         public DragonInfoRunItem(DragonInfoTable info)
         {
             Info = info ?? new DragonInfoTable();
+
+            Location = new Point(Info.Location.X, Info.Location.Y);
+            DropAreaTop = new Point(Info.DropAreaTop.X, Info.DropAreaTop.Y);
+            DropAreaBottom = new Point(Info.DropAreaBottom.X, Info.DropAreaBottom.Y);
+            Level = Info.Level;
+            Experience = Info.Experience;
         }
 
         public DragonInfoRunItem()
         {
             //Default values
-            Enabled = false;
-            MapFileName = "D2083";
-            MonsterName = "Evil Mir";
-            BodyName = "00";
+            Info.Enabled = false;
+            Info.MapFileName = "D2083";
+            Info.MonsterName = "Evil Mir";
+            Info.BodyName = "00";
             Location = new Point(82, 44);
             DropAreaTop = new Point(75, 45);
             DropAreaBottom = new Point(86, 57);
@@ -74,10 +76,10 @@ namespace Server.MirDatabase
         }
         public DragonInfoRunItem(BinaryReader reader)
         {
-            Enabled = reader.ReadBoolean();
-            MapFileName = reader.ReadString();
-            MonsterName = reader.ReadString();
-            BodyName = reader.ReadString();
+            Info.Enabled = reader.ReadBoolean();
+            Info.MapFileName = reader.ReadString();
+            Info.MonsterName = reader.ReadString();
+            Info.BodyName = reader.ReadString();
             Location = new Point(reader.ReadInt32(), reader.ReadInt32());
             DropAreaTop = new Point(reader.ReadInt32(), reader.ReadInt32());
             DropAreaBottom = new Point(reader.ReadInt32(), reader.ReadInt32());

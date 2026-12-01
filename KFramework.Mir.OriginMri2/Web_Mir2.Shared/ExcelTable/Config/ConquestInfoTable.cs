@@ -1,10 +1,19 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Web_Mir2.Shared
 {
-    // ConquestInfo.json 静态字段；坐标、守卫/城门/城墙等运行期对象在服务端 ConquestInfoRunItem。
+    // ConquestInfo.json 静态字段；运行期对象由服务端 ConquestInfoRunItem 从这些静态记录解析。
     public sealed class ConquestInfoTable
     {
+        public ExcelTableVector2Int Location { get; set; } = new ExcelTableVector2Int();
+        public ExcelTableVector2Int KingLocation { get; set; } = new ExcelTableVector2Int();
+        public List<ConquestObjectData> ConquestGuards { get; set; } = new List<ConquestObjectData>();
+        public List<ConquestObjectData> ConquestGates { get; set; } = new List<ConquestObjectData>();
+        public List<ConquestObjectData> ConquestWalls { get; set; } = new List<ConquestObjectData>();
+        public List<ConquestObjectData> ConquestSieges { get; set; } = new List<ConquestObjectData>();
+        public List<ConquestObjectData> ConquestFlags { get; set; } = new List<ConquestObjectData>();
+        public List<ConquestObjectData> ControlPoints { get; set; } = new List<ConquestObjectData>();
+
         public int Index { get; set; }
         public bool FullMap { get; set; }
         public ushort Size { get; set; }
@@ -36,5 +45,16 @@ namespace Web_Mir2.Shared
 
         public ushort KingSize { get; set; }
         public int ControlPointIndex { get; set; }
+    }
+
+    /// <summary>攻城守卫/城门/城墙/旗帜的静态记录（Location + 通用字段）。</summary>
+    public sealed class ConquestObjectData
+    {
+        public int Index { get; set; }
+        public ExcelTableVector2Int Location { get; set; } = new ExcelTableVector2Int();
+        public int MobIndex { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public int RepairCost { get; set; }
+        public string FileName { get; set; } = string.Empty;
     }
 }

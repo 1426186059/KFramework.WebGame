@@ -10,39 +10,32 @@ namespace Server.MirDatabase
         public int Index
         {
             get { return Info.Index; }
-            set { Info.Index = value; }
         }
         public bool FullMap
         {
             get { return Info.FullMap; }
-            set { Info.FullMap = value; }
         }
         public Point Location { get; set; }
         public ushort Size
         {
             get { return Info.Size; }
-            set { Info.Size = value; }
         }
         public string Name
         {
             get { return Info.Name; }
-            set { Info.Name = value; }
         }
         public int MapIndex
         {
             get { return Info.MapIndex; }
-            set { Info.MapIndex = value; }
         }
         public int PalaceIndex
         {
             get { return Info.PalaceIndex; }
-            set { Info.PalaceIndex = value; }
         }
 
         public List<int> ExtraMaps
         {
             get { return Info.ExtraMaps; }
-            set { Info.ExtraMaps = value; }
         }
         public List<ConquestArcherInfo> ConquestGuards { get; set; } = new List<ConquestArcherInfo>();
         public List<ConquestGateInfo> ConquestGates { get; set; } = new List<ConquestGateInfo>();
@@ -52,85 +45,69 @@ namespace Server.MirDatabase
         public int GuardIndex
         {
             get { return Info.GuardIndex; }
-            set { Info.GuardIndex = value; }
         }
         public int GateIndex
         {
             get { return Info.GateIndex; }
-            set { Info.GateIndex = value; }
         }
         public int WallIndex
         {
             get { return Info.WallIndex; }
-            set { Info.WallIndex = value; }
         }
         public int SiegeIndex
         {
             get { return Info.SiegeIndex; }
-            set { Info.SiegeIndex = value; }
         }
         public int FlagIndex
         {
             get { return Info.FlagIndex; }
-            set { Info.FlagIndex = value; }
         }
 
         public byte StartHour
         {
             get { return Info.StartHour; }
-            set { Info.StartHour = value; }
         }
         public int WarLength
         {
             get { return Info.WarLength; }
-            set { Info.WarLength = value; }
         }
 
         public ConquestType Type
         {
             get { return Info.Type; }
-            set { Info.Type = value; }
         }
         public ConquestGame Game
         {
             get { return Info.Game; }
-            set { Info.Game = value; }
         }
 
         public bool Monday
         {
             get { return Info.Monday; }
-            set { Info.Monday = value; }
         }
         public bool Tuesday
         {
             get { return Info.Tuesday; }
-            set { Info.Tuesday = value; }
         }
         public bool Wednesday
         {
             get { return Info.Wednesday; }
-            set { Info.Wednesday = value; }
         }
         public bool Thursday
         {
             get { return Info.Thursday; }
-            set { Info.Thursday = value; }
         }
         public bool Friday
         {
             get { return Info.Friday; }
-            set { Info.Friday = value; }
         }
         public bool Saturday
         {
             get { return Info.Saturday; }
-            set { Info.Saturday = value; }
         }
         public bool Sunday
         {
             get { return Info.Sunday; }
-            set { Info.Sunday = value; }
         }
 
         //King of the hill
@@ -138,7 +115,6 @@ namespace Server.MirDatabase
         public ushort KingSize
         {
             get { return Info.KingSize; }
-            set { Info.KingSize = value; }
         }
 
         //Control points
@@ -146,36 +122,69 @@ namespace Server.MirDatabase
         public int ControlPointIndex
         {
             get { return Info.ControlPointIndex; }
-            set { Info.ControlPointIndex = value; }
         }
         public ConquestInfoRunItem(ConquestInfoTable info)
         {
             Info = info ?? new ConquestInfoTable();
+
+            // 静态 Table → 运行期对象；只读 Info，绝不回写静态数据。
+            Location = new Point(Info.Location.X, Info.Location.Y);
+            KingLocation = new Point(Info.KingLocation.X, Info.KingLocation.Y);
+            ConquestGuards = Info.ConquestGuards.Select(d => new ConquestArcherInfo
+            {
+                Index = d.Index, Location = new Point(d.Location.X, d.Location.Y),
+                MobIndex = d.MobIndex, Name = d.Name, RepairCost = (uint)d.RepairCost
+            }).ToList();
+            ConquestGates = Info.ConquestGates.Select(d => new ConquestGateInfo
+            {
+                Index = d.Index, Location = new Point(d.Location.X, d.Location.Y),
+                MobIndex = d.MobIndex, Name = d.Name, RepairCost = d.RepairCost
+            }).ToList();
+            ConquestWalls = Info.ConquestWalls.Select(d => new ConquestWallInfo
+            {
+                Index = d.Index, Location = new Point(d.Location.X, d.Location.Y),
+                MobIndex = d.MobIndex, Name = d.Name, RepairCost = d.RepairCost
+            }).ToList();
+            ConquestSieges = Info.ConquestSieges.Select(d => new ConquestSiegeInfo
+            {
+                Index = d.Index, Location = new Point(d.Location.X, d.Location.Y),
+                MobIndex = d.MobIndex, Name = d.Name, RepairCost = d.RepairCost
+            }).ToList();
+            ConquestFlags = Info.ConquestFlags.Select(d => new ConquestFlagInfo
+            {
+                Index = d.Index, Location = new Point(d.Location.X, d.Location.Y),
+                Name = d.Name, FileName = d.FileName
+            }).ToList();
+            ControlPoints = Info.ControlPoints.Select(d => new ConquestFlagInfo
+            {
+                Index = d.Index, Location = new Point(d.Location.X, d.Location.Y),
+                Name = d.Name, FileName = d.FileName
+            }).ToList();
         }
 
         public ConquestInfoRunItem() { }
         public ConquestInfoRunItem(BinaryReader reader)
         {
-            Index = reader.ReadInt32();
+            Info.Index = reader.ReadInt32();
 
             if (Envir.LoadVersion > 73)
             {
-                FullMap = reader.ReadBoolean();
+                Info.FullMap = reader.ReadBoolean();
             }
 
             Location = new Point(reader.ReadInt32(), reader.ReadInt32());
-            Size = reader.ReadUInt16();
-            Name = reader.ReadString();
-            MapIndex = reader.ReadInt32();
-            PalaceIndex = reader.ReadInt32();
-            GuardIndex = reader.ReadInt32();
-            GateIndex = reader.ReadInt32();
-            WallIndex = reader.ReadInt32();
-            SiegeIndex = reader.ReadInt32();
+            Info.Size = reader.ReadUInt16();
+            Info.Name = reader.ReadString();
+            Info.MapIndex = reader.ReadInt32();
+            Info.PalaceIndex = reader.ReadInt32();
+            Info.GuardIndex = reader.ReadInt32();
+            Info.GateIndex = reader.ReadInt32();
+            Info.WallIndex = reader.ReadInt32();
+            Info.SiegeIndex = reader.ReadInt32();
 
             if (Envir.LoadVersion > 72)
             {
-                FlagIndex = reader.ReadInt32();
+                Info.FlagIndex = reader.ReadInt32();
             }
 
             var counter = reader.ReadInt32();
@@ -217,25 +226,25 @@ namespace Server.MirDatabase
                 }
             }
 
-            StartHour = reader.ReadByte();
-            WarLength = reader.ReadInt32();
-            Type = (ConquestType)reader.ReadByte();
-            Game = (ConquestGame)reader.ReadByte();
+            Info.StartHour = reader.ReadByte();
+            Info.WarLength = reader.ReadInt32();
+            Info.Type = (ConquestType)reader.ReadByte();
+            Info.Game = (ConquestGame)reader.ReadByte();
 
-            Monday = reader.ReadBoolean();
-            Tuesday = reader.ReadBoolean();
-            Wednesday = reader.ReadBoolean();
-            Thursday = reader.ReadBoolean();
-            Friday = reader.ReadBoolean();
-            Saturday = reader.ReadBoolean();
-            Sunday = reader.ReadBoolean();
+            Info.Monday = reader.ReadBoolean();
+            Info.Tuesday = reader.ReadBoolean();
+            Info.Wednesday = reader.ReadBoolean();
+            Info.Thursday = reader.ReadBoolean();
+            Info.Friday = reader.ReadBoolean();
+            Info.Saturday = reader.ReadBoolean();
+            Info.Sunday = reader.ReadBoolean();
 
             KingLocation = new Point(reader.ReadInt32(), reader.ReadInt32());
-            KingSize = reader.ReadUInt16();
+            Info.KingSize = reader.ReadUInt16();
 
             if (Envir.LoadVersion > 74)
             {
-                ControlPointIndex = reader.ReadInt32();
+                Info.ControlPointIndex = reader.ReadInt32();
                 counter = reader.ReadInt32();
                 for (int i = 0; i < counter; i++)
                 {

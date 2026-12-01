@@ -687,14 +687,14 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].FileName = ActiveControl.Text;
+                _selectedMapInfos[i].Info.FileName = ActiveControl.Text;
         }
         private void MapNameTextBox_TextChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].Title = ActiveControl.Text;
+                _selectedMapInfos[i].Info.Title = ActiveControl.Text;
 
             RefreshMapList();
         }
@@ -709,7 +709,7 @@ namespace Server
             MiniMapTextBox.BackColor = SystemColors.Window;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].MiniMap = temp;
+                _selectedMapInfos[i].Info.MiniMap = temp;
 
             LoadImage(temp);
         }
@@ -732,7 +732,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].Light = (LightSetting)LightsComboBox.SelectedItem;
+                _selectedMapInfos[i].Info.Light = (LightSetting)LightsComboBox.SelectedItem;
         }
         private void AddSZButton_Click(object sender, EventArgs e)
         {
@@ -1213,7 +1213,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].BigMap = temp;
+                _selectedMapInfos[i].Info.BigMap = temp;
         }
 
 
@@ -1223,98 +1223,98 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoTeleport = NoTeleportCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoTeleport = NoTeleportCheckbox.Checked;
         }
         private void NoReconnectCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoReconnect = NoReconnectCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoReconnect = NoReconnectCheckbox.Checked;
         }
         private void NoReconnectTextbox_TextChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoReconnectMap = ActiveControl.Text;
+                _selectedMapInfos[i].Info.NoReconnectMap = ActiveControl.Text;
         }
         private void NoRandomCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoRandom = NoRandomCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoRandom = NoRandomCheckbox.Checked;
         }
         private void NoEscapeCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoEscape = NoEscapeCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoEscape = NoEscapeCheckbox.Checked;
         }
         private void NoRecallCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoRecall = NoRecallCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoRecall = NoRecallCheckbox.Checked;
         }
         private void NoDrugCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoDrug = NoDrugCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoDrug = NoDrugCheckbox.Checked;
         }
         private void NoPositionCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoPosition = NoPositionCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoPosition = NoPositionCheckbox.Checked;
         }
         private void NoThrowItemCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoThrowItem = NoThrowItemCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoThrowItem = NoThrowItemCheckbox.Checked;
         }
         private void NoDropPlayerCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoDropPlayer = NoDropPlayerCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoDropPlayer = NoDropPlayerCheckbox.Checked;
         }
         private void NoDropMonsterCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoDropMonster = NoDropMonsterCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoDropMonster = NoDropMonsterCheckbox.Checked;
         }
         private void NoNamesCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoNames = NoNamesCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoNames = NoNamesCheckbox.Checked;
         }
         private void FightCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].Fight = FightCheckbox.Checked;
+                _selectedMapInfos[i].Info.Fight = FightCheckbox.Checked;
         }
         private void FireCheckbox_CheckStateChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].Fire = FireCheckbox.Checked;
+                _selectedMapInfos[i].Info.Fire = FireCheckbox.Checked;
         }
         private void FireTextbox_TextChanged(object sender, EventArgs e)
         {
@@ -1331,14 +1331,14 @@ namespace Server
 
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].FireDamage = temp;
+                _selectedMapInfos[i].Info.FireDamage = temp;
         }
         private void LightningCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].Lightning = LightningCheckbox.Checked;
+                _selectedMapInfos[i].Info.Lightning = LightningCheckbox.Checked;
         }
         private void LightningTextbox_TextChanged(object sender, EventArgs e)
         {
@@ -1355,7 +1355,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].LightningDamage = temp;
+                _selectedMapInfos[i].Info.LightningDamage = temp;
         }
 
         private void ClearHButton_Click(object sender, EventArgs e)
@@ -1378,7 +1378,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].MapDarkLight = temp;
+                _selectedMapInfos[i].Info.MapDarkLight = temp;
         }
 
         private void MZDeletebutton_Click(object sender, EventArgs e)
@@ -1710,7 +1710,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].MineIndex = Convert.ToByte(MineComboBox.SelectedIndex);
+                _selectedMapInfos[i].Info.MineIndex = Convert.ToByte(MineComboBox.SelectedIndex);
         }
 
         private void MineZoneComboBox_SelectedIndexChanged(object sender, EventArgs e)
@@ -1728,7 +1728,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoMount = NoMountCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoMount = NoMountCheckbox.Checked;
         }
 
         private void NeedBridleCheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1736,7 +1736,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NeedBridle = NeedBridleCheckbox.Checked;
+                _selectedMapInfos[i].Info.NeedBridle = NeedBridleCheckbox.Checked;
         }
 
         private void NoFightCheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1744,7 +1744,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoFight = NoFightCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoFight = NoFightCheckbox.Checked;
         }
 
         private void MusicTextBox_TextChanged(object sender, EventArgs e)
@@ -1760,7 +1760,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].Music = temp;
+                _selectedMapInfos[i].Info.Music = temp;
         }
 
         private void RandomTextBox_TextChanged(object sender, EventArgs e)
@@ -1859,14 +1859,14 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoTownTeleport = NoTownTeleportCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoTownTeleport = NoTownTeleportCheckbox.Checked;
         }
 
         private void NoReincarnation_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoReincarnation = NoReincarnation.Checked;
+                _selectedMapInfos[i].Info.NoReincarnation = NoReincarnation.Checked;
         }
 
         private void ShowBigMapCheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1906,7 +1906,7 @@ namespace Server
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
             {
-                _selectedMapInfos[i].WeatherParticles = newvalue;
+                _selectedMapInfos[i].Info.WeatherParticles = newvalue;
             }
             //UpdateInterface(true); This isn't needed
         }
@@ -1925,7 +1925,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].GT = GTBox.Checked;
+                _selectedMapInfos[i].Info.GT = GTBox.Checked;
         }
 
         private void GTIndexBox_TextChanged(object sender, EventArgs e)
@@ -1939,7 +1939,7 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].GTIndex = temp;
+                _selectedMapInfos[i].Info.GTIndex = temp;
         }
         #endregion
 
@@ -1948,7 +1948,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoExperience = NoExperienceCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoExperience = NoExperienceCheckbox.Checked;
         }
 
         private void noGroupCheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1956,21 +1956,21 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoGroup = noGroupCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoGroup = noGroupCheckbox.Checked;
         }
 
         private void NoPetsCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoPets = NoPetsCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoPets = NoPetsCheckbox.Checked;
         }
 
         private void NoIntelligentCreatureCheckbox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].NoIntelligentCreatures = NoIntelligentCreatureCheckbox.Checked;
+                _selectedMapInfos[i].Info.NoIntelligentCreatures = NoIntelligentCreatureCheckbox.Checked;
         }
         
         private void RequiredGroupTextBox_TextChanged(object sender, EventArgs e)
@@ -2001,7 +2001,7 @@ namespace Server
             }
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].RequiredGroupSize = value;
+                _selectedMapInfos[i].Info.RequiredGroupSize = value;
         }
 
         private void RequiredGroupCheckBox_CheckedChanged(object sender, EventArgs e)
@@ -2011,7 +2011,7 @@ namespace Server
             bool value = RequiredGroupCheckBox.Checked;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].RequiredGroup = value;
+                _selectedMapInfos[i].Info.RequiredGroup = value;
         }
 
         private void FireWallCheckBox_CheckedChanged(object sender, EventArgs e)
@@ -2022,13 +2022,13 @@ namespace Server
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
             {
-                _selectedMapInfos[i].FireWallLimit = FireWallCheckBox.Checked;
+                _selectedMapInfos[i].Info.FireWallLimit = FireWallCheckBox.Checked;
 
                 if (_selectedMapInfos[i].FireWallLimit)
                 {
                     if (!int.TryParse(FireWallCount.Text, out var parsed) || parsed <= 0)
                     {
-                        _selectedMapInfos[i].FireWallCount = 1;
+                        _selectedMapInfos[i].Info.FireWallCount = 1;
                         FireWallCount.Text = "1";
                     }
                 }
@@ -2054,7 +2054,7 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
             for (int i = 0; i < _selectedMapInfos.Count; i++)
-                _selectedMapInfos[i].FireWallCount = temp;
+                _selectedMapInfos[i].Info.FireWallCount = temp;
         }
     }
 }

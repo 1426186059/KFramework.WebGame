@@ -493,7 +493,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Name = ActiveControl.Text;
+                _selectedItemInfos[i].Info.Name = ActiveControl.Text;
 
             RefreshItemList();
         }
@@ -502,35 +502,35 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Type = (ItemType)ITypeComboBox.SelectedItem;
+                _selectedItemInfos[i].Info.Type = (ItemType)ITypeComboBox.SelectedItem;
         }
         private void RTypeComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].RequiredType = (RequiredType) RTypeComboBox.SelectedItem;
+                _selectedItemInfos[i].Info.RequiredType = (RequiredType) RTypeComboBox.SelectedItem;
         }
         private void RGenderComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].RequiredGender = (RequiredGender)RGenderComboBox.SelectedItem;
+                _selectedItemInfos[i].Info.RequiredGender = (RequiredGender)RGenderComboBox.SelectedItem;
         }
         private void RClassComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].RequiredClass = (RequiredClass)RClassComboBox.SelectedItem;
+                _selectedItemInfos[i].Info.RequiredClass = (RequiredClass)RClassComboBox.SelectedItem;
         }
         private void StartItemCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].StartItem = StartItemCheckBox.Checked;
+                _selectedItemInfos[i].Info.StartItem = StartItemCheckBox.Checked;
         }
         private void ImageTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -547,7 +547,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Image = temp;
+                _selectedItemInfos[i].Info.Image = temp;
         }
         private void DuraTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -564,7 +564,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Durability = temp;
+                _selectedItemInfos[i].Info.Durability = temp;
         }
         private void ShapeTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -581,7 +581,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Shape = temp;
+                _selectedItemInfos[i].Info.Shape = temp;
         }
         private void SSizeTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -598,7 +598,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].StackSize = temp;
+                _selectedItemInfos[i].Info.StackSize = temp;
         }
         private void PriceTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -615,7 +615,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Price = temp;
+                _selectedItemInfos[i].Info.Price = temp;
         }
         private void RAmountTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -632,7 +632,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].RequiredAmount = temp;
+                _selectedItemInfos[i].Info.RequiredAmount = temp;
         }
         private void LightTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -653,7 +653,7 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
             
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Light = (byte)(temp + (_selectedItemInfos[i].Light / 15)*15);
+                _selectedItemInfos[i].Info.Light = (byte)(temp + (_selectedItemInfos[i].Light / 15)*15);
         }
         private void MinACTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -955,7 +955,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Effect = temp;
+                _selectedItemInfos[i].Info.Effect = temp;
         }
 
         private void ItemInfoForm_FormClosed(object sender, FormClosedEventArgs e)
@@ -1052,7 +1052,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Set = (ItemSet)ISetComboBox.SelectedItem;
+                _selectedItemInfos[i].Info.Set = (ItemSet)ISetComboBox.SelectedItem;
         }
 
         private void ACRateTextbox_TextChanged(object sender, EventArgs e)
@@ -1258,7 +1258,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].ClassBased = ClassBasedcheckbox.Checked;
+                _selectedItemInfos[i].Info.ClassBased = ClassBasedcheckbox.Checked;
         }
 
         private void LevelBasedcheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1266,7 +1266,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].LevelBased = LevelBasedcheckbox.Checked;
+                _selectedItemInfos[i].Info.LevelBased = LevelBasedcheckbox.Checked;
         }
 
         private void Bind_dontdropcheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1274,7 +1274,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (Bind_dontdropcheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.DontDrop : _selectedItemInfos[i].Bind ^= BindMode.DontDrop);
+                _selectedItemInfos[i].Info.Bind = (Bind_dontdropcheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.DontDrop : _selectedItemInfos[i].Info.Bind ^= BindMode.DontDrop);
         }
 
         private void Bind_dontdeathdropcheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1282,7 +1282,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (Bind_dontdeathdropcheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.DontDeathdrop : _selectedItemInfos[i].Bind ^= BindMode.DontDeathdrop);
+                _selectedItemInfos[i].Info.Bind = (Bind_dontdeathdropcheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.DontDeathdrop : _selectedItemInfos[i].Info.Bind ^= BindMode.DontDeathdrop);
         }
 
         private void Bind_destroyondropcheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1290,7 +1290,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (Bind_destroyondropcheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.DestroyOnDrop : _selectedItemInfos[i].Bind ^= BindMode.DestroyOnDrop);
+                _selectedItemInfos[i].Info.Bind = (Bind_destroyondropcheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.DestroyOnDrop : _selectedItemInfos[i].Info.Bind ^= BindMode.DestroyOnDrop);
         }
 
         private void Bind_dontsellcheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1298,7 +1298,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (Bind_dontsellcheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.DontSell : _selectedItemInfos[i].Bind ^= BindMode.DontSell);
+                _selectedItemInfos[i].Info.Bind = (Bind_dontsellcheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.DontSell : _selectedItemInfos[i].Info.Bind ^= BindMode.DontSell);
         }
 
         private void Bind_donttradecheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1306,7 +1306,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (Bind_donttradecheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.DontTrade : _selectedItemInfos[i].Bind ^= BindMode.DontTrade);
+                _selectedItemInfos[i].Info.Bind = (Bind_donttradecheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.DontTrade : _selectedItemInfos[i].Info.Bind ^= BindMode.DontTrade);
         }
 
         private void Bind_dontrepaircheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1314,7 +1314,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (Bind_dontrepaircheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.DontRepair : _selectedItemInfos[i].Bind ^= BindMode.DontRepair);
+                _selectedItemInfos[i].Info.Bind = (Bind_dontrepaircheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.DontRepair : _selectedItemInfos[i].Info.Bind ^= BindMode.DontRepair);
         }
 
         private void Bind_dontstorecheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1322,7 +1322,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (Bind_dontstorecheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.DontStore : _selectedItemInfos[i].Bind ^= BindMode.DontStore);
+                _selectedItemInfos[i].Info.Bind = (Bind_dontstorecheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.DontStore : _selectedItemInfos[i].Info.Bind ^= BindMode.DontStore);
         }
 
         private void Bind_dontupgradecheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1330,7 +1330,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (Bind_dontupgradecheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.DontUpgrade : _selectedItemInfos[i].Bind ^= BindMode.DontUpgrade);
+                _selectedItemInfos[i].Info.Bind = (Bind_dontupgradecheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.DontUpgrade : _selectedItemInfos[i].Info.Bind ^= BindMode.DontUpgrade);
         }
 
         private void NeedIdentifycheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1338,7 +1338,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].NeedIdentify = NeedIdentifycheckbox.Checked;
+                _selectedItemInfos[i].Info.NeedIdentify = NeedIdentifycheckbox.Checked;
         }
 
         private void ShowGroupPickupcheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1346,7 +1346,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].ShowGroupPickup = ShowGroupPickupcheckbox.Checked;
+                _selectedItemInfos[i].Info.ShowGroupPickup = ShowGroupPickupcheckbox.Checked;
         }
 
         private void BindOnEquipcheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1354,7 +1354,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (BindOnEquipcheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.BindOnEquip : _selectedItemInfos[i].Bind ^= BindMode.BindOnEquip);
+                _selectedItemInfos[i].Info.Bind = (BindOnEquipcheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.BindOnEquip : _selectedItemInfos[i].Info.Bind ^= BindMode.BindOnEquip);
         }
 
         private void MPratetextBox_TextChanged(object sender, EventArgs e)
@@ -1399,7 +1399,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (ParalysischeckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Paralize : _selectedItemInfos[i].Unique ^= SpecialItemMode.Paralize);
+                _selectedItemInfos[i].Info.Unique = (ParalysischeckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Paralize : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Paralize);
         }
 
         private void TeleportcheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1407,7 +1407,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (TeleportcheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Teleport : _selectedItemInfos[i].Unique ^= SpecialItemMode.Teleport);
+                _selectedItemInfos[i].Info.Unique = (TeleportcheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Teleport : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Teleport);
         }
 
         private void ClearcheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1415,7 +1415,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (ClearcheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.ClearRing : _selectedItemInfos[i].Unique ^= SpecialItemMode.ClearRing);
+                _selectedItemInfos[i].Info.Unique = (ClearcheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.ClearRing : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.ClearRing);
         }
 
         private void ProtectioncheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1423,7 +1423,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (ProtectioncheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Protection : _selectedItemInfos[i].Unique ^= SpecialItemMode.Protection);
+                _selectedItemInfos[i].Info.Unique = (ProtectioncheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Protection : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Protection);
         }
 
         private void RevivalcheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1431,7 +1431,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (RevivalcheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Revival : _selectedItemInfos[i].Unique ^= SpecialItemMode.Revival);
+                _selectedItemInfos[i].Info.Unique = (RevivalcheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Revival : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Revival);
         }
 
         private void MusclecheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1439,7 +1439,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (MusclecheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Muscle : _selectedItemInfos[i].Unique ^= SpecialItemMode.Muscle);
+                _selectedItemInfos[i].Info.Unique = (MusclecheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Muscle : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Muscle);
         }
 
         private void FlamecheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1447,7 +1447,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (FlamecheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Flame : _selectedItemInfos[i].Unique ^= SpecialItemMode.Flame);
+                _selectedItemInfos[i].Info.Unique = (FlamecheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Flame : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Flame);
         }
 
         private void HealingcheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1455,7 +1455,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (HealingcheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Healing : _selectedItemInfos[i].Unique ^= SpecialItemMode.Healing);
+                _selectedItemInfos[i].Info.Unique = (HealingcheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Healing : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Healing);
         }
 
         private void ProbecheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1463,7 +1463,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (ProbecheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Probe : _selectedItemInfos[i].Unique ^= SpecialItemMode.Probe);
+                _selectedItemInfos[i].Info.Unique = (ProbecheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Probe : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Probe);
         }
 
         private void SkillcheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1471,7 +1471,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (SkillcheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Skill : _selectedItemInfos[i].Unique ^= SpecialItemMode.Skill);
+                _selectedItemInfos[i].Info.Unique = (SkillcheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Skill : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Skill);
         }
 
         private void NoDuraLosscheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1479,7 +1479,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (NoDuraLosscheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.NoDuraLoss : _selectedItemInfos[i].Unique ^= SpecialItemMode.NoDuraLoss);
+                _selectedItemInfos[i].Info.Unique = (NoDuraLosscheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.NoDuraLoss : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.NoDuraLoss);
         }
 
         private void StrongTextbox_TextChanged(object sender, EventArgs e)
@@ -1685,7 +1685,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (Bind_DontSpecialRepaircheckBox.Checked ? _selectedItemInfos[i].Bind |= BindMode.NoSRepair : _selectedItemInfos[i].Bind ^= BindMode.NoSRepair);
+                _selectedItemInfos[i].Info.Bind = (Bind_DontSpecialRepaircheckBox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.NoSRepair : _selectedItemInfos[i].Info.Bind ^= BindMode.NoSRepair);
         }
 
         private void BlinkcheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1693,7 +1693,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Unique = (BlinkcheckBox.Checked ? _selectedItemInfos[i].Unique |= SpecialItemMode.Blink : _selectedItemInfos[i].Unique ^= SpecialItemMode.Blink);
+                _selectedItemInfos[i].Info.Unique = (BlinkcheckBox.Checked ? _selectedItemInfos[i].Info.Unique |= SpecialItemMode.Blink : _selectedItemInfos[i].Info.Unique ^= SpecialItemMode.Blink);
         }
 
         private void LightIntensitytextBox_TextChanged(object sender, EventArgs e)
@@ -1716,7 +1716,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Light = (byte)((_selectedItemInfos[i].Light % 15) + (15 * temp));
+                _selectedItemInfos[i].Info.Light = (byte)((_selectedItemInfos[i].Light % 15) + (15 * temp));
         }
 
         private void RandomStatstextBox_TextChanged(object sender, EventArgs e)
@@ -1740,7 +1740,7 @@ namespace Server
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
             {
-                _selectedItemInfos[i].RandomStatsId = temp;
+                _selectedItemInfos[i].Info.RandomStatsId = temp;
                 if (temp != 255)
                     _selectedItemInfos[i].RandomStats = Settings.RandomItemStatsList[temp];
                 else
@@ -1753,7 +1753,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].CanMine = PickaxecheckBox.Checked;
+                _selectedItemInfos[i].Info.CanMine = PickaxecheckBox.Checked;
         }
 
         private void IGradeComboBox_SelectedIndexChanged(object sender, EventArgs e)
@@ -1761,7 +1761,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Grade = (ItemGrade)IGradeComboBox.SelectedItem;
+                _selectedItemInfos[i].Info.Grade = (ItemGrade)IGradeComboBox.SelectedItem;
         }
 
         private void FastRunCheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1769,7 +1769,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].CanFastRun = FastRunCheckBox.Checked;
+                _selectedItemInfos[i].Info.CanFastRun = FastRunCheckBox.Checked;
         }
 
         private void TooltipTextBox_TextChanged(object sender, EventArgs e)
@@ -1777,7 +1777,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].ToolTip = TooltipTextBox.Text;
+                _selectedItemInfos[i].Info.ToolTip = TooltipTextBox.Text;
         }
 
         private void CanAwakening_CheckedChanged(object sender, EventArgs e)
@@ -1785,7 +1785,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].CanAwakening = CanAwaken.Checked;
+                _selectedItemInfos[i].Info.CanAwakening = CanAwaken.Checked;
         }
 
         private void BreakOnDeathcheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1793,7 +1793,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (BreakOnDeathcheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.BreakOnDeath : _selectedItemInfos[i].Bind ^= BindMode.BreakOnDeath);
+                _selectedItemInfos[i].Info.Bind = (BreakOnDeathcheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.BreakOnDeath : _selectedItemInfos[i].Info.Bind ^= BindMode.BreakOnDeath);
         }
 
         private void ItemInfoForm_Load(object sender, EventArgs e)
@@ -1811,7 +1811,7 @@ namespace Server
         {
             if (ActiveControl != sender) return;
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind = (NoWeddingRingcheckbox.Checked ? _selectedItemInfos[i].Bind |= BindMode.NoWeddingRing : _selectedItemInfos[i].Bind ^= BindMode.NoWeddingRing);
+                _selectedItemInfos[i].Info.Bind = (NoWeddingRingcheckbox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.NoWeddingRing : _selectedItemInfos[i].Info.Bind ^= BindMode.NoWeddingRing);
         }
 
         private void unableToRent_CheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1820,9 +1820,9 @@ namespace Server
                 return;
 
             foreach (var selectedItem in _selectedItemInfos)
-                selectedItem.Bind = unableToRent_CheckBox.Checked
-                    ? selectedItem.Bind |= BindMode.UnableToRent
-                    : selectedItem.Bind ^= BindMode.UnableToRent;
+                selectedItem.Info.Bind = unableToRent_CheckBox.Checked
+                    ? selectedItem.Info.Bind |= BindMode.UnableToRent
+                    : selectedItem.Info.Bind ^= BindMode.UnableToRent;
         }
 
         private void unableToDisassemble_CheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1831,9 +1831,9 @@ namespace Server
                 return;
 
             foreach (var selectedItem in _selectedItemInfos)
-                selectedItem.Bind = unableToDisassemble_CheckBox.Checked
-                    ? selectedItem.Bind |= BindMode.UnableToDisassemble
-                    : selectedItem.Bind ^= BindMode.UnableToDisassemble;
+                selectedItem.Info.Bind = unableToDisassemble_CheckBox.Checked
+                    ? selectedItem.Info.Bind |= BindMode.UnableToDisassemble
+                    : selectedItem.Info.Bind ^= BindMode.UnableToDisassemble;
         }
 
         private void globalDropNotify_CheckBox_CheckedChanged(object sender, EventArgs e)
@@ -1842,15 +1842,15 @@ namespace Server
                 return;
 
             foreach (var itemInfo in _selectedItemInfos)
-                itemInfo.GlobalDropNotify = globalDropNotify_CheckBox.Checked;
+                itemInfo.Info.GlobalDropNotify = globalDropNotify_CheckBox.Checked;
         }
 
         private void noMailBox_CheckedChanged(object sender, EventArgs e)
         {
             if (ActiveControl != sender) return;
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Bind =
-                    (noMailBox.Checked ? _selectedItemInfos[i].Bind |= BindMode.NoMail : _selectedItemInfos[i].Bind ^= BindMode.NoMail);
+                _selectedItemInfos[i].Info.Bind =
+                    (noMailBox.Checked ? _selectedItemInfos[i].Info.Bind |= BindMode.NoMail : _selectedItemInfos[i].Info.Bind ^= BindMode.NoMail);
         }
 
         private void SlotsTextBox_TextChanged(object sender, EventArgs e)
@@ -1867,7 +1867,7 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Slots = temp;
+                _selectedItemInfos[i].Info.Slots = temp;
         }
     }
 }

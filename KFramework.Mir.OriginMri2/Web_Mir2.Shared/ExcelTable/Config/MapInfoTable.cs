@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Web_Mir2.Shared
 {
@@ -58,19 +58,12 @@ namespace Web_Mir2.Shared
         public WeatherSetting WeatherParticles { get; set; } = WeatherSetting.None;
     }
 
-    // ===== 地图集合的静态记录（JSON 原样；PointData 避免共享工程依赖 System.Drawing.Point）=====
-
-    /// <summary>静态坐标（对应 JSON 里的 { X, Y }）。</summary>
-    public sealed class PointData
-    {
-        public int X { get; set; }
-        public int Y { get; set; }
-    }
+    // ===== 地图集合的静态记录（JSON 原样；坐标统一用 ExcelTableVector2Int）=====
 
     /// <summary>安全区静态记录；运行期 SafeZoneInfo.Info 反向引用由 MapInfoRunItem 构造时建立。</summary>
     public sealed class SafeZoneData
     {
-        public PointData Location { get; set; } = new PointData();
+        public ExcelTableVector2Int Location { get; set; } = new ExcelTableVector2Int();
         public ushort Size { get; set; }
         public ushort SizeY { get; set; }
         public float Rotation { get; set; }
@@ -81,8 +74,8 @@ namespace Web_Mir2.Shared
     public sealed class MovementData
     {
         public int MapIndex { get; set; }
-        public PointData Source { get; set; } = new PointData();
-        public PointData Destination { get; set; } = new PointData();
+        public ExcelTableVector2Int Source { get; set; } = new ExcelTableVector2Int();
+        public ExcelTableVector2Int Destination { get; set; } = new ExcelTableVector2Int();
         public bool NeedHole { get; set; }
         public bool NeedMove { get; set; }
         public bool ShowOnBigMap { get; set; }
@@ -94,7 +87,7 @@ namespace Web_Mir2.Shared
     public sealed class RespawnData
     {
         public int MonsterIndex { get; set; }
-        public PointData Location { get; set; } = new PointData();
+        public ExcelTableVector2Int Location { get; set; } = new ExcelTableVector2Int();
         public ushort Count { get; set; }
         public ushort Spread { get; set; }
         public ushort Delay { get; set; }

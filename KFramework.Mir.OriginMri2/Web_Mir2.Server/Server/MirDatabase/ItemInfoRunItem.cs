@@ -11,180 +11,147 @@ public class ItemInfoRunItem
     public int Index
     {
         get { return Info.Index; }
-        set { Info.Index = value; }
     }
     public string Name
     {
         get { return Info.Name; }
-        set { Info.Name = value; }
     }
     // 原始传奇品质（1config.item[col9]），客户端物品格品质框用；服务器不参与逻辑，仅保持配置表同构。
     public int Quality
     {
         get { return Info.Quality; }
-        set { Info.Quality = value; }
     }
     public ItemType Type
     {
         get { return Info.Type; }
-        set { Info.Type = value; }
     }
     public ItemGrade Grade
     {
         get { return Info.Grade; }
-        set { Info.Grade = value; }
     }
     public RequiredType RequiredType
     {
         get { return Info.RequiredType; }
-        set { Info.RequiredType = value; }
     }
     public RequiredClass RequiredClass
     {
         get { return Info.RequiredClass; }
-        set { Info.RequiredClass = value; }
     }
     public RequiredGender RequiredGender
     {
         get { return Info.RequiredGender; }
-        set { Info.RequiredGender = value; }
     }
     public ItemSet Set
     {
         get { return Info.Set; }
-        set { Info.Set = value; }
     }
 
     public short Shape
     {
         get { return Info.Shape; }
-        set { Info.Shape = value; }
     }
     public byte Light
     {
         get { return Info.Light; }
-        set { Info.Light = value; }
     }
     public byte RequiredAmount
     {
         get { return Info.RequiredAmount; }
-        set { Info.RequiredAmount = value; }
     }
 
     public uint Image
     {
         get { return Info.Image; }
-        set { Info.Image = value; }
     }
     public ushort Durability
     {
         get { return Info.Durability; }
-        set { Info.Durability = value; }
     }
 
     public uint Price
     {
         get { return Info.Price; }
-        set { Info.Price = value; }
     }
     // 原始传奇 col16 堆叠上限可达 9999999，配置与网络协议均为 uint（4 字节）。
     public uint StackSize
     {
         get { return Info.StackSize; }
-        set { Info.StackSize = value; }
     }
 
     public bool StartItem
     {
         get { return Info.StartItem; }
-        set { Info.StartItem = value; }
     }
     // 新角色赠送数量；默认 1，回城卷等可通过配置表改成 100。
     public int StartItemCount
     {
         get { return Info.StartItemCount; }
-        set { Info.StartItemCount = value; }
     }
     public byte Effect
     {
         get { return Info.Effect; }
-        set { Info.Effect = value; }
     }
 
     public bool NeedIdentify
     {
         get { return Info.NeedIdentify; }
-        set { Info.NeedIdentify = value; }
     }
     public bool ShowGroupPickup
     {
         get { return Info.ShowGroupPickup; }
-        set { Info.ShowGroupPickup = value; }
     }
     public bool GlobalDropNotify
     {
         get { return Info.GlobalDropNotify; }
-        set { Info.GlobalDropNotify = value; }
     }
     public bool ClassBased
     {
         get { return Info.ClassBased; }
-        set { Info.ClassBased = value; }
     }
     public bool LevelBased
     {
         get { return Info.LevelBased; }
-        set { Info.LevelBased = value; }
     }
     public bool CanMine
     {
         get { return Info.CanMine; }
-        set { Info.CanMine = value; }
     }
     public bool CanFastRun
     {
         get { return Info.CanFastRun; }
-        set { Info.CanFastRun = value; }
     }
     public bool CanAwakening
     {
         get { return Info.CanAwakening; }
-        set { Info.CanAwakening = value; }
     }
 
     public BindMode Bind
     {
         get { return Info.Bind; }
-        set { Info.Bind = value; }
     }
 
     public SpecialItemMode Unique
     {
         get { return Info.Unique; }
-        set { Info.Unique = value; }
     }
     public byte RandomStatsId
     {
         get { return Info.RandomStatsId; }
-        set { Info.RandomStatsId = value; }
     }
     public RandomItemStat RandomStats { get; set; }
     public string ToolTip
     {
         get { return Info.ToolTip; }
-        set { Info.ToolTip = value; }
     }
 
     public byte Slots
     {
         get { return Info.Slots; }
-        set { Info.Slots = value; }
     }
 
     public Stats Stats
     {
         get { return Info.Stats; }
-        set { Info.Stats = value; }
     }
 
     public bool IsConsumable
@@ -214,34 +181,34 @@ public class ItemInfoRunItem
 
     public ItemInfoRunItem()
     {
-        Stats = new Stats();
+        Info.Stats = new Stats();
     }
 
     public ItemInfoRunItem(BinaryReader reader, int version = int.MaxValue, int customVersion = int.MaxValue)
     {
-        Index = reader.ReadInt32();
-        Name = reader.ReadString();
-        Type = (ItemType)reader.ReadByte();
-        Grade = (ItemGrade)reader.ReadByte();
-        RequiredType = (RequiredType)reader.ReadByte();
-        RequiredClass = (RequiredClass)reader.ReadByte();
-        RequiredGender = (RequiredGender)reader.ReadByte();
-        Set = (ItemSet)reader.ReadByte();
+        Info.Index = reader.ReadInt32();
+        Info.Name = reader.ReadString();
+        Info.Type = (ItemType)reader.ReadByte();
+        Info.Grade = (ItemGrade)reader.ReadByte();
+        Info.RequiredType = (RequiredType)reader.ReadByte();
+        Info.RequiredClass = (RequiredClass)reader.ReadByte();
+        Info.RequiredGender = (RequiredGender)reader.ReadByte();
+        Info.Set = (ItemSet)reader.ReadByte();
 
-        Shape = reader.ReadInt16();
-        Light = reader.ReadByte();
-        RequiredAmount = reader.ReadByte();
+        Info.Shape = reader.ReadInt16();
+        Info.Light = reader.ReadByte();
+        Info.RequiredAmount = reader.ReadByte();
 
-        Image = reader.ReadUInt32();
-        Durability = reader.ReadUInt16();
+        Info.Image = reader.ReadUInt32();
+        Info.Durability = reader.ReadUInt16();
 
-        StackSize = reader.ReadUInt32();
+        Info.StackSize = reader.ReadUInt32();
 
-        Price = reader.ReadUInt32();
+        Info.Price = reader.ReadUInt32();
 
         if (version <= 84)
         {
-            Stats = new Stats();
+            Info.Stats = new Stats();
             Stats[Stat.MinAC] = reader.ReadByte();
             Stats[Stat.MaxAC] = reader.ReadByte();
             Stats[Stat.MinMAC] = reader.ReadByte();
@@ -261,13 +228,13 @@ public class ItemInfoRunItem
             Stats[Stat.AttackSpeed] = reader.ReadSByte();
         }
 
-        StartItem = reader.ReadBoolean();
+        Info.StartItem = reader.ReadBoolean();
 
         if (version <= 84)
         {
         }
 
-        Effect = reader.ReadByte();
+        Info.Effect = reader.ReadByte();
 
         if (version <= 84)
         {
@@ -284,15 +251,15 @@ public class ItemInfoRunItem
         }
 
         byte bools = reader.ReadByte();
-        NeedIdentify = (bools & 0x01) == 0x01;
-        ShowGroupPickup = (bools & 0x02) == 0x02;
-        ClassBased = (bools & 0x04) == 0x04;
-        LevelBased = (bools & 0x08) == 0x08;
-        CanMine = (bools & 0x10) == 0x10;
+        Info.NeedIdentify = (bools & 0x01) == 0x01;
+        Info.ShowGroupPickup = (bools & 0x02) == 0x02;
+        Info.ClassBased = (bools & 0x04) == 0x04;
+        Info.LevelBased = (bools & 0x08) == 0x08;
+        Info.CanMine = (bools & 0x10) == 0x10;
 
         if (version >= 77)
         {
-            GlobalDropNotify = (bools & 0x20) == 0x20;
+            Info.GlobalDropNotify = (bools & 0x20) == 0x20;
         }
 
         if (version <= 84)
@@ -304,7 +271,7 @@ public class ItemInfoRunItem
             Stats[Stat.PoisonAttack] = reader.ReadByte();
         }
 
-        Bind = (BindMode)reader.ReadInt16();
+        Info.Bind = (BindMode)reader.ReadInt16();
 
         if (version <= 84)
         {
@@ -312,33 +279,33 @@ public class ItemInfoRunItem
             Stats[Stat.HPDrainRatePercent] = reader.ReadByte();
         }
 
-        Unique = (SpecialItemMode)reader.ReadInt16();
-        RandomStatsId = reader.ReadByte();
+        Info.Unique = (SpecialItemMode)reader.ReadInt16();
+        Info.RandomStatsId = reader.ReadByte();
 
-        CanFastRun = reader.ReadBoolean();
+        Info.CanFastRun = reader.ReadBoolean();
 
-        CanAwakening = reader.ReadBoolean();
+        Info.CanAwakening = reader.ReadBoolean();
 
         if (version > 83)
         {
-            Slots = reader.ReadByte();
+            Info.Slots = reader.ReadByte();
         }
 
         if (version > 84)
         {
-            Stats = new Stats(reader, version, customVersion);
+            Info.Stats = new Stats(reader, version, customVersion);
         }
 
         bool isTooltip = reader.ReadBoolean();
         if (isTooltip)
         {
-            ToolTip = reader.ReadString();
+            Info.ToolTip = reader.ReadString();
         }
 
         if (version < 70) //before db version 70 all specialitems had wedding rings disabled, after that it became a server option
         {
             if ((Type == ItemType.Ring) && (Unique != SpecialItemMode.None))
-                Bind |= BindMode.NoWeddingRing;
+                Info.Bind |= BindMode.NoWeddingRing;
         }
     }
 

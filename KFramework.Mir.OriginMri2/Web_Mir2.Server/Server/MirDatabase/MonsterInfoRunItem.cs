@@ -26,56 +26,46 @@ namespace Server.MirDatabase
         public int Index
         {
             get { return Info.Index; }
-            set { Info.Index = value; }
         }
         public string Name
         {
             get { return Info.Name; }
-            set { Info.Name = value; }
         }
 
         public Monster Image { get; set; }
         public byte AI
         {
             get { return Info.AI; }
-            set { Info.AI = value; }
         }
         public byte Effect
         {
             get { return Info.Effect; }
-            set { Info.Effect = value; }
         }
         public byte ViewRange
         {
             get { return Info.ViewRange; }
-            set { Info.ViewRange = value; }
         }
         public byte CoolEye
         {
             get { return Info.CoolEye; }
-            set { Info.CoolEye = value; }
         }
         public ushort Level
         {
             get { return Info.Level; }
-            set { Info.Level = value; }
         }
 
         public byte Light
         {
             get { return Info.Light; }
-            set { Info.Light = value; }
         }
 
         public ushort AttackSpeed
         {
             get { return Info.AttackSpeed; }
-            set { Info.AttackSpeed = value; }
         }
         public ushort MoveSpeed
         {
             get { return Info.MoveSpeed; }
-            set { Info.MoveSpeed = value; }
         }
         // 怪物经验不存配置：由 MonsterObject.Experience 按等级公式统一计算（原始传奇配置无经验字段）。
 
@@ -84,23 +74,19 @@ namespace Server.MirDatabase
         public int WalkAudio
         {
             get { return Info.WalkAudio; }
-            set { Info.WalkAudio = value; }
         }
         public int AttackAudio
         {
             get { return Info.AttackAudio; }
-            set { Info.AttackAudio = value; }
         }
         public int DieAudio
         {
             get { return Info.DieAudio; }
-            set { Info.DieAudio = value; }
         }
 
         public string DropPath
         {
             get { return Info.DropPath; }
-            set { Info.DropPath = value; }
         }
         
         // 配置表里出现 DropSettings 字段（哪怕是空数组）就完全走配置表掉落；
@@ -110,49 +96,40 @@ namespace Server.MirDatabase
         public bool CanTame
         {
             get { return Info.CanTame; }
-            set { Info.CanTame = value; }
         }
         public bool CanPush
         {
             get { return Info.CanPush; }
-            set { Info.CanPush = value; }
         }
         public bool AutoRev
         {
             get { return Info.AutoRev; }
-            set { Info.AutoRev = value; }
         }
         public bool Undead
         {
             get { return Info.Undead; }
-            set { Info.Undead = value; }
         }
         public bool CanRecall
         {
             get { return Info.CanRecall; }
-            set { Info.CanRecall = value; }
         }
         public bool IsBoss
         {
             get { return Info.IsBoss; }
-            set { Info.IsBoss = value; }
         }
 
         public bool HasSpawnScript
         {
             get { return Info.HasSpawnScript; }
-            set { Info.HasSpawnScript = value; }
         }
         public bool HasDieScript
         {
             get { return Info.HasDieScript; }
-            set { Info.HasDieScript = value; }
         }
 
         public Stats Stats
         {
             get { return Info.Stats; }
-            set { Info.Stats = value; }
         }
         public MonsterInfoRunItem(MonsterInfoTable info)
         {
@@ -177,38 +154,38 @@ namespace Server.MirDatabase
 
         public MonsterInfoRunItem()
         {
-            Stats = new Stats();
+            Info.Stats = new Stats();
         }
 
         public MonsterInfoRunItem(BinaryReader reader)
         {
-            Index = reader.ReadInt32();
-            Name = reader.ReadString();
+            Info.Index = reader.ReadInt32();
+            Info.Name = reader.ReadString();
 
             Image = (Monster) reader.ReadUInt16();
-            AI = reader.ReadByte();
-            Effect = reader.ReadByte();
+            Info.AI = reader.ReadByte();
+            Info.Effect = reader.ReadByte();
 
             if (Envir.LoadVersion < 62)
             {
-                Level = (ushort)reader.ReadByte();
+                Info.Level = (ushort)reader.ReadByte();
             }
             else
             {
-                Level = reader.ReadUInt16();
+                Info.Level = reader.ReadUInt16();
             }
 
-            ViewRange = reader.ReadByte();
-            CoolEye = reader.ReadByte();
+            Info.ViewRange = reader.ReadByte();
+            Info.CoolEye = reader.ReadByte();
 
             if (Envir.LoadVersion > 84)
             {
-                Stats = new Stats(reader);
+                Info.Stats = new Stats(reader);
             }
 
             if (Envir.LoadVersion <= 84)
             {
-                Stats = new Stats();
+                Info.Stats = new Stats();
                 Stats[Stat.HP] = (int)reader.ReadUInt32(); //Monster form prevented greater than ushort, so this should never overflow.
             }
 
@@ -248,30 +225,30 @@ namespace Server.MirDatabase
                 Stats[Stat.Agility] = reader.ReadByte();
             }
 
-            Light = reader.ReadByte();
+            Info.Light = reader.ReadByte();
 
-            AttackSpeed = reader.ReadUInt16();
-            MoveSpeed = reader.ReadUInt16();
+            Info.AttackSpeed = reader.ReadUInt16();
+            Info.MoveSpeed = reader.ReadUInt16();
 
-            CanPush = reader.ReadBoolean();
-            CanTame = reader.ReadBoolean();
+            Info.CanPush = reader.ReadBoolean();
+            Info.CanTame = reader.ReadBoolean();
 
             if (Envir.LoadVersion < 18) return;
-            AutoRev = reader.ReadBoolean();
-            Undead = reader.ReadBoolean();
+            Info.AutoRev = reader.ReadBoolean();
+            Info.Undead = reader.ReadBoolean();
 
             if (Envir.LoadVersion < 89) return;
 
-            DropPath = reader.ReadString();
+            Info.DropPath = reader.ReadString();
 
             if (Envir.LoadVersion >= 115)
             {
-                CanRecall = reader.ReadBoolean();
+                Info.CanRecall = reader.ReadBoolean();
             }
 
             if (Envir.LoadVersion >= 116)
             {
-                IsBoss = reader.ReadBoolean();
+                Info.IsBoss = reader.ReadBoolean();
             }
         }
 
@@ -354,7 +331,7 @@ namespace Server.MirDatabase
             string[] data = text.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             if (data.Length < 28) return; //28
 
-            MonsterInfoRunItem info = new MonsterInfoRunItem {Name = data[0]};
+            MonsterInfoRunItem info = new MonsterInfoRunItem(new MonsterInfoTable { Name = data[0] });
             ushort image;
             if (!ushort.TryParse(data[1], out image)) return;
             info.Image = (Monster) image;
@@ -363,10 +340,10 @@ namespace Server.MirDatabase
             if (!byte.TryParse(data[3], out byte effect)) return;
             if (!ushort.TryParse(data[4], out ushort level)) return;
             if (!byte.TryParse(data[5], out byte viewRange)) return;
-            info.AI = ai;
-            info.Effect = effect;
-            info.Level = level;
-            info.ViewRange = viewRange;
+            info.Info.AI = ai;
+            info.Info.Effect = effect;
+            info.Info.Level = level;
+            info.Info.ViewRange = viewRange;
 
             //if (!int.TryParse(data[6], out info.HP)) return;
 
@@ -383,7 +360,7 @@ namespace Server.MirDatabase
             //if (!byte.TryParse(data[17], out info.Accuracy)) return;
             //if (!byte.TryParse(data[18], out info.Agility)) return;
             if (!byte.TryParse(data[19], out byte light)) return;
-            info.Light = light;
+            info.Info.Light = light;
 
             if (!ushort.TryParse(data[20], out ushort attackSpeed)) return;
             if (!ushort.TryParse(data[21], out ushort moveSpeed)) return;
@@ -395,13 +372,13 @@ namespace Server.MirDatabase
             if (!bool.TryParse(data[26], out bool undead)) return;
             if (!byte.TryParse(data[27], out byte coolEye)) return;
 
-            info.AttackSpeed = attackSpeed;
-            info.MoveSpeed = moveSpeed;
-            info.CanTame = canTame;
-            info.CanPush = canPush;
-            info.AutoRev = autoRev;
-            info.Undead = undead;
-            info.CoolEye = coolEye;
+            info.Info.AttackSpeed = attackSpeed;
+            info.Info.MoveSpeed = moveSpeed;
+            info.Info.CanTame = canTame;
+            info.Info.CanPush = canPush;
+            info.Info.AutoRev = autoRev;
+            info.Info.Undead = undead;
+            info.Info.CoolEye = coolEye;
 
             //int count;
 
@@ -409,7 +386,7 @@ namespace Server.MirDatabase
 
             //if (28 + count * 3 > data.Length) return;
 
-            info.Index = ++EditEnvir.MonsterIndex;
+            info.Info.Index = ++EditEnvir.MonsterIndex;
             EditEnvir.MonsterInfoList.Add(info);
         }
         public string ToText()

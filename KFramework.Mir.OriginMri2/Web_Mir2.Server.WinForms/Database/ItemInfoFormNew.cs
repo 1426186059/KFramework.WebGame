@@ -337,7 +337,7 @@ namespace Server.Database
                 {
                     Envir.ItemInfoList.Add(item = new ItemInfoRunItem());
 
-                    item.Index = ++lastIndex;
+                    item.Info.Index = ++lastIndex;
                 }
                 else
                 {
@@ -348,40 +348,40 @@ namespace Server.Database
                     if (row.Cells["Modified"].Value != null && (bool)row.Cells["Modified"].Value == false) continue;
                 }
 
-                item.Name = (string)row.Cells["ItemName"].Value;
-                item.Type = (ItemType)row.Cells["ItemType"].Value;
-                item.Grade = (ItemGrade)row.Cells["ItemGrade"].Value;
-                item.RequiredType = (RequiredType)row.Cells["ItemRequiredType"].Value;
-                item.RequiredGender = (RequiredGender)row.Cells["ItemRequiredGender"].Value;
-                item.RequiredClass = (RequiredClass)row.Cells["ItemRequiredClass"].Value;
-                item.Set = (ItemSet)row.Cells["ItemSet"].Value;
-                item.RandomStatsId = (byte)row.Cells["ItemRandomStatsId"].Value;
-                item.RequiredAmount = (byte)row.Cells["ItemRequiredAmount"].Value;
-                item.Image = (ushort)row.Cells["ItemImage"].Value;
-                item.Shape = (short)row.Cells["ItemShape"].Value;
-                item.Effect = (byte)row.Cells["ItemEffect"].Value;
-                item.StackSize = (uint)row.Cells["ItemStackSize"].Value;
-                item.Slots = (byte)row.Cells["ItemSlots"].Value;
+                item.Info.Name = (string)row.Cells["ItemName"].Value;
+                item.Info.Type = (ItemType)row.Cells["ItemType"].Value;
+                item.Info.Grade = (ItemGrade)row.Cells["ItemGrade"].Value;
+                item.Info.RequiredType = (RequiredType)row.Cells["ItemRequiredType"].Value;
+                item.Info.RequiredGender = (RequiredGender)row.Cells["ItemRequiredGender"].Value;
+                item.Info.RequiredClass = (RequiredClass)row.Cells["ItemRequiredClass"].Value;
+                item.Info.Set = (ItemSet)row.Cells["ItemSet"].Value;
+                item.Info.RandomStatsId = (byte)row.Cells["ItemRandomStatsId"].Value;
+                item.Info.RequiredAmount = (byte)row.Cells["ItemRequiredAmount"].Value;
+                item.Info.Image = (ushort)row.Cells["ItemImage"].Value;
+                item.Info.Shape = (short)row.Cells["ItemShape"].Value;
+                item.Info.Effect = (byte)row.Cells["ItemEffect"].Value;
+                item.Info.StackSize = (uint)row.Cells["ItemStackSize"].Value;
+                item.Info.Slots = (byte)row.Cells["ItemSlots"].Value;
 
-                item.StartItem = (bool)row.Cells["StartItem"].Value;
-                item.NeedIdentify = (bool)row.Cells["NeedIdentify"].Value;
-                item.ShowGroupPickup = (bool)row.Cells["ShowGroupPickup"].Value;
-                item.GlobalDropNotify = (bool)row.Cells["GlobalDropNotify"].Value;
-                item.ClassBased = (bool)row.Cells["ClassBased"].Value;
-                item.LevelBased = (bool)row.Cells["LevelBased"].Value;
-                item.CanMine = (bool)row.Cells["CanMine"].Value;
-                item.CanFastRun = (bool)row.Cells["CanFastRun"].Value;
-                item.CanAwakening = (bool)row.Cells["CanAwakening"].Value;
+                item.Info.StartItem = (bool)row.Cells["StartItem"].Value;
+                item.Info.NeedIdentify = (bool)row.Cells["NeedIdentify"].Value;
+                item.Info.ShowGroupPickup = (bool)row.Cells["ShowGroupPickup"].Value;
+                item.Info.GlobalDropNotify = (bool)row.Cells["GlobalDropNotify"].Value;
+                item.Info.ClassBased = (bool)row.Cells["ClassBased"].Value;
+                item.Info.LevelBased = (bool)row.Cells["LevelBased"].Value;
+                item.Info.CanMine = (bool)row.Cells["CanMine"].Value;
+                item.Info.CanFastRun = (bool)row.Cells["CanFastRun"].Value;
+                item.Info.CanAwakening = (bool)row.Cells["CanAwakening"].Value;
 
                 var light = ((byte)row.Cells["ItemLightRange"].Value % 15) + ((byte)row.Cells["ItemLightIntensity"].Value * 15);
-                item.Light = (byte)Math.Min(byte.MaxValue, light);
-                item.Durability = (ushort)row.Cells["ItemDurability"].Value;
-                item.Price = (uint)row.Cells["ItemPrice"].Value;
-                item.ToolTip = row.Cells["ItemToolTip"].Value.ToString();
+                item.Info.Light = (byte)Math.Min(byte.MaxValue, light);
+                item.Info.Durability = (ushort)row.Cells["ItemDurability"].Value;
+                item.Info.Price = (uint)row.Cells["ItemPrice"].Value;
+                item.Info.ToolTip = row.Cells["ItemToolTip"].Value.ToString();
 
                 item.Stats.Clear();
-                item.Bind = BindMode.None;
-                item.Unique = SpecialItemMode.None;
+                item.Info.Bind = BindMode.None;
+                item.Info.Unique = SpecialItemMode.None;
 
                 foreach (DataGridViewColumn col in itemInfoGridView.Columns)
                 {
@@ -401,7 +401,7 @@ namespace Server.Database
 
                         if ((bool)row.Cells[col.Name].Value)
                         {
-                            item.Bind |= enumBind;
+                            item.Info.Bind |= enumBind;
                         }
                     }
                     else if (col.Name.StartsWith("Special"))
@@ -412,7 +412,7 @@ namespace Server.Database
 
                         if ((bool)row.Cells[col.Name].Value)
                         {
-                            item.Unique |= enumSpecial;
+                            item.Info.Unique |= enumSpecial;
                         }
                     }
                 }

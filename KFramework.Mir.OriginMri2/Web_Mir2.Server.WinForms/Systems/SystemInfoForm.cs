@@ -112,7 +112,7 @@ namespace Server
 
         private void UpdateSpawnTick()
         {
-            txtSpawnTickDefault.Text = Envir.RespawnTick.BaseSpawnRate.ToString();
+            txtSpawnTickDefault.Text = Envir.RespawnTick.Info.BaseSpawnRate.ToString();
             if (lbSpawnTickList.Items.Count != Envir.RespawnTick.Respawn.Count)
             {
                 lbSpawnTickList.ClearSelected();
@@ -712,7 +712,7 @@ namespace Server
             }
 
             ActiveControl.BackColor = SystemColors.Window;
-            Envir.RespawnTick.BaseSpawnRate = temp;
+            Envir.RespawnTick.Info.BaseSpawnRate = temp;
             SpawnChanged = true;
         }
 

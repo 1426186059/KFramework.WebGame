@@ -212,7 +212,7 @@ namespace Server.Database
                 {
                     Envir.MonsterInfoList.Add(monster = new MonsterInfoRunItem());
 
-                    monster.Index = ++lastIndex;
+                    monster.Info.Index = ++lastIndex;
                 }
                 else
                 {
@@ -223,23 +223,23 @@ namespace Server.Database
                     if (row.Cells["Modified"].Value != null && (bool)row.Cells["Modified"].Value == false) continue;
                 }
 
-                monster.Name = (string)row.Cells["MonsterName"].Value;
+                monster.Info.Name = (string)row.Cells["MonsterName"].Value;
                 monster.Image = (Monster)row.Cells["MonsterImage"].Value;
-                monster.AI = (byte)row.Cells["MonsterAI"].Value;
-                monster.Level = (ushort)row.Cells["MonsterLevel"].Value;
-                monster.Effect = (byte)row.Cells["MonsterEffect"].Value;
-                monster.Light = (byte)row.Cells["MonsterLight"].Value;
-                monster.AttackSpeed = (ushort)row.Cells["MonsterAttackSpeed"].Value;
-                monster.MoveSpeed = (ushort)row.Cells["MonsterMoveSpeed"].Value;
-                monster.ViewRange = (byte)row.Cells["MonsterViewRange"].Value;
-                monster.CoolEye = (byte)row.Cells["MonsterCoolEye"].Value;
-                monster.CanPush = (bool)row.Cells["MonsterCanPush"].Value;
-                monster.CanTame = (bool)row.Cells["MonsterCanTame"].Value;
-                monster.IsBoss = row.Cells["MonsterIsBoss"].Value != null && (bool)row.Cells["MonsterIsBoss"].Value;
-                monster.Undead = (bool)row.Cells["MonsterUndead"].Value;
-                monster.AutoRev = (bool)row.Cells["MonsterAutoRev"].Value;
-                monster.CanRecall = row.Cells["MonsterRecall"].Value != null && (bool)row.Cells["MonsterRecall"].Value;
-                monster.DropPath = row.Cells["MonsterDropPath"].Value?.ToString() ?? string.Empty;
+                monster.Info.AI = (byte)row.Cells["MonsterAI"].Value;
+                monster.Info.Level = (ushort)row.Cells["MonsterLevel"].Value;
+                monster.Info.Effect = (byte)row.Cells["MonsterEffect"].Value;
+                monster.Info.Light = (byte)row.Cells["MonsterLight"].Value;
+                monster.Info.AttackSpeed = (ushort)row.Cells["MonsterAttackSpeed"].Value;
+                monster.Info.MoveSpeed = (ushort)row.Cells["MonsterMoveSpeed"].Value;
+                monster.Info.ViewRange = (byte)row.Cells["MonsterViewRange"].Value;
+                monster.Info.CoolEye = (byte)row.Cells["MonsterCoolEye"].Value;
+                monster.Info.CanPush = (bool)row.Cells["MonsterCanPush"].Value;
+                monster.Info.CanTame = (bool)row.Cells["MonsterCanTame"].Value;
+                monster.Info.IsBoss = row.Cells["MonsterIsBoss"].Value != null && (bool)row.Cells["MonsterIsBoss"].Value;
+                monster.Info.Undead = (bool)row.Cells["MonsterUndead"].Value;
+                monster.Info.AutoRev = (bool)row.Cells["MonsterAutoRev"].Value;
+                monster.Info.CanRecall = row.Cells["MonsterRecall"].Value != null && (bool)row.Cells["MonsterRecall"].Value;
+                monster.Info.DropPath = row.Cells["MonsterDropPath"].Value?.ToString() ?? string.Empty;
 
                 monster.Stats.Clear();
 

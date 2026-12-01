@@ -186,7 +186,7 @@ namespace Server
             GoldPrice_textbox.BackColor = SystemColors.Window;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].GoldPrice = temp;
+                SelectedItems[i].Info.GoldPrice = temp;
         }
 
         private void GPPrice_textbox_TextChanged(object sender, EventArgs e)
@@ -204,7 +204,7 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].CreditPrice = temp;
+                SelectedItems[i].Info.CreditPrice = temp;
 
             if (ActiveControl.Text != "") GoldPrice_textbox.Text = (temp * Settings.CredxGold).ToString();
         }
@@ -215,7 +215,7 @@ namespace Server
             string temp = ActiveControl.Text;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].Class = temp;
+                SelectedItems[i].Info.Class = temp;
         }
 
         private void TopItem_checkbox_CheckedChanged(object sender, EventArgs e)
@@ -223,7 +223,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].TopItem = TopItem_checkbox.Checked;
+                SelectedItems[i].Info.TopItem = TopItem_checkbox.Checked;
         }
 
         private void Remove_button_Click(object sender, EventArgs e)
@@ -243,7 +243,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].Deal = DealofDay_checkbox.Checked;
+                SelectedItems[i].Info.Deal = DealofDay_checkbox.Checked;
         }
 
         private void Category_textbox_TextChanged(object sender, EventArgs e)
@@ -252,7 +252,7 @@ namespace Server
             string temp = ActiveControl.Text;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].Category = temp;
+                SelectedItems[i].Info.Category = temp;
         }
 
         private void Stock_textbox_TextChanged(object sender, EventArgs e)
@@ -270,7 +270,7 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].Stock = temp;
+                SelectedItems[i].Info.Stock = temp;
 
             GetStats();
         }
@@ -280,7 +280,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].iStock = Individual_checkbox.Checked;
+                SelectedItems[i].Info.iStock = Individual_checkbox.Checked;
 
         }
 
@@ -324,7 +324,7 @@ namespace Server
             }
 
             ActiveControl.BackColor = SystemColors.Window;
-            SelectedItems[0].Count = temp;
+            SelectedItems[0].Info.Count = temp;
         }
 
         private void ClassFilter_lb_SelectedIndexChanged(object sender, EventArgs e)
@@ -370,7 +370,7 @@ namespace Server
                 return;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].CanBuyGold = GoldOnlyBox.Checked;
+                SelectedItems[i].Info.CanBuyGold = GoldOnlyBox.Checked;
         }
 
         private void CreditOnly_CheckedChanged(object sender, EventArgs e)
@@ -379,7 +379,7 @@ namespace Server
                 return;
 
             for (int i = 0; i < SelectedItems.Count; i++)
-                SelectedItems[i].CanBuyCredit = CreditOnlyBox.Checked;
+                SelectedItems[i].Info.CanBuyCredit = CreditOnlyBox.Checked;
         }
 
         #region Load Items
@@ -421,16 +421,18 @@ namespace Server
                 : 1;
 
             // Create the new GameShopItemRunItem
-            var newItem = new GameShopItemRunItem
+            var newItem = new GameShopItemRunItem(new Web_Mir2.Shared.GameShopItemTable
             {
                 GIndex = nextGIndex,
                 GoldPrice = 0,
                 CreditPrice = 0,
                 ItemIndex = firstItemIndex,
-                Item = defaultItem,
                 Date = DateTime.Now,
                 Class = "None",
                 Category = "None"
+            })
+            {
+                Item = defaultItem
             };
 
             // Add to GameShopList (main data source)
@@ -463,7 +465,7 @@ namespace Server
 
             // Update the selected GameShopItemRunItem
             var selectedGameShopItem = SelectedItems[0];
-            selectedGameShopItem.ItemIndex = newItemInfo.Index;
+            selectedGameShopItem.Info.ItemIndex = newItemInfo.Index;
             selectedGameShopItem.Item = newItemInfo;
 
             // Refresh the GameShopListBox to reflect changes

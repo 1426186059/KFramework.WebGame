@@ -59,7 +59,6 @@ namespace Server.MirDatabase
         public byte BaseSpawnRate
         {
             get { return Info.BaseSpawnRate; }
-            set { Info.BaseSpawnRate = value; }
         }//amount of minutes between respawnticks (with no bonus)
         public ulong CurrentTickcounter { get; set; } = 0; //counter used to respawn everything
         public long LastTick { get; set; } = 0; //what 'time' was the last tick?
@@ -80,7 +79,7 @@ namespace Server.MirDatabase
 
         public RespawnTimerRunItem(BinaryReader reader)
         {
-            BaseSpawnRate = reader.ReadByte();
+            Info.BaseSpawnRate = reader.ReadByte();
             CurrentTickcounter = reader.ReadUInt64();
             LastTick = Envir.Time;
             Respawn.Clear();

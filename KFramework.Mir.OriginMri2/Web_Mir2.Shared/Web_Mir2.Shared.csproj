@@ -13,5 +13,8 @@
   <ItemGroup>
     <Compile Remove="Protocol\ClientPackets.cs;Protocol\ServerPackets.cs;Protocol\Packet.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="ExcelTable.BaseData\" />
+  </ItemGroup>
 
 </Project>

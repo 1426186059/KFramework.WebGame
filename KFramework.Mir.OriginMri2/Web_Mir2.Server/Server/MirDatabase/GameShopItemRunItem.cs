@@ -10,73 +10,59 @@ public class GameShopItemRunItem
     public int ItemIndex
     {
         get { return Info.ItemIndex; }
-        set { Info.ItemIndex = value; }
     }
     public int GIndex
     {
         get { return Info.GIndex; }
-        set { Info.GIndex = value; }
     }
     public ItemInfoRunItem Item { get; set; }
     public uint GoldPrice
     {
         get { return Info.GoldPrice; }
-        set { Info.GoldPrice = value; }
     }
     public uint CreditPrice
     {
         get { return Info.CreditPrice; }
-        set { Info.CreditPrice = value; }
     }
     public ushort Count
     {
         get { return Info.Count; }
-        set { Info.Count = value; }
     }
     public string Class
     {
         get { return Info.Class; }
-        set { Info.Class = value; }
     }
     public string Category
     {
         get { return Info.Category; }
-        set { Info.Category = value; }
     }
     public int Stock
     {
         get { return Info.Stock; }
-        set { Info.Stock = value; }
     }
     public bool iStock
     {
         get { return Info.iStock; }
-        set { Info.iStock = value; }
     }
     public bool Deal
     {
         get { return Info.Deal; }
-        set { Info.Deal = value; }
     }
     public bool TopItem
     {
         get { return Info.TopItem; }
-        set { Info.TopItem = value; }
     }
     public DateTime Date
     {
         get { return Info.Date; }
-        set { Info.Date = value; }
     }
     public bool CanBuyGold
     {
         get { return Info.CanBuyGold; }
-        set { Info.CanBuyGold = value; }
     }
     public bool CanBuyCredit
     {
         get { return Info.CanBuyCredit; }
-        set { Info.CanBuyCredit = value; }
     }
         public GameShopItemRunItem(GameShopItemTable info)
         {
@@ -89,50 +75,50 @@ public class GameShopItemRunItem
 
     public GameShopItemRunItem(BinaryReader reader, int version = int.MaxValue, int Customversion = int.MaxValue)
     {
-        ItemIndex = reader.ReadInt32();
-        GIndex = reader.ReadInt32();
-        GoldPrice = reader.ReadUInt32();
-        CreditPrice = reader.ReadUInt32();
+        Info.ItemIndex = reader.ReadInt32();
+        Info.GIndex = reader.ReadInt32();
+        Info.GoldPrice = reader.ReadUInt32();
+        Info.CreditPrice = reader.ReadUInt32();
         if (version <= 84)
         {
-            Count = (ushort)reader.ReadUInt32();
+            Info.Count = (ushort)reader.ReadUInt32();
         }
         else
         {
-            Count = reader.ReadUInt16();
+            Info.Count = reader.ReadUInt16();
         }
-        Class = reader.ReadString();
-        Category = reader.ReadString();
-        Stock = reader.ReadInt32();
-        iStock = reader.ReadBoolean();
-        Deal = reader.ReadBoolean();
-        TopItem = reader.ReadBoolean();
-        Date = DateTime.FromBinary(reader.ReadInt64());
+        Info.Class = reader.ReadString();
+        Info.Category = reader.ReadString();
+        Info.Stock = reader.ReadInt32();
+        Info.iStock = reader.ReadBoolean();
+        Info.Deal = reader.ReadBoolean();
+        Info.TopItem = reader.ReadBoolean();
+        Info.Date = DateTime.FromBinary(reader.ReadInt64());
         if (version > 105)
         {
-            CanBuyCredit = reader.ReadBoolean();
-            CanBuyGold = reader.ReadBoolean();
+            Info.CanBuyCredit = reader.ReadBoolean();
+            Info.CanBuyGold = reader.ReadBoolean();
         }
 
     }
 
     public GameShopItemRunItem(BinaryReader reader, bool packet = false)
     {
-        ItemIndex = reader.ReadInt32();
-        GIndex = reader.ReadInt32();
+        Info.ItemIndex = reader.ReadInt32();
+        Info.GIndex = reader.ReadInt32();
         Item = new ItemInfoRunItem(reader);
-        GoldPrice = reader.ReadUInt32();
-        CreditPrice = reader.ReadUInt32();
-        Count = reader.ReadUInt16();
-        Class = reader.ReadString();
-        Category = reader.ReadString();
-        Stock = reader.ReadInt32();
-        iStock = reader.ReadBoolean();
-        Deal = reader.ReadBoolean();
-        TopItem = reader.ReadBoolean();
-        Date = DateTime.FromBinary(reader.ReadInt64());
-        CanBuyCredit = reader.ReadBoolean();
-        CanBuyGold = reader.ReadBoolean();
+        Info.GoldPrice = reader.ReadUInt32();
+        Info.CreditPrice = reader.ReadUInt32();
+        Info.Count = reader.ReadUInt16();
+        Info.Class = reader.ReadString();
+        Info.Category = reader.ReadString();
+        Info.Stock = reader.ReadInt32();
+        Info.iStock = reader.ReadBoolean();
+        Info.Deal = reader.ReadBoolean();
+        Info.TopItem = reader.ReadBoolean();
+        Info.Date = DateTime.FromBinary(reader.ReadInt64());
+        Info.CanBuyCredit = reader.ReadBoolean();
+        Info.CanBuyGold = reader.ReadBoolean();
     }
 
     public void Save(BinaryWriter writer, bool packet = false)

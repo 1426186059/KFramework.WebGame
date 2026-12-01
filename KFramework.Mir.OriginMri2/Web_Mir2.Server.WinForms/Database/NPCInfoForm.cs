@@ -177,7 +177,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].FileName = ActiveControl.Text;
+                _selectedNPCInfos[i].Info.FileName = ActiveControl.Text;
 
             RefreshNPCList();
         }
@@ -186,7 +186,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].Name = ActiveControl.Text;
+                _selectedNPCInfos[i].Info.Name = ActiveControl.Text;
         }
         private void NXTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -249,7 +249,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].Image = temp;
+                _selectedNPCInfos[i].Info.Image = temp;
 
             LoadImage(temp);
         }
@@ -268,7 +268,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].Rate = temp;
+                _selectedNPCInfos[i].Info.Rate = temp;
         }
 
         private void MapComboBox_SelectedIndexChanged(object sender, EventArgs e)
@@ -278,7 +278,7 @@ namespace Server
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
             {
                 MapInfoRunItem temp = (MapInfoRunItem)MapComboBox.SelectedItem;
-                _selectedNPCInfos[i].MapIndex = temp.Index;
+                _selectedNPCInfos[i].Info.MapIndex = temp.Index;
             }
 
         }
@@ -405,7 +405,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].MinLev = temp;
+                _selectedNPCInfos[i].Info.MinLev = temp;
         }
 
         private void HourShow_textbox_TextChanged(object sender, EventArgs e)
@@ -423,7 +423,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].HourStart = temp;
+                _selectedNPCInfos[i].Info.HourStart = temp;
         }
 
         private void MinutesShow_textbox_TextChanged(object sender, EventArgs e)
@@ -441,7 +441,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].MinuteStart = temp;
+                _selectedNPCInfos[i].Info.MinuteStart = temp;
         }
 
         private void Class_textbox_TextChanged(object sender, EventArgs e)
@@ -449,7 +449,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].ClassRequired = ActiveControl.Text;
+                _selectedNPCInfos[i].Info.ClassRequired = ActiveControl.Text;
         }
 
         private void CopyMButton_Click(object sender, EventArgs e)
@@ -472,7 +472,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].MaxLev = temp;
+                _selectedNPCInfos[i].Info.MaxLev = temp;
         }
 
         private void Class_combo_SelectedIndexChanged(object sender, EventArgs e)
@@ -482,7 +482,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].ClassRequired = temp;
+                _selectedNPCInfos[i].Info.ClassRequired = temp;
         }
 
         private void Day_combo_SelectedIndexChanged(object sender, EventArgs e)
@@ -492,13 +492,13 @@ namespace Server
 
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].DayofWeek = temp;
+                _selectedNPCInfos[i].Info.DayofWeek = temp;
         }
 
         private void TimeVisible_checkbox_CheckedChanged(object sender, EventArgs e)
         {
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].TimeVisible = TimeVisible_checkbox.Checked;
+                _selectedNPCInfos[i].Info.TimeVisible = TimeVisible_checkbox.Checked;
         }
 
         private void StartHour_combo_SelectedIndexChanged(object sender, EventArgs e)
@@ -515,7 +515,7 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].HourStart = temp;
+                _selectedNPCInfos[i].Info.HourStart = temp;
         }
 
         private void EndHour_combo_SelectedIndexChanged(object sender, EventArgs e)
@@ -532,19 +532,19 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].HourEnd = temp;
+                _selectedNPCInfos[i].Info.HourEnd = temp;
         }
 
         private void StartMin_num_ValueChanged(object sender, EventArgs e)
         {
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].MinuteStart = (byte)StartMin_num.Value;
+                _selectedNPCInfos[i].Info.MinuteStart = (byte)StartMin_num.Value;
         }
 
         private void EndMin_num_ValueChanged(object sender, EventArgs e)
         {
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].MinuteEnd = (byte)EndMin_num.Value;
+                _selectedNPCInfos[i].Info.MinuteEnd = (byte)EndMin_num.Value;
         }
 
         private void Flag_textbox_TextChanged(object sender, EventArgs e)
@@ -561,7 +561,7 @@ namespace Server
             ActiveControl.BackColor = SystemColors.Window;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].FlagNeeded = temp;
+                _selectedNPCInfos[i].Info.FlagNeeded = temp;
         }
 
         private void dateTimePicker1_ValueChanged(object sender, EventArgs e)
@@ -586,7 +586,7 @@ namespace Server
             }
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].Conquest = conquestIndex;
+                _selectedNPCInfos[i].Info.Conquest = conquestIndex;
         }
 
         private void ShowBigMapCheckBox_CheckedChanged(object sender, EventArgs e)
@@ -594,7 +594,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].ShowOnBigMap = ShowBigMapCheckBox.Checked;
+                _selectedNPCInfos[i].Info.ShowOnBigMap = ShowBigMapCheckBox.Checked;
         }
 
         private void BigMapIconTextBox_TextChanged(object sender, EventArgs e)
@@ -612,7 +612,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].BigMapIcon = temp;
+                _selectedNPCInfos[i].Info.BigMapIcon = temp;
         }
 
         private void TeleportToCheckBox_CheckedChanged(object sender, EventArgs e)
@@ -620,7 +620,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].CanTeleportTo = TeleportToCheckBox.Checked;
+                _selectedNPCInfos[i].Info.CanTeleportTo = TeleportToCheckBox.Checked;
         }
 
         private void ConquestVisible_checkbox_CheckedChanged(object sender, EventArgs e)
@@ -628,7 +628,7 @@ namespace Server
             if (ActiveControl != sender) return;
 
             for (int i = 0; i < _selectedNPCInfos.Count; i++)
-                _selectedNPCInfos[i].ConquestVisible = ConquestVisible_checkbox.Checked;
+                _selectedNPCInfos[i].Info.ConquestVisible = ConquestVisible_checkbox.Checked;
         }
 
         #region NPC Search

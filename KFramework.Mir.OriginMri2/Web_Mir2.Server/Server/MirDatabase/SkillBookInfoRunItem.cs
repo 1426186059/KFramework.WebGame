@@ -16,37 +16,30 @@ namespace Server.MirDatabase
         public int Index
         {
             get { return Info.Index; }
-            set { Info.Index = value; }
         }
         public string Name
         {
             get { return Info.Name; }
-            set { Info.Name = value; }
         }
         public int SkillId
         {
             get { return Info.SkillId; }
-            set { Info.SkillId = value; }
         }
         public int TargetLevel
         {
             get { return Info.TargetLevel; }
-            set { Info.TargetLevel = value; }
         }
         public int NeedLevel
         {
             get { return Info.NeedLevel; }
-            set { Info.NeedLevel = value; }
         }
         public int Career
         {
             get { return Info.Career; }
-            set { Info.Career = value; }
         }
         public int SubType
         {
             get { return Info.SubType; }
-            set { Info.SubType = value; }
         }
 
         public SkillBookInfoRunItem(SkillBookInfoTable info)

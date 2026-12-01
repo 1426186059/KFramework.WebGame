@@ -1,4 +1,4 @@
-using Server.MirDatabase;
+﻿using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects;
 using Server.MirObjects.Monsters;
@@ -218,18 +218,18 @@ namespace Server.MirDatabase
 
         public void Spawn()
         {
-            NPCInfoRunItem npcInfo = new NPCInfoRunItem
+            NPCInfoRunItem npcInfo = new NPCInfoRunItem(new NPCInfoTable
             {
                 Name = Info.Name,
                 FileName = Info.FileName,
-                Location = Info.Location,
+                Location = new ExcelTableVector2Int { X = Info.Location.X, Y = Info.Location.Y },
                 Image = 1000
-            };
+            });
 
             if (Conquest.Guild != null)
             {
                 Guild = Conquest.Guild;
-                npcInfo.Image = Guild.Info.FlagImage;
+                npcInfo.Info.Image = Guild.Info.FlagImage;
                 npcInfo.Colour = Guild.Info.FlagColour;
             }
 
@@ -255,7 +255,7 @@ namespace Server.MirDatabase
         {
             if (Guild != null)
             {
-                Flag.Info.Image = Guild.Info.FlagImage;
+                Flag.Info.Info.Image = Guild.Info.FlagImage;
 
                 Flag.Broadcast(Flag.GetUpdateInfo());
             }

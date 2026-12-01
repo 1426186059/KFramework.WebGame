@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Web_Mir2.Shared
 {
@@ -30,8 +30,10 @@ namespace Web_Mir2.Shared
     }
 
     // NPCInfo.json 静态数据；坐标/颜色、CloneAt、发包与存档在服务端 NPCInfoRunItem。
-    public class NPCInfoTable
+    public sealed class NPCInfoTable
     {
+        public ExcelTableVector2Int Location { get; set; } = new ExcelTableVector2Int();
+
         public int Index { get; set; }
 
         public string FileName { get; set; } = string.Empty;

@@ -78,7 +78,8 @@ namespace Server.MirEnvir
                 .Select(config => new ItemInfoRunItem(config)).ToList();
             MonsterInfoList = LoadConfigList<MonsterInfoTable>(baseDir, "MonsterInfo.json")
                 .Select(config => new MonsterInfoRunItem(config)).ToList();
-            NPCInfoList = LoadConfigList<NPCInfoRunItem>(baseDir, "NPCInfo.json");
+            NPCInfoList = LoadConfigList<NPCInfoTable>(baseDir, "NPCInfo.json")
+                .Select(config => new NPCInfoRunItem(config)).ToList();
 
             QuestInfoList = LoadConfigList<QuestInfoTable>(baseDir, "QuestInfo.json")
                 .Select(config => new QuestInfoRunItem(config)).ToList();
@@ -95,7 +96,8 @@ namespace Server.MirEnvir
                 GameShopList = LoadConfigList<GameShopItemTable>(baseDir, "GameShopItem.json")
                     .Select(config => new GameShopItemRunItem(config)).ToList();
             if (LoadVersion >= 66)
-                ConquestInfoList = LoadConfigList<ConquestInfoRunItem>(baseDir, "ConquestInfo.json");
+                ConquestInfoList = LoadConfigList<ConquestInfoTable>(baseDir, "ConquestInfo.json")
+                    .Select(config => new ConquestInfoRunItem(config)).ToList();
             if (LoadVersion > 67)
                 RespawnTick = new RespawnTimerRunItem(LoadConfig<RespawnTimerTable>(baseDir, "RespawnTimer.json"));
         }

@@ -270,7 +270,7 @@ namespace Server.MirObjects
                         if (!match.Success) continue;
                         MobInfo = Envir.GetMonsterInfo(Convert.ToInt16(match.Groups[1].Value));
                         if (MobInfo == null) continue;
-                        MobInfo.HasSpawnScript = true;
+                        MobInfo.Info.HasSpawnScript = true;
                     }
                     if (lines[i].ToUpper().Contains("DIE"))
                     {
@@ -280,7 +280,7 @@ namespace Server.MirObjects
                         if (!match.Success) continue;
                         MobInfo = Envir.GetMonsterInfo(Convert.ToInt16(match.Groups[1].Value));
                         if (MobInfo == null) continue;
-                        MobInfo.HasDieScript = true;
+                        MobInfo.Info.HasDieScript = true;
                     }
                 }
                 else if (Type == NPCScriptType.Robot)
