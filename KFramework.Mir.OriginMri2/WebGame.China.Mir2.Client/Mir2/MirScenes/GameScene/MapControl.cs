@@ -1077,6 +1077,8 @@ public sealed partial class MapControl : MirControl
     {
         _autoFightGroundHintTime = 0;
         _autoFightNextScan = 0;
+        // 对齐原始 JS setAutoFight：每次重新开启自动战斗都从手动偏好技能重新起一轮轮播。
+        _lastAutoCastSkillId = 0;
     }
 
     private static void OnMouseClick(object sender, EventArgs e)

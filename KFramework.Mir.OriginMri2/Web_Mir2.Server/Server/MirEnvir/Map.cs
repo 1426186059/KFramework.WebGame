@@ -947,7 +947,78 @@ namespace Server.MirEnvir
                 #region ThunderStorm
 
                 case Spell.地狱雷光: // 地狱雷光
-                case Spell.狂雷紫电: // 狂雷紫电
+
+                #endregion
+
+                #region ThunderStorm (狂雷紫电)
+
+                case Spell.狂雷紫电: // 狂雷紫电：5config[12161] aoe=1/areaDis=1/maxtarget=4，
+                    // 落点周围 areaDis 半径内最多 maxtarget 个敌对目标受 MAC 伤害；
+                    // 落点中心格目标额外麻痹（原始描述"晕眩中心目标"，buff 90020501 的 extraParam 末段=124）。
+                    value = (int)data[2];
+                    location = (Point)data[3];
+                    int thunderRadius = magic != null && magic.Info != null ? magic.Info.areaDis : 0;
+                    int thunderMaxTargets = magic != null && magic.Info != null ? magic.Info.maxtarget : 0;
+                    if (thunderRadius <= 0 || thunderMaxTargets <= 0)
+                    {
+                        throw new System.InvalidOperationException(
+                            $"[狂雷紫电] 技能 {magic?.Spell} 的区域配置无效：areaDis={thunderRadius}, maxtarget={thunderMaxTargets}");
+                    }
+                    // 麻痹时长来自技能当前等级 buffers 指向的眩晕 buff（extraParam 末段 buff id 的 totalTime），
+                    // 通过 OriginSkillData 读 5config；读不到直接抛异常，不静默兜底。
+                    int stunMs = OriginSkillData.GetStunDurationMs(magic.Info, magic.Level);
+                    if (stunMs <= 0)
+                    {
+                        throw new System.InvalidOperationException(
+                            $"[狂雷紫电] 技能 {magic.Spell} 的眩晕 buff 时长无效：{stunMs}");
+                    }
+                    int stunTicks = Math.Max(1, stunMs / 1000);
+
+                    List<MapObject> thunderTargets = new List<MapObject>();
+                    for (int y = location.Y - thunderRadius; y <= location.Y + thunderRadius; y++)
+                    {
+                        if (y < 0) continue;
+                        if (y >= Height) break;
+
+                        for (int x = location.X - thunderRadius; x <= location.X + thunderRadius; x++)
+                        {
+                            if (x < 0) continue;
+                            if (x >= Width) break;
+
+                            cell = GetCell(x, y);
+                            if (!cell.Valid || cell.Objects == null) continue;
+
+                            for (int i = 0; i < cell.Objects.Count; i++)
+                            {
+                                MapObject target = cell.Objects[i];
+                                if (target.Race != ObjectType.Player && target.Race != ObjectType.Monster) continue;
+                                if (!target.IsAttackTarget(player)) continue;
+                                if (!thunderTargets.Contains(target)) thunderTargets.Add(target);
+                            }
+                        }
+                    }
+
+                    // 中心格目标优先吃麻痹：按到落点的距离排序，取最近的一个。
+                    MapObject thunderCenterTarget = thunderTargets
+                        .OrderBy(o => Functions.MaxDistance(o.CurrentLocation, location))
+                        .FirstOrDefault();
+
+                    foreach (MapObject target in thunderTargets.Take(thunderMaxTargets))
+                    {
+                        if (target.Attacked(player, value, DefenceType.MAC, false) > 0) train = true;
+                        if (target == thunderCenterTarget)
+                        {
+                            target.ApplyPoison(new Poison
+                            {
+                                PType = PoisonType.Paralysis,
+                                Duration = stunTicks,
+                                TickSpeed = 1000
+                            }, player);
+                            target.OperateTime = 0;
+                        }
+                    }
+
+                    break;
 
                 #endregion
 

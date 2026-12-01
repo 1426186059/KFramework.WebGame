@@ -112,6 +112,58 @@ namespace Server.MirEnvir
             return buff.totalTime;
         }
 
+        /// <summary>
+        /// 取技能当前等级附加的"眩晕 buff"持续时间(ms)：
+        /// skills_condition[skill][level].buffers 首项（如 90020501）的 extraParam 末段是眩晕 buff id
+        /// （狂雷紫电 Lv1 = "800#800#3000#28#124" → 124），再读 5config.buff[眩晕 id].totalTime。
+        /// 全程按配置反查，不硬编码 buff id；缺失/非法直接抛异常，不静默兜底。
+        /// </summary>
+        public static int GetStunDurationMs(OriginSkillTable info, int runtimeLevel)
+        {
+            int skillId = GetSkillId(info);
+            OriginSkillConditionTable cond = GetConditionByRuntimeLevel(info, runtimeLevel);
+            if (cond == null || string.IsNullOrEmpty(cond.buffers))
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] skills_condition 未配置 buffers，无法读取眩晕时长");
+            }
+
+            string mainBuffIdText = cond.buffers.Split('#')[0];
+            if (!int.TryParse(mainBuffIdText, out int mainBuffId))
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] buffers 首项不是合法 buff id：{mainBuffIdText}");
+            }
+
+            if (!(Envir.OriginConfigs.TryGetValue(5, out OriginConfigRoot root) && root is OriginMir2Config5 cfg5))
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] 5config 未加载，无法读取 buff {mainBuffId}");
+            }
+
+            if (!cfg5.buff.TryGetValue(mainBuffId.ToString(), out OriginBuffTable mainBuff))
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] 5config.buff 缺少 {mainBuffId}");
+            }
+
+            string[] extra = (mainBuff.extraParam ?? "").Split('#');
+            string stunBuffIdText = extra[extra.Length - 1];
+            if (!int.TryParse(stunBuffIdText, out int stunBuffId) || stunBuffId <= 0)
+            {
+                throw new InvalidOperationException(
+                    $"[技能 {skillId}] buff {mainBuffId} 的 extraParam 末段不是合法眩晕 buff id：{stunBuffIdText}");
+            }
+
+            if (!cfg5.buff.TryGetValue(stunBuffId.ToString(), out OriginBuffTable stunBuff))
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] 5config.buff 缺少眩晕 buff {stunBuffId}");
+            }
+
+            if (stunBuff.totalTime <= 0)
+            {
+                throw new InvalidOperationException($"[技能 {skillId}] 眩晕 buff {stunBuffId} 缺少合法 totalTime");
+            }
+
+            return stunBuff.totalTime;
+        }
+
         /// <summary>原始 skilled（如 "200"、"5000&12012#1"），取 & 前的技能点门槛。</summary>
         public static int GetNeedExpValue(OriginSkillTable info, int level)
         {

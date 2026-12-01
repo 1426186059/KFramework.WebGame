@@ -321,8 +321,12 @@ public sealed partial class MapControl
         11031, 11041, 12051, 12081, 12131, 12141, 12151, 13041, 13141, 10101
     };
 
-    // JS freeAutoSkllID：玩家手动用过白名单里的技能后，自动战斗优先沿用那一个。
+    // JS freeAutoSkllID：玩家手动用过白名单里的技能后，作为自动战斗的【首次偏好】。
+    // 注意只影响刚开自动战斗的第一发，之后和战士一样按 CD 就绪情况轮换——
+    // 战士技能（刺杀/烈火/开天/逐日）靠各自 CD 长短自然轮播，法师技能 CD 都一样（1000ms），
+    // 所以法师额外用 _lastAutoCastSkillId 排除刚放过的那个，达到同样的轮播效果。
     private static int _lastManualAutoSkillId;
+    private static int _lastAutoCastSkillId;
 
     internal static void RememberManualAutoSkill(Spell spell)
     {
@@ -434,14 +438,26 @@ public sealed partial class MapControl
             castCandidates.Add(magic);
         }
 
-        // JS freeAutoSkllID：手动用过白名单技能后，自动战斗优先沿用那一个。
-        if (_lastManualAutoSkillId > 0)
+        // 和战士一致：按 CD/MP/射程就绪情况在候选间轮换，不永久锁定某一个技能。
+        // 战士靠技能 CD 长短自然轮播（烈火12s/开天18s CD 中就降到刺杀/半月）；
+        // 法师技能 CD 全 1000ms 会同时就绪，所以排除刚放过的那个，迫使它在多个就绪技能间轮流。
+        // 手动用过的技能（JS freeAutoSkllID）只作为首次偏好：_lastAutoCastSkillId==0 时先放它一次，
+        // 之后每发换下一个，避免"只播流星火雨/只播雷电术"。
+        if (_lastAutoCastSkillId <= 0 && _lastManualAutoSkillId > 0)
         {
             ClientMagic preferred = castCandidates.FirstOrDefault(m => m.OriginSkillId == _lastManualAutoSkillId);
             if (preferred != null) return preferred;
         }
 
-        ClientMagic picked = PickBySkillOrder(castCandidates);
+        // 排除刚放过的技能后再按 index 选，让流星火雨放完后轮到雷电术/冰咆哮等。
+        List<ClientMagic> rotated = castCandidates;
+        if (castCandidates.Count > 1 && _lastAutoCastSkillId > 0)
+        {
+            List<ClientMagic> others = castCandidates.Where(m => m.OriginSkillId != _lastAutoCastSkillId).ToList();
+            if (others.Count > 0) rotated = others;
+        }
+
+        ClientMagic picked = PickBySkillOrder(rotated);
         if (picked != null) return picked;
         return PickBySkillOrder(nextAttackCandidates);
     }
@@ -487,6 +503,8 @@ public sealed partial class MapControl
         if (!GameScene.IsPassiveMagic(picked) && !GameScene.IsNextAttackSpell(picked.Spell))
         {
             _autoCastNextTry = CMain.Time + 300; // 施法节流：失败也至少隔 300ms 再试
+            // 记录本次自动释放的技能，下次 PickAutoCastSkill 会排除它，实现多技能轮播。
+            _lastAutoCastSkillId = picked.OriginSkillId;
             User.NextMagic = picked;
             User.NextMagicLocation = target.CurrentLocation;
             User.NextMagicDirection = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);

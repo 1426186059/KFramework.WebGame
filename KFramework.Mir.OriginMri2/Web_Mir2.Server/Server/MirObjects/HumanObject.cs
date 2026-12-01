@@ -3554,8 +3554,18 @@ namespace Server.MirObjects
                     Enqueue(new S.MagicCast { Spell = spell });
                     return;
                 case Spell.地狱雷光: // 地狱雷光
-                case Spell.狂雷紫电: // 狂雷紫电
                     ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, magic, magic.GetPower(GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]) + 15)));
+                    break;
+                case Spell.狂雷紫电: // 狂雷紫电：5config aoe=1 区域技能（areaDis/maxtarget 由配置决定），
+                    // 走 CurrentMap.ActionList 带落点结算，和火墙/流星火雨同路；
+                    // 伤害与麻痹都在 Map.CompleteMagic 的 Spell.狂雷紫电 case 里按配置结算。
+                    {
+                        Point thunderLocation = spellTargetLock ? (target != null ? target.CurrentLocation : location) : location;
+                        int thunderDamage = magic.GetDamage(GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]));
+                        DelayedAction thunderAction = new DelayedAction(DelayedType.Magic, Envir.Time + 500,
+                            this, magic, thunderDamage, thunderLocation);
+                        CurrentMap.ActionList.Add(thunderAction);
+                    }
                     break;
                 case Spell.魔法盾: // 魔法盾
                     ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, magic, OriginSkillData.GetBuffTotalTimeMs(magic.Info, magic.Level)));
