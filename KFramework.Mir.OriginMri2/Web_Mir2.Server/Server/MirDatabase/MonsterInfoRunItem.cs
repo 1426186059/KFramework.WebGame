@@ -32,7 +32,10 @@ namespace Server.MirDatabase
             get { return Info.Name; }
         }
 
-        public Monster Image { get; set; }
+        public Monster Image
+        {
+            get { return (Monster)Info.Image; }
+        }
         public byte AI
         {
             get { return Info.AI; }
@@ -162,7 +165,7 @@ namespace Server.MirDatabase
             Info.Index = reader.ReadInt32();
             Info.Name = reader.ReadString();
 
-            Image = (Monster) reader.ReadUInt16();
+            Info.Image = reader.ReadUInt16();
             Info.AI = reader.ReadByte();
             Info.Effect = reader.ReadByte();
 
@@ -334,7 +337,7 @@ namespace Server.MirDatabase
             MonsterInfoRunItem info = new MonsterInfoRunItem(new MonsterInfoTable { Name = data[0] });
             ushort image;
             if (!ushort.TryParse(data[1], out image)) return;
-            info.Image = (Monster) image;
+            info.Info.Image = image;
 
             if (!byte.TryParse(data[2], out byte ai)) return;
             if (!byte.TryParse(data[3], out byte effect)) return;

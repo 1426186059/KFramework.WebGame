@@ -40,247 +40,206 @@ namespace Server.MirDatabase
         public int Index
         {
             get { return Info.Index; }
-            set { Info.Index = value; }
         }
 
         public string source
         {
             get { return Info.source; }
-            set { Info.source = value; }
         }
 
         public int originTaskId
         {
             get { return Info.originTaskId; }
-            set { Info.originTaskId = value; }
         }
 
         public int fnpc
         {
             get { return Info.fnpc; }
-            set { Info.fnpc = value; }
         }
 
         public int tnpc
         {
             get { return Info.tnpc; }
-            set { Info.tnpc = value; }
         }
 
         public string fnpcName
         {
             get { return Info.fnpcName; }
-            set { Info.fnpcName = value; }
         }
 
         public string tnpcName
         {
             get { return Info.tnpcName; }
-            set { Info.tnpcName = value; }
         }
 
         public int next
         {
             get { return Info.next; }
-            set { Info.next = value; }
         }
 
         public int requiredQuestId
         {
             get { return Info.requiredQuestId; }
-            set { Info.requiredQuestId = value; }
         }
 
         public int state
         {
             get { return Info.state; }
-            set { Info.state = value; }
         }
 
         public int taskgroupid
         {
             get { return Info.taskgroupid; }
-            set { Info.taskgroupid = value; }
         }
 
         public string condition
         {
             get { return Info.condition; }
-            set { Info.condition = value; }
         }
 
         public string conditionText
         {
             get { return Info.conditionText; }
-            set { Info.conditionText = value; }
         }
 
         public string rewards
         {
             get { return Info.rewards; }
-            set { Info.rewards = value; }
         }
 
         public string reward
         {
             get { return Info.reward; }
-            set { Info.reward = value; }
         }
 
         public string tip3
         {
             get { return Info.tip3; }
-            set { Info.tip3 = value; }
         }
 
         public string completeinfo
         {
             get { return Info.completeinfo; }
-            set { Info.completeinfo = value; }
         }
 
         public int goalid
         {
             get { return Info.goalid; }
-            set { Info.goalid = value; }
         }
 
         public int goaltype
         {
             get { return Info.goaltype; }
-            set { Info.goaltype = value; }
         }
 
         public int goalcount
         {
             get { return Info.goalcount; }
-            set { Info.goalcount = value; }
         }
 
         public int goalmapid
         {
             get { return Info.goalmapid; }
-            set { Info.goalmapid = value; }
         }
 
         public int goalx
         {
             get { return Info.goalx; }
-            set { Info.goalx = value; }
         }
 
         public int goaly
         {
             get { return Info.goaly; }
-            set { Info.goaly = value; }
         }
 
         public string goalinfo
         {
             get { return Info.goalinfo; }
-            set { Info.goalinfo = value; }
         }
 
         public string goalparams
         {
             get { return Info.goalparams; }
-            set { Info.goalparams = value; }
         }
 
         public bool goalmultitarget
         {
             get { return Info.goalmultitarget; }
-            set { Info.goalmultitarget = value; }
         }
 
         public string trackingGoalRich
         {
             get { return Info.trackingGoalRich; }
-            set { Info.trackingGoalRich = value; }
         }
 
         public string trackingCompleteRich
         {
             get { return Info.trackingCompleteRich; }
-            set { Info.trackingCompleteRich = value; }
         }
 
         public List<QuestOriginKill> originKillRefs
         {
             get { return Info.originKillRefs; }
-            set { Info.originKillRefs = value; }
         }
 
         public List<QuestOriginSkillGoal> skillGoals
         {
             get { return Info.skillGoals; }
-            set { Info.skillGoals = value; }
         }
 
         public QuestOriginAlternate alternate
         {
             get { return Info.alternate; }
-            set { Info.alternate = value; }
         }
 
         public string Name
         {
             get { return Info.Name; }
-            set { Info.Name = value; }
         }
 
         public string Group
         {
             get { return Info.Group; }
-            set { Info.Group = value; }
         }
 
         public string FileName
         {
             get { return Info.FileName; }
-            set { Info.FileName = value; }
         }
 
         public int RequiredMinLevel
         {
             get { return Info.RequiredMinLevel; }
-            set { Info.RequiredMinLevel = value; }
         }
 
         public int RequiredMaxLevel
         {
             get { return Info.RequiredMaxLevel; }
-            set { Info.RequiredMaxLevel = value; }
         }
 
         public int RequiredQuest
         {
             get { return Info.RequiredQuest; }
-            set { Info.RequiredQuest = value; }
         }
 
         public RequiredClass RequiredClass
         {
             get { return Info.RequiredClass; }
-            set { Info.RequiredClass = value; }
         }
 
         public QuestType Type
         {
             get { return Info.Type; }
-            set { Info.Type = value; }
         }
 
         public int TimeLimitInSeconds
         {
             get { return Info.TimeLimitInSeconds; }
-            set { Info.TimeLimitInSeconds = value; }
         }
 
         public List<OriginBoxRewardTable> OriginRewards
         {
             get { return Info.OriginRewards; }
-            set { Info.OriginRewards = value; }
         }
 
         // ===== 运行期数据 =====
