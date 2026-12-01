@@ -619,7 +619,7 @@ namespace Client.MirScenes.Dialogs
                     // Get monster name instead of index
                     if (int.TryParse(linkName, out int monsterIdx))
                     {
-                        var monsterInfo = GameScene.MonsterInfoList.FirstOrDefault(x => x.Index == monsterIdx);
+                        var monsterInfo = GameScene.GetMonsterInfo(monsterIdx);
                         if (monsterInfo != null)
                         {
                             string monsterName = string.IsNullOrEmpty(monsterInfo.GameName) ? monsterInfo.Name : monsterInfo.GameName;
@@ -650,7 +650,7 @@ namespace Client.MirScenes.Dialogs
                     // Get NPC name instead of index
                     if (int.TryParse(linkName, out int npcIdx))
                     {
-                        var npcInfo = GameScene.NPCInfoList.FirstOrDefault(x => x.Index == npcIdx);
+                        var npcInfo = GameScene.GetNPCInfo(npcIdx);
                         if (npcInfo != null)
                         {
                             title = npcInfo.Name;
@@ -791,7 +791,7 @@ namespace Client.MirScenes.Dialogs
         {
             if (int.TryParse(monsterIdx, out int idx))
             {
-                var monster = GameScene.MonsterInfoList.FirstOrDefault(x => x.Index == idx);
+                var monster = GameScene.GetMonsterInfo(idx);
                 if (monster != null)
                 {
                     return string.Join("\n", new[]
@@ -814,7 +814,7 @@ namespace Client.MirScenes.Dialogs
         {
             if (int.TryParse(npcIdx, out int idx))
             {
-                var npc = GameScene.NPCInfoList.FirstOrDefault(x => x.Index == idx);
+                var npc = GameScene.GetNPCInfo(idx);
                 if (npc != null)
                 {
                     string mapName = string.Empty;
@@ -921,13 +921,13 @@ namespace Client.MirScenes.Dialogs
 
                         return $"Item {idx}";
                     case "MONSTER":
-                        var monster = GameScene.MonsterInfoList.FirstOrDefault(x => x.Index == idx);
+                        var monster = GameScene.GetMonsterInfo(idx);
                         if (monster != null)
                         return string.IsNullOrEmpty(monster.GameName) ? monster.Name : monster.GameName;
 
                         return $"Monster {idx}";
                     case "NPC":
-                        var npc = GameScene.NPCInfoList.FirstOrDefault(x => x.Index == idx);
+                        var npc = GameScene.GetNPCInfo(idx);
                         if (npc != null)
                         return npc.Name;
 

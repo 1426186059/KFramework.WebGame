@@ -63,7 +63,7 @@ namespace Client.MirObjects
             }
         }
 
-        public List<ClientQuestInfo> Quests;
+        public List<ClientQuestInfoRunItem> Quests;
 
 
         public NPCObject(uint objectID) : base(objectID)
@@ -85,7 +85,7 @@ namespace Client.MirObjects
             // 服务端下发的 StartNpcObjectID 会选错实例，导致当前地图的 NPC 匹配不到任何任务。
             // 服务端已在 S.ObjectNPC.QuestIDs 下发该 NPC 绑定的任务 Index 列表，按 Index 查才可靠。
             Quests = info.QuestIDs
-                .Select(qid => GameScene.QuestInfoList.FirstOrDefault(c => c.Index == qid))
+                .Select(qid => GameScene.GetQuestInfo(qid))
                 .Where(c => c != null)
                 .ToList();
 
@@ -612,7 +612,7 @@ namespace Client.MirObjects
             return quests;
         }
 
-        public bool CanAccept(ClientQuestInfo quest)
+        public bool CanAccept(ClientQuestInfoRunItem quest)
         {
             if (quest.MinLevelNeeded > User.Level || quest.MaxLevelNeeded < User.Level)
                 return false;

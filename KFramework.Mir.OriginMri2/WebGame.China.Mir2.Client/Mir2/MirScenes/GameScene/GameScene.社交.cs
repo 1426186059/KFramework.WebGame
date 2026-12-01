@@ -987,22 +987,8 @@ namespace Client.MirScenes
         }
         public static void Bind(UserItem item)
         {
-            ItemInfoTable found = null;
-            for (int i = 0; i < ItemInfoList.Count; i++)
-            {
-                if (ItemInfoList[i].Index != item.ItemIndex) continue;
-                found = ItemInfoList[i];
-                break;
-            }
-
-            // 根因：ItemInfoList 只由服务端 S.NewItemInfo 按需下发填充，刚获得的物品可能还没下发详情；
-            // ExcelTableMgr.Items 是本地全量 12594 条，查不到时用本地表补全，避免 item.Info 为 null。
-            if (found == null && ExcelTableMgr.TryGetItem(item.ItemIndex, out ItemInfoTable local))
-            {
-                found = local;
-                ItemInfoList.Add(local);
-            }
-            if (found == null)
+            // ItemInfoList 现在是本地全量表的引用，直接按 Index 查；查不到说明配置表数据异常。
+            if (!ExcelTableMgr.TryGetItem(item.ItemIndex, out ItemInfoTable found) || found == null)
             {
                 return;
             }
@@ -1020,21 +1006,20 @@ namespace Client.MirScenes
 
         public ItemInfoTable GetItemInfo(int index)
         {
-            var info = ItemInfoList.Find(x => x.Index == index);
-            if (info != null && info.Image > 0) Mir2OriginObjectLibrary.PreLoadItemIcon((int)info.Image);
+            if (!ExcelTableMgr.TryGetItem(index, out ItemInfoTable info) || info == null)
+            {
+                return null;
+            }
+            if (info.Image > 0)
+            {
+                Mir2OriginObjectLibrary.PreLoadItemIcon((int)info.Image);
+            }
             return info;
         }
 
         public static void BindQuest(ClientQuestProgress quest)
         {
-            for (int i = 0; i < QuestInfoList.Count; i++)
-            {
-                if (QuestInfoList[i].Index != quest.Id) continue;
-
-                quest.QuestInfo = QuestInfoList[i];
-
-                return;
-            }
+            quest.QuestInfo = GetQuestInfo(quest.Id);
         }
 
         public Color GradeNameColor(ItemGrade grade)

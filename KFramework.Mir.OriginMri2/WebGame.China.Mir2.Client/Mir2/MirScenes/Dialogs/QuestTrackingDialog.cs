@@ -54,7 +54,7 @@ namespace Client.MirScenes.Dialogs
         }
 
         /// <summary>把原始传奇（页游）任务类型映射到任务追踪面板的分组槽位。</summary>
-        private static int SlotOf(ClientQuestInfo info)
+        private static int SlotOf(ClientQuestInfoRunItem info)
         {
             if (info == null) return 0;
 

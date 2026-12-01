@@ -1,4 +1,5 @@
 using MirEngine;
+using Web_Mir2.Shared;
 
 public class ClientMagic
 {
@@ -405,41 +406,51 @@ public class ClientMovementInfo
     }
 }
 
-public class ClientNPCInfo
+// 与服务端 NPCInfoRunItem 同构：静态配置只读转发 NPCInfoTable，运行期数据（ObjectID/Icon）自有。
+public class ClientNPCInfoRunItem
 {
+    public NPCInfoTable Info { get; set; } = new NPCInfoTable();
+
+    // 运行期字段（Table 中没有）。
     public uint ObjectID;
     public int Icon;
-    // For NPC tooltips and linking
-    public int Index;
-    public string FileName = string.Empty;
-    public string Name = string.Empty;
-    public int MapIndex;
-    public Point Location;
-    public ushort Rate;
-    public ushort Image;
-    public bool ShowOnBigMap;
-    public int BigMapIcon;
-    public bool CanTeleportTo;
 
-    public ClientNPCInfo() { }
+    public int Index { get { return Info.Index; } }
+    public string FileName { get { return Info.FileName; } }
+    public string Name { get { return Info.Name; } }
+    public int MapIndex { get { return Info.MapIndex; } }
+    public Point Location { get { return new Point(Info.Location.X, Info.Location.Y); } }
+    public ushort Rate { get { return Info.Rate; } }
+    public ushort Image { get { return Info.Image; } }
+    public bool ShowOnBigMap { get { return Info.ShowOnBigMap; } }
+    public int BigMapIcon { get { return Info.BigMapIcon; } }
+    public bool CanTeleportTo { get { return Info.CanTeleportTo; } }
 
-    public ClientNPCInfo(BinaryReader reader)
+    public ClientNPCInfoRunItem() { }
+
+    public ClientNPCInfoRunItem(BinaryReader reader)
     {
-        Index = reader.ReadInt32();
-        FileName = reader.ReadString();
-        Name = reader.ReadString();
-        MapIndex = reader.ReadInt32();
-        Location = new Point(reader.ReadInt32(), reader.ReadInt32());
-        Image = reader.ReadUInt16();
-        Rate = reader.ReadUInt16();
-        ShowOnBigMap = reader.ReadBoolean();
-        BigMapIcon = reader.ReadInt32();
+        // ClientMapInfo 内嵌的 NPC 列表仍需读写二进制（地图包链路），这里把读入的数据放回 Table。
+        Info = new NPCInfoTable
+        {
+            Index = reader.ReadInt32(),
+            FileName = reader.ReadString(),
+            Name = reader.ReadString(),
+            MapIndex = reader.ReadInt32(),
+            Location = new ExcelTableVector2Int(reader.ReadInt32(), reader.ReadInt32()),
+            Image = reader.ReadUInt16(),
+            Rate = reader.ReadUInt16(),
+            ShowOnBigMap = reader.ReadBoolean(),
+            BigMapIcon = reader.ReadInt32(),
+        };
         ObjectID = reader.ReadUInt32();
         Icon = reader.ReadInt32();
-        CanTeleportTo = reader.ReadBoolean();
+        CanTeleportTo = Info.CanTeleportTo = reader.ReadBoolean();
 
         if (Icon == 0 && BigMapIcon != 0)
+        {
             Icon = BigMapIcon;
+        }
     }
 
     public void Save(BinaryWriter writer)
@@ -467,7 +478,7 @@ public class ClientMapInfo
     public int BigMap;
     public string Title;
     public List<ClientMovementInfo> Movements = new List<ClientMovementInfo>();
-    public List<ClientNPCInfo> NPCs = new List<ClientNPCInfo>();
+    public List<ClientNPCInfoRunItem> NPCs = new List<ClientNPCInfoRunItem>();
 
     public ClientMapInfo() { }
 
@@ -482,7 +493,7 @@ public class ClientMapInfo
             Movements.Add(new ClientMovementInfo(reader));
         count = reader.ReadInt32();
         for (int i = 0; i < count; i++)
-            NPCs.Add(new ClientNPCInfo(reader));
+            NPCs.Add(new ClientNPCInfoRunItem(reader));
     }
 
     public void Save(BinaryWriter writer)
@@ -500,40 +511,42 @@ public class ClientMapInfo
     }
 }
 
-public class ClientQuestInfo
+// 与服务端 QuestInfoRunItem 同构：静态配置只读转发 QuestInfoTable，
+// 派生的对话文本/奖励列表与运行期 NPC ObjectID 自有（Table 无这些字段）。
+public class ClientQuestInfoRunItem
 {
-    public int Index;
+    public QuestInfoTable Info { get; set; } = new QuestInfoTable();
 
+    // 运行期字段（Table 中没有）。
     public uint StartNpcObjectID;
+    public uint FinishNpcObjectID;
 
-    public string Name, Group;
+    // 由 Table 的 tip3/goalinfo/completeinfo/reward 派生，构造时填充。
     public List<string> Description = new List<string>();
     public List<string> TaskDescription = new List<string>();
     public List<string> ReturnDescription = new List<string>();
     public List<string> CompletionDescription = new List<string>();
     public List<string> PlayerTaskTalk = new List<string>();
-    public string StartNpcName = string.Empty;
-
-    public int MinLevelNeeded, MaxLevelNeeded;
-    public int QuestNeeded;
-    public RequiredClass ClassNeeded;
-
-    // 原始传奇（页游）任务类型：TaskType / taskgroupid，见 QuestType 枚举。
-    public QuestType Type;
-
-    public int TimeLimitInSeconds = 0;
-
-    public uint RewardGold;
-    public uint RewardExp;
-    public uint RewardCredit;
     public List<QuestItemReward> RewardsFixedItem = new List<QuestItemReward>();
     public List<QuestItemReward> RewardsSelectItem = new List<QuestItemReward>();
 
-    public uint FinishNpcObjectID;
+    // 运行期会被服务端对话包覆写（GameScene.任务.cs）。
+    public string StartNpcName = string.Empty;
 
-    // 原始传奇任务按策划表 NPC 索引绑定；ObjectID 是单地图摆放实例，换图/多实例时会过期。
-    public int StartNpcIndex;
-    public int FinishNpcIndex;
+    public int Index { get { return Info.Index; } }
+    public string Name { get { return Info.Name; } }
+    public string Group { get { return Info.Group; } }
+    public int StartNpcIndex { get { return Info.fnpc; } }
+    public int FinishNpcIndex { get { return Info.tnpc > 0 ? Info.tnpc : Info.fnpc; } }
+    public int MinLevelNeeded { get { return Info.RequiredMinLevel; } }
+    public int MaxLevelNeeded { get { return Info.RequiredMaxLevel; } }
+    public int QuestNeeded { get { return Info.RequiredQuest; } }
+    public RequiredClass ClassNeeded { get { return Info.RequiredClass; } }
+    public QuestType Type { get { return Info.Type; } }
+    public int TimeLimitInSeconds { get { return Info.TimeLimitInSeconds; } }
+    public uint RewardGold { get { return Info.GoldReward; } }
+    public uint RewardExp { get { return Info.ExpReward; } }
+    public uint RewardCredit { get { return Info.CreditReward; } }
 
     public bool SameFinishNPC
     {
@@ -547,115 +560,7 @@ public class ClientQuestInfo
         }
     }
 
-    public ClientQuestInfo() { }
-
-    public ClientQuestInfo(BinaryReader reader)
-    {
-        Index = reader.ReadInt32();
-        StartNpcObjectID = reader.ReadUInt32();
-        StartNpcIndex = reader.ReadInt32();
-        FinishNpcIndex = reader.ReadInt32();
-        Name = reader.ReadString();
-        Group = reader.ReadString();
-
-        int count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-            Description.Add(reader.ReadString());
-
-        count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-            TaskDescription.Add(reader.ReadString());
-
-        count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-            ReturnDescription.Add(reader.ReadString());
-
-        count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-            CompletionDescription.Add(reader.ReadString());
-
-        count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-            PlayerTaskTalk.Add(reader.ReadString());
-
-        StartNpcName = reader.ReadString();
-
-        MinLevelNeeded = reader.ReadInt32();
-        MaxLevelNeeded = reader.ReadInt32();
-        QuestNeeded = reader.ReadInt32();
-        ClassNeeded = (RequiredClass)reader.ReadByte();
-        Type = (QuestType)reader.ReadByte();
-        TimeLimitInSeconds = reader.ReadInt32();
-        RewardGold = reader.ReadUInt32();
-        RewardExp = reader.ReadUInt32();
-        RewardCredit = reader.ReadUInt32();
-
-
-        count = reader.ReadInt32();
-
-        for (int i = 0; i < count; i++)
-            RewardsFixedItem.Add(new QuestItemReward(reader));
-
-        count = reader.ReadInt32();
-
-        for (int i = 0; i < count; i++)
-            RewardsSelectItem.Add(new QuestItemReward(reader));
-
-        FinishNpcObjectID = reader.ReadUInt32();
-    }
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Index);
-        writer.Write(StartNpcObjectID);
-        writer.Write(StartNpcIndex);
-        writer.Write(FinishNpcIndex);
-        writer.Write(Name);
-        writer.Write(Group);
-
-        writer.Write(Description.Count);
-        for (int i = 0; i < Description.Count; i++)
-            writer.Write(Description[i]);
-
-        writer.Write(TaskDescription.Count);
-        for (int i = 0; i < TaskDescription.Count; i++)
-            writer.Write(TaskDescription[i]);
-
-        writer.Write(ReturnDescription.Count);
-        for (int i = 0; i < ReturnDescription.Count; i++)
-            writer.Write(ReturnDescription[i]);
-
-        writer.Write(CompletionDescription.Count);
-        for (int i = 0; i < CompletionDescription.Count; i++)
-            writer.Write(CompletionDescription[i]);
-
-        writer.Write(PlayerTaskTalk.Count);
-        for (int i = 0; i < PlayerTaskTalk.Count; i++)
-            writer.Write(PlayerTaskTalk[i]);
-
-        writer.Write(StartNpcName);
-
-        writer.Write(MinLevelNeeded);
-        writer.Write(MaxLevelNeeded);
-        writer.Write(QuestNeeded);
-        writer.Write((byte)ClassNeeded);
-        writer.Write((byte)Type);
-        writer.Write(TimeLimitInSeconds);
-        writer.Write(RewardGold);
-        writer.Write(RewardExp);
-        writer.Write(RewardCredit);
-
-        writer.Write(RewardsFixedItem.Count);
-
-        for (int i = 0; i < RewardsFixedItem.Count; i++)
-            RewardsFixedItem[i].Save(writer);
-
-        writer.Write(RewardsSelectItem.Count);
-
-        for (int i = 0; i < RewardsSelectItem.Count; i++)
-            RewardsSelectItem[i].Save(writer);
-
-        writer.Write(FinishNpcObjectID);
-    }
+    public ClientQuestInfoRunItem() { }
 
     public QuestIcon GetQuestIcon(bool taken = false, bool completed = false)
     {
@@ -710,7 +615,7 @@ public class ClientQuestProgress
 {
     public int Id;
 
-    public ClientQuestInfo QuestInfo;
+    public ClientQuestInfoRunItem QuestInfo;
 
     public List<string> TaskList = new List<string>();
 

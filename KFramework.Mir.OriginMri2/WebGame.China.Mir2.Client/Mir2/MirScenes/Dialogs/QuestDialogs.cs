@@ -957,7 +957,7 @@ namespace Client.MirScenes.Dialogs
 
             if (Quest == null) return;
 
-            ClientQuestInfo info = Quest.QuestInfo;
+            ClientQuestInfoRunItem info = Quest.QuestInfo;
             if (info == null) return;
 
             // 对齐原始传奇：reward 字符串按 '#' 拆前后两段，各占一行——

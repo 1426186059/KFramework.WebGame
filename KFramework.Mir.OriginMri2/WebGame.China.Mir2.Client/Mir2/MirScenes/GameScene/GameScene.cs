@@ -132,18 +132,20 @@ namespace Client.MirScenes
         public RollDialog RollControl;
 
 
-        public static List<ItemInfoTable> ItemInfoList = new List<ItemInfoTable>();
+        // 服务端已删除 NewItemInfo 下发，物品配置直接引用本地全量表（12594 条）。
+        // GetRealItem 的变体查找需要遍历全部同前缀物品，因此这里必须是全表而非按需缓存。
+        public static List<ItemInfoTable> ItemInfoList { get { return ExcelTableMgr._items ?? (ExcelTableMgr._items = new List<ItemInfoTable>()); } }
         public static List<UserId> UserIdList = new List<UserId>();
         public static List<UserItem> ChatItemList = new List<UserItem>();
-        public static List<ClientQuestInfo> QuestInfoList = new List<ClientQuestInfo>();
+        public static List<ClientQuestInfoRunItem> QuestInfoList = new List<ClientQuestInfoRunItem>();
         public static List<GameShopItem> GameShopInfoList = new List<GameShopItem>();
         public static List<ClientRecipeInfo> RecipeInfoList = new List<ClientRecipeInfo>();
         public static Dictionary<int, BigMapRecord> MapInfoList = new Dictionary<int, BigMapRecord>();
         public static Dictionary<long, RankCharacterInfo> RankingList = new Dictionary<long, RankCharacterInfo>();
         public static int TeleportToNPCCost;
 
-        public static List<ClientMonsterInfo> MonsterInfoList = new List<ClientMonsterInfo>();
-        public static List<ClientNPCInfo> NPCInfoList = new List<ClientNPCInfo>();
+        public static List<ClientMonsterInfoRunItem> MonsterInfoList = new List<ClientMonsterInfoRunItem>();
+        public static List<ClientNPCInfoRunItem> NPCInfoList = new List<ClientNPCInfoRunItem>();
 
         public static UserItem[] Storage = new UserItem[80];
         public static UserItem[] GuildStorage = new UserItem[112];

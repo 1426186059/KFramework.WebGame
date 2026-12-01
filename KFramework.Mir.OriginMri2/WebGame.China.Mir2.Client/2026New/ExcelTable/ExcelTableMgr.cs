@@ -7,6 +7,9 @@ public static partial class ExcelTableMgr
     public static Dictionary<int, ItemInfoTable> _itemsByIndex;
     public static List<MonsterInfoTable> _monsters;
     public static Dictionary<int, MonsterInfoTable> _monstersByImage;
+    private static Dictionary<int, QuestInfoTable> _questsByIndex;
+    private static Dictionary<int, NPCInfoTable> _npcsByIndex;
+
 
     // ── 原始传奇 预加载的 config 分片 ──
     // 0config / 2config / 5config：直接整文件反序列化为 DTO，避免逐条二次解析
@@ -14,9 +17,104 @@ public static partial class ExcelTableMgr
     public static OriginMir2Config2 _config2;
     public static OriginMir2Config5 _config5;   // 5config.effect：数据驱动施法特效
 
+    /// <summary>任务表是否已加载。</summary>
+    public static bool QuestsReady { get { return _questsByIndex != null; } }
+
+    /// <summary>NPC 表是否已加载。</summary>
+    public static bool NPCsReady { get { return _npcsByIndex != null; } }
 
 
 
+
+
+    public static IReadOnlyCollection<QuestInfoTable> AllQuests { get { return _questsByIndex?.Values; } }
+    public static IReadOnlyCollection<NPCInfoTable> AllNPCs { get { return _npcsByIndex?.Values; } }
+
+
+    /// <summary>与 LoadItemsAsync / LoadMonstersAsync 一起，在 InitializeAsync 中加载任务表和 NPC 表。</summary>
+    internal static async System.Threading.Tasks.Task LoadQuestsAndNPCsAsync(System.Threading.CancellationToken ct)
+    {
+        await LoadQuestsAsync(ct).ConfigureAwait(false);
+        await LoadNPCsAsync(ct).ConfigureAwait(false);
+    }
+
+    private static async System.Threading.Tasks.Task LoadQuestsAsync(System.Threading.CancellationToken ct)
+    {
+        if (_questsByIndex != null) return;
+        try
+        {
+            byte[] bytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/QuestInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            if (bytes == null || bytes.Length == 0)
+            {
+                PrintTool.LogError("[ExcelTableMgr] QuestInfo.json 为空");
+                return;
+            }
+            var list = JsonTool.FromJson<List<QuestInfoTable>>(
+                System.Text.Encoding.UTF8.GetString(bytes), AppJsonContext.Default.QuestInfoTableList);
+            var byIndex = new Dictionary<int, QuestInfoTable>(list?.Count ?? 0);
+            if (list != null)
+            {
+                foreach (var q in list)
+                {
+                    if (q != null && !byIndex.ContainsKey(q.Index))
+                    {
+                        byIndex[q.Index] = q;
+                    }
+                }
+            }
+            _questsByIndex = byIndex;
+            PrintTool.Log($"[ExcelTableMgr] QuestInfoTable 加载完成 {byIndex.Count} 项");
+        }
+        catch (System.Exception ex)
+        {
+            PrintTool.LogError($"[ExcelTableMgr] QuestInfoTable 加载失败：{ex}");
+        }
+    }
+
+    private static async System.Threading.Tasks.Task LoadNPCsAsync(System.Threading.CancellationToken ct)
+    {
+        if (_npcsByIndex != null) return;
+        try
+        {
+            byte[] bytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/NPCInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            if (bytes == null || bytes.Length == 0)
+            {
+                PrintTool.LogError("[ExcelTableMgr] NPCInfo.json 为空");
+                return;
+            }
+            var list = JsonTool.FromJson<List<NPCInfoTable>>(
+                System.Text.Encoding.UTF8.GetString(bytes), AppJsonContext.Default.NPCInfoTableList);
+            var byIndex = new Dictionary<int, NPCInfoTable>(list?.Count ?? 0);
+            if (list != null)
+            {
+                foreach (var n in list)
+                {
+                    if (n != null && !byIndex.ContainsKey(n.Index))
+                    {
+                        byIndex[n.Index] = n;
+                    }
+                }
+            }
+            _npcsByIndex = byIndex;
+            PrintTool.Log($"[ExcelTableMgr] NPCInfoTable 加载完成 {byIndex.Count} 项");
+        }
+        catch (System.Exception ex)
+        {
+            PrintTool.LogError($"[ExcelTableMgr] NPCInfoTable 加载失败：{ex}");
+        }
+    }
+
+    public static bool TryGetQuest(int index, out QuestInfoTable quest)
+    {
+        quest = null;
+        return _questsByIndex != null && _questsByIndex.TryGetValue(index, out quest) && quest != null;
+    }
+
+    public static bool TryGetNPC(int index, out NPCInfoTable npc)
+    {
+        npc = null;
+        return _npcsByIndex != null && _npcsByIndex.TryGetValue(index, out npc) && npc != null;
+    }
 
 
     // ── 已加载的表（直接从 config DTO 派生，无需在 InitializeAsync 里单独赋值）──

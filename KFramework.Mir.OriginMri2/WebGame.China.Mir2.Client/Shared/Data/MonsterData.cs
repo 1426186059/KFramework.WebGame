@@ -1,72 +1,27 @@
-﻿using System.IO;
-
-public class ClientMonsterInfo
+﻿// 与服务端 MonsterInfoRunItem 同构：静态配置只读转发 MonsterInfoTable。
+// GameName（正则派生）与 Stats（tooltip 11 项子集）语义与 Table 不同，保留为自有字段。
+public class ClientMonsterInfoRunItem
 {
-    public int Index;
-    public string Name = string.Empty;
+    public MonsterInfoTable Info { get; set; } = new MonsterInfoTable();
+
     public string GameName = string.Empty;
-    public Monster Image;
-    public byte AI, Effect, ViewRange, CoolEye;
-    public ushort Level;
-    public byte Light;
-    public ushort AttackSpeed, MoveSpeed;
-    public uint Experience;
-    public bool CanTame, CanPush, AutoRev, Undead, CanRecall;
-    // Stats for detailed tooltip
-    public Stats Stats;
+    public Stats Stats = new Stats();
 
-    public ClientMonsterInfo()
-    {
-        Stats = new Stats();
-    }
-
-    public ClientMonsterInfo(BinaryReader reader)
-    {
-        Index = reader.ReadInt32();
-        Name = reader.ReadString();
-        GameName = reader.ReadString();
-        Image = (Monster)reader.ReadUInt16();
-        AI = reader.ReadByte();
-        Effect = reader.ReadByte();
-        Level = reader.ReadUInt16();
-        ViewRange = reader.ReadByte();
-        CoolEye = reader.ReadByte();
-        Light = reader.ReadByte();
-        AttackSpeed = reader.ReadUInt16();
-        MoveSpeed = reader.ReadUInt16();
-        Experience = reader.ReadUInt32();
-        CanPush = reader.ReadBoolean();
-        CanTame = reader.ReadBoolean();
-        AutoRev = reader.ReadBoolean();
-        Undead = reader.ReadBoolean();
-        CanRecall = reader.ReadBoolean();
-        // Read stats
-        Stats = new Stats(reader);
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Index);
-        writer.Write(Name);
-        writer.Write(GameName);
-        writer.Write((ushort)Image);
-        writer.Write(AI);
-        writer.Write(Effect);
-        writer.Write(Level);
-        writer.Write(ViewRange);
-        writer.Write(CoolEye);
-        writer.Write(Light);
-        writer.Write(AttackSpeed);
-        writer.Write(MoveSpeed);
-        writer.Write(Experience);
-        writer.Write(CanPush);
-        writer.Write(CanTame);
-        writer.Write(AutoRev);
-        writer.Write(Undead);
-        writer.Write(CanRecall);
-        // Write stats
-        Stats.Save(writer);
-    }
-
+    public int Index { get { return Info.Index; } }
+    public string Name { get { return Info.Name; } }
+    public Monster Image { get { return (Monster)Info.Image; } }
+    public byte AI { get { return Info.AI; } }
+    public byte Effect { get { return Info.Effect; } }
+    public byte ViewRange { get { return Info.ViewRange; } }
+    public byte CoolEye { get { return Info.CoolEye; } }
+    public ushort Level { get { return Info.Level; } }
+    public byte Light { get { return Info.Light; } }
+    public ushort AttackSpeed { get { return Info.AttackSpeed; } }
+    public ushort MoveSpeed { get { return Info.MoveSpeed; } }
+    public uint Experience { get { return Info.Experience; } }
+    public bool CanTame { get { return Info.CanTame; } }
+    public bool CanPush { get { return Info.CanPush; } }
+    public bool AutoRev { get { return Info.AutoRev; } }
+    public bool Undead { get { return Info.Undead; } }
+    public bool CanRecall { get { return Info.CanRecall; } }
 }
-

@@ -41,7 +41,7 @@ using System.Text.Json.Serialization;
 [JsonSerializable(typeof(List<MonsterInfoTable>), TypeInfoPropertyName = "MonsterInfoList")]
 [JsonSerializable(typeof(Stats))]
 [JsonSerializable(typeof(SortedDictionary<Stat, int>))]
-// 任务表 / NPC 表：服务端改为只下发配置 ID，客户端从本地 JSON 重建 ClientQuestInfo / ClientNPCInfo。
+// 任务表 / NPC 表：服务端改为只下发配置 ID，客户端从本地 JSON 重建 ClientQuestInfoRunItem / ClientNPCInfoRunItem。
 [JsonSerializable(typeof(QuestInfoTable))]
 [JsonSerializable(typeof(List<QuestInfoTable>), TypeInfoPropertyName = "QuestInfoTableList")]
 [JsonSerializable(typeof(QuestOriginReward))]

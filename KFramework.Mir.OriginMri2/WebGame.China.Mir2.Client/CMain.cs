@@ -148,7 +148,6 @@ namespace WebGame.Mir2.MonoGame.Client
             Mir2OriginResource.LocalMirrorUsesKeyPath = false;
             setStatus?.Invoke("加载配置表…");
             await ExcelTableMgr.InitializeAsync();   // 配置表后台加载，不阻塞进 LoginScene（就绪后由 IsReady 校验）
-            ExcelTableMgr.BuildAllGameSceneLists();   // 服务端不再下发配置表，本地全量灌入 GameScene 缓存
 
             setStatus?.Invoke("加载图集/UI 资源索引…");
             await Mir2AtlasLibrary.InitializeAsync();
