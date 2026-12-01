@@ -2350,7 +2350,7 @@ namespace Server.MirNetwork
                 observer.CheckItemInfo(info, dontLoop);
 
             if (SentItemInfo.Contains(info)) return;
-            Enqueue(new S.NewItemInfo { Info = info });
+            Enqueue(new S.NewItemInfo { Info = info.Info });
             SentItemInfo.Add(info);
         }
 

@@ -126,9 +126,9 @@ namespace Server
             GoldOnlyBox.Checked = SelectedItems[0].CanBuyGold;
 
             // Set the ItemComboBox selection to match the ItemIndex
-            if (SelectedItems[0].Info != null && !string.IsNullOrEmpty(SelectedItems[0].Info.Name))
+            if (SelectedItems[0].Item != null && !string.IsNullOrEmpty(SelectedItems[0].Item.Name))
             {
-                var itemName = SelectedItems[0].Info.Name;
+                var itemName = SelectedItems[0].Item.Name;
 
                 // Select the corresponding item in the ComboBox
                 if (ItemComboBox.Items.Contains(itemName))
@@ -317,10 +317,10 @@ namespace Server
                 temp = 1;
                 ActiveControl.Text = "1";
             }
-            else if (temp > SelectedItems[0].Info.StackSize)
+            else if (temp > SelectedItems[0].Item.StackSize)
             {
-                temp = (ushort)Math.Min(SelectedItems[0].Info.StackSize, ushort.MaxValue);
-                ActiveControl.Text = SelectedItems[0].Info.StackSize.ToString();
+                temp = (ushort)Math.Min(SelectedItems[0].Item.StackSize, ushort.MaxValue);
+                ActiveControl.Text = SelectedItems[0].Item.StackSize.ToString();
             }
 
             ActiveControl.BackColor = SystemColors.Window;
@@ -427,7 +427,7 @@ namespace Server
                 GoldPrice = 0,
                 CreditPrice = 0,
                 ItemIndex = firstItemIndex,
-                Info = defaultItem,
+                Item = defaultItem,
                 Date = DateTime.Now,
                 Class = "None",
                 Category = "None"
@@ -464,7 +464,7 @@ namespace Server
             // Update the selected GameShopItemRunItem
             var selectedGameShopItem = SelectedItems[0];
             selectedGameShopItem.ItemIndex = newItemInfo.Index;
-            selectedGameShopItem.Info = newItemInfo;
+            selectedGameShopItem.Item = newItemInfo;
 
             // Refresh the GameShopListBox to reflect changes
             int selectedIndex = GameShopListBox.SelectedIndex;
@@ -482,7 +482,7 @@ namespace Server
             {
                 // Add to list if search text is empty or the item matches the search criteria
                 if (string.IsNullOrEmpty(searchText) ||
-                    (!string.IsNullOrEmpty(item.Info?.Name) && item.Info.Name.ToLower().Contains(searchText)))
+                    (!string.IsNullOrEmpty(item.Item?.Name) && item.Item.Name.ToLower().Contains(searchText)))
                 {
                     GameShopListBox.Items.Add(item);
                 }
@@ -522,9 +522,9 @@ namespace Server
 
             foreach (var obj in GameShopListBox.Items)
             {
-                if (obj is GameShopItemRunItem item && item.Info != null)
+                if (obj is GameShopItemRunItem item && item.Item != null)
                 {
-                    string name = item.Info.Name;
+                    string name = item.Item.Name;
                     uint gp = item.CreditPrice;
                     uint gold = item.GoldPrice;
 

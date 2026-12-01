@@ -58,7 +58,7 @@ namespace Server.MirEnvir
                 GoldPrice = (uint)(1000 * Settings.CredxGold),
                 CreditPrice = 1000,
                 ItemIndex = Info.Index,
-                Info = Info,
+                Item = Info,
                 Date = Now,
                 Class = "All",
                 Category = Info.Type.ToString()
@@ -268,7 +268,7 @@ namespace Server.MirEnvir
             {
                 var info = Edit.ItemInfoList[i];
                 if (info.Index != item.ItemIndex) continue;
-                item.Info = info;
+                item.Item = info;
 
                 return true;
             }

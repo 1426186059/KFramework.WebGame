@@ -68,35 +68,38 @@ namespace Server.MirEnvir
         /// <summary>加载我们自己的 ExcelConfig/*.json 表（Item/Monster/NPC/Quest/Magic/Shop 等）。</summary>
         private void LoadMyExcelConfig(string baseDir)
         {
-            MapInfoList = JsonTool.FromJson<List<MapInfoRunItem>>(
-                NormalizeMapInfoJson(File.ReadAllText(Path.Combine(Settings.MapPath, "MapInfo_Fix.json"))), MapInfoJsonOptions) ?? new List<MapInfoRunItem>();
-            // SafeZoneInfo.Info 已 [JsonIgnore]，反序列化后手动挂回所属地图（SetBind 依赖 szi.Info.Index）。
-            foreach (MapInfoRunItem mi in MapInfoList)
-                foreach (SafeZoneInfo sz in mi.SafeZones)
-                    sz.Info = mi;
+            // 分层：JSON 只反序列化到静态 Table（反序列化后只读，绝不回填），
+            // 运行时数据/反向引用/解析结果全部放在 *RunItem 里，由 RunItem 构造函数建立。
+            var mapConfigs = JsonTool.FromJson<List<MapInfoLoadData>>(
+                NormalizeMapInfoJson(File.ReadAllText(Path.Combine(Settings.MapPath, "MapInfo_Fix.json"))), MapInfoJsonOptions) ?? new List<MapInfoLoadData>();
+            MapInfoList = mapConfigs.Select(config => new MapInfoRunItem(config)).ToList();
 
-            ItemInfoList = LoadConfigList<ItemInfoRunItem>(baseDir, "ItemInfo.json");
-            MonsterInfoList = LoadConfigList<MonsterInfoRunItem>(baseDir, "MonsterInfo.json");
-            NPCInfoList = LoadConfigList<NPCInfoRunItem>(baseDir, "NPCInfo.json");
-            // NameUI 为空时默认等于 Name（界面显示名），需显式配置的（重名 NPC）以配置为准。
-            foreach (var npc in NPCInfoList) if (string.IsNullOrEmpty(npc.NameUI)) npc.NameUI = npc.Name;
+            ItemInfoList = LoadConfigList<ItemInfoTable>(baseDir, "ItemInfo.json")
+                .Select(config => new ItemInfoRunItem(config)).ToList();
+            MonsterInfoList = LoadConfigList<MonsterInfoTable>(baseDir, "MonsterInfo.json")
+                .Select(config => new MonsterInfoRunItem(config)).ToList();
+            NPCInfoList = LoadConfigList<NPCInfoLoadData>(baseDir, "NPCInfo.json")
+                .Select(config => new NPCInfoRunItem(config)).ToList();
 
-            var questConfigs = LoadConfigList<QuestInfoTable>(baseDir, "QuestInfo.json");
-            QuestInfoList = questConfigs.Select(config => new QuestInfoRunItem(config)).ToList();
+            QuestInfoList = LoadConfigList<QuestInfoTable>(baseDir, "QuestInfo.json")
+                .Select(config => new QuestInfoRunItem(config)).ToList();
             // JSON 只提供静态配置，运行数据由 QuestInfoRunItem.LoadInfo() 重建。
             foreach (var quest in QuestInfoList) quest.LoadInfo();
 
-            DragonInfoRunItem = LoadConfig<DragonInfoRunItem>(baseDir, "DragonInfo.json");
+            DragonInfoRunItem = new DragonInfoRunItem(LoadConfig<DragonInfoTable>(baseDir, "DragonInfo.json"));
             // 技能表不再读 MagicInfo.json：由 LoadOriginMir2Configs 直接持有原始 5config.skill 记录。
             // 原始传奇技能书映射：物品 id → 技能/目标等级（构建期从 1config.item 导出）。
-            SkillBookInfoRunItem.BuildIndex(LoadConfigList<SkillBookInfoRunItem>(baseDir, "SkillBookInfo.json"));
+            SkillBookInfoRunItem.BuildIndex(LoadConfigList<SkillBookInfoTable>(baseDir, "SkillBookInfo.json")
+                .Select(config => new SkillBookInfoRunItem(config)).ToList());
 
             if (LoadVersion >= 63)
-                GameShopList = LoadConfigList<GameShopItemRunItem>(baseDir, "GameShopItem.json");
+                GameShopList = LoadConfigList<GameShopItemTable>(baseDir, "GameShopItem.json")
+                    .Select(config => new GameShopItemRunItem(config)).ToList();
             if (LoadVersion >= 66)
-                ConquestInfoList = LoadConfigList<ConquestInfoRunItem>(baseDir, "ConquestInfo.json");
+                ConquestInfoList = LoadConfigList<ConquestInfoLoadData>(baseDir, "ConquestInfo.json")
+                    .Select(config => new ConquestInfoRunItem(config)).ToList();
             if (LoadVersion > 67)
-                RespawnTick = LoadConfig<RespawnTimerRunItem>(baseDir, "RespawnTimer.json");
+                RespawnTick = new RespawnTimerRunItem(LoadConfig<RespawnTimerTable>(baseDir, "RespawnTimer.json"));
         }
 
         /// <summary>

@@ -22,17 +22,17 @@ namespace Server.MirObjects
 
             if (item.iStock) //Invididual Stock
             {
-                Info.GSpurchases.TryGetValue(item.Info.Index, out purchased);
+                Info.GSpurchases.TryGetValue(item.Item.Index, out purchased);
             }
             else //Server Stock
             {
-                Envir.GameshopLog.TryGetValue(item.Info.Index, out purchased);
+                Envir.GameshopLog.TryGetValue(item.Item.Index, out purchased);
             }
 
             if (item.Stock - purchased >= 0)
             {
                 StockLevel = item.Stock - purchased;
-                Enqueue(new S.GameShopStock { GIndex = item.Info.Index, StockLevel = StockLevel });
+                Enqueue(new S.GameShopStock { GIndex = item.Item.Index, StockLevel = StockLevel });
             }
 
         }
@@ -68,18 +68,18 @@ namespace Server.MirObjects
                 return;
             }
 
-            if (((decimal)(Quantity * Product.Count) / Product.Info.StackSize) > 5) return;
+            if (((decimal)(Quantity * Product.Count) / Product.Item.StackSize) > 5) return;
 
             if (Product.Stock != 0)
             {
 
                 if (Product.iStock) //Invididual Stock
                 {
-                    Info.GSpurchases.TryGetValue(Product.Info.Index, out purchased);
+                    Info.GSpurchases.TryGetValue(Product.Item.Index, out purchased);
                 }
                 else //Server Stock
                 {
-                    Envir.GameshopLog.TryGetValue(Product.Info.Index, out purchased);
+                    Envir.GameshopLog.TryGetValue(Product.Item.Index, out purchased);
                 }
 
                 if (Product.Stock - purchased - Quantity >= 0)
@@ -90,7 +90,7 @@ namespace Server.MirObjects
                 {
                     ReceiveChat(LanguageMgr.Get("YouBuyMoreThanAvailable"), ChatType.System);
                     GameShopStock(Product);
-                    MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyItemStockUnavailable", Info.Name, Product.Info.FriendlyName, Quantity));
+                    MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyItemStockUnavailable", Info.Name, Product.Item.FriendlyName, Quantity));
                     return;
                 }
             }
@@ -101,7 +101,7 @@ namespace Server.MirObjects
 
             if (stockAvailable)
             {
-                MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyItemStockAvailable", Info.Name, Product.Info.FriendlyName, Quantity));
+                MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyItemStockAvailable", Info.Name, Product.Item.FriendlyName, Quantity));
 
                 if (PType == 0)
                 {
@@ -124,7 +124,7 @@ namespace Server.MirObjects
                 else
                 {
                     ReceiveChat(LanguageMgr.Get("YouDontHaveEnoughCurrency"), ChatType.System);
-                    MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyItemNotEnoughCurrency", Info.Name, Product.Info.FriendlyName, Quantity));
+                    MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyItemNotEnoughCurrency", Info.Name, Product.Item.FriendlyName, Quantity));
                     return;
                 }
             }
@@ -135,24 +135,24 @@ namespace Server.MirObjects
 
             if (canAfford)
             {
-                MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyItemEnoughCurrency", Info.Name, Product.Info.FriendlyName, Quantity, PType));
+                MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyItemEnoughCurrency", Info.Name, Product.Item.FriendlyName, Quantity, PType));
                 if (PType == 0)
                 {
                     Info.Credit -= CreditCost;
-                    Report.CreditChanged(CreditCost, true, Product.Info.FriendlyName);
+                    Report.CreditChanged(CreditCost, true, Product.Item.FriendlyName);
                     if (CreditCost != 0) Enqueue(new S.LoseCredit { Credit = CreditCost });
 
                 }
                 if (PType == 1)
                 {
                     Info.Gold -= GoldCost;
-                    Report.GoldChanged(GoldCost, true, Product.Info.FriendlyName);
+                    Report.GoldChanged(GoldCost, true, Product.Item.FriendlyName);
                     if (GoldCost != 0) Enqueue(new S.LoseGold { Gold = GoldCost });
                 }
 
                 if (Product.iStock && Product.Stock != 0)
                 {
-                    Info.GSpurchases.TryGetValue(Product.Info.Index, out purchased);
+                    Info.GSpurchases.TryGetValue(Product.Item.Index, out purchased);
                     if (purchased == 0)
                     {
                         Info.GSpurchases[Product.GIndex] = Quantity;
@@ -163,7 +163,7 @@ namespace Server.MirObjects
                     }
                 }
 
-                Envir.GameshopLog.TryGetValue(Product.Info.Index, out purchased);
+                Envir.GameshopLog.TryGetValue(Product.Item.Index, out purchased);
                 if (purchased == 0)
                 {
                     Envir.GameshopLog[Product.GIndex] = Quantity;
@@ -184,11 +184,11 @@ namespace Server.MirObjects
 
             ushort quantity = (ushort)(Quantity * Product.Count);
 
-            if (Product.Info.StackSize <= 1 || quantity == 1)
+            if (Product.Item.StackSize <= 1 || quantity == 1)
             {
                 for (int i = 0; i < Quantity; i++)
                 {
-                    UserItem mailItem = Envir.CreateFreshItem(Envir.GetItemInfo(Product.Info.Index));
+                    UserItem mailItem = Envir.CreateFreshItem(Envir.GetItemInfo(Product.Item.Index));
 
                     mailItems.Add(mailItem);
                 }
@@ -197,7 +197,7 @@ namespace Server.MirObjects
             {
                 while (quantity > 0)
                 {
-                    UserItem mailItem = Envir.CreateFreshItem(Envir.GetItemInfo(Product.Info.Index));
+                    UserItem mailItem = Envir.CreateFreshItem(Envir.GetItemInfo(Product.Item.Index));
                     mailItem.Count = 0;
                     for (int i = 0; i < mailItem.Info.StackSize; i++)
                     {
@@ -221,7 +221,7 @@ namespace Server.MirObjects
             };
             mail.Send();
 
-            MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyingItemsSent", Info.Name, Product.Info.FriendlyName, Quantity));
+            MessageQueue.EnqueueDebugging(LanguageMgr.Get("PlayerBuyingItemsSent", Info.Name, Product.Item.FriendlyName, Quantity));
             ReceiveChat(LanguageMgr.Get("PurchasesSentMailbox"), ChatType.System);
         }
 
@@ -238,11 +238,11 @@ namespace Server.MirObjects
                 {
                     if (item.iStock) //Individual Stock
                     {
-                        Info.GSpurchases.TryGetValue(item.Info.Index, out purchased);
+                        Info.GSpurchases.TryGetValue(item.Item.Index, out purchased);
                     }
                     else //Server Stock
                     {
-                        Envir.GameshopLog.TryGetValue(item.Info.Index, out purchased);
+                        Envir.GameshopLog.TryGetValue(item.Item.Index, out purchased);
                     }
 
                     if (item.Stock - purchased >= 0)

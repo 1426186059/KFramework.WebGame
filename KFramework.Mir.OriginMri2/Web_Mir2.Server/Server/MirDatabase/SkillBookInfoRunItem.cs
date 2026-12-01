@@ -1,3 +1,4 @@
+using Web_Mir2.Shared;
 using System;
 using System.Collections.Generic;
 
@@ -11,13 +12,47 @@ namespace Server.MirDatabase
     /// </summary>
     public class SkillBookInfoRunItem
     {
-        public int Index { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public int SkillId { get; set; }
-        public int TargetLevel { get; set; }
-        public int NeedLevel { get; set; }
-        public int Career { get; set; }
-        public int SubType { get; set; }
+        public SkillBookInfoTable Info { get; set; } = new SkillBookInfoTable();
+        public int Index
+        {
+            get { return Info.Index; }
+            set { Info.Index = value; }
+        }
+        public string Name
+        {
+            get { return Info.Name; }
+            set { Info.Name = value; }
+        }
+        public int SkillId
+        {
+            get { return Info.SkillId; }
+            set { Info.SkillId = value; }
+        }
+        public int TargetLevel
+        {
+            get { return Info.TargetLevel; }
+            set { Info.TargetLevel = value; }
+        }
+        public int NeedLevel
+        {
+            get { return Info.NeedLevel; }
+            set { Info.NeedLevel = value; }
+        }
+        public int Career
+        {
+            get { return Info.Career; }
+            set { Info.Career = value; }
+        }
+        public int SubType
+        {
+            get { return Info.SubType; }
+            set { Info.SubType = value; }
+        }
+
+        public SkillBookInfoRunItem(SkillBookInfoTable info)
+        {
+            Info = info ?? new SkillBookInfoTable();
+        }
 
         private static Dictionary<int, SkillBookInfoRunItem> _byIndex;
 

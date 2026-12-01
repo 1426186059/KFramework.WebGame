@@ -1,3 +1,4 @@
+using Web_Mir2.Shared;
 using System.Drawing;
 using Server.MirEnvir;
 
@@ -5,51 +6,168 @@ namespace Server.MirDatabase
 {
     public class ConquestInfoRunItem
     {
-        public int Index { get; set; }
-        public bool FullMap { get; set; }
+        public ConquestInfoTable Info { get; set; } = new ConquestInfoTable();
+        public int Index
+        {
+            get { return Info.Index; }
+            set { Info.Index = value; }
+        }
+        public bool FullMap
+        {
+            get { return Info.FullMap; }
+            set { Info.FullMap = value; }
+        }
         public Point Location { get; set; }
-        public ushort Size { get; set; }
-        public string Name { get; set; }
-        public int MapIndex { get; set; }
-        public int PalaceIndex { get; set; }
+        public ushort Size
+        {
+            get { return Info.Size; }
+            set { Info.Size = value; }
+        }
+        public string Name
+        {
+            get { return Info.Name; }
+            set { Info.Name = value; }
+        }
+        public int MapIndex
+        {
+            get { return Info.MapIndex; }
+            set { Info.MapIndex = value; }
+        }
+        public int PalaceIndex
+        {
+            get { return Info.PalaceIndex; }
+            set { Info.PalaceIndex = value; }
+        }
 
-        public List<int> ExtraMaps { get; set; } = new List<int>();
+        public List<int> ExtraMaps
+        {
+            get { return Info.ExtraMaps; }
+            set { Info.ExtraMaps = value; }
+        }
         public List<ConquestArcherInfo> ConquestGuards { get; set; } = new List<ConquestArcherInfo>();
         public List<ConquestGateInfo> ConquestGates { get; set; } = new List<ConquestGateInfo>();
         public List<ConquestWallInfo> ConquestWalls { get; set; } = new List<ConquestWallInfo>();
         public List<ConquestSiegeInfo> ConquestSieges { get; set; } = new List<ConquestSiegeInfo>();
         public List<ConquestFlagInfo> ConquestFlags { get; set; } = new List<ConquestFlagInfo>();
+        public int GuardIndex
+        {
+            get { return Info.GuardIndex; }
+            set { Info.GuardIndex = value; }
+        }
+        public int GateIndex
+        {
+            get { return Info.GateIndex; }
+            set { Info.GateIndex = value; }
+        }
+        public int WallIndex
+        {
+            get { return Info.WallIndex; }
+            set { Info.WallIndex = value; }
+        }
+        public int SiegeIndex
+        {
+            get { return Info.SiegeIndex; }
+            set { Info.SiegeIndex = value; }
+        }
+        public int FlagIndex
+        {
+            get { return Info.FlagIndex; }
+            set { Info.FlagIndex = value; }
+        }
 
-        public int GuardIndex { get; set; }
-        public int GateIndex { get; set; }
-        public int WallIndex { get; set; }
-        public int SiegeIndex { get; set; }
-        public int FlagIndex { get; set; }
+        public byte StartHour
+        {
+            get { return Info.StartHour; }
+            set { Info.StartHour = value; }
+        }
+        public int WarLength
+        {
+            get { return Info.WarLength; }
+            set { Info.WarLength = value; }
+        }
 
-        public byte StartHour { get; set; } = 0;
-        public int WarLength { get; set; } = 60;
+        public ConquestType Type
+        {
+            get { return Info.Type; }
+            set { Info.Type = value; }
+        }
+        public ConquestGame Game
+        {
+            get { return Info.Game; }
+            set { Info.Game = value; }
+        }
 
-        public ConquestType Type { get; set; } = ConquestType.Request;
-        public ConquestGame Game { get; set; } = ConquestGame.CapturePalace;
-
-        public bool Monday { get; set; }
-        public bool Tuesday { get; set; }
-        public bool Wednesday { get; set; }
-        public bool Thursday { get; set; }
-        public bool Friday { get; set; }
-        public bool Saturday { get; set; }
-        public bool Sunday { get; set; }
+        public bool Monday
+        {
+            get { return Info.Monday; }
+            set { Info.Monday = value; }
+        }
+        public bool Tuesday
+        {
+            get { return Info.Tuesday; }
+            set { Info.Tuesday = value; }
+        }
+        public bool Wednesday
+        {
+            get { return Info.Wednesday; }
+            set { Info.Wednesday = value; }
+        }
+        public bool Thursday
+        {
+            get { return Info.Thursday; }
+            set { Info.Thursday = value; }
+        }
+        public bool Friday
+        {
+            get { return Info.Friday; }
+            set { Info.Friday = value; }
+        }
+        public bool Saturday
+        {
+            get { return Info.Saturday; }
+            set { Info.Saturday = value; }
+        }
+        public bool Sunday
+        {
+            get { return Info.Sunday; }
+            set { Info.Sunday = value; }
+        }
 
         //King of the hill
         public Point KingLocation { get; set; }
-        public ushort KingSize { get; set; }
+        public ushort KingSize
+        {
+            get { return Info.KingSize; }
+            set { Info.KingSize = value; }
+        }
 
         //Control points
         public List<ConquestFlagInfo> ControlPoints { get; set; } = new List<ConquestFlagInfo>();
-        public int ControlPointIndex { get; set; }
+        public int ControlPointIndex
+        {
+            get { return Info.ControlPointIndex; }
+            set { Info.ControlPointIndex = value; }
+        }
+        public ConquestInfoRunItem(ConquestInfoTable info)
+        {
+            Info = info ?? new ConquestInfoTable();
+        }
+
+        public ConquestInfoRunItem(ConquestInfoLoadData load) : this((ConquestInfoTable)load)
+        {
+            if (load == null) return;
+
+            Location = load.Location;
+            KingLocation = load.KingLocation;
+            ConquestGuards = load.ConquestGuards ?? new List<ConquestArcherInfo>();
+            ConquestGates = load.ConquestGates ?? new List<ConquestGateInfo>();
+            ConquestWalls = load.ConquestWalls ?? new List<ConquestWallInfo>();
+            ConquestSieges = load.ConquestSieges ?? new List<ConquestSiegeInfo>();
+            ConquestFlags = load.ConquestFlags ?? new List<ConquestFlagInfo>();
+            ControlPoints = load.ControlPoints ?? new List<ConquestFlagInfo>();
+        }
 
         public ConquestInfoRunItem() { }
-
         public ConquestInfoRunItem(BinaryReader reader)
         {
             Index = reader.ReadInt32();
@@ -230,9 +348,7 @@ namespace Server.MirDatabase
         public int MobIndex { get; set; }
         public string Name { get; set; }
         public int RepairCost { get; set; }
-
         public ConquestSiegeInfo() { }
-
         public ConquestSiegeInfo(BinaryReader reader)
         {
             Index = reader.ReadInt32();
@@ -273,9 +389,7 @@ namespace Server.MirDatabase
         public int MobIndex { get; set; }
         public string Name { get; set; }
         public int RepairCost { get; set; }
-
         public ConquestWallInfo() { }
-
         public ConquestWallInfo(BinaryReader reader)
         {
             Index = reader.ReadInt32();
@@ -316,9 +430,7 @@ namespace Server.MirDatabase
         public int MobIndex { get; set; }
         public string Name { get; set; }
         public int RepairCost { get; set; }
-
         public ConquestGateInfo() { }
-
         public ConquestGateInfo(BinaryReader reader)
         {
             Index = reader.ReadInt32();
@@ -359,9 +471,7 @@ namespace Server.MirDatabase
         public int MobIndex { get; set; }
         public string Name { get; set; }
         public uint RepairCost { get; set; }
-
         public ConquestArcherInfo() { }
-
         public ConquestArcherInfo(BinaryReader reader)
         {
             Index = reader.ReadInt32();
@@ -393,9 +503,7 @@ namespace Server.MirDatabase
         public Point Location { get; set; }
         public string Name { get; set; }
         public string FileName { get; set; } = string.Empty;
-
         public ConquestFlagInfo() { }
-
         public ConquestFlagInfo(BinaryReader reader)
         {
             Index = reader.ReadInt32();

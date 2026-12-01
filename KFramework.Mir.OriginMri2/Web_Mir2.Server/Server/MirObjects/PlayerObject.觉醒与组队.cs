@@ -296,7 +296,7 @@ namespace Server.MirObjects
                             }
                         }
 
-                        Enqueue(new S.AwakeningNeedMaterials { Materials = materials, MaterialsCount = materialCount });
+                        Enqueue(new S.AwakeningNeedMaterials { Materials = materials.Select(m => m.Info).ToArray(), MaterialsCount = materialCount });
                         break;
                     }
                 }

@@ -87,7 +87,7 @@ namespace Server.MirObjects
 
         public void ItemGSBought(GameShopItemRunItem item, uint amount, uint CreditCost, uint GoldCost, [CallerMemberName] string source = "")
         {
-            string message = $"Purchased {item.Info.FriendlyName} x{amount} for {CreditCost} Credits and {GoldCost} Gold.";
+            string message = $"Purchased {item.Item.FriendlyName} x{amount} for {CreditCost} Credits and {GoldCost} Gold.";
 
             LogMessage(message, source);
         }

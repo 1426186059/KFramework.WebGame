@@ -1,3 +1,4 @@
+using Web_Mir2.Shared;
 using System.Text.RegularExpressions;
 using Server;
 using Server.MirEnvir;
@@ -6,6 +7,7 @@ namespace Server.MirDatabase
 {
     public class MonsterInfoRunItem
     {
+        public MonsterInfoTable Info { get; set; } = new MonsterInfoTable();
         protected static Envir Envir
         {
             get { return Envir.Main; }
@@ -21,47 +23,157 @@ namespace Server.MirDatabase
             get { return MessageQueue.Instance; }
         }
 
-        public int Index { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public int Index
+        {
+            get { return Info.Index; }
+            set { Info.Index = value; }
+        }
+        public string Name
+        {
+            get { return Info.Name; }
+            set { Info.Name = value; }
+        }
 
         public Monster Image { get; set; }
-        public byte AI { get; set; }
-        public byte Effect { get; set; }
-        public byte ViewRange { get; set; } = 7;
-        public byte CoolEye { get; set; }
-        public ushort Level { get; set; }
+        public byte AI
+        {
+            get { return Info.AI; }
+            set { Info.AI = value; }
+        }
+        public byte Effect
+        {
+            get { return Info.Effect; }
+            set { Info.Effect = value; }
+        }
+        public byte ViewRange
+        {
+            get { return Info.ViewRange; }
+            set { Info.ViewRange = value; }
+        }
+        public byte CoolEye
+        {
+            get { return Info.CoolEye; }
+            set { Info.CoolEye = value; }
+        }
+        public ushort Level
+        {
+            get { return Info.Level; }
+            set { Info.Level = value; }
+        }
 
-        public byte Light { get; set; }
+        public byte Light
+        {
+            get { return Info.Light; }
+            set { Info.Light = value; }
+        }
 
-        public ushort AttackSpeed { get; set; } = 2500;
-        public ushort MoveSpeed { get; set; } = 1800;
+        public ushort AttackSpeed
+        {
+            get { return Info.AttackSpeed; }
+            set { Info.AttackSpeed = value; }
+        }
+        public ushort MoveSpeed
+        {
+            get { return Info.MoveSpeed; }
+            set { Info.MoveSpeed = value; }
+        }
         // 怪物经验不存配置：由 MonsterObject.Experience 按等级公式统一计算（原始传奇配置无经验字段）。
 
         // 原始传奇怪物音效 id（4config.monster 的 walkaudio/attackaudio/dieaudio，对应 CDN audio/{id}.mp3）。
         // 为 0 表示该怪没有配置对应音效，客户端回退到通用音。
-        public int WalkAudio { get; set; }
-        public int AttackAudio { get; set; }
-        public int DieAudio { get; set; }
+        public int WalkAudio
+        {
+            get { return Info.WalkAudio; }
+            set { Info.WalkAudio = value; }
+        }
+        public int AttackAudio
+        {
+            get { return Info.AttackAudio; }
+            set { Info.AttackAudio = value; }
+        }
+        public int DieAudio
+        {
+            get { return Info.DieAudio; }
+            set { Info.DieAudio = value; }
+        }
 
-        public string DropPath { get; set; } = "";
+        public string DropPath
+        {
+            get { return Info.DropPath; }
+            set { Info.DropPath = value; }
+        }
         
         // 配置表里出现 DropSettings 字段（哪怕是空数组）就完全走配置表掉落；
         // 旧表没有该字段，反序列化后为 null，继续走 Drops/*.txt 脚本。
         public List<MonsterDropSetting> DropSettings { get; set; }
-
         public List<DropInfo> Drops { get; set; } = new List<DropInfo>();
+        public bool CanTame
+        {
+            get { return Info.CanTame; }
+            set { Info.CanTame = value; }
+        }
+        public bool CanPush
+        {
+            get { return Info.CanPush; }
+            set { Info.CanPush = value; }
+        }
+        public bool AutoRev
+        {
+            get { return Info.AutoRev; }
+            set { Info.AutoRev = value; }
+        }
+        public bool Undead
+        {
+            get { return Info.Undead; }
+            set { Info.Undead = value; }
+        }
+        public bool CanRecall
+        {
+            get { return Info.CanRecall; }
+            set { Info.CanRecall = value; }
+        }
+        public bool IsBoss
+        {
+            get { return Info.IsBoss; }
+            set { Info.IsBoss = value; }
+        }
 
-        public bool CanTame { get; set; } = true;
-        public bool CanPush { get; set; } = true;
-        public bool AutoRev { get; set; } = true;
-        public bool Undead { get; set; } = false;
-        public bool CanRecall { get; set; } = false;
-        public bool IsBoss { get; set; } = false;
+        public bool HasSpawnScript
+        {
+            get { return Info.HasSpawnScript; }
+            set { Info.HasSpawnScript = value; }
+        }
+        public bool HasDieScript
+        {
+            get { return Info.HasDieScript; }
+            set { Info.HasDieScript = value; }
+        }
 
-        public bool HasSpawnScript { get; set; }
-        public bool HasDieScript { get; set; }
+        public Stats Stats
+        {
+            get { return Info.Stats; }
+            set { Info.Stats = value; }
+        }
+        public MonsterInfoRunItem(MonsterInfoTable info)
+        {
+            Info = info ?? new MonsterInfoTable();
 
-        public Stats Stats { get; set; }
+            // DropSettings 在 Table 里是静态配置数据；转成 RunItem 的运行期对象（绝不回写 Table）。
+            if (Info.DropSettings != null)
+            {
+                DropSettings = Info.DropSettings.Select(s => new MonsterDropSetting
+                {
+                    Chance = s.Chance,
+                    ItemIndex = s.ItemIndex,
+                    Gold = s.Gold,
+                    QuestRequired = s.QuestRequired,
+                    Type = s.Type,
+                    Random = s.Random,
+                    First = s.First,
+                    ItemIndexes = s.ItemIndexes ?? new List<int>()
+                }).ToList();
+            }
+        }
 
         public MonsterInfoRunItem()
         {
@@ -222,7 +334,6 @@ namespace Server.MirDatabase
 
             Stats.Save(writer);
 
-
             writer.Write(Light);
 
             writer.Write(AttackSpeed);
@@ -241,7 +352,6 @@ namespace Server.MirDatabase
         public static void FromText(string text)
         {
             string[] data = text.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-
             if (data.Length < 28) return; //28
 
             MonsterInfoRunItem info = new MonsterInfoRunItem {Name = data[0]};
@@ -359,10 +469,8 @@ namespace Server.MirDatabase
         public ItemInfoRunItem Item { get; set; }
         public uint Gold { get; set; }
         public GroupDropInfo GroupedDrop { get; set; }
-
         public byte Type { get; set; }
         public bool QuestRequired { get; set; }
-
         public static DropInfo FromSetting(MonsterDropSetting setting)
         {
             if (setting == null) return null;
@@ -408,7 +516,6 @@ namespace Server.MirDatabase
         public static DropInfo FromLine(string s)
         {
             string[] parts = s.Split(new[] {' '}, StringSplitOptions.RemoveEmptyEntries);
-
             if (parts.Length < 2)
             {
                 return null;

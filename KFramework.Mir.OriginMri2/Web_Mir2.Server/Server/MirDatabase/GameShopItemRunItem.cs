@@ -1,3 +1,4 @@
+using Web_Mir2.Shared;
 // 元宝商城物品配置表 DTO，统一放 Server/ExcelConfig 目录管理。
 // 从 Library/Data/ItemData.cs 迁出（类体未改动，仅换文件位置）。
 
@@ -5,21 +6,82 @@ namespace Server.MirDatabase
 {
 public class GameShopItemRunItem
 {
-    public int ItemIndex { get; set; }
-    public int GIndex { get; set; }
-    public ItemInfoRunItem Info { get; set; }
-    public uint GoldPrice { get; set; } = 0;
-    public uint CreditPrice { get; set; } = 0;
-    public ushort Count { get; set; } = 1;
-    public string Class { get; set; } = "";
-    public string Category { get; set; } = "";
-    public int Stock { get; set; } = 0;
-    public bool iStock { get; set; } = false;
-    public bool Deal { get; set; } = false;
-    public bool TopItem { get; set; } = false;
-    public DateTime Date { get; set; }
-    public bool CanBuyGold { get; set; } = false;
-    public bool CanBuyCredit { get; set; } = false;
+    public GameShopItemTable Info { get; set; } = new GameShopItemTable();
+    public int ItemIndex
+    {
+        get { return Info.ItemIndex; }
+        set { Info.ItemIndex = value; }
+    }
+    public int GIndex
+    {
+        get { return Info.GIndex; }
+        set { Info.GIndex = value; }
+    }
+    public ItemInfoRunItem Item { get; set; }
+    public uint GoldPrice
+    {
+        get { return Info.GoldPrice; }
+        set { Info.GoldPrice = value; }
+    }
+    public uint CreditPrice
+    {
+        get { return Info.CreditPrice; }
+        set { Info.CreditPrice = value; }
+    }
+    public ushort Count
+    {
+        get { return Info.Count; }
+        set { Info.Count = value; }
+    }
+    public string Class
+    {
+        get { return Info.Class; }
+        set { Info.Class = value; }
+    }
+    public string Category
+    {
+        get { return Info.Category; }
+        set { Info.Category = value; }
+    }
+    public int Stock
+    {
+        get { return Info.Stock; }
+        set { Info.Stock = value; }
+    }
+    public bool iStock
+    {
+        get { return Info.iStock; }
+        set { Info.iStock = value; }
+    }
+    public bool Deal
+    {
+        get { return Info.Deal; }
+        set { Info.Deal = value; }
+    }
+    public bool TopItem
+    {
+        get { return Info.TopItem; }
+        set { Info.TopItem = value; }
+    }
+    public DateTime Date
+    {
+        get { return Info.Date; }
+        set { Info.Date = value; }
+    }
+    public bool CanBuyGold
+    {
+        get { return Info.CanBuyGold; }
+        set { Info.CanBuyGold = value; }
+    }
+    public bool CanBuyCredit
+    {
+        get { return Info.CanBuyCredit; }
+        set { Info.CanBuyCredit = value; }
+    }
+        public GameShopItemRunItem(GameShopItemTable info)
+        {
+            Info = info ?? new GameShopItemTable();
+        }
 
     public GameShopItemRunItem()
     {
@@ -58,7 +120,7 @@ public class GameShopItemRunItem
     {
         ItemIndex = reader.ReadInt32();
         GIndex = reader.ReadInt32();
-        Info = new ItemInfoRunItem(reader);
+        Item = new ItemInfoRunItem(reader);
         GoldPrice = reader.ReadUInt32();
         CreditPrice = reader.ReadUInt32();
         Count = reader.ReadUInt16();
@@ -77,7 +139,7 @@ public class GameShopItemRunItem
     {
         writer.Write(ItemIndex);
         writer.Write(GIndex);
-        if (packet) Info.Save(writer);
+        if (packet) Item.Save(writer);
         writer.Write(GoldPrice);
         writer.Write(CreditPrice);
         writer.Write(Count);
@@ -94,7 +156,7 @@ public class GameShopItemRunItem
 
     public override string ToString()
     {
-        return string.Format("{0}: {1}", GIndex, Info.Name);
+        return string.Format("{0}: {1}", GIndex, Item != null ? Item.Name : string.Empty);
     }
 
 }

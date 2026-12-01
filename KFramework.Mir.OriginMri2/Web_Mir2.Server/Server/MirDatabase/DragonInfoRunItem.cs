@@ -1,3 +1,4 @@
+using Web_Mir2.Shared;
 using System.Drawing;
 using Server;
 using Server.MirEnvir;
@@ -6,6 +7,7 @@ namespace Server.MirDatabase
 {
     public class DragonInfoRunItem
     {
+        public DragonInfoTable Info { get; set; } = new DragonInfoTable();
         protected static Envir Envir
         {
             get { return Envir.Main; }
@@ -16,18 +18,37 @@ namespace Server.MirDatabase
             get { return MessageQueue.Instance; }
         }
 
-        public bool Enabled { get; set; }
-        public string MapFileName { get; set; }
-        public string MonsterName { get; set; }
-        public string BodyName { get; set; }
+        public bool Enabled
+        {
+            get { return Info.Enabled; }
+            set { Info.Enabled = value; }
+        }
+        public string MapFileName
+        {
+            get { return Info.MapFileName; }
+            set { Info.MapFileName = value; }
+        }
+        public string MonsterName
+        {
+            get { return Info.MonsterName; }
+            set { Info.MonsterName = value; }
+        }
+        public string BodyName
+        {
+            get { return Info.BodyName; }
+            set { Info.BodyName = value; }
+        }
         public Point Location { get; set; }
         public Point DropAreaTop { get; set; }
         public Point DropAreaBottom { get; set; }
         public List<DropInfo>[] Drops { get; set; } = new List<DropInfo>[Globals.MaxDragonLevel];
         public long[] Exps { get; set; } = new long[Globals.MaxDragonLevel - 1];
-
         public byte Level { get; set; }
         public long Experience { get; set; }
+        public DragonInfoRunItem(DragonInfoTable info)
+        {
+            Info = info ?? new DragonInfoTable();
+        }
 
         public DragonInfoRunItem()
         {
@@ -112,7 +133,6 @@ namespace Server.MirDatabase
 
                 File.WriteAllLines(path, contents);
 
-
                 return;
             }
 
@@ -153,11 +173,9 @@ namespace Server.MirDatabase
             public ItemInfoRunItem Item { get; set; }
             public uint Gold { get; set; }
             public byte level { get; set; }
-
             public static DropInfo FromLine(string s)
             {
                 string[] parts = s.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-
                 DropInfo info = new DropInfo();
 
                 if (!int.TryParse(parts[0].Substring(2), out int chance)) return null;

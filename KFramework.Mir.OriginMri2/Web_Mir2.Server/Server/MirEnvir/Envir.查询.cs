@@ -1,26 +1,7 @@
 // partial 文件：Envir 类按功能拆分，方法体从原 Envir.cs 原样迁入。
-using ClientPackets;
-using Server.Library.MirDatabase;
-using Server.Library.Utils;
 using Server.MirDatabase;
-using Server.MirNetwork;
 using Server.MirObjects;
-using Server.MirObjects.Monsters;
-using System.Collections.Concurrent;
-using System.Diagnostics;
-using System.Net;
-using System.Net.Sockets;
-using System.Numerics;
-using System.Text.RegularExpressions;
-using Library.Network;
-using S = ServerPackets;
-using System.Net.Http;
-using System.IO;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Text.Json.Serialization;
 using Web_Mir2.Shared;
-using Server.MirDatabase;
 
 namespace Server.MirEnvir
 {

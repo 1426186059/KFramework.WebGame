@@ -1,3 +1,4 @@
+using Web_Mir2.Shared;
 using System.Drawing;
 using Server.MirEnvir;
 
@@ -17,7 +18,6 @@ namespace Server.MirDatabase
         public string ShowCondition { get; set; } = "";
         public string Tips { get; set; } = "";
         public List<NPCPlacement> Placements { get; set; } = new();
-
         /// <summary>原始页游显示缩放百分比（3config.npc.scale），100 = 原尺寸。</summary>
         public int ScalePercent { get; set; } = 100;
     }
@@ -32,39 +32,131 @@ namespace Server.MirDatabase
 
     public class NPCInfoRunItem
     {
+        public NPCInfoTable Info { get; set; } = new NPCInfoTable();
         protected static Envir EditEnvir
         {
             get { return Envir.Edit; }
         }
 
-        public int Index { get; set; }
+        public int Index
+        {
+            get { return Info.Index; }
+            set { Info.Index = value; }
+        }
 
-        public string FileName { get; set; } = string.Empty;
-        public string Name { get; set; } = string.Empty;
-        public string NameUI { get; set; } = string.Empty;
+        public string FileName
+        {
+            get { return Info.FileName; }
+            set { Info.FileName = value; }
+        }
+        public string Name
+        {
+            get { return Info.Name; }
+            set { Info.Name = value; }
+        }
+        public string NameUI
+        {
+            get { return Info.NameUI; }
+            set { Info.NameUI = value; }
+        }
 
-        public int MapIndex { get; set; }
+        public int MapIndex
+        {
+            get { return Info.MapIndex; }
+            set { Info.MapIndex = value; }
+        }
         public Point Location { get; set; }
-        public ushort Rate { get; set; } = 100;
-        public ushort Image { get; set; }
+        public ushort Rate
+        {
+            get { return Info.Rate; }
+            set { Info.Rate = value; }
+        }
+        public ushort Image
+        {
+            get { return Info.Image; }
+            set { Info.Image = value; }
+        }
         public Color Colour { get; set; }
-
-        public bool TimeVisible { get; set; } = false;
-        public byte HourStart { get; set; } = 0;
-        public byte MinuteStart { get; set; } = 0;
-        public byte HourEnd { get; set; } = 0;
-        public byte MinuteEnd { get; set; } = 1;
-        public short MinLev { get; set; } = 0;
-        public short MaxLev { get; set; } = 0;
-        public string DayofWeek { get; set; } = "";
-        public string ClassRequired { get; set; } = "";
-        public bool Sabuk { get; set; } = false;
-        public int FlagNeeded { get; set; } = 0;
-        public int Conquest { get; set; }
-        public bool ShowOnBigMap { get; set; }
-        public int BigMapIcon { get; set; }
-        public bool CanTeleportTo { get; set; }
-        public bool ConquestVisible { get; set; } = true;
+        public bool TimeVisible
+        {
+            get { return Info.TimeVisible; }
+            set { Info.TimeVisible = value; }
+        }
+        public byte HourStart
+        {
+            get { return Info.HourStart; }
+            set { Info.HourStart = value; }
+        }
+        public byte MinuteStart
+        {
+            get { return Info.MinuteStart; }
+            set { Info.MinuteStart = value; }
+        }
+        public byte HourEnd
+        {
+            get { return Info.HourEnd; }
+            set { Info.HourEnd = value; }
+        }
+        public byte MinuteEnd
+        {
+            get { return Info.MinuteEnd; }
+            set { Info.MinuteEnd = value; }
+        }
+        public short MinLev
+        {
+            get { return Info.MinLev; }
+            set { Info.MinLev = value; }
+        }
+        public short MaxLev
+        {
+            get { return Info.MaxLev; }
+            set { Info.MaxLev = value; }
+        }
+        public string DayofWeek
+        {
+            get { return Info.DayofWeek; }
+            set { Info.DayofWeek = value; }
+        }
+        public string ClassRequired
+        {
+            get { return Info.ClassRequired; }
+            set { Info.ClassRequired = value; }
+        }
+        public bool Sabuk
+        {
+            get { return Info.Sabuk; }
+            set { Info.Sabuk = value; }
+        }
+        public int FlagNeeded
+        {
+            get { return Info.FlagNeeded; }
+            set { Info.FlagNeeded = value; }
+        }
+        public int Conquest
+        {
+            get { return Info.Conquest; }
+            set { Info.Conquest = value; }
+        }
+        public bool ShowOnBigMap
+        {
+            get { return Info.ShowOnBigMap; }
+            set { Info.ShowOnBigMap = value; }
+        }
+        public int BigMapIcon
+        {
+            get { return Info.BigMapIcon; }
+            set { Info.BigMapIcon = value; }
+        }
+        public bool CanTeleportTo
+        {
+            get { return Info.CanTeleportTo; }
+            set { Info.CanTeleportTo = value; }
+        }
+        public bool ConquestVisible
+        {
+            get { return Info.ConquestVisible; }
+            set { Info.ConquestVisible = value; }
+        }
 
         // 本 NPC 在脚本 [Quests] 段中声明的任务索引数组（由 NPCScript.ParseQuests 加载时填充）：
         //   CollectQuestIndexes —— 可由本 NPC 接取（发放/起始）的任务；加载时回填 QuestInfoRunItem.NpcIndex。
@@ -72,12 +164,22 @@ namespace Server.MirDatabase
         // 即：NPCInfoRunItem 是“谁发放/谁交付某任务”的权威来源，运行绑定写在 QuestInfoRunItem，不写静态表。
         public List<int> CollectQuestIndexes { get; set; } = new List<int>();
         public List<int> FinishQuestIndexes { get; set; } = new List<int>();
-
         // 旧表没有该字段（反序列化为 null），继续走 FileName 指向的脚本。
         public NPCOriginSettings OriginSettings { get; set; }
+        public NPCInfoRunItem(NPCInfoTable info)
+        {
+            Info = info ?? new NPCInfoTable();
+        }
+
+        public NPCInfoRunItem(NPCInfoLoadData load) : this((NPCInfoTable)load)
+        {
+            if (load == null) return;
+
+            Location = load.Location;
+            Colour = load.Colour;
+        }
 
         public NPCInfoRunItem() { }
-
         /// <summary>
         /// 按 mapnpc 表的一个摆放点生成浅拷贝：共享静态配置（名字 / model / OriginSettings / 任务），
         /// 只覆盖 Location，使同一个 NPC 定义能在多张地图、多个坐标各生成一个实例。
@@ -192,7 +294,6 @@ namespace Server.MirDatabase
         public static void FromText(string text)
         {
             string[] data = text.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
-
             if (data.Length < 6) return;
 
             NPCInfoRunItem info;

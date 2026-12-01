@@ -5,55 +5,187 @@ using System.Text.RegularExpressions;
 
 namespace Server.MirDatabase
 {
-
 public class ItemInfoRunItem
 {
-    public int Index { get; set; }
-    public string Name { get; set; } = string.Empty;
+    public ItemInfoTable Info { get; set; } = new ItemInfoTable();
+    public int Index
+    {
+        get { return Info.Index; }
+        set { Info.Index = value; }
+    }
+    public string Name
+    {
+        get { return Info.Name; }
+        set { Info.Name = value; }
+    }
     // 原始传奇品质（1config.item[col9]），客户端物品格品质框用；服务器不参与逻辑，仅保持配置表同构。
-    public int Quality { get; set; }
-    public ItemType Type { get; set; }
-    public ItemGrade Grade { get; set; }
-    public RequiredType RequiredType { get; set; } = RequiredType.Level;
-    public RequiredClass RequiredClass { get; set; } = RequiredClass.None;
-    public RequiredGender RequiredGender { get; set; } = RequiredGender.None;
-    public ItemSet Set { get; set; }
+    public int Quality
+    {
+        get { return Info.Quality; }
+        set { Info.Quality = value; }
+    }
+    public ItemType Type
+    {
+        get { return Info.Type; }
+        set { Info.Type = value; }
+    }
+    public ItemGrade Grade
+    {
+        get { return Info.Grade; }
+        set { Info.Grade = value; }
+    }
+    public RequiredType RequiredType
+    {
+        get { return Info.RequiredType; }
+        set { Info.RequiredType = value; }
+    }
+    public RequiredClass RequiredClass
+    {
+        get { return Info.RequiredClass; }
+        set { Info.RequiredClass = value; }
+    }
+    public RequiredGender RequiredGender
+    {
+        get { return Info.RequiredGender; }
+        set { Info.RequiredGender = value; }
+    }
+    public ItemSet Set
+    {
+        get { return Info.Set; }
+        set { Info.Set = value; }
+    }
 
-    public short Shape { get; set; }
-    public byte Light { get; set; }
-    public byte RequiredAmount { get; set; }
+    public short Shape
+    {
+        get { return Info.Shape; }
+        set { Info.Shape = value; }
+    }
+    public byte Light
+    {
+        get { return Info.Light; }
+        set { Info.Light = value; }
+    }
+    public byte RequiredAmount
+    {
+        get { return Info.RequiredAmount; }
+        set { Info.RequiredAmount = value; }
+    }
 
-    public uint Image { get; set; }
-    public ushort Durability { get; set; }
+    public uint Image
+    {
+        get { return Info.Image; }
+        set { Info.Image = value; }
+    }
+    public ushort Durability
+    {
+        get { return Info.Durability; }
+        set { Info.Durability = value; }
+    }
 
-    public uint Price { get; set; }
+    public uint Price
+    {
+        get { return Info.Price; }
+        set { Info.Price = value; }
+    }
     // 原始传奇 col16 堆叠上限可达 9999999，配置与网络协议均为 uint（4 字节）。
-    public uint StackSize { get; set; } = 1;
+    public uint StackSize
+    {
+        get { return Info.StackSize; }
+        set { Info.StackSize = value; }
+    }
 
-    public bool StartItem { get; set; }
+    public bool StartItem
+    {
+        get { return Info.StartItem; }
+        set { Info.StartItem = value; }
+    }
     // 新角色赠送数量；默认 1，回城卷等可通过配置表改成 100。
-    public int StartItemCount { get; set; } = 1;
-    public byte Effect { get; set; }
+    public int StartItemCount
+    {
+        get { return Info.StartItemCount; }
+        set { Info.StartItemCount = value; }
+    }
+    public byte Effect
+    {
+        get { return Info.Effect; }
+        set { Info.Effect = value; }
+    }
 
-    public bool NeedIdentify { get; set; }
-    public bool ShowGroupPickup { get; set; }
-    public bool GlobalDropNotify { get; set; }
-    public bool ClassBased { get; set; }
-    public bool LevelBased { get; set; }
-    public bool CanMine { get; set; }
-    public bool CanFastRun { get; set; }
-    public bool CanAwakening { get; set; }
+    public bool NeedIdentify
+    {
+        get { return Info.NeedIdentify; }
+        set { Info.NeedIdentify = value; }
+    }
+    public bool ShowGroupPickup
+    {
+        get { return Info.ShowGroupPickup; }
+        set { Info.ShowGroupPickup = value; }
+    }
+    public bool GlobalDropNotify
+    {
+        get { return Info.GlobalDropNotify; }
+        set { Info.GlobalDropNotify = value; }
+    }
+    public bool ClassBased
+    {
+        get { return Info.ClassBased; }
+        set { Info.ClassBased = value; }
+    }
+    public bool LevelBased
+    {
+        get { return Info.LevelBased; }
+        set { Info.LevelBased = value; }
+    }
+    public bool CanMine
+    {
+        get { return Info.CanMine; }
+        set { Info.CanMine = value; }
+    }
+    public bool CanFastRun
+    {
+        get { return Info.CanFastRun; }
+        set { Info.CanFastRun = value; }
+    }
+    public bool CanAwakening
+    {
+        get { return Info.CanAwakening; }
+        set { Info.CanAwakening = value; }
+    }
 
-    public BindMode Bind { get; set; } = BindMode.None;
+    public BindMode Bind
+    {
+        get { return Info.Bind; }
+        set { Info.Bind = value; }
+    }
 
-    public SpecialItemMode Unique { get; set; } = SpecialItemMode.None;
-    public byte RandomStatsId { get; set; }
+    public SpecialItemMode Unique
+    {
+        get { return Info.Unique; }
+        set { Info.Unique = value; }
+    }
+    public byte RandomStatsId
+    {
+        get { return Info.RandomStatsId; }
+        set { Info.RandomStatsId = value; }
+    }
     public RandomItemStat RandomStats { get; set; }
-    public string ToolTip { get; set; } = string.Empty;
+    public string ToolTip
+    {
+        get { return Info.ToolTip; }
+        set { Info.ToolTip = value; }
+    }
 
-    public byte Slots { get; set; }
+    public byte Slots
+    {
+        get { return Info.Slots; }
+        set { Info.Slots = value; }
+    }
 
-    public Stats Stats { get; set; }
+    public Stats Stats
+    {
+        get { return Info.Stats; }
+        set { Info.Stats = value; }
+    }
 
     public bool IsConsumable
     {
@@ -75,6 +207,10 @@ public class ItemInfoRunItem
             return temp;
         }
     }
+        public ItemInfoRunItem(ItemInfoTable info)
+        {
+            Info = info ?? new ItemInfoTable();
+        }
 
     public ItemInfoRunItem()
     {
@@ -147,7 +283,6 @@ public class ItemInfoRunItem
             Stats[Stat.CriticalDamage] = reader.ReadByte();
         }
 
-
         byte bools = reader.ReadByte();
         NeedIdentify = (bools & 0x01) == 0x01;
         ShowGroupPickup = (bools & 0x02) == 0x02;
@@ -207,8 +342,6 @@ public class ItemInfoRunItem
         }
     }
 
-
-
     public void Save(BinaryWriter writer)
     {
         writer.Write(Index);
@@ -258,7 +391,6 @@ public class ItemInfoRunItem
         writer.Write(ToolTip != null);
         if (ToolTip != null)
             writer.Write(ToolTip);
-
     }
 
     public static ItemInfoRunItem FromText(string text)

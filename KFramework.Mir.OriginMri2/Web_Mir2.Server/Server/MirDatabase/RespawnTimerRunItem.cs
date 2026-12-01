@@ -1,3 +1,4 @@
+using Web_Mir2.Shared;
 using Server.MirEnvir;
 
 namespace Server.MirDatabase
@@ -9,7 +10,6 @@ namespace Server.MirDatabase
         public int RespawnIndex = 0;
 
         public RespawnSave() { }
-
         public RespawnSave(BinaryReader reader)
         {
             Spawned = reader.ReadBoolean();
@@ -29,9 +29,7 @@ namespace Server.MirDatabase
     {
         public int UserCount { get; set; } = 1;
         public double DelayLoss { get; set; } = 1.0;
-
         public RespawnTickOption() { }
-
         public RespawnTickOption(BinaryReader reader)
         {
             UserCount = reader.ReadInt32();
@@ -52,17 +50,26 @@ namespace Server.MirDatabase
 
     public class RespawnTimerRunItem
     {
+        public RespawnTimerTable Info { get; set; } = new RespawnTimerTable();
         protected static Envir Envir
         {
             get { return Envir.Main; }
         }
 
-        public byte BaseSpawnRate { get; set; } = 20;//amount of minutes between respawnticks (with no bonus)
+        public byte BaseSpawnRate
+        {
+            get { return Info.BaseSpawnRate; }
+            set { Info.BaseSpawnRate = value; }
+        }//amount of minutes between respawnticks (with no bonus)
         public ulong CurrentTickcounter { get; set; } = 0; //counter used to respawn everything
         public long LastTick { get; set; } = 0; //what 'time' was the last tick?
         public int LastUsercount { get; set; } = 0; //stops it from having to check delay each time
         public long CurrentDelay { get; set; } = 0;
         public List<RespawnTickOption> Respawn { get; set; } = new List<RespawnTickOption>();
+        public RespawnTimerRunItem(RespawnTimerTable info)
+        {
+            Info = info ?? new RespawnTimerTable();
+        }
 
         public RespawnTimerRunItem()
         {
@@ -93,7 +100,6 @@ namespace Server.MirDatabase
             foreach (RespawnTickOption Option in Respawn)
                 Option.Save(writer);
         }
-
 
         public void Process()
         {
