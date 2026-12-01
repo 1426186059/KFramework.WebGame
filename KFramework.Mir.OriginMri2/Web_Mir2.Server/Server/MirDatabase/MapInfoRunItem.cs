@@ -447,9 +447,10 @@ namespace Server.MirDatabase
             {
                 NPCInfoRunItem npc = Envir.NPCInfoList[j];
 
-                // 原始传奇 NPC：摆放点以 5config.mapnpc 表为准，一个定义可落在多张地图 / 多个坐标。
-                // 内嵌配置（OriginSettings）没有摆放点时，才退回旧的单个 MapIndex + Location。
-                if (Envir.MapNpcPlacements.TryGetValue(npc.Index, out var placements) && placements.Count > 0)
+                // 原始传奇 NPC：摆放点直接来自 NPCInfo.OriginSettings.Placements（构建期内嵌），
+                // 一个定义可落在多张地图 / 多个坐标。没有摆放点时退回旧的单个 MapIndex + Location。
+                var placements = npc.OriginSettings?.Placements;
+                if (placements != null && placements.Count > 0)
                 {
                     for (int p = 0; p < placements.Count; p++)
                     {

@@ -123,24 +123,7 @@ namespace Server.MirEnvir
         public List<OriginSkillTable> MagicInfoList = new List<OriginSkillTable>();
         public List<NPCInfoRunItem> NPCInfoList = new List<NPCInfoRunItem>();
 
-        /// <summary>mapnpc 摆放点：NPC id → 全部摆放点。由 LoadOriginMir2Configs 从 NPCInfo 内嵌数据派生。</summary>
-        public Dictionary<int, List<NPCPlacement>> MapNpcPlacements = new Dictionary<int, List<NPCPlacement>>();
-
-        /// <summary>原始传奇商店表：StoreId → 商品记录列表（4config.npcstore，由 LoadOriginMir2Configs 加载）。</summary>
-        public Dictionary<int, List<OriginStoreItemTable>> OriginStores = new Dictionary<int, List<OriginStoreItemTable>>();
-        /// <summary>原始传奇显示条件表（0config.conditions，id → 条件），用于 npcstore.showCondition 过滤。</summary>
-        public Dictionary<int, OriginConditionTable> OriginConditions = new Dictionary<int, OriginConditionTable>();
-
-        // ===== 原始传奇配置表类库（2config.box / 4config._task / 5config.goals / 0config.global / 5config.textstyle）=====
-        // 全部加载备用（静态配置数据，将来用）；当前任务追踪文字走构建期转换好的 QuestInfo.json 字段。
-        public Dictionary<int, OriginTaskTable> OriginTasks = new Dictionary<int, OriginTaskTable>();
-        public Dictionary<int, OriginGoalTable> OriginGoals = new Dictionary<int, OriginGoalTable>();
-        public Dictionary<int, string> OriginTaskTypeNames = new Dictionary<int, string>();
-        public Dictionary<int, OriginTextStyleTable> OriginTextStyles = new Dictionary<int, OriginTextStyleTable>();
-        /// <summary>原始传奇 2config.box 奖励包表（id → 包，Rewards 已按 OriginBoxRewardTable 解析）。</summary>
-        public Dictionary<int, OriginBoxTable> OriginBoxes = new Dictionary<int, OriginBoxTable>();
-
-        /// <summary>原始传奇 0config~5config 六个分片根类，各自强类型，不使用字典兜底。</summary>
+        /// <summary>原始传奇 0config~5config 六个分片根类，各自强类型，使用方直接读字段。</summary>
         public OriginMir2Config0 OriginConfig0;
         public OriginMir2Config1 OriginConfig1;
         public OriginMir2Config2 OriginConfig2;

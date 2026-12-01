@@ -59,9 +59,7 @@
 `LoadExcelConfig` → `LoadExcelConfigFromJson`：
 
 1. `LoadMyExcelConfig` —— 读取我们自己的 `ExcelConfig/*.json`。
-2. `LoadOriginMir2Configs` —— 两阶段：
-   - 阶段一：`0`~`5config` 六个分片 DTO 分别加载进 `Envir.OriginConfig0`~`5` 强类型字段，使用时直接读字段，不用字典兜底；
-   - 阶段二：全部加载完后统一派生运行时索引（条件 `OriginConditions`、奖励包 `OriginBoxes`、任务 `OriginTasks`、目标 `OriginGoals`、商店 `OriginStores`、文字样式 `OriginTextStyles`、类型前缀 `OriginTaskTypeNames`、NPC 摆放 `MapNpcPlacements`）。
+2. `LoadOriginMir2Configs` —— `0`~`5config` 六个分片 DTO 分别加载进 `Envir.OriginConfig0`~`5` 强类型字段，使用方直接读字段，不派生任何运行时索引字典。奖励包 `items` 串在此解析一次（DTO 的 `[JsonIgnore]` 派生字段）。
 3. `PostLoadExcelConfig` —— 我们的运行时表收尾绑定。
 
 配置表从本地 JSON 加载，不依赖外部资源服务器；分片文件缺失或解析失败只记日志，不影响其它分片启动。

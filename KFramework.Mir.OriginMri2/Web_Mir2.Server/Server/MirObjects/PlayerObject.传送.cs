@@ -1,8 +1,8 @@
 // partial 文件：原始传奇传送员（net.DeliverModel.ins().send1(deliverId)）的服务端实现。
 using Web_Mir2.Shared;
+using Server.MirDatabase;
 using Server.MirEnvir;
 using System.Drawing;
-using System.Text.Json;
 
 namespace Server.MirObjects
 {
@@ -40,7 +40,9 @@ namespace Server.MirObjects
             else if (row.toNpcId.HasValue)
             {
                 int toNpcId = row.toNpcId.Value;
-                if (!Envir.MapNpcPlacements.TryGetValue(toNpcId, out List<NPCPlacement> placements) || placements.Count == 0)
+                NPCInfoRunItem npc = Envir.NPCInfoList.FirstOrDefault(n => n.Index == toNpcId);
+                List<NPCPlacement> placements = npc?.OriginSettings?.Placements;
+                if (placements == null || placements.Count == 0)
                 {
                     throw new InvalidOperationException($"[传送员] deliverId={deliverId}({name}) 的 toNpcId={toNpcId} 没有摆放点");
                 }

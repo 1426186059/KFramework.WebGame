@@ -103,9 +103,8 @@ namespace Server.MirEnvir
         }
 
         /// <summary>
-        /// 统一加载原始传奇全部静态配置（0config~5config）：
-        /// 第一阶段把 6 个分片 DTO 全部加载进对应强类型字段；
-        /// 第二阶段等全部表都加载完，再从根类统一派生运行时索引（商店/条件/任务/目标/文字样式/奖励包/NPC 摆放）。
+        /// 统一加载原始传奇全部静态配置（0config~5config），全部存进对应强类型字段，
+        /// 使用方直接读字段，不再派生任何运行时索引字典。
         /// </summary>
         private void LoadOriginMir2Configs(string baseDir)
         {
@@ -115,18 +114,9 @@ namespace Server.MirEnvir
             OriginConfig3 = null;
             OriginConfig4 = null;
             OriginConfig5 = null;
-            OriginStores.Clear();
-            OriginConditions.Clear();
-            OriginBoxes.Clear();
-            OriginTasks.Clear();
-            OriginGoals.Clear();
-            OriginTaskTypeNames.Clear();
-            OriginTextStyles.Clear();
-            MapNpcPlacements.Clear();
 
             try
             {
-                // ===== 阶段一：6 个分片 DTO 全部加载（先加载完，再处理逻辑） =====
                 OriginConfig0 = LoadOriginConfig<OriginMir2Config0>(baseDir, 0, AppJsonContext.Default.OriginMir2Config0);
                 OriginConfig1 = LoadOriginConfig<OriginMir2Config1>(baseDir, 1, AppJsonContext.Default.OriginMir2Config1);
                 OriginConfig2 = LoadOriginConfig<OriginMir2Config2>(baseDir, 2, AppJsonContext.Default.OriginMir2Config2);
@@ -134,83 +124,20 @@ namespace Server.MirEnvir
                 OriginConfig4 = LoadOriginConfig<OriginMir2Config4>(baseDir, 4, AppJsonContext.Default.OriginMir2Config4);
                 OriginConfig5 = LoadOriginConfig<OriginMir2Config5>(baseDir, 5, AppJsonContext.Default.OriginMir2Config5);
 
-                // ===== 阶段二：所有表加载完后，统一派生运行时索引（全是内存操作，不再读文件） =====
-                var cfg0 = OriginConfig0;
-                var cfg2 = OriginConfig2;
-                var cfg4 = OriginConfig4;
-                var cfg5 = OriginConfig5;
+                // 技能提示是运行时只读索引，直接从强类型字段派生，不回填配置表。
+                SkillTips.Build(OriginConfig0, OriginConfig2, OriginConfig5);
+                // 技能表：直接持有原始 5config.skill 记录（废弃 MagicInfo.json）。
+                BuildMagicInfoListFromOrigin(OriginConfig5);
 
-                // 原始传奇技能提示的运行时只读索引；配置表本身不写任何派生字段。
-                SkillTips.Build(cfg0, cfg2, cfg5);
-
-                // 技能表：直接持有原始 5config.skill 记录（废弃 MagicInfo.json，不派生任何配置表）。
-                BuildMagicInfoListFromOrigin(cfg5);
-
-                if (cfg0 != null)
-                {
-                    // 0config.conditions → OriginConditions（条件过滤），key "undefined" 等非数字 id 跳过。
-                    if (cfg0.conditions != null)
-                        foreach (var kv in cfg0.conditions)
-                            if (int.TryParse(kv.Key, out int condId) && kv.Value != null)
-                                OriginConditions[condId] = kv.Value;
-
-                    // 0config.global[9201] → 任务类型前缀（type#[前缀]&...）。
-                    if (cfg0.global != null && cfg0.global.TryGetValue("9201", out var g) && g != null)
-                        foreach (var item in g.value.Split('&', StringSplitOptions.RemoveEmptyEntries))
-                        {
-                            var parts = item.Split('#');
-                            if (parts.Length >= 2 && int.TryParse(parts[0], out int type))
-                                OriginTaskTypeNames[type] = parts[1];
-                        }
-                }
-
-                if (cfg2 != null && cfg2.box != null)
-                {
-                    foreach (var kv in cfg2.box)
-                    {
-                        if (!int.TryParse(kv.Key, out int id) || kv.Value == null) continue;
-                        kv.Value.ParseRewards();
-                        OriginBoxes[id] = kv.Value;
-                    }
-                }
-
-                if (cfg4 != null)
-                {
-                    // 4config.npcstore → OriginStores（商店 id → 商品列表，按 id 排序）。
-                    if (cfg4.npcstore != null)
-                        foreach (var store in cfg4.npcstore)
-                            OriginStores[store.Key] = store.Value?.Values.OrderBy(x => x.id).ToList() ?? new List<OriginStoreItemTable>();
-
-                    // 4config._task → OriginTasks（任务权威表）。
-                    if (cfg4._task != null)
-                        foreach (var kv in cfg4._task)
-                            if (int.TryParse(kv.Key, out int id) && kv.Value != null)
-                                OriginTasks[id] = kv.Value;
-                }
-
-                if (cfg5 != null)
-                {
-                    if (cfg5.goals != null)
-                        foreach (var kv in cfg5.goals)
-                            if (int.TryParse(kv.Key, out int id) && kv.Value != null)
-                                OriginGoals[id] = kv.Value;
-                    if (cfg5.textstyle != null)
-                        foreach (var kv in cfg5.textstyle)
-                            if (int.TryParse(kv.Key, out int id) && kv.Value != null)
-                                OriginTextStyles[id] = kv.Value;
-                }
-
-                // 地图 NPC 摆放：构建期已内嵌到 NPCInfo.OriginSettings.Placements，运行时不再读 5config.mapnpc。
-                foreach (var npc in NPCInfoList)
-                    if (npc.OriginSettings?.Placements != null && npc.OriginSettings.Placements.Count > 0)
-                        MapNpcPlacements[npc.Index] = npc.OriginSettings.Placements;
+                // 奖励包的 items 串在这里解析一次；Rewards 是 DTO 的 [JsonIgnore] 派生字段，不属于 JSON 数据。
+                if (OriginConfig2?.box != null)
+                    foreach (var box in OriginConfig2.box.Values)
+                        box.ParseRewards();
 
                 int loadedShards = (OriginConfig0 == null ? 0 : 1) + (OriginConfig1 == null ? 0 : 1) +
                                    (OriginConfig2 == null ? 0 : 1) + (OriginConfig3 == null ? 0 : 1) +
                                    (OriginConfig4 == null ? 0 : 1) + (OriginConfig5 == null ? 0 : 1);
-                MessageQueue.Enqueue($"[{InstanceTag}] 原始传奇配置表: {loadedShards}/6 分片 / " +
-                    $"奖励包 {OriginBoxes.Count} / 任务 {OriginTasks.Count} / 目标 {OriginGoals.Count} / 商店 {OriginStores.Count} / " +
-                    $"条件 {OriginConditions.Count} / 文字样式 {OriginTextStyles.Count} / 类型前缀 {OriginTaskTypeNames.Count} / 摆放点 {MapNpcPlacements.Sum(kv => kv.Value.Count)} / 技能提示 {SkillTips.Count}");
+                MessageQueue.Enqueue($"[{InstanceTag}] 原始传奇配置表: {loadedShards}/6 分片 / 技能提示 {SkillTips.Count}");
             }
             catch (Exception ex)
             {
@@ -254,7 +181,8 @@ namespace Server.MirEnvir
         public bool CheckOriginShowCondition(PlayerObject player, string showCondition)
         {
             if (string.IsNullOrWhiteSpace(showCondition)) return true;
-            if (OriginConditions.Count == 0) return true; // 条件表没加载时不误伤，保持全显示
+            var conditions = OriginConfig0?.conditions;
+            if (conditions == null || conditions.Count == 0) return true; // 条件表没加载时不误伤，保持全显示
 
             // splitCondition：原始传奇按“&”拆组（组内“与”），这里简化为整体“与”+“|”“或”
             var idTokens = showCondition.Replace("&", "|").Split('|', StringSplitOptions.RemoveEmptyEntries);
@@ -262,7 +190,7 @@ namespace Server.MirEnvir
             foreach (var token in idTokens)
             {
                 if (!int.TryParse(token.Trim(), out int condId)) continue;
-                if (!OriginConditions.TryGetValue(condId, out var cond)) continue;
+                if (!conditions.TryGetValue(condId.ToString(), out var cond) || cond == null) continue;
 
                 bool ok = false;
                 switch (cond.conditionType)
@@ -320,7 +248,8 @@ namespace Server.MirEnvir
         public List<UserItem> GetOriginStoreGoods(int storeId, PlayerObject player = null)
         {
             var result = new List<UserItem>();
-            if (!OriginStores.TryGetValue(storeId, out var list)) return result;
+            if (OriginConfig4?.npcstore == null || !OriginConfig4.npcstore.TryGetValue(storeId, out var storeItems) || storeItems == null) return result;
+            var list = storeItems.Values.OrderBy(x => x.id);
 
             foreach (var rec in list)
             {
@@ -335,7 +264,7 @@ namespace Server.MirEnvir
                 // 原始传奇商店条目渲染走 BoxUtil.getItemOrBox：物品 col21==2 且命中 box 时按玩家职业/性别
                 // 展开成奖励包里的那一件（如 115000"技能书" → 11011/12011/13011 三职业各一本），
                 // 展示为单个商品条目。不展开就会把"技能书"占位物（图标 712 宝箱）直接显示出来。
-                if (player != null && OriginBoxes.TryGetValue(itemIndex, out var box) && box.Rewards.Count > 0)
+                if (player != null && OriginConfig2?.box != null && OriginConfig2.box.TryGetValue(itemIndex.ToString(), out var box) && box != null && box.Rewards.Count > 0)
                 {
                     int career = (int)player.Class + 1;   // MirClass 0-based → box 1战/2法/3道
                     int sex = (int)player.Gender;         // 0=男 1=女（原版 gd.player.sex）
