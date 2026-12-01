@@ -171,14 +171,6 @@ namespace Server.MirDatabase
             Info = info ?? new NPCInfoTable();
         }
 
-        public NPCInfoRunItem(NPCInfoLoadData load) : this((NPCInfoTable)load)
-        {
-            if (load == null) return;
-
-            Location = load.Location;
-            Colour = load.Colour;
-        }
-
         public NPCInfoRunItem() { }
         /// <summary>
         /// 按 mapnpc 表的一个摆放点生成浅拷贝：共享静态配置（名字 / model / OriginSettings / 任务），

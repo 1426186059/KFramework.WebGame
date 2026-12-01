@@ -1,6 +1,3 @@
-using Web_Mir2.Shared;
-using System.Drawing;
-using Server.MirDatabase;
 using Server.MirEnvir;
 
 namespace Server.MirDatabase
@@ -274,6 +271,7 @@ namespace Server.MirDatabase
             set { Info.LightningDamage = value; }
         }
 
+        // 运行期集合：由 MapInfoTable 的静态数据解析而来（不回写 Table）。
         public List<SafeZoneInfo> SafeZones { get; set; } = new List<SafeZoneInfo>();
         public List<MovementInfo> Movements { get; set; } = new List<MovementInfo>();
         public List<RespawnInfo> Respawns { get; set; } = new List<RespawnInfo>();
@@ -290,18 +288,51 @@ namespace Server.MirDatabase
         public MapInfoRunItem(MapInfoTable info)
         {
             Info = info ?? new MapInfoTable();
-        }
 
-        public MapInfoRunItem(MapInfoLoadData load) : this((MapInfoTable)load)
-        {
-            if (load == null) return;
-
-            SafeZones = load.SafeZones ?? new List<SafeZoneInfo>();
-            Movements = load.Movements ?? new List<MovementInfo>();
-            Respawns = load.Respawns ?? new List<RespawnInfo>();
-
-            // 反向引用在此刻建立（只写 RunItem 侧的运行期对象，绝不回写静态 Table）。
-            foreach (SafeZoneInfo sz in SafeZones) sz.Info = this;
+            // 静态 Table → 运行期集合：只读取 Info，绝不回写静态数据。
+            foreach (SafeZoneData d in Info.SafeZones)
+            {
+                SafeZones.Add(new SafeZoneInfo
+                {
+                    Location = new Point(d.Location.X, d.Location.Y),
+                    Size = d.Size,
+                    SizeY = d.SizeY,
+                    Rotation = d.Rotation,
+                    StartPoint = d.StartPoint,
+                    Info = this
+                });
+            }
+            foreach (MovementData d in Info.Movements)
+            {
+                Movements.Add(new MovementInfo
+                {
+                    MapIndex = d.MapIndex,
+                    Source = new Point(d.Source.X, d.Source.Y),
+                    Destination = new Point(d.Destination.X, d.Destination.Y),
+                    NeedHole = d.NeedHole,
+                    NeedMove = d.NeedMove,
+                    ShowOnBigMap = d.ShowOnBigMap,
+                    ConquestIndex = d.ConquestIndex,
+                    Icon = d.Icon
+                });
+            }
+            foreach (RespawnData d in Info.Respawns)
+            {
+                Respawns.Add(new RespawnInfo
+                {
+                    MonsterIndex = d.MonsterIndex,
+                    Location = new Point(d.Location.X, d.Location.Y),
+                    Count = d.Count,
+                    Spread = d.Spread,
+                    Delay = d.Delay,
+                    RandomDelay = d.RandomDelay,
+                    Direction = d.Direction,
+                    RoutePath = d.RoutePath,
+                    RespawnIndex = d.RespawnIndex,
+                    SaveRespawnTime = d.SaveRespawnTime,
+                    RespawnTicks = d.RespawnTicks
+                });
+            }
         }
 
         public MapInfoRunItem()

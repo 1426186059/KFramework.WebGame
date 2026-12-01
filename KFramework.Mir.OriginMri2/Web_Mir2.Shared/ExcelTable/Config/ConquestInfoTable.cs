@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Web_Mir2.Shared
 {
     // ConquestInfo.json 静态字段；坐标、守卫/城门/城墙等运行期对象在服务端 ConquestInfoRunItem。
-    public class ConquestInfoTable
+    public sealed class ConquestInfoTable
     {
         public int Index { get; set; }
         public bool FullMap { get; set; }

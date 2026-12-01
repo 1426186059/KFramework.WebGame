@@ -70,16 +70,15 @@ namespace Server.MirEnvir
         {
             // 分层：JSON 只反序列化到静态 Table（反序列化后只读，绝不回填），
             // 运行时数据/反向引用/解析结果全部放在 *RunItem 里，由 RunItem 构造函数建立。
-            var mapConfigs = JsonTool.FromJson<List<MapInfoLoadData>>(
-                NormalizeMapInfoJson(File.ReadAllText(Path.Combine(Settings.MapPath, "MapInfo_Fix.json"))), MapInfoJsonOptions) ?? new List<MapInfoLoadData>();
+            var mapConfigs = JsonTool.FromJson<List<MapInfoTable>>(
+                NormalizeMapInfoJson(File.ReadAllText(Path.Combine(Settings.MapPath, "MapInfo_Fix.json"))), MapInfoJsonOptions) ?? new List<MapInfoTable>();
             MapInfoList = mapConfigs.Select(config => new MapInfoRunItem(config)).ToList();
 
             ItemInfoList = LoadConfigList<ItemInfoTable>(baseDir, "ItemInfo.json")
                 .Select(config => new ItemInfoRunItem(config)).ToList();
             MonsterInfoList = LoadConfigList<MonsterInfoTable>(baseDir, "MonsterInfo.json")
                 .Select(config => new MonsterInfoRunItem(config)).ToList();
-            NPCInfoList = LoadConfigList<NPCInfoLoadData>(baseDir, "NPCInfo.json")
-                .Select(config => new NPCInfoRunItem(config)).ToList();
+            NPCInfoList = LoadConfigList<NPCInfoRunItem>(baseDir, "NPCInfo.json");
 
             QuestInfoList = LoadConfigList<QuestInfoTable>(baseDir, "QuestInfo.json")
                 .Select(config => new QuestInfoRunItem(config)).ToList();
@@ -96,8 +95,7 @@ namespace Server.MirEnvir
                 GameShopList = LoadConfigList<GameShopItemTable>(baseDir, "GameShopItem.json")
                     .Select(config => new GameShopItemRunItem(config)).ToList();
             if (LoadVersion >= 66)
-                ConquestInfoList = LoadConfigList<ConquestInfoLoadData>(baseDir, "ConquestInfo.json")
-                    .Select(config => new ConquestInfoRunItem(config)).ToList();
+                ConquestInfoList = LoadConfigList<ConquestInfoRunItem>(baseDir, "ConquestInfo.json");
             if (LoadVersion > 67)
                 RespawnTick = new RespawnTimerRunItem(LoadConfig<RespawnTimerTable>(baseDir, "RespawnTimer.json"));
         }

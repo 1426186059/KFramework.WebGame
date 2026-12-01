@@ -153,20 +153,6 @@ namespace Server.MirDatabase
             Info = info ?? new ConquestInfoTable();
         }
 
-        public ConquestInfoRunItem(ConquestInfoLoadData load) : this((ConquestInfoTable)load)
-        {
-            if (load == null) return;
-
-            Location = load.Location;
-            KingLocation = load.KingLocation;
-            ConquestGuards = load.ConquestGuards ?? new List<ConquestArcherInfo>();
-            ConquestGates = load.ConquestGates ?? new List<ConquestGateInfo>();
-            ConquestWalls = load.ConquestWalls ?? new List<ConquestWallInfo>();
-            ConquestSieges = load.ConquestSieges ?? new List<ConquestSiegeInfo>();
-            ConquestFlags = load.ConquestFlags ?? new List<ConquestFlagInfo>();
-            ControlPoints = load.ControlPoints ?? new List<ConquestFlagInfo>();
-        }
-
         public ConquestInfoRunItem() { }
         public ConquestInfoRunItem(BinaryReader reader)
         {
