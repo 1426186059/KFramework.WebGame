@@ -1,7 +1,7 @@
 ﻿using C = ClientPackets;
 using S = ServerPackets;
 using System.Buffers.Binary;
-using Web_Mir2.Shared;
+using NetBufferCache = Web_Mir2.Shared.NetBufferCache;
 #if !MIR2_SERVER
 using KFramework.MonoGameExtend;
 #endif
