@@ -4,31 +4,7 @@ using Server.MirEnvir;
 
 namespace Server.MirDatabase
 {
-    // 原始传奇 NPC 内嵌配置：非 null 表示对话/功能数据直接来自配置表，不走 Envir/NPCs/*.txt。
-    public class NPCOriginSettings
-    {
-        public int OriginNpcId { get; set; }
-        public string Title { get; set; } = "";
-        public string Depiction { get; set; } = "";
-        public string Button { get; set; } = "";
-        public string Function { get; set; } = "";
-        public string Deliver { get; set; } = "";
-        public int StoreId { get; set; }
-        public string OpenCondition { get; set; } = "";
-        public string ShowCondition { get; set; } = "";
-        public string Tips { get; set; } = "";
-        public List<NPCPlacement> Placements { get; set; } = new();
-        /// <summary>原始页游显示缩放百分比（3config.npc.scale），100 = 原尺寸。</summary>
-        public int ScalePercent { get; set; } = 100;
-    }
-
-    public class NPCPlacement
-    {
-        public int MapId { get; set; }
-        public int X { get; set; }
-        public int Y { get; set; }
-        public bool MapResolved { get; set; }
-    }
+    // NPCOriginSettings / NPCPlacement 是 JSON 配置数据结构，定义在 Web_Mir2.Shared（与 NPCInfoTable 一致）。
 
     public class NPCInfoRunItem
     {
@@ -147,6 +123,7 @@ namespace Server.MirDatabase
         {
             Info = info ?? new NPCInfoTable();
             Location = new Point(Info.Location.X, Info.Location.Y);
+            OriginSettings = Info.OriginSettings;
         }
 
         public NPCInfoRunItem() { }

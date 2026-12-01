@@ -59,11 +59,15 @@ namespace Server.MirObjects
 
         private void LoadScript()
         {
-            // NPC 脚本文件名必须与配置表里的 Name 一致，否则直接打印错误
-            string scriptName = System.IO.Path.GetFileNameWithoutExtension(Info.FileName);
-            if (Info.OriginSettings == null && !string.Equals(scriptName, Info.Name, StringComparison.Ordinal))
+            // 校验脚本文件能否解析到真实文件，而不是文件名等于 Name。
+            // 生成器命名规范是 原始传奇/<名字>_<Index>.txt，且装饰类 NPC 故意留空 FileName，两者都不该报错。
+            if (Info.OriginSettings == null && !string.IsNullOrWhiteSpace(Info.FileName))
             {
-                MessageQueue.Enqueue($"[NPC脚本] 文件名与配置名字不匹配: NPC='{Info.Name}' 脚本='{Info.FileName}'");
+                string scriptPath = System.IO.Path.Combine(Settings.NPCPath, Info.FileName + ".txt");
+                if (!System.IO.File.Exists(scriptPath))
+                {
+                    throw new System.InvalidOperationException($"[NPC脚本] 脚本文件不存在: NPC='{Info.Name}' 路径='{scriptPath}'");
+                }
             }
 
             // 内嵌配置的 NPC 没有 [Quests] 脚本段，按 OriginSettings 的 fnpc/tnpc 直接绑定任务实例。
