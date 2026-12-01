@@ -1,4 +1,4 @@
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     /// <summary>
     /// 原始传奇 2config.box.items 单条奖励项的 1:1 DTO，字段对应原版按 '-' 拆分的位置。

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     // 5config.goals：任务目标表，key = 目标 id（如 532000001）。mapId/x/y 原始为字符串，保持 string。
     public class OriginGoalTable

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     /// <summary>0config.conditions 单条条件（原始传奇 Logic.checkCondition 用）。</summary>
     public class OriginConditionTable

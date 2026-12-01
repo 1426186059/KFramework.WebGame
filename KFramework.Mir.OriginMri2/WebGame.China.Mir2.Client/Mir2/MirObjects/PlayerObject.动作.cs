@@ -529,9 +529,14 @@ namespace Client.MirObjects
                                 }
                                 else
                                 {
-                                    // 原始传奇 useSkill：busyTime = gd.player.attIntval + 200（统一的攻击/施法硬直），
-                                    // 不再硬编码 1800/2500，也不对单个技能特判。用户攻速变化会自然影响硬直。
-                                    int spellBusy = Math.Max(300, User.AttackSpeed + 200);
+                                    // 原始 JS 两条独立时长（.ai/scripts/js_cast_busy.txt 证据）：
+                                    //   ① attackBusy(0==skill.action) 是角色动作/移动锁：action=1→510ms，action=0→400ms；
+                                    //   ② skillWaitTime = strategyTick + attIntval + 200 只是 AI 下一次施法决策节流，
+                                    //      不是角色不能动的时长。之前误用 AttackSpeed+200（基础1400→1600ms）当动作锁，
+                                    //      导致放完技能停 1 秒多才能动。这里按配置 action 还原真正的动作锁。
+                                    int skillId = (int)Spell;
+                                    if (skillId >= 1000000 && skillId < 1000256) skillId -= 1000000;
+                                    int spellBusy = ExcelTableMgr.GetSkillAction(skillId) == 0 ? 400 : 510;
                                     GameScene.SpellTime = CMain.Time + spellBusy;
                                     MapControl.NextAction = CMain.Time + spellBusy;
                                 }

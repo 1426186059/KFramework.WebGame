@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     // 2config.skills_condition：技能等级条件表（技能id → 等级 → 条件记录）。condition 原始为字符串（如 "10100"）。
     public class OriginSkillConditionTable

@@ -9,13 +9,49 @@ public static partial class ExcelTableMgr
     public static OriginMir2Config5 _config5;   // 5config.effect：数据驱动施法特效
 
     // ── 已加载的表（直接从 config DTO 派生，无需在 InitializeAsync 里单独赋值）──
-    // Maps 与 0config 的 map 表完全一致，直接返回。
+    // Maps：从 0config.map（ExcelConfig.OriginMapTable，string 键，字段名与原表一致）转成
+    // 客户端 MapTable（int 键，地图逻辑沿用）。服务端 DTO 的 img/data 是 JsonElement（数字/字符串混用），
+    // 这里按 int 解析；解析失败保留 0，不静默吞异常——地图表数值异常应能后续定位。
+    private static Dictionary<int, MapTable> _mapsCache;
     public static Dictionary<int, MapTable> Maps
     {
         get
         {
-            return _config0?.map ?? new Dictionary<int, MapTable>();
+            if (_mapsCache != null) return _mapsCache;
+            var result = new Dictionary<int, MapTable>();
+            if (_config0?.map != null)
+            {
+                foreach (var kv in _config0.map)
+                {
+                    if (!int.TryParse(kv.Key, out int mapId)) continue;
+                    if (kv.Value == null) continue;
+                    result[mapId] = new MapTable
+                    {
+                        id = kv.Value.id,
+                        name = kv.Value.name,
+                        img = JsonElementToInt(kv.Value.img),
+                        data = JsonElementToInt(kv.Value.data),
+                        width = kv.Value.width,
+                        height = kv.Value.height,
+                        cls = kv.Value.cls,
+                        condition = kv.Value.condition,
+                        showText = kv.Value.showText,
+                        safe = kv.Value.safe,
+                        homeXY = kv.Value.homeXY,
+                        deathDrop = kv.Value.deathDrop
+                    };
+                }
+            }
+            _mapsCache = result;
+            return result;
         }
+    }
+
+    private static int JsonElementToInt(System.Text.Json.JsonElement el)
+    {
+        if (el.ValueKind == System.Text.Json.JsonValueKind.Number) return el.GetInt32();
+        if (el.ValueKind == System.Text.Json.JsonValueKind.String && int.TryParse(el.GetString(), out int v)) return v;
+        return 0;
     }
     // 模型枢轴/帧间隔/方向数/动作清单等查询见 partial 类 ExcelTableMgr.Func.cs（按 model+action 二维查询，
     // 不再用 (long)model*1000+action 一维 long 键 hack）。

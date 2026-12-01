@@ -34,14 +34,23 @@ namespace Client.MirObjects
             return primary > 0 ? primary : (other > 0 ? other : fallback);
         }
 
+        private static string TitleModelText(System.Text.Json.JsonElement el)
+        {
+            if (el.ValueKind == System.Text.Json.JsonValueKind.String) return el.GetString() ?? "";
+            if (el.ValueKind == System.Text.Json.JsonValueKind.Number) return el.GetRawText();
+            return "";
+        }
+
         // 页游 cm.title[id].model（称号/足迹/法阵/羽翼...，type 区分）：同样 "男/女" 或单号。
         // 运行时读 5config.title（ExcelTableMgr 已随 5config 分片加载），不再内嵌静态字典。
         public static int GetTitleModel(int pgTitleId, bool female, int fallback)
         {
             if (pgTitleId <= 0) return fallback;
-            Dictionary<int, TitleTable> titles = ExcelTableMgr._config5?.title;
-            if (titles == null || !titles.TryGetValue(pgTitleId, out var t) || t == null || string.IsNullOrEmpty(t.model)) return fallback;
-            string s = t.model;
+            // 服务端统一 DTO：title 字典键为 string，model 为 JsonElement（数字/字符串混用）。
+            Dictionary<string, TitleTable> titles = ExcelTableMgr._config5?.title;
+            if (titles == null || !titles.TryGetValue(pgTitleId.ToString(), out var t) || t == null) return fallback;
+            string s = TitleModelText(t.model);
+            if (string.IsNullOrEmpty(s)) return fallback;
             int slash = s.IndexOf('/');
             string pick = slash < 0 ? s : (female ? s.Substring(slash + 1) : s.Substring(0, slash));
             return int.TryParse(pick, out var m) ? m : fallback;

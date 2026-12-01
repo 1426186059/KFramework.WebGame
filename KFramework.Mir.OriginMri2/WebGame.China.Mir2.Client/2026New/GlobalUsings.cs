@@ -15,3 +15,18 @@ global using Vector2 = KFramework.MonoGame.Vector2;
 global using Vector3 = KFramework.MonoGame.Vector3;
 global using Point = KFramework.MonoGame.Point;
 global using Rectangle = KFramework.MonoGame.Rectangle;
+// 原始传奇 0~5config 配置表 DTO 与服务端共用同一套（2026New/OriginConfig/ 整文件夹移植，
+// 两边命名空间统一为 ExcelConfig）。旧客户端类名保留为别名，引用点无需改名。
+global using OriginMir2Config0 = ExcelConfig.OriginMir2Config0;
+global using OriginMir2Config1 = ExcelConfig.OriginMir2Config1;
+global using OriginMir2Config2 = ExcelConfig.OriginMir2Config2;
+global using OriginMir2Config3 = ExcelConfig.OriginMir2Config3;
+global using OriginMir2Config4 = ExcelConfig.OriginMir2Config4;
+global using OriginMir2Config5 = ExcelConfig.OriginMir2Config5;
+global using SkillTable = ExcelConfig.OriginSkillTable;
+global using BuffTable = ExcelConfig.OriginBuffTable;
+global using EffectTable = ExcelConfig.OriginEffectTable;
+global using SkillEffectTable = ExcelConfig.OriginSkillEffectTable;
+global using SoundNormalTable = ExcelConfig.OriginSoundNormalTable;
+global using TitleTable = ExcelConfig.OriginTitleTable;
+global using SkillConditionTable = ExcelConfig.OriginSkillConditionTable;

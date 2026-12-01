@@ -3,7 +3,7 @@
 // buff 常驻特效走 bufferEffects 表（efftype=1），不要混用。
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     public class OriginSkillEffectTable
     {

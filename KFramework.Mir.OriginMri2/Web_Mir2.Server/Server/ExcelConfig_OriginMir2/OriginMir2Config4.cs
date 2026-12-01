@@ -4,7 +4,7 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     /// <summary>4config 分片根类（npcstore/_task 强类型，其余表走基类 ExtraTables）。</summary>
     public class OriginMir2Config4 : OriginConfigRoot

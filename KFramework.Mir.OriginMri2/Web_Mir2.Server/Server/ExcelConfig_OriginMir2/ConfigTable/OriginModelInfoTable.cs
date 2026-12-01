@@ -1,7 +1,7 @@
 // 2config.modelInfo：模型动作表（4725 条）。客户端动画/AnimExportService 用：modelId → action → {totaldir/standx/standy/intval}。
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     public class OriginModelInfoTable
     {

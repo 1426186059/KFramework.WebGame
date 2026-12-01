@@ -4,7 +4,7 @@
 // 与 efftype=0 的 skillEffects（施法一次性）是两条独立链路。
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     public class OriginBufferEffectTable
     {

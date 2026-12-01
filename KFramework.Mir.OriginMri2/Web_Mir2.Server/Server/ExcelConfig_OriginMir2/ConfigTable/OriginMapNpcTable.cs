@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     // 5config.mapnpc：NPC 摆放表，key = 摆放记录 id。
     public class OriginMapNpcTable

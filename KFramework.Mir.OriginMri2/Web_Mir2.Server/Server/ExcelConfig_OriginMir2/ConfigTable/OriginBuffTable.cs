@@ -1,7 +1,7 @@
 // 5config.buff：Buff 表，key = buff id。
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     public class OriginBuffTable
     {

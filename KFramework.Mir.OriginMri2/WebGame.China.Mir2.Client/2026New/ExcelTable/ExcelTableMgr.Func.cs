@@ -11,8 +11,15 @@ public static partial class ExcelTableMgr
     {
         info = null;
         if (_config2?.modelInfo == null) return false;
-        if (!_config2.modelInfo.TryGetValue(model, out var byAction) || byAction == null) return false;
-        return byAction.TryGetValue(action, out info) && info != null;
+        if (!_config2.modelInfo.TryGetValue(model.ToString(), out var byAction) || byAction == null) return false;
+        if (!byAction.TryGetValue(action.ToString(), out var src) || src == null) return false;
+        // 服务端移植 DTO（ExcelConfig.OriginModelInfoTable）→ 客户端 ModelInfoTable，字段一一对应。
+        info = new ModelInfoTable
+        {
+            id = src.id, action = src.action, intval = src.intval,
+            totaldir = src.totaldir, standx = src.standx, standy = src.standy
+        };
+        return true;
     }
 
     /// <summary>
@@ -35,7 +42,7 @@ public static partial class ExcelTableMgr
     {
         effect = null;
         if (_config5?.effect == null) return false;
-        return _config5.effect.TryGetValue(effectId, out effect) && effect != null;
+        return _config5.effect.TryGetValue(effectId.ToString(), out effect) && effect != null;
     }
 
     /// <summary>
@@ -50,7 +57,21 @@ public static partial class ExcelTableMgr
     {
         list = null;
         if (_config5?.bufferEffects == null) return false;
-        return _config5.bufferEffects.TryGetValue(buffeffect.ToString(), out list) && list != null && list.Count > 0;
+        if (!_config5.bufferEffects.TryGetValue(buffeffect.ToString(), out var src) || src == null || src.Count == 0) return false;
+        // 服务端移植 DTO：bufferEffects 用独立 OriginBufferEffectTable；客户端旧签名统一用 SkillEffectTable，
+        // 这里按共同字段转换（buffer 表特有的 sound/efftype 在客户端特效逻辑里不用）。
+        list = src.Select(ToSkillEffect).ToList();
+        return true;
+    }
+
+    private static SkillEffectTable ToSkillEffect(ExcelConfig.OriginBufferEffectTable b)
+    {
+        return new SkillEffectTable
+        {
+            id = b.id, skillid = b.skillid, effect = b.effect, efftype = b.efftype,
+            type = b.type, delaytime = b.delaytime, pos = b.pos, x = b.x, y = b.y,
+            front = b.front, param = b.param, sound = b.sound
+        };
     }
 
     /// <summary>
@@ -90,9 +111,10 @@ public static partial class ExcelTableMgr
         list = null;
         totalTimeOut = 0;
         if (_config5?.skill == null || _config5.buff == null || _config5.bufferEffects == null) return false;
-        if (!_config5.skill.TryGetValue(skillId, out var skill) || skill == null || skill.Params <= 0) return false;
-        if (!_config5.buff.TryGetValue(skill.Params, out var buff) || buff == null || buff.buffeffect <= 0) return false;
-        if (!_config5.bufferEffects.TryGetValue(buff.buffeffect.ToString(), out list) || list == null || list.Count == 0) return false;
+        if (!_config5.skill.TryGetValue(skillId.ToString(), out var skill) || skill == null || skill.@params <= 0) return false;
+        if (!_config5.buff.TryGetValue(skill.@params.ToString(), out var buff) || buff == null || buff.buffeffect <= 0) return false;
+        if (!_config5.bufferEffects.TryGetValue(buff.buffeffect.ToString(), out var src) || src == null || src.Count == 0) return false;
+        list = src.Select(ToSkillEffect).ToList();
         totalTimeOut = buff.totalTime;
         return true;
     }
@@ -146,8 +168,8 @@ public static partial class ExcelTableMgr
         if (_config2?.skills_condition == null || _config5?.skillEffects == null) return false;
 
         int effectLevel = Math.Max(1, configLevel);
-        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return false;
-        if (!byLevel.TryGetValue(effectLevel, out var cond) || cond == null || cond.effLevelID <= 0) return false;
+        if (!_config2.skills_condition.TryGetValue(skillId.ToString(), out var byLevel) || byLevel == null) return false;
+        if (!byLevel.TryGetValue(effectLevel.ToString(), out var cond) || cond == null || cond.effLevelID <= 0) return false;
 
         return _config5.skillEffects.TryGetValue(cond.effLevelID.ToString(), out list) && list != null && list.Count > 0;
     }
@@ -159,9 +181,9 @@ public static partial class ExcelTableMgr
     public static int GetSkillRate(int skillId, int level)
     {
         if (_config2?.skills_condition == null) return 10000;
-        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return 10000;
+        if (!_config2.skills_condition.TryGetValue(skillId.ToString(), out var byLevel) || byLevel == null) return 10000;
         int effectLevel = Math.Max(1, level);
-        if (!byLevel.TryGetValue(effectLevel, out var cond) || cond == null) return 10000;
+        if (!byLevel.TryGetValue(effectLevel.ToString(), out var cond) || cond == null) return 10000;
         return cond.rate > 0 ? cond.rate : 10000;
     }
 
@@ -172,8 +194,8 @@ public static partial class ExcelTableMgr
     public static int GetSkillNeedLevel(int skillId, int level)
     {
         if (_config2?.skills_condition == null) return 0;
-        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return 0;
-        if (!byLevel.TryGetValue(level, out var cond) || cond == null) return 0;
+        if (!_config2.skills_condition.TryGetValue(skillId.ToString(), out var byLevel) || byLevel == null) return 0;
+        if (!byLevel.TryGetValue(level.ToString(), out var cond) || cond == null) return 0;
         if (!int.TryParse(cond.condition, out int value)) return 0;
         return value >= 10000 ? value - 10000 : value;
     }
@@ -185,8 +207,8 @@ public static partial class ExcelTableMgr
     public static int GetSkillNeedExp(int skillId, int level)
     {
         if (_config2?.skills_condition == null) return 0;
-        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return 0;
-        if (!byLevel.TryGetValue(level, out var cond) || cond == null) return 0;
+        if (!_config2.skills_condition.TryGetValue(skillId.ToString(), out var byLevel) || byLevel == null) return 0;
+        if (!byLevel.TryGetValue(level.ToString(), out var cond) || cond == null) return 0;
 
         string text = cond.skilled;
         if (string.IsNullOrEmpty(text)) return 0;
@@ -204,8 +226,8 @@ public static partial class ExcelTableMgr
     {
         cond = null;
         if (_config2?.skills_condition == null) return false;
-        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return false;
-        return byLevel.TryGetValue(level, out cond) && cond != null;
+        if (!_config2.skills_condition.TryGetValue(skillId.ToString(), out var byLevel) || byLevel == null) return false;
+        return byLevel.TryGetValue(level.ToString(), out cond) && cond != null;
     }
 
     /// <summary>取 5config.skill 静态记录；查不到返回 false。</summary>
@@ -213,13 +235,19 @@ public static partial class ExcelTableMgr
     {
         skill = null;
         if (_config5?.skill == null) return false;
-        return _config5.skill.TryGetValue(skillId, out skill) && skill != null;
+        return _config5.skill.TryGetValue(skillId.ToString(), out skill) && skill != null;
     }
 
     /// <summary>技能名：5config.skill.name。</summary>
     public static string GetSkillName(int skillId)
     {
         return TryGetSkill(skillId, out SkillTable skill) ? skill.name : "";
+    }
+
+    /// <summary>动作类型：5config.skill.action（原始 JS attackBusy(0==action)：0→锁400ms，1→锁510ms）。</summary>
+    public static int GetSkillAction(int skillId)
+    {
+        return TryGetSkill(skillId, out SkillTable skill) ? skill.action : 0;
     }
 
     /// <summary>技能图标号：5config.skill.icon。</summary>
@@ -262,9 +290,9 @@ public static partial class ExcelTableMgr
     public static int GetSkillMpCost(int skillId, int level)
     {
         if (_config2?.skills_condition == null) return 0;
-        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return 0;
+        if (!_config2.skills_condition.TryGetValue(skillId.ToString(), out var byLevel) || byLevel == null) return 0;
         int effectLevel = Math.Max(1, level);
-        if (!byLevel.TryGetValue(effectLevel, out var cond) || cond == null) return 0;
+        if (!byLevel.TryGetValue(effectLevel.ToString(), out var cond) || cond == null) return 0;
         return cond.mpCost;
     }
 
@@ -272,8 +300,8 @@ public static partial class ExcelTableMgr
     public static string GetSkillShow(int skillId)
     {
         if (_config2?.skills_condition == null) return "";
-        if (!_config2.skills_condition.TryGetValue(skillId, out var byLevel) || byLevel == null) return "";
-        if (!byLevel.TryGetValue(1, out var cond) || cond == null) return "";
+        if (!_config2.skills_condition.TryGetValue(skillId.ToString(), out var byLevel) || byLevel == null) return "";
+        if (!byLevel.TryGetValue("1", out var cond) || cond == null) return "";
         return cond.show;
     }
 
@@ -299,10 +327,10 @@ public static partial class ExcelTableMgr
     {
         actions = null;
         if (_config2?.modelInfo == null) return false;
-        if (!_config2.modelInfo.TryGetValue(model, out var byAction) || byAction == null) return false;
+        if (!_config2.modelInfo.TryGetValue(model.ToString(), out var byAction) || byAction == null) return false;
         var list = new List<int>();
         foreach (var kv in byAction)
-            if (kv.Value != null) list.Add(kv.Key);
+            if (kv.Value != null && int.TryParse(kv.Key, out int actionId)) list.Add(actionId);
         if (list.Count == 0) return false;
         actions = list;
         return true;

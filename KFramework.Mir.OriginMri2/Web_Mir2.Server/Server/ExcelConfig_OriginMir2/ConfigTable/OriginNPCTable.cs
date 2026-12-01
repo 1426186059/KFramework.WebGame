@@ -1,7 +1,7 @@
 // 3config.npc：NPC 表（840 条）。Mir2NPCConverter 用：导出 NPCInfo.json（名字/外观/对话/按钮/功能/商店/缩放）。
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     public class OriginNPCTable
     {

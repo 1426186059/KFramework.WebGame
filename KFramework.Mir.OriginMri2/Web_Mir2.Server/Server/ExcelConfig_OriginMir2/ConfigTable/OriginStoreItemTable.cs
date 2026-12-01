@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     /// <summary>4config.npcstore 单条商品记录。</summary>
     public class OriginStoreItemTable

@@ -7,7 +7,7 @@
 // 稀疏数值列用 int?/uint?：JSON 缺列或 null 时为 null。
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     public class OriginItemTable
     {

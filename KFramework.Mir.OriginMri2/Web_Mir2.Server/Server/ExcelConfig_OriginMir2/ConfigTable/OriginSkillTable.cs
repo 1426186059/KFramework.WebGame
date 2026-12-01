@@ -1,6 +1,6 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     // 5config.skill：技能表，key = 技能 id（Spell id）。
     public class OriginSkillTable

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     // 4config._task / 2config._task_tx：任务表 DTO（两表字段集合一致，共用）。key = 任务 id。
     public class OriginTaskTable

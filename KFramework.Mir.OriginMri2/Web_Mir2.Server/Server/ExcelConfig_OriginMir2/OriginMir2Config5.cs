@@ -5,7 +5,7 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     // ===================== 5config 顶层容器 =====================
     // 已建具体 DTO 的表：buff / goals / mapnpc / skill / textstyle；其余表由基类 ExtraTables 全量兜底。
@@ -23,5 +23,6 @@ namespace Server.ExcelConfig
         // 火墙 buffeffect=3143 → effect646/model12036（地面火焰）；魔法盾 buffeffect=1212101 → effect623/model12013（常驻盾）。
         [JsonPropertyName("bufferEffects")] public Dictionary<string, List<OriginBufferEffectTable>> bufferEffects { get; set; } = new();
         [JsonPropertyName("title")] public Dictionary<string, OriginTitleTable> title { get; set; } = new(); // 称号表（2503）：称号 model 特效取名用
+        [JsonPropertyName("damage")] public Dictionary<string, DamageTable> damage { get; set; } = new(); // 飘血表（客户端 BloodMovie 用，两边 DTO 保持一致）
     }
 }

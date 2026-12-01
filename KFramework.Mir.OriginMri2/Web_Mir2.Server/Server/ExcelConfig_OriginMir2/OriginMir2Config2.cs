@@ -5,7 +5,7 @@
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
-namespace Server.ExcelConfig
+namespace ExcelConfig
 {
     // ===================== 2config 顶层容器 =====================
     // 已建具体 DTO 的表：_task_tx / skills_condition / box；其余 84 张表由基类 ExtraTables 全量兜底。
