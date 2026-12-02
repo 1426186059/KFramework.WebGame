@@ -84,6 +84,7 @@ namespace Client.MirScenes
         public SocketDialog SocketDialog;
 
         public SkillBarDialog SkillBarDialogs;
+        public SystemSettingDialog SystemSettingDialog;
         public ChatOptionDialog ChatOptionDialog;
         public ChatNoticeDialog ChatNoticeDialog;
 
@@ -259,6 +260,7 @@ namespace Client.MirScenes
             SocketDialog = new SocketDialog { Parent = this, Visible = false };
 
             SkillBarDialogs = new SkillBarDialog { Parent = this, Visible = false };
+            SystemSettingDialog = new SystemSettingDialog { Parent = this, Visible = false };
             ChatOptionDialog = new ChatOptionDialog { Parent = this, Visible = false };
             ChatNoticeDialog = new ChatNoticeDialog { Parent = this, Visible = false };
 

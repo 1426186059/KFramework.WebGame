@@ -401,6 +401,44 @@ namespace Client
             Reader.Write("Game", "SkillBarTwoRows", value);
         }
 
+        // ===== 原始传奇设置界面（5 页签）的本地设置项存储 =====
+        // key 是原始传奇 settingDic 的数字键；每项存 state(开关)/value(滑块或技能ID)。
+        // 用 InIReader 的 "[OriginSetting]" 段持久化，浏览器端落在 IndexedDB。
+        private static readonly Dictionary<int, bool> _originSettingState = new Dictionary<int, bool>();
+        private static readonly Dictionary<int, int> _originSettingValue = new Dictionary<int, int>();
+
+        public static bool GetOriginSettingState(int key, bool defaultValue = false)
+        {
+            if (_originSettingState.TryGetValue(key, out bool value))
+            {
+                return value;
+            }
+
+            return Reader.ReadBoolean("OriginSetting", key.ToString(), defaultValue);
+        }
+
+        public static void SetOriginSettingState(int key, bool value)
+        {
+            _originSettingState[key] = value;
+            Reader.Write("OriginSetting", key.ToString(), value);
+        }
+
+        public static int GetOriginSettingValue(int key, int defaultValue = 0)
+        {
+            if (_originSettingValue.TryGetValue(key, out int value))
+            {
+                return value;
+            }
+
+            return Reader.ReadInt32("OriginSetting", key.ToString() + "_V", defaultValue);
+        }
+
+        public static void SetOriginSettingValue(int key, int value)
+        {
+            _originSettingValue[key] = value;
+            Reader.Write("OriginSetting", key.ToString() + "_V", value);
+        }
+
     }
 
 

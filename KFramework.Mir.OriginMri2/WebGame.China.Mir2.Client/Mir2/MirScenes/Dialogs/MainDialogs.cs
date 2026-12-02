@@ -181,8 +181,8 @@ namespace Client.MirScenes.Dialogs
                 new Point(this.Size.Width - 115, 80), LanguageMgr.Get("SettingButtonHint"));
             SettingButton.Click += (o, e) =>
             {
-                if (!GameScene.Scene.OptionDialog.Visible) GameScene.Scene.OptionDialog.Show();
-                else GameScene.Scene.OptionDialog.Hide();
+                if (!GameScene.Scene.SystemSettingDialog.Visible) GameScene.Scene.SystemSettingDialog.Show();
+                else GameScene.Scene.SystemSettingDialog.Hide();
             };
 
             //拍卖
