@@ -26,6 +26,8 @@ namespace KFramework.MonoGameExtend
         public static SpriteBatch SpriteBatch { get; set; } = null;
         public static Game Game { get; set; } = null;
 
+        /// <summary>当前帧的 GameTime，由 Update/Draw 刷新，供无参生命周期的场景（如 KMainScene）读取。</summary>
+        public static GameTime CurrentGameTime { get; private set; }
 
         private static MetricsScreen _cacheMetricsScreen;
 
@@ -81,6 +83,7 @@ namespace KFramework.MonoGameExtend
 
         public static void Update(GameTime gameTime)
         {
+            CurrentGameTime = gameTime;
             KTime.From(gameTime);
 
             LinkedListNode<KSceneBase> mEntry = mSceneList.First;

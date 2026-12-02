@@ -106,6 +106,10 @@ namespace KFramework.MonoGame
 
         internal GraphicsMetrics _metrics;
 
+        // GC 统计基线：EndFrame 里用当前累计值减去上一帧基线，得到本帧回收次数与分配字节数。
+        private long _gcBaseline;
+        private long _gcAllocatedBaseline;
+
         /// <summary>
         /// 渲染统计快照，照 MonoGame 的 GraphicsDevice.Metrics。
         /// 每帧由 <see cref="EndFrame"/> 重置一次（照 MonoGame 在 Present 里重置），跨所有 SpriteBatch 批次累计。
@@ -306,7 +310,15 @@ namespace KFramework.MonoGame
         public void EndFrame()
         {
             Backend.EndFrame();
-            _metrics = new GraphicsMetrics();
+
+            long gcNow = System.GC.CollectionCount(0) + System.GC.CollectionCount(1) + System.GC.CollectionCount(2);
+            long allocatedNow = System.GC.GetTotalAllocatedBytes(precise: false);
+            GraphicsMetrics next = new GraphicsMetrics();
+            next._gcCount = gcNow - _gcBaseline;
+            next._gcAllocated = allocatedNow - _gcAllocatedBaseline;
+            _gcBaseline = gcNow;
+            _gcAllocatedBaseline = allocatedNow;
+            _metrics = next;
         }
 
         /// <summary>当前渲染后端名（"WebGL2" / "WebGPU" / "Canvas2D"）。</summary>

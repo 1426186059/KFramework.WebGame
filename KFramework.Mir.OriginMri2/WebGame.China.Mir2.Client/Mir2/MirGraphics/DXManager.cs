@@ -21,7 +21,6 @@ namespace Client.MirGraphics
         public static SlimDX.Direct3D9.Texture PoisonDotBackground;
         public static SlimDX.Direct3D9.Texture FloorTexture;
         public static SlimDX.Direct3D9.Surface FloorSurface;
-        public static int DPSCounter;
 
 
         public static Size FullScreenSize
@@ -301,7 +300,6 @@ void main()
             Batch.Draw(texture,
                 new KFramework.MonoGame.Rectangle((int)pos.X, (int)pos.Y, src.Width, src.Height),
                 src, color);
-            CMain.DPSCounter++;
         }
 
         public static void Draw(Texture2D texture, Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null)
@@ -310,7 +308,6 @@ void main()
             BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
             // 目标矩形按浮点传递，保留亚像素定位，消除缩放精灵的逐帧取整抖动。
             Batch.Draw(texture, destRect, sourceRect, color);
-            CMain.DPSCounter++;
         }
 
         public static void Draw(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, KFramework.MonoGame.Rectangle destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null)
@@ -318,7 +315,6 @@ void main()
             if (texture == null) return;
             BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color);
-            CMain.DPSCounter++;
         }
 
         public static void Draw(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, KFramework.MonoGame.Rectangle destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState, KFramework.MonoGame.SpriteEffects effects)
@@ -326,7 +322,6 @@ void main()
             if (texture == null) return;
             BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color, 0f, KFramework.MonoGame.Vector2.Zero, (KFramework.MonoGame.Vector2?)null, effects, 0f);
-            CMain.DPSCounter++;
         }
 
         /// <summary>带旋转的绘制：原始传奇飞行子弹(dir=4 精灵 + rotation 朝向目标)用。</summary>
@@ -338,7 +333,6 @@ void main()
             BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color, rotation, origin,
                        (KFramework.MonoGame.Vector2?)null, KFramework.MonoGame.SpriteEffects.None, 0f);
-            CMain.DPSCounter++;
         }
 
         /// <summary>浮点目标矩形版（含翻转）：用于缩放精灵的亚像素定位，避免整型取整导致的逐帧抖动。</summary>
@@ -348,7 +342,6 @@ void main()
             BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
             Batch.Draw(texture, destRect,
                 sourceRect, color, 0f, KFramework.MonoGame.Vector2.Zero, (KFramework.MonoGame.Vector2?)null, effects, 0f);
-            CMain.DPSCounter++;
         }
 
         /// <summary>用 UISampler（见该变量）绘制纹理，仅供放大的 UI 小图（角色立绘）平滑显示。
@@ -358,7 +351,6 @@ void main()
             if (texture == null) return;
             BeginSprite(GetUIMaterial(ResolveBlend(blendState)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color, 0f, KFramework.MonoGame.Vector2.Zero, (KFramework.MonoGame.Vector2?)null, effects, 0f);
-            CMain.DPSCounter++;
         }
 
         /// <summary>用调用方提供的材质绘制纹理（如 Mask.Alpha 遮罩材质）。
@@ -376,7 +368,6 @@ void main()
                 if (material.Effect != null) _appliedEffectVersion = _effectVersion;
             }
             Batch.Draw(texture, destRect, sourceRect, color, 0f, KFramework.MonoGame.Vector2.Zero, (KFramework.MonoGame.Vector2?)null, effects, 0f);
-            CMain.DPSCounter++;
         }
 
         public static void DrawOpaque(Texture2D texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, float opacity)

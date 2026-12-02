@@ -11,7 +11,7 @@ using MG = KFramework.MonoGame;
 namespace WebGame.Mir2.MonoGame.Client
 {
     // 浏览器端游戏主机：替代原 WinForms.Forms/CMain 窗体。
-    // 保留 Mir2 代码引用的静态成员（Time/Now/MPoint/Random/DPSCounter/BytesReceived/BytesSent...）
+    // 保留 Mir2 代码引用的静态成员（Time/Now/MPoint/Random/BytesReceived/BytesSent...）
     // 以及被 CMain.Instance 引用的"窗体"成员（Controls/ActiveControl/Close/...）。
     // 原 Program 入口类（Init/Frame/Step + 输入桥接）已并入本类。
     public partial class CMain
@@ -32,13 +32,6 @@ namespace WebGame.Mir2.MonoGame.Client
         public static Random Random = new Random();
         public static KeyBindSettings InputKeys = new KeyBindSettings();
         public static long BytesReceived, BytesSent;
-        public static int FPS;
-        public static long DC;
-        public static long SpriteCount;
-        private static long _fpsTime;
-        private static int _fps;
-        public static int DPS;
-        public static int DPSCounter;
         private static long _cleanTime;
         private static long _drawTime;
 
@@ -73,7 +66,6 @@ namespace WebGame.Mir2.MonoGame.Client
         public static bool Shift, Alt, Ctrl, Tilde, SpellTargetLock;
         public static MirControl HintBaseLabel;
         public static MirLabel HintTextLabel;
-        public static FPSDialog DebugDialog;
         public static string DebugText = "";
 
         // 进入游戏时的全屏加载蒙层：由 GameScene 触发创建，但【不挂在任何场景控件树下】，
@@ -179,7 +171,6 @@ namespace WebGame.Mir2.MonoGame.Client
                 if (IsDrawTime())
                 {
                     RenderEnvironment();
-                    UpdateFrameTime();
                 }
             }
             catch (Exception ex)
@@ -205,30 +196,6 @@ namespace WebGame.Mir2.MonoGame.Client
                 return true;
             }
             return false;
-        }
-
-        private static void UpdateFrameTime()
-        {
-            if (Time >= _fpsTime)
-            {
-                _fpsTime = Time + 1000;
-                FPS = _fps;
-                _fps = 0;
-
-                DPS = DPSCounter;
-                DPSCounter = 0;
-
-                // 每秒采样一次真实 Draw Call 数（与 FPS 同节奏），避免 debug 文本每帧跳动。
-                // 此时本帧 RenderEnvironment 已执行，Metrics.DrawCount 为本帧值。
-                DC = DXManager.GDevice != null ? DXManager.GDevice.Metrics.DrawCount : 0;
-                SpriteCount = DXManager.GDevice != null ? DXManager.GDevice.Metrics.SpriteCount : 0;
-
-                // 每秒（与 FPS/DC 同节奏）重建一次 debug 文本：字符串只在这里构建一次，
-                // 不再每帧分配，FPSDialog 仅在文本变化时重烘焙离屏纹理。
-                UpdateDebugDialogText();
-            }
-            else
-                _fps++;
         }
 
         // CMain.UpdateEnviroment()。
@@ -269,81 +236,8 @@ namespace WebGame.Mir2.MonoGame.Client
             for (int i = 0; i < MirAnimatedBase.Animations.Count; i++)
                 MirAnimatedBase.Animations[i].UpdateOffSet();
 
-            // CreateHintLabel() / CreateDebugLabel()（传奇客户端主机类的两个浮层）。
-            // 逐帧刷新：Hint 浮层跟随鼠标所在控件的 Hint 文本；Debug 浮层由 Settings.DebugMode（F12）开关，
-            // 两个浮层都无 Parent，由 MirScene.Draw() 在场景上屏之后单独 Draw（与 MirScene.cs:85-89 对应）。
+            // CreateHintLabel()：鼠标悬停控件的 Hint 浮层，无 Parent，由 MirScene.Draw() 单独绘制。
             CreateHintLabel();
-
-            if (Settings.DebugMode || Input_KeyBoard.GetKey(MG.Keys.Tab))
-                EnsureDebugDialog();
-            else if (DebugDialog != null)
-                HideDebugDialog();
-        }
-
-        // CMain.CreateDebugLabel() 收敛成独立 FPSDialog 控件。
-        // 文本构建只发生在 UpdateDebugDialogText()，由每秒采样点（UpdateFrameTime）与首次创建时调用，
-        // 因此不会每帧重建字符串（消除问题 B 的每帧分配 / GC 尖峰）；FPSDialog 自身走离屏纹理缓存，
-        // 文本不变时每帧只贴缓存纹理，不重绘文本。
-        private static void EnsureDebugDialog()
-        {
-            if (DebugDialog == null || DebugDialog.IsDisposed)
-            {
-                DebugDialog = new FPSDialog { Location = new Point(5, 5) };
-                UpdateDebugDialogText(); // 立即填一次，避免空窗
-            }
-        }
-
-        // 关闭 DebugMode（再按一次 F12）时销毁调试浮层，否则关掉后浮层会一直留在屏幕上。
-        private static void HideDebugDialog()
-        {
-            if (DebugDialog != null)
-            {
-                if (!DebugDialog.IsDisposed) DebugDialog.Dispose();
-                DebugDialog = null;
-            }
-        }
-
-        // 构建 debug 文本并交给 FPSDialog（其 Text setter 仅在文本变化时重烘焙离屏纹理）。
-        private static void UpdateDebugDialogText()
-        {
-            if (DebugDialog == null || DebugDialog.IsDisposed) return;
-
-            string text;
-
-            if (MirControl.MouseControl != null)
-            {
-                text = string.Format("FPS: {0}, DC: {1}, Sprites: {2}", FPS, DC, SpriteCount);
-
-                text += string.Format(", DPS: {0}", DPS);
-
-                text += string.Format(", Time: {0:HH:mm:ss UTC}", Now);
-
-                if (MirControl.MouseControl is MapControl)
-                    text += string.Format(", Co Ords: {0}", MapControl.MapLocation);
-
-                if (MirControl.MouseControl is MirImageControl)
-                    text += string.Format(", Control: {0}", MirControl.MouseControl.GetType().Name);
-
-                if (MirScene.ActiveScene is GameScene)
-                    text += string.Format(", Objects: {0}", MapControl.Objects.Count);
-
-                if (MirScene.ActiveScene is GameScene && !string.IsNullOrEmpty(DebugText))
-                    text += string.Format(", Debug: {0}", DebugText);
-
-                text += MapObject.MouseObject != null
-                    ? string.Format(", Target: {0}", MapObject.MouseObject.Name)
-                    : string.Format(", Target: none");
-            }
-            else
-                text = string.Format("FPS: {0}, DC: {1}, Sprites: {2}", FPS, DC, SpriteCount);
-
-            text += string.Format(", Ping: {0}", PingTime);
-
-            text += string.Format(", Sent: {0}, Received: {1}", Functions.ConvertByteSize(BytesSent), Functions.ConvertByteSize(BytesReceived));
-
-            text += string.Format(", CLC: {0}", DXManager.ControlList.Count(x => !x.IsDisposed));
-
-            DebugDialog.Text = text;
         }
 
         // CMain.CreateHintLabel()：鼠标悬停控件的 Hint 浮层。
@@ -522,9 +416,7 @@ namespace WebGame.Mir2.MonoGame.Client
             if (e.KeyCode == Keys.Backquote) Tilde = true;
             if (e.KeyCode == Keys.F12)
             {
-                // 原版：Settings.DebugMode 取反，浮层由 UpdateEnviroment 里的 EnsureDebugDialog 维护，
                 Settings.DebugMode = !Settings.DebugMode;
-                if (!Settings.DebugMode) HideDebugDialog();
                 return;
             }
             try

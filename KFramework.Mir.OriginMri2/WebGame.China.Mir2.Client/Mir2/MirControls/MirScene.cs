@@ -41,9 +41,6 @@ namespace Client.MirControls
 
             DrawControl();
 
-            if (CMain.DebugDialog != null && !CMain.DebugDialog.IsDisposed)
-                CMain.DebugDialog.Draw();
-
             if (CMain.HintBaseLabel != null && !CMain.HintBaseLabel.IsDisposed)
                 CMain.HintBaseLabel.Draw();
 

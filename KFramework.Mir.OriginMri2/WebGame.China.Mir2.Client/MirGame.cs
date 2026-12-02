@@ -8,7 +8,7 @@ namespace WebGame.Mir2.MonoGame.Client
     /// KFramework.MonoGame 宿主：取代原 WinForms.Forms/CMain 窗体与旧 main.js 的 rAF 循环。
     /// 构造里会把 JSBind_GameHost.Current 指向本实例，并由 KFramework.TSEngine 的 jsengine/main.js
     /// 经 requestAnimationFrame 每帧回调 JSBind_GameHost.Frame → Game.TickFrame。
-    /// 每帧：Update 跑输入/声音延迟；Draw 跑 CMain.Loop（网络收发包 + 场景逻辑 + DXManager 渲染 + 纹理回收）。
+    /// 本类只管宿主与启动 KMainScene；CMain 的初始化和每帧 Update/Draw 已收敛到 KMainScene 生命周期里。
     /// 采用非固定步长（IsFixedTimeStep=false），保证每帧都渲染（Mir2 自绘，避免跳帧）。
     /// </summary>
     public sealed class MirGame : Game
@@ -29,18 +29,8 @@ namespace WebGame.Mir2.MonoGame.Client
 
         protected override async Task LoadContentAsync()
         {
+            // CMain 的初始化与主循环已收敛到 KMainScene（场景加载时自动 InitAsync）。
             await KSceneMgr.SetMainSceneAsync(new KMainScene()).ConfigureAwait(false);
-            await CMain.InitAsync().ConfigureAwait(false);
-        }
-
-        protected override void Update(GameTime gameTime)
-        {
-            CMain.Update(gameTime);
-        }
-
-        protected override void Draw(GameTime gameTime)
-        {
-            CMain.Draw();
         }
     }
 }
