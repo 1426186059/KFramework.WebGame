@@ -2,7 +2,16 @@
 // GameName（正则派生）与 Stats（tooltip 11 项子集）语义与 Table 不同，保留为自有字段。
 public class ClientMonsterInfoRunItem
 {
-    public MonsterInfoTable Info { get; set; } = new MonsterInfoTable();
+    public MonsterInfoTable Info { get; private set; }
+
+    public ClientMonsterInfoRunItem(MonsterInfoTable info)
+    {
+        if (info == null)
+        {
+            throw new System.InvalidOperationException("ClientMonsterInfoRunItem 需要有效的 MonsterInfoTable。");
+        }
+        Info = info;
+    }
 
     public string GameName = string.Empty;
     public Stats Stats = new Stats();

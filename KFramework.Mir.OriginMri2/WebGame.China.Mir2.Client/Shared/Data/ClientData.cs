@@ -409,7 +409,7 @@ public class ClientMovementInfo
 // 与服务端 NPCInfoRunItem 同构：静态配置只读转发 NPCInfoTable，运行期数据（ObjectID/Icon）自有。
 public class ClientNPCInfoRunItem
 {
-    public NPCInfoTable Info { get; set; } = new NPCInfoTable();
+    public NPCInfoTable Info { get; private set; }
 
     // 运行期字段（Table 中没有）。
     public uint ObjectID;
@@ -426,26 +426,38 @@ public class ClientNPCInfoRunItem
     public int BigMapIcon { get { return Info.BigMapIcon; } }
     public bool CanTeleportTo { get { return Info.CanTeleportTo; } }
 
-    public ClientNPCInfoRunItem() { }
+    public ClientNPCInfoRunItem(NPCInfoTable info)
+    {
+        if (info == null)
+        {
+            throw new System.InvalidOperationException("ClientNPCInfoRunItem 需要有效的 NPCInfoTable。");
+        }
+        Info = info;
+    }
 
     public ClientNPCInfoRunItem(BinaryReader reader)
     {
-        // ClientMapInfo 内嵌的 NPC 列表仍需读写二进制（地图包链路），这里把读入的数据放回 Table。
-        Info = new NPCInfoTable
-        {
-            Index = reader.ReadInt32(),
-            FileName = reader.ReadString(),
-            Name = reader.ReadString(),
-            MapIndex = reader.ReadInt32(),
-            Location = new ExcelTableVector2Int(reader.ReadInt32(), reader.ReadInt32()),
-            Image = reader.ReadUInt16(),
-            Rate = reader.ReadUInt16(),
-            ShowOnBigMap = reader.ReadBoolean(),
-            BigMapIcon = reader.ReadInt32(),
-        };
+        // 二进制只用来取 NPC Index 和运行期字段；静态配置一律按 Index 查本地表，绝不手动 new Table。
+        int index = reader.ReadInt32();
+        reader.ReadString(); // FileName（配置表数据，忽略）
+        reader.ReadString(); // Name
+        reader.ReadInt32();  // MapIndex
+        reader.ReadInt32();  // Location.X
+        reader.ReadInt32();  // Location.Y
+        reader.ReadUInt16(); // Image
+        reader.ReadUInt16(); // Rate
+        reader.ReadBoolean();// ShowOnBigMap
+        reader.ReadInt32();  // BigMapIcon
+
         ObjectID = reader.ReadUInt32();
         Icon = reader.ReadInt32();
-        CanTeleportTo = Info.CanTeleportTo = reader.ReadBoolean();
+        reader.ReadBoolean(); // CanTeleportTo（配置表数据，忽略）
+
+        if (!ExcelTableMgr.TryGetNPC(index, out NPCInfoTable info))
+        {
+            throw new System.InvalidOperationException($"本地 NPCInfo.json 缺少 NPC 配置 ID={index}，无法构造 ClientNPCInfoRunItem。");
+        }
+        Info = info;
 
         if (Icon == 0 && BigMapIcon != 0)
         {
@@ -515,7 +527,7 @@ public class ClientMapInfo
 // 派生的对话文本/奖励列表与运行期 NPC ObjectID 自有（Table 无这些字段）。
 public class ClientQuestInfoRunItem
 {
-    public QuestInfoTable Info { get; set; } = new QuestInfoTable();
+    public QuestInfoTable Info { get; private set; }
 
     // 运行期字段（Table 中没有）。
     public uint StartNpcObjectID;
@@ -560,7 +572,14 @@ public class ClientQuestInfoRunItem
         }
     }
 
-    public ClientQuestInfoRunItem() { }
+    public ClientQuestInfoRunItem(QuestInfoTable info)
+    {
+        if (info == null)
+        {
+            throw new System.InvalidOperationException("ClientQuestInfoRunItem 需要有效的 QuestInfoTable。");
+        }
+        Info = info;
+    }
 
     public QuestIcon GetQuestIcon(bool taken = false, bool completed = false)
     {

@@ -57,9 +57,8 @@ namespace Client.MirScenes
 
             string[] rewardParts = (q.reward ?? string.Empty).Split('#', 2);
             // 静态字段全部只读转发 Info（见 ClientQuestInfoRunItem），这里只填派生字段与运行期初值。
-            var result = new ClientQuestInfoRunItem
+            var result = new ClientQuestInfoRunItem(q)
             {
-                Info = q,
                 StartNpcName = q.fnpcName ?? string.Empty,
                 Description = SplitLines(q.tip3),
                 TaskDescription = SplitLines(string.IsNullOrEmpty(q.goalinfo) ? q.completeinfo : q.goalinfo),
@@ -103,9 +102,8 @@ namespace Client.MirScenes
                 tooltipStats[Stat.MinSC] = source[Stat.MinSC];
                 tooltipStats[Stat.MaxSC] = source[Stat.MaxSC];
 
-                return new ClientMonsterInfoRunItem
+                return new ClientMonsterInfoRunItem(m)
                 {
-                    Info = m,
                     GameName = System.Text.RegularExpressions.Regex.Replace(m.Name ?? string.Empty, @"[\d-]", string.Empty),
                     Stats = tooltipStats,
                 };
@@ -117,9 +115,8 @@ namespace Client.MirScenes
         private static ClientNPCInfoRunItem BuildNPCInfo(int index)
         {
             if (!ExcelTableMgr.TryGetNPC(index, out NPCInfoTable n)) return null;
-            return new ClientNPCInfoRunItem
+            return new ClientNPCInfoRunItem(n)
             {
-                Info = n,
                 Icon = n.BigMapIcon,
             };
         }
