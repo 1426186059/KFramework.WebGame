@@ -7,12 +7,12 @@ namespace KFramework.MonoGameExtend
     /// <summary>
     /// 调试用渲染统计浮层。
     /// <para>
-    /// 默认只显示 FPS；按 <b>Tab</b> 展开显示完整的 <see cref="GraphicsMetrics"/>
+    /// 按 <b>Tab</b> 在三态间循环：只显示 FPS / 展开显示完整的 <see cref="GraphicsMetrics"/> / 隐藏。
     /// （计数由 <see cref="GraphicsDevice.Metrics"/> 提供，整帧累计、帧末重置）。
     /// </para>
     /// <para>
-    /// 文本刷新间隔默认 0.5s：按 <b>+</b>/<b>-</b> 以 0.05s 步长在 0~1s 间调节（0 = 每帧刷新），
-    /// 按 <b>~</b> 切回默认 0.5s。
+    /// 文本刷新间隔默认 0.5s：小键盘 <b>+</b>/<b>-</b> 以 0.1s 步长在 0~1s 间调节（0 = 每帧刷新），
+    /// 按 Tab 切回默认 0.5s。
     /// </para>
     /// </summary>
     public class MetricsScreen : KWidget, KDrawable
@@ -85,7 +85,7 @@ namespace KFramework.MonoGameExtend
             // Tab 在"只显示 FPS"与"展开全部 GraphicsMetrics"之间切换。
             if (Input_KeyBoard.GetKeyDown(Keys.Tab))
             {
-                ++nShowState %= 3;
+                nShowState = (EShowState)(((int)nShowState + 1) % 3);
                 mRefreshInterval = 0.5f;
             }
             else if (Input_KeyBoard.GetKeyDown(Keys.NumpadAdd))
@@ -107,20 +107,20 @@ namespace KFramework.MonoGameExtend
 
                 if (nShowState == EShowState.Show)
                 {
+                    mImage.Size = new Vector2(NarrowWidth, 30);
                     mLable.Text = $"FPS: {nFPS}";
                 }
                 else if (nShowState == EShowState.ShowFull)
                 {
-                    mLable.Text = $"FPS: {nFPS}   Screen: {KSceneMgr.Game.GraphicsDevice.Viewport.Bounds.Size}\n{mMetrics}"
+                    mImage.Size = new Vector2(FullWidth, FullHeight);
+                    mLable.Text = $"FPS: {nFPS}   Screen: {KSceneMgr.Game.GraphicsDevice.Viewport.Bounds.Size}\n{mMetrics}";
                 }
                 else
                 {
+                    mImage.Size = Vector2.Zero;
                     mLable.Text = string.Empty;
                 }
 
-                // 背景条跟着展开状态换尺寸（只在真的变了时赋值，免得每帧触发无谓的重建）。
-                Vector2 want = mShowFull ? new Vector2(FullWidth, FullHeight) : new Vector2(NarrowWidth, 30);
-                if (mImage.Size != want) mImage.Size = want;
             }
         }
 
