@@ -24,7 +24,7 @@ namespace Client.MirScenes.Dialogs
         private const int PageH = 445;
 
         // 页签：与背包右侧竖排页签同款（com_btn_page0/1），间隔 70px。
-        private const int TabX = 776;
+        private const int TabX = 790;
         private const int TabFirstY = 50;
         private const int TabStepY = 70;
 
@@ -56,7 +56,7 @@ namespace Client.MirScenes.Dialogs
             var closeButton = new MirButton
             {
                 Parent = this,
-                Location = new Point(PanelW - 42, 8),
+                Location = new Point(790, 8),
                 Size = new Size(28, 28),
                 Sound = SoundList.ButtonA,
                 AtlasNameKey = "y_common-sheet#com_btn_close0",
@@ -88,7 +88,7 @@ namespace Client.MirScenes.Dialogs
                 // 选中态覆盖层：与背包 Bag1SelectButton 同款（com_btn_page1，白字，偏移 -5px，NotControl）。
                 var selected = new MirButton
                 {
-                    Location = new Point(tabLocation.X - 5, tabLocation.Y),
+                    Location = new Point(tabLocation.X, tabLocation.Y),
                     Parent = this,
                     Sound = SoundList.ButtonA,
                     AtlasNameKey = "y_common-sheet",
