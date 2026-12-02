@@ -14,14 +14,24 @@ public static class ProtoConv
     public static UserItem[] UserItemArray(System.Collections.Generic.IEnumerable<Web_Mir2.Shared.Protocol.PUserItemSlot> slots)
     {
         int length = 0;
-        foreach (var s in slots) if (s.Slot + 1 > length) length = s.Slot + 1;
+        foreach (var s in slots)
+        {
+            if (s.Slot + 1 > length)
+            {
+                length = s.Slot + 1;
+            }
+        }
         var result = new UserItem[length];
         foreach (var s in slots)
         {
-            if (s.Slot >= 0 && s.Slot < length) result[s.Slot] = ProtoBridge.FromProtoUserItem(s.Item);
+            if (s.Slot >= 0 && s.Slot < length)
+            {
+                result[s.Slot] = ProtoBridge.FromProtoUserItem(s.Item);
+            }
         }
         return result;
     }
+
 }
 
 public static class ProtoConvExtensions

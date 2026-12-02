@@ -105,14 +105,18 @@ namespace Client.MirScenes
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
-                QueuedAction action = new QueuedAction { Action = MirAction.Spell, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() };
-                action.Params.Add(p.Spell);
+                QueuedAction action = new QueuedAction {
+                    Action = MirAction.Spell, 
+                    Direction = (MirDirection)(p.Direction), 
+                    Location = (p.Location).ToDrawingPoint(), 
+                    Params = new List<object>() 
+                };
+                action.Params.Add((Spell)p.Spell);
                 action.Params.Add(p.TargetID);
-                action.Params.Add(p.Target);
+                action.Params.Add(p.Target.ToDrawingPoint());
                 action.Params.Add(p.Cast);
-                action.Params.Add(p.Level);
-                action.Params.Add(p.SecondaryTargetIDs);
-
+                action.Params.Add((byte)p.Level);
+                action.Params.Add(System.Linq.Enumerable.ToList(p.SecondaryTargetIDs));
                 ob.ActionFeed.Add(action);
             }
         }
@@ -605,10 +609,10 @@ namespace Client.MirScenes
                 }
 
                 action.Params.Add(p.TargetID);
-                action.Params.Add(p.Target);
-                action.Params.Add(p.Spell);
+                action.Params.Add(p.Target.ToDrawingPoint());
+                action.Params.Add((Spell)p.Spell);
                 action.Params.Add(new List<uint>());
-                action.Params.Add(p.Level);
+                action.Params.Add((byte)p.Level);
 
                 ob.ActionFeed.Add(action);
             }

@@ -121,8 +121,8 @@ namespace Client.MirScenes
                             }
                     }
                 }
-                action.Params.Add(p.Spell);
-                action.Params.Add(p.Level);
+                action.Params.Add((Spell)p.Spell);
+                action.Params.Add((byte)p.Level);
                 ob.ActionFeed.Add(action);
             }
         }
