@@ -63,17 +63,7 @@ namespace Client.MirScenes.Dialogs
                 Text = "场景缩放",
             };
 
-            var scaleBar = new MirProgressBar
-            {
-                Parent = panel,
-                Location = new Point(31, 277),
-                Size = new Size(555, 14),
-                AtlasNameKey = "y_common-sheet#set_jdtBg",
-                Minimum = 0f,
-                Maximum = 100f,
-                Value = Settings.GetOriginSettingValue(1185, 52),
-            };
-            scaleBar.Fill.AtlasNameKey = "y_common-sheet#set_jdt";
+            CreateJiChuSlider(panel, new Point(25, 274), 572, 1185, 52, "场景缩放");
 
             // 背景音量：txt1 x=31 y=314；slider x=25 y=334 w=282。
             new MirLabel
@@ -99,12 +89,9 @@ namespace Client.MirScenes.Dialogs
             };
             CreateJiChuSlider(panel, new Point(317, 334), 282, 1163, 100, "特效音量");
 
-            // 底部按钮（gameEui：btn0 x48 y384；btn2 x598 y384；btn5/6/7 x598 y252/296/340）。
+            // 底部按钮（gameEui：btn0 x48 y384；btn2 x598 y384）。
             CreateJiChuButton(panel, "礼包码兑换", new Point(48, 384), () => { });
             CreateJiChuButton(panel, "切换角色", new Point(598, 384), () => { });
-            CreateJiChuButton(panel, "注销账号", new Point(598, 252), () => { });
-            CreateJiChuButton(panel, "用户隐私协议", new Point(598, 296), () => { });
-            CreateJiChuButton(panel, "用户注册协议", new Point(598, 340), () => { });
         }
 
         private void CreateJiChuSlider(MirControl panel, Point pos, int width, int key, int defaultValue, string label)
@@ -134,6 +121,7 @@ namespace Client.MirScenes.Dialogs
             btn.Label.Text = text;
             btn.Label.ForeColour = CommonColor.White;
             btn.Label.OutLine = true;
+            btn.CenterText = true;
             btn.Click += (o, e) => onClick();
         }
 
