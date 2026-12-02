@@ -1,0 +1,653 @@
+syntax = "proto3";
+option csharp_namespace = "Web_Mir2.Shared.Protocol.Client";
+import "Proto/models.proto";
+
+// auto-generated; do not edit by hand.
+
+message ClientVersion {
+  bytes VersionHash = 1;
+}
+
+message Disconnect {
+}
+
+message KeepAlive {
+  int64 Time = 1;
+}
+
+message NewAccount {
+  string AccountID = 1;
+  string Password = 2;
+  int64 BirthDate = 3;
+  string UserName = 4;
+  string SecretQuestion = 5;
+  string SecretAnswer = 6;
+  string EMailAddress = 7;
+}
+
+message ChangePassword {
+  string AccountID = 1;
+  string CurrentPassword = 2;
+  string NewPassword = 3;
+}
+
+message UnlockStorage {
+  string Password = 1;
+}
+
+message SetStoragePassword {
+  string CurrentPassword = 1;
+  string NewPassword = 2;
+}
+
+message RemoveStoragePassword {
+  string CurrentPassword = 1;
+}
+
+message Login {
+  string AccountID = 1;
+  string Password = 2;
+}
+
+message NewCharacter {
+  string Name = 1;
+  int32 Gender = 2;
+  int32 Class = 3;
+}
+
+message DeleteCharacter {
+  int32 CharacterIndex = 1;
+}
+
+message StartGame {
+  int32 CharacterIndex = 1;
+}
+
+message LogOut {
+}
+
+message Turn {
+  int32 Direction = 1;
+}
+
+message Walk {
+  int32 Direction = 1;
+}
+
+message Run {
+  int32 Direction = 1;
+}
+
+message Chat {
+  string Message = 1;
+  repeated PChatItem LinkedItems = 2;
+  int32 Type = 3;
+  uint32 PrivateChatTargetId = 4;
+}
+
+message GMCommand {
+  string Message = 1;
+}
+
+message SortInventory {
+}
+
+message MoveItem {
+  int32 Grid = 1;
+}
+
+message StoreItem {
+}
+
+message DepositRefineItem {
+}
+
+message RetrieveRefineItem {
+}
+
+message RefineCancel {
+}
+
+message RefineItem {
+  uint64 UniqueID = 1;
+}
+
+message CheckRefine {
+  uint64 UniqueID = 1;
+}
+
+message ReplaceWedRing {
+  uint64 UniqueID = 1;
+}
+
+message DepositTradeItem {
+}
+
+message RetrieveTradeItem {
+}
+
+message TakeBackItem {
+}
+
+message MergeItem {
+}
+
+message EquipItem {
+  int32 Grid = 1;
+  uint64 UniqueID = 2;
+  int32 To = 3;
+}
+
+message RemoveItem {
+  int32 Grid = 1;
+  uint64 UniqueID = 2;
+  int32 To = 3;
+}
+
+message RemoveSlotItem {
+  int32 Grid = 1;
+  int32 GridTo = 2;
+  uint64 UniqueID = 3;
+  int32 To = 4;
+  uint64 FromUniqueID = 5;
+}
+
+message SplitItem {
+  int32 Grid = 1;
+  uint64 UniqueID = 2;
+  int32 Count = 3;
+}
+
+message UseItem {
+  uint64 UniqueID = 1;
+  int32 Grid = 2;
+}
+
+message DropItem {
+  uint64 UniqueID = 1;
+  int32 Count = 2;
+}
+
+message DropGold {
+  uint32 Amount = 1;
+}
+
+message PickUp {
+}
+
+message Inspect {
+  uint32 ObjectID = 1;
+  bool Ranking = 2;
+}
+
+message Observe {
+  string Name = 1;
+}
+
+message ChangeAMode {
+  int32 Mode = 1;
+}
+
+message ChangePMode {
+  int32 Mode = 1;
+}
+
+message ChangeTrade {
+  bool AllowTrade = 1;
+}
+
+message RangeAttack {
+  int32 Direction = 1;
+  Point Location = 2;
+  uint32 TargetID = 3;
+  Point TargetLocation = 4;
+}
+
+message Harvest {
+  int32 Direction = 1;
+}
+
+message CallNPC {
+  uint32 ObjectID = 1;
+  string Key = 2;
+}
+
+message BuyItem {
+  uint64 ItemIndex = 1;
+  int32 Count = 2;
+  int32 Type = 3;
+}
+
+message SellItem {
+  uint64 UniqueID = 1;
+  int32 Count = 2;
+}
+
+message CraftItem {
+  uint64 UniqueID = 1;
+  int32 Count = 2;
+  repeated int32 Slots = 3;
+}
+
+message RepairItem {
+  uint64 UniqueID = 1;
+}
+
+message BuyItemBack {
+  uint64 UniqueID = 1;
+  int32 Count = 2;
+}
+
+message SRepairItem {
+  uint64 UniqueID = 1;
+}
+
+message RequestMapInfo {
+  int32 MapIndex = 1;
+}
+
+message TeleportToNPC {
+  uint32 ObjectID = 1;
+}
+
+message TeleportToQuestTarget {
+  uint32 MapIndex = 1;
+  int32 X = 2;
+  int32 Y = 3;
+  uint32 MonsterIndex = 4;
+}
+
+message SearchMap {
+  string Text = 1;
+}
+
+message MagicKey {
+  int32 Spell = 1;
+}
+
+message UseSkill {
+  int32 Spell = 1;
+  int32 Direction = 2;
+  uint32 TargetID = 3;
+  Point Location = 4;
+  uint32 ObjectID = 5;
+  bool SpellTargetLock = 6;
+}
+
+message SwitchGroup {
+  bool AllowGroup = 1;
+}
+
+message AddMember {
+  string Name = 1;
+}
+
+message DelMember {
+  string Name = 1;
+}
+
+message GroupInvite {
+  bool AcceptInvite = 1;
+}
+
+message MarriageRequest {
+}
+
+message MarriageReply {
+  bool AcceptInvite = 1;
+}
+
+message ChangeMarriage {
+}
+
+message DivorceRequest {
+}
+
+message DivorceReply {
+  bool AcceptInvite = 1;
+}
+
+message AddMentor {
+  string Name = 1;
+}
+
+message MentorReply {
+  bool AcceptInvite = 1;
+}
+
+message AllowMentor {
+}
+
+message CancelMentor {
+}
+
+message TradeReply {
+  bool AcceptInvite = 1;
+}
+
+message TradeRequest {
+}
+
+message TradeGold {
+  uint32 Amount = 1;
+}
+
+message TradeConfirm {
+  bool Locked = 1;
+}
+
+message TradeCancel {
+}
+
+message TownRevive {
+}
+
+message SpellToggle {
+  int32 Spell = 1;
+  int32 canUse = 2;
+}
+
+message ConsignItem {
+  uint64 UniqueID = 1;
+  uint32 Price = 2;
+  int32 Type = 3;
+}
+
+message GuildTerritoryPage {
+  int32 Page = 1;
+}
+
+message PurchaseGuildTerritory {
+  string Owner = 1;
+}
+
+message MarketSearch {
+  string Match = 1;
+  int32 Type = 2;
+  bool Usermode = 3;
+  int32 MinShape = 4;
+  int32 MarketType = 5;
+}
+
+message MarketRefresh {
+}
+
+message MarketPage {
+  int32 Page = 1;
+}
+
+message MarketBuy {
+  uint64 AuctionID = 1;
+  uint32 BidPrice = 2;
+}
+
+message MarketSellNow {
+  uint64 AuctionID = 1;
+}
+
+message MarketGetBack {
+  int32 Mode = 1;
+  uint64 AuctionID = 2;
+}
+
+message RequestUserName {
+  uint32 UserID = 1;
+}
+
+message RequestChatItem {
+  uint64 ChatItemID = 1;
+}
+
+message EditGuildMember {
+  int32 ChangeType = 1;
+  int32 RankIndex = 2;
+  string Name = 3;
+  string RankName = 4;
+}
+
+message EditGuildNotice {
+  repeated string notice = 1;
+}
+
+message GuildInvite {
+  bool AcceptInvite = 1;
+}
+
+message RequestGuildInfo {
+  int32 Type = 1;
+}
+
+message GuildNameReturn {
+  string Name = 1;
+}
+
+message GuildWarReturn {
+  string Name = 1;
+}
+
+message GuildStorageGoldChange {
+  int32 Type = 1;
+  uint32 Amount = 2;
+}
+
+message GuildStorageItemChange {
+  int32 Type = 1;
+}
+
+message EquipSlotItem {
+  int32 Grid = 1;
+  uint64 UniqueID = 2;
+  int32 To = 3;
+  int32 GridTo = 4;
+  uint64 ToUniqueID = 5;
+}
+
+message FishingCast {
+  bool CastOut = 1;
+}
+
+message FishingChangeAutocast {
+  bool AutoCast = 1;
+}
+
+message AcceptQuest {
+  uint32 NPCIndex = 1;
+  int32 QuestIndex = 2;
+  bool Navigate = 3;
+}
+
+message TrackQuest {
+  int32 QuestIndex = 1;
+  bool Track = 2;
+}
+
+message QuestCmd {
+  int32 Action = 1;
+  int32 QuestIndex = 2;
+}
+
+message FinishQuest {
+  int32 QuestIndex = 1;
+}
+
+message ShareQuest {
+  int32 QuestIndex = 1;
+}
+
+message AcceptReincarnation {
+}
+
+message CancelReincarnation {
+}
+
+message CombineItem {
+  int32 Grid = 1;
+}
+
+message AwakeningNeedMaterials {
+  uint64 UniqueID = 1;
+  int32 Type = 2;
+}
+
+message AwakeningLockedItem {
+  uint64 UniqueID = 1;
+  bool Locked = 2;
+}
+
+message Awakening {
+  uint64 UniqueID = 1;
+  int32 Type = 2;
+  uint32 PositionIdx = 3;
+}
+
+message DisassembleItem {
+  uint64 UniqueID = 1;
+}
+
+message DowngradeAwakening {
+  uint64 UniqueID = 1;
+}
+
+message ResetAddedItem {
+  uint64 UniqueID = 1;
+}
+
+message SendMail {
+  string Name = 1;
+  string Message = 2;
+  uint32 Gold = 3;
+  repeated uint64 ItemsIdx = 4;
+  bool Stamped = 5;
+}
+
+message ReadMail {
+  uint64 MailID = 1;
+}
+
+message CollectParcel {
+  uint64 MailID = 1;
+}
+
+message DeleteMail {
+  uint64 MailID = 1;
+}
+
+message LockMail {
+  uint64 MailID = 1;
+  bool Lock = 2;
+}
+
+message MailLockedItem {
+  uint64 UniqueID = 1;
+  bool Locked = 2;
+}
+
+message MailCost {
+  uint32 Gold = 1;
+  repeated uint64 ItemsIdx = 2;
+  bool Stamped = 3;
+}
+
+message RequestIntelligentCreatureUpdates {
+  bool Update = 1;
+}
+
+message UpdateIntelligentCreature {
+  PClientIntelligentCreature Creature = 1;
+  bool SummonMe = 2;
+  bool UnSummonMe = 3;
+  bool ReleaseMe = 4;
+}
+
+message IntelligentCreaturePickup {
+  bool MouseMode = 1;
+  Point Location = 2;
+}
+
+message AddFriend {
+  string Name = 1;
+  bool Blocked = 2;
+}
+
+message RemoveFriend {
+  int32 CharacterIndex = 1;
+}
+
+message RefreshFriends {
+}
+
+message AddMemo {
+  int32 CharacterIndex = 1;
+  string Memo = 2;
+}
+
+message GuildBuffUpdate {
+  int32 Action = 1;
+  int32 Id = 2;
+}
+
+message GameshopBuy {
+  int32 GIndex = 1;
+  int32 Quantity = 2;
+  int32 PType = 3;
+}
+
+message NPCConfirmInput {
+  uint32 NPCID = 1;
+  string PageName = 2;
+  string Value = 3;
+}
+
+message ReportIssue {
+  bytes Image = 1;
+  int32 ImageSize = 2;
+  int32 ImageChunk = 3;
+  string Message = 4;
+}
+
+message GetRanking {
+  int32 RankType = 1;
+  int32 RankIndex = 2;
+  bool OnlineOnly = 3;
+}
+
+message Opendoor {
+  int32 DoorIndex = 1;
+}
+
+message GetRentedItems {
+}
+
+message ItemRentalRequest {
+}
+
+message ItemRentalFee {
+  uint32 Amount = 1;
+}
+
+message ItemRentalPeriod {
+  uint32 Days = 1;
+}
+
+message DepositRentalItem {
+}
+
+message RetrieveRentalItem {
+}
+
+message CancelItemRental {
+}
+
+message ItemRentalLockFee {
+}
+
+message ItemRentalLockItem {
+}
+
+message ConfirmItemRental {
+}
+
+message DeleteItem {
+  uint64 UniqueID = 1;
+  int32 Count = 2;
+}

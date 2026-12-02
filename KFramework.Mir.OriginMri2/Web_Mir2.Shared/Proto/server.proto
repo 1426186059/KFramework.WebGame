@@ -1,0 +1,1396 @@
+syntax = "proto3";
+option csharp_namespace = "Web_Mir2.Shared.Protocol.Server";
+import "Proto/models.proto";
+
+// auto-generated; do not edit by hand.
+
+message KeepAlive {
+  int64 Time = 1;
+}
+
+message Connected {
+}
+
+message ClientVersion {
+  int32 Result = 1;
+}
+
+message Disconnect {
+  int32 Reason = 1;
+}
+
+message NewAccount {
+  int32 Result = 1;
+}
+
+message ChangePassword {
+  int32 Result = 1;
+}
+
+message ChangePasswordBanned {
+  string Reason = 1;
+  int64 ExpiryDate = 2;
+}
+
+message StorageUnlockResult {
+  int32 Result = 1;
+  bool HasPassword = 2;
+}
+
+message StoragePasswordResult {
+  int32 Result = 1;
+  bool Removing = 2;
+  bool HasPassword = 3;
+  int64 LastSetTime = 4;
+}
+
+message Login {
+  int32 Result = 1;
+}
+
+message LoginBanned {
+  string Reason = 1;
+  int64 ExpiryDate = 2;
+}
+
+message LoginSuccess {
+  repeated PSelectInfo Characters = 1;
+}
+
+message NewCharacter {
+  int32 Result = 1;
+}
+
+message NewCharacterSuccess {
+  PSelectInfo CharInfo = 1;
+}
+
+message DeleteCharacter {
+  int32 Result = 1;
+}
+
+message DeleteCharacterSuccess {
+  int32 CharacterIndex = 1;
+}
+
+message StartGame {
+  int32 Result = 1;
+  int32 Resolution = 2;
+}
+
+message StartGameBanned {
+  string Reason = 1;
+  int64 ExpiryDate = 2;
+}
+
+message StartGameDelay {
+  int64 Milliseconds = 1;
+}
+
+message MapInformation {
+  int32 MapIndex = 1;
+  string FileName = 2;
+  string Title = 3;
+  int32 Lights = 4;
+  int32 MapDarkLight = 5;
+  int32 WeatherParticles = 6;
+}
+
+message NewMapInfo {
+  int32 MapIndex = 1;
+  PClientMapInfo Info = 2;
+}
+
+message WorldMapSetupInfo {
+  PWorldMapSetup Setup = 1;
+  int32 TeleportToNPCCost = 2;
+}
+
+message SearchMapResult {
+  int32 MapIndex = 1;
+  uint32 NPCIndex = 2;
+}
+
+message UserInformation {
+  uint32 ObjectID = 1;
+  uint32 RealId = 2;
+  string Name = 3;
+  string GuildName = 4;
+  string GuildRank = 5;
+  uint32 NameColour = 6;
+  int32 Class = 7;
+  int32 Gender = 8;
+  int32 Level = 9;
+  Point Location = 10;
+  int32 Direction = 11;
+  int32 Hair = 12;
+  int32 LevelEffects = 13;
+  uint32 SExp = 14;
+  bool HasExpandedStorage = 15;
+  bool HasStoragePassword = 16;
+  bool RequireStoragePassword = 17;
+  int64 StoragePasswordLastSet = 18;
+  int64 ExpandedStorageExpiryTime = 19;
+  repeated PClientMagic Magics = 20;
+  repeated PClientIntelligentCreature IntelligentCreatures = 21;
+  int32 SummonedCreatureType = 22;
+  bool CreatureSummoned = 23;
+  bool AllowObserve = 24;
+  bool Observer = 25;
+}
+
+message UserSlotsRefresh {
+}
+
+message UserLocation {
+  Point Location = 1;
+  int32 Direction = 2;
+}
+
+message ObjectPlayer {
+  uint32 ObjectID = 1;
+  string Name = 2;
+  string GuildName = 3;
+  string GuildRankName = 4;
+  uint32 NameColour = 5;
+  int32 Class = 6;
+  int32 Gender = 7;
+  int32 Level = 8;
+  Point Location = 9;
+  int32 Direction = 10;
+  int32 Hair = 11;
+  int32 Light = 12;
+  int32 Poison = 13;
+  int32 Effect = 14;
+  int32 WingEffect = 15;
+  bool Extra = 16;
+  int32 MountType = 17;
+  bool RidingMount = 18;
+  bool Fishing = 19;
+  int32 TransformType = 20;
+  uint32 ElementOrbEffect = 21;
+  uint32 ElementOrbLvl = 22;
+  uint32 ElementOrbMax = 23;
+  int32 LevelEffects = 24;
+  int32 OriginArmourID = 25;
+  int32 OriginWeaponID = 26;
+  int32 OriginWingID = 27;
+  int32 OriginMountID = 28;
+  int32 OriginZhuangBanID = 29;
+  int32 OriginHuanWuID = 30;
+  int32 OriginFootID = 31;
+  int32 OriginTitleID = 32;
+  int32 OriginHuiJiID = 33;
+  int32 OriginZhenfaID = 34;
+  int32 OriginXuanGuangID = 35;
+  int32 OriginDouLiID = 36;
+  int32 OriginMianShaID = 37;
+  int32 OriginYuPeiID = 38;
+  int32 OriginXunZhangID = 39;
+  int32 OriginHuDunID = 40;
+  int32 OriginHuJianID = 41;
+  int32 OriginPiFengID = 42;
+  int32 OriginLiaoShangID = 43;
+  repeated int32 Buffs = 44;
+}
+
+message ObjectRemove {
+  uint32 ObjectID = 1;
+}
+
+message ObjectTurn {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+}
+
+message ObjectWalk {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+}
+
+message ObjectRun {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+}
+
+message Chat {
+  string Message = 1;
+  int32 Type = 2;
+}
+
+message ObjectChat {
+  uint32 ObjectID = 1;
+  string Text = 2;
+  int32 Type = 3;
+}
+
+message RefreshInventory {
+  repeated PUserItem Inventory = 1;
+}
+
+message NewChatItem {
+  PUserItem Item = 1;
+}
+
+message MoveItem {
+  int32 Grid = 1;
+  bool Success = 2;
+}
+
+message EquipItem {
+  int32 Grid = 1;
+  uint64 UniqueID = 2;
+  int32 To = 3;
+  bool Success = 4;
+}
+
+message MergeItem {
+  bool Success = 1;
+}
+
+message RemoveItem {
+  int32 Grid = 1;
+  uint64 UniqueID = 2;
+  int32 To = 3;
+  bool Success = 4;
+}
+
+message RemoveSlotItem {
+  int32 Grid = 1;
+  int32 GridTo = 2;
+  uint64 UniqueID = 3;
+  int32 To = 4;
+  bool Success = 5;
+}
+
+message TakeBackItem {
+  bool Success = 1;
+}
+
+message StoreItem {
+  bool Success = 1;
+}
+
+message DepositRefineItem {
+  bool Success = 1;
+}
+
+message RetrieveRefineItem {
+  bool Success = 1;
+}
+
+message RefineCancel {
+  bool Unlock = 1;
+}
+
+message RefineItem {
+  uint64 UniqueID = 1;
+}
+
+message DepositTradeItem {
+  bool Success = 1;
+}
+
+message RetrieveTradeItem {
+  bool Success = 1;
+}
+
+message SplitItem {
+  PUserItem Item = 1;
+  int32 Grid = 2;
+}
+
+message SplitItem1 {
+  int32 Grid = 1;
+  uint64 UniqueID = 2;
+  int32 Count = 3;
+  bool Success = 4;
+}
+
+message UseItem {
+  uint64 UniqueID = 1;
+  bool Success = 2;
+  int32 Grid = 3;
+}
+
+message DropItem {
+  uint64 UniqueID = 1;
+  int32 Count = 2;
+  bool Success = 3;
+}
+
+message PlayerUpdate {
+  uint32 ObjectID = 1;
+  int32 Light = 2;
+  int32 WingEffect = 3;
+}
+
+message PlayerInspect {
+  string Name = 1;
+  string GuildName = 2;
+  string GuildRank = 3;
+  repeated PUserItem Equipment = 4;
+  int32 Class = 5;
+  int32 Gender = 6;
+  int32 Hair = 7;
+  int32 Level = 8;
+  string LoverName = 9;
+  bool AllowObserve = 10;
+}
+
+message MarriageRequest {
+  string Name = 1;
+}
+
+message DivorceRequest {
+  string Name = 1;
+}
+
+message MentorRequest {
+  string Name = 1;
+  int32 Level = 2;
+}
+
+message TradeRequest {
+  string Name = 1;
+}
+
+message TradeAccept {
+  string Name = 1;
+}
+
+message TradeGold {
+  uint32 Amount = 1;
+}
+
+message TradeItem {
+  repeated PUserItem TradeItems = 1;
+}
+
+message TradeConfirm {
+}
+
+message TradeCancel {
+  bool Unlock = 1;
+}
+
+message LogOutSuccess {
+  repeated PSelectInfo Characters = 1;
+}
+
+message LogOutFailed {
+}
+
+message ReturnToLogin {
+}
+
+message TimeOfDay {
+  int32 Lights = 1;
+}
+
+message ChangeAMode {
+  int32 Mode = 1;
+}
+
+message ChangePMode {
+  int32 Mode = 1;
+}
+
+message ObjectItem {
+  uint32 ObjectID = 1;
+  string Name = 2;
+  uint32 NameColour = 3;
+  Point Location = 4;
+  int32 Image = 5;
+  int32 grade = 6;
+}
+
+message ObjectGold {
+  uint32 ObjectID = 1;
+  uint32 Gold = 2;
+  Point Location = 3;
+}
+
+message GainedItem {
+  PUserItem Item = 1;
+}
+
+message GainedGold {
+  uint32 Gold = 1;
+}
+
+message LoseGold {
+  uint32 Gold = 1;
+}
+
+message GainedCredit {
+  uint32 Credit = 1;
+}
+
+message LoseCredit {
+  uint32 Credit = 1;
+}
+
+message GainedLegendCoin {
+  uint32 LegendCoin = 1;
+}
+
+message LoseLegendCoin {
+  uint32 LegendCoin = 1;
+}
+
+message ObjectMonster {
+  uint32 ObjectID = 1;
+  string Name = 2;
+  uint32 NameColour = 3;
+  Point Location = 4;
+  int32 Image = 5;
+  int32 Direction = 6;
+  int32 Poison = 7;
+  int32 ExtraByte = 8;
+  int64 ShockTime = 9;
+  bool BindingShotCenter = 10;
+  uint32 MasterObjectId = 11;
+  int32 Rarity = 12;
+  repeated int32 Buffs = 13;
+}
+
+message ObjectAttack {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+  int32 Spell = 4;
+  int32 Level = 5;
+  int32 Type = 6;
+}
+
+message Struck {
+  uint32 AttackerID = 1;
+}
+
+message ObjectStruck {
+  uint32 ObjectID = 1;
+  uint32 AttackerID = 2;
+  Point Location = 3;
+  int32 Direction = 4;
+}
+
+message DamageIndicator {
+  int32 Damage = 1;
+  int32 Type = 2;
+  uint32 ObjectID = 3;
+  int32 DamageId = 4;
+}
+
+message DuraChanged {
+  uint64 UniqueID = 1;
+  int32 CurrentDura = 2;
+}
+
+message HealthChanged {
+}
+
+message DeleteItem {
+  uint64 UniqueID = 1;
+  int32 Count = 2;
+}
+
+message Death {
+  Point Location = 1;
+  int32 Direction = 2;
+}
+
+message ObjectDied {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+  int32 Type = 4;
+}
+
+message ColourChanged {
+  uint32 NameColour = 1;
+}
+
+message ObjectColourChanged {
+  uint32 ObjectID = 1;
+  uint32 NameColour = 2;
+}
+
+message ObjectGuildNameChanged {
+  uint32 ObjectID = 1;
+  string GuildName = 2;
+}
+
+message GainExperience {
+  uint32 Amount = 1;
+  uint32 ExtraExp = 2;
+  uint32 SExp = 3;
+}
+
+message LevelChanged {
+  int32 Level = 1;
+}
+
+message ObjectLeveled {
+  uint32 ObjectID = 1;
+}
+
+message ObjectHarvest {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+}
+
+message ObjectHarvested {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+}
+
+message ObjectNPC {
+  uint32 ObjectID = 1;
+  string Name = 2;
+  string NameUI = 3;
+  uint32 NameColour = 4;
+  int32 Image = 5;
+  uint32 Colour = 6;
+  Point Location = 7;
+  int32 Direction = 8;
+  int32 ConfigIndex = 9;
+  repeated int32 QuestIDs = 10;
+  float Scale = 11;
+}
+
+message NPCResponse {
+  repeated string Page = 1;
+  bool OpenQuestPanel = 2;
+}
+
+message ObjectHide {
+  uint32 ObjectID = 1;
+}
+
+message ObjectShow {
+  uint32 ObjectID = 1;
+}
+
+message Poisoned {
+  int32 Poison = 1;
+}
+
+message ObjectPoisoned {
+  uint32 ObjectID = 1;
+  int32 Poison = 2;
+}
+
+message MapChanged {
+  int32 MapIndex = 1;
+  string FileName = 2;
+  string Title = 3;
+  int32 Lights = 4;
+  Point Location = 5;
+  int32 Direction = 6;
+  int32 MapDarkLight = 7;
+  int32 Weather = 8;
+}
+
+message ObjectTeleportOut {
+  uint32 ObjectID = 1;
+  int32 Type = 2;
+}
+
+message ObjectTeleportIn {
+  uint32 ObjectID = 1;
+  int32 Type = 2;
+}
+
+message TeleportIn {
+}
+
+message NPCGoods {
+  repeated PUserItem List = 1;
+  float Rate = 2;
+  int32 Type = 3;
+  bool HideAddedStats = 4;
+  repeated int32 CurrencyTypes = 5;
+  repeated uint32 Prices = 6;
+}
+
+message NPCSell {
+}
+
+message NPCRepair {
+  float Rate = 1;
+}
+
+message NPCSRepair {
+  float Rate = 1;
+}
+
+message NPCRefine {
+  float Rate = 1;
+  bool Refining = 2;
+}
+
+message NPCCheckRefine {
+}
+
+message NPCCollectRefine {
+  bool Success = 1;
+}
+
+message NPCReplaceWedRing {
+  float Rate = 1;
+}
+
+message NPCStorage {
+}
+
+message SellItem {
+  uint64 UniqueID = 1;
+  int32 Count = 2;
+  bool Success = 3;
+}
+
+message RepairItem {
+  uint64 UniqueID = 1;
+}
+
+message ItemRepaired {
+  uint64 UniqueID = 1;
+}
+
+message ItemSlotSizeChanged {
+  uint64 UniqueID = 1;
+  int32 SlotSize = 2;
+}
+
+message ItemSealChanged {
+  uint64 UniqueID = 1;
+  int64 ExpiryDate = 2;
+}
+
+message NewMagic {
+  PClientMagic Magic = 1;
+}
+
+message RemoveMagic {
+  int32 PlaceId = 1;
+}
+
+message MagicLeveled {
+  uint32 ObjectID = 1;
+  int32 Spell = 2;
+  int32 Level = 3;
+  int32 Experience = 4;
+}
+
+message Magic {
+  int32 Spell = 1;
+  uint32 TargetID = 2;
+  Point Target = 3;
+  bool Cast = 4;
+  int32 Level = 5;
+  repeated uint32 SecondaryTargetIDs = 6;
+}
+
+message MagicDelay {
+  uint32 ObjectID = 1;
+  int32 Spell = 2;
+  int64 Delay = 3;
+}
+
+message MagicCast {
+  int32 Spell = 1;
+}
+
+message ObjectMagic {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+  int32 Spell = 4;
+  uint32 TargetID = 5;
+  Point Target = 6;
+  bool Cast = 7;
+  int32 Level = 8;
+  bool SelfBroadcast = 9;
+  repeated uint32 SecondaryTargetIDs = 10;
+}
+
+message ObjectEffect {
+  uint32 ObjectID = 1;
+  int32 Effect = 2;
+  uint32 EffectType = 3;
+  uint32 DelayTime = 4;
+  uint32 Time = 5;
+}
+
+message ObjectProjectile {
+  int32 Spell = 1;
+  uint32 Source = 2;
+  uint32 Destination = 3;
+}
+
+message RangeAttack {
+  uint32 TargetID = 1;
+  Point Target = 2;
+  int32 Spell = 3;
+}
+
+message Pushed {
+  Point Location = 1;
+  int32 Direction = 2;
+}
+
+message ObjectPushed {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+}
+
+message ObjectName {
+  uint32 ObjectID = 1;
+  string Name = 2;
+}
+
+message UserStorage {
+  repeated PUserItem Storage = 1;
+}
+
+message SwitchGroup {
+  bool AllowGroup = 1;
+}
+
+message DeleteGroup {
+}
+
+message DeleteMember {
+  string Name = 1;
+}
+
+message GroupInvite {
+  string Name = 1;
+}
+
+message AddMember {
+  string Name = 1;
+}
+
+message GroupMembersMap {
+  string PlayerName = 1;
+  string PlayerMap = 2;
+}
+
+message SendMemberLocation {
+  string MemberName = 1;
+  Point MemberLocation = 2;
+}
+
+message Revived {
+}
+
+message ObjectRevived {
+  uint32 ObjectID = 1;
+  bool Effect = 2;
+}
+
+message SpellToggle {
+  uint32 ObjectID = 1;
+  int32 Spell = 2;
+  bool CanUse = 3;
+}
+
+message ObjectHealth {
+  uint32 ObjectID = 1;
+}
+
+message ObjectMana {
+  uint32 ObjectID = 1;
+  int32 Percent = 2;
+}
+
+message MapEffect {
+  Point Location = 1;
+  int32 Effect = 2;
+  int32 Value = 3;
+}
+
+message AllowObserve {
+  bool Allow = 1;
+}
+
+message ObjectRangeAttack {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+  uint32 TargetID = 4;
+  Point Target = 5;
+  int32 Type = 6;
+  int32 Spell = 7;
+  int32 Level = 8;
+}
+
+message AddBuff {
+  PClientBuff Buff = 1;
+}
+
+message RemoveBuff {
+  int32 Type = 1;
+  uint32 ObjectID = 2;
+}
+
+message PauseBuff {
+  int32 Type = 1;
+  uint32 ObjectID = 2;
+  bool Paused = 3;
+}
+
+message ObjectHidden {
+  uint32 ObjectID = 1;
+  bool Hidden = 2;
+}
+
+message RefreshItem {
+  PUserItem Item = 1;
+}
+
+message ObjectSpell {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Spell = 3;
+  int32 Direction = 4;
+  bool Param = 5;
+}
+
+message UserDash {
+  Point Location = 1;
+  int32 Direction = 2;
+}
+
+message ObjectDash {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+}
+
+message UserDashFail {
+  Point Location = 1;
+  int32 Direction = 2;
+}
+
+message ObjectDashFail {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+}
+
+message RemoveDelayedExplosion {
+  uint32 ObjectID = 1;
+}
+
+message NPCConsign {
+}
+
+message NPCMarket {
+  repeated PClientAuction Listings = 1;
+  int32 Pages = 2;
+  bool UserMode = 3;
+}
+
+message NPCMarketPage {
+  repeated PClientAuction Listings = 1;
+}
+
+message GuildTerritoryPage {
+  repeated PClientGTMap Listings = 1;
+  int32 length = 2;
+}
+
+message ConsignItem {
+  uint64 UniqueID = 1;
+  bool Success = 2;
+}
+
+message MarketFail {
+  int32 Reason = 1;
+}
+
+message MarketSuccess {
+  string Message = 1;
+}
+
+message ObjectSitDown {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+  bool Sitting = 4;
+}
+
+message InTrapRock {
+  bool Trapped = 1;
+}
+
+message BaseStatsInfo {
+  PBaseStats Stats = 1;
+}
+
+message UserName {
+  uint32 Id = 1;
+  string Name = 2;
+}
+
+message ChatItemStats {
+  uint64 ChatItemId = 1;
+  PUserItem Stats = 2;
+}
+
+message GuildNoticeChange {
+  int32 update = 1;
+  repeated string notice = 2;
+}
+
+message GuildMemberChange {
+  string Name = 1;
+  int32 Status = 2;
+  int32 RankIndex = 3;
+  repeated PGuildRank Ranks = 4;
+}
+
+message GuildStatus {
+  string GuildName = 1;
+  string GuildRankName = 2;
+  int32 Level = 3;
+  int64 Experience = 4;
+  int64 MaxExperience = 5;
+  uint32 Gold = 6;
+  int32 SparePoints = 7;
+  int32 MemberCount = 8;
+  int32 MaxMembers = 9;
+  bool Voting = 10;
+  int32 ItemCount = 11;
+  int32 BuffCount = 12;
+  int32 MyOptions = 13;
+  int32 MyRankId = 14;
+}
+
+message GuildInvite {
+  string Name = 1;
+}
+
+message GuildExpGain {
+  uint32 Amount = 1;
+}
+
+message GuildNameRequest {
+}
+
+message GuildStorageGoldChange {
+  uint32 Amount = 1;
+  int32 Type = 2;
+  string Name = 3;
+}
+
+message GuildStorageItemChange {
+  int32 User = 1;
+  int32 Type = 2;
+  int32 To = 3;
+  int32 From = 4;
+  PGuildStorageItem Item = 5;
+}
+
+message GuildStorageList {
+  repeated PGuildStorageItem Items = 1;
+}
+
+message GuildRequestWar {
+}
+
+message DefaultNPC {
+  uint32 ObjectID = 1;
+}
+
+message NPCUpdate {
+  uint32 NPCID = 1;
+}
+
+message NPCImageUpdate {
+  uint32 ObjectID = 1;
+  int32 Image = 2;
+  uint32 Colour = 3;
+}
+
+message MountUpdate {
+  uint32 ObjectID = 1;
+  int32 MountType = 2;
+  bool RidingMount = 3;
+}
+
+message TransformUpdate {
+  uint32 ObjectID = 1;
+  int32 TransformType = 2;
+}
+
+message EquipSlotItem {
+  int32 Grid = 1;
+  uint64 UniqueID = 2;
+  int32 To = 3;
+  bool Success = 4;
+  int32 GridTo = 5;
+}
+
+message FishingUpdate {
+  uint32 ObjectID = 1;
+  bool Fishing = 2;
+  int32 ProgressPercent = 3;
+  int32 ChancePercent = 4;
+  Point FishingPoint = 5;
+  bool FoundFish = 6;
+}
+
+message ChangeQuest {
+  PClientQuestProgress Quest = 1;
+  int32 QuestState = 2;
+  bool TrackQuest = 3;
+  bool AutoGuide = 4;
+  repeated int32 CompletedQuests = 5;
+}
+
+message TrackQuest {
+  int32 QuestIndex = 1;
+  bool Track = 2;
+}
+
+message CompleteQuest {
+  repeated int32 CompletedQuests = 1;
+}
+
+message ShareQuest {
+  int32 QuestIndex = 1;
+  string SharerName = 2;
+}
+
+message GainedQuestItem {
+  PUserItem Item = 1;
+}
+
+message DeleteQuestItem {
+  uint64 UniqueID = 1;
+  int32 Count = 2;
+}
+
+message GameShopInfo {
+  PPacketGameShopItem Item = 1;
+  int32 StockLevel = 2;
+}
+
+message GameShopStock {
+  int32 GIndex = 1;
+  int32 StockLevel = 2;
+}
+
+message CancelReincarnation {
+}
+
+message RequestReincarnation {
+}
+
+message UserBackStep {
+  Point Location = 1;
+  int32 Direction = 2;
+}
+
+message ObjectBackStep {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+  int32 Distance = 4;
+}
+
+message UserDashAttack {
+  Point Location = 1;
+  int32 Direction = 2;
+}
+
+message ObjectDashAttack {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Direction = 3;
+  int32 Distance = 4;
+}
+
+message UserAttackMove {
+  Point Location = 1;
+  int32 Direction = 2;
+}
+
+message CombineItem {
+  int32 Grid = 1;
+  bool Success = 2;
+  bool Destroy = 3;
+}
+
+message ItemUpgraded {
+  PUserItem Item = 1;
+}
+
+message SetConcentration {
+  uint32 ObjectID = 1;
+  bool Enabled = 2;
+  bool Interrupted = 3;
+}
+
+message SetElemental {
+  uint32 ObjectID = 1;
+  bool Enabled = 2;
+  bool Casted = 3;
+  uint32 Value = 4;
+  uint32 ElementType = 5;
+  uint32 ExpLast = 6;
+}
+
+message ObjectDeco {
+  uint32 ObjectID = 1;
+  Point Location = 2;
+  int32 Image = 3;
+}
+
+message ObjectSneaking {
+  uint32 ObjectID = 1;
+  bool SneakingActive = 2;
+}
+
+message ObjectLevelEffects {
+  uint32 ObjectID = 1;
+  int32 LevelEffects = 2;
+}
+
+message SetBindingShot {
+  uint32 ObjectID = 1;
+  bool Enabled = 2;
+  int64 Value = 3;
+}
+
+message SendOutputMessage {
+  string Message = 1;
+  int32 Type = 2;
+}
+
+message NPCAwakening {
+}
+
+message NPCDisassemble {
+}
+
+message NPCDowngrade {
+}
+
+message NPCReset {
+}
+
+message AwakeningNeedMaterials {
+  bytes MaterialsCount = 1;
+}
+
+message AwakeningLockedItem {
+  uint64 UniqueID = 1;
+  bool Locked = 2;
+}
+
+message Awakening {
+  int32 result = 1;
+  int64 removeID = 2;
+}
+
+message ReceiveMail {
+  repeated PClientMail Mail = 1;
+}
+
+message MailLockedItem {
+  uint64 UniqueID = 1;
+  bool Locked = 2;
+}
+
+message MailSent {
+  sint32 Result = 1;
+}
+
+message MailSendRequest {
+}
+
+message ParcelCollected {
+  sint32 Result = 1;
+}
+
+message MailCost {
+  uint32 Cost = 1;
+}
+
+message ResizeInventory {
+  int32 Size = 1;
+}
+
+message ResizeStorage {
+  int32 Size = 1;
+  bool HasExpandedStorage = 2;
+  int64 ExpiryTime = 3;
+}
+
+message NewIntelligentCreature {
+  PClientIntelligentCreature Creature = 1;
+}
+
+message UpdateIntelligentCreatureList {
+  repeated PClientIntelligentCreature CreatureList = 1;
+  bool CreatureSummoned = 2;
+  int32 SummonedCreatureType = 3;
+  int32 PearlCount = 4;
+}
+
+message IntelligentCreatureEnableRename {
+}
+
+message IntelligentCreaturePickup {
+  uint32 ObjectID = 1;
+}
+
+message NPCPearlGoods {
+  repeated PUserItem List = 1;
+  float Rate = 2;
+  int32 Type = 3;
+}
+
+message FriendUpdate {
+  repeated PClientFriend Friends = 1;
+}
+
+message GuildBuffList {
+  int32 Remove = 1;
+  repeated PGuildBuff ActiveBuffs = 2;
+  repeated PGuildBuffInfo GuildBuffs = 3;
+}
+
+message LoverUpdate {
+  string Name = 1;
+  int64 Date = 2;
+  string MapName = 3;
+  int32 MarriedDays = 4;
+}
+
+message MentorUpdate {
+  string Name = 1;
+  int32 Level = 2;
+  bool Online = 3;
+  int64 MenteeEXP = 4;
+}
+
+message NPCRequestInput {
+  uint32 NPCID = 1;
+  string PageName = 2;
+}
+
+message Rankings {
+  int32 RankType = 1;
+  int32 MyRank = 2;
+  repeated PRankCharacterInfo ListingDetails = 3;
+  repeated int64 Listings = 4;
+  int32 Count = 5;
+}
+
+message Opendoor {
+  bool Close = 1;
+  int32 DoorIndex = 2;
+}
+
+message GetRentedItems {
+  repeated PItemRentalInformation RentedItems = 1;
+}
+
+message ItemRentalRequest {
+  string Name = 1;
+  bool Renting = 2;
+}
+
+message ItemRentalFee {
+  uint32 Amount = 1;
+}
+
+message ItemRentalPeriod {
+  uint32 Days = 1;
+}
+
+message DepositRentalItem {
+  bool Success = 1;
+}
+
+message RetrieveRentalItem {
+  bool Success = 1;
+}
+
+message UpdateRentalItem {
+  bool HasData = 1;
+  PUserItem LoanItem = 2;
+}
+
+message CancelItemRental {
+}
+
+message ItemRentalLock {
+  bool Success = 1;
+  bool GoldLocked = 2;
+  bool ItemLocked = 3;
+}
+
+message ItemRentalPartnerLock {
+  bool GoldLocked = 1;
+  bool ItemLocked = 2;
+}
+
+message CanConfirmItemRental {
+}
+
+message ConfirmItemRental {
+}
+
+message NewRecipeInfo {
+  PClientRecipeInfo Info = 1;
+}
+
+message CraftItem {
+  bool Success = 1;
+}
+
+message OpenBrowser {
+  string Url = 1;
+}
+
+message PlaySound {
+  int32 Sound = 1;
+}
+
+message SetTimer {
+  string Key = 1;
+  int32 Type = 2;
+  int32 Seconds = 3;
+}
+
+message ExpireTimer {
+  string Key = 1;
+}
+
+message UpdateNotice {
+  PNotice Notice = 1;
+}
+
+message Roll {
+  int32 Type = 1;
+  string Page = 2;
+  int32 Result = 3;
+  bool AutoRoll = 4;
+}
+
+message SetCompass {
+  Point Location = 1;
+}

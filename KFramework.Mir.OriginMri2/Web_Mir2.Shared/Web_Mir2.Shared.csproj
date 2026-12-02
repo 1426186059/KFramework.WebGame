@@ -13,10 +13,24 @@
   <!-- 枚举两份共享源：Enums.cs 编进本程序集供静态配置 DTO 使用；
        ClientPackets/ServerPackets/Packet 由服务端与客户端各自链接编译，绑定各自的 Color/Point/数据类。 -->
   <ItemGroup>
-    <Compile Remove="Protocol\ClientPackets.cs;Protocol\ServerPackets.cs;Protocol\Packet.cs" />
+    <Compile Remove="Protocol\ClientPackets.cs;Protocol\ServerPackets.cs;Protocol\Packet.cs;Protocol\ProtoBridge.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="ExcelTable.BaseData\" />
+  </ItemGroup>
+
+  <!-- Protobuf 协议：proto 放本工程，Grpc.Tools 原生增量构建——
+       只有 *.proto 时间戳比生成文件新时才调用 protoc，未改动时 Build 直接跳过（秒级）。
+       生成的 C# 类编进 Web_Mir2.Shared.dll，服务端与客户端通过 ProjectReference 共用同一份协议。 -->
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
+    <PackageReference Include="Grpc.Tools" Version="2.86.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Protobuf Include="Proto\**\*.proto" GrpcServices="None" />
   </ItemGroup>
 
 </Project>

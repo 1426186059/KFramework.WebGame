@@ -1,0 +1,351 @@
+syntax = "proto3";
+option csharp_namespace = "Web_Mir2.Shared.Protocol.Models";
+
+// auto-generated; do not edit by hand.
+message Point { int32 X = 1; int32 Y = 2; }
+
+message PAwake {
+  int32 Type = 1;
+}
+
+message PBaseStat {
+  int32 FormulaType = 1;
+  int32 Type = 2;
+  int32 Base = 3;
+  float Gain = 4;
+  float GainRate = 5;
+  int32 Max = 6;
+}
+
+message PBaseStats {
+  int32 Job = 1;
+  repeated PBaseStat Stats = 2;
+  PStats Caps = 3;
+}
+
+message PChatItem {
+  uint64 UniqueID = 1;
+  string Title = 2;
+  int32 Grid = 3;
+}
+
+message PClientAuction {
+  uint64 AuctionID = 1;
+  PUserItem Item = 2;
+  string Seller = 3;
+  uint32 Price = 4;
+  int64 ConsignmentDate = 5;
+  int32 ItemType = 6;
+}
+
+message PClientBuff {
+  int32 Type = 1;
+  string Caster = 2;
+  bool Visible = 3;
+  uint32 ObjectID = 4;
+  int64 ExpireTime = 5;
+  bool Infinite = 6;
+  PStats Stats = 7;
+  bool Paused = 8;
+  repeated int32 Values = 9;
+}
+
+message PClientFriend {
+  int32 Index = 1;
+  string Name = 2;
+  string Memo = 3;
+  bool Blocked = 4;
+  bool Online = 5;
+}
+
+message PClientGTMap {
+  int32 index = 1;
+  string Name = 2;
+  string Owner = 3;
+  string Leader = 4;
+  string Leader2 = 5;
+  int32 price = 6;
+  int32 days = 7;
+  int32 begin = 8;
+}
+
+message PClientIntelligentCreature {
+  int32 PetType = 1;
+  int32 Icon = 2;
+  string CustomName = 3;
+  int32 Fullness = 4;
+  int32 SlotIndex = 5;
+  int64 Expire = 6;
+  int64 BlackstoneTime = 7;
+  int64 MaintainFoodTime = 8;
+  int32 petMode = 9;
+  PIntelligentCreatureRules CreatureRules = 10;
+  PIntelligentCreatureItemFilter Filter = 11;
+}
+
+message PClientMagic {
+  int32 Spell = 1;
+  int32 Level = 2;
+  int32 MaxLevel = 3;
+  int32 Key = 4;
+  int32 Experience = 5;
+  int64 CastTime = 6;
+  int64 Delay = 7;
+  string TipStats = 8;
+}
+
+message PClientMail {
+  uint64 MailID = 1;
+  string SenderName = 2;
+  string Message = 3;
+  bool Opened = 4;
+  bool Locked = 5;
+  bool CanReply = 6;
+  bool Collected = 7;
+  int64 DateSent = 8;
+  uint32 Gold = 9;
+  repeated PUserItem Items = 10;
+}
+
+message PClientMapInfo {
+  int32 Width = 1;
+  int32 Height = 2;
+  int32 BigMap = 3;
+  string Title = 4;
+  repeated PClientMovementInfo Movements = 5;
+  repeated PClientNPCInfo NPCs = 6;
+}
+
+message PClientMovementInfo {
+  int32 Destination = 1;
+  string Title = 2;
+  Point Location = 3;
+  int32 Icon = 4;
+}
+
+message PClientNPCInfo {
+  uint32 ObjectID = 1;
+  int32 Icon = 2;
+  int32 Index = 3;
+  string FileName = 4;
+  string Name = 5;
+  int32 MapIndex = 6;
+  Point Location = 7;
+  int32 Rate = 8;
+  int32 Image = 9;
+  bool ShowOnBigMap = 10;
+  int32 BigMapIcon = 11;
+  bool CanTeleportTo = 12;
+}
+
+message PClientQuestInfo {
+  int32 Index = 1;
+  uint32 StartNpcObjectID = 2;
+  string Name = 3;
+  string Group = 4;
+  repeated string Description = 5;
+  repeated string TaskDescription = 6;
+  repeated string ReturnDescription = 7;
+  repeated string CompletionDescription = 8;
+  repeated string PlayerTaskTalk = 9;
+  string StartNpcName = 10;
+  int32 MinLevelNeeded = 11;
+  int32 MaxLevelNeeded = 12;
+  int32 QuestNeeded = 13;
+  int32 ClassNeeded = 14;
+  int32 Type = 15;
+  int32 TimeLimitInSeconds = 16;
+  uint32 RewardGold = 17;
+  uint32 RewardExp = 18;
+  uint32 RewardCredit = 19;
+  repeated PQuestItemReward RewardsFixedItem = 20;
+  repeated PQuestItemReward RewardsSelectItem = 21;
+  uint32 FinishNpcObjectID = 22;
+  int32 StartNpcIndex = 23;
+  int32 FinishNpcIndex = 24;
+}
+
+message PClientQuestProgress {
+  int32 Id = 1;
+  PClientQuestInfo QuestInfoTable = 2;
+  repeated string TaskList = 3;
+  bool Taken = 4;
+  bool Completed = 5;
+  bool New = 6;
+  repeated PQuestTaskTarget Targets = 7;
+  int32 TaskCompletedCount = 8;
+}
+
+message PClientRecipeInfo {
+  uint32 Gold = 1;
+  int32 Chance = 2;
+  PUserItem Item = 3;
+  repeated PUserItem Tools = 4;
+  repeated PUserItem Ingredients = 5;
+}
+
+message PExpireInfo {
+  int64 ExpiryDate = 1;
+}
+
+message PGuildBuff {
+  int32 Id = 1;
+  PGuildBuffInfo Info = 2;
+  bool Active = 3;
+  int32 ActiveTimeRemaining = 4;
+}
+
+message PGuildBuffInfo {
+  int32 Id = 1;
+  int32 Icon = 2;
+  string Name = 3;
+  int32 LevelRequirement = 4;
+  int32 PointsRequirement = 5;
+  int32 TimeLimit = 6;
+  int32 ActivationCost = 7;
+  PStats Stats = 8;
+}
+
+message PGuildMember {
+  string Name = 1;
+  int32 Id = 2;
+  int64 LastLogin = 3;
+  bool hasvoted = 4;
+  bool Online = 5;
+}
+
+message PGuildRank {
+  repeated PGuildMember Members = 1;
+  string Name = 2;
+  int32 Index = 3;
+  int32 Options = 4;
+}
+
+message PGuildStorageItem {
+  PUserItem Item = 1;
+  int64 UserId = 2;
+}
+
+message PIntelligentCreatureItemFilter {
+  bool PetPickupAll = 1;
+  bool PetPickupGold = 2;
+  bool PetPickupWeapons = 3;
+  bool PetPickupArmours = 4;
+  bool PetPickupHelmets = 5;
+  bool PetPickupBoots = 6;
+  bool PetPickupBelts = 7;
+  bool PetPickupAccessories = 8;
+  bool PetPickupOthers = 9;
+  int32 PickupGrade = 10;
+}
+
+message PIntelligentCreatureRules {
+  int32 MinimalFullness = 1;
+  bool MousePickupEnabled = 2;
+  int32 MousePickupRange = 3;
+  bool AutoPickupEnabled = 4;
+  int32 AutoPickupRange = 5;
+  bool SemiAutoPickupEnabled = 6;
+  int32 SemiAutoPickupRange = 7;
+  bool CanProduceBlackStone = 8;
+}
+
+message PItemInfoRunItem {
+}
+
+message PItemRentalInformation {
+  uint64 ItemId = 1;
+  string ItemName = 2;
+  string RentingPlayerName = 3;
+  int64 ItemReturnDate = 4;
+}
+
+message PNotice {
+  string Title = 1;
+  string Message = 2;
+  int64 LastUpdate = 3;
+}
+
+message PPacketGameShopItem {
+}
+
+message PQuestItemReward {
+}
+
+message PQuestTaskTarget {
+  int32 Type = 1;
+  string Name = 2;
+  uint32 MapIndex = 3;
+  int32 X = 4;
+  int32 Y = 5;
+  uint32 MonsterIndex = 6;
+}
+
+message PRankCharacterInfo {
+  int64 PlayerId = 1;
+  string Name = 2;
+  int32 Class = 3;
+  int32 level = 4;
+  int64 Experience = 5;
+  int64 LastUpdated = 6;
+}
+
+message PRentalInformation {
+  string OwnerName = 1;
+  int32 BindingFlags = 2;
+  int64 ExpiryDate = 3;
+  bool RentalLocked = 4;
+}
+
+message PSealedInfo {
+  int64 ExpiryDate = 1;
+  int64 NextSealDate = 2;
+}
+
+message PSelectInfo {
+  int32 Index = 1;
+  string Name = 2;
+  int32 Level = 3;
+  int32 Class = 4;
+  int32 Gender = 5;
+  int64 LastAccess = 6;
+}
+
+message PStats { map<int32, int32> Values = 1; }
+
+message PUserItem {
+  uint64 UniqueID = 1;
+  int32 ItemIndex = 2;
+  int32 CurrentDura = 3;
+  int32 MaxDura = 4;
+  int32 Count = 5;
+  int32 RefinedValue = 6;
+  int32 RefineAdded = 7;
+  int32 RefineSuccessChance = 8;
+  bool DuraChanged = 9;
+  int32 SoulBoundId = 10;
+  bool Identified = 11;
+  bool Cursed = 12;
+  int32 WeddingRing = 13;
+  repeated PUserItem Slots = 14;
+  int64 BuybackExpiryDate = 15;
+  PExpireInfo ExpireInfo = 16;
+  PRentalInformation RentalInformation = 17;
+  PSealedInfo SealedInfo = 18;
+  bool IsShopItem = 19;
+  int32 ShopCurrencyType = 20;
+  uint32 ShopPrice = 21;
+  PAwake Awake = 22;
+  PStats AddedStats = 23;
+}
+
+message PWorldMapIcon {
+  int32 ImageIndex = 1;
+  string Title = 2;
+  int32 MapIndex = 3;
+}
+
+message PWorldMapSetup {
+  bool Enabled = 1;
+  repeated PWorldMapIcon Icons = 2;
+}
