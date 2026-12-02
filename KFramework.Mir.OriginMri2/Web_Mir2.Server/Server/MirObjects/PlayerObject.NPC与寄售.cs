@@ -413,7 +413,9 @@ namespace Server.MirObjects
                 CheckItem(item);
             }
 
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserStorage { StorageWritable = ProtoConv.UserItemSlots(Account.Storage) }); // Should be no alter before being sent.
+            global::Web_Mir2.Shared.Protocol.sc_UserStorage storagePacket = new global::Web_Mir2.Shared.Protocol.sc_UserStorage();
+            ProtoConv.FillUserItemSlots(storagePacket.Storage, Account.Storage);
+            Enqueue(storagePacket);
         }
 
         public void ResetStorageUnlock()

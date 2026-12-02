@@ -257,7 +257,9 @@ namespace Server.MirObjects
                 TradePartner.CheckItem(u);
             }
 
-            TradePartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeItem { TradeItemsWritable = ProtoConv.UserItemSlots(Info.Trade) });
+            global::Web_Mir2.Shared.Protocol.sc_TradeItem tradePacket = new global::Web_Mir2.Shared.Protocol.sc_TradeItem();
+            ProtoConv.FillUserItemSlots(tradePacket.TradeItems, Info.Trade);
+            TradePartner.Enqueue(tradePacket);
         }
 
         public void TradeUnlock()

@@ -854,7 +854,11 @@ public static class ProtoBridge
         m.Identified = src.Identified;
         m.Cursed = src.Cursed;
         m.WeddingRing = src.WeddingRing;
-        m.Slots.AddRange(src.Slots.Select(x => ProtoBridge.ToProtoUserItem(x)).ToList());
+        m.Slots.Clear();
+        foreach (var slotItem in src.Slots)
+        {
+            m.Slots.Add(ProtoBridge.ToProtoUserItem(slotItem));
+        }
         m.BuybackExpiryDate = src.BuybackExpiryDate.ToBinary();
         m.ExpireInfo = ProtoBridge.ToProtoExpireInfo(src.ExpireInfo);
         m.RentalInformation = ProtoBridge.ToProtoRentalInformation(src.RentalInformation);

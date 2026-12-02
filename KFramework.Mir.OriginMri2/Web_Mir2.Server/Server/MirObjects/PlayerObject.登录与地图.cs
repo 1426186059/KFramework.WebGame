@@ -636,9 +636,6 @@ namespace Server.MirObjects
 
                 LevelEffects = (int)(LevelEffects),
 
-                InventoryWritable = ProtoConv.UserItemSlots(new UserItem[Info.Inventory.Length]),
-                EquipmentWritable = ProtoConv.UserItemSlots(new UserItem[Info.Equipment.Length]),
-                QuestInventoryWritable = ProtoConv.UserItemSlots(new UserItem[Info.QuestInventory.Length]),
                 Gold = Info.Gold,
                 Credit = Info.Credit,
                 LegendCoin = Info.LegendCoin,
@@ -656,9 +653,9 @@ namespace Server.MirObjects
             for (int i = 0; i < Info.Magics.Count; i++)
                 packet.Magics.Add(ProtoBridge.ToProtoClientMagic(Info.Magics[i].CreateClientMagic()));
 
-            packet.Inventory.AddRange(ProtoConv.UserItemSlots(Info.Inventory));
-            packet.Equipment.AddRange(ProtoConv.UserItemSlots(Info.Equipment));
-            packet.QuestInventory.AddRange(ProtoConv.UserItemSlots(Info.QuestInventory));
+            ProtoConv.FillUserItemSlots(packet.Inventory, Info.Inventory);
+            ProtoConv.FillUserItemSlots(packet.Equipment, Info.Equipment);
+            ProtoConv.FillUserItemSlots(packet.QuestInventory, Info.QuestInventory);
 
             for (int i = 0; i < Info.IntelligentCreatures.Count; i++)
             {

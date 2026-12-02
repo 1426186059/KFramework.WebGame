@@ -418,7 +418,7 @@ namespace Server.MirObjects
 
         public override Packet GetInfo()
         {
-            return new global::Web_Mir2.Shared.Protocol.sc_ObjectNPC
+            global::Web_Mir2.Shared.Protocol.sc_ObjectNPC packet = new global::Web_Mir2.Shared.Protocol.sc_ObjectNPC
             {
                 ObjectID = ObjectID,
                 Name = Name,
@@ -429,11 +429,15 @@ namespace Server.MirObjects
                 Location = ProtoConv.PPoint(CurrentLocation),
                 Direction = (int)Direction,
                 ConfigIndex = Info.Index,
-                QuestIDsWritable = (from q in Quests
-                            select q.Index).ToList(),
                 // 原始页游 NPC 显示缩放：OriginSettings.ScalePercent 是百分比（如 40/90）。
                 Scale = Info.OriginSettings != null ? Info.OriginSettings.ScalePercent / 100f : 1f
             };
+            packet.QuestIDs.Clear();
+            foreach (var quest in Quests)
+            {
+                packet.QuestIDs.Add(quest.Index);
+            }
+            return packet;
         }
 
         public Packet GetUpdateInfo()

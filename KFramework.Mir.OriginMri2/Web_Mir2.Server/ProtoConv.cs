@@ -11,16 +11,24 @@ public static class ProtoConv
     public static PPoint PPoint(int x, int y) => new PPoint { X = x, Y = y };
     public static System.Drawing.Point DrawingPoint(PPoint p) => new System.Drawing.Point(p.X, p.Y);
 
-    /// <summary>UserItem[]（可含 null 槽位）-> protobuf PUserItemSlot 列表（仅非空槽位，带 Slot 号）。</summary>
-    public static System.Collections.Generic.IEnumerable<Web_Mir2.Shared.Protocol.PUserItemSlot> UserItemSlots(UserItem[] items)
+    /// <summary>UserItem[]（可含 null 槽位）-> protobuf PUserItemSlot（仅非空槽位，带 Slot 号），原地 Clear + Add。</summary>
+    public static void FillUserItemSlots(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PUserItemSlot> dest, UserItem[] items)
     {
-        var result = new System.Collections.Generic.List<Web_Mir2.Shared.Protocol.PUserItemSlot>();
+        dest.Clear();
+        if (items == null)
+        {
+            return;
+        }
+
         for (int i = 0; i < items.Length; i++)
         {
-            if (items[i] == null) continue;
-            result.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = i, Item = ProtoBridge.ToProtoUserItem(items[i]) });
+            if (items[i] == null)
+            {
+                continue;
+            }
+
+            dest.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = i, Item = ProtoBridge.ToProtoUserItem(items[i]) });
         }
-        return result;
     }
 
     /// <summary>protobuf PUserItemSlot 列表 -> UserItem[]（按 Slot 号还原，保留数组长度）。</summary>

@@ -4276,15 +4276,9 @@ namespace Server.MirObjects
                                 }
                             }
 
-                            global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh packet = new global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh
-                            {
-                                InventoryWritable = ProtoConv.UserItemSlots(new UserItem[player.Info.Inventory.Length]),
-                                EquipmentWritable = ProtoConv.UserItemSlots(new UserItem[player.Info.Equipment.Length]),
-                            };
-
-                            packet.Inventory.AddRange(ProtoConv.UserItemSlots(player.Info.Inventory));
-                            packet.Equipment.AddRange(ProtoConv.UserItemSlots(player.Info.Equipment));
-
+                            global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh packet = new global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh();
+                            ProtoConv.FillUserItemSlots(packet.Inventory, player.Info.Inventory);
+                            ProtoConv.FillUserItemSlots(packet.Equipment, player.Info.Equipment);
                             player.Enqueue(packet);
 
                             player.RefreshStats();
