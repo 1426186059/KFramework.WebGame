@@ -54,6 +54,10 @@ namespace Server.MirNetwork
         private long _lastLargeSendLogTime;
 
         NetBufferCache _receiveBuffer = new NetBufferCache(8 * 1024);
+        // 每个连接独立发送缓冲：把本帧 _sendList 的所有包 WriteFrom 进去，一次 BeginWrite 发出。
+        // 上限 4MB 必须是 2 的幂；NetBufferCache 按需 Realloc，不会一次性占用这么大内存。
+        private const int NetBufferMaxSize = 1024 * 1024 * 4;
+        readonly NetBufferCache _sendBuffer = new NetBufferCache(1024, NetBufferMaxSize);
         byte[] _rawBytes = new byte[8 * 1024];
 
         public AccountInfo Account;
@@ -201,15 +205,17 @@ namespace Server.MirNetwork
 
             BeginReceive();
         }
-        private void BeginSend(List<byte> data)
+        private void BeginSend(ReadOnlySpan<byte> data)
         {
-            if (!Connected || data.Count == 0) return;
+            if (!Connected || data.Length == 0) return;
 
-            //Interlocked.Add(ref Network.Sent, data.Count);
+            // Stream.BeginWrite 只接受 byte[]，这里做整批唯一一次拷贝；
+            // 调用方已用 NetBufferCache 累积，不再每包 ToArray。
+            byte[] bytes = data.ToArray();
 
             try
             {
-                _stream.BeginWrite(data.ToArray(), 0, data.Count, SendData, Disconnecting);
+                _stream.BeginWrite(bytes, 0, bytes.Length, SendData, Disconnecting);
             }
             catch
             {
@@ -279,7 +285,7 @@ namespace Server.MirNetwork
 
             if (_sendList == null || _sendList.Count <= 0) return;
 
-            List<byte> data = new List<byte>();
+            _sendBuffer.Clear();
 
             // —— 大包诊断（只统计，不拆分）——
             // 这里把整个 _sendList 合并成【一条】WebSocket 消息，一次 BeginSend 发出。
@@ -301,38 +307,37 @@ namespace Server.MirNetwork
                 packetNo++;
                 string name = p.GetType().Name;
 
-                // GetPacketBytes() 返回 IEnumerable<byte>：用 AddRange 前后的 Count 差取长度，
-                // 避免为测长度额外 ToArray 或重复枚举。
-                int before = data.Count;
-                data.AddRange(p.GetPacketBytes());
-                int len = data.Count - before;
+                // GetPacketSpan() 直接写入连接级 NetBufferCache，省掉每包一次 ToArray + List 扩容。
+                int before = _sendBuffer.Length;
+                _sendBuffer.WriteFrom(p.GetPacketSpan());
+                int len = _sendBuffer.Length - before;
 
                 typeStats.TryGetValue(name, out var stat);
                 typeStats[name] = (stat.Count + 1, stat.Bytes + len);
 
-                if (crossingPacketNo < 0 && before < LargeSendThreshold && data.Count >= LargeSendThreshold)
+                if (crossingPacketNo < 0 && before < LargeSendThreshold && _sendBuffer.Length >= LargeSendThreshold)
                 {
                     crossingPacketNo = packetNo;
-                    crossingPacket = $"{name}(Index={p.Index}, {len} 字节, 累计 {before} → {data.Count})";
+                    crossingPacket = $"{name}(Index={p.Index}, {len} 字节, 累计 {before} → {_sendBuffer.Length})";
                 }
                 if (len >= LargeSendThreshold)
                     oversizedSingles.Add($"{name}(Index={p.Index}, {len} 字节)");
             }
 
             // 每秒最多一条，只在真正超阈值时输出；正常帧零开销（仅上面几个计数/字典）。
-            if (data.Count >= LargeSendThreshold && Envir.Time - _lastLargeSendLogTime >= 1000)
+            if (_sendBuffer.Length >= LargeSendThreshold && Envir.Time - _lastLargeSendLogTime >= 1000)
             {
                 _lastLargeSendLogTime = Envir.Time;
                 var top = string.Join("; ", typeStats.OrderByDescending(kv => kv.Value.Bytes).Take(8)
                     .Select(kv => $"{kv.Key} x{kv.Value.Count} = {kv.Value.Bytes} 字节"));
                 MessageQueue.Enqueue(
-                    $"[网络][大包] 单条 WS 消息 {data.Count} 字节 / {packetNo} 个包，超过 64KB 阈值，IP={IPAddress}；" +
+                    $"[网络][大包] 单条 WS 消息 {_sendBuffer.Length} 字节 / {packetNo} 个包，超过 64KB 阈值，IP={IPAddress}；" +
                     $"推过阈值的是第 {crossingPacketNo} 个包 {crossingPacket}；" +
                     $"单包超阈值: {(oversizedSingles.Count > 0 ? string.Join("; ", oversizedSingles) : "无")}；" +
                     $"按类型占用 Top8: {top}");
             }
 
-            if (data.Count > 0) BeginSend(data);
+            if (_sendBuffer.Length > 0) BeginSend(_sendBuffer.GetSpan());
         }
         private void ProcessPacket(Packet p)
         {
@@ -818,6 +823,7 @@ namespace Server.MirNetwork
             _receiveList = null;
             _retryList = null;
             _receiveBuffer.Dispose();
+            _sendBuffer.Dispose();
 
             if (_stream != null)
             {
@@ -836,11 +842,7 @@ namespace Server.MirNetwork
             
             Disconnecting = true;
 
-            List<byte> data = new List<byte>();
-
-            data.AddRange(new global::Web_Mir2.Shared.Protocol.sc_Disconnect { Reason = reason }.GetPacketBytes());
-
-            BeginSend(data);
+            BeginSend(new global::Web_Mir2.Shared.Protocol.sc_Disconnect { Reason = reason }.GetPacketSpan());
             SoftDisconnect(reason);
         }
         public void CleanObservers()
@@ -873,11 +875,7 @@ namespace Server.MirNetwork
                 {
                     Disconnecting = true;
 
-                    List<byte> data = new List<byte>();
-
-                    data.AddRange(new global::Web_Mir2.Shared.Protocol.sc_ClientVersion { Result = 0 }.GetPacketBytes());
-
-                    BeginSend(data);
+                    BeginSend(new global::Web_Mir2.Shared.Protocol.sc_ClientVersion { Result = 0 }.GetPacketSpan());
                     SoftDisconnect(10);
                     MessageQueue.Enqueue(string.Format("{0}, Disconnnected - Wrong Client Version.", SessionID));
                     return;

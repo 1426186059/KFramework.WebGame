@@ -160,7 +160,7 @@ namespace Client.MirNetwork
                 {
                     continue;
                 }
-                ReadOnlySpan<byte> packet_byte_data = p.GetPacketBytes();
+                ReadOnlySpan<byte> packet_byte_data = p.GetPacketSpan();
                 send_byte_list.WriteFrom(packet_byte_data);
             }
 

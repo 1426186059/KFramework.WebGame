@@ -13,8 +13,6 @@ public abstract class Packet
 
     public abstract short Index { get; }
 
-    public byte[] GetPacketBytes() => GetPacketSpan().ToArray();
-
     public ReadOnlySpan<byte> GetPacketSpan()
     {
         if (Index < 0) return ReadOnlySpan<byte>.Empty;
