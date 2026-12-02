@@ -138,10 +138,11 @@ namespace KFramework.MonoGame
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && !IsDisposed)
+            // 照 MonoGame：FBO/renderbuffer 属原生资源，须无条件释放（与 disposing 无关）；
+            // 纹理本身由基类 Texture2D.Dispose 的 DeleteTexture 负责，顺序是先 FBO 后纹理。
+            if (!IsDisposed && graphicsDevice != null)
             {
-                // 先摘掉设备的 FBO 缓存与 renderbuffer，再释放纹理本身。
-                graphicsDevice?.PlatformDeleteRenderTarget(this);
+                graphicsDevice.PlatformDeleteRenderTarget(this);
             }
 
             base.Dispose(disposing);
