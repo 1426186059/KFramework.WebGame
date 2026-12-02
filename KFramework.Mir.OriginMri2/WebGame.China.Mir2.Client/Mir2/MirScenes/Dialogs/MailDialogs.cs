@@ -2,8 +2,6 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 using Client.MirNetwork;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public class MailListDialog : MirImageControl
@@ -236,7 +234,7 @@ namespace Client.MirScenes.Dialogs
 
                     messageBox.YesButton.Click += (o1, e1) =>
                     {
-                        Network.Enqueue(new C.DeleteMail { MailID = SelectedMail.MailID });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DeleteMail { MailID = SelectedMail.MailID });
                         SelectedMail = null;
                     };
 
@@ -244,7 +242,7 @@ namespace Client.MirScenes.Dialogs
                 }
                 else
                 {
-                    Network.Enqueue(new C.DeleteMail { MailID = SelectedMail.MailID });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DeleteMail { MailID = SelectedMail.MailID });
                     SelectedMail = null;
                 }
             };
@@ -649,7 +647,7 @@ namespace Client.MirScenes.Dialogs
             };
             SendButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.SendMail { Name = RecipientNameLabel.Text, Message = MessageTextBox.Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SendMail { Name = RecipientNameLabel.Text, Message = MessageTextBox.Text });
                 Hide();
             };
 
@@ -835,7 +833,7 @@ namespace Client.MirScenes.Dialogs
             };
             SendButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.SendMail { Name = RecipientNameLabel.Text, Message = MessageTextBox.Text, Gold = GiftGoldAmount, ItemsIdx = ItemsIdx, Stamped = Stamped });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SendMail { Name = RecipientNameLabel.Text, Message = MessageTextBox.Text, Gold = GiftGoldAmount, ItemsIdxWritable = ItemsIdx, Stamped = Stamped });
             };
 
             CancelButton = new MirButton
@@ -880,7 +878,7 @@ namespace Client.MirScenes.Dialogs
 
                 if (cell.Item != null)
                 {
-                    Network.Enqueue(new C.MailLockedItem { UniqueID = cell.Item.UniqueID, Locked = false });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MailLockedItem { UniqueID = cell.Item.UniqueID, Locked = false });
                     cell.Item = null;
                 }
 
@@ -942,7 +940,7 @@ namespace Client.MirScenes.Dialogs
 
         public void CalculatePostage()
         {
-            Network.Enqueue(new C.MailCost { Gold = GiftGoldAmount, ItemsIdx = ItemsIdx, Stamped = Stamped });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MailCost { Gold = GiftGoldAmount, ItemsIdxWritable = ItemsIdx, Stamped = Stamped });
         }
 
         public void ComposeMail(string recipientName)
@@ -1042,7 +1040,7 @@ namespace Client.MirScenes.Dialogs
             {
                 if (Mail.Locked) return;
 
-                Network.Enqueue(new C.DeleteMail { MailID = Mail.MailID });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DeleteMail { MailID = Mail.MailID });
 
                 Mail = null;
 
@@ -1065,7 +1063,7 @@ namespace Client.MirScenes.Dialogs
 
                 //GameScene.Scene.MailListDialog.SelectedMail = null;
 
-                Network.Enqueue(new C.LockMail { MailID = Mail.MailID, Lock = Mail.Locked });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_LockMail { MailID = Mail.MailID, Lock = Mail.Locked });
             };
 
             CancelButton = new MirButton
@@ -1089,7 +1087,7 @@ namespace Client.MirScenes.Dialogs
 
             if (!Mail.Opened)
             {
-                Network.Enqueue(new C.ReadMail { MailID = Mail.MailID });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ReadMail { MailID = Mail.MailID });
             }
 
             SenderNameLabel.Text = Mail.SenderName;
@@ -1180,7 +1178,7 @@ namespace Client.MirScenes.Dialogs
             };
             CollectButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.CollectParcel { MailID = Mail.MailID }); 
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CollectParcel { MailID = Mail.MailID }); 
             };
 
             CancelButton = new MirButton
@@ -1204,7 +1202,7 @@ namespace Client.MirScenes.Dialogs
 
             if (!Mail.Opened)
             {
-                Network.Enqueue(new C.ReadMail { MailID = Mail.MailID });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ReadMail { MailID = Mail.MailID });
             }
 
             ResetCells();

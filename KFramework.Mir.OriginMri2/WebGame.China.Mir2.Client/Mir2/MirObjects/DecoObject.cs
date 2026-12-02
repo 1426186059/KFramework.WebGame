@@ -1,7 +1,5 @@
 using Client.MirGraphics;
 using Client.MirScenes;
-using S = ServerPackets;
-
 namespace Client.MirObjects
 {
     /// <summary>地图装饰物（Deco）：服务端的纯展示对象，客户端按 ObjectDeco 包只画一个 Image，不阻挡、不可点选交互。</summary>
@@ -24,10 +22,10 @@ namespace Client.MirObjects
         {
         }
 
-        public void Load(S.ObjectDeco info)
+        public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectDeco info)
         {
-            CurrentLocation = info.Location;
-            MapLocation = info.Location;
+            CurrentLocation = (info.Location).ToDrawingPoint();
+            MapLocation = (info.Location).ToDrawingPoint();
             GameScene.Scene.MapControl.AddObject(this);
             Image = info.Image;
 

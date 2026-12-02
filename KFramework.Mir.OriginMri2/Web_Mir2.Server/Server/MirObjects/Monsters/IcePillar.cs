@@ -1,6 +1,4 @@
 using Server.MirDatabase;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -78,7 +76,7 @@ namespace Server.MirObjects.Monsters
                 CloseAttack(damage);
             }
 
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             ChangeHP(-1);
             return 1;
@@ -132,7 +130,7 @@ namespace Server.MirObjects.Monsters
                 CloseAttack(damage);
             }
 
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
             attacker.GatherElement();
             ChangeHP(-1);
 
@@ -148,7 +146,7 @@ namespace Server.MirObjects.Monsters
 
         private void CloseAttack(int damage)
         {
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             List<MapObject> targets = FindAllTargets(1, CurrentLocation);
 
@@ -156,7 +154,7 @@ namespace Server.MirObjects.Monsters
             
             for (int i = 0; i < targets.Count; i++)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = targets[i].ObjectID, Effect = SpellEffect.IcePillar });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = targets[i].ObjectID, Effect = (int)(SpellEffect.IcePillar )});
 
                 if (targets[i].Attacked(this, damage, DefenceType.MACAgility) <= 0) continue;
 
@@ -166,7 +164,7 @@ namespace Server.MirObjects.Monsters
 
         public override void Die()
         {
-            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
 

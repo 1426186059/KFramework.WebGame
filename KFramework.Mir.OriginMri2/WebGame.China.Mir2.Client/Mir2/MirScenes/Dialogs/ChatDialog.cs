@@ -3,8 +3,6 @@ using Client.MirNetwork;
 using Client.MirSounds;
 using System.Text.RegularExpressions;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
 
@@ -261,11 +259,11 @@ namespace Client.MirScenes.Dialogs
                     LastPrivateChatTargetId = 0;
                 }
 
-                Network.Enqueue(new C.Chat
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Chat
                 {
                     Message = msg,
-                    LinkedItems = new List<ChatItem>(LinkedItems),
-                    Type = type,
+                    LinkedItemsWritable = System.Linq.Enumerable.Select(LinkedItems, ProtoBridge.ToProtoChatItem),
+                    Type = (int)(type),
                     PrivateChatTargetId = targetId,
                 });
             }

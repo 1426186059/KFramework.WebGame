@@ -4,7 +4,6 @@ using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
 using System.Drawing;
-using S = ServerPackets;
 using Server.MirDatabase;
 
 namespace Server.MirObjects
@@ -117,7 +116,7 @@ namespace Server.MirObjects
             if (Info == null) return;
 
             // 5config.skill.isshow != 1 的技能本来就不出现在原版技能面板，玩家没有入口使用。
-            // 旧版本把它们也写进角色存档后，技能面板重复、自动战斗错误走 C.UseSkill 播放施法动作、
+            // 旧版本把它们也写进角色存档后，技能面板重复、自动战斗错误走 global::Web_Mir2.Shared.Protocol.cs_UseSkill 播放施法动作、
             // 熟练度涨到隐藏副本上。登录时一律清掉，只保留 isshow==1 的可见技能。
             for (int i = Info.Magics.Count - 1; i >= 0; i--)
             {
@@ -299,7 +298,7 @@ namespace Server.MirObjects
             Envir.Players.Remove(this);
 
             CurrentMap.RemoveObject(this);
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID });
 
             Despawn();
             LeaveGroup();
@@ -421,7 +420,7 @@ namespace Server.MirObjects
             {
                 Account.HasExpandedStorage = false;
                 ReceiveChat(LanguageMgr.Get("ExpandedStorageExpired"), ChatType.System);
-                Enqueue(new S.ResizeStorage { Size = Account.Storage.Length, HasExpandedStorage = Account.HasExpandedStorage, ExpiryTime = Account.ExpandedStorageExpiryDate });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ResizeStorage { Size = Account.Storage.Length, HasExpandedStorage = Account.HasExpandedStorage, ExpiryTime = (Account.ExpandedStorageExpiryDate ).ToBinary()});
             }
 
             if (Fishing && Envir.Time > FishingTime)
@@ -500,7 +499,7 @@ namespace Server.MirObjects
                     if (!(item.Info.Unique.HasFlag(SpecialItemMode.Revival)) || item.CurrentDura < 1000) continue;
                     SetHP(Stats[Stat.HP]);
                     item.CurrentDura = (ushort)(item.CurrentDura - 1000);
-                    Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
                     RefreshStats();
                     ReceiveChat(LanguageMgr.Get("SecondChanceAtLife"), ChatType.System);
                     return;
@@ -527,7 +526,7 @@ namespace Server.MirObjects
                     {
                         weapon.AddedStats[Stat.Luck]--;
                         hitter.ReceiveChat(LanguageMgr.Get("WeaponHasBeenCursed"), ChatType.System);
-                        hitter.Enqueue(new S.RefreshItem { Item = weapon });
+                        hitter.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(weapon )});
                     }
                 }
             }
@@ -555,8 +554,8 @@ namespace Server.MirObjects
             LogTime = Envir.Time;
             BrownTime = Envir.Time;
 
-            Enqueue(new S.Death { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Death { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectDied { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             for (int i = 0; i < Buffs.Count; i++)
             {
@@ -598,7 +597,7 @@ namespace Server.MirObjects
                     if (item.Info.Bind.HasFlag(BindMode.BreakOnDeath))
                     {
                         Info.Equipment[i] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                         ReceiveChat(LanguageMgr.Get("ShatteredOnDeath", item.FriendlyName), ChatType.System);
                         Report.ItemChanged(item, item.Count, 1, "RedDeathDrop");
                     }
@@ -620,7 +619,7 @@ namespace Server.MirObjects
                         if (count == item.Count)
                             Info.Equipment[i] = null;
 
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = count });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = count });
                         item.Count -= count;
 
                         Report.ItemChanged(item, count, 1, "RedDeathDrop");
@@ -630,7 +629,7 @@ namespace Server.MirObjects
                         if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                         {
                             Info.Equipment[i] = null;
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                             ReceiveChat(LanguageMgr.Get("PlayerDeathItemReturn", item.Info.FriendlyName), ChatType.System);
                             Report.ItemMailed(item, 1, 1, "Death Dropped Rental Item");
@@ -648,7 +647,7 @@ namespace Server.MirObjects
                             }
 
                         Info.Equipment[i] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                         Report.ItemChanged(item, item.Count, 1, "RedDeathDrop");
                     }
@@ -675,7 +674,7 @@ namespace Server.MirObjects
                 if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                 {
                     Info.Inventory[i] = null;
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                     ReceiveChat(LanguageMgr.Get("ItemReturnedToOwnerOnDeath", item.Info.FriendlyName), ChatType.System);
                     Report.ItemMailed(item, 1, 1, "Death Dropped Rental Item");
@@ -693,7 +692,7 @@ namespace Server.MirObjects
                     }
 
                 Info.Inventory[i] = null;
-                Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                 Report.ItemChanged(item, item.Count, 1, "RedDeathDrop");
             }
@@ -826,7 +825,7 @@ namespace Server.MirObjects
             // 按最终 amount 拆，避免后续加成被错误算进额外经验。读后清零，避免下次非 10 倍来源误带。
             uint baseExp = _tenFoldActive ? amount / 10 : amount;
             uint extraExp = _tenFoldActive ? amount - baseExp : 0;
-            Enqueue(new S.GainExperience { Amount = baseExp, ExtraExp = extraExp, SExp = Info.SExp });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GainExperience { Amount = baseExp, ExtraExp = extraExp, SExp = Info.SExp });
             _tenFoldActive = false;
 
             for (int i = 0; i < Pets.Count; i++)
@@ -880,7 +879,7 @@ namespace Server.MirObjects
 
             CheckSkillGoalQuests(); // 等级到了 + 已学会对应技能 → 自动完成"学习技能"支线
 
-            Enqueue(new S.LevelChanged { Level = Level, Experience = Experience, MaxExperience = MaxExperience });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LevelChanged { Level = Level, Experience = Experience, MaxExperience = MaxExperience });
 
             if (Info.Mentor != 0 && !Info.IsMentor)
             {
@@ -947,14 +946,14 @@ namespace Server.MirObjects
                 CheckItemInfo(ingredient.Info);
             }
 
-            Enqueue(new S.NewRecipeInfo { Info = info.CreateClientRecipeInfo() });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewRecipeInfo { Info = ProtoBridge.ToProtoClientRecipeInfo(info.CreateClientRecipeInfo() )});
             Connection.SentRecipeInfo.Add(info);
         }
         public void CheckMapInfo(MapInfoRunItem mapInfo)
         {
             if (!Connection.WorldMapSetupSent)
             {
-                Enqueue(new S.WorldMapSetupInfo { Setup = Settings.WorldMapSetup, TeleportToNPCCost = Settings.TeleportToNPCCost });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_WorldMapSetupInfo { Setup = ProtoBridge.ToProtoWorldMapSetup(Settings.WorldMapSetup), TeleportToNPCCost = Settings.TeleportToNPCCost });
                 Connection.WorldMapSetupSent = true;
             }
 
@@ -995,7 +994,7 @@ namespace Server.MirObjects
                 info.NPCs.Add(clientInfo);
             }
 
-            Enqueue(new S.NewMapInfo { MapIndex = mapInfo.Index, Info = info });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewMapInfo { MapIndex = mapInfo.Index, Info = ProtoBridge.ToProtoClientMapInfo(info )});
             Connection.SentMapInfo.Add(mapInfo);
         }
         private void SetBind()

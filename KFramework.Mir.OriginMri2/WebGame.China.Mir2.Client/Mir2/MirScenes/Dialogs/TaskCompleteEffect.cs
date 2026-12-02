@@ -7,7 +7,7 @@ namespace Client.MirScenes.Dialogs
     /// 组合（包含）一个 MirAnimatedAtlasControl 子组件来播放，自身作为容器（不直接继承动画控件）。
     /// 复用现有“原始传奇 Atlas”解析能力：按 manifest key 加载 task_complete 图集，帧矩形由描述文件给出，无需手算。
     /// 多个任务可能连续完成：用 _pending 计数排队，当前播放结束（AfterAnimation）后自动接着播下一个，不重叠、不丢。
-    /// 触发：玩家在 NPC 处“领取奖励”（C.FinishQuest → 服务端 FinishQuest 发 S.CompleteQuest）时，
+    /// 触发：玩家在 NPC 处“领取奖励”（global::Web_Mir2.Shared.Protocol.cs_FinishQuest → 服务端 FinishQuest 发 global::Web_Mir2.Shared.Protocol.sc_CompleteQuest）时，
     /// GameScene.CompleteQuest 检测到本次新增完成的任务后调用 Play()。
     /// </summary>
     public sealed class TaskCompleteEffect : MirControl

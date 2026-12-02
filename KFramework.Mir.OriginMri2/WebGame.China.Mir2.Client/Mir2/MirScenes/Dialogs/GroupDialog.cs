@@ -3,8 +3,6 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirSounds;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class GroupDialog : MirImageControl
@@ -76,7 +74,7 @@ namespace Client.MirScenes.Dialogs
                 PressedIndex = 116,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("GroupSwitch")};
-            SwitchButton.Click += (o, e) => Network.Enqueue(new C.SwitchGroup { AllowGroup = !AllowGroup });
+            SwitchButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SwitchGroup { AllowGroup = !AllowGroup });
 
             AddButton = new MirButton
             {
@@ -175,7 +173,7 @@ namespace Client.MirScenes.Dialogs
                 return;
             }
 
-            Network.Enqueue(new C.AddMember { Name = name });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AddMember { Name = name });
         }
 
         private void AddMember()
@@ -196,7 +194,7 @@ namespace Client.MirScenes.Dialogs
 
             inputBox.OKButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.AddMember { Name = inputBox.InputTextBox.Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AddMember { Name = inputBox.InputTextBox.Text });
                 inputBox.Dispose();
             };
             inputBox.Show();
@@ -214,7 +212,7 @@ namespace Client.MirScenes.Dialogs
 
             inputBox.OKButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.DelMember { Name = inputBox.InputTextBox.Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DelMember { Name = inputBox.InputTextBox.Text });
                 inputBox.Dispose();
             };
             inputBox.Show();

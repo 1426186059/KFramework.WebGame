@@ -1,8 +1,6 @@
 using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects
 {
     public sealed class NPCObject : MapObject
@@ -246,7 +244,7 @@ namespace Server.MirObjects
         {
             Direction = dir;
 
-            Broadcast(new S.ObjectTurn { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectTurn { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
         }
 
         public override void Process()
@@ -305,7 +303,7 @@ namespace Server.MirObjects
 
                     var speech = Speech.OrderBy(x => x.GetWeight(Envir.Random, maxWeight)).Last();
 
-                    Broadcast(new S.ObjectChat { ObjectID = this.ObjectID, Text = $"{Info.Name.Split('_')[0]}:{speech.Message}", Type = ChatType.Nearby });
+                    Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectChat { ObjectID = this.ObjectID, Text = $"{Info.Name.Split('_')[0]}:{speech.Message}", Type = (int)(ChatType.Nearby )});
                 }
             }
         }
@@ -359,7 +357,7 @@ namespace Server.MirObjects
 
         public void Hide()
         {
-            CurrentMap.Broadcast(new S.ObjectRemove { ObjectID = ObjectID }, CurrentLocation);
+            CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID }, CurrentLocation);
             Visible = false;
         }
 
@@ -420,18 +418,18 @@ namespace Server.MirObjects
 
         public override Packet GetInfo()
         {
-            return new S.ObjectNPC
+            return new global::Web_Mir2.Shared.Protocol.sc_ObjectNPC
             {
                 ObjectID = ObjectID,
                 Name = Name,
                 NameUI = Info.NameUI,
-                NameColour = NameColour,
+                NameColour = (uint)NameColour.ToArgb(),
                 Image = Info.Image,
-                Colour = Info.Colour,
-                Location = CurrentLocation,
-                Direction = Direction,
+                Colour = (uint)Info.Colour.ToArgb(),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)Direction,
                 ConfigIndex = Info.Index,
-                QuestIDs = (from q in Quests
+                QuestIDsWritable = (from q in Quests
                             select q.Index).ToList(),
                 // 原始页游 NPC 显示缩放：OriginSettings.ScalePercent 是百分比（如 40/90）。
                 Scale = Info.OriginSettings != null ? Info.OriginSettings.ScalePercent / 100f : 1f
@@ -440,11 +438,11 @@ namespace Server.MirObjects
 
         public Packet GetUpdateInfo()
         {
-            return new S.NPCImageUpdate
+            return new global::Web_Mir2.Shared.Protocol.sc_NPCImageUpdate
             {
                 ObjectID = ObjectID,
                 Image = Info.Image,
-                Colour = Info.Colour
+                Colour = (uint)(Info.Colour.ToArgb())
             };
         }
 
@@ -473,28 +471,28 @@ namespace Server.MirObjects
                 Conq.WarIsOn &&
                 !Info.ConquestVisible)
             {
-                if (canSee) CurrentMap.Broadcast(new S.ObjectRemove { ObjectID = ObjectID }, CurrentLocation, Player);
+                if (canSee) CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID }, CurrentLocation, Player);
                 VisibleLog[Player.Info.Index] = false;
                 return;
             }
 
             if (Info.FlagNeeded != 0 && !Player.Info.Flags[Info.FlagNeeded])
             {
-                if (canSee) CurrentMap.Broadcast(new S.ObjectRemove { ObjectID = ObjectID }, CurrentLocation, Player);
+                if (canSee) CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID }, CurrentLocation, Player);
                 VisibleLog[Player.Info.Index] = false;
                 return;
             }
 
             if (Info.MinLev != 0 && Player.Level < Info.MinLev || Info.MaxLev != 0 && Player.Level > Info.MaxLev)
             {
-                if (canSee) CurrentMap.Broadcast(new S.ObjectRemove { ObjectID = ObjectID }, CurrentLocation, Player);
+                if (canSee) CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID }, CurrentLocation, Player);
                 VisibleLog[Player.Info.Index] = false;
                 return;
             }
 
             if (Info.ClassRequired != "" && Player.Class.ToString() != Info.ClassRequired)
             {
-                if (canSee) CurrentMap.Broadcast(new S.ObjectRemove { ObjectID = ObjectID }, CurrentLocation, Player);
+                if (canSee) CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID }, CurrentLocation, Player);
                 VisibleLog[Player.Info.Index] = false;
                 return;
             }

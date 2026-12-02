@@ -1,6 +1,4 @@
 using Server.MirDatabase;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -35,7 +33,7 @@ namespace Server.MirObjects.Monsters
 
         public override Packet GetInfo()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
+            var packet = (global::Web_Mir2.Shared.Protocol.sc_ObjectMonster)base.GetInfo();
             packet.Extra = Summoned;
             return packet;
         }

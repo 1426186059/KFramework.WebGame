@@ -3,8 +3,6 @@ using KFramework.MonoGame;
 using System.Collections.Concurrent;
 using WebGame.Mir2.MonoGame.Client;
 using Web_Mir2.Shared;
-using C = ClientPackets;
-
 namespace Client.MirNetwork
 {
     // 浏览器版 Network：用 KFramework.MonoGame 的 Net_WebSocket_Client 取代旧的 BrowserWebSocket。
@@ -109,7 +107,7 @@ namespace Client.MirNetwork
                     while (!_receiveList.IsEmpty)
                     {
                         if (!_receiveList.TryDequeue(out Packet p) || p == null) continue;
-                        if (!(p is ServerPackets.Disconnect) && !(p is ServerPackets.ClientVersion)) continue;
+                        if (!(p is global::Web_Mir2.Shared.Protocol.sc_Disconnect) && !(p is global::Web_Mir2.Shared.Protocol.sc_ClientVersion)) continue;
                         MirScene.ActiveScene.ProcessPacket(p);
                         _receiveList = new ConcurrentQueue<Packet>();
                         return;
@@ -147,7 +145,7 @@ namespace Client.MirNetwork
 
             if (CMain.Time > TimeOutTime && _sendList.IsEmpty)
             {
-                _sendList.Enqueue(new C.KeepAlive());
+                _sendList.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_KeepAlive());
                 CMain.SaveError(string.Format("[网络] 心跳超时，发送 KeepAlive 续命（距上次活动时间约 {0}ms，超时阈值 {1}ms）。若此值远大于阈值，说明主线程曾长时间卡顿。", CMain.Time - (TimeOutTime - Settings.TimeOut), Settings.TimeOut));
             }
 

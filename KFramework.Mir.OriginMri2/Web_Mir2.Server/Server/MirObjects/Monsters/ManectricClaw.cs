@@ -1,8 +1,6 @@
 using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -45,7 +43,7 @@ namespace Server.MirObjects.Monsters
                     return;
                 }
 
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), TargetID = Target.ObjectID });
 
                 AttackTime = Envir.Time + AttackSpeed;
 

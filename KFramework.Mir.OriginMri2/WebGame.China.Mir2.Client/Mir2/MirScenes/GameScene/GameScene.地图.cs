@@ -6,28 +6,25 @@ using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using SlimDX;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
 using Effect = Client.MirObjects.Effect;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
     {
-        private void KeepAlive(S.KeepAlive p)
+        private void KeepAlive(global::Web_Mir2.Shared.Protocol.sc_KeepAlive p)
         {
             if (p.Time == 0) return;
             CMain.PingTime = (CMain.Time - p.Time);
         }
 
-        private void WorldMapSetup(S.WorldMapSetupInfo info)
+        private void WorldMapSetup(global::Web_Mir2.Shared.Protocol.sc_WorldMapSetupInfo info)
         {
             TeleportToNPCCost = info.TeleportToNPCCost;
         }
 
-        private void NewMapInfo(S.NewMapInfo info)
+        private void NewMapInfo(global::Web_Mir2.Shared.Protocol.sc_NewMapInfo info)
         {
-            BigMapRecord newRecord = new BigMapRecord() { Index = info.MapIndex, MapInfo = info.Info };
+            BigMapRecord newRecord = new BigMapRecord() { Index = info.MapIndex, MapInfo = ProtoBridge.FromProtoClientMapInfo(info.Info )};
             CreateBigMapButtons(newRecord);
             MapInfoList.Add(info.MapIndex, newRecord);
         }
@@ -59,10 +56,10 @@ namespace Client.MirScenes
                 CreateBigMapButtons(record);
         }
 
-        private void SearchMapResult(S.SearchMapResult info)
+        private void SearchMapResult(global::Web_Mir2.Shared.Protocol.sc_SearchMapResult info)
         {
         }
-        private void UserInformation(S.UserInformation p)
+        private void UserInformation(global::Web_Mir2.Shared.Protocol.sc_UserInformation p)
         {
             User = new UserObject(p.ObjectID);
             User.Load(p);
@@ -78,12 +75,12 @@ namespace Client.MirScenes
             AllowObserve = p.AllowObserve;
             Observing = p.Observer;
         }
-        private void UserSlotsRefresh(S.UserSlotsRefresh p)
+        private void UserSlotsRefresh(global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh p)
         {
             User.SetSlots(p);
         }
 
-        private void UserLocation(S.UserLocation p)
+        private void UserLocation(global::Web_Mir2.Shared.Protocol.sc_UserLocation p)
         {
             // 移动锁已在 SetAction 发起走/跑时按服务端 MoveDelay(600ms) 起算，
             // 这里不能再用回包时刻二次延长，否则每次都会多锁一个网络往返（日志里 17~67ms 空档）。
@@ -97,7 +94,7 @@ namespace Client.MirScenes
             // 冲撞终点包与位置校正包可能先后到达；这时不要把冲撞动画或玩家在冲撞期间按下的
             // 下一次移动输入清掉，也不要加 400ms 输入延迟，否则冲撞结束后会感觉“顿一下”。
             bool dashRecent = CMain.Time < GameScene.DashDebugUntil;
-            bool locationSame = User.CurrentLocation == p.Location;
+            bool locationSame = User.CurrentLocation == p.Location.ToDrawingPoint();
             bool dashPending = User.CurrentAction == MirAction.DashL || User.CurrentAction == MirAction.DashAttack;
             for (int i = 0; i < User.ActionFeed.Count; i++)
             {
@@ -115,20 +112,20 @@ namespace Client.MirScenes
             // NextAction；否则 Attack1 设的 2500ms 移动锁会把下一刀也挡住，表现为普攻一顿一顿。
             // 只在攻击动作的同位置回包上清，不影响走路/跑步自己的移动节奏锁。
             bool attackActionNow = User.CurrentAction == MirAction.Attack1 || User.CurrentAction == MirAction.MountAttack;
-            if (attackActionNow && locationSame && User.Direction == p.Direction)
+            if (attackActionNow && locationSame && User.Direction == (MirDirection)p.Direction)
             {
                 MapControl.NextAction = 0;
             }
 
-            if (locationSame && User.Direction == p.Direction) return;
+            if (locationSame && User.Direction == (MirDirection)p.Direction) return;
 
             // 临时诊断：自动战斗跑动被服务端校正时，打印本地预测位置 vs 服务端位置。
             if (GameScene.Scene != null && GameScene.Scene.MapControl != null && GameScene.Scene.MapControl.AutoFight)
                 PrintTool.Log($"DBG:AutoFight校正 本地预测={User.CurrentLocation} 服务端={p.Location} 动作={User.CurrentAction} 本地朝向={User.Direction} 服务端朝向={p.Direction}");
 
             MapControl.RemoveObject(User);
-            User.CurrentLocation = p.Location;
-            User.MapLocation = p.Location;
+            User.CurrentLocation = (p.Location).ToDrawingPoint();
+            User.MapLocation = (p.Location).ToDrawingPoint();
             MapControl.AddObject(User);
 
             MapControl.FloorValid = false;
@@ -166,17 +163,17 @@ namespace Client.MirScenes
 
             User.SetAction();
         }
-        private void ReceiveChat(S.Chat p)
+        private void ReceiveChat(global::Web_Mir2.Shared.Protocol.sc_Chat p)
         {
-            ChatDialog.ReceiveChat(p.Message, p.Type);
+            ChatDialog.ReceiveChat(p.Message, (ChatType)(p.Type));
         }
-        private void ObjectPlayer(S.ObjectPlayer p)
+        private void ObjectPlayer(global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer p)
         {
             PlayerObject player = new PlayerObject(p.ObjectID);
             player.Load(p);
         }
 
-        private void ObjectRemove(S.ObjectRemove p)
+        private void ObjectRemove(global::Web_Mir2.Shared.Protocol.sc_ObjectRemove p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
@@ -186,34 +183,34 @@ namespace Client.MirScenes
                 ob.Remove();
             }
         }
-        private void ObjectTurn(S.ObjectTurn p)
+        private void ObjectTurn(global::Web_Mir2.Shared.Protocol.sc_ObjectTurn p)
         {
             if (p.ObjectID == User.ObjectID && !Observing) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob))
-                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Standing, Direction = p.Direction, Location = p.Location });
+                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Standing, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
         }
 
-        private void ObjectWalk(S.ObjectWalk p)
+        private void ObjectWalk(global::Web_Mir2.Shared.Protocol.sc_ObjectWalk p)
         {
             if (p.ObjectID == User.ObjectID && !Observing) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob))
-                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Walking, Direction = p.Direction, Location = p.Location });
+                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Walking, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
         }
 
-        private void ObjectRun(S.ObjectRun p)
+        private void ObjectRun(global::Web_Mir2.Shared.Protocol.sc_ObjectRun p)
         {
             if (p.ObjectID == User.ObjectID && !Observing) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob))
-                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Running, Direction = p.Direction, Location = p.Location });
+                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Running, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
         }
 
-        private void ObjectChat(S.ObjectChat p)
+        private void ObjectChat(global::Web_Mir2.Shared.Protocol.sc_ObjectChat p)
         {
             // 说话都进聊天窗口；头顶气泡只给玩家，怪物/NPC 不显示。
-            ChatDialog.ReceiveChat(p.Text, p.Type);
+            ChatDialog.ReceiveChat(p.Text, (ChatType)(p.Type));
 
             if (!MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob)) return;
             if (!(ob is PlayerObject)) return;
@@ -221,7 +218,7 @@ namespace Client.MirScenes
             ob.Chat(RegexFunctions.CleanChatString(p.Text));
         }
 
-        private void MapChanged(S.MapChanged p)
+        private void MapChanged(global::Web_Mir2.Shared.Protocol.sc_MapChanged p)
         {
             var isCurrentMap = (MapControl.Index == p.MapIndex);
 
@@ -232,9 +229,9 @@ namespace Client.MirScenes
                 MapControl.Index = p.MapIndex;
                 MapControl.FileName = Path.Combine(Settings.MapPath, p.FileName + ".map");
                 MapControl.Title = p.Title;
-                MapControl.MiniMap = p.MiniMap;
-                MapControl.BigMap = p.BigMap;
-                MapControl.Music = p.Music;
+                MapControl.MiniMap = (ushort)(p.MiniMap);
+                MapControl.BigMap = (ushort)(p.BigMap);
+                MapControl.Music = (ushort)(p.Music);
                 MapLoadStart = DateTime.Now;   // 采样：整条地图加载链路的起点
                 //KFramework.MonoGame.PrintTool.Log($"[Map] 收到 MapChanged: {p.FileName}(Index={p.MapIndex})  切到={Path.GetFileNameWithoutExtension(MapControl.FileName)}  时刻={DateTime.Now:HH:mm:ss.fff}");
                 _ = MapControl.LoadMapAsync();
@@ -242,11 +239,11 @@ namespace Client.MirScenes
 
             MapControl.NextAction = 0;
             Scene.MapControl.AutoPath = false;
-            User.CurrentLocation = p.Location;
-            User.MapLocation = p.Location;
+            User.CurrentLocation = (p.Location).ToDrawingPoint();
+            User.MapLocation = (p.Location).ToDrawingPoint();
             MapControl.AddObject(User);
 
-            User.Direction = p.Direction;
+            User.Direction = (MirDirection)(p.Direction);
 
             User.QueuedAction = null;
             User.ActionFeed.Clear();
@@ -259,7 +256,7 @@ namespace Client.MirScenes
             MapControl.InputDelay = CMain.Time + 400;
         }
 
-        private void MapInformation(S.MapInformation p)
+        private void MapInformation(global::Web_Mir2.Shared.Protocol.sc_MapInformation p)
         {
             if (MapControl != null && !MapControl.IsDisposed)
                 MapControl.Dispose();
@@ -268,11 +265,11 @@ namespace Client.MirScenes
                 Index = p.MapIndex,
                 FileName = Path.Combine(Settings.MapPath, p.FileName + ".map"),
                 Title = p.Title,
-                MiniMap = p.MiniMap,
-                BigMap = p.BigMap,
+                MiniMap = (ushort)(p.MiniMap),
+                BigMap = (ushort)(p.BigMap),
                 Lightning = p.Lightning,
                 Fire = p.Fire,
-                Music = p.Music
+                Music = (ushort)(p.Music)
             };
             // 登录进游戏的第一张地图（服务器按角色存档下发），随后可能紧跟一个 MapChanged 纠正到实际所在图。
             MapLoadStart = DateTime.Now;   // 采样：整条地图加载链路的起点
@@ -287,17 +284,17 @@ namespace Client.MirScenes
             SoundManager.PlaySound(SoundList.Teleport);
         }
 
-        private void MapEffect(S.MapEffect p)
+        private void MapEffect(global::Web_Mir2.Shared.Protocol.sc_MapEffect p)
         {
             switch (p.Effect)
             {
-                case SpellEffect.Mine:
+                case (int)SpellEffect.Mine:
                     SoundManager.PlaySound(10091);
-                    Effect HitWall = new Effect(Libraries.Effect, 8 * p.Value, 3, 240, p.Location) { Light = 0 };
+                    Effect HitWall = new Effect(Libraries.Effect, 8 * p.Value, 3, 240, p.Location.ToDrawingPoint()) { Light = 0 };
                     MapControl.Effects.Add(HitWall);
                     break;
-                case SpellEffect.Tester:
-                    Effect eff = new Effect(Libraries.Effect, 328, 10, 500, p.Location) { Light = 0 };
+                case (int)SpellEffect.Tester:
+                    Effect eff = new Effect(Libraries.Effect, 328, 10, 500, p.Location.ToDrawingPoint()) { Light = 0 };
                     MapControl.Effects.Add(eff);
                     break;
             }

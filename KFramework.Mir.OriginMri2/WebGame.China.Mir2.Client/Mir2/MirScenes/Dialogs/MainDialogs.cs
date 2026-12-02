@@ -4,8 +4,6 @@ using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class MainDialog : MirImageControl
@@ -193,7 +191,7 @@ namespace Client.MirScenes.Dialogs
                 new Point(this.Size.Width - 110, 130), LanguageMgr.Get("AuctionButtonHint"));
             AuctionButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.MarketRefresh());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketRefresh());
             };
 
             //转生。
@@ -322,8 +320,8 @@ namespace Client.MirScenes.Dialogs
             };
             quitBtn.Click += (o, e) =>
             {
-                // 返回选人界面：复用 GameScene.LogOut()（战斗冷却检查 + 二次确认 + 发 C.LogOut），
-                // 服务端回 S.LogOutSuccess 后由 GameScene 切到 SelectScene。
+                // 返回选人界面：复用 GameScene.LogOut()（战斗冷却检查 + 二次确认 + 发 global::Web_Mir2.Shared.Protocol.cs_LogOut），
+                // 服务端回 global::Web_Mir2.Shared.Protocol.sc_LogOutSuccess 后由 GameScene 切到 SelectScene。
                 GameScene.Scene.LogOut();
             };
 

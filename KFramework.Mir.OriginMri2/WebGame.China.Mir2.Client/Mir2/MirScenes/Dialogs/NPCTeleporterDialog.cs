@@ -29,7 +29,7 @@ namespace Client.MirScenes.Dialogs
         public int Cost;          // 消耗（元宝/金币），0 表示免费
         public string CostText;   // 自定义消耗文本（优先于 Cost 展示）
         public string Description;// 悬浮/副标题说明（可选）
-        public string Action;     // 服务端 @mv_xxx 页键（不含 @），点击即发 C.CallNPC 到该页执行 MOVE
+        public string Action;     // 服务端 @mv_xxx 页键（不含 @），点击即发 global::Web_Mir2.Shared.Protocol.cs_CallNPC 到该页执行 MOVE
     }
 
     /// <summary>

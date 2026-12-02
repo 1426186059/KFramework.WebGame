@@ -1,8 +1,6 @@
 using System;
 using Web_Mir2.Shared;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirDatabase
 {
     // 运行期技能对象：外层直接持有原始传奇 5config.skill 记录（OriginSkillTable），
@@ -97,9 +95,9 @@ namespace Server.MirDatabase
 
         public Packet GetInfo()
         {
-            return new S.NewMagic
+            return new global::Web_Mir2.Shared.Protocol.sc_NewMagic
             {
-                Magic = CreateClientMagic()
+                Magic = ProtoBridge.ToProtoClientMagic(CreateClientMagic())
             };
         }
 

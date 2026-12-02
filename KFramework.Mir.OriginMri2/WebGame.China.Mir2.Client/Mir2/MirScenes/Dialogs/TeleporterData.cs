@@ -6,7 +6,7 @@ namespace Client.MirScenes.Dialogs
     /// <summary>
     /// 传送员目的地数据，1:1 取自《原始传奇》3config.deliver + NPC 600(传送员) 的 Deliver 分组字符串。
     /// 展示名 = deliver.showName，副标题 = deliver.showText（等级/转生门槛）；Id = deliverId，
-    /// 点击复用 C.CallNPC 发 @deliver:ID 形式的 Key，服务端按同一张 3config.deliver 表解析 toMapId/x/y 并传送。
+    /// 点击复用 global::Web_Mir2.Shared.Protocol.cs_CallNPC 发 @deliver:ID 形式的 Key，服务端按同一张 3config.deliver 表解析 toMapId/x/y 并传送。
     /// 其余带脚本的传送员（收费传送员等）保留原 NPC 脚本菜单。
     /// </summary>
     public static class TeleporterData

@@ -1,8 +1,5 @@
 using System.Drawing;
 ﻿using Server.MirEnvir;
-using S = ServerPackets;
-
-
 namespace Server.MirObjects
 {
     public class SpellObject : MapObject
@@ -142,7 +139,7 @@ namespace Server.MirObjects
                         if (ob.Race == ObjectType.Player || (ob.Race == ObjectType.Monster && ob.Master.Race == ObjectType.Player))
                         {
                             ob.HealAmount += 25;
-                            Broadcast(new S.ObjectEffect { ObjectID = ob.ObjectID, Effect = SpellEffect.Healing });
+                            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ob.ObjectID, Effect = (int)((int)(SpellEffect.Healing ))});
                         }
 
                     }
@@ -259,12 +256,12 @@ namespace Server.MirObjects
                     return null;
                 case Spell.流星火雨: // 流星火雨
                 default:
-                    return new S.ObjectSpell
+                    return new global::Web_Mir2.Shared.Protocol.sc_ObjectSpell
                     {
                         ObjectID = ObjectID,
-                        Location = CurrentLocation,
-                        Spell = Spell,
-                        Direction = Direction,
+                        Location = ProtoConv.PPoint((ProtoConv.PPoint(CurrentLocation)).ToDrawingPoint()),
+                        Spell = (int)((int)(Spell)),
+                        Direction = (int)((int)(Direction)),
                         // Show 表示这一格要不要画特效：流星火雨 5x5=25 格只有中心格 Show=true，
                         // 火雨精灵(model12033)本身就是覆盖整片区域的大图，25 格各画一张会叠 25 次过曝。
                         // 服务端 Map.cs 已设 show=false 给其余格，这里必须下发，客户端才知道只画一次。
@@ -307,7 +304,7 @@ namespace Server.MirObjects
             if (Spell == Spell.无 && Caster != null && Caster.Node != null)
             {
                 ((HumanObject)Caster).ActiveReincarnation = false;
-                ((HumanObject)Caster).Enqueue(new S.CancelReincarnation { });
+                ((HumanObject)Caster).Enqueue(new global::Web_Mir2.Shared.Protocol.sc_CancelReincarnation { });
             }
 
             if (Spell == Spell.无 && Caster != null)

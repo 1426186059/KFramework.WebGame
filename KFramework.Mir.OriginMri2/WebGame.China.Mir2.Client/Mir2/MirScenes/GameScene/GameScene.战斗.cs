@@ -6,21 +6,18 @@ using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using SlimDX;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
 using Effect = Client.MirObjects.Effect;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
     {
-        private void GainedQuestItem(S.GainedQuestItem p)
+        private void GainedQuestItem(global::Web_Mir2.Shared.Protocol.sc_GainedQuestItem p)
         {
-            Bind(p.Item);
-            AddQuestItem(p.Item);
+            Bind(ProtoBridge.FromProtoUserItem(p.Item));
+            AddQuestItem(ProtoBridge.FromProtoUserItem(p.Item));
         }
 
-        private void GainedGold(S.GainedGold p)
+        private void GainedGold(global::Web_Mir2.Shared.Protocol.sc_GainedGold p)
         {
             if (p.Gold == 0) return;
 
@@ -28,12 +25,12 @@ namespace Client.MirScenes
             SoundManager.PlaySound(SoundList.Gold);
             OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> 金币 x{p.Gold}");
         }
-        private void LoseGold(S.LoseGold p)
+        private void LoseGold(global::Web_Mir2.Shared.Protocol.sc_LoseGold p)
         {
             Gold -= p.Gold;
             SoundManager.PlaySound(SoundList.Gold);
         }
-        private void GainedCredit(S.GainedCredit p)
+        private void GainedCredit(global::Web_Mir2.Shared.Protocol.sc_GainedCredit p)
         {
             if (p.Credit == 0) return;
 
@@ -41,12 +38,12 @@ namespace Client.MirScenes
             SoundManager.PlaySound(SoundList.Gold);
             OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> 元宝 x{p.Credit}");
         }
-        private void LoseCredit(S.LoseCredit p)
+        private void LoseCredit(global::Web_Mir2.Shared.Protocol.sc_LoseCredit p)
         {
             Credit -= p.Credit;
             SoundManager.PlaySound(SoundList.Gold);
         }
-        private void GainedLegendCoin(S.GainedLegendCoin p)
+        private void GainedLegendCoin(global::Web_Mir2.Shared.Protocol.sc_GainedLegendCoin p)
         {
             if (p.LegendCoin == 0) return;
 
@@ -54,12 +51,12 @@ namespace Client.MirScenes
             SoundManager.PlaySound(SoundList.Gold);
             OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> 传奇币 x{p.LegendCoin}");
         }
-        private void LoseLegendCoin(S.LoseLegendCoin p)
+        private void LoseLegendCoin(global::Web_Mir2.Shared.Protocol.sc_LoseLegendCoin p)
         {
             LegendCoin -= p.LegendCoin;
             SoundManager.PlaySound(SoundList.Gold);
         }
-        private void ObjectMonster(S.ObjectMonster p)
+        private void ObjectMonster(global::Web_Mir2.Shared.Protocol.sc_ObjectMonster p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && ob is MonsterObject mob)
             {
@@ -78,7 +75,7 @@ namespace Client.MirScenes
             mob.Load(p, false);
         }
 
-        private void ObjectAttack(S.ObjectAttack p)
+        private void ObjectAttack(global::Web_Mir2.Shared.Protocol.sc_ObjectAttack p)
         {
             if (p.ObjectID == User.ObjectID && !Observing) return;
 
@@ -91,7 +88,7 @@ namespace Client.MirScenes
             {
                 if (ob.Race == ObjectType.Player)
                 {
-                    action = new QueuedAction { Action = MirAction.Attack1, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
+                    action = new QueuedAction { Action = MirAction.Attack1, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() };
                 }
                 else
                 {
@@ -99,27 +96,27 @@ namespace Client.MirScenes
                     {
                         default:
                             {
-                                action = new QueuedAction { Action = MirAction.Attack1, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
+                                action = new QueuedAction { Action = MirAction.Attack1, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() };
                                 break;
                             }
                         case 1:
                             {
-                                action = new QueuedAction { Action = MirAction.Attack2, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
+                                action = new QueuedAction { Action = MirAction.Attack2, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() };
                                 break;
                             }
                         case 2:
                             {
-                                action = new QueuedAction { Action = MirAction.Attack3, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
+                                action = new QueuedAction { Action = MirAction.Attack3, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() };
                                 break;
                             }
                         case 3:
                             {
-                                action = new QueuedAction { Action = MirAction.Attack4, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
+                                action = new QueuedAction { Action = MirAction.Attack4, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() };
                                 break;
                             }
                         case 4:
                             {
-                                action = new QueuedAction { Action = MirAction.Attack5, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
+                                action = new QueuedAction { Action = MirAction.Attack5, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() };
                                 break;
                             }
                     }
@@ -129,7 +126,7 @@ namespace Client.MirScenes
                 ob.ActionFeed.Add(action);
             }
         }
-        private void Struck(S.Struck p)
+        private void Struck(global::Web_Mir2.Shared.Protocol.sc_Struck p)
         {
             LogTime = CMain.Time + Globals.LogDelay;
 
@@ -137,7 +134,7 @@ namespace Client.MirScenes
             User.BlizzardStopTime = 0;
             User.ClearMagic();
             if (User.ReincarnationStopTime > CMain.Time)
-                Network.Enqueue(new C.CancelReincarnation { });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CancelReincarnation { });
 
             MirDirection dir = User.Direction;
             Point location = User.CurrentLocation;
@@ -200,7 +197,7 @@ namespace Client.MirScenes
             User.ActionFeed.Add(action);
 
         }
-        private void ObjectStruck(S.ObjectStruck p)
+        private void ObjectStruck(global::Web_Mir2.Shared.Protocol.sc_ObjectStruck p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
@@ -246,8 +243,8 @@ namespace Client.MirScenes
                 QueuedAction action = new QueuedAction
                 {
                     Action = MirAction.Struck,
-                    Direction = p.Direction,
-                    Location = p.Location,
+                    Direction = (MirDirection)(p.Direction),
+                    Location = (p.Location).ToDrawingPoint(),
                     Params = new List<object>()
                 };
                 action.Params.Add(p.AttackerID);
@@ -291,7 +288,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void DamageIndicator(S.DamageIndicator p)
+        private void DamageIndicator(global::Web_Mir2.Shared.Protocol.sc_DamageIndicator p)
         {
             if (Settings.DisplayDamage)
             {
@@ -306,17 +303,17 @@ namespace Client.MirScenes
                     int Piaozi_DamageId = p.DamageId;
                     switch (p.Type)
                     {
-                        case DamageType.Hit: // 服务端下发技能 Piaozi_DamageId；0 表示原始传奇默认 damage id=0
+                        case (int)DamageType.Hit: // 服务端下发技能 Piaozi_DamageId；0 表示原始传奇默认 damage id=0)
                             obj.Damages.Add(new OriginMir2Damage(p.Damage.ToString(), 1000,
                                 obj.Race == ObjectType.Player ? CommonColor.Red : CommonColor.White,
                                 Piaozi_DamageId > 0 ? Piaozi_DamageId : OriginMir2Damage.DefaultHitPiaozi_DamageId, side));
                             break;
-                        case DamageType.Miss: // 原始传奇 damage id=7：只画 plus_36“闪避”图标，不画小字
+                        case (int)DamageType.Miss: // 原始传奇 damage id=7：只画 plus_36“闪避”图标，不画小字)
                             obj.Damages.Add(new OriginMir2Damage(string.Empty, 1200,
                                 obj.Race == ObjectType.Player ? CommonColor.LightCoral : CommonColor.LightGray,
                                 OriginMir2Damage.DefaultMissPiaozi_DamageId, side));
                             break;
-                        case DamageType.Critical: // 服务端固定下发 damage id=1（number=1 + title=31“致命”图标）
+                        case (int)DamageType.Critical: // 服务端固定下发 damage id=1（number=1 + title=31“致命”图标）)
                             obj.Damages.Add(new OriginMir2Damage(p.Damage.ToString(), 1000,
                                 CommonColor.DarkRed, Piaozi_DamageId > 0 ? Piaozi_DamageId : OriginMir2Damage.DefaultCritPiaozi_DamageId, side) { Offset = 15 });
                             break;
@@ -325,7 +322,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void DuraChanged(S.DuraChanged p)
+        private void DuraChanged(global::Web_Mir2.Shared.Protocol.sc_DuraChanged p)
         {
             UserItem item = null;
             for (int i = 0; i < User.Inventory.Length; i++)
@@ -361,7 +358,7 @@ namespace Client.MirScenes
 
             if (item == null) return;
 
-            item.CurrentDura = p.CurrentDura;
+            item.CurrentDura = (ushort)(p.CurrentDura);
 
             if (item.CurrentDura == 0)
             {
@@ -384,12 +381,12 @@ namespace Client.MirScenes
                 CreateItemLabel(item);
             }
         }
-        private void HealthChanged(S.HealthChanged p)
+        private void HealthChanged(global::Web_Mir2.Shared.Protocol.sc_HealthChanged p)
         {
             User.HP = p.HP;
             User.MP = p.MP;
         }
-        private void DeleteQuestItem(S.DeleteQuestItem p)
+        private void DeleteQuestItem(global::Web_Mir2.Shared.Protocol.sc_DeleteQuestItem p)
         {
             for (int i = 0; i < User.QuestInventory.Length; i++)
             {
@@ -400,12 +397,12 @@ namespace Client.MirScenes
                 if (item.Count == p.Count)
                     User.QuestInventory[i] = null;
                 else
-                    item.Count -= p.Count;
+                    item.Count -= (ushort)p.Count;
                 break;
             }
         }
 
-        private void DeleteItem(S.DeleteItem p)
+        private void DeleteItem(global::Web_Mir2.Shared.Protocol.sc_DeleteItem p)
         {
             UserObject actor = null;
             for (int i = 0; i < User.Inventory.Length; i++)
@@ -424,7 +421,7 @@ namespace Client.MirScenes
                         if (slotItem.Count == p.Count)
                             item.Slots[j] = null;
                         else
-                            slotItem.Count -= p.Count;
+                            slotItem.Count -= (ushort)p.Count;
                         actor = User;
                         break;
                     }
@@ -435,7 +432,7 @@ namespace Client.MirScenes
                 if (item.Count == p.Count)
                     User.Inventory[i] = null;
                 else
-                    item.Count -= p.Count;
+                    item.Count -= (ushort)p.Count;
                 actor = User;
             }
 
@@ -457,7 +454,7 @@ namespace Client.MirScenes
                             if (slotItem.Count == p.Count)
                                 item.Slots[j] = null;
                             else
-                                slotItem.Count -= p.Count;
+                                slotItem.Count -= (ushort)p.Count;
                             actor = User;
                             break;
                         }
@@ -468,7 +465,7 @@ namespace Client.MirScenes
                     if (item.Count == p.Count)
                         User.Equipment[i] = null;
                     else
-                        item.Count -= p.Count;
+                        item.Count -= (ushort)p.Count;
                     actor = User;
                 }
             }
@@ -483,22 +480,22 @@ namespace Client.MirScenes
                     if (item.Count == p.Count)
                         Storage[i] = null;
                     else
-                        item.Count -= p.Count;
+                        item.Count -= (ushort)p.Count;
                     break;
                 }
             }
             actor?.RefreshStats();
         }
-        private void Death(S.Death p)
+        private void Death(global::Web_Mir2.Shared.Protocol.sc_Death p)
         {
             User.Dead = true;
 
-            User.ActionFeed.Add(new QueuedAction { Action = MirAction.Die, Direction = p.Direction, Location = p.Location });
+            User.ActionFeed.Add(new QueuedAction { Action = MirAction.Die, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
             ShowReviveMessage = true;
 
             LogTime = 0;
         }
-        private void ObjectDied(S.ObjectDied p)
+        private void ObjectDied(global::Web_Mir2.Shared.Protocol.sc_ObjectDied p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
@@ -510,7 +507,7 @@ namespace Client.MirScenes
                         if (ob.Race == ObjectType.Monster) PrintTool.Log($"DBG:ObjectDied id={p.ObjectID} originModel={(ob is MonsterObject mo ? mo.OriginModel : 0)} name={ob.Name}");
                         // 清掉冲撞/受击残留动作，否则尸体态仍会继续播 Pushed/Struck，表现为反复抖动。
                         ob.ActionFeed.Clear();
-                        ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Die, Direction = p.Direction, Location = p.Location });
+                        ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Die, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
                         ob.Dead = true;
                         break;
                     case 1:
@@ -525,19 +522,19 @@ namespace Client.MirScenes
                 }
             }
         }
-        private void ColourChanged(S.ColourChanged p)
+        private void ColourChanged(global::Web_Mir2.Shared.Protocol.sc_ColourChanged p)
         {
-            User.NameColour = p.NameColour;
+            User.NameColour = KFramework.MonoGame.Color.FromArgb(p.NameColour);
         }
-        private void ObjectColourChanged(S.ObjectColourChanged p)
+        private void ObjectColourChanged(global::Web_Mir2.Shared.Protocol.sc_ObjectColourChanged p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
-                ob.NameColour = p.NameColour;
+                ob.NameColour = KFramework.MonoGame.Color.FromArgb(p.NameColour);
         }
 
-        private void ObjectGuildNameChanged(S.ObjectGuildNameChanged p)
+        private void ObjectGuildNameChanged(global::Web_Mir2.Shared.Protocol.sc_ObjectGuildNameChanged p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
@@ -545,7 +542,7 @@ namespace Client.MirScenes
                 obPlayer.GuildName = p.GuildName;
         }
 
-        private void GainExperience(S.GainExperience p)
+        private void GainExperience(global::Web_Mir2.Shared.Protocol.sc_GainExperience p)
         {
             // 一句话显示：有 10倍经验点额外部分就一起带上，不拆两行刷屏。
             string text = p.ExtraExp > 0
@@ -556,9 +553,9 @@ namespace Client.MirScenes
             MapObject.User.SExp = p.SExp;
         }
 
-        private void LevelChanged(S.LevelChanged p)
+        private void LevelChanged(global::Web_Mir2.Shared.Protocol.sc_LevelChanged p)
         {
-            User.Level = p.Level;
+            User.Level = (ushort)(p.Level);
             User.Experience = p.Experience;
             User.MaxExperience = p.MaxExperience;
             User.RefreshStats();
@@ -567,18 +564,18 @@ namespace Client.MirScenes
             User.Effects.Add(new OriginLevelUpEffect(User));
             SoundManager.PlaySound(SoundList.LevelUp);
         }
-        private void ObjectLeveled(S.ObjectLeveled p)
+        private void ObjectLeveled(global::Web_Mir2.Shared.Protocol.sc_ObjectLeveled p)
         {
             //其他玩家升级, 暂不处理  
         }
 
-        private void ObjectHarvest(S.ObjectHarvest p)
+        private void ObjectHarvest(global::Web_Mir2.Shared.Protocol.sc_ObjectHarvest p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
                 ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Harvest, Direction = ob.Direction, Location = ob.CurrentLocation });
         }
 
-        private void ObjectHarvested(S.ObjectHarvested p)
+        private void ObjectHarvested(global::Web_Mir2.Shared.Protocol.sc_ObjectHarvested p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
                 ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Skeleton, Direction = ob.Direction, Location = ob.CurrentLocation });

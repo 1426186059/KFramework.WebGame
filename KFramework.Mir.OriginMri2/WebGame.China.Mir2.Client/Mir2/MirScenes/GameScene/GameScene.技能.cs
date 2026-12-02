@@ -5,17 +5,14 @@ using Client.MirObjects;
 using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
 using Effect = Client.MirObjects.Effect;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
     {
-        private void NewMagic(S.NewMagic p)
+        private void NewMagic(global::Web_Mir2.Shared.Protocol.sc_NewMagic p)
         {
-            ClientMagic magic = p.Magic;
+            ClientMagic magic = ProtoBridge.FromProtoClientMagic(p.Magic);
 
             UserObject actor = User;
 
@@ -38,25 +35,25 @@ namespace Client.MirScenes
             SkillBarDialogs.UpdateUI();
         }
 
-        private void RemoveMagic(S.RemoveMagic p)
+        private void RemoveMagic(global::Web_Mir2.Shared.Protocol.sc_RemoveMagic p)
         {
             User.Magics.RemoveAt(p.PlaceId);
             User.RefreshStats();
             SkillBarDialogs.UpdateUI();
         }
 
-        private void MagicLeveled(S.MagicLeveled p)
+        private void MagicLeveled(global::Web_Mir2.Shared.Protocol.sc_MagicLeveled p)
         {
             UserObject actor = User;
 
             for (int i = 0; i < actor.Magics.Count; i++)
             {
                 ClientMagic magic = actor.Magics[i];
-                if (magic.Spell != p.Spell) continue;
+                if (magic.Spell != (Spell)p.Spell) continue;
 
                 if (magic.Level != p.Level)
                 {
-                    magic.Level = p.Level;
+                    magic.Level = (byte)(p.Level);
                     actor.RefreshStats();
                     if (actor == User)
                     {
@@ -64,51 +61,51 @@ namespace Client.MirScenes
                     }
                 }
 
-                magic.Experience = p.Experience;
+                magic.Experience = (ushort)(p.Experience);
                 break;
             }
         }
-        private void Magic(S.Magic p)
+        private void Magic(global::Web_Mir2.Shared.Protocol.sc_Magic p)
         {
-            User.Spell = p.Spell;
+            User.Spell = (Spell)(p.Spell);
             User.Cast = p.Cast;
             User.TargetID = p.TargetID;
-            User.TargetPoint = p.Target;
-            User.SpellLevel = p.Level;
-            User.SecondaryTargetIDs = p.SecondaryTargetIDs;
+            User.TargetPoint = (p.Target).ToDrawingPoint();
+            User.SpellLevel = (byte)(p.Level);
+            User.SecondaryTargetIDs = System.Linq.Enumerable.ToList(p.SecondaryTargetIDs);
 
             // CD 起点由服务端施法成功回包驱动：只有 cast=true 才记 CastTime（与经典引擎一致）。
             // 技能因目标非法/未带符等原因未真正放出时（cast=false）不进 CD，玩家可立即重试，
             // 不会误弹"X秒内无法释放"；全局施法锁 SpellTime 仍会静默限制连发。
             if (!p.Cast) return;
 
-            ClientMagic magic = User.GetMagic(p.Spell);
+            ClientMagic magic = User.GetMagic((Spell)(p.Spell));
             if (magic != null)
                 magic.CastTime = CMain.Time;
         }
 
-        private void MagicDelay(S.MagicDelay p)
+        private void MagicDelay(global::Web_Mir2.Shared.Protocol.sc_MagicDelay p)
         {
-            ClientMagic magic = User.GetMagic(p.Spell);
+            ClientMagic magic = User.GetMagic((Spell)(p.Spell));
             magic.Delay = p.Delay;
         }
 
-        private void MagicCast(S.MagicCast p)
+        private void MagicCast(global::Web_Mir2.Shared.Protocol.sc_MagicCast p)
         {
-            ClientMagic magic = User.GetMagic(p.Spell);
+            ClientMagic magic = User.GetMagic((Spell)(p.Spell));
             if (magic != null)
             {
                 magic.CastTime = CMain.Time;
             }
         }
 
-        private void ObjectMagic(S.ObjectMagic p)
+        private void ObjectMagic(global::Web_Mir2.Shared.Protocol.sc_ObjectMagic p)
         {
             if (p.SelfBroadcast == false && p.ObjectID == User.ObjectID && !Observing) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
-                QueuedAction action = new QueuedAction { Action = MirAction.Spell, Direction = p.Direction, Location = p.Location, Params = new List<object>() };
+                QueuedAction action = new QueuedAction { Action = MirAction.Spell, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() };
                 action.Params.Add(p.Spell);
                 action.Params.Add(p.TargetID);
                 action.Params.Add(p.Target);
@@ -120,7 +117,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void ObjectProjectile(S.ObjectProjectile p)
+        private void ObjectProjectile(global::Web_Mir2.Shared.Protocol.sc_ObjectProjectile p)
         {
             MapObject source = MapControl.GetObject(p.Source);
 
@@ -175,7 +172,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void ObjectEffect(S.ObjectEffect p)
+        private void ObjectEffect(global::Web_Mir2.Shared.Protocol.sc_ObjectEffect p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
@@ -183,49 +180,49 @@ namespace Client.MirScenes
 
                 switch (p.Effect)
                 {
-                    case SpellEffect.FurbolgWarriorCritical:
+                    case (int)SpellEffect.FurbolgWarriorCritical:
                         ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FurbolgWarrior], 400, 6, 600, ob));
                         SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         break;
-                    case SpellEffect.FatalSword:
+                    case (int)SpellEffect.FatalSword:
                         ob.Effects.Add(new Effect(Libraries.Magic2, 1940, 4, 400, ob));
                         SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         break;
-                    case SpellEffect.StormEscape:
+                    case (int)SpellEffect.StormEscape:
                         ob.Effects.Add(new Effect(Libraries.Magic3, 610, 10, 600, ob));
                         SoundManager.PlaySound(SoundList.Teleport);
                         break;
-                    case SpellEffect.Teleport:
+                    case (int)SpellEffect.Teleport:
                         ob.Effects.Add(new Effect(Libraries.Magic, 1600, 10, 600, ob));
                         SoundManager.PlaySound(SoundList.Teleport);
                         break;
-                    case SpellEffect.Healing:
+                    case (int)SpellEffect.Healing:
                         SoundManager.PlaySound(20000 + (ushort)Spell.治愈术 * 10 + 1);
                         ob.Effects.Add(new Effect(Libraries.Magic, 370, 10, 800, ob));
                         break;
-                    case SpellEffect.RedMoonEvil:
+                    case (int)SpellEffect.RedMoonEvil:
                         ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.RedMoonEvil], 32, 6, 400, ob) { Blend = false });
                         break;
-                    case SpellEffect.TwinDrakeBlade:
+                    case (int)SpellEffect.TwinDrakeBlade:
                         ob.Effects.Add(new Effect(Libraries.Magic2, 380, 6, 800, ob));
                         break;
-                    case SpellEffect.MPEater:
+                    case (int)SpellEffect.MPEater:
                         if (MapControl.Objects.TryGetValue(p.EffectType, out var ob2))
                             ob2.Effects.Add(new Effect(Libraries.Magic2, 2411, 19, 1900, ob2));
 
                         ob.Effects.Add(new Effect(Libraries.Magic2, 2400, 9, 900, ob));
                         SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         break;
-                    case SpellEffect.Bleeding:
+                    case (int)SpellEffect.Bleeding:
                         ob.Effects.Add(new Effect(Libraries.Magic3, 60, 3, 400, ob));
                         break;
-                    case SpellEffect.Hemorrhage:
+                    case (int)SpellEffect.Hemorrhage:
                         SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         ob.Effects.Add(new Effect(Libraries.Magic3, 0, 4, 400, ob));
                         ob.Effects.Add(new Effect(Libraries.Magic3, 28, 6, 600, ob));
                         ob.Effects.Add(new Effect(Libraries.Magic3, 46, 8, 800, ob));
                         break;
-                    case SpellEffect.MagicShieldUp:
+                    case (int)SpellEffect.MagicShieldUp:
                         if (ob.Race != ObjectType.Player)
                         {
                             return;
@@ -241,7 +238,7 @@ namespace Client.MirScenes
                         player.MagicShield = true;
                         player.Effects.Add(player.ShieldEffect = PlayerObject.CreateMagicShieldEffect(ob));
                         break;
-                    case SpellEffect.MagicShieldDown:
+                    case (int)SpellEffect.MagicShieldDown:
                         if (ob.Race != ObjectType.Player)
                         {
                             return;
@@ -255,21 +252,21 @@ namespace Client.MirScenes
                         player.ShieldEffect = null;
                         player.MagicShield = false;
                         break;
-                    case SpellEffect.GreatFoxSpirit:
+                    case (int)SpellEffect.GreatFoxSpirit:
                         ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.GreatFoxSpirit], 375 + (CMain.Random.Next(3) * 20), 20, 1400, ob));
                         SoundManager.PlaySound(((ushort)Monster.GreatFoxSpirit * 10) + 5);
                         break;
-                    case SpellEffect.Entrapment:
+                    case (int)SpellEffect.Entrapment:
                         ob.Effects.Add(new Effect(Libraries.Magic2, 1010, 10, 1500, ob));
                         ob.Effects.Add(new Effect(Libraries.Magic2, 1020, 8, 1200, ob));
                         break;
-                    case SpellEffect.Critical:
+                    case (int)SpellEffect.Critical:
                         //ob.Effects.Add(new Effect(Libraries.CustomEffects, 0, 12, 60, ob));
                         break;
-                    case SpellEffect.Reflect:
+                    case (int)SpellEffect.Reflect:
                         ob.Effects.Add(new Effect(Libraries.Effect, 580, 10, 70, ob));
                         break;
-                    case SpellEffect.ElementalBarrierUp:
+                    case (int)SpellEffect.ElementalBarrierUp:
                         if (ob.Race != ObjectType.Player) return;
                         player = (PlayerObject)ob;
                         if (player.ElementalBarrierEffect != null)
@@ -281,7 +278,7 @@ namespace Client.MirScenes
                         player.ElementalBarrier = true;
                         player.Effects.Add(player.ElementalBarrierEffect = new Effect(Libraries.Magic3, 1890, 10, 2000, ob) { Repeat = true });
                         break;
-                    case SpellEffect.ElementalBarrierDown:
+                    case (int)SpellEffect.ElementalBarrierDown:
                         if (ob.Race != ObjectType.Player) return;
                         player = (PlayerObject)ob;
                         if (player.ElementalBarrierEffect != null)
@@ -294,7 +291,7 @@ namespace Client.MirScenes
                         player.Effects.Add(player.ElementalBarrierEffect = new Effect(Libraries.Magic3, 1910, 7, 1400, ob));
                         SoundManager.PlaySound(20000 + 131 * 10 + 5);
                         break;
-                    case SpellEffect.DelayedExplosion:
+                    case (int)SpellEffect.DelayedExplosion:
                         int effectid = DelayedExplosionEffect.GetOwnerEffectID(ob.ObjectID);
                         if (effectid < 0)
                         {
@@ -309,7 +306,7 @@ namespace Client.MirScenes
                             }
                         }
                         break;
-                    case SpellEffect.AwakeningSuccess:
+                    case (int)SpellEffect.AwakeningSuccess:
                         {
                             Effect ef = new Effect(Libraries.Magic3, 900, 16, 1600, ob, CMain.Time + p.DelayTime);
                             ef.Played += (o, e) => SoundManager.PlaySound(50002);
@@ -318,7 +315,7 @@ namespace Client.MirScenes
                             ob.Effects.Add(new Effect(Libraries.Magic3, 840, 16, 1600, ob, CMain.Time + p.DelayTime) { Blend = false });
                         }
                         break;
-                    case SpellEffect.AwakeningFail:
+                    case (int)SpellEffect.AwakeningFail:
                         {
                             Effect ef = new Effect(Libraries.Magic3, 920, 9, 900, ob, CMain.Time + p.DelayTime);
                             ef.Played += (o, e) => SoundManager.PlaySound(50003);
@@ -327,7 +324,7 @@ namespace Client.MirScenes
                             ob.Effects.Add(new Effect(Libraries.Magic3, 860, 9, 900, ob, CMain.Time + p.DelayTime) { Blend = false });
                         }
                         break;
-                    case SpellEffect.AwakeningHit:
+                    case (int)SpellEffect.AwakeningHit:
                         {
                             Effect ef = new Effect(Libraries.Magic3, 880, 5, 500, ob, CMain.Time + p.DelayTime);
                             ef.Played += (o, e) => SoundManager.PlaySound(50001);
@@ -335,7 +332,7 @@ namespace Client.MirScenes
                             ob.Effects.Add(new Effect(Libraries.Magic3, 820, 5, 500, ob, CMain.Time + p.DelayTime) { Blend = false });
                         }
                         break;
-                    case SpellEffect.AwakeningMiss:
+                    case (int)SpellEffect.AwakeningMiss:
                         {
                             Effect ef = new Effect(Libraries.Magic3, 890, 5, 500, ob, CMain.Time + p.DelayTime);
                             ef.Played += (o, e) => SoundManager.PlaySound(50000);
@@ -343,30 +340,30 @@ namespace Client.MirScenes
                             ob.Effects.Add(new Effect(Libraries.Magic3, 830, 5, 500, ob, CMain.Time + p.DelayTime) { Blend = false });
                         }
                         break;
-                    case SpellEffect.TurtleKing:
+                    case (int)SpellEffect.TurtleKing:
                         {
                             Effect ef = new Effect(Libraries.Monsters[(ushort)Monster.TurtleKing], CMain.Random.Next(2) == 0 ? 922 : 934, 12, 1200, ob);
                             ef.Played += (o, e) => SoundManager.PlaySound(20000 + (ushort)Spell.地狱火 * 10 + 1);
                             ob.Effects.Add(ef);
                         }
                         break;
-                    case SpellEffect.Behemoth:
+                    case (int)SpellEffect.Behemoth:
                         {
                             MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Behemoth], 788, 10, 1500, ob.CurrentLocation));
                             MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Behemoth], 778, 10, 1500, ob.CurrentLocation, 0, true) { Blend = false });
                         }
                         break;
-                    case SpellEffect.Stunned:
+                    case (int)SpellEffect.Stunned:
                         ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.StoningStatue], 632, 10, 1000, ob)
                         {
                             Repeat = p.Time > 0,
                             RepeatUntil = p.Time > 0 ? CMain.Time + p.Time : 0
                         });
                         break;
-                    case SpellEffect.IcePillar:
+                    case (int)SpellEffect.IcePillar:
                         ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.IcePillar], 18, 8, 800, ob));
                         break;
-                    case SpellEffect.KingGuard:
+                    case (int)SpellEffect.KingGuard:
                         if (p.EffectType == 0)
                         {
                             ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.KingGuard], 753, 10, 1000, ob) { Blend = false });
@@ -376,36 +373,36 @@ namespace Client.MirScenes
                             ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.KingGuard], 763, 10, 1000, ob) { Blend = false });
                         }
                         break;
-                    case SpellEffect.FlamingMutantWeb:
+                    case (int)SpellEffect.FlamingMutantWeb:
                         ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FlamingMutant], 330, 10, 1000, ob)
                         {
                             Repeat = p.Time > 0,
                             RepeatUntil = p.Time > 0 ? CMain.Time + p.Time : 0
                         });
                         break;
-                    case SpellEffect.DeathCrawlerBreath:
+                    case (int)SpellEffect.DeathCrawlerBreath:
                         ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.DeathCrawler], 272 + ((int)ob.Direction * 4), 4, 400, ob) { Blend = true });
                         break;
-                    case SpellEffect.MoonMist:
+                    case (int)SpellEffect.MoonMist:
                         ob.Effects.Add(new Effect(Libraries.Magic3, 705, 10, 800, ob));
                         break;
                 }
             }
         }
 
-        private void RangeAttack(S.RangeAttack p)
+        private void RangeAttack(global::Web_Mir2.Shared.Protocol.sc_RangeAttack p)
         {
             User.TargetID = p.TargetID;
-            User.TargetPoint = p.Target;
-            User.Spell = p.Spell;
+            User.TargetPoint = (p.Target).ToDrawingPoint();
+            User.Spell = (Spell)(p.Spell);
         }
 
-        private void Pushed(S.Pushed p)
+        private void Pushed(global::Web_Mir2.Shared.Protocol.sc_Pushed p)
         {
-            User.ActionFeed.Add(new QueuedAction { Action = MirAction.Pushed, Direction = p.Direction, Location = p.Location });
+            User.ActionFeed.Add(new QueuedAction { Action = MirAction.Pushed, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
         }
 
-        private void ObjectPushed(S.ObjectPushed p)
+        private void ObjectPushed(global::Web_Mir2.Shared.Protocol.sc_ObjectPushed p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
@@ -420,17 +417,17 @@ namespace Client.MirScenes
                     QueuedAction queued = ob.ActionFeed[i];
                     if (queued.Action == MirAction.Pushed)
                     {
-                        queued.Direction = p.Direction;
-                        queued.Location = p.Location;
+                        queued.Direction = (MirDirection)(p.Direction);
+                        queued.Location = (p.Location).ToDrawingPoint();
                         return;
                     }
                 }
 
-                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Pushed, Direction = p.Direction, Location = p.Location });
+                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Pushed, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
             }
         }
 
-        private void ObjectName(S.ObjectName p)
+        private void ObjectName(global::Web_Mir2.Shared.Protocol.sc_ObjectName p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
@@ -438,14 +435,14 @@ namespace Client.MirScenes
                 ob.Name = p.Name;
         }
 
-        private void UserStorage(S.UserStorage p)
+        private void UserStorage(global::Web_Mir2.Shared.Protocol.sc_UserStorage p)
         {
-            if (Storage.Length != p.Storage.Length)
+            if (Storage.Length != p.Storage.Count)
             {
-                Array.Resize(ref Storage, p.Storage.Length);
+                Array.Resize(ref Storage, p.Storage.Count);
             }
 
-            Storage = p.Storage;
+            Storage = ProtoConv.UserItemArray(p.Storage);
 
             for (int i = 0; i < Storage.Length; i++)
             {
@@ -453,7 +450,7 @@ namespace Client.MirScenes
                 Bind(Storage[i]);
             }
         }
-        private void SwitchGroup(S.SwitchGroup p)
+        private void SwitchGroup(global::Web_Mir2.Shared.Protocol.sc_SwitchGroup p)
         {
             GroupDialog.AllowGroup = p.AllowGroup;
 
@@ -469,7 +466,7 @@ namespace Client.MirScenes
             ChatDialog.ReceiveChat(LanguageMgr.Get("YouHaveLeftGroup"), ChatType.Team);
         }
 
-        private void DeleteMember(S.DeleteMember p)
+        private void DeleteMember(global::Web_Mir2.Shared.Protocol.sc_DeleteMember p)
         {
             GroupDialog.GroupList.Remove(p.Name);
             GroupDialog.GroupMembersMap.Remove(p.Name);
@@ -477,24 +474,24 @@ namespace Client.MirScenes
             ChatDialog.ReceiveChat(LanguageMgr.Get("PlayerHasLeftGroup", p.Name), ChatType.Team);
         }
 
-        private void GroupInvite(S.GroupInvite p)
+        private void GroupInvite(global::Web_Mir2.Shared.Protocol.sc_GroupInvite p)
         {
             MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("DoYouWantGroupWithPlayer", p.Name), MirMessageBoxButtons.YesNo);
 
             messageBox.YesButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.GroupInvite { AcceptInvite = true });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GroupInvite { AcceptInvite = true });
                 GroupDialog.Show();
             };
-            messageBox.NoButton.Click += (o, e) => Network.Enqueue(new C.GroupInvite { AcceptInvite = false });
+            messageBox.NoButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GroupInvite { AcceptInvite = false });
             messageBox.Show();
         }
-        private void AddMember(S.AddMember p)
+        private void AddMember(global::Web_Mir2.Shared.Protocol.sc_AddMember p)
         {
             GroupDialog.GroupList.Add(p.Name);
             ChatDialog.ReceiveChat(LanguageMgr.Get("PlayerHasJoinedGroup", p.Name), ChatType.Team);
         }
-        private void GroupMembersMap(S.GroupMembersMap p)
+        private void GroupMembersMap(global::Web_Mir2.Shared.Protocol.sc_GroupMembersMap p)
         {
             if (!GroupDialog.GroupMembersMap.ContainsKey(p.PlayerName))
                 GroupDialog.GroupMembersMap.Add(p.PlayerName, p.PlayerMap);
@@ -504,14 +501,14 @@ namespace Client.MirScenes
                 GroupDialog.GroupMembersMap.Add(p.PlayerName, p.PlayerMap);
             }
         }
-        private void SendMemberLocation(S.SendMemberLocation p)
+        private void SendMemberLocation(global::Web_Mir2.Shared.Protocol.sc_SendMemberLocation p)
         {
             if (!BigMapViewPort.PlayerLocations.ContainsKey(p.MemberName))
-                BigMapViewPort.PlayerLocations.Add(p.MemberName, p.MemberLocation);
+                BigMapViewPort.PlayerLocations.Add(p.MemberName, (p.MemberLocation).ToDrawingPoint());
             else
             {
                 BigMapViewPort.PlayerLocations.Remove(p.MemberName);
-                BigMapViewPort.PlayerLocations.Add(p.MemberName, p.MemberLocation);
+                BigMapViewPort.PlayerLocations.Add(p.MemberName, (p.MemberLocation).ToDrawingPoint());
             }
         }
         private void Revived()
@@ -521,7 +518,7 @@ namespace Client.MirScenes
             User.Effects.Add(new Effect(Libraries.Magic2, 1220, 20, 2000, User));
             SoundManager.PlaySound(SoundList.Revive);
         }
-        private void ObjectRevived(S.ObjectRevived p)
+        private void ObjectRevived(global::Web_Mir2.Shared.Protocol.sc_ObjectRevived p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
@@ -535,29 +532,29 @@ namespace Client.MirScenes
                 ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Revive, Direction = ob.Direction, Location = ob.CurrentLocation });
             }
         }
-        private void SpellToggle(S.SpellToggle p)
+        private void SpellToggle(global::Web_Mir2.Shared.Protocol.sc_SpellToggle p)
         {
             UserObject actor = User;
 
             switch (p.Spell)
             {
                 //Warrior
-                case Spell.攻杀剑术: // 攻杀剑术
+                case (int)Spell.攻杀剑术: // 攻杀剑术)
                     actor.Slaying = p.CanUse;
                     break;
-                case Spell.刺杀剑术: // 刺杀剑术
+                case (int)Spell.刺杀剑术: // 刺杀剑术)
                     actor.Thrusting = p.CanUse;
                     ChatDialog.ReceiveChat(
                         (actor.Thrusting ? LanguageMgr.Get("UseThrusting"): LanguageMgr.Get("DoNotUseThrusting")),
                         ChatType.System);
                     break;
-                case Spell.半月弯刀: // 半月弯刀
+                case (int)Spell.半月弯刀: // 半月弯刀)
                     actor.HalfMoon = p.CanUse;
                     ChatDialog.ReceiveChat(
                         (actor.HalfMoon ? LanguageMgr.Get("UseHalfMoon"): LanguageMgr.Get("DoNotUseHalfMoon")),
                         ChatType.System);
                     break;
-                case Spell.烈火剑法: // 烈火剑法
+                case (int)Spell.烈火剑法: // 烈火剑法)
                     actor.FlamingSword = p.CanUse;
                     if (actor.FlamingSword)
                         ChatDialog.ReceiveChat(LanguageMgr.Get("WeaponSpiritFire"), ChatType.System);
@@ -567,7 +564,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void ObjectHealth(S.ObjectHealth p)
+        private void ObjectHealth(global::Web_Mir2.Shared.Protocol.sc_ObjectHealth p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
@@ -576,14 +573,14 @@ namespace Client.MirScenes
             }
         }
 
-        private void ObjectMana(S.ObjectMana p)
+        private void ObjectMana(global::Web_Mir2.Shared.Protocol.sc_ObjectMana p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
-                ob.PercentMana = p.Percent;
+                ob.PercentMana = (byte)(p.Percent);
         }
 
 
-        private void ObjectRangeAttack(S.ObjectRangeAttack p)
+        private void ObjectRangeAttack(global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack p)
         {
             if (p.ObjectID == User.ObjectID && !Observing) return;
 
@@ -594,16 +591,16 @@ namespace Client.MirScenes
                 {
                     action = p.Type switch
                     {
-                        _ => new QueuedAction { Action = MirAction.AttackRange1, Direction = p.Direction, Location = p.Location, Params = new List<object>() }
+                        _ => new QueuedAction { Action = MirAction.AttackRange1, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() }
                     };
                 }
                 else
                 {
                     action = p.Type switch
                     {
-                        1 => new QueuedAction { Action = MirAction.AttackRange2, Direction = p.Direction, Location = p.Location, Params = new List<object>() },
-                        2 => new QueuedAction { Action = MirAction.AttackRange3, Direction = p.Direction, Location = p.Location, Params = new List<object>() },
-                        _ => new QueuedAction { Action = MirAction.AttackRange1, Direction = p.Direction, Location = p.Location, Params = new List<object>() }
+                        1 => new QueuedAction { Action = MirAction.AttackRange2, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() },
+                        2 => new QueuedAction { Action = MirAction.AttackRange3, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() },
+                        _ => new QueuedAction { Action = MirAction.AttackRange1, Direction = (MirDirection)(p.Direction), Location = (p.Location).ToDrawingPoint(), Params = new List<object>() }
                     };
                 }
 
@@ -617,9 +614,9 @@ namespace Client.MirScenes
             }
         }
 
-        private void AddBuff(S.AddBuff p)
+        private void AddBuff(global::Web_Mir2.Shared.Protocol.sc_AddBuff p)
         {
-            ClientBuff buff = p.Buff;
+            ClientBuff buff = ProtoBridge.FromProtoClientBuff(p.Buff);
 
             if (!buff.Paused)
             {
@@ -663,13 +660,13 @@ namespace Client.MirScenes
             }
         }
 
-        private void RemoveBuff(S.RemoveBuff p)
+        private void RemoveBuff(global::Web_Mir2.Shared.Protocol.sc_RemoveBuff p)
         {
             if (User.ObjectID == p.ObjectID)
             {
                 for (int i = 0; i < BuffsDialog.Buffs.Count; i++)
                 {
-                    if (BuffsDialog.Buffs[i].Type != p.Type) continue;
+                    if (BuffsDialog.Buffs[i].Type != (BuffType)p.Type) continue;
 
                     switch (BuffsDialog.Buffs[i].Type)
                     {
@@ -691,18 +688,18 @@ namespace Client.MirScenes
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
-                ob.Buffs.Remove(p.Type);
-                ob.RemoveBuffEffect(p.Type);
+                ob.Buffs.Remove((BuffType)(p.Type));
+                ob.RemoveBuffEffect((BuffType)(p.Type));
             }
         }
 
-        private void PauseBuff(S.PauseBuff p)
+        private void PauseBuff(global::Web_Mir2.Shared.Protocol.sc_PauseBuff p)
         {
             if (User.ObjectID == p.ObjectID)
             {
                 for (int i = 0; i < BuffsDialog.Buffs.Count; i++)
                 {
-                    if (BuffsDialog.Buffs[i].Type != p.Type) continue;
+                    if (BuffsDialog.Buffs[i].Type != (BuffType)p.Type) continue;
 
                     User.RefreshStats();
 
@@ -723,13 +720,13 @@ namespace Client.MirScenes
 
         }
 
-        private void ObjectHidden(S.ObjectHidden p)
+        private void ObjectHidden(global::Web_Mir2.Shared.Protocol.sc_ObjectHidden p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
                 ob.Hidden = p.Hidden;
         }
 
-        private void ObjectSneaking(S.ObjectSneaking p)
+        private void ObjectSneaking(global::Web_Mir2.Shared.Protocol.sc_ObjectSneaking p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
@@ -737,18 +734,18 @@ namespace Client.MirScenes
             }
         }
 
-        private void ObjectLevelEffects(S.ObjectLevelEffects p)
+        private void ObjectLevelEffects(global::Web_Mir2.Shared.Protocol.sc_ObjectLevelEffects p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && ob is PlayerObject player)
             {
-                player.LevelEffects = p.LevelEffects;
+                player.LevelEffects = (LevelEffects)(p.LevelEffects);
                 player.SetEffects();
             }
         }
 
-        private void RefreshItem(S.RefreshItem p)
+        private void RefreshItem(global::Web_Mir2.Shared.Protocol.sc_RefreshItem p)
         {
-            Bind(p.Item);
+            Bind(ProtoBridge.FromProtoUserItem(p.Item));
 
             if (SelectedCell != null && SelectedCell.Item.UniqueID == p.Item.UniqueID)
                 SelectedCell = null;
@@ -756,14 +753,14 @@ namespace Client.MirScenes
             if (HoverItem != null && HoverItem.UniqueID == p.Item.UniqueID)
             {
                 DisposeItemLabel();
-                CreateItemLabel(p.Item);
+                CreateItemLabel(ProtoBridge.FromProtoUserItem(p.Item));
             }
 
             for (int i = 0; i < User.Inventory.Length; i++)
             {
                 if (User.Inventory[i] != null && User.Inventory[i].UniqueID == p.Item.UniqueID)
                 {
-                    User.Inventory[i] = p.Item;
+                    User.Inventory[i] = ProtoBridge.FromProtoUserItem(p.Item);
                     User.RefreshStats();
                     return;
                 }
@@ -773,7 +770,7 @@ namespace Client.MirScenes
             {
                 if (User.Equipment[i] != null && User.Equipment[i].UniqueID == p.Item.UniqueID)
                 {
-                    User.Equipment[i] = p.Item;
+                    User.Equipment[i] = ProtoBridge.FromProtoUserItem(p.Item);
                     User.RefreshStats();
                     return;
                 }
@@ -781,19 +778,19 @@ namespace Client.MirScenes
 
         }
 
-        private void ObjectSpell(S.ObjectSpell p)
+        private void ObjectSpell(global::Web_Mir2.Shared.Protocol.sc_ObjectSpell p)
         {
             SpellObject ob = new SpellObject(p.ObjectID);
             ob.Load(p);
         }
 
-        private void ObjectDeco(S.ObjectDeco p)
+        private void ObjectDeco(global::Web_Mir2.Shared.Protocol.sc_ObjectDeco p)
         {
             DecoObject ob = new DecoObject(p.ObjectID);
             ob.Load(p);
         }
 
-        private void UserDash(S.UserDash p)
+        private void UserDash(global::Web_Mir2.Shared.Protocol.sc_UserDash p)
         {
             // 不能再用"位置+朝向相同"早退：服务端现在发的是终点包，
             // 心跳/位置同步可能已把 CurrentLocation 放到终点，早退会让冲撞动画不入队、直接瞬移。
@@ -808,7 +805,7 @@ namespace Client.MirScenes
 
             // 必须清掉冲撞前/起手期间残留的 Walking/Running：那些动作的 Location 是按冲撞前
             // CurrentLocation 预测的，DashL 播完后被消费会把玩家写回旧格，下一次走路就与服务端
-            // 权威终点分叉，随后被 S.UserLocation 拉回。QueuedAction 同理要先清掉。
+            // 权威终点分叉，随后被 global::Web_Mir2.Shared.Protocol.sc_UserLocation 拉回。QueuedAction 同理要先清掉。
             User.QueuedAction = null;
             User.ActionFeed.Clear();
 
@@ -817,23 +814,23 @@ namespace Client.MirScenes
             User.ActionFeed.Add(new QueuedAction
             {
                 Action = MirAction.DashL,
-                Direction = p.Direction,
-                Location = p.Location,
+                Direction = (MirDirection)(p.Direction),
+                Location = (p.Location).ToDrawingPoint(),
                 Params = new List<object> { dashStart }
             });
         }
 
-        private void UserDashFail(S.UserDashFail p)
+        private void UserDashFail(global::Web_Mir2.Shared.Protocol.sc_UserDashFail p)
         {
             MapControl.NextAction = 0;
             GameScene.DashDebugUntil = CMain.Time + 2000;
             GameScene.DashDebug($"UserDashFail 位置={p.Location}");
             User.QueuedAction = null;
             User.ActionFeed.Clear();
-            User.ActionFeed.Add(new QueuedAction { Action = MirAction.DashFail, Direction = p.Direction, Location = p.Location });
+            User.ActionFeed.Add(new QueuedAction { Action = MirAction.DashFail, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
         }
 
-        private void ObjectDash(S.ObjectDash p)
+        private void ObjectDash(global::Web_Mir2.Shared.Protocol.sc_ObjectDash p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
@@ -846,74 +843,74 @@ namespace Client.MirScenes
                 ob.ActionFeed.Add(new QueuedAction
                 {
                     Action = MirAction.DashL,
-                    Direction = p.Direction,
-                    Location = p.Location,
+                    Direction = (MirDirection)(p.Direction),
+                    Location = (p.Location).ToDrawingPoint(),
                     Params = new List<object> { dashStart }
                 });
             }
 
         }
 
-        private void ObjectDashFail(S.ObjectDashFail p)
+        private void ObjectDashFail(global::Web_Mir2.Shared.Protocol.sc_ObjectDashFail p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
-                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.DashFail, Direction = p.Direction, Location = p.Location });
+                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.DashFail, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
         }
 
-        private void UserBackStep(S.UserBackStep p)
+        private void UserBackStep(global::Web_Mir2.Shared.Protocol.sc_UserBackStep p)
         {
-            if (User.Direction == p.Direction && User.CurrentLocation == p.Location)
+            if (User.Direction == (MirDirection)p.Direction && User.CurrentLocation == p.Location.ToDrawingPoint())
             {
                 MapControl.NextAction = 0;
                 return;
             }
-            User.ActionFeed.Add(new QueuedAction { Action = MirAction.Jump, Direction = p.Direction, Location = p.Location });
+            User.ActionFeed.Add(new QueuedAction { Action = MirAction.Jump, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
         }
 
-        private void ObjectBackStep(S.ObjectBackStep p)
+        private void ObjectBackStep(global::Web_Mir2.Shared.Protocol.sc_ObjectBackStep p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
                 ob.JumpDistance = p.Distance;
-                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Jump, Direction = p.Direction, Location = p.Location });
+                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Jump, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
             }
         }
 
-        private void UserDashAttack(S.UserDashAttack p)
+        private void UserDashAttack(global::Web_Mir2.Shared.Protocol.sc_UserDashAttack p)
         {
-            if (User.Direction == p.Direction && User.CurrentLocation == p.Location)
+            if (User.Direction == (MirDirection)p.Direction && User.CurrentLocation == p.Location.ToDrawingPoint())
             {
                 MapControl.NextAction = 0;
                 return;
             }
             //User.JumpDistance = p.Distance;
-            User.ActionFeed.Add(new QueuedAction { Action = MirAction.DashAttack, Direction = p.Direction, Location = p.Location });
+            User.ActionFeed.Add(new QueuedAction { Action = MirAction.DashAttack, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
         }
 
-        private void ObjectDashAttack(S.ObjectDashAttack p)
+        private void ObjectDashAttack(global::Web_Mir2.Shared.Protocol.sc_ObjectDashAttack p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
                 ob.JumpDistance = p.Distance;
-                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.DashAttack, Direction = p.Direction, Location = p.Location });
+                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.DashAttack, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
             }
         }
 
-        private void UserAttackMove(S.UserAttackMove p)//Warrior Skill - SlashingBurst
+        private void UserAttackMove(global::Web_Mir2.Shared.Protocol.sc_UserAttackMove p)//Warrior Skill - SlashingBurst
         {
             MapControl.NextAction = 0;
-            if (User.CurrentLocation == p.Location && User.Direction == p.Direction) return;
+            if (User.CurrentLocation == p.Location.ToDrawingPoint() && User.Direction == (MirDirection)p.Direction) return;
 
 
             MapControl.RemoveObject(User);
-            User.CurrentLocation = p.Location;
-            User.MapLocation = p.Location;
+            User.CurrentLocation = (p.Location).ToDrawingPoint();
+            User.MapLocation = (p.Location).ToDrawingPoint();
             MapControl.AddObject(User);
 
 
@@ -937,10 +934,10 @@ namespace Client.MirScenes
 
             User.SetAction();
 
-            User.ActionFeed.Add(new QueuedAction { Action = MirAction.Standing, Direction = p.Direction, Location = p.Location });
+            User.ActionFeed.Add(new QueuedAction { Action = MirAction.Standing, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
         }
 
-        private void SetConcentration(S.SetConcentration p)
+        private void SetConcentration(global::Web_Mir2.Shared.Protocol.sc_SetConcentration p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && ob.Race == ObjectType.Player)
             {
@@ -956,7 +953,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void SetElemental(S.SetElemental p)
+        private void SetElemental(global::Web_Mir2.Shared.Protocol.sc_SetElemental p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && ob.Race == ObjectType.Player)
             {
@@ -974,7 +971,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void RemoveDelayedExplosion(S.RemoveDelayedExplosion p)
+        private void RemoveDelayedExplosion(global::Web_Mir2.Shared.Protocol.sc_RemoveDelayedExplosion p)
         {
             //if (p.ObjectID == User.ObjectID) return;
 
@@ -982,7 +979,7 @@ namespace Client.MirScenes
             if (effectid >= 0)
                 DelayedExplosionEffect.effectlist[effectid].Remove();
         }
-        private void SetBindingShot(S.SetBindingShot p)
+        private void SetBindingShot(global::Web_Mir2.Shared.Protocol.sc_SetBindingShot p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
@@ -1067,7 +1064,7 @@ namespace Client.MirScenes
         }
 
         /// <summary>
-        /// "下一击技能"：按技能键只预备、不独立施放，等攻击那一刻由普攻 C.UseSkill 带 Spell 交给服务端结算。
+        /// "下一击技能"：按技能键只预备、不独立施放，等攻击那一刻由普攻 global::Web_Mir2.Shared.Protocol.cs_UseSkill 带 Spell 交给服务端结算。
         /// 与服务端 HumanObject.Attack(dir, spell) 的 switch case 一一对应。
         /// 战士没有独立施法动作（近身战斗），配置表 5config.skill 里这些技能 action=0（随攻击施放），
         /// 故开天斩(11071,handlerType=12)、逐日剑法(11081,handlerType=12)也走这条随攻击链路，
@@ -1141,13 +1138,13 @@ namespace Client.MirScenes
                 case Spell.精神力战法: // 纯被动，不发包
                 case Spell.攻杀剑术: // 随普攻由服务端掷骰授权，不接受按键直接施放
                     return;
-                // 战士攻击技能一律即时释放：按技能栏直接走 default → NextMagic → C.UseSkill，
+                // 战士攻击技能一律即时释放：按技能栏直接走 default → NextMagic → global::Web_Mir2.Shared.Protocol.cs_UseSkill，
                 // 不再是 SendSpellToggle 开关；服务端按 5config 的 handlerType/Aoe 结算。
                 // handlerType 取值见本文件 IsPassiveMagic 上方注释（1=标准伤害/10=刺杀/12=开天逐日/13=纯被动/14=攻杀被动等）。
                 default:
                     // "下一击技能"（刺杀/烈火/半月/开天/逐日/十步）：
                     // 配置表 passive=0、action=0（随攻击施放），按技能键只预备、不设 NextMagic ——
-                    // 等攻击那一刻由 ApplyAttackSpell 塞进 C.UseSkill，服务端按 switch 真正结算。
+                    // 等攻击那一刻由 ApplyAttackSpell 塞进 global::Web_Mir2.Shared.Protocol.cs_UseSkill，服务端按 switch 真正结算。
                     // 必须在这里过 CD/MP：以前没判，逐日 CD 中按键仍会写 LastUsedSpell，
                     // 下一刀照发请求，服务端降级普攻，看起来就像技能没 CD。
                     if (IsNextAttackSpell(effectSpell))

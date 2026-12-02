@@ -6,8 +6,6 @@ using Client.MirSounds;
 using KFramework.MonoGameExtend;
 using MirEngine;
 using System.Text.RegularExpressions;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class QuestListDialog : MirImageControl
@@ -96,15 +94,15 @@ namespace Client.MirScenes.Dialogs
                 if (!SelectedQuest.Taken)
                 {
                     // 尚未接取：在 NPC 旁点击“接取任务”。面板保持打开，等服务器
-                    // S.ChangeQuest(Add/Update) 回来后 ChangeQuest 内原地 DisplayInfo() 刷新按钮文字。
-                    Network.Enqueue(new C.QuestCmd { Action = (byte)QuestCmdType.Accept, QuestIndex = SelectedQuest.QuestInfo.Index });
+                    // global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Add/Update) 回来后 ChangeQuest 内原地 DisplayInfo() 刷新按钮文字。
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Accept, QuestIndex = SelectedQuest.QuestInfo.Index });
                 }
                 else if (SelectedQuest.Completed)
                 {
-                    Network.Enqueue(new C.QuestCmd { Action = (byte)QuestCmdType.Finish, QuestIndex = SelectedQuest.QuestInfo.Index });
-                    // 特效统一由服务端领奖结单包 S.ChangeQuest(Remove, Completed=true) 触发（GameScene.ChangeQuest），
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Finish, QuestIndex = SelectedQuest.QuestInfo.Index });
+                    // 特效统一由服务端领奖结单包 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Remove, Completed=true) 触发（GameScene.ChangeQuest），
                     // 这里不重复播放，否则纯对话任务服务端直接结单时会播两遍。
-                    // 领奖后任务从 CurrentQuests 移除，服务器 S.ChangeQuest(Remove) 回来后
+                    // 领奖后任务从 CurrentQuests 移除，服务器 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Remove) 回来后
                     // DisplayInfo()->GetAvailableQuests() 若无其它可交任务会自行 Hide()。
                 }
                 // 对齐原始传奇：接取/完成后不关闭面板，对话文字原地刷新成“任务完成，领取奖励”，
@@ -146,12 +144,12 @@ namespace Client.MirScenes.Dialogs
         }
 
         /// <summary>
-        /// 服务端 S.NPCResponse.OpenQuestPanel=true 时的专用入口：服务端已经确认该 NPC 有待交/可接任务。
+        /// 服务端 global::Web_Mir2.Shared.Protocol.sc_NPCResponse.OpenQuestPanel=true 时的专用入口：服务端已经确认该 NPC 有待交/可接任务。
         /// 必须同时收集“已接取待交”和“NPC 上可接(Offered)”两类任务——
         /// 删库重来的新角色，初始任务（如任务1“欢迎归来”）还处于待接状态、不在 CurrentQuests 里，
         /// 只查 CurrentQuests 会让面板一片空白。
         /// 这里直接取 NPCObject.GetAvailableQuests()（它两类都收），但不调用 DisplayInfo()，
-        /// 因此本地匹配不到时也不会 Hide，后续 S.ChangeQuest 包会再刷新。
+        /// 因此本地匹配不到时也不会 Hide，后续 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest 包会再刷新。
         /// </summary>
         public void ShowForced(uint npcID)
         {
@@ -207,8 +205,8 @@ namespace Client.MirScenes.Dialogs
                 if (quest.Completed)
                 {
                     // 纯对话任务兜底：若服务端没直接结单，这里补发 Finish 领奖；
-                    // 特效统一由结单包 S.ChangeQuest(Remove) 触发，不在这里重复播放。
-                    Network.Enqueue(new C.QuestCmd { Action = (byte)QuestCmdType.Finish, QuestIndex = quest.Id });
+                    // 特效统一由结单包 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Remove) 触发，不在这里重复播放。
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Finish, QuestIndex = quest.Id });
                     Hide();
                 }
                 else

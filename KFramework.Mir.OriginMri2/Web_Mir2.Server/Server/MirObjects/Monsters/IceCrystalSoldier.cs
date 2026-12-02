@@ -1,7 +1,5 @@
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -32,7 +30,7 @@ namespace Server.MirObjects.Monsters
             {
                 if (Envir.Random.Next(4) == 0)
                 {
-                    Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = 1 });
+                    Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Type = 1 });
                     DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage * 3 / 2, DefenceType.ACAgility);
                     ActionList.Add(action);
                 }
@@ -45,7 +43,7 @@ namespace Server.MirObjects.Monsters
 
             _areaTime = Envir.Time + 2000 + Envir.Random.Next(5) * 1000;
 
-            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
             ActionList.Add(new DelayedAction(DelayedType.RangeDamage, Envir.Time + 500));
 
             ActionTime = Envir.Time + 300;

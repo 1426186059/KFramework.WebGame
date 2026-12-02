@@ -1,5 +1,4 @@
 // partial 文件：Envir 类按功能拆分，方法体从原 Envir.cs 原样迁入。
-using ClientPackets;
 using Server.Library.MirDatabase;
 using Server.Library.Utils;
 using Server.MirDatabase;
@@ -13,7 +12,6 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Library.Network;
-using S = ServerPackets;
 using System.Net.Http;
 using System.IO;
 using System.Text.Json;
@@ -81,7 +79,7 @@ namespace Server.MirEnvir
                         }
 
                         rentingPlayer.Player.ReceiveChat(LanguageMgr.Get("ItemExpiredFromInventory", item.Info.FriendlyName), ChatType.System);
-                        rentingPlayer.Player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        rentingPlayer.Player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                         rentingPlayer.Player.RefreshStats();
                     }
 
@@ -109,7 +107,7 @@ namespace Server.MirEnvir
                         }
 
                         rentingPlayer.Player.ReceiveChat(LanguageMgr.Get("ItemExpiredInventory", item.Info.FriendlyName), ChatType.System);
-                        rentingPlayer.Player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        rentingPlayer.Player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                         rentingPlayer.Player.RefreshStats();
                     }
                 }
@@ -263,15 +261,15 @@ namespace Server.MirEnvir
                 }
             }
 
-            con.Enqueue(new S.PlayerInspect
+            con.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_PlayerInspect
             {
                 Name = player.Name,
-                Equipment = player.Equipment,
+                EquipmentWritable = System.Linq.Enumerable.Select(player.Equipment, ProtoBridge.ToProtoUserItem),
                 GuildName = guildname,
                 GuildRank = guildrank,
                 Hair = player.Hair,
-                Gender = player.Gender,
-                Class = player.Class,
+                Gender = (int)(player.Gender),
+                Class = (int)(player.Class),
                 Level = player.Level,
                 LoverName = loverName,
                 AllowObserve = player.AllowObserve && Settings.AllowObserve
@@ -295,7 +293,7 @@ namespace Server.MirEnvir
 
             if (RankIndex >= listings.Count || RankIndex < 0) return;
 
-            S.Rankings p = new S.Rankings
+            global::Web_Mir2.Shared.Protocol.sc_Rankings p = new global::Web_Mir2.Shared.Protocol.sc_Rankings
             {
                 RankType = RankType,
                 Count = OnlineOnly ? OnlineRankingCount[RankType] : listings.Count
@@ -315,7 +313,7 @@ namespace Server.MirEnvir
                 if (OnlineOnly && GetPlayer(listings[i].Name) == null) continue;
 
                 if (!CheckListing(con, listings[i]))
-                    p.ListingDetails.Add(listings[i]);
+                    p.ListingDetails.Add(ProtoBridge.ToProtoRankCharacterInfo(listings[i]));
                 p.Listings.Add(listings[i].PlayerId);
                 c++;
 

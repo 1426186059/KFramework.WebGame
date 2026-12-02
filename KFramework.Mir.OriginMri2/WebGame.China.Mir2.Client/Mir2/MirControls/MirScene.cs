@@ -3,8 +3,6 @@ using Client.MirNetwork;
 using Client.MirScenes;
 using SlimDX.Direct3D9;
 using WebGame.Mir2.MonoGame.Client;
-using S = ServerPackets;
-
 namespace Client.MirControls
 {
     public abstract class MirScene : MirControl
@@ -241,40 +239,40 @@ namespace Client.MirControls
             switch (p.Index)
             {
                 case (short)ServerPacketIds.Disconnect: // Disconnected
-                    Disconnect((S.Disconnect) p);
+                    Disconnect((global::Web_Mir2.Shared.Protocol.sc_Disconnect) p);
                     Network.Disconnect();
                     break;
                 case (short)ServerPacketIds.NewChatItem:
-                    NewChatItem((S.NewChatItem)p);
+                    NewChatItem((global::Web_Mir2.Shared.Protocol.sc_NewChatItem)p);
                     break;
                 case (short)ServerPacketIds.NewRecipeInfo:
-                    NewRecipeInfo((S.NewRecipeInfo)p);
+                    NewRecipeInfo((global::Web_Mir2.Shared.Protocol.sc_NewRecipeInfo)p);
                     break;
             }
         }
 
-        private void NewChatItem(S.NewChatItem p)
+        private void NewChatItem(global::Web_Mir2.Shared.Protocol.sc_NewChatItem p)
         {
             if (GameScene.ChatItemList.Any(x => x.UniqueID == p.Item.UniqueID)) return;
 
-            GameScene.Bind(p.Item);
-            GameScene.ChatItemList.Add(p.Item);
+            GameScene.Bind(ProtoBridge.FromProtoUserItem(p.Item));
+            GameScene.ChatItemList.Add(ProtoBridge.FromProtoUserItem(p.Item));
         }
 
-        private void NewRecipeInfo(S.NewRecipeInfo info)
+        private void NewRecipeInfo(global::Web_Mir2.Shared.Protocol.sc_NewRecipeInfo info)
         {
-            GameScene.RecipeInfoList.Add(info.Info);
+            GameScene.RecipeInfoList.Add(ProtoBridge.FromProtoClientRecipeInfo(info.Info));
 
-            GameScene.Bind(info.Info.Item);
+            GameScene.Bind(ProtoBridge.FromProtoUserItem(info.Info.Item));
 
             for (int j = 0; j < info.Info.Tools.Count; j++)
-                GameScene.Bind(info.Info.Tools[j]);
+                GameScene.Bind(ProtoBridge.FromProtoUserItem(info.Info.Tools[j]));
 
             for (int j = 0; j < info.Info.Ingredients.Count; j++)
-                GameScene.Bind(info.Info.Ingredients[j]);
+                GameScene.Bind(ProtoBridge.FromProtoUserItem(info.Info.Ingredients[j]));
         }
 
-        private static void Disconnect(S.Disconnect p)
+        private static void Disconnect(global::Web_Mir2.Shared.Protocol.sc_Disconnect p)
         {
             switch (p.Reason)
             {

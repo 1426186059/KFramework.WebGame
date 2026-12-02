@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 using Server.MirDatabase;
@@ -31,55 +29,55 @@ namespace Server.MirObjects
 
                 if (item.Info.Bind.HasFlag(BindMode.DontUpgrade))
                 {
-                    Enqueue(new S.Awakening { result = -1, removeID = -1 });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Awakening { result = -1, removeID = -1 });
                     return;
                 }
 
                 if (item.RentalInformation != null && item.RentalInformation.BindingFlags.HasFlag(BindMode.DontUpgrade))
                 {
-                    Enqueue(new S.Awakening { result = -1, removeID = -1 });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Awakening { result = -1, removeID = -1 });
                     return;
                 }
 
                 if (!item.Info.CanAwakening)
                 {
-                    Enqueue(new S.Awakening { result = -1, removeID = -1 });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Awakening { result = -1, removeID = -1 });
                     return;
                 }
 
                 if (awake.IsMaxLevel())
                 {
-                    Enqueue(new S.Awakening { result = -2, removeID = -1 });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Awakening { result = -2, removeID = -1 });
                     return;
                 }
 
                 if (Info.Gold < item.AwakeningPrice())
                 {
-                    Enqueue(new S.Awakening { result = -3, removeID = -1 });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Awakening { result = -3, removeID = -1 });
                     return;
                 }
 
                 if (HasAwakeningNeedMaterials(item, type))
                 {
                     Info.Gold -= item.AwakeningPrice();
-                    Enqueue(new S.LoseGold { Gold = item.AwakeningPrice() });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = item.AwakeningPrice() });
 
                     bool[] isHit;
 
                     switch (awake.UpgradeAwake(item, type, out isHit))
                     {
                         case -1:
-                            Enqueue(new S.Awakening { result = -1, removeID = -1 });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Awakening { result = -1, removeID = -1 });
                             break;
                         case 0:
                             AwakeningEffect(false, isHit);
                             Info.Inventory[i] = null;
-                            Enqueue(new S.Awakening { result = 0, removeID = (long)item.UniqueID });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Awakening { result = 0, removeID = (long)item.UniqueID });
                             break;
                         case 1:
-                            Enqueue(new S.RefreshItem { Item = item });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(item )});
                             AwakeningEffect(true, isHit);
-                            Enqueue(new S.Awakening { result = 1, removeID = -1 });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Awakening { result = 1, removeID = -1 });
                             break;
                         default:
                             break;
@@ -109,7 +107,7 @@ namespace Server.MirObjects
                         if (Info.Gold >= item.DowngradePrice())
                         {
                             Info.Gold -= item.DowngradePrice();
-                            Enqueue(new S.LoseGold { Gold = item.DowngradePrice() });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = item.DowngradePrice() });
 
                             Awake awake = item.Awake;
                             int result = awake.RemoveAwake();
@@ -125,7 +123,7 @@ namespace Server.MirObjects
                                     Info.Inventory[i].CurrentDura = (Info.Inventory[i].CurrentDura >= maxDura) ? maxDura : Info.Inventory[i].CurrentDura;
                                     Info.Inventory[i].MaxDura = maxDura;
                                     ReceiveChat(LanguageMgr.Get("RemoveSuccessLevel", item.FriendlyName, item.Awake.GetAwakeLevel()), ChatType.System);
-                                    Enqueue(new S.RefreshItem { Item = item });
+                                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(item )});
                                     break;
                                 default:
                                     break;
@@ -189,10 +187,10 @@ namespace Server.MirObjects
 
                     GainItem(gainItem);
 
-                    Enqueue(new S.LoseGold { Gold = item.DisassemblePrice() });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = item.DisassemblePrice() });
                     Info.Gold -= item.DisassemblePrice();
 
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                     Info.Inventory[i] = null;
                 }
             }
@@ -219,7 +217,7 @@ namespace Server.MirObjects
                         if (Info.Gold >= item.ResetPrice())
                         {
                             Info.Gold -= item.ResetPrice();
-                            Enqueue(new S.LoseGold { Gold = item.ResetPrice() });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = item.ResetPrice() });
 
                             UserItem newItem = new UserItem(item.Info);
 
@@ -238,7 +236,7 @@ namespace Server.MirObjects
 
                             Info.Inventory[i] = newItem;
 
-                            Enqueue(new S.RefreshItem { Item = Info.Inventory[i] });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(Info.Inventory[i] )});
                         }
                     }
                 }
@@ -296,7 +294,7 @@ namespace Server.MirObjects
                             }
                         }
 
-                        Enqueue(new S.AwakeningNeedMaterials { Materials = materials.Select(m => m.Info).ToArray(), MaterialsCount = materialCount });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_AwakeningNeedMaterials { MaterialsCount = Google.Protobuf.ByteString.CopyFrom(materialCount) });
                         break;
                     }
                 }
@@ -307,12 +305,12 @@ namespace Server.MirObjects
         {
             for (int i = 0; i < 5; i++)
             {
-                Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = isHit[i] ? SpellEffect.AwakeningHit : SpellEffect.AwakeningMiss, EffectType = 0, DelayTime = (uint)(i * 500) });
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = isHit[i] ? SpellEffect.AwakeningHit : SpellEffect.AwakeningMiss, EffectType = 0, DelayTime = (uint)(i * 500) });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(isHit[i] ? SpellEffect.AwakeningHit : SpellEffect.AwakeningMiss), EffectType = 0, DelayTime = (uint)(i * 500) });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(isHit[i] ? SpellEffect.AwakeningHit : SpellEffect.AwakeningMiss), EffectType = 0, DelayTime = (uint)(i * 500) });
             }
 
-            Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = isSuccess ? SpellEffect.AwakeningSuccess : SpellEffect.AwakeningFail, EffectType = 0, DelayTime = 2500 });
-            Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = isSuccess ? SpellEffect.AwakeningSuccess : SpellEffect.AwakeningFail, EffectType = 0, DelayTime = 2500 });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(isSuccess ? SpellEffect.AwakeningSuccess : SpellEffect.AwakeningFail), EffectType = 0, DelayTime = 2500 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(isSuccess ? SpellEffect.AwakeningSuccess : SpellEffect.AwakeningFail), EffectType = 0, DelayTime = 2500 });
         }
 
         public bool HasAwakeningNeedMaterials(UserItem item, AwakeType type)
@@ -372,7 +370,7 @@ namespace Server.MirObjects
             {
                 if (materialCount[i] != currentCount[i])
                 {
-                    Enqueue(new S.Awakening { result = -4, removeID = -1 });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Awakening { result = -4, removeID = -1 });
                     return false;
                 }
             }
@@ -389,13 +387,13 @@ namespace Server.MirObjects
                         {
                             if (Info.Inventory[i].Count <= currentCount[0])
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = Info.Inventory[i].Count });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = Info.Inventory[i].Count });
                                 currentCount[0] -= (byte)Info.Inventory[i].Count;
                                 Info.Inventory[i] = null;
                             }
                             else if (Info.Inventory[i].Count > currentCount[0])
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = currentCount[0] });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = currentCount[0] });
                                 Info.Inventory[i].Count -= currentCount[0];
                                 currentCount[0] = 0;
                             }
@@ -405,13 +403,13 @@ namespace Server.MirObjects
                         {
                             if (Info.Inventory[i].Count <= currentCount[1])
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = Info.Inventory[i].Count });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = Info.Inventory[i].Count });
                                 currentCount[1] -= (byte)Info.Inventory[i].Count;
                                 Info.Inventory[i] = null;
                             }
                             else if (Info.Inventory[i].Count > currentCount[1])
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = currentCount[1] });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = Info.Inventory[i].UniqueID, Count = currentCount[1] });
                                 Info.Inventory[i].Count -= currentCount[1];
                                 currentCount[1] = 0;
                             }
@@ -428,7 +426,7 @@ namespace Server.MirObjects
 
         public void SwitchGroup(bool allow)
         {
-            Enqueue(new S.SwitchGroup { AllowGroup = allow });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SwitchGroup { AllowGroup = allow });
 
             if (AllowGroup == allow) return;
             AllowGroup = allow;
@@ -451,20 +449,20 @@ namespace Server.MirObjects
             // Notify remaining members
             if (GroupMembers.Count > 1)
             {
-                Packet p = new S.DeleteMember { Name = Name };
+                Packet p = new global::Web_Mir2.Shared.Protocol.sc_DeleteMember { Name = Name };
                 for (int i = 0; i < GroupMembers.Count; i++)
                     GroupMembers[i]?.Enqueue(p);
             }
             else if (GroupMembers.Count == 1)
             {
                 // Last member loses the group UI
-                GroupMembers[0].Enqueue(new S.DeleteGroup());
+                GroupMembers[0].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteGroup());
                 GroupMembers[0].GroupMembers = null;
             }
 
             // Clear self
             GroupMembers = null;
-            Enqueue(new S.DeleteGroup());
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteGroup());
 
             // --- Immediate RG enforcement ---
             // Self first
@@ -545,7 +543,7 @@ namespace Server.MirObjects
             }
 
             SwitchGroup(true);
-            player.Enqueue(new S.GroupInvite { Name = Name });
+            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GroupInvite { Name = Name });
             player.GroupInvitation = this;
         }
 
@@ -577,7 +575,7 @@ namespace Server.MirObjects
                 return;
             }
 
-            player.Enqueue(new S.DeleteGroup());
+            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteGroup());
             player.LeaveGroup(); // will enforce RG for self & others
         }
 
@@ -640,12 +638,12 @@ namespace Server.MirObjects
             if (GroupInvitation.GroupMembers == null)
             {
                 GroupInvitation.GroupMembers = new List<PlayerObject> { GroupInvitation };
-                GroupInvitation.Enqueue(new S.AddMember { Name = GroupInvitation.Name });
-                GroupInvitation.Enqueue(new S.GroupMembersMap { PlayerName = GroupInvitation.Name, PlayerMap = GroupInvitation.CurrentMap.Info.Title });
-                GroupInvitation.Enqueue(new S.SendMemberLocation { MemberName = GroupInvitation.Name, MemberLocation = GroupInvitation.CurrentLocation });
+                GroupInvitation.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_AddMember { Name = GroupInvitation.Name });
+                GroupInvitation.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GroupMembersMap { PlayerName = GroupInvitation.Name, PlayerMap = GroupInvitation.CurrentMap.Info.Title });
+                GroupInvitation.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SendMemberLocation { MemberName = GroupInvitation.Name, MemberLocation = ProtoConv.PPoint(GroupInvitation.CurrentLocation )});
             }
 
-            Packet p = new S.AddMember { Name = Name };
+            Packet p = new global::Web_Mir2.Shared.Protocol.sc_AddMember { Name = Name };
             GroupMembers = GroupInvitation.GroupMembers;
             GroupInvitation = null;
 
@@ -654,19 +652,19 @@ namespace Server.MirObjects
                 PlayerObject member = GroupMembers[i];
 
                 member.Enqueue(p);
-                Enqueue(new S.AddMember { Name = member.Name });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_AddMember { Name = member.Name });
 
                 if (CurrentMap == member.CurrentMap && Functions.InRange(CurrentLocation, member.CurrentLocation, Globals.DataRange))
                 {
                     byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
 
-                    member.Enqueue(new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time, HP = Health, MaxHP = MaxHealth });
-                    Enqueue(new S.ObjectHealth { ObjectID = member.ObjectID, Percent = member.PercentHealth, Expire = time, HP = member.Health, MaxHP = member.MaxHealth });
+                    member.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time, HP = Health, MaxHP = MaxHealth });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectHealth { ObjectID = member.ObjectID, Percent = member.PercentHealth, Expire = time, HP = member.Health, MaxHP = member.MaxHealth });
 
                     for (int j = 0; j < member.Pets.Count; j++)
                     {
                         MonsterObject pet = member.Pets[j];
-                        Enqueue(new S.ObjectHealth { ObjectID = pet.ObjectID, Percent = pet.PercentHealth, Expire = time, HP = pet.Health, MaxHP = pet.MaxHealth });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectHealth { ObjectID = pet.ObjectID, Percent = pet.PercentHealth, Expire = time, HP = pet.Health, MaxHP = pet.MaxHealth });
                     }
                 }
             }
@@ -697,10 +695,10 @@ namespace Server.MirObjects
             for (int i = 0; i < GroupMembers.Count; i++)
             {
                 PlayerObject member = GroupMembers[i];
-                member.Enqueue(new S.GroupMembersMap { PlayerName = Name, PlayerMap = CurrentMap.Info.Title });
-                Enqueue(new S.GroupMembersMap { PlayerName = member.Name, PlayerMap = member.CurrentMap.Info.Title });
+                member.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GroupMembersMap { PlayerName = Name, PlayerMap = CurrentMap.Info.Title });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GroupMembersMap { PlayerName = member.Name, PlayerMap = member.CurrentMap.Info.Title });
             }
-            Enqueue(new S.GroupMembersMap { PlayerName = Name, PlayerMap = CurrentMap.Info.Title });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GroupMembersMap { PlayerName = Name, PlayerMap = CurrentMap.Info.Title });
         }
 
         private void DisbandGroup(string reason = null)
@@ -722,7 +720,7 @@ namespace Server.MirObjects
             foreach (var member in snapshot)
             {
                 if (member == null) continue;
-                member.Enqueue(new S.DeleteGroup());
+                member.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteGroup());
                 if (!string.IsNullOrEmpty(reason))
                     member.ReceiveChat(reason, ChatType.System);
             }

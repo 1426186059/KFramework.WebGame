@@ -2,8 +2,6 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class FriendDialog : MirImageControl
@@ -150,7 +148,7 @@ namespace Client.MirScenes.Dialogs
 
                 inputBox.OKButton.Click += (o1, e1) =>
                 {
-                    Network.Enqueue(new C.AddFriend { Name = inputBox.InputTextBox.Text, Blocked = _blockedTab });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AddFriend { Name = inputBox.InputTextBox.Text, Blocked = _blockedTab });
                     inputBox.Dispose();
                 };
 
@@ -176,7 +174,7 @@ namespace Client.MirScenes.Dialogs
 
                 messageBox.YesButton.Click += (o1, e1) =>
                 {
-                    Network.Enqueue(new C.RemoveFriend { CharacterIndex = SelectedFriend.Index });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RemoveFriend { CharacterIndex = SelectedFriend.Index });
                     messageBox.Dispose();
                 };
 
@@ -389,7 +387,7 @@ namespace Client.MirScenes.Dialogs
             if (Visible) return;
             Visible = true;
             UpdateDisplay();
-            Network.Enqueue(new C.RefreshFriends());
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RefreshFriends());
         }
     }
     public sealed class FriendRow : MirControl
@@ -511,7 +509,7 @@ namespace Client.MirScenes.Dialogs
             };
             OKButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.AddMemo { CharacterIndex = Friend.Index, Memo = MemoTextBox.Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AddMemo { CharacterIndex = Friend.Index, Memo = MemoTextBox.Text });
                 Hide();
             };
 

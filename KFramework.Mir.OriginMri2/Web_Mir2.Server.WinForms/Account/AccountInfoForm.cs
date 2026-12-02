@@ -526,12 +526,12 @@ namespace Server
 
                     character.Player.SetStorageUnlocked(false);
                     character.Player.ResetStorageUnlock();
-                    character.Player.Enqueue(new ServerPackets.StoragePasswordResult
+                    character.Player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_StoragePasswordResult
                     {
                         Result = 4,
                         Removing = true,
                         HasPassword = false,
-                        LastSetTime = DateTime.MinValue
+                        LastSetTime = DateTime.MinValue.ToBinary()
                     });
                 }
             }

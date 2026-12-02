@@ -1,8 +1,6 @@
 using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -150,9 +148,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectWalk { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
             else
-                Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRun { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
 
             cell = CurrentMap.GetCell(CurrentLocation);
@@ -188,7 +186,7 @@ namespace Server.MirObjects.Monsters
 
             if (Envir.Random.Next(5) == 0)
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.无, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.无), TargetID = Target.ObjectID, Target = ProtoConv.PPoint(Target.CurrentLocation), Cast = true, Level = 3 });
                 MirDirection backDir = Functions.ReverseDirection(Direction);
                 MirDirection preBackDir = Functions.PreviousDir(backDir);
                 MirDirection nextBackDir = Functions.NextDir(backDir);
@@ -233,7 +231,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.无 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.无 )});
             Target.Attacked(this, damage);
             action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, (int)(damage * 0.8f), DefenceType.ACAgility, false);
             ActionList.Add(action);
@@ -256,7 +254,7 @@ namespace Server.MirObjects.Monsters
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.开天斩, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.开天斩), TargetID = Target.ObjectID, Target = ProtoConv.PPoint(Target.CurrentLocation), Cast = true, Level = 3 });
             LineAttack(damage, AttackRange);
 
         }
@@ -269,7 +267,7 @@ namespace Server.MirObjects.Monsters
 
             DeadTime = 0;
 
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = (byte)(Master != null ? 1 : 0) });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectDied { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Type = (byte)(Master != null ? 1 : 0) });
 
             if (EXPOwner != null && Master == null && EXPOwner.Race == ObjectType.Player) EXPOwner.WinExp(Experience, Level);
 
@@ -302,23 +300,23 @@ namespace Server.MirObjects.Monsters
                 armour = master.Looks_Armour;
                 wing = master.Looks_Wings;
             }
-            return new S.ObjectPlayer
+            return new global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer
             {
                 ObjectID = ObjectID,
                 Name = master != null ? master.Name : Name,
-                NameColour = NameColour,
-                Class = MirClass.Assassin,
-                Gender = master != null ? master.Gender : Envir.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female,
-                Location = CurrentLocation,
-                Direction = Direction,
+                NameColour = (uint)(NameColour.ToArgb()),
+                Class = (int)(MirClass.Assassin),
+                Gender = (int)(master != null ? master.Gender : Envir.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 Hair = master != null ? master.Hair : (byte)Envir.Random.Next(0, 5),
                 Weapon = 113,
                 Armour = 34,
                 Light = master != null ? master.Light : Light,
-                Poison = CurrentPoison,
+                Poison = (int)(CurrentPoison),
                 Dead = Dead,
                 Hidden = Hidden,
-                Effect = SpellEffect.None,
+                Effect = (int)(SpellEffect.None),
                 WingEffect = wing,
                 Extra = Summoned,
                 TransformType = -1,

@@ -1,8 +1,6 @@
 using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -78,7 +76,7 @@ namespace Server.MirObjects.Monsters
                 return;
             }
 
-            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID, Type = 0 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), TargetID = Target.ObjectID, Type = 0 });
 
             DelayedAction action = new DelayedAction(DelayedType.RangeDamage, Envir.Time + 300, Target);
 
@@ -125,7 +123,7 @@ namespace Server.MirObjects.Monsters
                         target.ExplosionInflictedTime = 0;
                         target.ExplosionInflictedStage = 0;
 
-                        target.Broadcast(new S.RemoveDelayedExplosion { ObjectID = target.ObjectID });
+                        target.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_RemoveDelayedExplosion { ObjectID = target.ObjectID });
                     }
 
                     target.PoisonList.Clear();
@@ -147,7 +145,7 @@ namespace Server.MirObjects.Monsters
 
         public override Packet GetInfo()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
+            var packet = (global::Web_Mir2.Shared.Protocol.sc_ObjectMonster)base.GetInfo();
             packet.Extra = Summoned;
             return packet;
         }

@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 using Server.MirDatabase;
@@ -27,7 +25,7 @@ namespace Server.MirObjects
 
                 message = ProcessChatItems(message, Envir.Players, linkedItems);
 
-                p = new S.Chat { Message = message, Type = ChatType.System };
+                p = new global::Web_Mir2.Shared.Protocol.sc_Chat { Message = message, Type = (int)(ChatType.System )};
 
                 Envir.Broadcast(p);
             }
@@ -261,7 +259,7 @@ namespace Server.MirObjects
                             item = player.Info.Inventory[i];
                             if (item == null) continue;
 
-                            player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                             player.Info.Inventory[i] = null;
                         }
                         player.RefreshStats();
@@ -1438,7 +1436,7 @@ namespace Server.MirObjects
                                             break;
                                         case 1:
                                             ReceiveChat(LanguageMgr.Get("AwakeLevelValue", temp.FriendlyName, awake.GetAwakeLevel(), awake.GetAwakeValue(), awake.GetAwakeValue()), ChatType.System);
-                                            p = new S.RefreshItem { Item = temp };
+                                            p = new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(temp )};
                                             Enqueue(p);
                                             break;
                                         default:
@@ -1473,7 +1471,7 @@ namespace Server.MirObjects
                                             break;
                                         case 1:
                                             ReceiveChat(LanguageMgr.Get("PlayerRemoveSuccessLevel", temp.FriendlyName, temp.Awake.GetAwakeLevel()), ChatType.System);
-                                            p = new S.RefreshItem { Item = temp };
+                                            p = new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(temp )};
                                             Enqueue(p);
                                             break;
                                         default:
@@ -1545,8 +1543,8 @@ namespace Server.MirObjects
                             if (Info.Gold >= openGold)
                             {
                                 Info.Gold -= openGold;
-                                Enqueue(new S.LoseGold { Gold = openGold });
-                                Enqueue(new S.ResizeInventory { Size = Info.ResizeInventory() });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = openGold });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ResizeInventory { Size = Info.ResizeInventory() });
                                 ReceiveChat(LanguageMgr.Get("InventoryIncreased"), ChatType.System);
                             }
                             else
@@ -1580,8 +1578,8 @@ namespace Server.MirObjects
                                     ReceiveChat(LanguageMgr.Get("ExpandedStorageExpiresOn")+ Account.ExpandedStorageExpiryDate.ToString(), ChatType.System);
                                 }
 
-                                Enqueue(new S.LoseGold { Gold = cost });
-                                Enqueue(new S.ResizeStorage { Size = sz, HasExpandedStorage = Account.HasExpandedStorage, ExpiryTime = Account.ExpandedStorageExpiryDate });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = cost });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ResizeStorage { Size = sz, HasExpandedStorage = Account.HasExpandedStorage, ExpiryTime = (Account.ExpandedStorageExpiryDate ).ToBinary()});
                             }
                             else
                             {
@@ -1593,7 +1591,7 @@ namespace Server.MirObjects
 
                     case "ALLOWOBSERVE":
                         AllowObserve = !AllowObserve;
-                        Enqueue(new S.AllowObserve { Allow = AllowObserve });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_AllowObserve { Allow = AllowObserve });
                         break;
 
                     case "INFO":
@@ -1666,7 +1664,7 @@ namespace Server.MirObjects
 
                         // 已开放（未接取）任务：清服务端列表，并给客户端发 Remove 同步（否则追踪栏仍显示“寻找 NPC”）
                         foreach (int offeredIndex in player.OfferedQuests)
-                            player.Enqueue(new S.ChangeQuest { Quest = new ClientQuestProgress { Id = offeredIndex }, QuestState = QuestState.Remove });
+                            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangeQuest { Quest = ProtoBridge.ToProtoClientQuestProgress(new ClientQuestProgress { Id = offeredIndex }), QuestState = (int)(QuestState.Remove )});
                         player.OfferedQuests.Clear();
 
                         // 完成记录：清服务端并下发空完成列表
@@ -1995,7 +1993,7 @@ namespace Server.MirObjects
                             if (player.Info.Magics[i].Spell != skill1) continue;
 
                             player.Info.Magics.RemoveAt(i);
-                            player.Enqueue(new S.RemoveMagic { PlaceId = i });
+                            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RemoveMagic { PlaceId = i });
                             removed = true;
                         }
 

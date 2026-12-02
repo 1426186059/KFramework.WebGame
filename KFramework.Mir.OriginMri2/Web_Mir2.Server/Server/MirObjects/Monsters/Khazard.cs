@@ -1,7 +1,5 @@
 using System.Drawing;
 using Server.MirDatabase;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -57,7 +55,7 @@ namespace Server.MirObjects.Monsters
             if (Range && CanPull)
             {
                 PullAttack();
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 ActionTime = Envir.Time + 300;
                 AttackTime = Envir.Time + AttackSpeed;
                 PullTime = Envir.Time + 5000;

@@ -3,8 +3,6 @@ using Client.MirNetwork;
 using Client.MirScenes;
 using Client.MirSounds;
 using Client.MirControls;
-using S = ServerPackets;
-using C = ClientPackets;
 using Client.MirScenes.Dialogs;
 using WebGame.Mir2.MonoGame.Client;
 

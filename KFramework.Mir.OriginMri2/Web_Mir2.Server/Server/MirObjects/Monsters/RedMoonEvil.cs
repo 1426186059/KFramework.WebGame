@@ -1,7 +1,5 @@
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -41,7 +39,7 @@ namespace Server.MirObjects.Monsters
 
             ShockTime = 0;
 
-            Broadcast(new S.ObjectAttack {ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack {ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation)});
             for (int i = 0; i < targets.Count; i++)
             {
                 Target = targets[i];
@@ -61,7 +59,7 @@ namespace Server.MirObjects.Monsters
             DelayedAction action = new DelayedAction(DelayedType.Damage, Envir.Time + 300, Target, damage, DefenceType.ACAgility);
             ActionList.Add(action);
 
-            Broadcast(new S.ObjectEffect{ ObjectID = Target.ObjectID, Effect = SpellEffect.RedMoonEvil});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect{ ObjectID = Target.ObjectID, Effect = (int)(SpellEffect.RedMoonEvil)});
         }
 
     }

@@ -5,8 +5,6 @@ using Client.MirObjects;
 using Client.MirSounds;
 using MirEngine;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
 
@@ -942,7 +940,7 @@ namespace Client.MirScenes.Dialogs
                 }
                 if (CMain.Time < LastRequest + 100) return;
                 LastRequest = CMain.Time;
-                Network.Enqueue(new C.GuildBuffUpdate { Action = 1, Id = BuffInfo.Id });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildBuffUpdate { Action = 1, Id = BuffInfo.Id });
             }
             else
             {
@@ -961,7 +959,7 @@ namespace Client.MirScenes.Dialogs
                 }
                 if (CMain.Time < LastRequest + 100) return;
                 LastRequest = CMain.Time;
-                Network.Enqueue(new C.GuildBuffUpdate { Action = 2, Id = BuffInfo.Id });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildBuffUpdate { Action = 2, Id = BuffInfo.Id });
             }
         }
 
@@ -1101,7 +1099,7 @@ namespace Client.MirScenes.Dialogs
             if (!RequestedList)
             {
                 RequestedList = true;
-                Network.Enqueue(new C.GuildBuffUpdate { Action = 0 });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildBuffUpdate { Action = 0 });
             }
         }
 
@@ -1268,7 +1266,7 @@ namespace Client.MirScenes.Dialogs
                 NoticeEditButton.Index = 560;
                 NoticeEditButton.Visible = true;
                 NoticeSaveButton.Visible = false;
-                Network.Enqueue(new C.EditGuildNotice() { notice = Notice.MultiText.ToList() });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_EditGuildNotice() { noticeWritable = Notice.MultiText.ToList() });
             }
         }
         public void NoticeChange(List<string> newnotice)
@@ -1467,7 +1465,7 @@ namespace Client.MirScenes.Dialogs
 
             messageBox.YesButton.Click += (o, a) =>
             {
-                Network.Enqueue(new C.EditGuildMember { ChangeType = 2, Name = MembersName[Index].Text, RankIndex = (byte)Ranks[SelectedIndex].Index, RankName = Ranks[SelectedIndex].Name });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_EditGuildMember { ChangeType = 2, Name = MembersName[Index].Text, RankIndex = (byte)Ranks[SelectedIndex].Index, RankName = Ranks[SelectedIndex].Name });
                 LastGuildMsg = CMain.Time + 5000;
             };
             messageBox.Show();
@@ -1477,7 +1475,7 @@ namespace Client.MirScenes.Dialogs
         {
             if (!MyOptions.HasFlag(GuildRankOptions.CanRecruit)) return;
             if (LastGuildMsg > CMain.Time) return;
-            Network.Enqueue(new C.EditGuildMember { ChangeType = 0, Name = MembersRecruitName.Text });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_EditGuildMember { ChangeType = 0, Name = MembersRecruitName.Text });
             LastGuildMsg = CMain.Time + 5000;
             MembersRecruitName.Text = "";
         }
@@ -1490,7 +1488,7 @@ namespace Client.MirScenes.Dialogs
 
             messageBox.YesButton.Click += (o, a) =>
             {
-                Network.Enqueue(new C.EditGuildMember { ChangeType = 1, Name = MembersName[Index].Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_EditGuildMember { ChangeType = 1, Name = MembersName[Index].Text });
                 LastGuildMsg = CMain.Time + 5000;
             };
             messageBox.Show();
@@ -1829,7 +1827,7 @@ namespace Client.MirScenes.Dialogs
                 MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("ConfirmCreateNewRank"), MirMessageBoxButtons.YesNo);
                 messageBox.YesButton.Click += (o, a) =>
                 {
-                    Network.Enqueue(new C.EditGuildMember { ChangeType = 4, RankName = LanguageMgr.Get("RankTitle", Ranks.Count - 1) });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_EditGuildMember { ChangeType = 4, RankName = LanguageMgr.Get("RankTitle", Ranks.Count - 1) });
                     LastGuildMsg = CMain.Time + 5000;
                 };
                 messageBox.Show();
@@ -1840,14 +1838,14 @@ namespace Client.MirScenes.Dialogs
         {
             if ((RanksSelectBox.SelectedIndex == -1) || (RanksSelectBox.SelectedIndex >= Ranks.Count)) return;
             if (LastGuildMsg > CMain.Time) return;
-            Network.Enqueue(new C.EditGuildMember { ChangeType = 5, RankIndex = (byte)Ranks[RanksSelectBox.SelectedIndex].Index, RankName = OptionIndex.ToString(), Name = RanksOptionsStatus[OptionIndex].Visible ? "false" : "true" });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_EditGuildMember { ChangeType = 5, RankIndex = (byte)Ranks[RanksSelectBox.SelectedIndex].Index, RankName = OptionIndex.ToString(), Name = RanksOptionsStatus[OptionIndex].Visible ? "false" : "true" });
             LastGuildMsg = CMain.Time + 300;
         }
         public void RanksChangeName()
         {
             if (!string.IsNullOrEmpty(RanksName.Text))
             {
-                Network.Enqueue(new C.EditGuildMember { ChangeType = 3, RankIndex = (byte)Ranks[RanksSelectBox.SelectedIndex].Index, RankName = RanksName.Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_EditGuildMember { ChangeType = 3, RankIndex = (byte)Ranks[RanksSelectBox.SelectedIndex].Index, RankName = RanksName.Text });
                 LastRankNameChange = CMain.Time + 5000;
                 RanksName.Enabled = false;
             }
@@ -1965,7 +1963,7 @@ namespace Client.MirScenes.Dialogs
             {
                 if (amountBox.Amount <= 0) return;
                 LastGuildMsg = CMain.Time + 100;
-                Network.Enqueue(new C.GuildStorageGoldChange
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildStorageGoldChange
                 {
                     Type = 0,
                     Amount = amountBox.Amount,
@@ -1983,7 +1981,7 @@ namespace Client.MirScenes.Dialogs
             {
                 if (amountBox.Amount <= 0) return;
                 LastGuildMsg = CMain.Time + 100;
-                Network.Enqueue(new C.GuildStorageGoldChange
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildStorageGoldChange
                 {
                     Type = 1,
                     Amount = amountBox.Amount,
@@ -1998,7 +1996,7 @@ namespace Client.MirScenes.Dialogs
             if ((NoticeChanged) && (LastNoticeRequest < CMain.Time))
             {
                 LastNoticeRequest = CMain.Time + 5000;
-                Network.Enqueue(new C.RequestGuildInfo() { Type = 0 });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RequestGuildInfo() { Type = 0 });
             }
         }
         public void RequestUpdateMembers()
@@ -2006,7 +2004,7 @@ namespace Client.MirScenes.Dialogs
             if ((MembersChanged) && (LastMemberRequest < CMain.Time))
             {
                 LastMemberRequest = CMain.Time + 5000;
-                Network.Enqueue(new C.RequestGuildInfo() { Type = 1 });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RequestGuildInfo() { Type = 1 });
             }
         }
 
@@ -2057,7 +2055,7 @@ namespace Client.MirScenes.Dialogs
                 case 2:
                     StoragePage.Visible = true;
                     StorageButton.Index = 106;
-                    Network.Enqueue(new C.GuildStorageItemChange() { Type = 3 });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildStorageItemChange() { Type = 3 });
                     break;
                 case 3:
                     RankPage.Visible = true;
@@ -2110,7 +2108,7 @@ namespace Client.MirScenes.Dialogs
                 if ((NoticeChanged) && (LastNoticeRequest < CMain.Time))
                 {
                     LastNoticeRequest = CMain.Time + 5000;
-                    Network.Enqueue(new C.RequestGuildInfo() { Type = 0 });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RequestGuildInfo() { Type = 0 });
                 }
                 NoticeButton.Index = 94;
             }

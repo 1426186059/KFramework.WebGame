@@ -2,8 +2,6 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirScenes;
 using WebGame.Mir2.MonoGame.Client;
-using S = ServerPackets;
-
 namespace Client.MirObjects
 {
     public partial class NPCObject : MapObject
@@ -70,28 +68,28 @@ namespace Client.MirObjects
         {
         }
 
-        public void Load(S.ObjectNPC info)
+        public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectNPC info)
         {
             Name = string.IsNullOrEmpty(info.NameUI) ? info.Name : info.NameUI;
-            NameColour = info.NameColour;
-            CurrentLocation = info.Location;
-            Direction = info.Direction;
+            NameColour = KFramework.MonoGame.Color.FromArgb(info.NameColour);
+            CurrentLocation = (info.Location).ToDrawingPoint();
+            Direction = (MirDirection)(info.Direction);
             ConfigIndex = info.ConfigIndex;
-            Movement = info.Location;
-            MapLocation = info.Location;
+            Movement = (info.Location).ToDrawingPoint();
+            MapLocation = (info.Location).ToDrawingPoint();
             GameScene.Scene.MapControl.AddObject(this);
 
             // 不能用运行时 ObjectID 匹配任务：同一策划表 NPC（如老兵 10011）有多张地图的摆放实例，
             // 服务端下发的 StartNpcObjectID 会选错实例，导致当前地图的 NPC 匹配不到任何任务。
-            // 服务端已在 S.ObjectNPC.QuestIDs 下发该 NPC 绑定的任务 Index 列表，按 Index 查才可靠。
+            // 服务端已在 global::Web_Mir2.Shared.Protocol.sc_ObjectNPC.QuestIDs 下发该 NPC 绑定的任务 Index 列表，按 Index 查才可靠。
             Quests = info.QuestIDs
                 .Select(qid => GameScene.GetQuestInfo(qid))
                 .Where(c => c != null)
                 .ToList();
 
-            Image = info.Image;
+            Image = (ushort)(info.Image);
             Scale = info.Scale > 0 ? info.Scale : 1f; // 数据未配置缩放（ScalePercent=0）时回落默认 1；否则按 0 缩放会渲染成 1px 不可见
-            Colour = info.Colour;
+            Colour = KFramework.MonoGame.Color.FromArgb(info.Colour);
 
             // 换成原始传奇 NPC 表后 Image 就是页游 model 号（如 医师=1078）；旧表只有 0~185，
             // 用 1000 作阈值区分，两套表都能安全运行，CDN 资源就绪后自动生效。

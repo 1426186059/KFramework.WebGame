@@ -6,30 +6,27 @@ using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using SlimDX;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
 using Effect = Client.MirObjects.Effect;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
     {
-        private void MoveItem(S.MoveItem p)
+        private void MoveItem(global::Web_Mir2.Shared.Protocol.sc_MoveItem p)
         {
             MirItemCell toCell, fromCell;
 
             switch (p.Grid)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     fromCell = p.From < User.BeltIdx ? BeltDialog.Grid[p.From] : InventoryDialog.Grid[p.From - User.BeltIdx];
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     fromCell = StorageDialog.Grid[p.From];
                     break;
-                case MirGridType.Trade:
+                case (int)MirGridType.Trade:
                     fromCell = TradeDialog.Grid[p.From];
                     break;
-                case MirGridType.Refine:
+                case (int)MirGridType.Refine:
                     fromCell = RefineDialog.Grid[p.From];
                     break;
                 default:
@@ -38,16 +35,16 @@ namespace Client.MirScenes
 
             switch (p.Grid)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     toCell = p.To < User.BeltIdx ? BeltDialog.Grid[p.To] : InventoryDialog.Grid[p.To - User.BeltIdx];
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     toCell = StorageDialog.Grid[p.To];
                     break;
-                case MirGridType.Trade:
+                case (int)MirGridType.Trade:
                     toCell = TradeDialog.Grid[p.To];
                     break;
-                case MirGridType.Refine:
+                case (int)MirGridType.Refine:
                     toCell = RefineDialog.Grid[p.To];
                     break;
                 default:
@@ -59,7 +56,7 @@ namespace Client.MirScenes
             toCell.Locked = false;
             fromCell.Locked = false;
 
-            if (p.Grid == MirGridType.Trade)
+            if ((int)p.Grid == (int)MirGridType.Trade)
                 TradeDialog.ChangeLockState(false);
 
             if (!p.Success) return;
@@ -73,11 +70,11 @@ namespace Client.MirScenes
 
         // 背包整理结果：服务器已完成「同类合并 + 排序 + 紧凑使用前面空格子」，
         // 客户端整体替换背包数组、重建 Info 绑定并刷新所有格子（含快捷栏，快捷栏本身未被整理）。
-        private void ApplyRefreshedInventory(S.RefreshInventory p)
+        private void ApplyRefreshedInventory(global::Web_Mir2.Shared.Protocol.sc_RefreshInventory p)
         {
             if (p.Inventory == null) return;
 
-            User.Inventory = p.Inventory;
+            User.Inventory = ProtoConv.UserItemArray(p.Inventory);
             for (int i = 0; i < User.Inventory.Length; i++)
                 if (User.Inventory[i] != null) Bind(User.Inventory[i]);
 
@@ -93,7 +90,7 @@ namespace Client.MirScenes
 
             User.RefreshStats();
         }
-        private void EquipItem(S.EquipItem p)
+        private void EquipItem(global::Web_Mir2.Shared.Protocol.sc_EquipItem p)
         {
             MirItemCell fromCell, toCell;
 
@@ -101,10 +98,10 @@ namespace Client.MirScenes
 
             switch (p.Grid)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     fromCell = InventoryDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     fromCell = StorageDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
                     break;
                 default:
@@ -123,20 +120,20 @@ namespace Client.MirScenes
             toCell.Item = i;
             User.RefreshStats();
         }
-        private void EquipSlotItem(S.EquipSlotItem p)
+        private void EquipSlotItem(global::Web_Mir2.Shared.Protocol.sc_EquipSlotItem p)
         {
             MirItemCell fromCell;
             MirItemCell toCell;
 
             switch (p.GridTo)
             {
-                case MirGridType.Socket:
+                case (int)MirGridType.Socket:
                     toCell = SocketDialog.Grid[p.To];
                     break;
-                case MirGridType.Mount:
+                case (int)MirGridType.Mount:
                     toCell = MountDialog.Grid[p.To];
                     break;
-                case MirGridType.Fishing:
+                case (int)MirGridType.Fishing:
                     toCell = FishingDialog.Grid[p.To];
                     break;
                 default:
@@ -145,10 +142,10 @@ namespace Client.MirScenes
 
             switch (p.Grid)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     fromCell = InventoryDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     fromCell = StorageDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
                     break;
                 default:
@@ -168,13 +165,13 @@ namespace Client.MirScenes
             User.RefreshStats();
         }
 
-        private void CombineItem(S.CombineItem p)
+        private void CombineItem(global::Web_Mir2.Shared.Protocol.sc_CombineItem p)
         {
             MirItemCell fromCell = null;
             MirItemCell toCell = null;
             switch (p.Grid)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     fromCell = InventoryDialog.GetCell(p.IDFrom) ?? BeltDialog.GetCell(p.IDFrom);
                     toCell = InventoryDialog.GetCell(p.IDTo) ?? BeltDialog.GetCell(p.IDTo);
                     break;
@@ -197,25 +194,25 @@ namespace Client.MirScenes
             User.RefreshStats();
         }
 
-        private void MergeItem(S.MergeItem p)
+        private void MergeItem(global::Web_Mir2.Shared.Protocol.sc_MergeItem p)
         {
             MirItemCell toCell, fromCell;
 
             switch (p.GridFrom)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     fromCell = InventoryDialog.GetCell(p.IDFrom) ?? BeltDialog.GetCell(p.IDFrom);
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     fromCell = StorageDialog.GetCell(p.IDFrom);
                     break;
-                case MirGridType.Equipment:
+                case (int)MirGridType.Equipment:
                     fromCell = CharacterDialog.GetCell(p.IDFrom);
                     break;
-                case MirGridType.Trade:
+                case (int)MirGridType.Trade:
                     fromCell = TradeDialog.GetCell(p.IDFrom);
                     break;
-                case MirGridType.Fishing:
+                case (int)MirGridType.Fishing:
                     fromCell = FishingDialog.GetCell(p.IDFrom);
                     break;
                 default:
@@ -224,19 +221,19 @@ namespace Client.MirScenes
 
             switch (p.GridTo)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     toCell = InventoryDialog.GetCell(p.IDTo) ?? BeltDialog.GetCell(p.IDTo);
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     toCell = StorageDialog.GetCell(p.IDTo);
                     break;
-                case MirGridType.Equipment:
+                case (int)MirGridType.Equipment:
                     toCell = CharacterDialog.GetCell(p.IDTo);
                     break;
-                case MirGridType.Trade:
+                case (int)MirGridType.Trade:
                     toCell = TradeDialog.GetCell(p.IDTo);
                     break;
-                case MirGridType.Fishing:
+                case (int)MirGridType.Fishing:
                     toCell = FishingDialog.GetCell(p.IDTo);
                     break;
                 default:
@@ -248,7 +245,7 @@ namespace Client.MirScenes
             toCell.Locked = false;
             fromCell.Locked = false;
 
-            if (p.GridFrom == MirGridType.Trade || p.GridTo == MirGridType.Trade)
+            if ((int)p.GridFrom == (int)MirGridType.Trade || (int)p.GridTo == (int)MirGridType.Trade)
                 TradeDialog.ChangeLockState(false);
 
             if (!p.Success) return;
@@ -265,7 +262,7 @@ namespace Client.MirScenes
 
             User.RefreshStats();
         }
-        private void RemoveItem(S.RemoveItem p)
+        private void RemoveItem(global::Web_Mir2.Shared.Protocol.sc_RemoveItem p)
         {
             MirItemCell toCell;
 
@@ -281,10 +278,10 @@ namespace Client.MirScenes
 
             switch (p.Grid)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     toCell = p.To < User.BeltIdx ? BeltDialog.Grid[p.To] : InventoryDialog.Grid[p.To - User.BeltIdx];
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     toCell = StorageDialog.Grid[p.To];
                     break;
                 default:
@@ -302,20 +299,20 @@ namespace Client.MirScenes
             User.RefreshStats();
 
         }
-        private void RemoveSlotItem(S.RemoveSlotItem p)
+        private void RemoveSlotItem(global::Web_Mir2.Shared.Protocol.sc_RemoveSlotItem p)
         {
             MirItemCell fromCell;
             MirItemCell toCell;
 
             switch (p.Grid)
             {
-                case MirGridType.Socket:
+                case (int)MirGridType.Socket:
                     fromCell = SocketDialog.GetCell(p.UniqueID);
                     break;
-                case MirGridType.Mount:
+                case (int)MirGridType.Mount:
                     fromCell = MountDialog.GetCell(p.UniqueID);
                     break;
-                case MirGridType.Fishing:
+                case (int)MirGridType.Fishing:
                     fromCell = FishingDialog.GetCell(p.UniqueID);
                     break;
                 default:
@@ -324,10 +321,10 @@ namespace Client.MirScenes
 
             switch (p.GridTo)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     toCell = p.To < User.BeltIdx ? BeltDialog.Grid[p.To] : InventoryDialog.Grid[p.To - User.BeltIdx];
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     toCell = StorageDialog.Grid[p.To];
                     break;
                 default:
@@ -344,7 +341,7 @@ namespace Client.MirScenes
             fromCell.Item = null;
             User.RefreshStats();
         }
-        private void TakeBackItem(S.TakeBackItem p)
+        private void TakeBackItem(global::Web_Mir2.Shared.Protocol.sc_TakeBackItem p)
         {
             MirItemCell fromCell = StorageDialog.Grid[p.From];
 
@@ -360,7 +357,7 @@ namespace Client.MirScenes
             fromCell.Item = null;
             User.RefreshStats();
         }
-        private void StoreItem(S.StoreItem p)
+        private void StoreItem(global::Web_Mir2.Shared.Protocol.sc_StoreItem p)
         {
             MirItemCell fromCell = p.From < User.BeltIdx ? BeltDialog.Grid[p.From] : InventoryDialog.Grid[p.From - User.BeltIdx];
 
@@ -376,7 +373,7 @@ namespace Client.MirScenes
             fromCell.Item = null;
             User.RefreshStats();
         }
-        private void DepositRefineItem(S.DepositRefineItem p)
+        private void DepositRefineItem(global::Web_Mir2.Shared.Protocol.sc_DepositRefineItem p)
         {
             MirItemCell fromCell = p.From < User.BeltIdx ? BeltDialog.Grid[p.From] : InventoryDialog.Grid[p.From - User.BeltIdx];
 
@@ -393,7 +390,7 @@ namespace Client.MirScenes
             User.RefreshStats();
         }
 
-        private void RetrieveRefineItem(S.RetrieveRefineItem p)
+        private void RetrieveRefineItem(global::Web_Mir2.Shared.Protocol.sc_RetrieveRefineItem p)
         {
             MirItemCell fromCell = RefineDialog.Grid[p.From];
             MirItemCell toCell = p.To < User.BeltIdx ? BeltDialog.Grid[p.To] : InventoryDialog.Grid[p.To - User.BeltIdx];
@@ -409,12 +406,12 @@ namespace Client.MirScenes
             User.RefreshStats();
         }
 
-        private void RefineCancel(S.RefineCancel p)
+        private void RefineCancel(global::Web_Mir2.Shared.Protocol.sc_RefineCancel p)
         {
             RefineDialog.RefineReset();
         }
 
-        private void RefineItem(S.RefineItem p)
+        private void RefineItem(global::Web_Mir2.Shared.Protocol.sc_RefineItem p)
         {
             RefineDialog.RefineReset();
             for (int i = 0; i < User.Inventory.Length; i++)
@@ -427,7 +424,7 @@ namespace Client.MirScenes
             }
             NPCDialog.Hide();
         }
-        private void DepositTradeItem(S.DepositTradeItem p)
+        private void DepositTradeItem(global::Web_Mir2.Shared.Protocol.sc_DepositTradeItem p)
         {
             MirItemCell fromCell = p.From < User.BeltIdx ? BeltDialog.Grid[p.From] : InventoryDialog.Grid[p.From - User.BeltIdx];
 
@@ -444,7 +441,7 @@ namespace Client.MirScenes
             fromCell.Item = null;
             User.RefreshStats();
         }
-        private void RetrieveTradeItem(S.RetrieveTradeItem p)
+        private void RetrieveTradeItem(global::Web_Mir2.Shared.Protocol.sc_RetrieveTradeItem p)
         {
             MirItemCell fromCell = TradeDialog.Grid[p.From];
             MirItemCell toCell = p.To < User.BeltIdx ? BeltDialog.Grid[p.To] : InventoryDialog.Grid[p.To - User.BeltIdx];
@@ -460,41 +457,41 @@ namespace Client.MirScenes
             fromCell.Item = null;
             User.RefreshStats();
         }
-        private void SplitItem(S.SplitItem p)
+        private void SplitItem(global::Web_Mir2.Shared.Protocol.sc_SplitItem p)
         {
-            Bind(p.Item);
+            Bind(ProtoBridge.FromProtoUserItem(p.Item));
 
             UserItem[] array;
             switch (p.Grid)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     array = MapObject.User.Inventory;
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     array = Storage;
                     break;
                 default:
                     return;
             }
 
-            if (p.Grid == MirGridType.Inventory && (p.Item.Info.Type == ItemType.Potion || p.Item.Info.Type == ItemType.Scroll || p.Item.Info.Type == ItemType.Amulet || (p.Item.Info.Type == ItemType.Script && p.Item.Info.Effect == 1)))
+            if ((int)p.Grid == (int)MirGridType.Inventory && (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Potion || ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Scroll || ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Amulet || (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Script && ProtoBridge.FromProtoUserItem(p.Item).Info.Effect == 1)))
             {
-                if (p.Item.Info.Type == ItemType.Potion || p.Item.Info.Type == ItemType.Scroll || (p.Item.Info.Type == ItemType.Script && p.Item.Info.Effect == 1))
+                if (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Potion || ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Scroll || (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Script && ProtoBridge.FromProtoUserItem(p.Item).Info.Effect == 1))
                 {
                     for (int i = 0; i < 4; i++)
                     {
                         if (array[i] != null) continue;
-                        array[i] = p.Item;
+                        array[i] = ProtoBridge.FromProtoUserItem(p.Item);
                         User.RefreshStats();
                         return;
                     }
                 }
-                else if (p.Item.Info.Type == ItemType.Amulet)
+                else if (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Amulet)
                 {
                     for (int i = 4; i < GameScene.User.BeltIdx; i++)
                     {
                         if (array[i] != null) continue;
-                        array[i] = p.Item;
+                        array[i] = ProtoBridge.FromProtoUserItem(p.Item);
                         User.RefreshStats();
                         return;
                     }
@@ -504,7 +501,7 @@ namespace Client.MirScenes
             for (int i = GameScene.User.BeltIdx; i < array.Length; i++)
             {
                 if (array[i] != null) continue;
-                array[i] = p.Item;
+                array[i] = ProtoBridge.FromProtoUserItem(p.Item);
                 User.RefreshStats();
                 return;
             }
@@ -512,22 +509,22 @@ namespace Client.MirScenes
             for (int i = 0; i < GameScene.User.BeltIdx; i++)
             {
                 if (array[i] != null) continue;
-                array[i] = p.Item;
+                array[i] = ProtoBridge.FromProtoUserItem(p.Item);
                 User.RefreshStats();
                 return;
             }
         }
 
-        private void SplitItem1(S.SplitItem1 p)
+        private void SplitItem1(global::Web_Mir2.Shared.Protocol.sc_SplitItem1 p)
         {
             MirItemCell cell;
 
             switch (p.Grid)
             {
-                case MirGridType.Inventory:
+                case (int)MirGridType.Inventory:
                     cell = InventoryDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
                     break;
-                case MirGridType.Storage:
+                case (int)MirGridType.Storage:
                     cell = StorageDialog.GetCell(p.UniqueID);
                     break;
                 default:
@@ -539,10 +536,10 @@ namespace Client.MirScenes
             cell.Locked = false;
 
             if (!p.Success) return;
-            cell.Item.Count -= p.Count;
+            cell.Item.Count -= (ushort)p.Count;
             User.RefreshStats();
         }
-        private void UseItem(S.UseItem p)
+        private void UseItem(global::Web_Mir2.Shared.Protocol.sc_UseItem p)
         {
             MirItemCell cell = InventoryDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
 
@@ -567,7 +564,7 @@ namespace Client.MirScenes
             }
             User.RefreshStats();
         }
-        private void DropItem(S.DropItem p)
+        private void DropItem(global::Web_Mir2.Shared.Protocol.sc_DropItem p)
         {
             MirItemCell cell = InventoryDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
 
@@ -589,13 +586,13 @@ namespace Client.MirScenes
             }
             else
             {
-                cell.Item.Count -= p.Count;
+                cell.Item.Count -= (ushort)p.Count;
             }
 
             User.RefreshStats();
         }
 
-        private void MountUpdate(S.MountUpdate p)
+        private void MountUpdate(global::Web_Mir2.Shared.Protocol.sc_MountUpdate p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob))
             {
@@ -613,14 +610,14 @@ namespace Client.MirScenes
             Redraw();
         }
 
-        private void TransformUpdate(S.TransformUpdate p)
+        private void TransformUpdate(global::Web_Mir2.Shared.Protocol.sc_TransformUpdate p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob))
                 if (ob is PlayerObject player)
-                    player.TransformType = p.TransformType;
+                    player.TransformType = (short)(p.TransformType);
         }
 
-        private void FishingUpdate(S.FishingUpdate p)
+        private void FishingUpdate(global::Web_Mir2.Shared.Protocol.sc_FishingUpdate p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && ob is PlayerObject player)
                 player.FishingUpdate(p);

@@ -2,8 +2,6 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class TradeDialog : MirImageControl
@@ -35,7 +33,7 @@ namespace Client.MirScenes.Dialogs
             ConfirmButton.Click += (o, e) => 
             {
                 ChangeLockState(!GameScene.User.TradeLocked);
-                Network.Enqueue(new C.TradeConfirm { Locked = GameScene.User.TradeLocked });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TradeConfirm { Locked = GameScene.User.TradeLocked });
             };
 
             CloseButton = new MirButton
@@ -85,7 +83,7 @@ namespace Client.MirScenes.Dialogs
                         if (amountBox.Amount > 0)
                         {
                             GameScene.User.TradeGoldAmount += amountBox.Amount;
-                            Network.Enqueue(new C.TradeGold { Amount = amountBox.Amount });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TradeGold { Amount = amountBox.Amount });
 
                             RefreshInterface();
                         }
@@ -129,7 +127,7 @@ namespace Client.MirScenes.Dialogs
             //if (!cancelled)
             //{
             //    //Send lock info to server
-            //    Network.Enqueue(new C.TradeConfirm { Locked = lockState });
+            //    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TradeConfirm { Locked = lockState });
             //}
         }
 
@@ -172,7 +170,7 @@ namespace Client.MirScenes.Dialogs
 
         public void TradeCancel()
         {
-            Network.Enqueue(new C.TradeCancel());
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TradeCancel());
         }
 
         public MirItemCell GetCell(ulong id)

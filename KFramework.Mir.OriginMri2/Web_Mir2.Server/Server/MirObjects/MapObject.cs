@@ -2,8 +2,6 @@ using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirObjects.Monsters;
-using S = ServerPackets;
-
 namespace Server.MirObjects
 {
     public abstract class MapObject
@@ -90,7 +88,7 @@ namespace Server.MirObjects
             {
                 if (_hidden == value) return;
                 _hidden = value;
-                CurrentMap.Broadcast(new S.ObjectHidden { ObjectID = ObjectID, Hidden = value }, CurrentLocation);
+                CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectHidden { ObjectID = ObjectID, Hidden = value }, CurrentLocation);
             }
         }
 
@@ -108,7 +106,7 @@ namespace Server.MirObjects
                 if (!_observer)
                     BroadcastInfo();
                 else
-                    Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+                    Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID });
             }
         }
 
@@ -284,7 +282,7 @@ namespace Server.MirObjects
 
         public virtual void Remove(HumanObject player)
         {
-            player.Enqueue(new S.ObjectRemove { ObjectID = ObjectID });
+            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID });
         }
         public virtual void Add(HumanObject player)
         {
@@ -363,7 +361,7 @@ namespace Server.MirObjects
             if (Node == null)
                 throw new InvalidOperationException("Node is null, Object already Despawned");
             
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID });
             Envir.Objects.Remove(Node);
             if (Settings.Multithreaded && (Race == ObjectType.Monster))
             {
@@ -796,8 +794,8 @@ namespace Server.MirObjects
             if (temp == null || !temp.ValidPoint(location)) return false;
 
             CurrentMap.RemoveObject(this);
-            if (effects) Broadcast(new S.ObjectTeleportOut {ObjectID = ObjectID, Type = effectnumber});
-            Broadcast(new S.ObjectRemove {ObjectID = ObjectID});
+            if (effects) Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectTeleportOut {ObjectID = ObjectID, Type = effectnumber});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove {ObjectID = ObjectID});
             
             CurrentMap = temp;
             CurrentLocation = location;
@@ -807,7 +805,7 @@ namespace Server.MirObjects
             CurrentMap.AddObject(this);
             BroadcastInfo();
 
-            if (effects) Broadcast(new S.ObjectTeleportIn { ObjectID = ObjectID, Type = effectnumber });
+            if (effects) Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectTeleportIn { ObjectID = ObjectID, Type = effectnumber });
             
             BroadcastHealthChange();
             
@@ -860,7 +858,7 @@ namespace Server.MirObjects
             if (Race != ObjectType.Player && Race != ObjectType.Monster) return;
 
             byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
-            Packet p = new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time, HP = Health, MaxHP = MaxHealth };
+            Packet p = new global::Web_Mir2.Shared.Protocol.sc_ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time, HP = Health, MaxHP = MaxHealth };
 
             if (Envir.Time < RevTime)
             {
@@ -932,7 +930,7 @@ namespace Server.MirObjects
 
         public void BroadcastDamageIndicator(DamageType type, int damage = 0, int damageId = 0)
         {
-            Packet p = new S.DamageIndicator { ObjectID = ObjectID, Damage = damage, Type = type, DamageId = damageId };
+            Packet p = new global::Web_Mir2.Shared.Protocol.sc_DamageIndicator { ObjectID = ObjectID, Damage = damage, Type = (int)(type), DamageId = damageId };
 
             if (Race == ObjectType.Player)
             {
@@ -966,7 +964,7 @@ namespace Server.MirObjects
                 if (this is PlayerObject)
                 {
                     var player = (PlayerObject)this;
-                    player.Enqueue(new S.InTrapRock { Trapped = value });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_InTrapRock { Trapped = value });
                 }
             }
             get

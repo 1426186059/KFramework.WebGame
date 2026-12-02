@@ -1,8 +1,6 @@
 using Client.MirScenes;
 using Client.MirScenes.Dialogs;
 using WebGame.Mir2.MonoGame.Client;
-using S = ServerPackets;
-
 namespace Client.MirObjects
 {
     public partial class UserObject : PlayerObject
@@ -77,26 +75,26 @@ namespace Client.MirObjects
             Stats = new Stats();
         }
 
-        public virtual void Load(S.UserInformation info)
+        public virtual void Load(global::Web_Mir2.Shared.Protocol.sc_UserInformation info)
         {
             Id = info.RealId;
             Name = info.Name;
-            NameColour = info.NameColour;
+            NameColour = KFramework.MonoGame.Color.FromArgb(info.NameColour);
             GuildName = info.GuildName;
             GuildRankName = info.GuildRank;
-            Class = info.Class;
-            Gender = info.Gender;
-            Level = info.Level;
+            Class = (MirClass)(info.Class);
+            Gender = (MirGender)(info.Gender);
+            Level = (ushort)(info.Level);
 
             // 纯线上：本地玩家也必须从 Equipment 反推并设置 origin 分层模型号，否则 _originModel=0 会跳过整个 origin 绘制分支（整人黑屏）。
-            SetUserOriginModels(info.Equipment);
+            SetUserOriginModels(ProtoConv.UserItemArray(info.Equipment));
 
-            CurrentLocation = info.Location;
-            MapLocation = info.Location;
+            CurrentLocation = (info.Location).ToDrawingPoint();
+            MapLocation = (info.Location).ToDrawingPoint();
             GameScene.Scene.MapControl.AddObject(this);
 
-            Direction = info.Direction;
-            Hair = info.Hair;
+            Direction = (MirDirection)(info.Direction);
+            Hair = (byte)(info.Hair);
 
             HP = info.HP;
             MP = info.MP;
@@ -105,19 +103,19 @@ namespace Client.MirObjects
             MaxExperience = info.MaxExperience;
             SExp = info.SExp;
 
-            LevelEffects = info.LevelEffects;
+            LevelEffects = (LevelEffects)(info.LevelEffects);
 
-            Inventory = info.Inventory;
-            Equipment = info.Equipment;
-            QuestInventory = info.QuestInventory;
+            Inventory = ProtoConv.UserItemArray(info.Inventory);
+            Equipment = ProtoConv.UserItemArray(info.Equipment);
+            QuestInventory = ProtoConv.UserItemArray(info.QuestInventory);
 
             HasExpandedStorage = info.HasExpandedStorage;
             HasStoragePassword = info.HasStoragePassword;
             RequireStoragePassword = info.RequireStoragePassword;
-            StoragePasswordLastSet = info.StoragePasswordLastSet;
-            ExpandedStorageExpiryTime = info.ExpandedStorageExpiryTime;
+            StoragePasswordLastSet = System.DateTime.FromBinary(info.StoragePasswordLastSet);
+            ExpandedStorageExpiryTime = System.DateTime.FromBinary(info.ExpandedStorageExpiryTime);
 
-            Magics = info.Magics;
+            Magics = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(info.Magics, ProtoBridge.FromProtoClientMagic));
             for (int i = 0; i < Magics.Count; i++ )
             {
                 Magics[i].CastTime += CMain.Time;
@@ -127,8 +125,8 @@ namespace Client.MirObjects
             // 那次预载遍历的是空列表；这里补一次全量预载（高优先级、各方向），否则之后被去重逻辑跳过永不加载。
             PreLoadSelfMagicEffects();
 
-            IntelligentCreatures = info.IntelligentCreatures;
-            SummonedCreatureType = info.SummonedCreatureType;
+            IntelligentCreatures = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(info.IntelligentCreatures, ProtoBridge.FromProtoClientIntelligentCreature));
+            SummonedCreatureType = (IntelligentCreatureType)(info.SummonedCreatureType);
             CreatureSummoned = info.CreatureSummoned;
 
             BindAllItems();
@@ -138,10 +136,10 @@ namespace Client.MirObjects
             SetAction();
         }
 
-        public void SetSlots(S.UserSlotsRefresh p)
+        public void SetSlots(global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh p)
         {
-            Inventory = p.Inventory;
-            Equipment = p.Equipment;
+            Inventory = ProtoConv.UserItemArray(p.Inventory);
+            Equipment = ProtoConv.UserItemArray(p.Equipment);
 
             BindAllItems();
             SetUserOriginModels(Equipment);   // 装备变化后刷新 origin 分层模型号（与 Load 保持一致）

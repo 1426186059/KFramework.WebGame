@@ -4,8 +4,6 @@ using Client.MirNetwork;
 using Client.MirScenes;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirObjects
 {
     public partial class PlayerObject : MapObject
@@ -28,7 +26,7 @@ namespace Client.MirObjects
                 }
             }
 
-            // 走路/跑步会给 MapControl.NextAction 挂 2.5s 锁，靠服务端 S.UserLocation 回包清掉。
+            // 走路/跑步会给 MapControl.NextAction 挂 2.5s 锁，靠服务端 global::Web_Mir2.Shared.Protocol.sc_UserLocation 回包清掉。
             // 技能动作不能被这个移动锁挡住，否则跑动中按野蛮冲撞会一直没反应，停下来才放得出来。
             bool spellAction = NextAction != null &&
                                (NextAction.Action == MirAction.Spell || NextAction.Action == MirAction.DashAttack);
@@ -266,11 +264,11 @@ namespace Client.MirObjects
                                     MapControl.NextAction = 0;
                                     GameScene.SpellTime = CMain.Time + 2500; //Spell Delay
 
-                                    Network.Enqueue(new C.UseSkill
+                                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_UseSkill
                                     {
                                         ObjectID = GameScene.User.ObjectID,
-                                        Spell = Spell,
-                                        Direction = Direction,
+                                        Spell = (int)(Spell),
+                                        Direction = (int)(Direction),
                                         TargetID = dashTargetID,
                                     });
                                 }
@@ -322,7 +320,7 @@ namespace Client.MirObjects
                                     {
                                         MapControl.NextAction = CMain.Time;
                                         GameScene.SpellTime = CMain.Time + 250; //Spell Delay
-                                        if (JumpDistance != 0) Network.Enqueue(new C.UseSkill { Spell = Spell, Direction = Direction });
+                                        if (JumpDistance != 0) Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_UseSkill { Spell = (int)(Spell), Direction = (int)(Direction )});
                                     }
                                 }
                                 break;
@@ -389,7 +387,7 @@ namespace Client.MirObjects
                             break;
                         case MirAction.Standing:
                         case MirAction.MountStanding:
-                            Network.Enqueue(new C.Turn { Direction = Direction });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Turn { Direction = (int)(Direction )});
                             // 冲撞动画刚结束时不能再挂 2.5s 输入锁：服务端终点包已经解锁过，
                             // 这里再锁会让玩家随后走路/转向全部堆在队列里，约 2 秒后才突然执行。
                             if (previousAction == MirAction.DashL || previousAction == MirAction.DashR ||
@@ -408,7 +406,7 @@ namespace Client.MirObjects
                         case MirAction.MountWalking:
                         case MirAction.Sneek:
                             GameScene.LastRunTime = CMain.Time;
-                            Network.Enqueue(new C.Walk { Direction = Direction });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Walk { Direction = (int)(Direction )});
                             GameScene.Scene.MapControl.FloorValid = false;
                             GameScene.CanRun = true;
                             MapControl.NextAction = CMain.Time + GameScene.ServerMoveDelay;
@@ -416,7 +414,7 @@ namespace Client.MirObjects
                         case MirAction.Running:
                         case MirAction.MountRunning:
                             GameScene.LastRunTime = CMain.Time;
-                            Network.Enqueue(new C.Run { Direction = Direction });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Run { Direction = (int)(Direction )});
                             GameScene.Scene.MapControl.FloorValid = false;
                             MapControl.NextAction = CMain.Time + (Sprint ? 1000 : GameScene.ServerMoveDelay);
                             break;
@@ -437,7 +435,7 @@ namespace Client.MirObjects
                             //CanSetAction = false;
                             break;
                         case MirAction.Mine:
-                            Network.Enqueue(new C.UseSkill { Spell = Spell.无, Direction = Direction });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_UseSkill { Spell = (int)(Spell.无), Direction = (int)(Direction )});
                             GameScene.AttackTime = CMain.Time + (1400 - Math.Min(370, (User.Level * 14)));
                             MapControl.NextAction = CMain.Time + 2500;
                             break;
@@ -463,8 +461,8 @@ namespace Client.MirObjects
                                 PlayOriginCastEffects(Spell, SpellLevel);
                             }
 
-                            // 下一击技能统一走 C.UseSkill：服务端按配置分流到攻击结算或独立施法，
-                            // 攻杀是否可用由服务端掷骰后通过 S.SpellToggle 授权，客户端只按授权状态携带。
+                            // 下一击技能统一走 global::Web_Mir2.Shared.Protocol.cs_UseSkill：服务端按配置分流到攻击结算或独立施法，
+                            // 攻杀是否可用由服务端掷骰后通过 global::Web_Mir2.Shared.Protocol.sc_SpellToggle 授权，客户端只按授权状态携带。
                             Spell attackPacketSpell = Spell;
 
                             if (attackPacketSpell != Spell.无)
@@ -476,7 +474,7 @@ namespace Client.MirObjects
                                 }
                             }
 
-                            Network.Enqueue(new C.UseSkill { Spell = attackPacketSpell, Direction = Direction });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_UseSkill { Spell = (int)(attackPacketSpell), Direction = (int)(Direction )});
 
                             GameScene.AttackTime = CMain.Time + User.AttackSpeed;
                             MapControl.NextAction = CMain.Time + 2500;
@@ -499,7 +497,7 @@ namespace Client.MirObjects
                                 uint targetID = (uint)action.Params[0];
                                 Point location = (Point)action.Params[1];
 
-                                Network.Enqueue(new C.RangeAttack { Direction = Direction, Location = CurrentLocation, TargetID = targetID, TargetLocation = location });
+                                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RangeAttack { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), TargetID = targetID, TargetLocation = ProtoConv.PPoint(location )});
                             }
                             break;
                         case MirAction.AttackRange2:
@@ -520,7 +518,7 @@ namespace Client.MirObjects
                                     GameScene.CommonCDEnd = CMain.Time + GameScene.CommonCDDuration;
                                 }
 
-                                Network.Enqueue(new C.UseSkill { ObjectID = GameScene.User.ObjectID, Spell = Spell, Direction = Direction, TargetID = targetID, Location = location });
+                                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_UseSkill { ObjectID = GameScene.User.ObjectID, Spell = (int)(Spell), Direction = (int)(Direction), TargetID = targetID, Location = ProtoConv.PPoint(location )});
 
                                 if (Spell == Spell.十步一杀)
                                 {
@@ -550,7 +548,7 @@ namespace Client.MirObjects
                             }
                             else
                             {
-                                Network.Enqueue(new C.Harvest { Direction = Direction });
+                                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Harvest { Direction = (int)(Direction )});
                                 MapControl.NextAction = CMain.Time + 2500;
                             }
                             break;
@@ -1079,7 +1077,7 @@ namespace Client.MirObjects
 
         /// <summary>
         /// 第一下普攻的技能选择：1 秒内按过"下一击技能"（刺杀/烈火等）→ 用它（只借用一次，用后清空）；
-        /// 没按主动技能时，只有服务端通过 S.SpellToggle 授权过 Slaying 才借用攻杀 Spell。
+        /// 没按主动技能时，只有服务端通过 global::Web_Mir2.Shared.Protocol.sc_SpellToggle 授权过 Slaying 才借用攻杀 Spell。
         /// 客户端不再自己掷骰/判定被动；服务端掷骰并授权，客户端只按授权状态发包与播放刀光。
         /// </summary>
         private void ApplyAttackSpell()

@@ -3,8 +3,6 @@ using Client.MirGraphics;
 using Client.MirSounds;
 using System.Globalization;
 using Client.MirNetwork;
-
-using C = ClientPackets;
 using WebGame.Mir2.MonoGame.Client;
 
 namespace Client.MirScenes.Dialogs
@@ -76,7 +74,7 @@ namespace Client.MirScenes.Dialogs
             };
             rentItemButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.ItemRentalRequest());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ItemRentalRequest());
             };
 
             // Close Button
@@ -133,7 +131,7 @@ namespace Client.MirScenes.Dialogs
                 return;
             
             _lastRequestTime = CMain.Now.AddSeconds(60);
-            Network.Enqueue(new ClientPackets.GetRentedItems());
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GetRentedItems());
         }
 
         private sealed class ItemRow : MirControl

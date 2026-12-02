@@ -5,8 +5,6 @@ using Client.MirObjects;
 using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
@@ -212,7 +210,7 @@ namespace Client.MirScenes
                         if (CMain.Time > PickUpTime)
                         {
                             PickUpTime = CMain.Time + 200;
-                            Network.Enqueue(new C.PickUp());
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_PickUp());
                         }
                         break;
                     case KeybindOptions.Belt1:
@@ -245,7 +243,7 @@ namespace Client.MirScenes
                         BigMapDialog.Toggle();
                         break;
                     case KeybindOptions.Trade:
-                        Network.Enqueue(new C.TradeRequest());
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TradeRequest());
                         break;
                     case KeybindOptions.Rental:
                         ItemRentalDialog.Toggle();
@@ -254,54 +252,54 @@ namespace Client.MirScenes
                         ChangePetMode();
                         break;
                     case KeybindOptions.PetmodeBoth:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.Both });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.Both )});
                         return;
                     case KeybindOptions.PetmodeMoveonly:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.MoveOnly });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.MoveOnly )});
                         return;
                     case KeybindOptions.PetmodeAttackonly:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.AttackOnly });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.AttackOnly )});
                         return;
                     case KeybindOptions.PetmodeNone:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.None });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.None )});
                         return;
                     case KeybindOptions.PetmodeFocusMasterTarget:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.FocusMasterTarget });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.FocusMasterTarget )});
                         return;
                     case KeybindOptions.CreatureAutoPickup://semiauto!
                         if (CMain.Time > IntelligentCreaturePickupTime)
                         {
                             IntelligentCreaturePickupTime = CMain.Time + 200;
-                            Network.Enqueue(new C.IntelligentCreaturePickup { MouseMode = false, Location = MapControl.MapLocation });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_IntelligentCreaturePickup { MouseMode = false, Location = ProtoConv.PPoint(MapControl.MapLocation )});
                         }
                         break;
                     case KeybindOptions.CreaturePickup:
                         if (CMain.Time > IntelligentCreaturePickupTime)
                         {
                             IntelligentCreaturePickupTime = CMain.Time + 200;
-                            Network.Enqueue(new C.IntelligentCreaturePickup { MouseMode = true, Location = MapControl.MapLocation });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_IntelligentCreaturePickup { MouseMode = true, Location = ProtoConv.PPoint(MapControl.MapLocation )});
                         }
                         break;
                     case KeybindOptions.ChangeAttackmode:
                         ChangeAttackMode();
                         break;
                     case KeybindOptions.AttackmodePeace:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.Peace });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.Peace )});
                         return;
                     case KeybindOptions.AttackmodeGroup:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.Group });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.Group )});
                         return;
                     case KeybindOptions.AttackmodeGuild:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.Guild });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.Guild )});
                         return;
                     case KeybindOptions.AttackmodeEnemyguild:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.EnemyGuild });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.EnemyGuild )});
                         return;
                     case KeybindOptions.AttackmodeRedbrown:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.RedBrown });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.RedBrown )});
                         return;
                     case KeybindOptions.AttackmodeAll:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.All });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.All )});
                         return;
 
                     case KeybindOptions.Help:
@@ -361,19 +359,19 @@ namespace Client.MirScenes
                 switch (PMode)
                 {
                     case PetMode.Both:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.MoveOnly });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.MoveOnly )});
                         return;
                     case PetMode.MoveOnly:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.AttackOnly });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.AttackOnly )});
                         return;
                     case PetMode.AttackOnly:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.None });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.None )});
                         return;
                     case PetMode.None:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.FocusMasterTarget });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.FocusMasterTarget )});
                         return;
                     case PetMode.FocusMasterTarget:
-                        Network.Enqueue(new C.ChangePMode { Mode = PetMode.Both });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePMode { Mode = (int)(PetMode.Both )});
                         return;
                 }
             }
@@ -388,22 +386,22 @@ namespace Client.MirScenes
                 switch (AMode)
                 {
                     case AttackMode.Peace:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.Group });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.Group )});
                         return;
                     case AttackMode.Group:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.Guild });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.Guild )});
                         return;
                     case AttackMode.Guild:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.EnemyGuild });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.EnemyGuild )});
                         return;
                     case AttackMode.EnemyGuild:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.RedBrown });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.RedBrown )});
                         return;
                     case AttackMode.RedBrown:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.All });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.All )});
                         return;
                     case AttackMode.All:
-                        Network.Enqueue(new C.ChangeAMode { Mode = AttackMode.Peace });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeAMode { Mode = (int)(AttackMode.Peace )});
                         return;
                 }
             }
@@ -412,9 +410,9 @@ namespace Client.MirScenes
         private void SendSpellToggle(UserObject Actor, Spell Spell, bool CanUse)
         {
             if (Actor == User)
-                Network.Enqueue(new C.SpellToggle { Spell = Spell, CanUse = CanUse });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SpellToggle { Spell = (int)(Spell), CanUse = CanUse ? 1 : 0 });
             else
-                Network.Enqueue(new C.SpellToggle { Spell = Spell });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SpellToggle { Spell = (int)(Spell )});
         }
         public void QuitGame()
         {
@@ -422,7 +420,7 @@ namespace Client.MirScenes
             MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("ExitTip"), MirMessageBoxButtons.YesNo);
             messageBox.YesButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.LogOut());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_LogOut());
                 Enabled = false;
             };
             messageBox.Show();
@@ -433,7 +431,7 @@ namespace Client.MirScenes
             MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("LogOutTip"), MirMessageBoxButtons.YesNo);
             messageBox.YesButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.LogOut());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_LogOut());
                 Enabled = false;
             };
             messageBox.Show();
@@ -522,7 +520,7 @@ namespace Client.MirScenes
             if (CMain.Time >= CMain.NextPing)
             {
                 CMain.NextPing = CMain.Time + 60000;
-                Network.Enqueue(new C.KeepAlive() { Time = CMain.Time });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_KeepAlive() { Time = CMain.Time });
             }
 
             TimerControl.Process();
@@ -600,7 +598,7 @@ namespace Client.MirScenes
 
                 messageBox.YesButton.Click += (o, e) =>
                 {
-                    if (User.Dead) Network.Enqueue(new C.TownRevive());
+                    if (User.Dead) Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TownRevive());
                 };
 
                 messageBox.AfterDraw += (o, e) =>

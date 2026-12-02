@@ -52,7 +52,7 @@ namespace Mir2Server
 
             // 服务端必须以“服务器”视角解析收到的客户端数据包：
             // Library.Packet.ReceivePacket 依据静态 IsServer 在 GetClientPacket / GetServerPacket 间选择，
-            // 未置 true 时会把客户端包误判为服务器包（如 ClientVersion 被当成 S.Connected），导致 InvalidCastException。
+            // 未置 true 时会把客户端包误判为服务器包（如 ClientVersion 被当成 global::Web_Mir2.Shared.Protocol.sc_Connected），导致 InvalidCastException。
             Packet.IsServer = true;
 
             Envir.Main.Start();

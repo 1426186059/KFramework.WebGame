@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 using Server.MirDatabase;
@@ -32,7 +30,7 @@ namespace Server.MirObjects
             if (item.Stock - purchased >= 0)
             {
                 StockLevel = item.Stock - purchased;
-                Enqueue(new S.GameShopStock { GIndex = item.Item.Index, StockLevel = StockLevel });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GameShopStock { GIndex = item.Item.Index, StockLevel = StockLevel });
             }
 
         }
@@ -140,14 +138,14 @@ namespace Server.MirObjects
                 {
                     Info.Credit -= CreditCost;
                     Report.CreditChanged(CreditCost, true, Product.Item.FriendlyName);
-                    if (CreditCost != 0) Enqueue(new S.LoseCredit { Credit = CreditCost });
+                    if (CreditCost != 0) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseCredit { Credit = CreditCost });
 
                 }
                 if (PType == 1)
                 {
                     Info.Gold -= GoldCost;
                     Report.GoldChanged(GoldCost, true, Product.Item.FriendlyName);
-                    if (GoldCost != 0) Enqueue(new S.LoseGold { Gold = GoldCost });
+                    if (GoldCost != 0) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = GoldCost });
                 }
 
                 if (Product.iStock && Product.Stock != 0)
@@ -248,12 +246,12 @@ namespace Server.MirObjects
                     if (item.Stock - purchased >= 0)
                     {
                         stockLevel = item.Stock - purchased;
-                        Enqueue(new S.GameShopInfo { Item = item, StockLevel = stockLevel });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GameShopInfo { Item = ProtoBridge.ToProtoPacketGameShopItem(item), StockLevel = stockLevel });
                     }
                 }
                 else
                 {
-                    Enqueue(new S.GameShopInfo { Item = item, StockLevel = item.Stock });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GameShopInfo { Item = ProtoBridge.ToProtoPacketGameShopItem(item), StockLevel = item.Stock });
                 }
             }
         }

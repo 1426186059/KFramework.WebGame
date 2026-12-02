@@ -5,7 +5,6 @@ using Server.MirEnvir;
 using Server.MirObjects.Monsters;
 using System.Diagnostics.Eventing.Reader;
 using Shared;
-using S = ServerPackets;
 using Server.MirDatabase;
 
 namespace Server.MirObjects
@@ -905,7 +904,7 @@ namespace Server.MirObjects
 
             NameColour = colour;
 
-            Broadcast(new S.ObjectColourChanged { ObjectID = ObjectID, NameColour = NameColour });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectColourChanged { ObjectID = ObjectID, NameColour = (uint)(NameColour .ToArgb())});
         }
 
         public void SetHP(int amount)
@@ -948,8 +947,8 @@ namespace Server.MirObjects
             if (temp == null || !temp.ValidPoint(location)) return false;
 
             CurrentMap.RemoveObject(this);
-            if (effects) Broadcast(new S.ObjectTeleportOut { ObjectID = ObjectID, Type = effectnumber });
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            if (effects) Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectTeleportOut { ObjectID = ObjectID, Type = effectnumber });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID });
 
             CurrentMap.MonsterCount--;
 
@@ -963,7 +962,7 @@ namespace Server.MirObjects
             CurrentMap.AddObject(this);
             BroadcastInfo();
 
-            if (effects) Broadcast(new S.ObjectTeleportIn { ObjectID = ObjectID, Type = effectnumber });
+            if (effects) Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectTeleportIn { ObjectID = ObjectID, Type = effectnumber });
 
             BroadcastHealthChange();
 
@@ -984,9 +983,9 @@ namespace Server.MirObjects
             // 原本血量包只在 ChangeHP/SetHP 末尾（即 Die() 之后）按 EXPOwner 定向发送，客户端会先收到
             // ObjectDied 播死亡、血条却还停在上一击的残血；脚本/自爆等非 HP 归零路径更是一点都不发。
             if (CurrentMap != null)
-                CurrentMap.Broadcast(new S.ObjectHealth { ObjectID = ObjectID, Percent = 0, Expire = 5, HP = 0, MaxHP = MaxHealth }, CurrentLocation);
+                CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectHealth { ObjectID = ObjectID, Percent = 0, Expire = 5, HP = 0, MaxHP = MaxHealth }, CurrentLocation);
 
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectDied { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             if (Info.HasDieScript && (Envir.MonsterNPC != null))
             {
@@ -1029,7 +1028,7 @@ namespace Server.MirObjects
             Dead = false;
             ActionTime = Envir.Time + RevivalDelay;
 
-            Broadcast(new S.ObjectRevived { ObjectID = ObjectID, Effect = effect });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRevived { ObjectID = ObjectID, Effect = effect });
 
             if (Respawn != null)
                 Respawn.Count++;
@@ -1071,7 +1070,7 @@ namespace Server.MirObjects
                 CurrentMap.GetCell(CurrentLocation).Add(this);
                 AddObjects(dir, 1);
 
-                Broadcast(new S.ObjectPushed { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectPushed { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
                 result++;
             }
@@ -1225,7 +1224,7 @@ namespace Server.MirObjects
             {
                 Master.Pets.Remove(this);
                 Master = null;
-                Broadcast(new S.ObjectName { ObjectID = ObjectID, Name = Name });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectName { ObjectID = ObjectID, Name = Name });
             }
 
             ProcessAI();
@@ -1350,10 +1349,10 @@ namespace Server.MirObjects
                 Target = null;
                 PMode = PetMode.None;
 
-                Broadcast(new S.ObjectTurn
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectTurn
                 {
-                    Direction = Direction,
-                    Location = CurrentLocation
+                    Direction = (int)(Direction),
+                    Location = ProtoConv.PPoint(CurrentLocation)
                 });
 
                 return;
@@ -1413,7 +1412,7 @@ namespace Server.MirObjects
 
             if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null) return;
 
-            S.ObjectEffect p = new S.ObjectEffect { ObjectID = target.ObjectID, Effect = effect };
+            global::Web_Mir2.Shared.Protocol.sc_ObjectEffect p = new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = target.ObjectID, Effect = (int)(effect )};
             CurrentMap.Broadcast(p, target.CurrentLocation);
         }
 
@@ -1508,7 +1507,7 @@ namespace Server.MirObjects
 
                         if (poison.PType == PoisonType.Bleeding)
                         {
-                            Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Bleeding, EffectType = 0 });
+                            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.Bleeding), EffectType = 0 });
                         }
 
                         //ChangeHP(-poison.Value);
@@ -1571,7 +1570,7 @@ namespace Server.MirObjects
             if (type == CurrentPoison) return;
 
             CurrentPoison = type;
-            Broadcast(new S.ObjectPoisoned { ObjectID = ObjectID, Poison = type });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectPoisoned { ObjectID = ObjectID, Poison = (int)(type )});
         }
 
         private bool ProcessDelayedExplosion(Poison poison)
@@ -1580,19 +1579,19 @@ namespace Server.MirObjects
 
             if (ExplosionInflictedStage == 0)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 0 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion), EffectType = 0 });
                 return true;
             }
             if (ExplosionInflictedStage == 1)
             {
                 if (Envir.Time > ExplosionInflictedTime)
                     ExplosionInflictedTime = poison.TickTime + 3000;
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 1 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion), EffectType = 1 });
                 return true;
             }
             if (ExplosionInflictedStage == 2)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 2 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion), EffectType = 2 });
                 if (poison.Owner != null)
                 {
                     switch (poison.Owner.Race)
@@ -1638,7 +1637,7 @@ namespace Server.MirObjects
 
                 if (buff.Info.Visible)
                 {
-                    Broadcast(new S.RemoveBuff { Type = buff.Type, ObjectID = ObjectID });
+                    Broadcast(new global::Web_Mir2.Shared.Protocol.sc_RemoveBuff { Type = (int)(buff.Type), ObjectID = ObjectID });
                 }
 
                 switch (buff.Type)
@@ -2094,7 +2093,7 @@ namespace Server.MirObjects
                 //break;
             }
 
-            Broadcast(new S.ObjectTurn { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectTurn { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
         }
 
         public virtual bool Walk(MirDirection dir)
@@ -2137,7 +2136,7 @@ namespace Server.MirObjects
 
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
-            Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectWalk { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             cell = CurrentMap.GetCell(CurrentLocation);
 
@@ -2165,7 +2164,7 @@ namespace Server.MirObjects
             }
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             ActionTime = Envir.Time + 300;
             AttackTime = Envir.Time + AttackSpeed;
@@ -2590,7 +2589,7 @@ namespace Server.MirObjects
 
             if (Envir.Random.Next(100) < (attacker.Stats[Stat.CriticalRate] * Settings.CriticalRateWeight))
             {
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Critical });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.Critical )});
                 damage = Math.Min(int.MaxValue, damage + (int)Math.Floor(damage * (((double)attacker.Stats[Stat.CriticalDamage] / (double)Settings.CriticalDamageWeight) * 10)));
                 BroadcastDamageIndicator(DamageType.Critical, damage, 1);
             }
@@ -2637,7 +2636,7 @@ namespace Server.MirObjects
 
             ApplyNegativeEffects(attacker, type, levelOffset);
 
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             if (attacker.Stats[Stat.HPDrainRatePercent] > 0 && damageWeapon)
             {
@@ -2738,7 +2737,7 @@ namespace Server.MirObjects
 
             }
 
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             BroadcastDamageIndicator(DamageType.Hit, armour - damage, attacker.CurrentDamageId);
 
@@ -2772,7 +2771,7 @@ namespace Server.MirObjects
             damage = (int)Math.Max(int.MinValue, (Math.Min(int.MaxValue, (decimal)(damage * DamageRate))));
 
             if (armour >= damage) return 0;
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = 0, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectStruck { ObjectID = ObjectID, AttackerID = 0, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             ChangeHP(armour - damage);
             return damage - armour;
@@ -2815,11 +2814,11 @@ namespace Server.MirObjects
             if (p.PType == PoisonType.DelayedExplosion)
             {
                 ExplosionInflictedTime = Envir.Time + 4000;
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion )});
             }
             else if (p.PType == PoisonType.Dazed)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Stunned, Time = (uint)(p.Duration * p.TickSpeed) });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.Stunned), Time = (uint)(p.Duration * p.TickSpeed) });
             }
             else if (p.PType == PoisonType.Blindness)
             {
@@ -2838,9 +2837,9 @@ namespace Server.MirObjects
         {
             Buff b = base.AddBuff(type, owner, duration, stats, refreshStats, updateOnly, values);
 
-            var packet = new S.AddBuff
+            var packet = new global::Web_Mir2.Shared.Protocol.sc_AddBuff
             {
-                Buff = b.ToClientBuff(),
+                Buff = ProtoBridge.ToProtoClientBuff(b.ToClientBuff()),
             };
 
             if (b.Info.Visible) Broadcast(packet);
@@ -2855,26 +2854,26 @@ namespace Server.MirObjects
 
         public override Packet GetInfo()
         {
-            return new S.ObjectMonster
+            return new global::Web_Mir2.Shared.Protocol.sc_ObjectMonster
             {
                 ObjectID = ObjectID,
                 Name = Name,
-                NameColour = NameColour,
-                Location = CurrentLocation,
-                Image = Info.Image,
-                Direction = Direction,
+                NameColour = (uint)(NameColour.ToArgb()),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Image = (int)(Info.Image),
+                Direction = (int)(Direction),
                 Effect = Info.Effect,
                 AI = Info.AI,
                 Light = Info.Light,
                 Dead = Dead,
                 Skeleton = Harvested,
-                Poison = CurrentPoison,
+                Poison = (int)(CurrentPoison),
                 Hidden = Hidden,
                 ShockTime = (ShockTime > 0 ? ShockTime - Envir.Time : 0),
                 BindingShotCenter = BindingShotCenter,
-                Buffs = Buffs.Where(d => d.Info.Visible).Select(e => e.Type).ToList(),
+                BuffsWritable = Buffs.Where(d => d.Info.Visible).Select(e => (int)e.Type).ToList(),
                 MasterObjectId = Master?.ObjectID ?? 0,
-                Rarity= MonsterType
+                Rarity= (int)(MonsterType)
             };
         }
 
@@ -3497,7 +3496,7 @@ namespace Server.MirObjects
             // 只在怪物彻底死亡（无 RevTime 且 Dead）时跳过。
             if (Dead && Envir.Time > RevTime) return;
             byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
-            player.Enqueue(new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time, HP = Health, MaxHP = MaxHealth });
+            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time, HP = Health, MaxHP = MaxHealth });
         }
 
         public void PetExp(uint amount)
@@ -3796,7 +3795,7 @@ namespace Server.MirObjects
                 AddObjects(jumpDir, 1);
             }
 
-            Broadcast(new S.ObjectBackStep { ObjectID = ObjectID, Direction = Direction, Location = location, Distance = distance });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectBackStep { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(location), Distance = distance });
         }
 
         protected virtual void FullmoonAttack(int damage, int delay = 500, DefenceType defenceType = DefenceType.ACAgility, int pushDistance = -1, int distance = 1)

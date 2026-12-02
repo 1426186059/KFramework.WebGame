@@ -1,7 +1,5 @@
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -27,7 +25,7 @@ namespace Server.MirObjects.Monsters
 
             if (Envir.Random.Next(3) == 0)
             {
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DeathCrawlerBreath });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DeathCrawlerBreath )});
 
                 PoisonTarget(attacker, 5, 5, PoisonType.Green, 2000);
             }

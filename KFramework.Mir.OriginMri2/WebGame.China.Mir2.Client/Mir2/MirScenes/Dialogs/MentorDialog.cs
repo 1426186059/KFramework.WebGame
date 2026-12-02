@@ -2,8 +2,6 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class MentorDialog : MirImageControl
@@ -73,7 +71,7 @@ namespace Client.MirScenes.Dialogs
                     AllowButton.PressedIndex = 116;
                 }
 
-                Network.Enqueue(new C.AllowMentor());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AllowMentor());
             };
 
 
@@ -101,7 +99,7 @@ namespace Client.MirScenes.Dialogs
 
                 inputBox.OKButton.Click += (o1, e1) =>
                 {
-                    Network.Enqueue(new C.AddMentor { Name = inputBox.InputTextBox.Text });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AddMentor { Name = inputBox.InputTextBox.Text });
                     inputBox.Dispose();
                 };
 
@@ -129,7 +127,7 @@ namespace Client.MirScenes.Dialogs
 
                 MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("CancellingMentorshipCausesCooldown"), MirMessageBoxButtons.YesNo);
 
-                messageBox.YesButton.Click += (oo, ee) => Network.Enqueue(new C.CancelMentor { });
+                messageBox.YesButton.Click += (oo, ee) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CancelMentor { });
                 messageBox.NoButton.Click += (oo, ee) => { messageBox.Dispose(); };
 
                 messageBox.Show();

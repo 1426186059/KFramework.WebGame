@@ -1,4 +1,4 @@
-﻿using Server.MirEnvir;
+using Server.MirEnvir;
 
 namespace Server.MirDatabase
 {
@@ -161,9 +161,9 @@ namespace Server.MirDatabase
 
         public Packet GetInfo()
         {
-            return new ServerPackets.NewIntelligentCreature
+            return new global::Web_Mir2.Shared.Protocol.sc_NewIntelligentCreature
             {
-                Creature = CreateClientIntelligentCreature()
+                Creature = ProtoBridge.ToProtoClientIntelligentCreature(CreateClientIntelligentCreature())
             };
         }
 

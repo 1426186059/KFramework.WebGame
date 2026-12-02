@@ -1,7 +1,5 @@
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -35,13 +33,13 @@ namespace Server.MirObjects.Monsters
                 if (!Mode && Envir.Time < ModeTime)
                 {
                     Mode = true;
-                    Broadcast(new S.ObjectShow { ObjectID = ObjectID });
+                    Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectShow { ObjectID = ObjectID });
                     ActionTime = Envir.Time + 1000;
                 }
                 else if (Mode && Envir.Time > ModeTime)
                 {
                     Mode = false;
-                    Broadcast(new S.ObjectHide { ObjectID = ObjectID });
+                    Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectHide { ObjectID = ObjectID });
                     ActionTime = Envir.Time + 1000;
                 }
             }
@@ -76,7 +74,7 @@ namespace Server.MirObjects.Monsters
             ShockTime = 0;
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
@@ -93,7 +91,7 @@ namespace Server.MirObjects.Monsters
 
         public override Packet GetInfo()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
+            var packet = (global::Web_Mir2.Shared.Protocol.sc_ObjectMonster)base.GetInfo();
             // 原始传奇下 Image 必须是正式 MonsterInfoRunItem 表的 CDN model 号（神兽=4171）。
             // 旧代码这里强制改回经典 Mir2 枚举 Monster.Shinsu(79)/Shinsu1(80)，
             // 客户端据此去 CDN 拉 model/79，资源不存在→只显示名字没有模型。

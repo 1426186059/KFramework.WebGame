@@ -2,8 +2,6 @@ using System.Drawing;
 using System.Linq;
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -49,7 +47,7 @@ namespace Server.MirObjects.Monsters
 
             if (!Target.PoisonList.Any(x => x.PType == PoisonType.Green) && !Target.PoisonList.Any(x => x.PType == PoisonType.Red))
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.施毒术, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.施毒术), TargetID = Target.ObjectID, Target = ProtoConv.PPoint(Target.CurrentLocation), Cast = true, Level = 3 });
                 int power = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]);
                 Target.ApplyPoison(new Poison
                 {
@@ -64,7 +62,7 @@ namespace Server.MirObjects.Monsters
 
             else if (Target.PoisonList.Any(x => x.PType == PoisonType.Green) && !Target.PoisonList.Any(x => x.PType == PoisonType.Red))
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.施毒术, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.施毒术), TargetID = Target.ObjectID, Target = ProtoConv.PPoint(Target.CurrentLocation), Cast = true, Level = 3 });
                 int power = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]);
                 Target.ApplyPoison(new Poison
                 {
@@ -78,7 +76,7 @@ namespace Server.MirObjects.Monsters
 
             else if (!Target.PoisonList.Any(x => x.PType == PoisonType.Green) && Target.PoisonList.Any(x => x.PType == PoisonType.Red))
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.施毒术, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.施毒术), TargetID = Target.ObjectID, Target = ProtoConv.PPoint(Target.CurrentLocation), Cast = true, Level = 3 });
                 int power = GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]);
                 Target.ApplyPoison(new Poison
                 {
@@ -92,12 +90,12 @@ namespace Server.MirObjects.Monsters
 
             if (!Target.Buffs.Any(e => e.Type == BuffType.Curse) && Envir.Random.Next(8) == 0)
             {
-                Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.无, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.无), TargetID = Target.ObjectID, Target = ProtoConv.PPoint(Target.CurrentLocation), Cast = true, Level = 3 });
                 PoisonTarget(Target, 1, 5, PoisonType.Slow, 1000);
                 return;
             }
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.灵魂火符, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.灵魂火符), TargetID = Target.ObjectID, Target = ProtoConv.PPoint(Target.CurrentLocation), Cast = true, Level = 3 });
 
             action = new DelayedAction(DelayedType.Damage, Envir.Time + 500, Target, damage, DefenceType.MACAgility);
             ActionList.Add(action);
@@ -264,9 +262,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectWalk { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
             else
-                Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRun { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
 
             cell = CurrentMap.GetCell(CurrentLocation);
@@ -294,7 +292,7 @@ namespace Server.MirObjects.Monsters
 
             DeadTime = 0;
 
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = (byte)(Master != null ? 1 : 0) });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectDied { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Type = (byte)(Master != null ? 1 : 0) });
 
             if (EXPOwner != null && Master == null && EXPOwner.Race == ObjectType.Player) EXPOwner.WinExp(Experience, Level);
 
@@ -330,23 +328,23 @@ namespace Server.MirObjects.Monsters
                 wing = master.Looks_Wings;
             }
 
-            return new S.ObjectPlayer
+            return new global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer
             {
                 ObjectID = ObjectID,
                 Name = master != null ? master.Name : Name,
-                NameColour = NameColour,
-                Class = MirClass.Taoist,
-                Gender = master != null ? master.Gender : Envir.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female,
-                Location = CurrentLocation,
-                Direction = Direction,
+                NameColour = (uint)(NameColour.ToArgb()),
+                Class = (int)(MirClass.Taoist),
+                Gender = (int)(master != null ? master.Gender : Envir.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 Hair = master != null ? master.Hair : (byte)Envir.Random.Next(0, 5),
                 Weapon = 31,
                 Armour = 8,
                 Light = master != null ? master.Light : Light,
-                Poison = CurrentPoison,
+                Poison = (int)(CurrentPoison),
                 Dead = Dead,
                 Hidden = Hidden,
-                Effect = SpellEffect.None,
+                Effect = (int)(SpellEffect.None),
                 WingEffect = wing,
                 Extra = Summoned,
                 TransformType = -1,

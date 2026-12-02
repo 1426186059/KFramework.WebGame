@@ -1,6 +1,4 @@
 using Server.MirDatabase;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -63,7 +61,7 @@ namespace Server.MirObjects.Monsters
 
             if (CurrentMap == null) return;
 
-            CurrentMap.Broadcast(new S.ObjectRemove { ObjectID = ObjectID }, CurrentLocation);
+            CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID }, CurrentLocation);
         }
 
         public void Show()

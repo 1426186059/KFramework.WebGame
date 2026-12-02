@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -33,7 +31,7 @@ namespace Server.MirObjects
 
             Envir.Timers[timerKey] = t;
 
-            Enqueue(new S.SetTimer { Key = t.Key, Seconds = t.Seconds, Type = t.Type });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SetTimer { Key = t.Key, Seconds = t.Seconds, Type = t.Type });
         }
         public void ExpireTimer(string key)
         {
@@ -44,11 +42,11 @@ namespace Server.MirObjects
                 Envir.Timers.Remove(timerKey);
             }
 
-            Enqueue(new S.ExpireTimer { Key = timerKey });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ExpireTimer { Key = timerKey });
         }
         public void SetCompass(Point location)
         {
-            Enqueue(new S.SetCompass { Location = location });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SetCompass { Location = ProtoConv.PPoint(location )});
         }
         public void SendNPCGoods(List<UserItem> goods, float rate, PanelType panelType, bool hideAddedStats = false)
         {
@@ -60,14 +58,14 @@ namespace Server.MirObjects
                 prices.Add(item.ShopPrice > 0 ? item.ShopPrice : item.Price()); // 无 shop 价的回落到 Info.Price
             }
 
-            Enqueue(new S.NPCGoods
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCGoods
             {
-                List = goods,
+                ListWritable = System.Linq.Enumerable.Select(goods, ProtoBridge.ToProtoUserItem),
                 Rate = rate,
-                Type = panelType,
+                Type = (int)(panelType),
                 HideAddedStats = hideAddedStats,
-                CurrencyTypes = currencyTypes,
-                Prices = prices
+                CurrencyTypesWritable = currencyTypes.Select(c => (int)c),
+                PricesWritable = prices
             });
         }
     }

@@ -3,8 +3,6 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using System.Text.RegularExpressions;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class LoginScene
@@ -188,7 +186,7 @@ namespace Client.MirScenes
                 Settings.AccountID = AccountIDTextBox.Text;
                 Settings.Password = PasswordTextBox.Text;
                 await Settings.Save();
-                Network.Enqueue(new C.Login { AccountID = AccountIDTextBox.Text, Password = PasswordTextBox.Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Login { AccountID = AccountIDTextBox.Text, Password = PasswordTextBox.Text });
             }
 
             public override void Show()

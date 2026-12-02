@@ -9,7 +9,7 @@ namespace Client.MirScenes.Dialogs
     /// 新角色首次进游戏弹出的欢迎界面 —— 对齐《原始传奇》页游 GameMemoryDialog（皮肤 GameMemorySkin）。
     /// 原版：370×519，背景 game_start_bg（gamestart-sheet），顶部“玛法2001纪元”、底部“寻找共同梦想！”，
     /// 中间是模拟老玩家的聊天（由服务端 Notice.txt 下发），“确定”按钮 + 5 秒倒计时自动关闭，无标题栏。
-    /// 数据来源：服务端 S.UpdateNotice（WelcomeNotice.txt 的 TITLE 留空、正文为聊天行）→ GameScene.ShowWelcomeNotice → Update()。
+    /// 数据来源：服务端 global::Web_Mir2.Shared.Protocol.sc_UpdateNotice（WelcomeNotice.txt 的 TITLE 留空、正文为聊天行）→ GameScene.ShowWelcomeNotice → Update()。
     /// 富文本：Notice.Message 中 {文字/#RRGGBB} 着色，解析逻辑沿用经典 Mir2。
     /// </summary>
     public sealed class WelcomeNoticeDialog : MirImageControl

@@ -6,17 +6,14 @@ using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using SlimDX;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
 using Effect = Client.MirObjects.Effect;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
     {
-        private void SendOutputMessage(S.SendOutputMessage p)
+        private void SendOutputMessage(global::Web_Mir2.Shared.Protocol.sc_SendOutputMessage p)
         {
-            OutputMessage(p.Message, p.Type);
+            OutputMessage(p.Message, (OutputMessageType)(p.Type));
         }
 
         private void NPCConsign()
@@ -25,30 +22,30 @@ namespace Client.MirScenes
             NPCDropDialog.PType = PanelType.Consign;
             NPCDropDialog.Show();
         }
-        private void NPCMarket(S.NPCMarket p)
+        private void NPCMarket(global::Web_Mir2.Shared.Protocol.sc_NPCMarket p)
         {
             for (int i = 0; i < p.Listings.Count; i++)
-                Bind(p.Listings[i].Item);
+                Bind(ProtoBridge.FromProtoUserItem(p.Listings[i].Item));
 
             TrustMerchantDialog.Show();
             TrustMerchantDialog.UserMode = p.UserMode;
-            TrustMerchantDialog.Listings = p.Listings;
+            TrustMerchantDialog.Listings = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p.Listings, ProtoBridge.FromProtoClientAuction));
             TrustMerchantDialog.Page = 0;
             TrustMerchantDialog.PageCount = p.Pages;
             TrustMerchantDialog.UpdateInterface();
         }
-        private void NPCMarketPage(S.NPCMarketPage p)
+        private void NPCMarketPage(global::Web_Mir2.Shared.Protocol.sc_NPCMarketPage p)
         {
             if (!TrustMerchantDialog.Visible) return;
 
             for (int i = 0; i < p.Listings.Count; i++)
-                Bind(p.Listings[i].Item);
+                Bind(ProtoBridge.FromProtoUserItem(p.Listings[i].Item));
 
-            TrustMerchantDialog.Listings.AddRange(p.Listings);
+            TrustMerchantDialog.Listings.AddRange(System.Linq.Enumerable.Select(p.Listings, ProtoBridge.FromProtoClientAuction));
             TrustMerchantDialog.Page = (TrustMerchantDialog.Listings.Count - 1) / 10;
             TrustMerchantDialog.UpdateInterface();
         }
-        private void ConsignItem(S.ConsignItem p)
+        private void ConsignItem(global::Web_Mir2.Shared.Protocol.sc_ConsignItem p)
         {
             MirItemCell cell = InventoryDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
 
@@ -62,7 +59,7 @@ namespace Client.MirScenes
 
             User.RefreshStats();
         }
-        private void MarketFail(S.MarketFail p)
+        private void MarketFail(global::Web_Mir2.Shared.Protocol.sc_MarketFail p)
         {
             TrustMerchantDialog.MarketTime = 0;
             switch (p.Reason)
@@ -103,29 +100,29 @@ namespace Client.MirScenes
             }
 
         }
-        private void MarketSuccess(S.MarketSuccess p)
+        private void MarketSuccess(global::Web_Mir2.Shared.Protocol.sc_MarketSuccess p)
         {
             TrustMerchantDialog.MarketTime = 0;
             MirMessageBox.Show(p.Message);
         }
-        private void ObjectSitDown(S.ObjectSitDown p)
+        private void ObjectSitDown(global::Web_Mir2.Shared.Protocol.sc_ObjectSitDown p)
         {
             if (p.ObjectID == User.ObjectID) return;
 
             if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob) && ob.Race == ObjectType.Monster)
             {
                 ob.SitDown = p.Sitting;
-                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.SitDown, Direction = p.Direction, Location = p.Location });
+                ob.ActionFeed.Add(new QueuedAction { Action = MirAction.SitDown, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
             }
         }
 
-        private void BaseStatsInfo(S.BaseStatsInfo p)
+        private void BaseStatsInfo(global::Web_Mir2.Shared.Protocol.sc_BaseStatsInfo p)
         {
-            User.CoreStats = p.Stats;
+            User.CoreStats = ProtoBridge.FromProtoBaseStats(p.Stats);
             User.RefreshStats();
         }
 
-        private void UserName(S.UserName p)
+        private void UserName(global::Web_Mir2.Shared.Protocol.sc_UserName p)
         {
             for (int i = 0; i < UserIdList.Count; i++)
                 if (UserIdList[i].Id == p.Id)
@@ -137,7 +134,7 @@ namespace Client.MirScenes
             HoverItem = null;
         }
 
-        private void ChatItemStats(S.ChatItemStats p)
+        private void ChatItemStats(global::Web_Mir2.Shared.Protocol.sc_ChatItemStats p)
         {
             //for (int i = 0; i < ChatItemList.Count; i++)
             //    if (ChatItemList[i].ID == p.ChatItemId)
@@ -147,17 +144,17 @@ namespace Client.MirScenes
             //    }
         }
 
-        private void GuildInvite(S.GuildInvite p)
+        private void GuildInvite(global::Web_Mir2.Shared.Protocol.sc_GuildInvite p)
         {
             MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("JoinGuildPrompt", p.Name), MirMessageBoxButtons.YesNo);
 
-            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new C.GuildInvite { AcceptInvite = true });
-            messageBox.NoButton.Click += (o, e) => Network.Enqueue(new C.GuildInvite { AcceptInvite = false });
+            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildInvite { AcceptInvite = true });
+            messageBox.NoButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildInvite { AcceptInvite = false });
 
             messageBox.Show();
         }
 
-        private void GuildNameRequest(S.GuildNameRequest p)
+        private void GuildNameRequest(global::Web_Mir2.Shared.Protocol.sc_GuildNameRequest p)
         {
             MirInputBox inputBox = new MirInputBox(LanguageMgr.Get("EnterGuildNameLengthLimit"));
             inputBox.InputTextBox.TextBox.KeyPress += (o, e) =>
@@ -176,32 +173,32 @@ namespace Client.MirScenes
                     ChatDialog.ReceiveChat(LanguageMgr.Get("CannotUseBackslashInGuildName"), ChatType.System);
                     inputBox.InputTextBox.Text = "";
                 }
-                Network.Enqueue(new C.GuildNameReturn { Name = inputBox.InputTextBox.Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildNameReturn { Name = inputBox.InputTextBox.Text });
                 inputBox.Dispose();
             };
             inputBox.Show();
         }
 
-        private void GuildRequestWar(S.GuildRequestWar p)
+        private void GuildRequestWar(global::Web_Mir2.Shared.Protocol.sc_GuildRequestWar p)
         {
             MirInputBox inputBox = new MirInputBox(LanguageMgr.Get("EnterGuildToWarWith"));
 
             inputBox.OKButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.GuildWarReturn { Name = inputBox.InputTextBox.Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildWarReturn { Name = inputBox.InputTextBox.Text });
                 inputBox.Dispose();
             };
             inputBox.Show();
         }
 
-        private void GuildNoticeChange(S.GuildNoticeChange p)
+        private void GuildNoticeChange(global::Web_Mir2.Shared.Protocol.sc_GuildNoticeChange p)
         {
             if (p.update == -1)
                 GuildDialog.NoticeChanged = true;
             else
-                GuildDialog.NoticeChange(p.notice);
+                GuildDialog.NoticeChange(System.Linq.Enumerable.ToList(p.Notice));
         }
-        private void GuildMemberChange(S.GuildMemberChange p)
+        private void GuildMemberChange(global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange p)
         {
             switch (p.Status)
             {
@@ -232,23 +229,23 @@ namespace Client.MirScenes
                     break;
                 case 6: //new rank
                     if (p.Ranks.Count > 0)
-                        GuildDialog.NewRankRecieved(p.Ranks[0]);
+                        GuildDialog.NewRankRecieved(ProtoBridge.FromProtoGuildRank(p.Ranks[0]));
                     break;
                 case 7: //rank option changed
                     if (p.Ranks.Count > 0)
-                        GuildDialog.RankChangeRecieved(p.Ranks[0]);
+                        GuildDialog.RankChangeRecieved(ProtoBridge.FromProtoGuildRank(p.Ranks[0]));
                     break;
                 case 8: //my rank changed
                     if (p.Ranks.Count > 0)
-                        GuildDialog.MyRankChanged(p.Ranks[0]);
+                        GuildDialog.MyRankChanged(ProtoBridge.FromProtoGuildRank(p.Ranks[0]));
                     break;
                 case 255:
-                    GuildDialog.NewMembersList(p.Ranks);
+                    GuildDialog.NewMembersList(System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p.Ranks, ProtoBridge.FromProtoGuildRank)));
                     break;
             }
         }
 
-        private void GuildStatus(S.GuildStatus p)
+        private void GuildStatus(global::Web_Mir2.Shared.Protocol.sc_GuildStatus p)
         {
             if ((User.GuildName == "") && (p.GuildName != ""))
             {
@@ -267,17 +264,17 @@ namespace Client.MirScenes
             bool GuildChange = User.GuildName != p.GuildName;
             User.GuildName = p.GuildName;
             User.GuildRankName = p.GuildRankName;
-            GuildDialog.Level = p.Level;
+            GuildDialog.Level = (byte)(p.Level);
             GuildDialog.Experience = p.Experience;
             GuildDialog.MaxExperience = p.MaxExperience;
             GuildDialog.Gold = p.Gold;
-            GuildDialog.SparePoints = p.SparePoints;
+            GuildDialog.SparePoints = (byte)(p.SparePoints);
             GuildDialog.MemberCount = p.MemberCount;
             GuildDialog.MaxMembers = p.MaxMembers;
             GuildDialog.Voting = p.Voting;
-            GuildDialog.ItemCount = p.ItemCount;
-            GuildDialog.BuffCount = p.BuffCount;
-            GuildDialog.StatusChanged(p.MyOptions);
+            GuildDialog.ItemCount = (byte)(p.ItemCount);
+            GuildDialog.BuffCount = (byte)(p.BuffCount);
+            GuildDialog.StatusChanged((GuildRankOptions)(p.MyOptions));
             GuildDialog.MyRankId = p.MyRankId;
             GuildDialog.UpdateMembers();
             //reset guildbuffs
@@ -285,18 +282,18 @@ namespace Client.MirScenes
             {
                 GuildDialog.EnabledBuffs.Clear();
                 GuildDialog.UpdateActiveStats();
-                RemoveBuff(new S.RemoveBuff { ObjectID = User.ObjectID, Type = BuffType.Guild });
+                RemoveBuff(new global::Web_Mir2.Shared.Protocol.sc_RemoveBuff { ObjectID = User.ObjectID, Type = (int)(BuffType.Guild )});
                 User.RefreshStats();
             }
         }
 
-        private void GuildExpGain(S.GuildExpGain p)
+        private void GuildExpGain(global::Web_Mir2.Shared.Protocol.sc_GuildExpGain p)
         {
             //OutputMessage(string.Format("Guild Experience Gained {0}.", p.Amount));
             GuildDialog.Experience += p.Amount;
         }
 
-        private void GuildStorageGoldChange(S.GuildStorageGoldChange p)
+        private void GuildStorageGoldChange(global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange p)
         {
             switch (p.Type)
             {
@@ -323,7 +320,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void GuildStorageItemChange(S.GuildStorageItemChange p)
+        private void GuildStorageItemChange(global::Web_Mir2.Shared.Protocol.sc_GuildStorageItemChange p)
         {
             MirItemCell fromCell = null;
             MirItemCell toCell = null;
@@ -335,7 +332,7 @@ namespace Client.MirScenes
                     if (toCell == null) return;
 
                     toCell.Locked = false;
-                    toCell.Item = p.Item.Item;
+                    toCell.Item = ProtoBridge.FromProtoUserItem(p.Item.Item);
                     Bind(toCell.Item);
                     if (p.User != User.Id) return;
                     fromCell = p.From < User.BeltIdx ? BeltDialog.Grid[p.From] : InventoryDialog.Grid[p.From - User.BeltIdx];
@@ -371,7 +368,7 @@ namespace Client.MirScenes
                     toCell.Locked = false;
                     fromCell.Locked = false;
                     fromCell.Item = toCell.Item;
-                    toCell.Item = p.Item.Item;
+                    toCell.Item = ProtoBridge.FromProtoUserItem(p.Item.Item);
 
                     Bind(toCell.Item);
                     if (fromCell.Item != null)
@@ -406,9 +403,9 @@ namespace Client.MirScenes
                     break;
             }
         }
-        private void GuildStorageList(S.GuildStorageList p)
+        private void GuildStorageList(global::Web_Mir2.Shared.Protocol.sc_GuildStorageList p)
         {
-            for (int i = 0; i < p.Items.Length; i++)
+            for (int i = 0; i < p.Items.Count; i++)
             {
                 if (i >= GuildDialog.StorageGrid.Length) break;
                 if (p.Items[i] == null)
@@ -416,50 +413,50 @@ namespace Client.MirScenes
                     GuildDialog.StorageGrid[i].Item = null;
                     continue;
                 }
-                GuildDialog.StorageGrid[i].Item = p.Items[i].Item;
+                GuildDialog.StorageGrid[i].Item = ProtoBridge.FromProtoUserItem(p.Items[i].Item);
                 Bind(GuildDialog.StorageGrid[i].Item);
             }
         }
-        private void GuildTerritoryPage(S.GuildTerritoryPage p)
+        private void GuildTerritoryPage(global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage p)
         {
             if (!GuildTerritoryDialog.Visible)
             {
                 GuildTerritoryDialog.Show();
             }
 
-            GuildTerritoryDialog.GTMapList = p.Listings;
+            GuildTerritoryDialog.GTMapList = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p.Listings, ProtoBridge.FromProtoClientGTMap));
             GuildTerritoryDialog.Lenght = p.length;
             GuildTerritoryDialog.UpdateInterface();
         }
 
 
-        private void MarriageRequest(S.MarriageRequest p)
+        private void MarriageRequest(global::Web_Mir2.Shared.Protocol.sc_MarriageRequest p)
         {
             MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("PlayerAskedForMarriage", p.Name), MirMessageBoxButtons.YesNo);
 
-            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new C.MarriageReply { AcceptInvite = true });
-            messageBox.NoButton.Click += (o, e) => { Network.Enqueue(new C.MarriageReply { AcceptInvite = false }); messageBox.Dispose(); };
+            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarriageReply { AcceptInvite = true });
+            messageBox.NoButton.Click += (o, e) => { Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarriageReply { AcceptInvite = false }); messageBox.Dispose(); };
 
             messageBox.Show();
         }
 
-        private void DivorceRequest(S.DivorceRequest p)
+        private void DivorceRequest(global::Web_Mir2.Shared.Protocol.sc_DivorceRequest p)
         {
             MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("PlayerRequestedDivorce", p.Name), MirMessageBoxButtons.YesNo);
 
-            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new C.DivorceReply { AcceptInvite = true });
-            messageBox.NoButton.Click += (o, e) => { Network.Enqueue(new C.DivorceReply { AcceptInvite = false }); messageBox.Dispose(); };
+            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DivorceReply { AcceptInvite = true });
+            messageBox.NoButton.Click += (o, e) => { Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DivorceReply { AcceptInvite = false }); messageBox.Dispose(); };
 
             messageBox.Show();
         }
 
-        private void MentorRequest(S.MentorRequest p)
+        private void MentorRequest(global::Web_Mir2.Shared.Protocol.sc_MentorRequest p)
         {
             MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("PlayerRequestedTeachClass", p.Name, p.Level, GameScene.User.Class.ToString()),
                 MirMessageBoxButtons.YesNo);
 
-            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new C.MentorReply { AcceptInvite = true });
-            messageBox.NoButton.Click += (o, e) => { Network.Enqueue(new C.MentorReply { AcceptInvite = false }); messageBox.Dispose(); };
+            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MentorReply { AcceptInvite = true });
+            messageBox.NoButton.Click += (o, e) => { Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MentorReply { AcceptInvite = false }); messageBox.Dispose(); };
 
             messageBox.Show();
         }
@@ -482,24 +479,24 @@ namespace Client.MirScenes
             return false;
         }
 
-        private void GuildBuffList(S.GuildBuffList p)
+        private void GuildBuffList(global::Web_Mir2.Shared.Protocol.sc_GuildBuffList p)
         {
             //getting the list of all guildbuffs on server?
             if (p.GuildBuffs.Count > 0)
                 GuildDialog.GuildBuffInfos.Clear();
             for (int i = 0; i < p.GuildBuffs.Count; i++)
             {
-                GuildDialog.GuildBuffInfos.Add(p.GuildBuffs[i]);
+                GuildDialog.GuildBuffInfos.Add(ProtoBridge.FromProtoGuildBuffInfo(p.GuildBuffs[i]));
             }
             //getting the list of all active/removedbuffs?
             for (int i = 0; i < p.ActiveBuffs.Count; i++)
             {
                 //if (p.ActiveBuffs[i].ActiveTimeRemaining > 0)
                 //    p.ActiveBuffs[i].ActiveTimeRemaining = Convert.ToInt32(CMain.Time / 1000) + (p.ActiveBuffs[i].ActiveTimeRemaining * 60);
-                if (UpdateGuildBuff(p.ActiveBuffs[i], p.Remove == 1)) continue;
+                if (UpdateGuildBuff(ProtoBridge.FromProtoGuildBuff(p.ActiveBuffs[i]), p.Remove == 1)) continue;
                 if (!(p.Remove == 1))
                 {
-                    GuildDialog.EnabledBuffs.Add(p.ActiveBuffs[i]);
+                    GuildDialog.EnabledBuffs.Add(ProtoBridge.FromProtoGuildBuff(p.ActiveBuffs[i]));
                     //CreateGuildBuff(p.ActiveBuffs[i]);
                 }
             }
@@ -528,35 +525,35 @@ namespace Client.MirScenes
             }
             else
             {
-                RemoveBuff(new S.RemoveBuff { ObjectID = User.ObjectID, Type = BuffType.Guild });
+                RemoveBuff(new global::Web_Mir2.Shared.Protocol.sc_RemoveBuff { ObjectID = User.ObjectID, Type = (int)(BuffType.Guild )});
             }
 
             User.RefreshStats();
         }
 
-        private void TradeRequest(S.TradeRequest p)
+        private void TradeRequest(global::Web_Mir2.Shared.Protocol.sc_TradeRequest p)
         {
             MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("PlayerRequestedTrade", p.Name), MirMessageBoxButtons.YesNo);
 
-            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new C.TradeReply { AcceptInvite = true });
-            messageBox.NoButton.Click += (o, e) => { Network.Enqueue(new C.TradeReply { AcceptInvite = false }); messageBox.Dispose(); };
+            messageBox.YesButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TradeReply { AcceptInvite = true });
+            messageBox.NoButton.Click += (o, e) => { Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TradeReply { AcceptInvite = false }); messageBox.Dispose(); };
 
             messageBox.Show();
         }
-        private void TradeAccept(S.TradeAccept p)
+        private void TradeAccept(global::Web_Mir2.Shared.Protocol.sc_TradeAccept p)
         {
             GuestTradeDialog.GuestName = p.Name;
             TradeDialog.TradeAccept();
         }
-        private void TradeGold(S.TradeGold p)
+        private void TradeGold(global::Web_Mir2.Shared.Protocol.sc_TradeGold p)
         {
             GuestTradeDialog.GuestGold = p.Amount;
             TradeDialog.ChangeLockState(false);
             TradeDialog.RefreshInterface();
         }
-        private void TradeItem(S.TradeItem p)
+        private void TradeItem(global::Web_Mir2.Shared.Protocol.sc_TradeItem p)
         {
-            GuestTradeDialog.GuestItems = p.TradeItems;
+            GuestTradeDialog.GuestItems = ProtoConv.UserItemArray(p.TradeItems);
             TradeDialog.ChangeLockState(false);
             TradeDialog.RefreshInterface();
         }
@@ -564,7 +561,7 @@ namespace Client.MirScenes
         {
             TradeDialog.TradeReset();
         }
-        private void TradeCancel(S.TradeCancel p)
+        private void TradeCancel(global::Web_Mir2.Shared.Protocol.sc_TradeCancel p)
         {
             if (p.Unlock)
             {
@@ -601,18 +598,18 @@ namespace Client.MirScenes
             NPCDropDialog.PType = PanelType.Reset;
             NPCDropDialog.Show();
         }
-        private void AwakeningNeedMaterials(S.AwakeningNeedMaterials p)
+        private void AwakeningNeedMaterials(global::Web_Mir2.Shared.Protocol.sc_AwakeningNeedMaterials p)
         {
-            NPCAwakeDialog.setNeedItems(p.Materials, p.MaterialsCount);
+            NPCAwakeDialog.setNeedItems(null, System.Linq.Enumerable.ToArray(p.MaterialsCount));
         }
-        private void AwakeningLockedItem(S.AwakeningLockedItem p)
+        private void AwakeningLockedItem(global::Web_Mir2.Shared.Protocol.sc_AwakeningLockedItem p)
         {
             MirItemCell cell = InventoryDialog.GetCell(p.UniqueID);
             if (cell != null)
                 cell.Locked = p.Locked;
         }
 
-        private void Awakening(S.Awakening p)
+        private void Awakening(global::Web_Mir2.Shared.Protocol.sc_Awakening p)
         {
             if (NPCAwakeDialog.Visible)
                 NPCAwakeDialog.Hide();
@@ -676,13 +673,13 @@ namespace Client.MirScenes
             if (messageBox != null) messageBox.Show();
         }
 
-        private void ReceiveMail(S.ReceiveMail p)
+        private void ReceiveMail(global::Web_Mir2.Shared.Protocol.sc_ReceiveMail p)
         {
             NewMail = false;
             NewMailCounter = 0;
             User.Mail.Clear();
 
-            User.Mail = p.Mail.OrderByDescending(e => !e.Locked).ThenByDescending(e => e.DateSent).ToList();
+            User.Mail = System.Linq.Enumerable.ToList(System.Linq.Enumerable.OrderByDescending(System.Linq.Enumerable.Select(p.Mail, ProtoBridge.FromProtoClientMail), e => !e.Locked));
 
             foreach (ClientMail mail in User.Mail)
             {
@@ -701,14 +698,14 @@ namespace Client.MirScenes
             GameScene.Scene.MailListDialog.UpdateInterface();
         }
 
-        private void MailLockedItem(S.MailLockedItem p)
+        private void MailLockedItem(global::Web_Mir2.Shared.Protocol.sc_MailLockedItem p)
         {
             MirItemCell cell = InventoryDialog.GetCell(p.UniqueID);
             if (cell != null)
                 cell.Locked = p.Locked;
         }
 
-        private void MailSendRequest(S.MailSendRequest p)
+        private void MailSendRequest(global::Web_Mir2.Shared.Protocol.sc_MailSendRequest p)
         {
             MirInputBox inputBox = new MirInputBox(LanguageMgr.Get("EnterMailRecipientName"));
 
@@ -724,7 +721,7 @@ namespace Client.MirScenes
             inputBox.Show();
         }
 
-        private void MailSent(S.MailSent p)
+        private void MailSent(global::Web_Mir2.Shared.Protocol.sc_MailSent p)
         {
             for (int i = 0; i < InventoryDialog.Grid.Length; i++)
             {
@@ -745,7 +742,7 @@ namespace Client.MirScenes
             GameScene.Scene.MailComposeParcelDialog.Hide();
         }
 
-        private void ParcelCollected(S.ParcelCollected p)
+        private void ParcelCollected(global::Web_Mir2.Shared.Protocol.sc_ParcelCollected p)
         {
             switch (p.Result)
             {
@@ -763,22 +760,22 @@ namespace Client.MirScenes
             }
         }
 
-        private void ResizeInventory(S.ResizeInventory p)
+        private void ResizeInventory(global::Web_Mir2.Shared.Protocol.sc_ResizeInventory p)
         {
             Array.Resize(ref User.Inventory, p.Size);
             InventoryDialog.RefreshInventory2();
         }
 
-        private void ResizeStorage(S.ResizeStorage p)
+        private void ResizeStorage(global::Web_Mir2.Shared.Protocol.sc_ResizeStorage p)
         {
             Array.Resize(ref Storage, p.Size);
             User.HasExpandedStorage = p.HasExpandedStorage;
-            User.ExpandedStorageExpiryTime = p.ExpiryTime;
+            User.ExpandedStorageExpiryTime = System.DateTime.FromBinary(p.ExpiryTime);
 
             StorageDialog.RefreshStorage2();
         }
 
-        private void MailCost(S.MailCost p)
+        private void MailCost(global::Web_Mir2.Shared.Protocol.sc_MailCost p)
         {
             if (GameScene.Scene.MailComposeParcelDialog.Visible)
             {
@@ -824,15 +821,15 @@ namespace Client.MirScenes
             {
                 MirMessageBox messageBox = new MirMessageBox(LanguageMgr.Get("WouldYouLikeToBeRevived"), MirMessageBoxButtons.YesNo);
 
-                messageBox.YesButton.Click += (o, e) => Network.Enqueue(new C.AcceptReincarnation());
+                messageBox.YesButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AcceptReincarnation());
 
                 messageBox.Show();
             }
         }
 
-        private void NewIntelligentCreature(S.NewIntelligentCreature p)
+        private void NewIntelligentCreature(global::Web_Mir2.Shared.Protocol.sc_NewIntelligentCreature p)
         {
-            User.IntelligentCreatures.Add(p.Creature);
+            User.IntelligentCreatures.Add(ProtoBridge.FromProtoClientIntelligentCreature(p.Creature));
 
             MirInputBox inputBox = new MirInputBox(LanguageMgr.Get("PleaseGiveYourCreatureName"));
             inputBox.InputTextBox.Text = GameScene.User.IntelligentCreatures[User.IntelligentCreatures.Count - 1].CustomName;
@@ -840,22 +837,22 @@ namespace Client.MirScenes
             {
                 if (IntelligentCreatureDialog.Visible) IntelligentCreatureDialog.Update();//refresh changes
                 GameScene.User.IntelligentCreatures[User.IntelligentCreatures.Count - 1].CustomName = inputBox.InputTextBox.Text;
-                Network.Enqueue(new C.UpdateIntelligentCreature { Creature = GameScene.User.IntelligentCreatures[User.IntelligentCreatures.Count - 1] });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_UpdateIntelligentCreature { Creature = ProtoBridge.ToProtoClientIntelligentCreature(GameScene.User.IntelligentCreatures[User.IntelligentCreatures.Count - 1]) });
                 inputBox.Dispose();
             };
             inputBox.Show();
         }
 
-        private void UpdateIntelligentCreatureList(S.UpdateIntelligentCreatureList p)
+        private void UpdateIntelligentCreatureList(global::Web_Mir2.Shared.Protocol.sc_UpdateIntelligentCreatureList p)
         {
             User.CreatureSummoned = p.CreatureSummoned;
-            User.SummonedCreatureType = p.SummonedCreatureType;
+            User.SummonedCreatureType = (IntelligentCreatureType)(p.SummonedCreatureType);
             User.PearlCount = p.PearlCount;
             if (p.CreatureList.Count != User.IntelligentCreatures.Count)
             {
                 User.IntelligentCreatures.Clear();
                 for (int i = 0; i < p.CreatureList.Count; i++)
-                    User.IntelligentCreatures.Add(p.CreatureList[i]);
+                    User.IntelligentCreatures.Add(ProtoBridge.FromProtoClientIntelligentCreature(p.CreatureList[i]));
 
                 for (int i = 0; i < IntelligentCreatureDialog.CreatureButtons.Length; i++)
                     IntelligentCreatureDialog.CreatureButtons[i].Clear();
@@ -865,58 +862,58 @@ namespace Client.MirScenes
             else
             {
                 for (int i = 0; i < p.CreatureList.Count; i++)
-                    User.IntelligentCreatures[i] = p.CreatureList[i];
+                    User.IntelligentCreatures[i] = ProtoBridge.FromProtoClientIntelligentCreature(p.CreatureList[i]);
                 if (IntelligentCreatureDialog.Visible) IntelligentCreatureDialog.Update();
             }
         }
 
-        private void IntelligentCreatureEnableRename(S.IntelligentCreatureEnableRename p)
+        private void IntelligentCreatureEnableRename(global::Web_Mir2.Shared.Protocol.sc_IntelligentCreatureEnableRename p)
         {
             IntelligentCreatureDialog.CreatureRenameButton.Visible = true;
             if (IntelligentCreatureDialog.Visible) IntelligentCreatureDialog.Update();
         }
 
-        private void IntelligentCreaturePickup(S.IntelligentCreaturePickup p)
+        private void IntelligentCreaturePickup(global::Web_Mir2.Shared.Protocol.sc_IntelligentCreaturePickup p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob) && ob is MonsterObject monOb)
                 monOb.PlayPickupSound();
         }
 
 
-        private void FriendUpdate(S.FriendUpdate p)
+        private void FriendUpdate(global::Web_Mir2.Shared.Protocol.sc_FriendUpdate p)
         {
-            FriendDialog.Friends = p.Friends;
+            FriendDialog.Friends = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p.Friends, ProtoBridge.FromProtoClientFriend));
 
             if (FriendDialog.Visible)
                 FriendDialog.Update(false);
         }
 
-        private void LoverUpdate(S.LoverUpdate p)
+        private void LoverUpdate(global::Web_Mir2.Shared.Protocol.sc_LoverUpdate p)
         {
             RelationshipDialog.LoverName = p.Name;
-            RelationshipDialog.Date = p.Date;
+            RelationshipDialog.Date = System.DateTime.FromBinary(p.Date);
             RelationshipDialog.MapName = p.MapName;
-            RelationshipDialog.MarriedDays = p.MarriedDays;
+            RelationshipDialog.MarriedDays = (short)(p.MarriedDays);
             RelationshipDialog.UpdateInterface();
         }
 
-        private void MentorUpdate(S.MentorUpdate p)
+        private void MentorUpdate(global::Web_Mir2.Shared.Protocol.sc_MentorUpdate p)
         {
             MentorDialog.MentorName = p.Name;
-            MentorDialog.MentorLevel = p.Level;
+            MentorDialog.MentorLevel = (ushort)(p.Level);
             MentorDialog.MentorOnline = p.Online;
             MentorDialog.MenteeEXP = p.MenteeEXP;
             MentorDialog.UpdateInterface();
         }
 
-        private void GameShopUpdate(S.GameShopInfo p)
+        private void GameShopUpdate(global::Web_Mir2.Shared.Protocol.sc_GameShopInfo p)
         {
-            p.Item.Stock = p.StockLevel;
-            GameShopInfoList.Add(p.Item);
-            if (p.Item.Date > CMain.Now.AddDays(-7)) GameShopDialog.New.Visible = true;
+            // StockLevel 未纳入 protobuf，忽略
+            GameShopInfoList.Add(ProtoBridge.FromProtoPacketGameShopItem(p.Item));
+            // Date 未纳入 protobuf，忽略
         }
 
-        private void GameShopStock(S.GameShopStock p)
+        private void GameShopStock(global::Web_Mir2.Shared.Protocol.sc_GameShopStock p)
         {
             for (int i = 0; i < GameShopInfoList.Count; i++)
             {

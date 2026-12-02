@@ -3,8 +3,6 @@ using Client.MirScenes;
 using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using S = ServerPackets;
-
 namespace Client.MirObjects
 {
     public partial class PlayerObject : MapObject
@@ -131,14 +129,14 @@ namespace Client.MirObjects
             Frames = FrameSet.Player;
         }
 
-        public void Load(S.ObjectPlayer info)
+        public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer info)
         {
             Name = info.Name;
-            NameColour = info.NameColour;
+            NameColour = KFramework.MonoGame.Color.FromArgb(info.NameColour);
             GuildName = info.GuildName;
             GuildRankName = info.GuildRankName;
-            Class = info.Class;
-            Gender = info.Gender;
+            Class = (MirClass)(info.Class);
+            Gender = (MirGender)(info.Gender);
             _pgArmour = info.OriginArmourID;
             _pgWeapon = info.OriginWeaponID;
             _pgWing = info.OriginWingID;
@@ -159,34 +157,34 @@ namespace Client.MirObjects
             _pgPiFeng = info.OriginPiFengID;
             _pgLiaoShang = info.OriginLiaoShangID;
             _originModel = PlayerBodyModelResolved();
-            Level = info.Level;
+            Level = (ushort)(info.Level);
 
-            CurrentLocation = info.Location;
-            MapLocation = info.Location;
+            CurrentLocation = (info.Location).ToDrawingPoint();
+            MapLocation = (info.Location).ToDrawingPoint();
             GameScene.Scene.MapControl.AddObject(this);
 
-            Direction = info.Direction;
-            Hair = info.Hair;
+            Direction = (MirDirection)(info.Direction);
+            Hair = (byte)(info.Hair);
 
             Weapon = info.Weapon;
 			WeaponEffect = info.WeaponEffect;
 			Armour = info.Armour;
             Light = info.Light;
 
-            Poison = info.Poison;
+            Poison = (PoisonType)(info.Poison);
 
             Dead = info.Dead;
             Hidden = info.Hidden;
 
-            WingEffect = info.WingEffect;
-            CurrentEffect = info.Effect;
+            WingEffect = (byte)(info.WingEffect);
+            CurrentEffect = (SpellEffect)(info.Effect);
 
-            MountType = info.MountType;
+            MountType = (short)(info.MountType);
             RidingMount = info.RidingMount;
 
             Fishing = info.Fishing;
 
-            TransformType = info.TransformType;
+            TransformType = (short)(info.TransformType);
 
             SetLibraries();
 
@@ -197,9 +195,9 @@ namespace Client.MirObjects
             ElementsLevel = (int)info.ElementOrbLvl;
             ElementOrbMax = (int)info.ElementOrbMax;
 
-            Buffs = info.Buffs;
+            Buffs = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(info.Buffs, e => (BuffType)e));
 
-            LevelEffects = info.LevelEffects;
+            LevelEffects = (LevelEffects)(info.LevelEffects);
 
             ProcessBuffs();
 
@@ -207,13 +205,13 @@ namespace Client.MirObjects
 
             SetEffects();
         }
-        public void Update(S.PlayerUpdate info)
+        public void Update(global::Web_Mir2.Shared.Protocol.sc_PlayerUpdate info)
         {
             Weapon = info.Weapon;
 			WeaponEffect = info.WeaponEffect;
 			Armour = info.Armour;
             Light = info.Light;
-            WingEffect = info.WingEffect;
+            WingEffect = (byte)(info.WingEffect);
 
             SetLibraries();
             SetEffects();
@@ -239,9 +237,9 @@ namespace Client.MirObjects
             }
         }
 
-        public void MountUpdate(S.MountUpdate info)
+        public void MountUpdate(global::Web_Mir2.Shared.Protocol.sc_MountUpdate info)
         {
-            MountType = info.MountType;
+            MountType = (short)(info.MountType);
             RidingMount = info.RidingMount;
 
             QueuedAction action = new QueuedAction { Action = MirAction.Standing, Direction = Direction, Location = CurrentLocation };
@@ -258,11 +256,11 @@ namespace Client.MirObjects
             PlayMountSound();
         }
 
-        public void FishingUpdate(S.FishingUpdate p)
+        public void FishingUpdate(global::Web_Mir2.Shared.Protocol.sc_FishingUpdate p)
         {
             if (Fishing != p.Fishing)
             {
-                MirDirection dir = Functions.DirectionFromPoint(CurrentLocation, p.FishingPoint);
+                MirDirection dir = Functions.DirectionFromPoint(CurrentLocation, (p.FishingPoint).ToDrawingPoint());
 
                 if (p.Fishing)
                 {        
@@ -284,7 +282,7 @@ namespace Client.MirObjects
                 GameScene.Scene.FishingDialog.Hide();
             }          
 
-            FishingPoint = p.FishingPoint;
+            FishingPoint = (p.FishingPoint).ToDrawingPoint();
             FoundFish = p.FoundFish;
         }
 

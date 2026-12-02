@@ -1,5 +1,5 @@
 ﻿syntax = "proto3";
-option csharp_namespace = "Web_Mir2.Shared.Protocol.Models";
+option csharp_namespace = "Web_Mir2.Shared.Protocol";
 
 // auto-generated; do not edit by hand.
 message Point { int32 X = 1; int32 Y = 2; }

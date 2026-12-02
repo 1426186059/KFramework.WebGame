@@ -2,9 +2,6 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
-
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class ItemRentingDialog : MirImageControl
@@ -42,7 +39,7 @@ namespace Client.MirScenes.Dialogs
             };
             _confirmButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.ConfirmItemRental());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ConfirmItemRental());
             };
 
             // Close Button
@@ -80,7 +77,7 @@ namespace Client.MirScenes.Dialogs
                 if (RentalPeriod < 1 || RentalPeriod > 30)
                     return;
 
-                Network.Enqueue(new C.ItemRentalLockItem());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ItemRentalLockItem());
             };
 
             // Set Rental Period Button
@@ -138,7 +135,7 @@ namespace Client.MirScenes.Dialogs
 
         private static void CancelItemRental()
         {
-            Network.Enqueue(new C.CancelItemRental());
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CancelItemRental());
         }
 
         public void EnableConfirmButton()
@@ -161,7 +158,7 @@ namespace Client.MirScenes.Dialogs
                 RefreshInterface();
                 inputBox.Dispose();
 
-                Network.Enqueue(new C.ItemRentalPeriod { Days = RentalPeriod });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ItemRentalPeriod { Days = RentalPeriod });
             };
 
             inputBox.Show();

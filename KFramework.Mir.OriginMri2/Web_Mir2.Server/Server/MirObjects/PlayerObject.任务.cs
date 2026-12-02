@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 using Web_Mir2.Shared;
@@ -147,7 +145,7 @@ namespace Server.MirObjects
             quest.Init(this);
 
             OfferedQuests.Remove(index);
-            Enqueue(new S.ChangeQuest { Quest = new ClientQuestProgress { Id = index }, QuestState = QuestState.Remove });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangeQuest { Quest = ProtoBridge.ToProtoClientQuestProgress(new ClientQuestProgress { Id = index }), QuestState = (int)(QuestState.Remove )});
 
             bool tracked = TrackQuest(index, true, false);
             SendUpdateQuest(quest, QuestState.Add, tracked);
@@ -665,10 +663,10 @@ namespace Server.MirObjects
             // CreateClientQuestInfo() 已按 info.NpcInfo / NpcIndex 解析好起始 NPC 名（StartNpcName），此处无需重复覆盖。
             ClientQuestInfo cqi = info.CreateClientQuestInfo();
 
-            Enqueue(new S.ChangeQuest
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangeQuest
             {
-                Quest = new ClientQuestProgress { Id = info.Index, QuestInfoTable = cqi },
-                QuestState = QuestState.Offered
+                Quest = ProtoBridge.ToProtoClientQuestProgress(new ClientQuestProgress { Id = info.Index, QuestInfoTable = cqi }),
+                QuestState = (int)(QuestState.Offered)
             });
         }
 
@@ -729,7 +727,7 @@ namespace Server.MirObjects
                     GainQuestItem(item);
                     quest.ProcessItem(Info.QuestInventory);
 
-                    Enqueue(new S.SendOutputMessage { Message = LanguageMgr.Get("YouFound", item.FriendlyName), Type = OutputMessageType.Quest });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SendOutputMessage { Message = LanguageMgr.Get("YouFound", item.FriendlyName), Type = (int)(OutputMessageType.Quest )});
 
                     SendUpdateQuest(quest, QuestState.Update);
 
@@ -748,7 +746,7 @@ namespace Server.MirObjects
             {
                 quest.ProcessFlag(Info.Flags);
 
-                //Enqueue(new S.SendOutputMessage { Message = string.Format("Location visited."), Type = OutputMessageType.Quest });
+                //Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SendOutputMessage { Message = string.Format("Location visited."), Type = OutputMessageType.Quest });
 
                 SendUpdateQuest(quest, QuestState.Update);
                 return true;
@@ -764,7 +762,7 @@ namespace Server.MirObjects
             {
                 quest.ProcessKill(mInfo);
 
-                Enqueue(new S.SendOutputMessage { Message = LanguageMgr.Get("YouKilled", mInfo.GameName), Type = OutputMessageType.Quest });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SendOutputMessage { Message = LanguageMgr.Get("YouKilled", mInfo.GameName), Type = (int)(OutputMessageType.Quest )});
 
                 SendUpdateQuest(quest, QuestState.Update);
             }
@@ -805,7 +803,7 @@ namespace Server.MirObjects
                 if (!itemRequired && !isCarryItem)
                 {
                     Info.QuestInventory[i] = null;
-                    Enqueue(new S.DeleteQuestItem { UniqueID = itm.UniqueID, Count = itm.Count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteQuestItem { UniqueID = itm.UniqueID, Count = itm.Count });
                 }
             }
         }
@@ -830,10 +828,10 @@ namespace Server.MirObjects
                     break;
             }
 
-            Enqueue(new S.ChangeQuest
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangeQuest
             {
-                Quest = quest.CreateClientQuestProgress(),
-                QuestState = state,
+                Quest = ProtoBridge.ToProtoClientQuestProgress(quest.CreateClientQuestProgress()),
+                QuestState = (int)(state),
                 TrackQuest = trackQuest,
                 AutoGuide = autoGuide
             });
@@ -841,10 +839,10 @@ namespace Server.MirObjects
 
         public void GetCompletedQuests()
         {
-            Enqueue(new S.ChangeQuest
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangeQuest
             {
-                QuestState = QuestState.CompletedList,
-                CompletedQuests = CompletedQuests
+                QuestState = (int)(QuestState.CompletedList),
+                CompletedQuestsWritable = CompletedQuests
             });
         }
     }

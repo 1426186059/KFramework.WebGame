@@ -3,8 +3,6 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class InventoryDialog : MirImageControl
@@ -171,7 +169,7 @@ namespace Client.MirScenes.Dialogs
                 AtlasFrame = "bag_Btn0",
                 Size = new Size(27, 79),
             };
-            ZhengLiButton.Click += (o, e) => Network.Enqueue(new C.SortInventory());
+            ZhengLiButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SortInventory());
             ZhengLiButton.Label.Text = "整理";
             ZhengLiButton.Label.OutLine = true;
             ZhengLiButton.Label.ForeColour = CommonColor.Yellow;
@@ -303,7 +301,7 @@ namespace Client.MirScenes.Dialogs
 
             messageBox.OKButton.Click += (o, a) =>
             {
-                Network.Enqueue(new C.Chat { Message = "@ADDINVENTORY" });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Chat { Message = "@ADDINVENTORY" });
             };
             messageBox.Show();
         }
@@ -330,7 +328,7 @@ namespace Client.MirScenes.Dialogs
             int? targetSlot = FindFirstEmptySlot(start, end, GameScene.User.Inventory);
             if (targetSlot == null) return false; // no space
 
-            Network.Enqueue(new C.MoveItem { Grid = MirGridType.Inventory, From = selected.ItemSlot, To = targetSlot.Value });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MoveItem { Grid = (int)(MirGridType.Inventory), From = selected.ItemSlot, To = targetSlot.Value });
 
             selected.Locked = true;
             MirItemCell targetCell = Grid.FirstOrDefault(c => c.ItemSlot == targetSlot.Value);
@@ -585,7 +583,7 @@ namespace Client.MirScenes.Dialogs
 
         private void SendDeleteItem(ulong uniqueId, ushort count)
         {
-            Network.Enqueue(new C.DeleteItem { UniqueID = uniqueId, Count = count });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DeleteItem { UniqueID = uniqueId, Count = count });
         }
 
         public override void Show()

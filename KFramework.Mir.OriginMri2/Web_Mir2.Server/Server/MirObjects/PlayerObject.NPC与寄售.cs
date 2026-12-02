@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -71,7 +69,7 @@ namespace Server.MirObjects
             DelayedAction action = new DelayedAction(DelayedType.NPC, Envir.Time, Envir.DefaultNPC.LoadedObjectID, Envir.DefaultNPC.ScriptID, key);
             ActionList.Add(action);
 
-            Enqueue(new S.NPCUpdate { NPCID = Envir.DefaultNPC.LoadedObjectID });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCUpdate { NPCID = Envir.DefaultNPC.LoadedObjectID });
         }
 
         public void CallDefaultNPC(string key)
@@ -95,13 +93,13 @@ namespace Server.MirObjects
             // 由调用方（任务追踪入口）按任务 state 判定后传入，不用跨帧残留标记。
             OpenQuestPanelOnNextNPCResponse = openQuestPanel;
 
-            // 先告知客户端当前交互的 NPC（GameScene.NPCID），否则 S.NPCResponse 处理时取不到 NPC，
+            // 先告知客户端当前交互的 NPC（GameScene.NPCID），否则 global::Web_Mir2.Shared.Protocol.sc_NPCResponse 处理时取不到 NPC，
             // 任务面板/对话面板的"与谁对话"判定会失效，导致面板不弹出。
-            Enqueue(new S.NPCUpdate { NPCID = objectID });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCUpdate { NPCID = objectID });
 
             key = key.ToUpper();
 
-            // 传送员目的地复用 C.CallNPC 协议：Key="@deliver:<deliverId>"（对应原始传奇 send1(deliverId)）。
+            // 传送员目的地复用 global::Web_Mir2.Shared.Protocol.cs_CallNPC 协议：Key="@deliver:<deliverId>"（对应原始传奇 send1(deliverId)）。
             // 这批传送员 NPC 没有脚本文件，必须在脚本分派前拦截，否则 script.Call 会走空脚本。
             const string deliverPrefix = "@DELIVER:";
             if (key.StartsWith(deliverPrefix, StringComparison.Ordinal))
@@ -200,8 +198,8 @@ namespace Server.MirObjects
                     {
                         CallNPC(ob.ObjectID, NPCScript.MainKey, openQuestPanel: true); // 商店面板 → NPC任务面板
                         // 兜底：不依赖脚本页/本地任务绑定，直接补发明确标记，强制客户端把商店面板切成任务面板。
-                        Enqueue(new S.NPCUpdate { NPCID = ob.ObjectID });
-                        Enqueue(new S.NPCResponse { Page = new System.Collections.Generic.List<string>(), OpenQuestPanel = true });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCUpdate { NPCID = ob.ObjectID });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCResponse { PageWritable = new System.Collections.Generic.List<string>(), OpenQuestPanel = true });
                     }
                 }
             }
@@ -226,7 +224,7 @@ namespace Server.MirObjects
 
         public void SellItem(ulong uniqueID, ushort count)
         {
-            S.SellItem p = new S.SellItem { UniqueID = uniqueID, Count = count };
+            global::Web_Mir2.Shared.Protocol.sc_SellItem p = new global::Web_Mir2.Shared.Protocol.sc_SellItem { UniqueID = uniqueID, Count = count };
 
             if (Dead || count == 0)
             {
@@ -329,7 +327,7 @@ namespace Server.MirObjects
         }
         public void RepairItem(ulong uniqueID, bool special = false)
         {
-            Enqueue(new S.RepairItem { UniqueID = uniqueID });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RepairItem { UniqueID = uniqueID });
 
             if (Dead) return;
 
@@ -384,7 +382,7 @@ namespace Server.MirObjects
                 if (cost > Info.Gold) return;
 
                 Info.Gold -= cost;
-                Enqueue(new S.LoseGold { Gold = cost });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = cost });
                 if (ob.Conq != null) ob.Conq.GuildInfo.GoldStorage += (cost - baseCost);
 
                 if (!special) temp.MaxDura = (ushort)Math.Max(0, temp.MaxDura - (temp.MaxDura - temp.CurrentDura) / 30);
@@ -392,7 +390,7 @@ namespace Server.MirObjects
                 temp.CurrentDura = temp.MaxDura;
                 temp.DuraChanged = false;
 
-                Enqueue(new S.ItemRepaired { UniqueID = uniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRepaired { UniqueID = uniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
                 return;
             }
         }
@@ -415,7 +413,7 @@ namespace Server.MirObjects
                 CheckItem(item);
             }
 
-            Enqueue(new S.UserStorage { Storage = Account.Storage }); // Should be no alter before being sent.
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserStorage { StorageWritable = ProtoConv.UserItemSlots(Account.Storage) }); // Should be no alter before being sent.
         }
 
         public void ResetStorageUnlock()
@@ -455,7 +453,7 @@ namespace Server.MirObjects
         #region Consignment
         public void ConsignItem(ulong uniqueID, uint price, MarketPanelType panelType)
         {
-            S.ConsignItem p = new S.ConsignItem { UniqueID = uniqueID };
+            global::Web_Mir2.Shared.Protocol.sc_ConsignItem p = new global::Web_Mir2.Shared.Protocol.sc_ConsignItem { UniqueID = uniqueID };
 
             if (Dead || NPCPage == null)
             {
@@ -546,7 +544,7 @@ namespace Server.MirObjects
 
                 Info.Gold -= cost;
 
-                Enqueue(new S.LoseGold { Gold = cost });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = cost });
             }
 
             Enqueue(p);
@@ -607,7 +605,7 @@ namespace Server.MirObjects
             }
 
             PageSent = page;
-            Enqueue(new S.NPCMarketPage { Listings = clientListings });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCMarketPage { ListingsWritable = System.Linq.Enumerable.Select(clientListings , ProtoBridge.ToProtoClientAuction)});
         }
 
         public void GetMarket(string name, ItemType type)
@@ -653,7 +651,7 @@ namespace Server.MirObjects
             for (int i = 0; i < listings.Count; i++)
                 CheckItem(listings[i].Item);
 
-            Enqueue(new S.NPCMarket { Listings = clientListings, Pages = (Search.Count - 1) / 10 + 1, UserMode = UserMatch });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCMarket { ListingsWritable = System.Linq.Enumerable.Select(clientListings, ProtoBridge.ToProtoClientAuction), Pages = (Search.Count - 1) / 10 + 1, UserMode = UserMatch });
 
             MessageQueue.EnqueueDebugging(LanguageMgr.Get("MsToMatchItems", Envir.Stopwatch.ElapsedMilliseconds - start, MarketPanelType == MarketPanelType.GameShop ? Envir.GameShopList.Count : (UserMatch ? Account.Auctions.Count : Envir.Auctions.Count)));
         }
@@ -688,7 +686,7 @@ namespace Server.MirObjects
         {
             if (Dead)
             {
-                Enqueue(new S.MarketFail { Reason = 0 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 0 });
                 return;
             }
 
@@ -701,13 +699,13 @@ namespace Server.MirObjects
 
                     if (auction.Price > Info.Credit)
                     {
-                        Enqueue(new S.MarketFail { Reason = 4 });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 4 });
                         return;
                     }
 
                     if (!CanGainItem(auction.Item))
                     {
-                        Enqueue(new S.MarketFail { Reason = 5 });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 5 });
                         return;
                     }
 
@@ -715,7 +713,7 @@ namespace Server.MirObjects
 
                     Info.Credit -= auction.Price;
                     GainItem(item);
-                    Enqueue(new S.MarketSuccess { Message = LanguageMgr.Get("BoughtItemForCredit", auction.Item.FriendlyName, auction.Price) });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketSuccess { Message = LanguageMgr.Get("BoughtItemForCredit", auction.Item.FriendlyName, auction.Price) });
                     MarketSearch(MatchName, MatchType);
 
                     return;
@@ -725,7 +723,7 @@ namespace Server.MirObjects
             {
                 if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.MarketKey, StringComparison.CurrentCultureIgnoreCase))
                 {
-                    Enqueue(new S.MarketFail { Reason = 1 });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 1 });
                     return;
                 }
 
@@ -743,37 +741,37 @@ namespace Server.MirObjects
 
                         if (auction.Sold)
                         {
-                            Enqueue(new S.MarketFail { Reason = 2 });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 2 });
                             return;
                         }
 
                         if (auction.Expired)
                         {
-                            Enqueue(new S.MarketFail { Reason = 3 });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 3 });
                             return;
                         }
 
                         if (!Envir.Auctions.Contains(auction))
                         {
-                            Enqueue(new S.MarketFail { Reason = 3 });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 3 });
                             return;
                         }
 
                         if (!CanGainItem(auction.Item))
                         {
-                            Enqueue(new S.MarketFail { Reason = 5 });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 5 });
                             return;
                         }
 
                         if (Account.Auctions.Contains(auction))
                         {
-                            Enqueue(new S.MarketFail { Reason = 6 });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 6 });
                             return;
                         }
 
                         if (auction.Price > Info.Gold || bidPrice > Info.Gold)
                         {
-                            Enqueue(new S.MarketFail { Reason = 4 });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 4 });
                             return;
                         }
 
@@ -783,18 +781,18 @@ namespace Server.MirObjects
 
                             Info.Gold -= auction.Price;
 
-                            Enqueue(new S.LoseGold { Gold = auction.Price });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = auction.Price });
                             GainItem(auction.Item);
 
                             Envir.MessageAccount(auction.SellerInfo.AccountInfo, LanguageMgr.Get("SoldItemForGold", auction.Item.FriendlyName, auction.Price), ChatType.System);
-                            Enqueue(new S.MarketSuccess { Message = LanguageMgr.Get("BoughtItemForGold", auction.Item.FriendlyName, auction.Price) });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketSuccess { Message = LanguageMgr.Get("BoughtItemForGold", auction.Item.FriendlyName, auction.Price) });
                             MarketSearch(MatchName, MatchType);
                         }
                         else
                         {
                             if (auction.CurrentBid > bidPrice)
                             {
-                                Enqueue(new S.MarketFail { Reason = 9 });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 9 });
                                 return;
                             }
 
@@ -810,10 +808,10 @@ namespace Server.MirObjects
                             auction.CurrentBuyerInfo = Info;
 
                             Info.Gold -= bidPrice;
-                            Enqueue(new S.LoseGold { Gold = bidPrice });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = bidPrice });
 
                             Envir.MessageAccount(auction.SellerInfo.AccountInfo, LanguageMgr.Get("SomeoneBidGoldForItem", auction.Item.FriendlyName, auction.CurrentBid), ChatType.System);
-                            Enqueue(new S.MarketSuccess { Message = LanguageMgr.Get("YouBidGoldForItem", auction.Item.FriendlyName, auction.CurrentBid) });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketSuccess { Message = LanguageMgr.Get("YouBidGoldForItem", auction.Item.FriendlyName, auction.CurrentBid) });
                             MarketSearch(MatchName, MatchType);
                         }
 
@@ -822,20 +820,20 @@ namespace Server.MirObjects
                 }
             }
 
-            Enqueue(new S.MarketFail { Reason = 7 });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 7 });
         }
 
         public void MarketSellNow(ulong auctionID)
         {
             if (Dead)
             {
-                Enqueue(new S.MarketFail { Reason = 0 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 0 });
                 return;
             }
 
             if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.MarketKey, StringComparison.CurrentCultureIgnoreCase))
             {
-                Enqueue(new S.MarketFail { Reason = 1 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 1 });
                 return;
             }
 
@@ -856,7 +854,7 @@ namespace Server.MirObjects
 
                     if (auction.CurrentBid <= auction.Price || auction.CurrentBuyerInfo == null)
                     {
-                        Enqueue(new S.MarketFail { Reason = 9 });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 9 });
                         return;
                     }
 
@@ -868,7 +866,7 @@ namespace Server.MirObjects
 
                     if (auction.Expired || auction.Sold || Envir.Now >= auction.ConsignmentDate.AddDays(Globals.ConsignmentLength))
                     {
-                        Enqueue(new S.MarketFail { Reason = 10 });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 10 });
                         return;
                     }
 
@@ -878,7 +876,7 @@ namespace Server.MirObjects
 
                     if (!CanGainGold(auction.CurrentBid))
                     {
-                        Enqueue(new S.MarketFail { Reason = 8 });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 8 });
                         return;
                     }
 
@@ -892,14 +890,14 @@ namespace Server.MirObjects
                     Account.Auctions.Remove(auction);
                     Envir.Auctions.Remove(auction);
                     GainGold(gold);
-                    Enqueue(new S.MarketSuccess { Message = LanguageMgr.Get("YouSoldItemGoldEarningsCommission", auction.Item.FriendlyName, cost, gold, cost - gold) });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketSuccess { Message = LanguageMgr.Get("YouSoldItemGoldEarningsCommission", auction.Item.FriendlyName, cost, gold, cost - gold) });
                     MarketSearch(MatchName, MatchType);
                     return;
                 }
 
             }
 
-            Enqueue(new S.MarketFail { Reason = 7 });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 7 });
         }
 
         public void MarketGetBack(MarketCollectionMode mode, ulong auctionID)
@@ -928,7 +926,7 @@ namespace Server.MirObjects
                     {
                         if (!CanGainItem(auction.Item))
                         {
-                            Enqueue(new S.MarketFail { Reason = 5 });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 5 });
                             return false;
                         }
 
@@ -950,14 +948,14 @@ namespace Server.MirObjects
 
                     if (!CanGainGold(cost))
                     {
-                        Enqueue(new S.MarketFail { Reason = 8 });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 8 });
                         return false;
                     }
 
                     uint gold = (uint)Math.Max(0, cost - cost * Globals.Commission);
 
                     GainGold(gold);
-                    Enqueue(new S.MarketSuccess { Message = LanguageMgr.Get("SoldItemEarningsCommission", auction.Item.FriendlyName, cost, gold, cost - gold) });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketSuccess { Message = LanguageMgr.Get("SoldItemEarningsCommission", auction.Item.FriendlyName, cost, gold, cost - gold) });
                     return true;
                 }
 
@@ -967,13 +965,13 @@ namespace Server.MirObjects
 
             if (Dead)
             {
-                Enqueue(new S.MarketFail { Reason = 0 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 0 });
                 return;
             }
 
             if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.MarketKey, StringComparison.CurrentCultureIgnoreCase))
             {
-                Enqueue(new S.MarketFail { Reason = 1 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 1 });
                 return;
             }
 
@@ -1026,14 +1024,14 @@ namespace Server.MirObjects
                 }
             }
 
-            Enqueue(new S.MarketFail { Reason = 7 });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarketFail { Reason = 7 });
         }
 
         public void RequestUserName(uint id)
         {
             CharacterInfo Character = Envir.GetCharacterInfo((int)id);
             if (Character != null)
-                Enqueue(new S.UserName { Id = (uint)Character.Index, Name = Character.Name });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserName { Id = (uint)Character.Index, Name = Character.Name });
         }
 
         #endregion

@@ -1,5 +1,4 @@
 // partial 文件：Envir 类按功能拆分，方法体从原 Envir.cs 原样迁入。
-using ClientPackets;
 using Server.Library.MirDatabase;
 using Server.Library.Utils;
 using Server.MirDatabase;
@@ -13,7 +12,6 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Library.Network;
-using S = ServerPackets;
 using System.Net.Http;
 using System.IO;
 using System.Text.Json;
@@ -24,11 +22,11 @@ namespace Server.MirEnvir
 {
     public partial class Envir
     {
-        public void NewAccount(ClientPackets.NewAccount p, MirConnection c)
+        public void NewAccount(global::Web_Mir2.Shared.Protocol.cs_NewAccount p, MirConnection c)
         {
             if (!Settings.AllowNewAccount)
             {
-                c.Enqueue(new ServerPackets.NewAccount { Result = 0 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 0 });
                 return;
             }
 
@@ -38,7 +36,7 @@ namespace Server.MirEnvir
                 if (currentlog.AccountsMade.Count > 2)
                 {
                     IPBlocks[c.IPAddress] = Now.AddHours(24);
-                    c.Enqueue(new ServerPackets.NewAccount { Result = 0 });
+                    c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 0 });
                     return;
                 }
                 currentlog.AccountsMade.Add(Time);
@@ -59,37 +57,37 @@ namespace Server.MirEnvir
 
             if (!AccountIDReg.IsMatch(p.AccountID))
             {
-                c.Enqueue(new ServerPackets.NewAccount { Result = 1 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 1 });
                 return;
             }
 
             if (!PasswordReg.IsMatch(p.Password))
             {
-                c.Enqueue(new ServerPackets.NewAccount { Result = 2 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 2 });
                 return;
             }
             if (!string.IsNullOrWhiteSpace(p.EMailAddress) && !EMailReg.IsMatch(p.EMailAddress) ||
                 p.EMailAddress.Length > 50)
             {
-                c.Enqueue(new ServerPackets.NewAccount { Result = 3 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 3 });
                 return;
             }
 
             if (!string.IsNullOrWhiteSpace(p.UserName) && p.UserName.Length > 20)
             {
-                c.Enqueue(new ServerPackets.NewAccount { Result = 4 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 4 });
                 return;
             }
 
             if (!string.IsNullOrWhiteSpace(p.SecretQuestion) && p.SecretQuestion.Length > 30)
             {
-                c.Enqueue(new ServerPackets.NewAccount { Result = 5 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 5 });
                 return;
             }
 
             if (!string.IsNullOrWhiteSpace(p.SecretAnswer) && p.SecretAnswer.Length > 30)
             {
-                c.Enqueue(new ServerPackets.NewAccount { Result = 6 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 6 });
                 return;
             }
 
@@ -97,18 +95,18 @@ namespace Server.MirEnvir
             {
                 if (AccountExists(p.AccountID))
                 {
-                    c.Enqueue(new ServerPackets.NewAccount { Result = 7 });
+                    c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 7 });
                     return;
                 }
 
                 AccountList.Add(new AccountInfo(p) { Index = ++NextAccountID, CreationIP = c.IPAddress });
 
 
-                c.Enqueue(new ServerPackets.NewAccount { Result = 8 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewAccount { Result = 8 });
             }
         }
 
-        public int HTTPNewAccount(ClientPackets.NewAccount p, string ip)
+        public int HTTPNewAccount(global::Web_Mir2.Shared.Protocol.cs_NewAccount p, string ip)
         {
             if (!Settings.AllowNewAccount)
             {
@@ -157,29 +155,29 @@ namespace Server.MirEnvir
             }
         }
 
-        public void ChangePassword(ClientPackets.ChangePassword p, MirConnection c)
+        public void ChangePassword(global::Web_Mir2.Shared.Protocol.cs_ChangePassword p, MirConnection c)
         {
             if (!Settings.AllowChangePassword)
             {
-                c.Enqueue(new ServerPackets.ChangePassword { Result = 0 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangePassword { Result = 0 });
                 return;
             }
 
             if (!AccountIDReg.IsMatch(p.AccountID))
             {
-                c.Enqueue(new ServerPackets.ChangePassword { Result = 1 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangePassword { Result = 1 });
                 return;
             }
 
             if (!PasswordReg.IsMatch(p.CurrentPassword))
             {
-                c.Enqueue(new ServerPackets.ChangePassword { Result = 2 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangePassword { Result = 2 });
                 return;
             }
 
             if (!PasswordReg.IsMatch(p.NewPassword))
             {
-                c.Enqueue(new ServerPackets.ChangePassword { Result = 3 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangePassword { Result = 3 });
                 return;
             }
 
@@ -187,7 +185,7 @@ namespace Server.MirEnvir
 
             if (account == null)
             {
-                c.Enqueue(new ServerPackets.ChangePassword { Result = 4 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangePassword { Result = 4 });
                 return;
             }
 
@@ -195,7 +193,7 @@ namespace Server.MirEnvir
             {
                 if (account.ExpiryDate > Now)
                 {
-                    c.Enqueue(new ServerPackets.ChangePasswordBanned { Reason = account.BanReason, ExpiryDate = account.ExpiryDate });
+                    c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangePasswordBanned { Reason = account.BanReason, ExpiryDate = (account.ExpiryDate ).ToBinary()});
                     return;
                 }
                 account.Banned = false;
@@ -206,38 +204,38 @@ namespace Server.MirEnvir
             p.CurrentPassword = Utils.Crypto.HashPassword(p.CurrentPassword, account.Salt);
             if (string.CompareOrdinal(account.Password, p.CurrentPassword) != 0)
             {
-                c.Enqueue(new ServerPackets.ChangePassword { Result = 5 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangePassword { Result = 5 });
                 return;
             }
 
             account.Password = p.NewPassword;
             account.RequirePasswordChange = false;
-            c.Enqueue(new ServerPackets.ChangePassword { Result = 6 });
+            c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangePassword { Result = 6 });
         }
-        public void Login(ClientPackets.Login p, MirConnection c)
+        public void Login(global::Web_Mir2.Shared.Protocol.cs_Login p, MirConnection c)
         {
             if (!Settings.AllowLogin)
             {
-                c.Enqueue(new ServerPackets.Login { Result = 0 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Login { Result = 0 });
                 return;
             }
 
             if (!AccountIDReg.IsMatch(p.AccountID))
             {
-                c.Enqueue(new ServerPackets.Login { Result = 1 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Login { Result = 1 });
                 return;
             }
 
             if (!PasswordReg.IsMatch(p.Password))
             {
-                c.Enqueue(new ServerPackets.Login { Result = 2 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Login { Result = 2 });
                 return;
             }
             var account = GetAccount(p.AccountID);
 
             if (account == null)
             {
-                c.Enqueue(new ServerPackets.Login { Result = 3 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Login { Result = 3 });
                 return;
             }
 
@@ -245,10 +243,10 @@ namespace Server.MirEnvir
             {
                 if (account.ExpiryDate > Now)
                 {
-                    c.Enqueue(new ServerPackets.LoginBanned
+                    c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoginBanned
                     {
                         Reason = account.BanReason,
-                        ExpiryDate = account.ExpiryDate
+                        ExpiryDate = (account.ExpiryDate).ToBinary()
                     });
                     return;
                 }
@@ -267,22 +265,22 @@ namespace Server.MirEnvir
                     account.BanReason = LanguageMgr.Get("TooManyWrongLoginAttempts");
                     account.ExpiryDate = Now.AddMinutes(2);
 
-                    c.Enqueue(new ServerPackets.LoginBanned
+                    c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoginBanned
                     {
                         Reason = account.BanReason,
-                        ExpiryDate = account.ExpiryDate
+                        ExpiryDate = (account.ExpiryDate).ToBinary()
                     });
                     return;
                 }
 
-                c.Enqueue(new ServerPackets.Login { Result = 4 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Login { Result = 4 });
                 return;
             }
             account.WrongPasswordCount = 0;
 
             if (account.RequirePasswordChange)
             {
-                c.Enqueue(new ServerPackets.Login { Result = 5 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Login { Result = 5 });
                 return;
             }
 
@@ -300,7 +298,7 @@ namespace Server.MirEnvir
             account.LastIP = c.IPAddress;
 
             MessageQueue.Enqueue(string.Format("{0}, {1}, User logged in.", account.Connection.SessionID, account.Connection.IPAddress));
-            c.Enqueue(new ServerPackets.LoginSuccess { Characters = account.GetSelectInfo() });
+            c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoginSuccess { CharactersWritable = System.Linq.Enumerable.Select(account.GetSelectInfo() , ProtoBridge.ToProtoSelectInfo)});
         }
 
         public int HTTPLogin(string AccountID, string Password)
@@ -352,11 +350,11 @@ namespace Server.MirEnvir
             return 7;
         }
 
-        public void NewCharacter(ClientPackets.NewCharacter p, MirConnection c, bool IsGm)
+        public void NewCharacter(global::Web_Mir2.Shared.Protocol.cs_NewCharacter p, MirConnection c, bool IsGm)
         {
             if (!Settings.AllowNewCharacter)
             {
-                c.Enqueue(new ServerPackets.NewCharacter { Result = 0 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacter { Result = 0 });
                 return;
             }
 
@@ -365,7 +363,7 @@ namespace Server.MirEnvir
                 if (currentlog.CharactersMade.Count > 4)
                 {
                     IPBlocks[c.IPAddress] = Now.AddHours(24);
-                    c.Enqueue(new ServerPackets.NewCharacter { Result = 0 });
+                    c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacter { Result = 0 });
                     return;
                 }
                 currentlog.CharactersMade.Add(Time);
@@ -386,33 +384,33 @@ namespace Server.MirEnvir
 
             if (!CharacterReg.IsMatch(p.Name))
             {
-                c.Enqueue(new ServerPackets.NewCharacter { Result = 1 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacter { Result = 1 });
                 return;
             }
 
             if (!IsGm && DisabledCharNames.Contains(p.Name.ToUpper()))
             {
-                c.Enqueue(new ServerPackets.NewCharacter { Result = 1 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacter { Result = 1 });
                 return;
             }
 
-            if (p.Gender != MirGender.Male && p.Gender != MirGender.Female)
+            if (p.Gender != (int)MirGender.Male && p.Gender != (int)MirGender.Female)
             {
-                c.Enqueue(new ServerPackets.NewCharacter { Result = 2 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacter { Result = 2 });
                 return;
             }
 
-            if (p.Class != MirClass.Warrior && p.Class != MirClass.Wizard && p.Class != MirClass.Taoist &&
-                p.Class != MirClass.Assassin && p.Class != MirClass.Archer)
+            if (p.Class != (int)MirClass.Warrior && p.Class != (int)MirClass.Wizard && p.Class != (int)MirClass.Taoist &&
+                p.Class != (int)MirClass.Assassin && p.Class != (int)MirClass.Archer)
             {
-                c.Enqueue(new ServerPackets.NewCharacter { Result = 3 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacter { Result = 3 });
                 return;
             }
 
-            if (p.Class == MirClass.Assassin && !Settings.AllowCreateAssassin ||
-                p.Class == MirClass.Archer && !Settings.AllowCreateArcher)
+            if (p.Class == (int)MirClass.Assassin && !Settings.AllowCreateAssassin ||
+                p.Class == (int)MirClass.Archer && !Settings.AllowCreateArcher)
             {
-                c.Enqueue(new ServerPackets.NewCharacter { Result = 3 });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacter { Result = 3 });
                 return;
             }
 
@@ -424,7 +422,7 @@ namespace Server.MirEnvir
 
                 if (++count >= Globals.MaxCharacterCount)
                 {
-                    c.Enqueue(new ServerPackets.NewCharacter { Result = 4 });
+                    c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacter { Result = 4 });
                     return;
                 }
             }
@@ -433,7 +431,7 @@ namespace Server.MirEnvir
             {
                 if (CharacterExists(p.Name))
                 {
-                    c.Enqueue(new ServerPackets.NewCharacter { Result = 5 });
+                    c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacter { Result = 5 });
                     return;
                 }
 
@@ -442,7 +440,7 @@ namespace Server.MirEnvir
                 c.Account.Characters.Add(info);
                 CharacterList.Add(info);
 
-                c.Enqueue(new ServerPackets.NewCharacterSuccess { CharInfo = info.ToSelectInfo() });
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacterSuccess { CharInfo = ProtoBridge.ToProtoSelectInfo(info.ToSelectInfo() )});
             }
         }
 

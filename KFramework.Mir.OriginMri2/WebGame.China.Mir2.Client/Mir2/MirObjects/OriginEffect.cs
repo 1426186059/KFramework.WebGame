@@ -6,7 +6,7 @@ using WebGame.Mir2.MonoGame.Client;   // CMain
 namespace Client.MirObjects
 {
     /// <summary>
-    /// 原始传奇数据驱动特效：服务端通过 S.NewMagic 下发 ClientMagic.EffectIds，
+    /// 原始传奇数据驱动特效：服务端通过 global::Web_Mir2.Shared.Protocol.sc_NewMagic 下发 ClientMagic.EffectIds，
     /// 经 ExcelTableMgr.TryGetEffect（5config.effect）查到 effect 对应的 CDN 模型帧，用 Mir2OriginObjectLibrary 渲染。
     /// 继承 Effect 以复用 MapControl 的 Process/Draw 生命周期，但不依赖已废弃的 .Lib 图集。
     /// </summary>

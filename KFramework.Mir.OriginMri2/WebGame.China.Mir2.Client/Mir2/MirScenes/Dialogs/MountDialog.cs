@@ -4,8 +4,6 @@ using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class MountDialog : MirImageControl
@@ -235,7 +233,7 @@ namespace Client.MirScenes.Dialogs
 
         public void Ride()
         {
-            Network.Enqueue(new C.Chat { Message = "@ride" });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Chat { Message = "@ride" });
         }
 
         public override void Show()

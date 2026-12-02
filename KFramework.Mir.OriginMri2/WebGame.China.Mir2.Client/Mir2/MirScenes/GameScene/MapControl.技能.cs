@@ -3,8 +3,6 @@ using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirScenes;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 public sealed partial class MapControl
 {
     /// <summary>攻击类技能必须点击选中目标：NeedTarget（服务端按原始 releaseType==1 计算）或旧引擎单体攻击技能。</summary>
@@ -285,7 +283,7 @@ public sealed partial class MapControl
         GameScene.LogTime = CMain.Time + Globals.LogDelay;
 
         // 野蛮冲撞的服务端分支在通用尾部之前 return，以前客户端 CastTime 不更新，
-        // 按住技能键时每 100ms 就会再发一次。这里先本地锁 CD，随后服务端 S.MagicCast 再校准。
+        // 按住技能键时每 100ms 就会再发一次。这里先本地锁 CD，随后服务端 global::Web_Mir2.Shared.Protocol.sc_MagicCast 再校准。
         if (magic.Spell == Spell.野蛮冲撞)
         {
             magic.CastTime = CMain.Time;
@@ -301,7 +299,7 @@ public sealed partial class MapControl
         }
         else
         {
-            Network.Enqueue(new C.UseSkill { ObjectID = actor.ObjectID, Spell = magic.Spell, Direction = dir, TargetID = targetID, Location = location, SpellTargetLock = CMain.SpellTargetLock });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_UseSkill { ObjectID = actor.ObjectID, Spell = (int)(magic.Spell), Direction = (int)(dir), TargetID = targetID, Location = ProtoConv.PPoint(location), SpellTargetLock = CMain.SpellTargetLock });
         }
 
         // 施法已入队/已发包，立即消费掉 NextMagic；否则 CheckInput 会在动作真正执行前
@@ -310,7 +308,7 @@ public sealed partial class MapControl
     }
 
     // ===== 自动战斗智能施法（区别于手动 UseSpell）=====
-    // 一次决策完成：优先主动施放技能(C.UseSkill) → 其次下一击技能(C.UseSkill 带 Spell) → 都没有则纯普攻。
+    // 一次决策完成：优先主动施放技能(global::Web_Mir2.Shared.Protocol.cs_UseSkill) → 其次下一击技能(global::Web_Mir2.Shared.Protocol.cs_UseSkill 带 Spell) → 都没有则纯普攻。
     // 所有"技能可用"判断统一走 GameScene.IsMagicReady（已学 + CD + MP）。
     private long _autoCastNextTry;
 
@@ -344,7 +342,7 @@ public sealed partial class MapControl
     }
 
     /// <summary>
-    /// 自动战斗施法节流是否允许尝试独立施法（C.UseSkill）。300ms 节流/SpellTime/公共CD 只作用于独立施法，
+    /// 自动战斗施法节流是否允许尝试独立施法（global::Web_Mir2.Shared.Protocol.cs_UseSkill）。300ms 节流/SpellTime/公共CD 只作用于独立施法，
     /// 不挡随攻击技能与被动兜底，避免节流期内退化成纯普攻。
     /// </summary>
     private bool AutoCastAllowed()
@@ -383,7 +381,7 @@ public sealed partial class MapControl
     /// <summary>
     /// 纯"挑选"：返回这一刀该用什么技能，不产生任何副作用（不写 LastUsedSpell、不发包）。
     /// 优先级逐层兜底：
-    ///   1) 主动施放技能(C.UseSkill)：已学+CD+MP+射程，受 AutoCastAllowed 节流约束；
+    ///   1) 主动施放技能(global::Web_Mir2.Shared.Protocol.cs_UseSkill)：已学+CD+MP+射程，受 AutoCastAllowed 节流约束；
     ///   2) 随攻击施放的主动技能(IsNextAttackSpell)：CD/MP 就绪；
     ///   3) 被动兜底：随普攻触发伤害的被动(攻杀 handlerType=14)，CD/MP 就绪；
     ///   4) 都没有 → 返回 null，纯普攻。
@@ -463,7 +461,7 @@ public sealed partial class MapControl
     }
 
     /// <summary>
-    /// 单独设置"预备技能"：把挑中的技能写入 LastUsedSpell + 时间戳，供挥刀那一刀的 C.UseSkill 携带。
+    /// 单独设置"预备技能"：把挑中的技能写入 LastUsedSpell + 时间戳，供挥刀那一刀的 global::Web_Mir2.Shared.Protocol.cs_UseSkill 携带。
     /// 与挑选逻辑分离，挑选方法只决策、不产生副作用。
     /// </summary>
     private void SetAutoLastSpell(ClientMagic magic)
@@ -480,7 +478,7 @@ public sealed partial class MapControl
     }
 
     /// <summary>
-    /// 自动战斗入口：挑选技能 → 独立施法则发 C.UseSkill 返回 true；否则设置预备技能供 C.UseSkill 携带返回 false；
+    /// 自动战斗入口：挑选技能 → 独立施法则发 global::Web_Mir2.Shared.Protocol.cs_UseSkill 返回 true；否则设置预备技能供 global::Web_Mir2.Shared.Protocol.cs_UseSkill 携带返回 false；
     /// 没挑到技能则清空预备 → 纯普攻。
     /// </summary>
     private bool TryAutoCastSpell(MapObject target)
@@ -499,7 +497,7 @@ public sealed partial class MapControl
             return false;
         }
 
-        // 独立施法技能：走 C.UseSkill，无需预备（NextMagic 即施法意图）。
+        // 独立施法技能：走 global::Web_Mir2.Shared.Protocol.cs_UseSkill，无需预备（NextMagic 即施法意图）。
         if (!GameScene.IsPassiveMagic(picked) && !GameScene.IsNextAttackSpell(picked.Spell))
         {
             _autoCastNextTry = CMain.Time + 300; // 施法节流：失败也至少隔 300ms 再试

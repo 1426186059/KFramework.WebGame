@@ -2,8 +2,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -96,14 +94,14 @@ namespace Server.MirObjects.Monsters
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.无 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.无 )});
             Target.Attacked(this, (int)(damage * 0.8), DefenceType.AC);
             ProjectileAttack((int)(damage * 0.8), DefenceType.ACAgility);
 
             if (((Target.Race != ObjectType.Player || Settings.PvpCanResistPoison) && (Envir.Random.Next(Settings.PoisonAttackWeight) >= Target.Stats[Stat.PoisonResist])) && (Target.Level <= Level + 8 && Envir.Random.Next(20) <= 5))
             {
                 Target.ApplyPoison(new Poison { PType = PoisonType.Stun, Duration = 5, TickSpeed = 1000 }, this);
-                Target.Broadcast(new S.ObjectEffect { ObjectID = Target.ObjectID, Effect = SpellEffect.TwinDrakeBlade });
+                Target.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = Target.ObjectID, Effect = (int)(SpellEffect.TwinDrakeBlade )});
             }
 
         }
@@ -112,11 +110,11 @@ namespace Server.MirObjects.Monsters
             int damage = GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]);
             if (damage == 0) return;
 
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.无 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.无 )});
 
             List<MapObject> targets = FindAllTargets(1, CurrentLocation, false);
             if (targets.Count == 0) return;
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             for (int i = 0; i < targets.Count; i++)
             {
@@ -131,7 +129,7 @@ namespace Server.MirObjects.Monsters
             if (damage == 0) return;
 
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.无, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.无), TargetID = Target.ObjectID, Target = ProtoConv.PPoint(Target.CurrentLocation), Cast = true, Level = 3 });
             int col = 3;
             int row = 3;
 
@@ -259,9 +257,9 @@ namespace Server.MirObjects.Monsters
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
             if (isBreak)
-                Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectWalk { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
             else
-                Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRun { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
 
             cell = CurrentMap.GetCell(CurrentLocation);
@@ -287,7 +285,7 @@ namespace Server.MirObjects.Monsters
             //DeadTime = Envir.Time + DeadDelay;
             DeadTime = 0;
 
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = (byte)(Master != null ? 1 : 0) });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectDied { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Type = (byte)(Master != null ? 1 : 0) });
 
             if (EXPOwner != null && Master == null && EXPOwner.Race == ObjectType.Player) EXPOwner.WinExp(Experience, Level);
 
@@ -320,23 +318,23 @@ namespace Server.MirObjects.Monsters
                 armour = master.Looks_Armour;
                 wing = master.Looks_Wings;
             }
-            return new S.ObjectPlayer
+            return new global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer
             {
                 ObjectID = ObjectID,
                 Name = master != null ? master.Name : Name,
-                NameColour = NameColour,
-                Class = MirClass.Warrior,
-                Gender = master != null ? master.Gender : Envir.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female,
-                Location = CurrentLocation,
-                Direction = Direction,
+                NameColour = (uint)(NameColour.ToArgb()),
+                Class = (int)(MirClass.Warrior),
+                Gender = (int)(master != null ? master.Gender : Envir.Random.Next(2) == 0 ? MirGender.Male : MirGender.Female),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 Hair = master != null ? master.Hair : (byte)Envir.Random.Next(0, 5),
                 Weapon = 52,
                 Armour = 31,
                 Light = master != null ? master.Light : Light,
-                Poison = CurrentPoison,
+                Poison = (int)(CurrentPoison),
                 Dead = Dead,
                 Hidden = Hidden,
-                Effect = SpellEffect.None,
+                Effect = (int)(SpellEffect.None),
                 WingEffect = wing,
                 Extra = Summoned,
                 TransformType = -1,

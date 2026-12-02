@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -105,7 +103,7 @@ namespace Server.MirObjects
 
             if (Info.Gold < totalGold || Info.Gold < gold || gold > totalGold)
             {
-                Enqueue(new S.MailSent { Result = -1 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MailSent { Result = -1 });
                 return;
             }
 
@@ -123,7 +121,7 @@ namespace Server.MirObjects
                     if (item.Count > 1) item.Count--;
                     else Info.Inventory[i] = null;
 
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = 1 });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = 1 });
                     break;
                 }
             }
@@ -149,7 +147,7 @@ namespace Server.MirObjects
                     if (item.Info.Bind.HasFlag(BindMode.NoMail))
                     {
                         ReceiveChat(LanguageMgr.Get("CannotBeMailed", item.FriendlyName), ChatType.System);
-                        Enqueue(new S.MailSent { Result = -1 });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MailSent { Result = -1 });
                         return;
                     }
 
@@ -162,14 +160,14 @@ namespace Server.MirObjects
                     giftItems.Add(item);
 
                     Info.Inventory[i] = null;
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                 }
             }
 
             if (totalGold > 0)
             {
                 Info.Gold -= totalGold;
-                Enqueue(new S.LoseGold { Gold = totalGold });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = totalGold });
             }
 
             //Create parcel
@@ -184,7 +182,7 @@ namespace Server.MirObjects
 
             mail.Send();
 
-            Enqueue(new S.MailSent { Result = 1 });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MailSent { Result = 1 });
         }
 
         public void ReadMail(ulong mailID)
@@ -239,7 +237,7 @@ namespace Server.MirObjects
 
             mail.Collected = true;
 
-            Enqueue(new S.ParcelCollected { Result = 1 });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ParcelCollected { Result = 1 });
 
             GetMail();
         }
@@ -327,7 +325,7 @@ namespace Server.MirObjects
 
             NewMail = false;
 
-            Enqueue(new S.ReceiveMail { Mail = mail });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ReceiveMail { MailWritable = System.Linq.Enumerable.Select(mail , ProtoBridge.ToProtoClientMail)});
         }
 
         public int GetMailAwaitingCollectionAmount()

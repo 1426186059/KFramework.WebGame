@@ -1,4 +1,3 @@
-using ClientPackets;
 using Server.Library.MirDatabase;
 using Server.Library.Utils;
 using Server.MirDatabase;
@@ -12,7 +11,6 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Library.Network;
-using S = ServerPackets;
 using System.Net.Http;
 using System.IO;
 using System.Text.Json;

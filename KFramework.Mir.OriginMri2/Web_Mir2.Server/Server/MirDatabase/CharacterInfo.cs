@@ -135,11 +135,11 @@ namespace Server.MirDatabase
         
         public CharacterInfo() { }
 
-        public CharacterInfo(ClientPackets.NewCharacter p, MirConnection c)
+        public CharacterInfo(global::Web_Mir2.Shared.Protocol.cs_NewCharacter p, MirConnection c)
         {
             Name = p.Name;
-            Class = p.Class;
-            Gender = p.Gender;
+            Class = (MirClass)(p.Class);
+            Gender = (MirGender)(p.Gender);
 
             CreationIP = c.IPAddress;
             CreationDate = Envir.Now;

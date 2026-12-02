@@ -3,8 +3,6 @@ using Client.MirNetwork;
 using Client.MirSounds;
 using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     // 全部用引擎默认图(KDefaultRes.DefaultTexture2D 白纹理) + ForeColour 着色 + Border 描边绘制,
@@ -371,7 +369,7 @@ namespace Client.MirScenes.Dialogs
             string args = (rawArgs ?? string.Empty).Trim();
             // 参数以空格分隔(双空格也可,服务端按空白拆分),每个参数间用一个空格连接
             string msg = "@" + cmd + (args.Length > 0 ? " " + args : "");
-            Network.Enqueue(new C.GMCommand { Message = msg });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GMCommand { Message = msg });
         }
         #endregion
 
@@ -487,7 +485,7 @@ namespace Client.MirScenes.Dialogs
                 string msg = "@MAKE " + row.ItemName;
                 if (qtyText.Length > 0 && int.TryParse(qtyText, out int qty) && qty > 1)
                     msg += " " + qty;
-                Network.Enqueue(new C.GMCommand { Message = msg });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GMCommand { Message = msg });
             }
 
             // 只有「执行」按钮会发 @MAKE：点行内空白/图标/名字/数量框都不发命令，避免误刷物品。

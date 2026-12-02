@@ -1,5 +1,4 @@
 // partial 文件：Envir 类按功能拆分，方法体从原 Envir.cs 原样迁入。
-using ClientPackets;
 using Server.Library.MirDatabase;
 using Server.Library.Utils;
 using Server.MirDatabase;
@@ -13,7 +12,6 @@ using System.Net.Sockets;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Library.Network;
-using S = ServerPackets;
 using System.Net.Http;
 using System.IO;
 using System.Text.Json;
@@ -282,20 +280,20 @@ namespace Server.MirEnvir
                         if (Time >= userTime)
                         {
                             userTime = Time + Settings.Minute * 5;
-                            Broadcast(new S.Chat
+                            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_Chat
                             {
                                 Message = LanguageMgr.Get("OnlinePlayers", Players.Count),
-                                Type = ChatType.System
+                                Type = (int)(ChatType.System)
                             });
                         }
 
                         if (LineMessages.Count > 0 && Time >= lineMessageTime)
                         {
                             lineMessageTime = Time + Settings.Minute * Settings.LineMessageTimer;
-                            Broadcast(new S.Chat
+                            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_Chat
                             {
                                 Message = LineMessages[Random.Next(LineMessages.Count)],
-                                Type = ChatType.System
+                                Type = (int)(ChatType.System)
                             });
                         }
 
@@ -428,7 +426,7 @@ namespace Server.MirEnvir
 
             if (oldLights == Lights) return;
 
-            Broadcast(new S.TimeOfDay { Lights = Lights });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_TimeOfDay { Lights = (int)(Lights )});
         }
 
         public void Process()

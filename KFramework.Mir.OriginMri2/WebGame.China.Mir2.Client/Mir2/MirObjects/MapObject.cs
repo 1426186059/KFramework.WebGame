@@ -160,7 +160,7 @@ namespace Client.MirObjects
         public long BlindTime;
         public byte BlindCount;
 
-        // 服务端 S.ObjectHealth 下发的精确血量（血条 "当前/总" 文本用）。
+        // 服务端 global::Web_Mir2.Shared.Protocol.sc_ObjectHealth 下发的精确血量（血条 "当前/总" 文本用）。
         public int HP, MaxHP;
 
         // 血条百分比从精确 HP/MaxHP 实时计算。UserObject 隐藏了基类 HP 字段，玩家要取派生类的 HP。
@@ -655,10 +655,10 @@ namespace Client.MirObjects
             DXManager.Draw(bg.Texture, bg.SourceRectangle,
                            new Rectangle(barX, barY, barW, barH), CommonColor.White, MirBlend.Normal.ToBlendState());
 
-            // 玩家自己的血量走 S.HealthChanged，只更新 HP、不写 MaxHP 字段（那是 S.ObjectHealth 给怪物用的），
+            // 玩家自己的血量走 global::Web_Mir2.Shared.Protocol.sc_HealthChanged，只更新 HP、不写 MaxHP 字段（那是 global::Web_Mir2.Shared.Protocol.sc_ObjectHealth 给怪物用的），
             // 所以玩家 MaxHP 恒为 0 → PercentHealth 恒为 0，血条永远空。玩家最大血取 Stats[Stat.HP]。
             // 注意：UserObject 自己声明了 HP 字段，隐藏了基类 MapObject.HP。基类里直接读 HP 拿到的是
-            // 一直为 0 的基类字段，所以玩家血条必须显式读 user.HP（S.HealthChanged 更新的那个）。
+            // 一直为 0 的基类字段，所以玩家血条必须显式读 user.HP（global::Web_Mir2.Shared.Protocol.sc_HealthChanged 更新的那个）。
             long maxHealth = this is UserObject user && user.Stats != null ? user.Stats[Stat.HP] : MaxHP;
             int curHealth = this is UserObject curUser ? curUser.HP : HP;
             float pct = maxHealth > 0 ? System.Math.Max(0f, System.Math.Min(1f, curHealth / (float)maxHealth)) : 0f;

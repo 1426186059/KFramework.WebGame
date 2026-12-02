@@ -14,13 +14,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.KeepAlive.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_KeepAlive.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Time = m.Time;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.KeepAlive();
+            var m = new Web_Mir2.Shared.Protocol.sc_KeepAlive();
             m.Time = Time;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -36,12 +36,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Connected.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Connected.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Connected();
+            var m = new Web_Mir2.Shared.Protocol.sc_Connected();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -62,13 +62,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ClientVersion.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ClientVersion.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((byte)m.Result);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ClientVersion();
+            var m = new Web_Mir2.Shared.Protocol.sc_ClientVersion();
             m.Result = ((int)Result);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -93,13 +93,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Disconnect.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Disconnect.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Reason = ((byte)m.Reason);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Disconnect();
+            var m = new Web_Mir2.Shared.Protocol.sc_Disconnect();
             m.Reason = ((int)Reason);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -128,13 +128,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NewAccount.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NewAccount.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((byte)m.Result);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NewAccount();
+            var m = new Web_Mir2.Shared.Protocol.sc_NewAccount();
             m.Result = ((int)Result);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -162,13 +162,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ChangePassword.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ChangePassword.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((byte)m.Result);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ChangePassword();
+            var m = new Web_Mir2.Shared.Protocol.sc_ChangePassword();
             m.Result = ((int)Result);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -187,14 +187,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ChangePasswordBanned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ChangePasswordBanned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Reason = m.Reason;
             ExpiryDate = DateTime.FromBinary(m.ExpiryDate);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ChangePasswordBanned();
+            var m = new Web_Mir2.Shared.Protocol.sc_ChangePasswordBanned();
             m.Reason = Reason;
             m.ExpiryDate = ExpiryDate.ToBinary();
             var bytes = m.ToByteArray();
@@ -221,14 +221,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.StorageUnlockResult.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_StorageUnlockResult.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((byte)m.Result);
             HasPassword = m.HasPassword;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.StorageUnlockResult();
+            var m = new Web_Mir2.Shared.Protocol.sc_StorageUnlockResult();
             m.Result = ((int)Result);
             m.HasPassword = HasPassword;
             var bytes = m.ToByteArray();
@@ -258,7 +258,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.StoragePasswordResult.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_StoragePasswordResult.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((byte)m.Result);
             Removing = m.Removing;
             HasPassword = m.HasPassword;
@@ -267,7 +267,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.StoragePasswordResult();
+            var m = new Web_Mir2.Shared.Protocol.sc_StoragePasswordResult();
             m.Result = ((int)Result);
             m.Removing = Removing;
             m.HasPassword = HasPassword;
@@ -295,13 +295,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Login.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Login.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((byte)m.Result);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Login();
+            var m = new Web_Mir2.Shared.Protocol.sc_Login();
             m.Result = ((int)Result);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -320,14 +320,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.LoginBanned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_LoginBanned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Reason = m.Reason;
             ExpiryDate = DateTime.FromBinary(m.ExpiryDate);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.LoginBanned();
+            var m = new Web_Mir2.Shared.Protocol.sc_LoginBanned();
             m.Reason = Reason;
             m.ExpiryDate = ExpiryDate.ToBinary();
             var bytes = m.ToByteArray();
@@ -346,13 +346,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.LoginSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_LoginSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Characters = m.Characters.Select(x => ProtoBridge.FromProtoSelectInfo(x)).ToList();
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.LoginSuccess();
+            var m = new Web_Mir2.Shared.Protocol.sc_LoginSuccess();
             m.Characters.AddRange(Characters.Select(x => ProtoBridge.ToProtoSelectInfo(x)).ToList());
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -380,13 +380,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NewCharacter.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NewCharacter.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((byte)m.Result);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NewCharacter();
+            var m = new Web_Mir2.Shared.Protocol.sc_NewCharacter();
             m.Result = ((int)Result);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -404,13 +404,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NewCharacterSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NewCharacterSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             CharInfo = ProtoBridge.FromProtoSelectInfo(m.CharInfo);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NewCharacterSuccess();
+            var m = new Web_Mir2.Shared.Protocol.sc_NewCharacterSuccess();
             m.CharInfo = ProtoBridge.ToProtoSelectInfo(CharInfo);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -433,13 +433,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DeleteCharacter.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DeleteCharacter.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((byte)m.Result);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DeleteCharacter();
+            var m = new Web_Mir2.Shared.Protocol.sc_DeleteCharacter();
             m.Result = ((int)Result);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -457,13 +457,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DeleteCharacterSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DeleteCharacterSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             CharacterIndex = m.CharacterIndex;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DeleteCharacterSuccess();
+            var m = new Web_Mir2.Shared.Protocol.sc_DeleteCharacterSuccess();
             m.CharacterIndex = CharacterIndex;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -489,14 +489,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.StartGame.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_StartGame.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((byte)m.Result);
             Resolution = m.Resolution;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.StartGame();
+            var m = new Web_Mir2.Shared.Protocol.sc_StartGame();
             m.Result = ((int)Result);
             m.Resolution = Resolution;
             var bytes = m.ToByteArray();
@@ -516,14 +516,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.StartGameBanned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_StartGameBanned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Reason = m.Reason;
             ExpiryDate = DateTime.FromBinary(m.ExpiryDate);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.StartGameBanned();
+            var m = new Web_Mir2.Shared.Protocol.sc_StartGameBanned();
             m.Reason = Reason;
             m.ExpiryDate = ExpiryDate.ToBinary();
             var bytes = m.ToByteArray();
@@ -542,13 +542,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.StartGameDelay.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_StartGameDelay.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Milliseconds = m.Milliseconds;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.StartGameDelay();
+            var m = new Web_Mir2.Shared.Protocol.sc_StartGameDelay();
             m.Milliseconds = Milliseconds;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -574,7 +574,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MapInformation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MapInformation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             MiniMap = (ushort)m.MiniMap;
             BigMap = (ushort)m.BigMap;
             Music = (ushort)m.Music;
@@ -590,7 +590,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MapInformation();
+            var m = new Web_Mir2.Shared.Protocol.sc_MapInformation();
             m.MapIndex = MapIndex;
             m.FileName = FileName;
             m.Title = Title;
@@ -620,14 +620,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NewMapInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NewMapInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             MapIndex = m.MapIndex;
             Info = ProtoBridge.FromProtoClientMapInfo(m.Info);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NewMapInfo();
+            var m = new Web_Mir2.Shared.Protocol.sc_NewMapInfo();
             m.MapIndex = MapIndex;
             m.Info = ProtoBridge.ToProtoClientMapInfo(Info);
             var bytes = m.ToByteArray();
@@ -648,14 +648,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.WorldMapSetupInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_WorldMapSetupInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Setup = ProtoBridge.FromProtoWorldMapSetup(m.Setup);
             TeleportToNPCCost = m.TeleportToNPCCost;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.WorldMapSetupInfo();
+            var m = new Web_Mir2.Shared.Protocol.sc_WorldMapSetupInfo();
             m.Setup = ProtoBridge.ToProtoWorldMapSetup(Setup);
             m.TeleportToNPCCost = TeleportToNPCCost;
             var bytes = m.ToByteArray();
@@ -676,14 +676,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SearchMapResult.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SearchMapResult.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             MapIndex = m.MapIndex;
             NPCIndex = m.NPCIndex;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SearchMapResult();
+            var m = new Web_Mir2.Shared.Protocol.sc_SearchMapResult();
             m.MapIndex = MapIndex;
             m.NPCIndex = NPCIndex;
             var bytes = m.ToByteArray();
@@ -738,7 +738,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserInformation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserInformation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Equipment = new UserItem[m.EquipmentLength]; foreach (var slot in m.Equipment) { if (slot.Slot >= 0 && slot.Slot < Equipment.Length) Equipment[slot.Slot] = ProtoBridge.FromProtoUserItem(slot.Item); }
             QuestInventory = new UserItem[m.QuestInventoryLength]; foreach (var slot in m.QuestInventory) { if (slot.Slot >= 0 && slot.Slot < QuestInventory.Length) QuestInventory[slot.Slot] = ProtoBridge.FromProtoUserItem(slot.Item); }
             Inventory = new UserItem[m.InventoryLength]; foreach (var slot in m.Inventory) { if (slot.Slot >= 0 && slot.Slot < Inventory.Length) Inventory[slot.Slot] = ProtoBridge.FromProtoUserItem(slot.Item); }
@@ -779,7 +779,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserInformation();
+            var m = new Web_Mir2.Shared.Protocol.sc_UserInformation();
             m.ObjectID = ObjectID;
             m.RealId = RealId;
             m.Name = Name;
@@ -789,7 +789,7 @@ namespace ServerPackets
             m.Class = ((int)Class);
             m.Gender = ((int)Gender);
             m.Level = ((int)Level);
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.Hair = ((int)Hair);
             m.LevelEffects = ((int)LevelEffects);
@@ -811,7 +811,7 @@ namespace ServerPackets
             m.SummonedCreatureType = ((int)SummonedCreatureType);
             m.CreatureSummoned = CreatureSummoned;
             m.AllowObserve = AllowObserve;
-            m.Observer = Observer;            m.InventoryLength = Inventory == null ? 0 : Inventory.Length; if (Inventory != null) { for (int __i = 0; __i < Inventory.Length; __i++) { if (Inventory[__i] == null) continue; m.Inventory.Add(new Web_Mir2.Shared.Protocol.Models.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Inventory[__i]) }); } }            m.QuestInventoryLength = QuestInventory == null ? 0 : QuestInventory.Length; if (QuestInventory != null) { for (int __i = 0; __i < QuestInventory.Length; __i++) { if (QuestInventory[__i] == null) continue; m.QuestInventory.Add(new Web_Mir2.Shared.Protocol.Models.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(QuestInventory[__i]) }); } }            m.EquipmentLength = Equipment == null ? 0 : Equipment.Length; if (Equipment != null) { for (int __i = 0; __i < Equipment.Length; __i++) { if (Equipment[__i] == null) continue; m.Equipment.Add(new Web_Mir2.Shared.Protocol.Models.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Equipment[__i]) }); } }
+            m.Observer = Observer;            m.InventoryLength = Inventory == null ? 0 : Inventory.Length; if (Inventory != null) { for (int __i = 0; __i < Inventory.Length; __i++) { if (Inventory[__i] == null) continue; m.Inventory.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Inventory[__i]) }); } }            m.QuestInventoryLength = QuestInventory == null ? 0 : QuestInventory.Length; if (QuestInventory != null) { for (int __i = 0; __i < QuestInventory.Length; __i++) { if (QuestInventory[__i] == null) continue; m.QuestInventory.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(QuestInventory[__i]) }); } }            m.EquipmentLength = Equipment == null ? 0 : Equipment.Length; if (Equipment != null) { for (int __i = 0; __i < Equipment.Length; __i++) { if (Equipment[__i] == null) continue; m.Equipment.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Equipment[__i]) }); } }
 
 
 
@@ -834,14 +834,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserSlotsRefresh.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Equipment = new UserItem[m.EquipmentLength]; foreach (var slot in m.Equipment) { if (slot.Slot >= 0 && slot.Slot < Equipment.Length) Equipment[slot.Slot] = ProtoBridge.FromProtoUserItem(slot.Item); }
             Inventory = new UserItem[m.InventoryLength]; foreach (var slot in m.Inventory) { if (slot.Slot >= 0 && slot.Slot < Inventory.Length) Inventory[slot.Slot] = ProtoBridge.FromProtoUserItem(slot.Item); }
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserSlotsRefresh();            m.InventoryLength = Inventory == null ? 0 : Inventory.Length; if (Inventory != null) { for (int __i = 0; __i < Inventory.Length; __i++) { if (Inventory[__i] == null) continue; m.Inventory.Add(new Web_Mir2.Shared.Protocol.Models.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Inventory[__i]) }); } }            m.EquipmentLength = Equipment == null ? 0 : Equipment.Length; if (Equipment != null) { for (int __i = 0; __i < Equipment.Length; __i++) { if (Equipment[__i] == null) continue; m.Equipment.Add(new Web_Mir2.Shared.Protocol.Models.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Equipment[__i]) }); } }
+            var m = new Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh();            m.InventoryLength = Inventory == null ? 0 : Inventory.Length; if (Inventory != null) { for (int __i = 0; __i < Inventory.Length; __i++) { if (Inventory[__i] == null) continue; m.Inventory.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Inventory[__i]) }); } }            m.EquipmentLength = Equipment == null ? 0 : Equipment.Length; if (Equipment != null) { for (int __i = 0; __i < Equipment.Length; __i++) { if (Equipment[__i] == null) continue; m.Equipment.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Equipment[__i]) }); } }
 
 
 
@@ -872,15 +872,15 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserLocation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserLocation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserLocation();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_UserLocation();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -954,7 +954,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectPlayer.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectPlayer.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Hidden = m.Hidden;
             Weapon = (short)m.Weapon;
             WeaponEffect = (short)m.WeaponEffect;
@@ -1008,7 +1008,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectPlayer();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectPlayer();
             m.ObjectID = ObjectID;
             m.Name = Name;
             m.GuildName = GuildName;
@@ -1017,7 +1017,7 @@ namespace ServerPackets
             m.Class = ((int)Class);
             m.Gender = ((int)Gender);
             m.Level = ((int)Level);
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.Hair = ((int)Hair);
             m.Light = ((int)Light);
@@ -1077,13 +1077,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectRemove.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectRemove.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectRemove();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectRemove();
             m.ObjectID = ObjectID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1104,7 +1104,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectTurn.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectTurn.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -1112,9 +1112,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectTurn();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectTurn();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1134,7 +1134,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectWalk.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectWalk.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -1142,9 +1142,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectWalk();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectWalk();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1164,7 +1164,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectRun.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectRun.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -1172,9 +1172,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectRun();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectRun();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1198,14 +1198,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Chat.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Chat.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Message = m.Message;
             Type = ((ChatType)m.Type);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Chat();
+            var m = new Web_Mir2.Shared.Protocol.sc_Chat();
             m.Message = Message;
             m.Type = ((int)Type);
             var bytes = m.ToByteArray();
@@ -1226,7 +1226,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectChat.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectChat.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Text = m.Text;
             Type = ((ChatType)m.Type);
@@ -1234,7 +1234,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectChat();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectChat();
             m.ObjectID = ObjectID;
             m.Text = Text;
             m.Type = ((int)Type);
@@ -1258,13 +1258,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RefreshInventory.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RefreshInventory.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Inventory = new UserItem[m.InventoryLength]; foreach (var slot in m.Inventory) { if (slot.Slot >= 0 && slot.Slot < Inventory.Length) Inventory[slot.Slot] = ProtoBridge.FromProtoUserItem(slot.Item); }
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RefreshInventory();            m.InventoryLength = Inventory == null ? 0 : Inventory.Length; if (Inventory != null) { for (int __i = 0; __i < Inventory.Length; __i++) { if (Inventory[__i] == null) continue; m.Inventory.Add(new Web_Mir2.Shared.Protocol.Models.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Inventory[__i]) }); } }
+            var m = new Web_Mir2.Shared.Protocol.sc_RefreshInventory();            m.InventoryLength = Inventory == null ? 0 : Inventory.Length; if (Inventory != null) { for (int __i = 0; __i < Inventory.Length; __i++) { if (Inventory[__i] == null) continue; m.Inventory.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Inventory[__i]) }); } }
 
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1282,13 +1282,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NewChatItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NewChatItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Item = ProtoBridge.FromProtoUserItem(m.Item);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NewChatItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_NewChatItem();
             m.Item = ProtoBridge.ToProtoUserItem(Item);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1308,7 +1308,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MoveItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MoveItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             To = m.To;
             From = m.From;
             Grid = ((MirGridType)m.Grid);
@@ -1317,7 +1317,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MoveItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_MoveItem();
             m.Grid = ((int)Grid);
             m.Success = Success;            m.From = From;            m.To = To;
 
@@ -1341,7 +1341,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.EquipItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_EquipItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Grid = ((MirGridType)m.Grid);
             UniqueID = m.UniqueID;
             To = m.To;
@@ -1350,7 +1350,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.EquipItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_EquipItem();
             m.Grid = ((int)Grid);
             m.UniqueID = UniqueID;
             m.To = To;
@@ -1373,7 +1373,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MergeItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MergeItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             GridTo = (MirGridType)m.GridTo;
             GridFrom = (MirGridType)m.GridFrom;
             IDFrom = m.IDFrom;
@@ -1383,7 +1383,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MergeItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_MergeItem();
             m.Success = Success;            m.GridFrom = ((int)GridFrom);
             m.IDFrom = IDFrom;
             m.IDTo = IDTo;            m.GridTo = ((int)GridTo);
@@ -1408,7 +1408,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RemoveItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RemoveItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Grid = ((MirGridType)m.Grid);
             UniqueID = m.UniqueID;
             To = m.To;
@@ -1417,7 +1417,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RemoveItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_RemoveItem();
             m.Grid = ((int)Grid);
             m.UniqueID = UniqueID;
             m.To = To;
@@ -1442,7 +1442,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RemoveSlotItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RemoveSlotItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Grid = ((MirGridType)m.Grid);
             GridTo = ((MirGridType)m.GridTo);
             UniqueID = m.UniqueID;
@@ -1452,7 +1452,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RemoveSlotItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_RemoveSlotItem();
             m.Grid = ((int)Grid);
             m.GridTo = ((int)GridTo);
             m.UniqueID = UniqueID;
@@ -1475,7 +1475,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TakeBackItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TakeBackItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             To = m.To;
             From = m.From;
             Success = m.Success;
@@ -1483,7 +1483,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TakeBackItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_TakeBackItem();
             m.Success = Success;            m.From = From;            m.To = To;
 
 
@@ -1504,7 +1504,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.StoreItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_StoreItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             To = m.To;
             From = m.From;
             Success = m.Success;
@@ -1512,7 +1512,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.StoreItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_StoreItem();
             m.Success = Success;            m.From = From;            m.To = To;
 
 
@@ -1534,7 +1534,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DepositRefineItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DepositRefineItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             To = m.To;
             From = m.From;
             Success = m.Success;
@@ -1542,7 +1542,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DepositRefineItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_DepositRefineItem();
             m.Success = Success;            m.From = From;            m.To = To;
 
 
@@ -1564,7 +1564,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RetrieveRefineItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RetrieveRefineItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             To = m.To;
             From = m.From;
             Success = m.Success;
@@ -1572,7 +1572,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RetrieveRefineItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_RetrieveRefineItem();
             m.Success = Success;            m.From = From;            m.To = To;
 
 
@@ -1592,13 +1592,13 @@ namespace ServerPackets
         public bool Unlock;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RefineCancel.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RefineCancel.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Unlock = m.Unlock;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RefineCancel();
+            var m = new Web_Mir2.Shared.Protocol.sc_RefineCancel();
             m.Unlock = Unlock;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1617,13 +1617,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RefineItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RefineItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RefineItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_RefineItem();
             m.UniqueID = UniqueID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1643,7 +1643,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DepositTradeItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DepositTradeItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             To = m.To;
             From = m.From;
             Success = m.Success;
@@ -1651,7 +1651,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DepositTradeItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_DepositTradeItem();
             m.Success = Success;            m.From = From;            m.To = To;
 
 
@@ -1672,7 +1672,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RetrieveTradeItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RetrieveTradeItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             To = m.To;
             From = m.From;
             Success = m.Success;
@@ -1680,7 +1680,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RetrieveTradeItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_RetrieveTradeItem();
             m.Success = Success;            m.From = From;            m.To = To;
 
 
@@ -1701,14 +1701,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SplitItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SplitItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Item = ProtoBridge.FromProtoUserItem(m.Item);
             Grid = ((MirGridType)m.Grid);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SplitItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_SplitItem();
             m.Item = ProtoBridge.ToProtoUserItem(Item);
             m.Grid = ((int)Grid);
             var bytes = m.ToByteArray();
@@ -1730,7 +1730,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SplitItem1.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SplitItem1.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Grid = ((MirGridType)m.Grid);
             UniqueID = m.UniqueID;
             Count = ((ushort)m.Count);
@@ -1739,7 +1739,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SplitItem1();
+            var m = new Web_Mir2.Shared.Protocol.sc_SplitItem1();
             m.Grid = ((int)Grid);
             m.UniqueID = UniqueID;
             m.Count = ((int)Count);
@@ -1762,7 +1762,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UseItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UseItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             Success = m.Success;
             Grid = ((MirGridType)m.Grid);
@@ -1770,7 +1770,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UseItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_UseItem();
             m.UniqueID = UniqueID;
             m.Success = Success;
             m.Grid = ((int)Grid);
@@ -1792,7 +1792,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DropItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DropItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             Count = ((ushort)m.Count);
             Success = m.Success;
@@ -1800,7 +1800,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DropItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_DropItem();
             m.UniqueID = UniqueID;
             m.Count = ((int)Count);
             m.Success = Success;
@@ -1823,7 +1823,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.PlayerUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_PlayerUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Weapon = (short)m.Weapon;
             WeaponEffect = (short)m.WeaponEffect;
             Armour = (short)m.Armour;
@@ -1834,7 +1834,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.PlayerUpdate();
+            var m = new Web_Mir2.Shared.Protocol.sc_PlayerUpdate();
             m.ObjectID = ObjectID;
             m.Light = ((int)Light);
             m.WingEffect = ((int)WingEffect);            m.Weapon = ((int)Weapon);
@@ -1871,7 +1871,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.PlayerInspect.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_PlayerInspect.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
             GuildName = m.GuildName;
             GuildRank = m.GuildRank;
@@ -1886,7 +1886,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.PlayerInspect();
+            var m = new Web_Mir2.Shared.Protocol.sc_PlayerInspect();
             m.Name = Name;
             m.GuildName = GuildName;
             m.GuildRank = GuildRank;
@@ -1910,12 +1910,12 @@ namespace ServerPackets
         public string Name;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MarriageRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MarriageRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MarriageRequest();
+            var m = new Web_Mir2.Shared.Protocol.sc_MarriageRequest();
             m.Name = Name;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1930,12 +1930,12 @@ namespace ServerPackets
         public string Name;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DivorceRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DivorceRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DivorceRequest();
+            var m = new Web_Mir2.Shared.Protocol.sc_DivorceRequest();
             m.Name = Name;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1952,13 +1952,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MentorRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MentorRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
             Level = ((ushort)m.Level);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MentorRequest();
+            var m = new Web_Mir2.Shared.Protocol.sc_MentorRequest();
             m.Name = Name;
             m.Level = ((int)Level);
             var bytes = m.ToByteArray();
@@ -1974,12 +1974,12 @@ namespace ServerPackets
         public string Name;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TradeRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TradeRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TradeRequest();
+            var m = new Web_Mir2.Shared.Protocol.sc_TradeRequest();
             m.Name = Name;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -1994,12 +1994,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TradeAccept.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TradeAccept.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TradeAccept();
+            var m = new Web_Mir2.Shared.Protocol.sc_TradeAccept();
             m.Name = Name;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2017,13 +2017,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TradeGold.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TradeGold.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Amount = m.Amount;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TradeGold();
+            var m = new Web_Mir2.Shared.Protocol.sc_TradeGold();
             m.Amount = Amount;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2041,13 +2041,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TradeItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TradeItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             TradeItems = new UserItem[m.TradeItemsLength]; foreach (var slot in m.TradeItems) { if (slot.Slot >= 0 && slot.Slot < TradeItems.Length) TradeItems[slot.Slot] = ProtoBridge.FromProtoUserItem(slot.Item); }
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TradeItem();            m.TradeItemsLength = TradeItems == null ? 0 : TradeItems.Length; if (TradeItems != null) { for (int __i = 0; __i < TradeItems.Length; __i++) { if (TradeItems[__i] == null) continue; m.TradeItems.Add(new Web_Mir2.Shared.Protocol.Models.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(TradeItems[__i]) }); } }
+            var m = new Web_Mir2.Shared.Protocol.sc_TradeItem();            m.TradeItemsLength = TradeItems == null ? 0 : TradeItems.Length; if (TradeItems != null) { for (int __i = 0; __i < TradeItems.Length; __i++) { if (TradeItems[__i] == null) continue; m.TradeItems.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(TradeItems[__i]) }); } }
 
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2063,12 +2063,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TradeConfirm.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TradeConfirm.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TradeConfirm();
+            var m = new Web_Mir2.Shared.Protocol.sc_TradeConfirm();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -2084,13 +2084,13 @@ namespace ServerPackets
         public bool Unlock;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TradeCancel.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TradeCancel.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Unlock = m.Unlock;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TradeCancel();
+            var m = new Web_Mir2.Shared.Protocol.sc_TradeCancel();
             m.Unlock = Unlock;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2111,13 +2111,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.LogOutSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_LogOutSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Characters = m.Characters.Select(x => ProtoBridge.FromProtoSelectInfo(x)).ToList();
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.LogOutSuccess();
+            var m = new Web_Mir2.Shared.Protocol.sc_LogOutSuccess();
             m.Characters.AddRange(Characters.Select(x => ProtoBridge.ToProtoSelectInfo(x)).ToList());
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2135,12 +2135,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.LogOutFailed.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_LogOutFailed.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.LogOutFailed();
+            var m = new Web_Mir2.Shared.Protocol.sc_LogOutFailed();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -2158,12 +2158,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ReturnToLogin.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ReturnToLogin.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ReturnToLogin();
+            var m = new Web_Mir2.Shared.Protocol.sc_ReturnToLogin();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -2181,13 +2181,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TimeOfDay.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TimeOfDay.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Lights = ((LightSetting)m.Lights);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TimeOfDay();
+            var m = new Web_Mir2.Shared.Protocol.sc_TimeOfDay();
             m.Lights = ((int)Lights);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2205,13 +2205,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ChangeAMode.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ChangeAMode.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Mode = ((AttackMode)m.Mode);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ChangeAMode();
+            var m = new Web_Mir2.Shared.Protocol.sc_ChangeAMode();
             m.Mode = ((int)Mode);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2229,13 +2229,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ChangePMode.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ChangePMode.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Mode = ((PetMode)m.Mode);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ChangePMode();
+            var m = new Web_Mir2.Shared.Protocol.sc_ChangePMode();
             m.Mode = ((int)Mode);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2259,7 +2259,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Name = m.Name;
             NameColour = ProtoBridge.ColorFromUInt(m.NameColour);
@@ -2270,11 +2270,11 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectItem();
             m.ObjectID = ObjectID;
             m.Name = Name;
             m.NameColour = ProtoBridge.ColorToUInt(NameColour);
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Image = ((int)Image);
             m.Grade = ((int)grade);
             var bytes = m.ToByteArray();
@@ -2296,7 +2296,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectGold.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectGold.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Gold = m.Gold;
             Location = new Point(m.Location.X, m.Location.Y);
@@ -2304,10 +2304,10 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectGold();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectGold();
             m.ObjectID = ObjectID;
             m.Gold = Gold;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -2324,13 +2324,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GainedItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GainedItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Item = ProtoBridge.FromProtoUserItem(m.Item);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GainedItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_GainedItem();
             m.Item = ProtoBridge.ToProtoUserItem(Item);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2348,13 +2348,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GainedGold.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GainedGold.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Gold = m.Gold;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GainedGold();
+            var m = new Web_Mir2.Shared.Protocol.sc_GainedGold();
             m.Gold = Gold;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2372,13 +2372,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.LoseGold.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_LoseGold.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Gold = m.Gold;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.LoseGold();
+            var m = new Web_Mir2.Shared.Protocol.sc_LoseGold();
             m.Gold = Gold;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2396,13 +2396,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GainedCredit.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GainedCredit.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Credit = m.Credit;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GainedCredit();
+            var m = new Web_Mir2.Shared.Protocol.sc_GainedCredit();
             m.Credit = Credit;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2420,13 +2420,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.LoseCredit.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_LoseCredit.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Credit = m.Credit;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.LoseCredit();
+            var m = new Web_Mir2.Shared.Protocol.sc_LoseCredit();
             m.Credit = Credit;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2445,13 +2445,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GainedLegendCoin.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GainedLegendCoin.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             LegendCoin = m.LegendCoin;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GainedLegendCoin();
+            var m = new Web_Mir2.Shared.Protocol.sc_GainedLegendCoin();
             m.LegendCoin = LegendCoin;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2469,13 +2469,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.LoseLegendCoin.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_LoseLegendCoin.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             LegendCoin = m.LegendCoin;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.LoseLegendCoin();
+            var m = new Web_Mir2.Shared.Protocol.sc_LoseLegendCoin();
             m.LegendCoin = LegendCoin;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2510,7 +2510,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectMonster.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectMonster.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Extra = m.Extra;
             Hidden = m.Hidden;
             Light = (byte)m.Light;
@@ -2535,11 +2535,11 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectMonster();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectMonster();
             m.ObjectID = ObjectID;
             m.Name = Name;
             m.NameColour = ProtoBridge.ColorToUInt(NameColour);
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Image = ((int)Image);
             m.Direction = ((int)Direction);
             m.Poison = ((int)Poison);
@@ -2578,7 +2578,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -2589,9 +2589,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectAttack();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectAttack();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.Spell = ((int)Spell);
             m.Level = ((int)Level);
@@ -2612,13 +2612,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Struck.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Struck.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             AttackerID = m.AttackerID;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Struck();
+            var m = new Web_Mir2.Shared.Protocol.sc_Struck();
             m.AttackerID = AttackerID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2639,7 +2639,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectStruck.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectStruck.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             AttackerID = m.AttackerID;
             Location = new Point(m.Location.X, m.Location.Y);
@@ -2648,10 +2648,10 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectStruck();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectStruck();
             m.ObjectID = ObjectID;
             m.AttackerID = AttackerID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2673,7 +2673,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DamageIndicator.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DamageIndicator.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Damage = m.Damage;
             Type = ((DamageType)m.Type);
             ObjectID = m.ObjectID;
@@ -2682,7 +2682,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DamageIndicator();
+            var m = new Web_Mir2.Shared.Protocol.sc_DamageIndicator();
             m.Damage = Damage;
             m.Type = ((int)Type);
             m.ObjectID = ObjectID;
@@ -2705,14 +2705,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DuraChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DuraChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             CurrentDura = ((ushort)m.CurrentDura);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DuraChanged();
+            var m = new Web_Mir2.Shared.Protocol.sc_DuraChanged();
             m.UniqueID = UniqueID;
             m.CurrentDura = ((int)CurrentDura);
             var bytes = m.ToByteArray();
@@ -2731,14 +2731,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.HealthChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_HealthChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             MP = m.MP;
             HP = m.HP;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.HealthChanged();            m.HP = HP;            m.MP = MP;
+            var m = new Web_Mir2.Shared.Protocol.sc_HealthChanged();            m.HP = HP;            m.MP = MP;
 
 
             var bytes = m.ToByteArray();
@@ -2759,14 +2759,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DeleteItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DeleteItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             Count = ((ushort)m.Count);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DeleteItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_DeleteItem();
             m.UniqueID = UniqueID;
             m.Count = ((int)Count);
             var bytes = m.ToByteArray();
@@ -2786,15 +2786,15 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Death.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Death.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Death();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_Death();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2815,7 +2815,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectDied.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectDied.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -2824,9 +2824,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectDied();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectDied();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.Type = ((int)Type);
             var bytes = m.ToByteArray();
@@ -2845,13 +2845,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ColourChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ColourChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             NameColour = ProtoBridge.ColorFromUInt(m.NameColour);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ColourChanged();
+            var m = new Web_Mir2.Shared.Protocol.sc_ColourChanged();
             m.NameColour = ProtoBridge.ColorToUInt(NameColour);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -2870,14 +2870,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectColourChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectColourChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             NameColour = ProtoBridge.ColorFromUInt(m.NameColour);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectColourChanged();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectColourChanged();
             m.ObjectID = ObjectID;
             m.NameColour = ProtoBridge.ColorToUInt(NameColour);
             var bytes = m.ToByteArray();
@@ -2897,14 +2897,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectGuildNameChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectGuildNameChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             GuildName = m.GuildName;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectGuildNameChanged();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectGuildNameChanged();
             m.ObjectID = ObjectID;
             m.GuildName = GuildName;
             var bytes = m.ToByteArray();
@@ -2926,7 +2926,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GainExperience.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GainExperience.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Amount = m.Amount;
             ExtraExp = m.ExtraExp;
             SExp = m.SExp;
@@ -2934,7 +2934,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GainExperience();
+            var m = new Web_Mir2.Shared.Protocol.sc_GainExperience();
             m.Amount = Amount;
             m.ExtraExp = ExtraExp;
             m.SExp = SExp;
@@ -2956,7 +2956,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.LevelChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_LevelChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             MaxExperience = m.MaxExperience;
             Experience = m.Experience;
             Level = ((ushort)m.Level);
@@ -2964,7 +2964,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.LevelChanged();
+            var m = new Web_Mir2.Shared.Protocol.sc_LevelChanged();
             m.Level = ((int)Level);            m.Experience = Experience;            m.MaxExperience = MaxExperience;
 
 
@@ -2985,13 +2985,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectLeveled.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectLeveled.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectLeveled();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectLeveled();
             m.ObjectID = ObjectID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3011,7 +3011,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectHarvest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectHarvest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -3019,9 +3019,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectHarvest();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectHarvest();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3041,7 +3041,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectHarvested.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectHarvested.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -3049,9 +3049,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectHarvested();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectHarvested();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3083,7 +3083,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectNPC.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectNPC.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Name = m.Name;
             NameUI = m.NameUI;
@@ -3098,14 +3098,14 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectNPC();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectNPC();
             m.ObjectID = ObjectID;
             m.Name = Name;
             m.NameUI = NameUI;
             m.NameColour = ProtoBridge.ColorToUInt(NameColour);
             m.Image = ((int)Image);
             m.Colour = ProtoBridge.ColorToUInt(Colour);
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.ConfigIndex = ConfigIndex;
             m.QuestIDs.AddRange(QuestIDs.Select(x => x).ToList());
@@ -3126,13 +3126,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCResponse.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCResponse.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Page = m.Page.Select(x => x).ToList();
             OpenQuestPanel = m.OpenQuestPanel;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCResponse();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCResponse();
             m.Page.AddRange(Page.Select(x => x).ToList());
             m.OpenQuestPanel = OpenQuestPanel;
             var bytes = m.ToByteArray();
@@ -3148,12 +3148,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectHide.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectHide.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectHide();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectHide();
             m.ObjectID = ObjectID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3168,12 +3168,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectShow.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectShow.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectShow();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectShow();
             m.ObjectID = ObjectID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3188,12 +3188,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Poisoned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Poisoned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Poison = ((PoisonType)m.Poison);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Poisoned();
+            var m = new Web_Mir2.Shared.Protocol.sc_Poisoned();
             m.Poison = ((int)Poison);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3209,13 +3209,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectPoisoned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectPoisoned.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Poison = ((PoisonType)m.Poison);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectPoisoned();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectPoisoned();
             m.ObjectID = ObjectID;
             m.Poison = ((int)Poison);
             var bytes = m.ToByteArray();
@@ -3243,7 +3243,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MapChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MapChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             MiniMap = (ushort)m.MiniMap;
             BigMap = (ushort)m.BigMap;
             Music = (ushort)m.Music;
@@ -3258,12 +3258,12 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MapChanged();
+            var m = new Web_Mir2.Shared.Protocol.sc_MapChanged();
             m.MapIndex = MapIndex;
             m.FileName = FileName;
             m.Title = Title;
             m.Lights = ((int)Lights);
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.MapDarkLight = ((int)MapDarkLight);
             m.Weather = ((int)Weather);            m.MiniMap = ((int)MiniMap);
@@ -3284,13 +3284,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectTeleportOut.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectTeleportOut.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Type = ((byte)m.Type);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectTeleportOut();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectTeleportOut();
             m.ObjectID = ObjectID;
             m.Type = ((int)Type);
             var bytes = m.ToByteArray();
@@ -3307,13 +3307,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectTeleportIn.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectTeleportIn.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Type = ((byte)m.Type);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectTeleportIn();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectTeleportIn();
             m.ObjectID = ObjectID;
             m.Type = ((int)Type);
             var bytes = m.ToByteArray();
@@ -3327,11 +3327,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TeleportIn.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TeleportIn.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TeleportIn();
+            var m = new Web_Mir2.Shared.Protocol.sc_TeleportIn();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -3353,7 +3353,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCGoods.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCGoods.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             List = m.List.Select(x => ProtoBridge.FromProtoUserItem(x)).ToList();
             Rate = m.Rate;
             Type = ((PanelType)m.Type);
@@ -3363,7 +3363,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCGoods();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCGoods();
             m.List.AddRange(List.Select(x => ProtoBridge.ToProtoUserItem(x)).ToList());
             m.Rate = Rate;
             m.Type = ((int)Type);
@@ -3381,11 +3381,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCSell.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCSell.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCSell();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCSell();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -3398,12 +3398,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCRepair.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCRepair.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Rate = m.Rate;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCRepair();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCRepair();
             m.Rate = Rate;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3418,12 +3418,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCSRepair.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCSRepair.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Rate = m.Rate;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCSRepair();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCSRepair();
             m.Rate = Rate;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3440,13 +3440,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCRefine.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCRefine.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Rate = m.Rate;
             Refining = m.Refining;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCRefine();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCRefine();
             m.Rate = Rate;
             m.Refining = Refining;
             var bytes = m.ToByteArray();
@@ -3462,11 +3462,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCCheckRefine.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCCheckRefine.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCCheckRefine();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCCheckRefine();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -3481,12 +3481,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCCollectRefine.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCCollectRefine.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Success = m.Success;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCCollectRefine();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCCollectRefine();
             m.Success = Success;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3502,12 +3502,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCReplaceWedRing.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCReplaceWedRing.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Rate = m.Rate;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCReplaceWedRing();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCReplaceWedRing();
             m.Rate = Rate;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3521,11 +3521,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCStorage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCStorage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCStorage();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCStorage();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -3541,14 +3541,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SellItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SellItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             Count = ((ushort)m.Count);
             Success = m.Success;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SellItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_SellItem();
             m.UniqueID = UniqueID;
             m.Count = ((int)Count);
             m.Success = Success;
@@ -3565,12 +3565,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RepairItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RepairItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RepairItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_RepairItem();
             m.UniqueID = UniqueID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3586,14 +3586,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ItemRepaired.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ItemRepaired.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             CurrentDura = (ushort)m.CurrentDura;
             MaxDura = (ushort)m.MaxDura;
             UniqueID = m.UniqueID;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ItemRepaired();
+            var m = new Web_Mir2.Shared.Protocol.sc_ItemRepaired();
             m.UniqueID = UniqueID;            m.MaxDura = ((int)MaxDura);            m.CurrentDura = ((int)CurrentDura);
 
 
@@ -3612,13 +3612,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ItemSlotSizeChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ItemSlotSizeChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             SlotSize = m.SlotSize;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ItemSlotSizeChanged();
+            var m = new Web_Mir2.Shared.Protocol.sc_ItemSlotSizeChanged();
             m.UniqueID = UniqueID;
             m.SlotSize = SlotSize;
             var bytes = m.ToByteArray();
@@ -3636,13 +3636,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ItemSealChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ItemSealChanged.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             ExpiryDate = DateTime.FromBinary(m.ExpiryDate);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ItemSealChanged();
+            var m = new Web_Mir2.Shared.Protocol.sc_ItemSealChanged();
             m.UniqueID = UniqueID;
             m.ExpiryDate = ExpiryDate.ToBinary();
             var bytes = m.ToByteArray();
@@ -3662,13 +3662,13 @@ namespace ServerPackets
         public ClientMagic Magic;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NewMagic.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NewMagic.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Magic = ProtoBridge.FromProtoClientMagic(m.Magic);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NewMagic();
+            var m = new Web_Mir2.Shared.Protocol.sc_NewMagic();
             m.Magic = ProtoBridge.ToProtoClientMagic(Magic);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3685,13 +3685,13 @@ namespace ServerPackets
         public int PlaceId;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RemoveMagic.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RemoveMagic.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             PlaceId = m.PlaceId;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RemoveMagic();
+            var m = new Web_Mir2.Shared.Protocol.sc_RemoveMagic();
             m.PlaceId = PlaceId;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3713,7 +3713,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MagicLeveled.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MagicLeveled.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Spell = ((Spell)m.Spell);
             Level = ((byte)m.Level);
@@ -3722,7 +3722,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MagicLeveled();
+            var m = new Web_Mir2.Shared.Protocol.sc_MagicLeveled();
             m.ObjectID = ObjectID;
             m.Spell = ((int)Spell);
             m.Level = ((int)Level);
@@ -3747,7 +3747,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Magic.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Magic.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Spell = ((Spell)m.Spell);
             TargetID = m.TargetID;
             Target = new Point(m.Target.X, m.Target.Y);
@@ -3757,10 +3757,10 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Magic();
+            var m = new Web_Mir2.Shared.Protocol.sc_Magic();
             m.Spell = ((int)Spell);
             m.TargetID = TargetID;
-            m.Target = new Web_Mir2.Shared.Protocol.Models.Point { X = Target.X, Y = Target.Y };
+            m.Target = new Web_Mir2.Shared.Protocol.Point { X = Target.X, Y = Target.Y };
             m.Cast = Cast;
             m.Level = ((int)Level);
             m.SecondaryTargetIDs.AddRange(SecondaryTargetIDs.Select(x => x).ToList());
@@ -3779,14 +3779,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MagicDelay.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MagicDelay.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Spell = ((Spell)m.Spell);
             Delay = m.Delay;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MagicDelay();
+            var m = new Web_Mir2.Shared.Protocol.sc_MagicDelay();
             m.ObjectID = ObjectID;
             m.Spell = ((int)Spell);
             m.Delay = Delay;
@@ -3803,12 +3803,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MagicCast.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MagicCast.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Spell = ((Spell)m.Spell);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MagicCast();
+            var m = new Web_Mir2.Shared.Protocol.sc_MagicCast();
             m.Spell = ((int)Spell);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3834,7 +3834,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectMagic.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectMagic.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -3848,13 +3848,13 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectMagic();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectMagic();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.Spell = ((int)Spell);
             m.TargetID = TargetID;
-            m.Target = new Web_Mir2.Shared.Protocol.Models.Point { X = Target.X, Y = Target.Y };
+            m.Target = new Web_Mir2.Shared.Protocol.Point { X = Target.X, Y = Target.Y };
             m.Cast = Cast;
             m.Level = ((int)Level);
             m.SelfBroadcast = SelfBroadcast;
@@ -3879,7 +3879,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectEffect.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectEffect.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Effect = ((SpellEffect)m.Effect);
             EffectType = m.EffectType;
@@ -3888,7 +3888,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectEffect();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectEffect();
             m.ObjectID = ObjectID;
             m.Effect = ((int)Effect);
             m.EffectType = EffectType;
@@ -3910,14 +3910,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectProjectile.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectProjectile.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Spell = ((Spell)m.Spell);
             Source = m.Source;
             Destination = m.Destination;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectProjectile();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectProjectile();
             m.Spell = ((int)Spell);
             m.Source = Source;
             m.Destination = Destination;
@@ -3937,16 +3937,16 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RangeAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RangeAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             TargetID = m.TargetID;
             Target = new Point(m.Target.X, m.Target.Y);
             Spell = ((Spell)m.Spell);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RangeAttack();
+            var m = new Web_Mir2.Shared.Protocol.sc_RangeAttack();
             m.TargetID = TargetID;
-            m.Target = new Web_Mir2.Shared.Protocol.Models.Point { X = Target.X, Y = Target.Y };
+            m.Target = new Web_Mir2.Shared.Protocol.Point { X = Target.X, Y = Target.Y };
             m.Spell = ((int)Spell);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3967,15 +3967,15 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Pushed.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Pushed.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Pushed();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_Pushed();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -3995,7 +3995,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectPushed.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectPushed.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -4003,9 +4003,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectPushed();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectPushed();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4021,13 +4021,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectName.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectName.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectName();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectName();
             m.ObjectID = ObjectID;
             m.Name = Name;
             var bytes = m.ToByteArray();
@@ -4043,12 +4043,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserStorage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserStorage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Storage = new UserItem[m.StorageLength]; foreach (var slot in m.Storage) { if (slot.Slot >= 0 && slot.Slot < Storage.Length) Storage[slot.Slot] = ProtoBridge.FromProtoUserItem(slot.Item); }
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserStorage();            m.StorageLength = Storage == null ? 0 : Storage.Length; if (Storage != null) { for (int __i = 0; __i < Storage.Length; __i++) { if (Storage[__i] == null) continue; m.Storage.Add(new Web_Mir2.Shared.Protocol.Models.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Storage[__i]) }); } }
+            var m = new Web_Mir2.Shared.Protocol.sc_UserStorage();            m.StorageLength = Storage == null ? 0 : Storage.Length; if (Storage != null) { for (int __i = 0; __i < Storage.Length; __i++) { if (Storage[__i] == null) continue; m.Storage.Add(new Web_Mir2.Shared.Protocol.PUserItemSlot { Slot = __i, Item = ProtoBridge.ToProtoUserItem(Storage[__i]) }); } }
 
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4062,12 +4062,12 @@ namespace ServerPackets
         public bool AllowGroup;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SwitchGroup.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SwitchGroup.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             AllowGroup = m.AllowGroup;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SwitchGroup();
+            var m = new Web_Mir2.Shared.Protocol.sc_SwitchGroup();
             m.AllowGroup = AllowGroup;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4080,11 +4080,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DeleteGroup.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DeleteGroup.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DeleteGroup();
+            var m = new Web_Mir2.Shared.Protocol.sc_DeleteGroup();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -4097,12 +4097,12 @@ namespace ServerPackets
         public string Name = string.Empty;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DeleteMember.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DeleteMember.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DeleteMember();
+            var m = new Web_Mir2.Shared.Protocol.sc_DeleteMember();
             m.Name = Name;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4116,12 +4116,12 @@ namespace ServerPackets
         public string Name = string.Empty;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GroupInvite.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GroupInvite.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GroupInvite();
+            var m = new Web_Mir2.Shared.Protocol.sc_GroupInvite();
             m.Name = Name;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4135,12 +4135,12 @@ namespace ServerPackets
         public string Name = string.Empty;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.AddMember.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_AddMember.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.AddMember();
+            var m = new Web_Mir2.Shared.Protocol.sc_AddMember();
             m.Name = Name;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4156,13 +4156,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GroupMembersMap.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GroupMembersMap.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             PlayerName = m.PlayerName;
             PlayerMap = m.PlayerMap;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GroupMembersMap();
+            var m = new Web_Mir2.Shared.Protocol.sc_GroupMembersMap();
             m.PlayerName = PlayerName;
             m.PlayerMap = PlayerMap;
             var bytes = m.ToByteArray();
@@ -4179,15 +4179,15 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SendMemberLocation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SendMemberLocation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             MemberName = m.MemberName;
             MemberLocation = new Point(m.MemberLocation.X, m.MemberLocation.Y);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SendMemberLocation();
+            var m = new Web_Mir2.Shared.Protocol.sc_SendMemberLocation();
             m.MemberName = MemberName;
-            m.MemberLocation = new Web_Mir2.Shared.Protocol.Models.Point { X = MemberLocation.X, Y = MemberLocation.Y };
+            m.MemberLocation = new Web_Mir2.Shared.Protocol.Point { X = MemberLocation.X, Y = MemberLocation.Y };
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -4199,11 +4199,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Revived.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Revived.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Revived();
+            var m = new Web_Mir2.Shared.Protocol.sc_Revived();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -4217,13 +4217,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectRevived.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectRevived.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Effect = m.Effect;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectRevived();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectRevived();
             m.ObjectID = ObjectID;
             m.Effect = Effect;
             var bytes = m.ToByteArray();
@@ -4240,14 +4240,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SpellToggle.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SpellToggle.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Spell = ((Spell)m.Spell);
             CanUse = m.CanUse;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SpellToggle();
+            var m = new Web_Mir2.Shared.Protocol.sc_SpellToggle();
             m.ObjectID = ObjectID;
             m.Spell = ((int)Spell);
             m.CanUse = CanUse;
@@ -4265,7 +4265,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectHealth.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectHealth.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Percent = (byte)m.Percent;
             Expire = (byte)m.Expire;
@@ -4274,7 +4274,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectHealth();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectHealth();
             m.ObjectID = ObjectID;
             m.Percent = ((int)Percent);
             m.Expire = ((int)Expire);
@@ -4295,13 +4295,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectMana.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectMana.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Percent = ((byte)m.Percent);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectMana();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectMana();
             m.ObjectID = ObjectID;
             m.Percent = ((int)Percent);
             var bytes = m.ToByteArray();
@@ -4319,15 +4319,15 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MapEffect.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MapEffect.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
             Effect = ((SpellEffect)m.Effect);
             Value = ((byte)m.Value);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MapEffect();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_MapEffect();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Effect = ((int)Effect);
             m.Value = ((int)Value);
             var bytes = m.ToByteArray();
@@ -4346,13 +4346,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.AllowObserve.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_AllowObserve.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Allow = m.Allow;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.AllowObserve();
+            var m = new Web_Mir2.Shared.Protocol.sc_AllowObserve();
             m.Allow = Allow;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4377,7 +4377,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectRangeAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -4390,12 +4390,12 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectRangeAttack();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.TargetID = TargetID;
-            m.Target = new Web_Mir2.Shared.Protocol.Models.Point { X = Target.X, Y = Target.Y };
+            m.Target = new Web_Mir2.Shared.Protocol.Point { X = Target.X, Y = Target.Y };
             m.Type = ((int)Type);
             m.Spell = ((int)Spell);
             m.Level = ((int)Level);
@@ -4412,12 +4412,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.AddBuff.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_AddBuff.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Buff = ProtoBridge.FromProtoClientBuff(m.Buff);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.AddBuff();
+            var m = new Web_Mir2.Shared.Protocol.sc_AddBuff();
             m.Buff = ProtoBridge.ToProtoClientBuff(Buff);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4433,13 +4433,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RemoveBuff.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RemoveBuff.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Type = ((BuffType)m.Type);
             ObjectID = m.ObjectID;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RemoveBuff();
+            var m = new Web_Mir2.Shared.Protocol.sc_RemoveBuff();
             m.Type = ((int)Type);
             m.ObjectID = ObjectID;
             var bytes = m.ToByteArray();
@@ -4457,14 +4457,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.PauseBuff.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_PauseBuff.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Type = ((BuffType)m.Type);
             ObjectID = m.ObjectID;
             Paused = m.Paused;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.PauseBuff();
+            var m = new Web_Mir2.Shared.Protocol.sc_PauseBuff();
             m.Type = ((int)Type);
             m.ObjectID = ObjectID;
             m.Paused = Paused;
@@ -4482,13 +4482,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectHidden.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectHidden.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Hidden = m.Hidden;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectHidden();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectHidden();
             m.ObjectID = ObjectID;
             m.Hidden = Hidden;
             var bytes = m.ToByteArray();
@@ -4502,12 +4502,12 @@ namespace ServerPackets
         public UserItem Item;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RefreshItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RefreshItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Item = ProtoBridge.FromProtoUserItem(m.Item);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RefreshItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_RefreshItem();
             m.Item = ProtoBridge.ToProtoUserItem(Item);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4529,7 +4529,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectSpell.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectSpell.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Spell = ((Spell)m.Spell);
@@ -4539,9 +4539,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectSpell();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectSpell();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Spell = ((int)Spell);
             m.Direction = ((int)Direction);
             m.Param = Param;
@@ -4563,15 +4563,15 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserDash.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserDash.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserDash();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_UserDash();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4592,7 +4592,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectDash.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectDash.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -4600,9 +4600,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectDash();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectDash();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4622,15 +4622,15 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserDashFail.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserDashFail.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserDashFail();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_UserDashFail();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4651,7 +4651,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectDashFail.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectDashFail.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -4659,9 +4659,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectDashFail();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectDashFail();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4676,12 +4676,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RemoveDelayedExplosion.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RemoveDelayedExplosion.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RemoveDelayedExplosion();
+            var m = new Web_Mir2.Shared.Protocol.sc_RemoveDelayedExplosion();
             m.ObjectID = ObjectID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4695,11 +4695,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCConsign.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCConsign.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCConsign();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCConsign();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -4715,14 +4715,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCMarket.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCMarket.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Listings = m.Listings.Select(x => ProtoBridge.FromProtoClientAuction(x)).ToList();
             Pages = m.Pages;
             UserMode = m.UserMode;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCMarket();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCMarket();
             m.Listings.AddRange(Listings.Select(x => ProtoBridge.ToProtoClientAuction(x)).ToList());
             m.Pages = Pages;
             m.UserMode = UserMode;
@@ -4739,12 +4739,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCMarketPage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCMarketPage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Listings = m.Listings.Select(x => ProtoBridge.FromProtoClientAuction(x)).ToList();
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCMarketPage();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCMarketPage();
             m.Listings.AddRange(Listings.Select(x => ProtoBridge.ToProtoClientAuction(x)).ToList());
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4760,13 +4760,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildTerritoryPage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Listings = m.Listings.Select(x => ProtoBridge.FromProtoClientGTMap(x)).ToList();
             length = m.Length;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildTerritoryPage();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage();
             m.Listings.AddRange(Listings.Select(x => ProtoBridge.ToProtoClientGTMap(x)).ToList());
             m.Length = length;
             var bytes = m.ToByteArray();
@@ -4784,13 +4784,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ConsignItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ConsignItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             Success = m.Success;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ConsignItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_ConsignItem();
             m.UniqueID = UniqueID;
             m.Success = Success;
             var bytes = m.ToByteArray();
@@ -4818,12 +4818,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MarketFail.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MarketFail.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Reason = ((byte)m.Reason);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MarketFail();
+            var m = new Web_Mir2.Shared.Protocol.sc_MarketFail();
             m.Reason = ((int)Reason);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4838,12 +4838,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MarketSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MarketSuccess.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Message = m.Message;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MarketSuccess();
+            var m = new Web_Mir2.Shared.Protocol.sc_MarketSuccess();
             m.Message = Message;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4860,7 +4860,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectSitDown.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectSitDown.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -4868,9 +4868,9 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectSitDown();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectSitDown();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.Sitting = Sitting;
             var bytes = m.ToByteArray();
@@ -4885,12 +4885,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.InTrapRock.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_InTrapRock.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Trapped = m.Trapped;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.InTrapRock();
+            var m = new Web_Mir2.Shared.Protocol.sc_InTrapRock();
             m.Trapped = Trapped;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4908,13 +4908,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.BaseStatsInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_BaseStatsInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Stats = ProtoBridge.FromProtoBaseStats(m.Stats);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.BaseStatsInfo();
+            var m = new Web_Mir2.Shared.Protocol.sc_BaseStatsInfo();
             m.Stats = ProtoBridge.ToProtoBaseStats(Stats);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -4929,13 +4929,13 @@ namespace ServerPackets
         public string Name;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserName.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserName.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Id = m.Id;
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserName();
+            var m = new Web_Mir2.Shared.Protocol.sc_UserName();
             m.Id = Id;
             m.Name = Name;
             var bytes = m.ToByteArray();
@@ -4950,14 +4950,14 @@ namespace ServerPackets
         public UserItem Stats;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ChatItemStats.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ChatItemStats.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ChatItemId = m.ChatItemId;
             Stats = ProtoBridge.FromProtoUserItem(m.Stats);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ChatItemStats();
+            var m = new Web_Mir2.Shared.Protocol.sc_ChatItemStats();
             m.ChatItemId = ChatItemId;
             m.Stats = ProtoBridge.ToProtoUserItem(Stats);
             var bytes = m.ToByteArray();
@@ -4976,13 +4976,13 @@ namespace ServerPackets
         public List<string> notice = new List<string>();
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildNoticeChange.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildNoticeChange.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             update = m.Update;
             notice = m.Notice.Select(x => x).ToList();
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildNoticeChange();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildNoticeChange();
             m.Update = update;
             m.Notice.AddRange(notice.Select(x => x).ToList());
             var bytes = m.ToByteArray();
@@ -5003,7 +5003,7 @@ namespace ServerPackets
         public List<GuildRank> Ranks = new List<GuildRank>();
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildMemberChange.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildMemberChange.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
             Status = ((byte)m.Status);
             RankIndex = ((byte)m.RankIndex);
@@ -5011,7 +5011,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildMemberChange();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildMemberChange();
             m.Name = Name;
             m.Status = ((int)Status);
             m.RankIndex = ((int)RankIndex);
@@ -5045,7 +5045,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildStatus.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildStatus.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             GuildName = m.GuildName;
             GuildRankName = m.GuildRankName;
             Level = ((byte)m.Level);
@@ -5063,7 +5063,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildStatus();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildStatus();
             m.GuildName = GuildName;
             m.GuildRankName = GuildRankName;
             m.Level = ((int)Level);
@@ -5090,12 +5090,12 @@ namespace ServerPackets
         public string Name = string.Empty;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildInvite.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildInvite.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildInvite();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildInvite();
             m.Name = Name;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5109,12 +5109,12 @@ namespace ServerPackets
         public uint Amount = 0;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildExpGain.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildExpGain.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Amount = m.Amount;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildExpGain();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildExpGain();
             m.Amount = Amount;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5126,11 +5126,11 @@ namespace ServerPackets
         public override short Index { get { return (short)ServerPacketIds.GuildNameRequest; } }
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildNameRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildNameRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildNameRequest();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildNameRequest();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -5146,14 +5146,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildStorageGoldChange.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Amount = m.Amount;
             Type = ((byte)m.Type);
             Name = m.Name;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildStorageGoldChange();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange();
             m.Amount = Amount;
             m.Type = ((int)Type);
             m.Name = Name;
@@ -5172,7 +5172,7 @@ namespace ServerPackets
         public GuildStorageItem Item = null;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildStorageItemChange.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildStorageItemChange.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             User = m.User;
             Type = ((byte)m.Type);
             To = m.To;
@@ -5181,7 +5181,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildStorageItemChange();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildStorageItemChange();
             m.User = User;
             m.Type = ((int)Type);
             m.To = To;
@@ -5201,12 +5201,12 @@ namespace ServerPackets
         public GuildStorageItem[] Items;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildStorageList.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildStorageList.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Items = m.Items.Select(x => ProtoBridge.FromProtoGuildStorageItem(x)).ToArray();
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildStorageList();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildStorageList();
             m.Items.AddRange(Items.Select(x => ProtoBridge.ToProtoGuildStorageItem(x)).ToList());
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5219,11 +5219,11 @@ namespace ServerPackets
         public override short Index { get { return (short)ServerPacketIds.GuildRequestWar; } }
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildRequestWar.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildRequestWar.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildRequestWar();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildRequestWar();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -5237,12 +5237,12 @@ namespace ServerPackets
         public uint ObjectID;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DefaultNPC.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DefaultNPC.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DefaultNPC();
+            var m = new Web_Mir2.Shared.Protocol.sc_DefaultNPC();
             m.ObjectID = ObjectID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5258,12 +5258,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             NPCID = m.NPCID;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCUpdate();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCUpdate();
             m.NPCID = NPCID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5282,14 +5282,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCImageUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCImageUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Image = ((ushort)m.Image);
             Colour = ProtoBridge.ColorFromUInt(m.Colour);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCImageUpdate();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCImageUpdate();
             m.ObjectID = ObjectID;
             m.Image = ((int)Image);
             m.Colour = ProtoBridge.ColorToUInt(Colour);
@@ -5308,14 +5308,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MountUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MountUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             MountType = ((short)m.MountType);
             RidingMount = m.RidingMount;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MountUpdate();
+            var m = new Web_Mir2.Shared.Protocol.sc_MountUpdate();
             m.ObjectID = ObjectID;
             m.MountType = ((int)MountType);
             m.RidingMount = RidingMount;
@@ -5334,13 +5334,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TransformUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TransformUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             TransformType = ((short)m.TransformType);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TransformUpdate();
+            var m = new Web_Mir2.Shared.Protocol.sc_TransformUpdate();
             m.ObjectID = ObjectID;
             m.TransformType = ((int)TransformType);
             var bytes = m.ToByteArray();
@@ -5364,7 +5364,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.EquipSlotItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_EquipSlotItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Grid = ((MirGridType)m.Grid);
             UniqueID = m.UniqueID;
             To = m.To;
@@ -5374,7 +5374,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.EquipSlotItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_EquipSlotItem();
             m.Grid = ((int)Grid);
             m.UniqueID = UniqueID;
             m.To = To;
@@ -5399,7 +5399,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.FishingUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_FishingUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Fishing = m.Fishing;
             ProgressPercent = m.ProgressPercent;
@@ -5409,12 +5409,12 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.FishingUpdate();
+            var m = new Web_Mir2.Shared.Protocol.sc_FishingUpdate();
             m.ObjectID = ObjectID;
             m.Fishing = Fishing;
             m.ProgressPercent = ProgressPercent;
             m.ChancePercent = ChancePercent;
-            m.FishingPoint = new Web_Mir2.Shared.Protocol.Models.Point { X = FishingPoint.X, Y = FishingPoint.Y };
+            m.FishingPoint = new Web_Mir2.Shared.Protocol.Point { X = FishingPoint.X, Y = FishingPoint.Y };
             m.FoundFish = FoundFish;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5474,7 +5474,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ChangeQuest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ChangeQuest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Quest = ProtoBridge.FromProtoClientQuestProgress(m.Quest);
             QuestState = ((QuestState)m.QuestState);
             TrackQuest = m.TrackQuest;
@@ -5483,7 +5483,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ChangeQuest();
+            var m = new Web_Mir2.Shared.Protocol.sc_ChangeQuest();
             m.Quest = ProtoBridge.ToProtoClientQuestProgress(Quest);
             m.QuestState = ((int)QuestState);
             m.TrackQuest = TrackQuest;
@@ -5505,13 +5505,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.TrackQuest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_TrackQuest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             QuestIndex = m.QuestIndex;
             Track = m.Track;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.TrackQuest();
+            var m = new Web_Mir2.Shared.Protocol.sc_TrackQuest();
             m.QuestIndex = QuestIndex;
             m.Track = Track;
             var bytes = m.ToByteArray();
@@ -5531,12 +5531,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.CompleteQuest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_CompleteQuest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             CompletedQuests = m.CompletedQuests.Select(x => x).ToList();
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.CompleteQuest();
+            var m = new Web_Mir2.Shared.Protocol.sc_CompleteQuest();
             m.CompletedQuests.AddRange(CompletedQuests.Select(x => x).ToList());
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5556,13 +5556,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ShareQuest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ShareQuest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             QuestIndex = m.QuestIndex;
             SharerName = m.SharerName;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ShareQuest();
+            var m = new Web_Mir2.Shared.Protocol.sc_ShareQuest();
             m.QuestIndex = QuestIndex;
             m.SharerName = SharerName;
             var bytes = m.ToByteArray();
@@ -5583,13 +5583,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GainedQuestItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GainedQuestItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Item = ProtoBridge.FromProtoUserItem(m.Item);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GainedQuestItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_GainedQuestItem();
             m.Item = ProtoBridge.ToProtoUserItem(Item);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5609,14 +5609,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DeleteQuestItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DeleteQuestItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             Count = ((ushort)m.Count);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DeleteQuestItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_DeleteQuestItem();
             m.UniqueID = UniqueID;
             m.Count = ((int)Count);
             var bytes = m.ToByteArray();
@@ -5637,14 +5637,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GameShopInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GameShopInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Item = ProtoBridge.FromProtoPacketGameShopItem(m.Item);
             StockLevel = m.StockLevel;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GameShopInfo();
+            var m = new Web_Mir2.Shared.Protocol.sc_GameShopInfo();
             m.Item = ProtoBridge.ToProtoPacketGameShopItem(Item);
             m.StockLevel = StockLevel;
             var bytes = m.ToByteArray();
@@ -5665,14 +5665,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GameShopStock.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GameShopStock.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             GIndex = m.GIndex;
             StockLevel = m.StockLevel;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GameShopStock();
+            var m = new Web_Mir2.Shared.Protocol.sc_GameShopStock();
             m.GIndex = GIndex;
             m.StockLevel = StockLevel;
             var bytes = m.ToByteArray();
@@ -5687,11 +5687,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.CancelReincarnation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_CancelReincarnation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.CancelReincarnation();
+            var m = new Web_Mir2.Shared.Protocol.sc_CancelReincarnation();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -5705,12 +5705,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RequestReincarnation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RequestReincarnation.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RequestReincarnation();
+            var m = new Web_Mir2.Shared.Protocol.sc_RequestReincarnation();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -5731,15 +5731,15 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserBackStep.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserBackStep.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserBackStep();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_UserBackStep();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5762,7 +5762,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectBackStep.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectBackStep.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -5771,9 +5771,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectBackStep();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectBackStep();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.Distance = Distance;
             var bytes = m.ToByteArray();
@@ -5794,15 +5794,15 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserDashAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserDashAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserDashAttack();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_UserDashAttack();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5825,7 +5825,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectDashAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectDashAttack.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
@@ -5834,9 +5834,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectDashAttack();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectDashAttack();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             m.Distance = Distance;
             var bytes = m.ToByteArray();
@@ -5858,7 +5858,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UserAttackMove.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UserAttackMove.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
             Direction = ((MirDirection)m.Direction);
         }
@@ -5866,8 +5866,8 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UserAttackMove();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_UserAttackMove();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Direction = ((int)Direction);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5889,7 +5889,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.CombineItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_CombineItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             IDFrom = m.IDFrom;
             IDTo = m.IDTo;
             Grid = ((MirGridType)m.Grid);
@@ -5899,7 +5899,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.CombineItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_CombineItem();
             m.Grid = ((int)Grid);
             m.Success = Success;
             m.Destroy = Destroy;            m.IDFrom = IDFrom;
@@ -5922,13 +5922,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ItemUpgraded.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ItemUpgraded.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Item = ProtoBridge.FromProtoUserItem(m.Item);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ItemUpgraded();
+            var m = new Web_Mir2.Shared.Protocol.sc_ItemUpgraded();
             m.Item = ProtoBridge.ToProtoUserItem(Item);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -5946,14 +5946,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SetConcentration.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SetConcentration.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Enabled = m.Enabled;
             Interrupted = m.Interrupted;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SetConcentration();
+            var m = new Web_Mir2.Shared.Protocol.sc_SetConcentration();
             m.ObjectID = ObjectID;
             m.Enabled = Enabled;
             m.Interrupted = Interrupted;
@@ -5976,7 +5976,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SetElemental.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SetElemental.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Enabled = m.Enabled;
             Casted = m.Casted;
@@ -5986,7 +5986,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SetElemental();
+            var m = new Web_Mir2.Shared.Protocol.sc_SetElemental();
             m.ObjectID = ObjectID;
             m.Enabled = Enabled;
             m.Casted = Casted;
@@ -6012,7 +6012,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectDeco.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectDeco.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Location = new Point(m.Location.X, m.Location.Y);
             Image = m.Image;
@@ -6020,9 +6020,9 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectDeco();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectDeco();
             m.ObjectID = ObjectID;
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             m.Image = Image;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6037,13 +6037,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectSneaking.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectSneaking.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             SneakingActive = m.SneakingActive;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectSneaking();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectSneaking();
             m.ObjectID = ObjectID;
             m.SneakingActive = SneakingActive;
             var bytes = m.ToByteArray();
@@ -6061,13 +6061,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ObjectLevelEffects.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ObjectLevelEffects.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             LevelEffects = ((LevelEffects)m.LevelEffects);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ObjectLevelEffects();
+            var m = new Web_Mir2.Shared.Protocol.sc_ObjectLevelEffects();
             m.ObjectID = ObjectID;
             m.LevelEffects = ((int)LevelEffects);
             var bytes = m.ToByteArray();
@@ -6086,14 +6086,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SetBindingShot.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SetBindingShot.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
             Enabled = m.Enabled;
             Value = m.Value;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SetBindingShot();
+            var m = new Web_Mir2.Shared.Protocol.sc_SetBindingShot();
             m.ObjectID = ObjectID;
             m.Enabled = Enabled;
             m.Value = Value;
@@ -6112,13 +6112,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SendOutputMessage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SendOutputMessage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Message = m.Message;
             Type = ((OutputMessageType)m.Type);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SendOutputMessage();
+            var m = new Web_Mir2.Shared.Protocol.sc_SendOutputMessage();
             m.Message = Message;
             m.Type = ((int)Type);
             var bytes = m.ToByteArray();
@@ -6132,11 +6132,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCAwakening.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCAwakening.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCAwakening();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCAwakening();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -6148,11 +6148,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCDisassemble.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCDisassemble.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCDisassemble();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCDisassemble();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -6164,11 +6164,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCDowngrade.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCDowngrade.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCDowngrade();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCDowngrade();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -6180,11 +6180,11 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCReset.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCReset.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCReset();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCReset();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -6199,12 +6199,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.AwakeningNeedMaterials.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_AwakeningNeedMaterials.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             MaterialsCount = m.MaterialsCount.ToByteArray();
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.AwakeningNeedMaterials();
+            var m = new Web_Mir2.Shared.Protocol.sc_AwakeningNeedMaterials();
             m.MaterialsCount = Google.Protobuf.ByteString.CopyFrom(MaterialsCount);
 
             var bytes = m.ToByteArray();
@@ -6222,13 +6222,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.AwakeningLockedItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_AwakeningLockedItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             Locked = m.Locked;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.AwakeningLockedItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_AwakeningLockedItem();
             m.UniqueID = UniqueID;
             m.Locked = Locked;
             var bytes = m.ToByteArray();
@@ -6246,13 +6246,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Awakening.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Awakening.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             result = m.Result;
             removeID = m.RemoveID;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Awakening();
+            var m = new Web_Mir2.Shared.Protocol.sc_Awakening();
             m.Result = result;
             m.RemoveID = removeID;
             var bytes = m.ToByteArray();
@@ -6272,13 +6272,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ReceiveMail.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ReceiveMail.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Mail = m.Mail.Select(x => ProtoBridge.FromProtoClientMail(x)).ToList();
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ReceiveMail();
+            var m = new Web_Mir2.Shared.Protocol.sc_ReceiveMail();
             m.Mail.AddRange(Mail.Select(x => ProtoBridge.ToProtoClientMail(x)).ToList());
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6294,13 +6294,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MailLockedItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MailLockedItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             UniqueID = m.UniqueID;
             Locked = m.Locked;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MailLockedItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_MailLockedItem();
             m.UniqueID = UniqueID;
             m.Locked = Locked;
             var bytes = m.ToByteArray();
@@ -6320,13 +6320,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MailSent.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MailSent.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((sbyte)m.Result);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MailSent();
+            var m = new Web_Mir2.Shared.Protocol.sc_MailSent();
             m.Result = ((int)Result);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6343,12 +6343,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MailSendRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MailSendRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MailSendRequest();
+            var m = new Web_Mir2.Shared.Protocol.sc_MailSendRequest();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -6366,13 +6366,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ParcelCollected.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ParcelCollected.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Result = ((sbyte)m.Result);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ParcelCollected();
+            var m = new Web_Mir2.Shared.Protocol.sc_ParcelCollected();
             m.Result = ((int)Result);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6391,13 +6391,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MailCost.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MailCost.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Cost = m.Cost;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MailCost();
+            var m = new Web_Mir2.Shared.Protocol.sc_MailCost();
             m.Cost = Cost;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6413,12 +6413,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ResizeInventory.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ResizeInventory.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Size = m.Size;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ResizeInventory();
+            var m = new Web_Mir2.Shared.Protocol.sc_ResizeInventory();
             m.Size = Size;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6436,14 +6436,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ResizeStorage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ResizeStorage.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Size = m.Size;
             HasExpandedStorage = m.HasExpandedStorage;
             ExpiryTime = DateTime.FromBinary(m.ExpiryTime);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ResizeStorage();
+            var m = new Web_Mir2.Shared.Protocol.sc_ResizeStorage();
             m.Size = Size;
             m.HasExpandedStorage = HasExpandedStorage;
             m.ExpiryTime = ExpiryTime.ToBinary();
@@ -6463,13 +6463,13 @@ namespace ServerPackets
         public ClientIntelligentCreature Creature;
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NewIntelligentCreature.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NewIntelligentCreature.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Creature = ProtoBridge.FromProtoClientIntelligentCreature(m.Creature);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NewIntelligentCreature();
+            var m = new Web_Mir2.Shared.Protocol.sc_NewIntelligentCreature();
             m.Creature = ProtoBridge.ToProtoClientIntelligentCreature(Creature);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6490,7 +6490,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UpdateIntelligentCreatureList.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UpdateIntelligentCreatureList.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             CreatureList = m.CreatureList.Select(x => ProtoBridge.FromProtoClientIntelligentCreature(x)).ToList();
             CreatureSummoned = m.CreatureSummoned;
             SummonedCreatureType = ((IntelligentCreatureType)m.SummonedCreatureType);
@@ -6499,7 +6499,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UpdateIntelligentCreatureList();
+            var m = new Web_Mir2.Shared.Protocol.sc_UpdateIntelligentCreatureList();
             m.CreatureList.AddRange(CreatureList.Select(x => ProtoBridge.ToProtoClientIntelligentCreature(x)).ToList());
             m.CreatureSummoned = CreatureSummoned;
             m.SummonedCreatureType = ((int)SummonedCreatureType);
@@ -6519,12 +6519,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.IntelligentCreatureEnableRename.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_IntelligentCreatureEnableRename.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.IntelligentCreatureEnableRename();
+            var m = new Web_Mir2.Shared.Protocol.sc_IntelligentCreatureEnableRename();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -6542,13 +6542,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.IntelligentCreaturePickup.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_IntelligentCreaturePickup.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             ObjectID = m.ObjectID;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.IntelligentCreaturePickup();
+            var m = new Web_Mir2.Shared.Protocol.sc_IntelligentCreaturePickup();
             m.ObjectID = ObjectID;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6566,14 +6566,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCPearlGoods.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCPearlGoods.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             List = m.List.Select(x => ProtoBridge.FromProtoUserItem(x)).ToList();
             Rate = m.Rate;
             Type = ((PanelType)m.Type);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCPearlGoods();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCPearlGoods();
             m.List.AddRange(List.Select(x => ProtoBridge.ToProtoUserItem(x)).ToList());
             m.Rate = Rate;
             m.Type = ((int)Type);
@@ -6594,13 +6594,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.FriendUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_FriendUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Friends = m.Friends.Select(x => ProtoBridge.FromProtoClientFriend(x)).ToList();
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.FriendUpdate();
+            var m = new Web_Mir2.Shared.Protocol.sc_FriendUpdate();
             m.Friends.AddRange(Friends.Select(x => ProtoBridge.ToProtoClientFriend(x)).ToList());
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6618,14 +6618,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GuildBuffList.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GuildBuffList.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Remove = ((byte)m.Remove);
             ActiveBuffs = m.ActiveBuffs.Select(x => ProtoBridge.FromProtoGuildBuff(x)).ToList();
             GuildBuffs = m.GuildBuffs.Select(x => ProtoBridge.FromProtoGuildBuffInfo(x)).ToList();
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GuildBuffList();
+            var m = new Web_Mir2.Shared.Protocol.sc_GuildBuffList();
             m.Remove = ((int)Remove);
             m.ActiveBuffs.AddRange(ActiveBuffs.Select(x => ProtoBridge.ToProtoGuildBuff(x)).ToList());
             m.GuildBuffs.AddRange(GuildBuffs.Select(x => ProtoBridge.ToProtoGuildBuffInfo(x)).ToList());
@@ -6648,7 +6648,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.LoverUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_LoverUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
             Date = DateTime.FromBinary(m.Date);
             MapName = m.MapName;
@@ -6657,7 +6657,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.LoverUpdate();
+            var m = new Web_Mir2.Shared.Protocol.sc_LoverUpdate();
             m.Name = Name;
             m.Date = Date.ToBinary();
             m.MapName = MapName;
@@ -6682,7 +6682,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.MentorUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_MentorUpdate.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
             Level = ((ushort)m.Level);
             Online = m.Online;
@@ -6691,7 +6691,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.MentorUpdate();
+            var m = new Web_Mir2.Shared.Protocol.sc_MentorUpdate();
             m.Name = Name;
             m.Level = ((int)Level);
             m.Online = Online;
@@ -6711,13 +6711,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NPCRequestInput.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NPCRequestInput.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             NPCID = m.NPCID;
             PageName = m.PageName;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NPCRequestInput();
+            var m = new Web_Mir2.Shared.Protocol.sc_NPCRequestInput();
             m.NPCID = NPCID;
             m.PageName = PageName;
             var bytes = m.ToByteArray();
@@ -6742,7 +6742,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Rankings.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Rankings.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             RankType = ((byte)m.RankType);
             MyRank = m.MyRank;
             ListingDetails = m.ListingDetails.Select(x => ProtoBridge.FromProtoRankCharacterInfo(x)).ToList();
@@ -6751,7 +6751,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Rankings();
+            var m = new Web_Mir2.Shared.Protocol.sc_Rankings();
             m.RankType = ((int)RankType);
             m.MyRank = MyRank;
             m.ListingDetails.AddRange(ListingDetails.Select(x => ProtoBridge.ToProtoRankCharacterInfo(x)).ToList());
@@ -6772,13 +6772,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Opendoor.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Opendoor.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Close = m.Close;
             DoorIndex = ((byte)m.DoorIndex);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Opendoor();
+            var m = new Web_Mir2.Shared.Protocol.sc_Opendoor();
             m.Close = Close;
             m.DoorIndex = ((int)DoorIndex);
             var bytes = m.ToByteArray();
@@ -6798,12 +6798,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.GetRentedItems.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_GetRentedItems.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             RentedItems = m.RentedItems.Select(x => ProtoBridge.FromProtoItemRentalInformation(x)).ToList();
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.GetRentedItems();
+            var m = new Web_Mir2.Shared.Protocol.sc_GetRentedItems();
             m.RentedItems.AddRange(RentedItems.Select(x => ProtoBridge.ToProtoItemRentalInformation(x)).ToList());
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6820,14 +6820,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ItemRentalRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ItemRentalRequest.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Name = m.Name;
             Renting = m.Renting;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ItemRentalRequest();
+            var m = new Web_Mir2.Shared.Protocol.sc_ItemRentalRequest();
             m.Name = Name;
             m.Renting = Renting;
             var bytes = m.ToByteArray();
@@ -6847,13 +6847,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ItemRentalFee.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ItemRentalFee.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Amount = m.Amount;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ItemRentalFee();
+            var m = new Web_Mir2.Shared.Protocol.sc_ItemRentalFee();
             m.Amount = Amount;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6872,13 +6872,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ItemRentalPeriod.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ItemRentalPeriod.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Days = m.Days;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ItemRentalPeriod();
+            var m = new Web_Mir2.Shared.Protocol.sc_ItemRentalPeriod();
             m.Days = Days;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -6898,7 +6898,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.DepositRentalItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_DepositRentalItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             To = m.To;
             From = m.From;
             Success = m.Success;
@@ -6906,7 +6906,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.DepositRentalItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_DepositRentalItem();
             m.Success = Success;            m.From = From;            m.To = To;
 
 
@@ -6928,7 +6928,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.RetrieveRentalItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_RetrieveRentalItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             To = m.To;
             From = m.From;
             Success = m.Success;
@@ -6936,7 +6936,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.RetrieveRentalItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_RetrieveRentalItem();
             m.Success = Success;            m.From = From;            m.To = To;
 
 
@@ -6958,14 +6958,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UpdateRentalItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UpdateRentalItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             HasData = m.HasData;
             LoanItem = ProtoBridge.FromProtoUserItem(m.LoanItem);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UpdateRentalItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_UpdateRentalItem();
             m.HasData = HasData;
             m.LoanItem = ProtoBridge.ToProtoUserItem(LoanItem);
             var bytes = m.ToByteArray();
@@ -6983,12 +6983,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.CancelItemRental.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_CancelItemRental.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.CancelItemRental();
+            var m = new Web_Mir2.Shared.Protocol.sc_CancelItemRental();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -7008,7 +7008,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ItemRentalLock.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ItemRentalLock.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Success = m.Success;
             GoldLocked = m.GoldLocked;
             ItemLocked = m.ItemLocked;
@@ -7016,7 +7016,7 @@ namespace ServerPackets
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ItemRentalLock();
+            var m = new Web_Mir2.Shared.Protocol.sc_ItemRentalLock();
             m.Success = Success;
             m.GoldLocked = GoldLocked;
             m.ItemLocked = ItemLocked;
@@ -7038,14 +7038,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ItemRentalPartnerLock.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ItemRentalPartnerLock.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             GoldLocked = m.GoldLocked;
             ItemLocked = m.ItemLocked;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ItemRentalPartnerLock();
+            var m = new Web_Mir2.Shared.Protocol.sc_ItemRentalPartnerLock();
             m.GoldLocked = GoldLocked;
             m.ItemLocked = ItemLocked;
             var bytes = m.ToByteArray();
@@ -7063,12 +7063,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.CanConfirmItemRental.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_CanConfirmItemRental.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.CanConfirmItemRental();
+            var m = new Web_Mir2.Shared.Protocol.sc_CanConfirmItemRental();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -7084,12 +7084,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ConfirmItemRental.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ConfirmItemRental.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ConfirmItemRental();
+            var m = new Web_Mir2.Shared.Protocol.sc_ConfirmItemRental();
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);
@@ -7108,13 +7108,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.NewRecipeInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_NewRecipeInfo.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Info = ProtoBridge.FromProtoClientRecipeInfo(m.Info);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.NewRecipeInfo();
+            var m = new Web_Mir2.Shared.Protocol.sc_NewRecipeInfo();
             m.Info = ProtoBridge.ToProtoClientRecipeInfo(Info);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -7129,12 +7129,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.CraftItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_CraftItem.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Success = m.Success;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.CraftItem();
+            var m = new Web_Mir2.Shared.Protocol.sc_CraftItem();
             m.Success = Success;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -7154,13 +7154,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.OpenBrowser.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_OpenBrowser.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Url = m.Url;
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.OpenBrowser();
+            var m = new Web_Mir2.Shared.Protocol.sc_OpenBrowser();
             m.Url = Url;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -7178,12 +7178,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.PlaySound.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_PlaySound.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Sound = m.Sound;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.PlaySound();
+            var m = new Web_Mir2.Shared.Protocol.sc_PlaySound();
             m.Sound = Sound;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -7201,14 +7201,14 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SetTimer.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SetTimer.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Key = m.Key;
             Type = ((byte)m.Type);
             Seconds = m.Seconds;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SetTimer();
+            var m = new Web_Mir2.Shared.Protocol.sc_SetTimer();
             m.Key = Key;
             m.Type = ((int)Type);
             m.Seconds = Seconds;
@@ -7226,12 +7226,12 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.ExpireTimer.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_ExpireTimer.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Key = m.Key;
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.ExpireTimer();
+            var m = new Web_Mir2.Shared.Protocol.sc_ExpireTimer();
             m.Key = Key;
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -7250,13 +7250,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.UpdateNotice.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_UpdateNotice.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Notice = ProtoBridge.FromProtoNotice(m.Notice);
         }
 
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.UpdateNotice();
+            var m = new Web_Mir2.Shared.Protocol.sc_UpdateNotice();
             m.Notice = ProtoBridge.ToProtoNotice(Notice);
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
@@ -7275,7 +7275,7 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.Roll.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_Roll.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Type = m.Type;
             Page = m.Page;
             Result = m.Result;
@@ -7283,7 +7283,7 @@ namespace ServerPackets
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.Roll();
+            var m = new Web_Mir2.Shared.Protocol.sc_Roll();
             m.Type = Type;
             m.Page = Page;
             m.Result = Result;
@@ -7303,13 +7303,13 @@ namespace ServerPackets
 
         protected override void ReadPacket(BinaryReader reader)
         {
-            var m = Web_Mir2.Shared.Protocol.Server.SetCompass.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
+            var m = Web_Mir2.Shared.Protocol.sc_SetCompass.Parser.ParseFrom(reader.ReadBytes(reader.ReadInt32()));
             Location = new Point(m.Location.X, m.Location.Y);
         }
         protected override void WritePacket(BinaryWriter writer)
         {
-            var m = new Web_Mir2.Shared.Protocol.Server.SetCompass();
-            m.Location = new Web_Mir2.Shared.Protocol.Models.Point { X = Location.X, Y = Location.Y };
+            var m = new Web_Mir2.Shared.Protocol.sc_SetCompass();
+            m.Location = new Web_Mir2.Shared.Protocol.Point { X = Location.X, Y = Location.Y };
             var bytes = m.ToByteArray();
             writer.Write(bytes.Length);
             writer.Write(bytes);

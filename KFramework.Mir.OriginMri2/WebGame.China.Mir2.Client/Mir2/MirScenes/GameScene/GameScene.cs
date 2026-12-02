@@ -3,8 +3,6 @@ using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirScenes.Dialogs;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
@@ -29,7 +27,7 @@ namespace Client.MirScenes
         public const long CommonCDDuration = 850;
 
         // 服务端 HumanObject.MoveDelay = 600ms：两次成功走/跑之间的最小间隔。
-        // 客户端必须在收到 S.UserLocation 后按这个节奏解锁，否则会提前预测下一步被服务端拒绝。
+        // 客户端必须在收到 global::Web_Mir2.Shared.Protocol.sc_UserLocation 后按这个节奏解锁，否则会提前预测下一步被服务端拒绝。
         public const long ServerMoveDelay = 600;
 
         public static long CommonCDEnd;
@@ -218,9 +216,9 @@ namespace Client.MirScenes
             NPCTeleporterDialog = new NPCTeleporterDialog { Parent = this, Visible = false };
             NPCTeleporterDialog.OnTeleport += d =>
             {
-                // 复用原有 C.CallNPC 协议：Key="@deliver:<deliverId>"（对齐原始传奇 send1(deliverId)）。
+                // 复用原有 global::Web_Mir2.Shared.Protocol.cs_CallNPC 协议：Key="@deliver:<deliverId>"（对齐原始传奇 send1(deliverId)）。
                 // 服务端 Player.CallNPC 识别该前缀后按 3config.deliver 表结算传送，不依赖 NPC 脚本页。
-                Network.Enqueue(new C.CallNPC { ObjectID = NPCTeleporterDialog.CurrentNPCID, Key = "@deliver:" + d.Id });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CallNPC { ObjectID = NPCTeleporterDialog.CurrentNPCID, Key = "@deliver:" + d.Id });
                 NPCTeleporterDialog.Hide();
             };
             NPCGoodsDialog = new NPCGoodsDialog(PanelType.Buy) { Parent = this, Visible = false };

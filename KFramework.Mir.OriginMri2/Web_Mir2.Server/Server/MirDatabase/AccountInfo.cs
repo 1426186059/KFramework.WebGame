@@ -1,8 +1,6 @@
 using Server.MirNetwork;
 using Server.MirEnvir;
 using Server.Utils;
-using C = ClientPackets;
-
 namespace Server.MirDatabase
 {
     public class AccountInfo
@@ -81,7 +79,7 @@ namespace Server.MirDatabase
 
         }
 
-        public AccountInfo(C.NewAccount p)
+        public AccountInfo(global::Web_Mir2.Shared.Protocol.cs_NewAccount p)
         {
             AccountID = p.AccountID;
 
@@ -91,7 +89,7 @@ namespace Server.MirDatabase
             SecretAnswer = p.SecretAnswer;
             EMailAddress = p.EMailAddress;
 
-            BirthDate = p.BirthDate;
+            BirthDate = System.DateTime.FromBinary(p.BirthDate);
             CreationDate = Envir.Now;
         }
         public AccountInfo(BinaryReader reader)

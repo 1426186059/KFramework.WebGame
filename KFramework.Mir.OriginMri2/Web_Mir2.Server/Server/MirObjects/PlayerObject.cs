@@ -1,10 +1,8 @@
 // partial 主文件：PlayerObject 字段与类型头，方法按功能拆到同名 partial 文件。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -99,7 +97,7 @@ namespace Server.MirObjects
         public NPCPage NPCPage;
         public Dictionary<NPCSegment, bool> NPCSuccess = new Dictionary<NPCSegment, bool>();
         public bool NPCDelayed;
-        // 原始传奇 checknpcTaskDialog：任务追踪点击 NPC 时置位，下一次 S.NPCResponse 消费它，
+        // 原始传奇 checknpcTaskDialog：任务追踪点击 NPC 时置位，下一次 global::Web_Mir2.Shared.Protocol.sc_NPCResponse 消费它，
         // 让客户端弹「NPC 任务面板」而非普通对话面板。一次性标记，发完即清。
         public bool OpenQuestPanelOnNextNPCResponse;
         public List<string> NPCSpeech = new List<string>();

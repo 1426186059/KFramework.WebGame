@@ -3,8 +3,6 @@ using Client.MirGraphics;
 using Client.MirScenes;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using S = ServerPackets;
-
 namespace Client.MirObjects
 {
     partial class MonsterObject : MapObject
@@ -84,11 +82,11 @@ namespace Client.MirObjects
 
         public MonsterObject(uint objectID) : base(objectID) { }
 
-        public void Load(S.ObjectMonster info, bool update = false)
+        public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectMonster info, bool update = false)
         {
             Name = info.Name;
-            NameColour = info.NameColour;
-            BaseImage = info.Image;
+            NameColour = KFramework.MonoGame.Color.FromArgb(info.NameColour);
+            BaseImage = (Monster)(info.Image);
 
             // 服务器下发的 Image 是原始传奇页游 model 号（1083~65535），不是 Crystal .Lib 图集编号。
             // 保留原值，改由 Mir2OriginObjectLibrary 按 model/动作/方向加载 CDN 独立图集；
@@ -107,30 +105,30 @@ namespace Client.MirObjects
 
             OldNameColor = NameColour;
 
-            CurrentLocation = info.Location;
-            MapLocation = info.Location;
+            CurrentLocation = (info.Location).ToDrawingPoint();
+            MapLocation = (info.Location).ToDrawingPoint();
             if (!update) GameScene.Scene.MapControl.AddObject(this);
 
-            Effect = info.Effect;
-            AI = info.AI;
+            Effect = (byte)(info.Effect);
+            AI = (byte)(info.AI);
             Light = info.Light;
 
-            Direction = info.Direction;
+            Direction = (MirDirection)(info.Direction);
             Dead = info.Dead;
-            Poison = info.Poison;
+            Poison = (PoisonType)(info.Poison);
             Skeleton = info.Skeleton;
             Hidden = info.Hidden;
             ShockTime = CMain.Time + info.ShockTime;
             BindingShotCenter = info.BindingShotCenter;
 
             MasterObjectId = info.MasterObjectId;
-            Rarity = info.Rarity;
+            Rarity = (MonsterType)(info.Rarity);
 
             if (MasterObjectId == 0 && Rarity != MonsterType.Normal)
             {
                 Name = $"{Rarity.ToLocalizedString()}_{Name}";
             }
-            Buffs = info.Buffs;
+            Buffs = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(info.Buffs, e => (BuffType)e));
 
             if (Stage != info.ExtraByte)
             {
@@ -170,7 +168,7 @@ namespace Client.MirObjects
                 }
             }
 
-            Stage = info.ExtraByte;
+            Stage = (byte)(info.ExtraByte);
 
             //Library
             if (_originModel > 0)

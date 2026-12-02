@@ -4,7 +4,6 @@ using Server.MirEnvir;
 using Server.MirNetwork;
 using Server.MirObjects.Monsters;
 using System.Numerics;
-using S = ServerPackets;
 using Server.MirDatabase;
 
 namespace Server.MirObjects
@@ -135,7 +134,7 @@ namespace Server.MirObjects
             get
             {
                 // 去掉 _stepCounter > 0 门槛：该状态会被 Turn/冲撞/超时反复重置，
-                // 客户端连续跑动中变向时总会出现一次 Run 被拒 → S.UserLocation 回拉卡顿。
+                // 客户端连续跑动中变向时总会出现一次 Run 被拒 → global::Web_Mir2.Shared.Protocol.sc_UserLocation 回拉卡顿。
                 // 节奏仍由 ActionTime(MoveDelay=600ms) 严格控制。
                 return !Dead && Envir.Time >= ActionTime && (!Sneaking || ActiveSwiftFeet) && !CurrentPoison.HasFlag(PoisonType.Paralysis) && !CurrentPoison.HasFlag(PoisonType.LRParalysis) && !CurrentPoison.HasFlag(PoisonType.Frozen);
             }
@@ -276,7 +275,7 @@ namespace Server.MirObjects
             if (FlamingSword && Envir.Time >= FlamingSwordTime)
             {
                 FlamingSword = false;
-                Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.烈火剑法, CanUse = false });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.烈火剑法), CanUse = false });
             }
 
             if (CounterAttack && Envir.Time >= CounterAttackTime)
@@ -349,7 +348,7 @@ namespace Server.MirObjects
                     if (item.CurrentDura == 0)
                     {
                         Info.Equipment[(int)EquipmentSlot.Torch] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                         RefreshStats();
                     }
                 }
@@ -364,7 +363,7 @@ namespace Server.MirObjects
                     item = Info.Equipment[i];
                     if (item == null || !item.DuraChanged) continue; // || item.Info.Type == ItemType.Mount
                     item.DuraChanged = false;
-                    Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
                 }
             }
 
@@ -463,11 +462,11 @@ namespace Server.MirObjects
                 if ((buff.ExpireTime > 0 || buff.StackType == BuffStackType.Infinite) && !buff.FlagForRemoval) continue;
 
                 Buffs.RemoveAt(i);
-                Enqueue(new S.RemoveBuff { Type = buff.Type, ObjectID = ObjectID });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RemoveBuff { Type = (int)(buff.Type), ObjectID = ObjectID });
 
                 if (buff.Info.Visible)
                 {
-                    Broadcast(new S.RemoveBuff { Type = buff.Type, ObjectID = ObjectID });
+                    Broadcast(new global::Web_Mir2.Shared.Protocol.sc_RemoveBuff { Type = (int)(buff.Type), ObjectID = ObjectID });
                 }
 
                 switch (buff.Type)
@@ -496,10 +495,10 @@ namespace Server.MirObjects
                         ActiveSwiftFeet = false;
                         break;
                     case BuffType.MagicShield:
-                        CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.MagicShieldDown }, CurrentLocation);
+                        CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.MagicShieldDown )}, CurrentLocation);
                         break;
                     case BuffType.ElementalBarrier:
-                        CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.ElementalBarrierDown }, CurrentLocation);
+                        CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.ElementalBarrierDown )}, CurrentLocation);
                         break;
                 }
 
@@ -695,7 +694,7 @@ namespace Server.MirObjects
 
                         if (poison.PType == PoisonType.Bleeding)
                         {
-                            Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Bleeding, EffectType = 0 });
+                            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.Bleeding), EffectType = 0 });
                         }
 
                         PoisonDamage(-poison.Value, poison.Owner);
@@ -739,8 +738,8 @@ namespace Server.MirObjects
 
             if (type == CurrentPoison) return;
 
-            Enqueue(new S.Poisoned { Poison = type });
-            Broadcast(new S.ObjectPoisoned { ObjectID = ObjectID, Poison = type });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Poisoned { Poison = (int)(type )});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectPoisoned { ObjectID = ObjectID, Poison = (int)(type )});
 
             CurrentPoison = type;
         }
@@ -750,22 +749,22 @@ namespace Server.MirObjects
 
             if (ExplosionInflictedStage == 0)
             {
-                Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 0 });
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 0 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion), EffectType = 0 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion), EffectType = 0 });
                 return true;
             }
             if (ExplosionInflictedStage == 1)
             {
                 if (Envir.Time > ExplosionInflictedTime)
                     ExplosionInflictedTime = poison.TickTime + 3000;
-                Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 1 });
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 1 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion), EffectType = 1 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion), EffectType = 1 });
                 return true;
             }
             if (ExplosionInflictedStage == 2)
             {
-                Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 2 });
-                Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion, EffectType = 2 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion), EffectType = 2 });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion), EffectType = 2 });
                 if (poison.Owner != null)
                 {
                     switch (poison.Owner.Race)
@@ -795,7 +794,7 @@ namespace Server.MirObjects
                 if (item?.ExpireInfo?.ExpiryDate <= Envir.Now)
                 {
                     ReceiveChat(LanguageMgr.Get("ItemHasExpiredFromInventory", item.Info.FriendlyName), ChatType.System);
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                     Info.Inventory[i] = null;
                     continue;
                 }
@@ -814,7 +813,7 @@ namespace Server.MirObjects
                 if (item?.ExpireInfo?.ExpiryDate <= Envir.Now)
                 {
                     ReceiveChat(LanguageMgr.Get("EquipmentExpired", item.Info.FriendlyName), ChatType.System);
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                     Info.Equipment[i] = null;
                     continue;
                 }
@@ -834,7 +833,7 @@ namespace Server.MirObjects
                 if (item?.ExpireInfo?.ExpiryDate <= Envir.Now)
                 {
                     ReceiveChat(LanguageMgr.Get("ItemExpiredFromStorage", item.Info.FriendlyName), ChatType.System);
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                     Info.AccountInfo.Storage[i] = null;
                     continue;
                 }
@@ -861,7 +860,7 @@ namespace Server.MirObjects
             SetHP(Stats[Stat.HP]);
             SetMP(Stats[Stat.MP]);
             
-            Broadcast(new S.ObjectLeveled { ObjectID = ObjectID });          
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectLeveled { ObjectID = ObjectID });          
         }
         public virtual Color GetNameColour(HumanObject human)
         {
@@ -882,7 +881,7 @@ namespace Server.MirObjects
         }
         protected virtual void SendHealthChanged()
         {
-            Enqueue(new S.HealthChanged { HP = HP, MP = MP });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_HealthChanged { HP = HP, MP = MP });
             BroadcastHealthChange();
         }
         protected void SetMP(int amount)
@@ -992,7 +991,7 @@ namespace Server.MirObjects
             {
                 Stats[Stat.Luck]--;
                 item.AddedStats[Stat.Luck]--;
-                Enqueue(new S.RefreshItem { Item = item });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(item )});
 
                 message = LanguageMgr.Get("WeaponCurse");
                 chatType = ChatType.System;
@@ -1002,7 +1001,7 @@ namespace Server.MirObjects
             {
                 Stats[Stat.Luck]++;
                 item.AddedStats[Stat.Luck]++;
-                Enqueue(new S.RefreshItem { Item = item });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(item )});
 
                 message = LanguageMgr.Get("WeaponLuck");
                 chatType = ChatType.System;
@@ -1346,7 +1345,7 @@ namespace Server.MirObjects
         protected void ConsumeItem(UserItem item, byte cost)
         {
             item.Count -= cost;
-            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = cost });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = cost });
 
             if (item.Count != 0) return;
 
@@ -1421,7 +1420,7 @@ namespace Server.MirObjects
                         if (item.Info.Bind.HasFlag(BindMode.BreakOnDeath))
                         {
                             Info.Equipment[i] = null;
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                             ReceiveChat(LanguageMgr.Get("YourItemShatteredUponDeath", item.FriendlyName), ChatType.System);
                             Report?.ItemChanged(item, item.Count, 1);
                         }
@@ -1431,7 +1430,7 @@ namespace Server.MirObjects
                         if (item.Info.Set == ItemSet.Spirit)
                         {
                             Info.Equipment[i] = null;
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                             Report?.ItemChanged(item, item.Count, 1);
                         }
@@ -1454,7 +1453,7 @@ namespace Server.MirObjects
                         if (count == item.Count)
                             Info.Equipment[i] = null;
 
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = count });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = count });
                         item.Count -= count;
 
                         Report?.ItemChanged(item, count, 1);
@@ -1464,7 +1463,7 @@ namespace Server.MirObjects
                         if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                         {
                             Info.Equipment[i] = null;
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                             ReceiveChat(LanguageMgr.Get("YouDiedItemReturnedOwner", item.Info.FriendlyName), ChatType.System);
                             Report?.ItemMailed(item, 1, 1);
@@ -1486,7 +1485,7 @@ namespace Server.MirObjects
                         }
 
                         Info.Equipment[i] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                         Report?.ItemChanged(item, item.Count, 1);
                     }
@@ -1531,7 +1530,7 @@ namespace Server.MirObjects
                     if (count == item.Count)
                         Info.Inventory[i] = null;
 
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = count });
                     item.Count -= count;
 
                     Report?.ItemChanged(item, count, 1);
@@ -1541,7 +1540,7 @@ namespace Server.MirObjects
                     if (Envir.ReturnRentalItem(item, item.RentalInformation?.OwnerName, Info))
                     {
                         Info.Inventory[i] = null;
-                        Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                         ReceiveChat(LanguageMgr.Get("PlayerDiedItemReturnedOwner", item.Info), ChatType.System);
                         Report?.ItemMailed(item, 1, 1);
@@ -1559,7 +1558,7 @@ namespace Server.MirObjects
                         }
 
                     Info.Inventory[i] = null;
-                    Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                     Report?.ItemChanged(item, item.Count, 1);
                 }
@@ -1697,35 +1696,35 @@ namespace Server.MirObjects
             SetHP(hp);
 
             CurrentMap.RemoveObject(this);
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID });
 
             CurrentMap = CurrentMap;
             CurrentLocation = CurrentLocation;
 
             CurrentMap.AddObject(this);
 
-            Enqueue(new S.MapChanged
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MapChanged
             {
                 MapIndex = CurrentMap.Info.Index,
                 FileName = CurrentMap.Info.FileName,
                 Title = CurrentMap.Info.Title,
-                Weather = CurrentMap.Info.WeatherParticles,
+                Weather = (int)(CurrentMap.Info.WeatherParticles),
                 MiniMap = CurrentMap.Info.MiniMap,
                 BigMap = CurrentMap.Info.BigMap,
-                Lights = CurrentMap.Info.Light,
-                Location = CurrentLocation,
-                Direction = Direction,
+                Lights = (int)(CurrentMap.Info.Light),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 MapDarkLight = CurrentMap.Info.MapDarkLight,
                 Music = CurrentMap.Info.Music
             });
 
-            Enqueue(new S.Revived());
-            Broadcast(new S.ObjectRevived { ObjectID = ObjectID, Effect = effect });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Revived());
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRevived { ObjectID = ObjectID, Effect = effect });
         }
 
         protected virtual void SendBaseStats()
         {
-            Enqueue(new S.BaseStatsInfo { Stats = Settings.ClassBaseStats[(byte)Class] });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_BaseStatsInfo { Stats = ProtoBridge.ToProtoBaseStats(Settings.ClassBaseStats[(byte)Class] )});
         }
 
         #region Refresh Stats
@@ -2244,7 +2243,7 @@ namespace Server.MirObjects
                     if (!Info.Magics[i].IsTempSpell || Info.Magics[i].Spell != spelltype) continue;
 
                     Info.Magics.RemoveAt(i);
-                    Enqueue(new S.RemoveMagic { PlaceId = i });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RemoveMagic { PlaceId = i });
                 }
             }
         }
@@ -2307,7 +2306,7 @@ namespace Server.MirObjects
 
             if (Old_TransformType != TransformType)
             {
-                Broadcast(new S.TransformUpdate { ObjectID = ObjectID, TransformType = TransformType });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_TransformUpdate { ObjectID = ObjectID, TransformType = TransformType });
             }
         }
         public void BroadcastColourChange()
@@ -2320,7 +2319,7 @@ namespace Server.MirObjects
                 if (player == this) continue;
 
                 if (Functions.InRange(CurrentLocation, player.CurrentLocation, Globals.DataRange))
-                    player.Enqueue(new S.ObjectColourChanged { ObjectID = ObjectID, NameColour = player.GetNameColour(this) });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectColourChanged { ObjectID = ObjectID, NameColour = (uint)(player.GetNameColour(this) .ToArgb())});
             }
         }
         public virtual void GainExp(uint amount) { }
@@ -2385,7 +2384,7 @@ namespace Server.MirObjects
             if (!CanMove || !CanWalk)
             {
                 LogWalkReject("动作锁/状态", Functions.PointMove(CurrentLocation, dir, 1), dir);
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return false;
             }
 
@@ -2394,7 +2393,7 @@ namespace Server.MirObjects
             if (!CurrentMap.ValidPoint(location))
             {
                 LogWalkReject("越界/无效格", location, dir);
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return false;
             }
 
@@ -2418,7 +2417,7 @@ namespace Server.MirObjects
                     }
 
                     LogWalkReject($"格上对象 {ob.Race}#{ob.ObjectID}", location, dir);
-                    Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                     return false;
                 }
             }
@@ -2470,8 +2469,8 @@ namespace Server.MirObjects
             CellTime = Envir.Time + 500;
             ActionTime = Envir.Time + GetDelayTime(MoveDelay);          
             
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectWalk { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
             GetPlayerLocation();
 
             cell = CurrentMap.GetCell(CurrentLocation);
@@ -2494,7 +2493,7 @@ namespace Server.MirObjects
 
             if (!CanMove || !CanWalk || !CanRun)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return false;
             }
 
@@ -2525,7 +2524,7 @@ namespace Server.MirObjects
                 location = Functions.PointMove(CurrentLocation, dir, j);
                 if (!CurrentMap.ValidPoint(location))
                 {
-                    Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                     return false;
                 }
                 // 【门已移除】原 CheckDoorOpen 判定删除：原始传奇地图数据不含门信息。
@@ -2545,14 +2544,14 @@ namespace Server.MirObjects
                         else
                             if (!ob.Blocking || (CheckCellTime && ob.CellTime >= Envir.Time)) continue;
 
-                        Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                         return false;
                     }
                 }
                 if (CheckMovement(location)) return false;
             }
-            Enqueue(new S.UserLocation { Direction = dir, Location = location });
-            Broadcast(new S.ObjectRun { ObjectID = ObjectID, Direction = dir, Location = location });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(dir), Location = ProtoConv.PPoint(location )});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRun { ObjectID = ObjectID, Direction = (int)(dir), Location = ProtoConv.PPoint(location )});
 
             if (RidingMount && !Sneaking)
             {
@@ -2650,8 +2649,8 @@ namespace Server.MirObjects
 
                 Moved();
 
-                Enqueue(new S.Pushed { Direction = Direction, Location = CurrentLocation });
-                Broadcast(new S.ObjectPushed { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Pushed { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectPushed { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 GetPlayerLocation();
                 result++;
             }
@@ -2705,10 +2704,10 @@ namespace Server.MirObjects
                 
                 if (member.CurrentMap.Info.BigMap <= 0) continue;
                   
-                member.Enqueue(new S.SendMemberLocation { MemberName = Name, MemberLocation = CurrentLocation });
-                Enqueue(new S.SendMemberLocation { MemberName = member.Name, MemberLocation = member.CurrentLocation });
+                member.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SendMemberLocation { MemberName = Name, MemberLocation = ProtoConv.PPoint(CurrentLocation )});
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SendMemberLocation { MemberName = member.Name, MemberLocation = ProtoConv.PPoint(member.CurrentLocation )});
             }
-            Enqueue(new S.SendMemberLocation { MemberName = Name, MemberLocation = CurrentLocation });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SendMemberLocation { MemberName = Name, MemberLocation = ProtoConv.PPoint(CurrentLocation )});
         }
 
 
@@ -2755,7 +2754,7 @@ namespace Server.MirObjects
 
             Direction = dir;
 
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             MagicInfoRunItem magic;
             Spell spell = Spell.无;
@@ -2807,8 +2806,8 @@ namespace Server.MirObjects
             else
                 targetID = 0;
 
-            Enqueue(new S.RangeAttack { TargetID = targetID, Target = location, Spell = spell });
-            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = targetID, Target = location, Spell = spell });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RangeAttack { TargetID = targetID, Target = ProtoConv.PPoint(location), Spell = (int)(spell )});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), TargetID = targetID, Target = ProtoConv.PPoint(location), Spell = (int)(spell )});
 
             AttackTime = Envir.Time + AttackSpeed;
             ActionTime = Envir.Time + 550;
@@ -2826,7 +2825,7 @@ namespace Server.MirObjects
 
             if (!CanAttack)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return;
             }
 
@@ -2892,11 +2891,11 @@ namespace Server.MirObjects
                     {
                         // 授权只覆盖这一刀；用完立即回收，下一刀是否再次触发由服务端重新掷骰。
                         Slaying = false;
-                        Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.攻杀剑术, CanUse = false });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.攻杀剑术), CanUse = false });
                     }
-                    // 下一击技能（烈火/半月/刺杀/攻杀）走统一 C.UseSkill，服务端不会走通用 S.Magic 回包，
-                    // 必须显式发 S.MagicCast 通知客户端启动 CD，否则技能栏永远看不到冷却。
-                    Enqueue(new S.MagicCast { Spell = spell });
+                    // 下一击技能（烈火/半月/刺杀/攻杀）走统一 global::Web_Mir2.Shared.Protocol.cs_UseSkill，服务端不会走通用 global::Web_Mir2.Shared.Protocol.sc_Magic 回包，
+                    // 必须显式发 global::Web_Mir2.Shared.Protocol.sc_MagicCast 通知客户端启动 CD，否则技能栏永远看不到冷却。
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicCast { Spell = (int)(spell )});
                 }
                 else
                 {
@@ -2911,8 +2910,8 @@ namespace Server.MirObjects
             if (RidingMount) DecreaseMountLoyalty(3);
 
             // 表现层直接用这一刀最终生效的 spell（含服务端授权的攻杀）。
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell, Level = level });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(spell), Level = level });
 
             AttackTime = Envir.Time + AttackSpeed;
             ActionTime = Envir.Time + 550;
@@ -2920,7 +2919,7 @@ namespace Server.MirObjects
 
             // 随攻击施放的直线群攻技能（配置表 5config.skill action=0，战士近身无独立施法动作）：
             // 开天斩/逐日都是原地直线剑气，分别走 HeavenlySword/SlashingBurst；十步一杀才是突进(FlashDash)。
-            // 这里随 C.UseSkill 进来时复用同一套逻辑，随后 return，避免再走下面"前方 1 格单体"结算造成重复伤害。
+            // 这里随 global::Web_Mir2.Shared.Protocol.cs_UseSkill 进来时复用同一套逻辑，随后 return，避免再走下面"前方 1 格单体"结算造成重复伤害。
             // 合法性（已学/CD/MP）上面已按 spell 校验并扣蓝记 CD，此处只做伤害结算。
             if (spell == Spell.开天斩)
             {
@@ -3060,7 +3059,7 @@ namespace Server.MirObjects
                         damageFinal = magic.GetDamage(damageBase);
                         defence = DefenceType.ACAgility;
 
-                        S.ObjectEffect p = new S.ObjectEffect { ObjectID = ob.ObjectID, Effect = SpellEffect.MPEater, EffectType = ObjectID };
+                        global::Web_Mir2.Shared.Protocol.sc_ObjectEffect p = new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ob.ObjectID, Effect = (int)(SpellEffect.MPEater), EffectType = ObjectID };
                         CurrentMap.Broadcast(p, ob.CurrentLocation);
 
                         int addMp = 5 * (magic.Level + Stats[Stat.Accuracy] / 4);
@@ -3088,7 +3087,7 @@ namespace Server.MirObjects
                     {
                         damageFinal = magic.GetDamage(damageBase);
                         LevelMagic(magic);
-                        S.ObjectEffect ef = new S.ObjectEffect { ObjectID = ob.ObjectID, Effect = SpellEffect.Hemorrhage };
+                        global::Web_Mir2.Shared.Protocol.sc_ObjectEffect ef = new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ob.ObjectID, Effect = (int)(SpellEffect.Hemorrhage )};
 
                         CurrentMap.Broadcast(ef, ob.CurrentLocation);
 
@@ -3254,7 +3253,7 @@ namespace Server.MirObjects
                 if (!Info.Equipment[(int)EquipmentSlot.Weapon].Info.CanMine) return;
                 if (Info.Equipment[(int)EquipmentSlot.Weapon].CurrentDura <= 0)//Stop dura 0 working. use below if you wish to break the item.
                     /*{
-                        Enqueue(new S.DeleteItem { UniqueID = Info.Equipment[(int)EquipmentSlot.Weapon].UniqueID, Count = Info.Equipment[(int)EquipmentSlot.Weapon].Count });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = Info.Equipment[(int)EquipmentSlot.Weapon].UniqueID, Count = Info.Equipment[(int)EquipmentSlot.Weapon].Count });
                         Info.Equipment[(int)EquipmentSlot.Weapon] = null;
                         RefreshStats();*/
                     return;
@@ -3385,7 +3384,7 @@ namespace Server.MirObjects
             // 其他技能仍走 CanCast（ActionTime/SpellTime/控制状态）。
             if (spell != Spell.野蛮冲撞 && !CanCast)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return;
             }
 
@@ -3393,14 +3392,14 @@ namespace Server.MirObjects
 
             if (magic == null)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return;
             }
 
             // 未学技能（仅用于面板展示）不允许释放；Level 是 0 起的当前实际等级。
             if (!magic.IsLearned())
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return;
             }
 
@@ -3427,7 +3426,7 @@ namespace Server.MirObjects
 
             if (magic != null && Envir.Time < (magic.CastTime + delay))
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return;
             }
 
@@ -3435,14 +3434,14 @@ namespace Server.MirObjects
 
             if (cost > MP)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return;
             }
 
             // 必须选中目标的技能：未传目标时直接拒绝，不扣蓝、不进 CD、不广播施法。
             if (targetID == 0 && RequiresMagicTarget(magic))
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return;
             }
 
@@ -3467,7 +3466,7 @@ namespace Server.MirObjects
             if (target != null && target != this && castRange != 0 &&
                 Functions.InRange(CurrentLocation, target.CurrentLocation, castRange) == false)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return;
             }
 
@@ -3476,7 +3475,7 @@ namespace Server.MirObjects
 
             Direction = dir;
             if (spell != Spell.野蛮冲撞 && spell != Spell.无 && spell != Spell.十步一杀)
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             if (target != null && !target.Dead && target.IsAttackTarget(this) && !target.IsFriendlyTarget(this))
             {
@@ -3570,9 +3569,9 @@ namespace Server.MirObjects
                 case Spell.野蛮冲撞: // 野蛮冲撞
                     ShoulderDash(magic, target);
                     magic.CastTime = Envir.Time;  // 位移技能不走通用尾部，需在此记 CD 起始
-                    // 必须显式回 S.MagicCast：这个分支在通用尾部 return，否则客户端 CastTime 永远是 0，
+                    // 必须显式回 global::Web_Mir2.Shared.Protocol.sc_MagicCast：这个分支在通用尾部 return，否则客户端 CastTime 永远是 0，
                     // 按住技能键时每 100ms 会重新发起一次冲撞，表现为"自己自动冲撞"。
-                    Enqueue(new S.MagicCast { Spell = spell });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicCast { Spell = (int)(spell )});
                     return;
                 case Spell.地狱雷光: // 地狱雷光
                     ActionList.Add(new DelayedAction(DelayedType.Magic, Envir.Time + 500, magic, magic.GetPower(GetAttackPower(Stats[Stat.MinMC], Stats[Stat.MaxMC]) + 15)));
@@ -3647,8 +3646,8 @@ namespace Server.MirObjects
                 magic.CastTime = Envir.Time;
             }
 
-            Enqueue(new S.Magic { Spell = spell, TargetID = targetID, Target = location, Cast = cast, Level = level });
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = spell, TargetID = targetID, Target = location, Cast = cast, Level = level });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Magic { Spell = (int)(spell), TargetID = targetID, Target = ProtoConv.PPoint(location), Cast = cast, Level = level });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(spell), TargetID = targetID, Target = ProtoConv.PPoint(location), Cast = cast, Level = level });
         }
 
         #region Elemental System
@@ -3668,8 +3667,8 @@ namespace Server.MirObjects
         }
         public void UpdateConcentration(bool concentrating, bool interrupted)
         {
-            Enqueue(new S.SetConcentration { ObjectID = ObjectID, Enabled = concentrating, Interrupted = interrupted });
-            Broadcast(new S.SetConcentration { ObjectID = ObjectID, Enabled = concentrating, Interrupted = interrupted });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SetConcentration { ObjectID = ObjectID, Enabled = concentrating, Interrupted = interrupted });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_SetConcentration { ObjectID = ObjectID, Enabled = concentrating, Interrupted = interrupted });
         }
         private bool ElementalShot(MapObject target, MagicInfoRunItem magic)
         {
@@ -3747,8 +3746,8 @@ namespace Server.MirObjects
                 if (Settings.GatherOrbsPerLevel)//Meditation Orbs per level
                     if (meditateLevel == 3)
                     {
-                        Enqueue(new S.SetElemental { ObjectID = ObjectID, Enabled = true, Value = (uint)Settings.OrbsExpList[0], ElementType = 1, ExpLast = (uint)maxOrbs });
-                        Broadcast(new S.SetElemental { ObjectID = ObjectID, Enabled = true, Casted = true, Value = (uint)Settings.OrbsExpList[0], ElementType = 1, ExpLast = (uint)maxOrbs });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SetElemental { ObjectID = ObjectID, Enabled = true, Value = (uint)Settings.OrbsExpList[0], ElementType = 1, ExpLast = (uint)maxOrbs });
+                        Broadcast(new global::Web_Mir2.Shared.Protocol.sc_SetElemental { ObjectID = ObjectID, Enabled = true, Casted = true, Value = (uint)Settings.OrbsExpList[0], ElementType = 1, ExpLast = (uint)maxOrbs });
                         ElementsLevel = (int)Settings.OrbsExpList[1];
                         orbType = 2;
                     }
@@ -3769,8 +3768,8 @@ namespace Server.MirObjects
                 }
             }
 
-            Enqueue(new S.SetElemental { ObjectID = ObjectID, Enabled = HasElemental, Value = (uint)ElementsLevel, ElementType = (uint)orbType, ExpLast = (uint)maxOrbs });
-            Broadcast(new S.SetElemental { ObjectID = ObjectID, Enabled = HasElemental, Casted = cast, Value = (uint)ElementsLevel, ElementType = (uint)orbType, ExpLast = (uint)maxOrbs });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SetElemental { ObjectID = ObjectID, Enabled = HasElemental, Value = (uint)ElementsLevel, ElementType = (uint)orbType, ExpLast = (uint)maxOrbs });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_SetElemental { ObjectID = ObjectID, Enabled = HasElemental, Casted = cast, Value = (uint)ElementsLevel, ElementType = (uint)orbType, ExpLast = (uint)maxOrbs });
         }
         public int GetElementalOrbCount()
         {
@@ -3809,7 +3808,7 @@ namespace Server.MirObjects
 
             // 原始传奇数据驱动特效：广播飞行物，客户端据此按 5config.skillEffects 播 CDN 飞行/命中特效
             // （经典 .Lib Missile 图集已移除，飞行物只能靠这条回包驱动；Spell 即原始 skillId）。
-            CurrentMap.Broadcast(new S.ObjectProjectile { Spell = magic.Spell, Source = ObjectID, Destination = target.ObjectID }, CurrentLocation);
+            CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectProjectile { Spell = (int)(magic.Spell), Source = ObjectID, Destination = target.ObjectID }, CurrentLocation);
 
             int delay = Functions.MaxDistance(CurrentLocation, target.CurrentLocation) * 50 + 500; //50 MS per Step
 
@@ -3970,7 +3969,7 @@ namespace Server.MirObjects
                 target.TameTime = Envir.Time + (Settings.Minute * 60);
             }
 
-            target.Broadcast(new S.ObjectName { ObjectID = target.ObjectID, Name = target.Name });
+            target.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectName { ObjectID = target.ObjectID, Name = target.Name });
         }
         private void HellFire(MagicInfoRunItem magic)
         {
@@ -4242,7 +4241,7 @@ namespace Server.MirObjects
             // 旧 GetPoison(1) 必然返回 null 导致施毒静默失败、目标永不变绿。
             // 同时原实现的 DelayedAction 传参缺 this（data[0] 应是 HumanObject），且 Map.CompleteMagic
             // 根本没有 case Spell.施毒术，延迟结算永远不会执行。这里改为即时施加绿毒，
-            // 复用引擎既有的 ProcessPoison→S.ObjectPoisoned 广播链路让目标变绿。
+            // 复用引擎既有的 ProcessPoison→global::Web_Mir2.Shared.Protocol.sc_ObjectPoisoned 广播链路让目标变绿。
             int power = magic.GetDamage(GetAttackPower(Stats[Stat.MinSC], Stats[Stat.MaxSC]));
             target.ApplyPoison(new Poison
             {
@@ -4454,7 +4453,7 @@ namespace Server.MirObjects
 
             AddBuff(BuffType.MoonLight, this, (time + (magic.Level + 1) * 5) * 500, new Stats());
 
-            CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.MoonMist }, CurrentLocation);
+            CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.MoonMist )}, CurrentLocation);
             int damage = magic.GetDamage(GetAttackPower(Stats[Stat.MinDC], Stats[Stat.MaxDC]));
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + 500, this, magic, damage, CurrentLocation, Direction);
             CurrentMap.ActionList.Add(action);
@@ -4555,7 +4554,7 @@ namespace Server.MirObjects
                     Show = true,
                     CurrentMap = CurrentMap,
                 };
-                Packet p = new S.Chat { Message = LanguageMgr.Get("PlayerReviveTarget", Name, target.Name), Type = ChatType.World };
+                Packet p = new global::Web_Mir2.Shared.Protocol.sc_Chat { Message = LanguageMgr.Get("PlayerReviveTarget", Name, target.Name), Type = (int)(ChatType.World )};
 
                 for (int i = 0; i < CurrentMap.Players.Count; i++)
                 {
@@ -5067,8 +5066,8 @@ namespace Server.MirObjects
 
             if (_cellsTravelled == 0)
             {
-                Enqueue(new S.UserDashFail { Direction = Direction, Location = CurrentLocation });
-                Broadcast(new S.ObjectDashFail { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserDashFail { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectDashFail { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
                 if (InSafeZone)
                 {
@@ -5082,8 +5081,8 @@ namespace Server.MirObjects
             else
             {
                 // 整段冲撞只发一个包：Location 是最终落点，客户端据此一次动画插值走完全程。
-                Enqueue(new S.UserDash { Direction = Direction, Location = CurrentLocation });
-                Broadcast(new S.ObjectDash { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserDash { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectDash { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
                 // 安全区内只产生撞击位移，不造成伤害（安全区禁止 PK）。
                 if (_target != null &&
@@ -5097,7 +5096,7 @@ namespace Server.MirObjects
             long now = Envir.Time;
 
             magic.CastTime = now;
-            Enqueue(new S.MagicCast { Spell = magic.Spell });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicCast { Spell = (int)(magic.Spell )});
 
             CellTime = now + 500;
             _stepCounter = 0;
@@ -5193,7 +5192,7 @@ namespace Server.MirObjects
 
             if (Functions.InRange(CurrentLocation, target.CurrentLocation, 1) == false) return;
             if (Envir.Random.Next(10) > magic.Level + 6) return;
-            Enqueue(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = magic.Spell, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SelfBroadcast = true });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(magic.Spell), TargetID = target.ObjectID, Target = ProtoConv.PPoint(target.CurrentLocation), Cast = true, Level = magic.Level, SelfBroadcast = true });
             DelayedAction action = new DelayedAction(DelayedType.Damage, AttackTime, target, damageFinal, DefenceType.AC, true, magic.Spell);
             ActionList.Add(action);
             LevelMagic(magic);
@@ -5419,12 +5418,12 @@ namespace Server.MirObjects
                 CurrentLocation = location;
                 CurrentMap.GetCell(CurrentLocation).Add(this);
                 AddObjects(Direction, 1);
-                Enqueue(new S.UserDashAttack { Direction = Direction, Location = location });
-                Broadcast(new S.ObjectDashAttack { ObjectID = ObjectID, Direction = Direction, Location = location, Distance = jumpDistance });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserDashAttack { Direction = (int)(Direction), Location = ProtoConv.PPoint(location )});
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectDashAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(location), Distance = jumpDistance });
             }
             else
             {
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
             }
 
             if (travel == 0) location = CurrentLocation;
@@ -5470,7 +5469,7 @@ namespace Server.MirObjects
                 LevelMagic(magic);
 
             magic.CastTime = Envir.Time;
-            Enqueue(new S.MagicCast { Spell = magic.Spell });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicCast { Spell = (int)(magic.Spell )});
         }
         #endregion
 
@@ -5575,18 +5574,18 @@ namespace Server.MirObjects
                     CurrentMap.GetCell(CurrentLocation).Add(this);
                     AddObjects(jumpDir, 1);
                 }
-                Enqueue(new S.UserBackStep { Direction = Direction, Location = location });
-                Broadcast(new S.ObjectBackStep { ObjectID = ObjectID, Direction = Direction, Location = location, Distance = jumpDistance });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserBackStep { Direction = (int)(Direction), Location = ProtoConv.PPoint(location )});
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectBackStep { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(location), Distance = jumpDistance });
                 LevelMagic(magic);
             }
             else
             {
-                Broadcast(new S.ObjectBackStep { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Distance = jumpDistance });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectBackStep { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Distance = jumpDistance });
                 ReceiveChat(LanguageMgr.Get("NotEnoughJumpingPower"), ChatType.System);
             }
 
             magic.CastTime = Envir.Time;
-            Enqueue(new S.MagicCast { Spell = magic.Spell });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicCast { Spell = (int)(magic.Spell )});
 
             CellTime = Envir.Time + 500;
         }
@@ -5800,7 +5799,7 @@ namespace Server.MirObjects
             }
             else
             {
-                CurrentMap.Broadcast(new S.ObjectProjectile { Spell = magic.Spell, Source = source.ObjectID, Destination = target.ObjectID }, source.CurrentLocation);
+                CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectProjectile { Spell = (int)(magic.Spell), Source = source.ObjectID, Destination = target.ObjectID }, source.CurrentLocation);
             }
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + delay, magic, damage, target, target.CurrentLocation, bounce);
@@ -5836,8 +5835,8 @@ namespace Server.MirObjects
                 }
             }
 
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = magic.Spell, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
-            Enqueue(new S.Magic { Spell = Spell.无, TargetID = target.ObjectID, Target = target.CurrentLocation, Cast = true, Level = magic.Level, SecondaryTargetIDs = targetIDs });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(magic.Spell), TargetID = target.ObjectID, Target = ProtoConv.PPoint(target.CurrentLocation), Cast = true, Level = magic.Level, SecondaryTargetIDsWritable = targetIDs });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Magic { Spell = (int)(Spell.无), TargetID = target.ObjectID, Target = ProtoConv.PPoint(target.CurrentLocation), Cast = true, Level = magic.Level, SecondaryTargetIDsWritable = targetIDs });
 
             DelayedAction action = new DelayedAction(DelayedType.Magic, Envir.Time + delay, magic, damage, target, target.CurrentLocation);
             ActionList.Add(action);
@@ -6183,8 +6182,8 @@ namespace Server.MirObjects
         {
             MapObject target = (MapObject)data[0];
             if (target == null) return;
-            target.Broadcast(new S.MapEffect { Effect = SpellEffect.Mine, Location = target.CurrentLocation, Value = (byte)Direction });
-            //target.Broadcast(new S.ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.Mine });
+            target.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_MapEffect { Effect = (int)(SpellEffect.Mine), Location = ProtoConv.PPoint(target.CurrentLocation), Value = (byte)Direction });
+            //target.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.Mine });
             if ((byte)target.Direction < 6)
                 target.Direction++;
             target.Broadcast(target.GetInfo());
@@ -6227,7 +6226,7 @@ namespace Server.MirObjects
             }
             if (FatalSword)
             {
-                S.ObjectEffect p = new S.ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.FatalSword };
+                global::Web_Mir2.Shared.Protocol.sc_ObjectEffect p = new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = target.ObjectID, Effect = (int)(SpellEffect.FatalSword )};
                 CurrentMap.Broadcast(p, target.CurrentLocation);
                 FatalSword = false;
                 var magic = GetMagic(Spell.无);
@@ -6242,7 +6241,7 @@ namespace Server.MirObjects
                         (target.Level < Level + 10 && Envir.Random.Next(target.Race == ObjectType.Player ? 40 : 20) <= runMagic.Level + 1))
                     {
                         target.ApplyPoison(new Poison { PType = PoisonType.Stun, Duration = target.Race == ObjectType.Player ? 2 : 2 + runMagic.Level, TickSpeed = 1000 }, this);
-                        target.Broadcast(new S.ObjectEffect { ObjectID = target.ObjectID, Effect = SpellEffect.TwinDrakeBlade });
+                        target.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = target.ObjectID, Effect = (int)(SpellEffect.TwinDrakeBlade )});
                     }
                 }
             }
@@ -6280,7 +6279,7 @@ namespace Server.MirObjects
 
             if (target == null || !target.IsAttackTarget(this) || target.CurrentMap != CurrentMap || target.Node == null) return;
 
-            S.ObjectEffect p = new S.ObjectEffect { ObjectID = target.ObjectID, Effect = effect };
+            global::Web_Mir2.Shared.Protocol.sc_ObjectEffect p = new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = target.ObjectID, Effect = (int)(effect )};
             CurrentMap.Broadcast(p, target.CurrentLocation);
         }
         protected void CompletePoison(IList<object> data)
@@ -6294,7 +6293,7 @@ namespace Server.MirObjects
             if (target == null) return;
 
             target.ApplyPoison(new Poison { PType = pt, Duration = duration, TickSpeed = tickSpeed }, this);
-            target.Broadcast(new S.ObjectEffect { ObjectID = target.ObjectID, Effect = sp });
+            target.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = target.ObjectID, Effect = (int)(sp )});
         }
         protected UserItem GetAmulet(int count, int shape = 0)
         {
@@ -6372,7 +6371,7 @@ namespace Server.MirObjects
             }
 
             Slaying = true;
-            Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.攻杀剑术, CanUse = true });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.攻杀剑术), CanUse = true });
         }
         public void LevelMagic(MagicInfoRunItem magic)
         {
@@ -6452,10 +6451,10 @@ namespace Server.MirObjects
             if (oldLevel != magic.Level)
             {
                 long delay = magic.GetDelay();
-                Enqueue(new S.MagicDelay { ObjectID = ObjectID, Spell = magic.Spell, Delay = delay });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicDelay { ObjectID = ObjectID, Spell = (int)(magic.Spell), Delay = delay });
             }
 
-            Enqueue(new S.MagicLeveled { ObjectID = ObjectID, Spell = magic.Spell, Level = magic.Level, Experience = magic.Experience });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicLeveled { ObjectID = ObjectID, Spell = (int)(magic.Spell), Level = magic.Level, Experience = magic.Experience });
         }
         public virtual bool MagicTeleport(MagicInfoRunItem magic)
         {
@@ -6470,22 +6469,22 @@ namespace Server.MirObjects
 
             if (!base.Teleport(temp, location, effects)) return false;
 
-            Enqueue(new S.MapChanged
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MapChanged
             {
                 MapIndex = CurrentMap.Info.Index,
                 FileName = CurrentMap.Info.FileName,
                 Title = CurrentMap.Info.Title,
-                Weather = CurrentMap.Info.WeatherParticles,
+                Weather = (int)(CurrentMap.Info.WeatherParticles),
                 MiniMap = CurrentMap.Info.MiniMap,
                 BigMap = CurrentMap.Info.BigMap,
-                Lights = CurrentMap.Info.Light,
-                Location = CurrentLocation,
-                Direction = Direction,
+                Lights = (int)(CurrentMap.Info.Light),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 MapDarkLight = CurrentMap.Info.MapDarkLight,
                 Music = CurrentMap.Info.Music
             });
 
-            if (effects) Enqueue(new S.ObjectTeleportIn { ObjectID = ObjectID, Type = effectnumber });
+            if (effects) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectTeleportIn { ObjectID = ObjectID, Type = effectnumber });
 
             if (RidingMount) RefreshMount();
             if (ActiveBlizzard) ActiveBlizzard = false;
@@ -6515,7 +6514,7 @@ namespace Server.MirObjects
         }
         private Packet GetMountInfo()
         {
-            return new S.MountUpdate
+            return new global::Web_Mir2.Shared.Protocol.sc_MountUpdate
             {
                 ObjectID = ObjectID,
                 RidingMount = RidingMount,
@@ -6524,7 +6523,7 @@ namespace Server.MirObjects
         }
         protected Packet GetUpdateInfo()
         {
-            return new S.PlayerUpdate
+            return new global::Web_Mir2.Shared.Protocol.sc_PlayerUpdate
             {
                 ObjectID = ObjectID,
                 Weapon = Looks_Weapon,
@@ -6540,11 +6539,11 @@ namespace Server.MirObjects
         }
         public Packet GetInfoEx(HumanObject player)
         {
-            var p = (S.ObjectPlayer)GetInfo();
+            var p = (global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer)GetInfo();
 
             if (p != null)
             {
-                p.NameColour = player.GetNameColour(this);
+                p.NameColour = (uint)(player.GetNameColour(this).ToArgb());
             }
 
             return p;
@@ -6590,7 +6589,7 @@ namespace Server.MirObjects
                 if (attacker.IsAttackTarget(this))
                 {
                     attacker.Attacked(this, damage, type, false);
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Reflect }, CurrentLocation);
+                    CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.Reflect )}, CurrentLocation);
                 }
                 return 0;
             }
@@ -6627,7 +6626,7 @@ namespace Server.MirObjects
 
             if (Envir.Random.Next(100) < (attacker.Stats[Stat.CriticalRate] * Settings.CriticalRateWeight))
             {
-                CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Critical }, CurrentLocation);
+                CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.Critical )}, CurrentLocation);
                 damage = Math.Min(int.MaxValue, damage + (int)Math.Floor(damage * (((double)attacker.Stats[Stat.CriticalDamage] / (double)Settings.CriticalDamageWeight) * 10)));
                 BroadcastDamageIndicator(DamageType.Critical, damage, 1);
             }
@@ -6683,8 +6682,8 @@ namespace Server.MirObjects
 
             CounterAttackCast(GetMagic(Spell.无), LastHitter);
 
-            Enqueue(new S.Struck { AttackerID = attacker.ObjectID });
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Struck { AttackerID = attacker.ObjectID });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             BroadcastDamageIndicator(DamageType.Hit, armour - damage, attacker.CurrentDamageId);
 
@@ -6705,7 +6704,7 @@ namespace Server.MirObjects
                 if (attacker.IsAttackTarget(this))
                 {
                     attacker.Attacked(this, damage, type, false);
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Reflect }, CurrentLocation);
+                    CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.Reflect )}, CurrentLocation);
                 }
                 return 0;
             }
@@ -6775,8 +6774,8 @@ namespace Server.MirObjects
 
             if (StruckTime < Envir.Time)
             {
-                Enqueue(new S.Struck { AttackerID = attacker.ObjectID });
-                Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Struck { AttackerID = attacker.ObjectID });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectStruck { ObjectID = ObjectID, AttackerID = attacker.ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 StruckTime = Envir.Time + 500;
             }
 
@@ -6842,8 +6841,8 @@ namespace Server.MirObjects
             DamageDura();
             ActiveBlizzard = false;
             ActiveReincarnation = false;
-            Enqueue(new S.Struck { AttackerID = 0 });
-            Broadcast(new S.ObjectStruck { ObjectID = ObjectID, AttackerID = 0, Direction = Direction, Location = CurrentLocation });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Struck { AttackerID = 0 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectStruck { ObjectID = ObjectID, AttackerID = 0, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             ChangeHP(armour - damage);
             return damage - armour;
@@ -6901,15 +6900,15 @@ namespace Server.MirObjects
                 case PoisonType.DelayedExplosion:
                     {
                         ExplosionInflictedTime = Envir.Time + 4000;
-                        Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion });
-                        Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.DelayedExplosion });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion )});
+                        Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.DelayedExplosion )});
                         ReceiveChat(LanguageMgr.Get("YouAreWalkingExplosive"), ChatType.System);
                     }
                     break;
                 case PoisonType.Dazed:
                     {
-                        Enqueue(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Stunned, Time = (uint)(p.Duration * p.TickSpeed) });
-                        Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.Stunned, Time = (uint)(p.Duration * p.TickSpeed) });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.Stunned), Time = (uint)(p.Duration * p.TickSpeed) });
+                        Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.Stunned), Time = (uint)(p.Duration * p.TickSpeed) });
                         ReceiveChat(LanguageMgr.Get("BeenPoisoned"), ChatType.System);
                     }
                     break;
@@ -6936,14 +6935,14 @@ namespace Server.MirObjects
             switch (b.Type)
             {
                 case BuffType.MagicShield:
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.MagicShieldUp }, CurrentLocation);
+                    CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.MagicShieldUp )}, CurrentLocation);
                     break;
                 case BuffType.ElementalBarrier:
-                    CurrentMap.Broadcast(new S.ObjectEffect { ObjectID = ObjectID, Effect = SpellEffect.ElementalBarrierUp }, CurrentLocation);
+                    CurrentMap.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectEffect { ObjectID = ObjectID, Effect = (int)(SpellEffect.ElementalBarrierUp )}, CurrentLocation);
                     break;
             }
 
-            var packet = new S.AddBuff { Buff = b.ToClientBuff() };
+            var packet = new global::Web_Mir2.Shared.Protocol.sc_AddBuff { Buff = ProtoBridge.ToProtoClientBuff(b.ToClientBuff() )};
 
             Enqueue(packet);
 
@@ -6966,7 +6965,7 @@ namespace Server.MirObjects
 
             base.PauseBuff(b);
 
-            Enqueue(new S.PauseBuff { Type = b.Type, ObjectID = ObjectID, Paused = true });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_PauseBuff { Type = (int)(b.Type), ObjectID = ObjectID, Paused = true });
         }
 
         public override void UnpauseBuff(Buff b)
@@ -6975,7 +6974,7 @@ namespace Server.MirObjects
 
             base.UnpauseBuff(b);
 
-            Enqueue(new S.PauseBuff { Type = b.Type, ObjectID = ObjectID, Paused = false });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_PauseBuff { Type = (int)(b.Type), ObjectID = ObjectID, Paused = false });
         }
         protected int GetCurrentStatCount(UserItem gem, UserItem item)
         {
@@ -7311,7 +7310,7 @@ namespace Server.MirObjects
 
             UserItem clonedItem = item.Clone();
 
-            Enqueue(new S.GainedItem { Item = clonedItem }); //Cloned because we are probably going to change the amount.
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GainedItem { Item = ProtoBridge.ToProtoUserItem(clonedItem )}); //Cloned because we are probably going to change the amount.
 
             AddItem(item);
 
@@ -7343,7 +7342,7 @@ namespace Server.MirObjects
             item.DuraChanged = true;
 
             if (item.CurrentDura > 0 && isChanged != true) return;
-            Enqueue(new S.DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DuraChanged { UniqueID = item.UniqueID, CurrentDura = item.CurrentDura });
 
             item.DuraChanged = false;
             RefreshStats();
@@ -7930,7 +7929,7 @@ namespace Server.MirObjects
             if (player == this) return;
 
             base.Remove(player);
-            Enqueue(new S.ObjectRemove { ObjectID = player.ObjectID });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = player.ObjectID });
         }
         public override void Add(HumanObject player)
         {
@@ -7945,7 +7944,7 @@ namespace Server.MirObjects
         }
         public override void Remove(MonsterObject monster)
         {
-            Enqueue(new S.ObjectRemove { ObjectID = monster.ObjectID });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = monster.ObjectID });
         }
         public override void Add(MonsterObject monster)
         {
@@ -7957,7 +7956,7 @@ namespace Server.MirObjects
         {
             // 与怪物一致：进视野的满血玩家也要下发一次血量，客户端 HP/MaxHP 才能初始化（血条文字不显示 0/0）。
             byte time = Math.Min(byte.MaxValue, (byte)Math.Max(5, (RevTime - Envir.Time) / 1000));
-            player.Enqueue(new S.ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time, HP = Health, MaxHP = MaxHealth });
+            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectHealth { ObjectID = ObjectID, Percent = PercentHealth, Expire = time, HP = Health, MaxHP = MaxHealth });
         }
         protected virtual void CleanUp()
         {
@@ -8018,7 +8017,7 @@ namespace Server.MirObjects
 
                     FlamingSword = true;
                     FlamingSwordTime = Envir.Time + 10000;
-                    Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.烈火剑法, CanUse = true });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.烈火剑法), CanUse = true });
                     ChangeMP(-cost);
                     break;
             }
@@ -8086,7 +8085,7 @@ namespace Server.MirObjects
             {
                 item.CurrentDura = (ushort)Math.Min(item.MaxDura, item.CurrentDura + amount);
                 item.DuraChanged = false;
-                Enqueue(new S.ItemRepaired { UniqueID = item.UniqueID, MaxDura = item.MaxDura, CurrentDura = item.CurrentDura });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRepaired { UniqueID = item.UniqueID, MaxDura = item.MaxDura, CurrentDura = item.CurrentDura });
             }
         }
         public void DecreaseMountLoyalty(int amount)

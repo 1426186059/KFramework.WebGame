@@ -2,8 +2,6 @@ using Client.MirGraphics;
 using Client.MirScenes;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using S = ServerPackets;
-
 namespace Client.MirObjects
 {
     class SpellObject : MapObject
@@ -102,17 +100,17 @@ namespace Client.MirObjects
             return true;
         }
 
-        public void Load(S.ObjectSpell info)
+        public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectSpell info)
         {
-            CurrentLocation = info.Location;
-            MapLocation = info.Location;
+            CurrentLocation = (info.Location).ToDrawingPoint();
+            MapLocation = (info.Location).ToDrawingPoint();
             GameScene.Scene.MapControl.AddObject(this);
-            Spell = info.Spell;
-            Direction = info.Direction;
+            Spell = (Spell)(info.Spell);
+            Direction = (MirDirection)(info.Direction);
             Repeat = false;
             Ended = false;
 
-            // 服务端 S.ObjectSpell.Param = Show：流星火雨 5x5=25 格只有中心格 Show=true。
+            // 服务端 global::Web_Mir2.Shared.Protocol.sc_ObjectSpell.Param = Show：流星火雨 5x5=25 格只有中心格 Show=true。
             // 火雨精灵(12033)本身是覆盖整片区域的大图，25 格各画一张会叠 25 次。
             // 其余格只保留对象做伤害判定，不画特效。
             if (Spell == Spell.流星火雨 && !info.Param)

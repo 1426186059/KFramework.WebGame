@@ -1,7 +1,5 @@
 using System.Drawing;
 ﻿using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects
 {
     /// <summary>地图装饰物（Deco）：只有位置+图像的纯展示对象，不阻挡、不可攻击、无血条，只向客户端发 ObjectDeco 包。</summary>
@@ -131,10 +129,10 @@ namespace Server.MirObjects
 
         public override Packet GetInfo()
         {
-            return new S.ObjectDeco
+            return new global::Web_Mir2.Shared.Protocol.sc_ObjectDeco
             {
                 ObjectID = ObjectID,
-                Location = CurrentLocation,
+                Location = ProtoConv.PPoint(CurrentLocation),
                 Image = Image
             };
         }

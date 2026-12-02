@@ -6,20 +6,17 @@ using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using SlimDX;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
 using Effect = Client.MirObjects.Effect;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
     {
-        private void ObjectNPC(S.ObjectNPC p)
+        private void ObjectNPC(global::Web_Mir2.Shared.Protocol.sc_ObjectNPC p)
         {
             NPCObject ob = new NPCObject(p.ObjectID);
             ob.Load(p);
         }
-        private void NPCResponse(S.NPCResponse p)
+        private void NPCResponse(global::Web_Mir2.Shared.Protocol.sc_NPCResponse p)
         {
             NPCTime = 0;
             NPCDialog.BigButtons.Clear();
@@ -37,7 +34,7 @@ namespace Client.MirScenes
             MapControl.AutoFight = false;
             MapControl.AutoPath = false;
 
-            NPCDialog.NewText(p.Page);
+            NPCDialog.NewText(System.Linq.Enumerable.ToList(p.Page));
 
             // NPC 有可接/可交任务：直接弹任务面板，不再弹 NPC 菜单（省得玩家多一步点击）
             bool npcHasQuest = false;
@@ -87,45 +84,45 @@ namespace Client.MirScenes
                 QuestListDialog.Hide();
         }
 
-        private void NPCUpdate(S.NPCUpdate p)
+        private void NPCUpdate(global::Web_Mir2.Shared.Protocol.sc_NPCUpdate p)
         {
             GameScene.NPCID = p.NPCID; //Updates the client with the correct NPC ID if it's manually called from the client
         }
 
-        private void NPCImageUpdate(S.NPCImageUpdate p)
+        private void NPCImageUpdate(global::Web_Mir2.Shared.Protocol.sc_NPCImageUpdate p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && ob is NPCObject npc && ob.Race == ObjectType.Merchant)
             {
-                npc.Image = p.Image;
-                npc.Colour = p.Colour;
+                npc.Image = (ushort)(p.Image);
+                npc.Colour = KFramework.MonoGame.Color.FromArgb(p.Colour);
                 npc.LoadLibrary();
             }
         }
 
-        private void DefaultNPC(S.DefaultNPC p)
+        private void DefaultNPC(global::Web_Mir2.Shared.Protocol.sc_DefaultNPC p)
         {
             GameScene.DefaultNPCID = p.ObjectID; //Updates the client with the correct Default NPC ID
         }
 
 
-        private void ObjectHide(S.ObjectHide p)
+        private void ObjectHide(global::Web_Mir2.Shared.Protocol.sc_ObjectHide p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
                 ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Hide, Direction = ob.Direction, Location = ob.CurrentLocation });
         }
 
-        private void ObjectShow(S.ObjectShow p)
+        private void ObjectShow(global::Web_Mir2.Shared.Protocol.sc_ObjectShow p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
                 ob.ActionFeed.Add(new QueuedAction { Action = MirAction.Show, Direction = ob.Direction, Location = ob.CurrentLocation });
         }
 
-        private void Poisoned(S.Poisoned p)
+        private void Poisoned(global::Web_Mir2.Shared.Protocol.sc_Poisoned p)
         {
             var previousPoisons = User.Poison;
 
-            User.Poison = p.Poison;
-            if (p.Poison.HasFlag(PoisonType.Stun) || p.Poison.HasFlag(PoisonType.Dazed) || p.Poison.HasFlag(PoisonType.Frozen) || p.Poison.HasFlag(PoisonType.Paralysis) || p.Poison.HasFlag(PoisonType.LRParalysis))
+            User.Poison = (PoisonType)(p.Poison);
+            if (((PoisonType)p.Poison).HasFlag(PoisonType.Stun) || ((PoisonType)p.Poison).HasFlag(PoisonType.Dazed) || ((PoisonType)p.Poison).HasFlag(PoisonType.Frozen) || ((PoisonType)p.Poison).HasFlag(PoisonType.Paralysis) || ((PoisonType)p.Poison).HasFlag(PoisonType.LRParalysis))
             {
                 User.ClearMagic();
             }
@@ -136,13 +133,13 @@ namespace Client.MirScenes
             }
         }
 
-        private void ObjectPoisoned(S.ObjectPoisoned p)
+        private void ObjectPoisoned(global::Web_Mir2.Shared.Protocol.sc_ObjectPoisoned p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
-                ob.Poison = p.Poison;
+                ob.Poison = (PoisonType)(p.Poison);
         }
 
-        private void ObjectTeleportOut(S.ObjectTeleportOut p)
+        private void ObjectTeleportOut(global::Web_Mir2.Shared.Protocol.sc_ObjectTeleportOut p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
@@ -230,7 +227,7 @@ namespace Client.MirScenes
                     SoundManager.PlaySound(SoundList.Teleport);
             }
         }
-        private void ObjectTeleportIn(S.ObjectTeleportIn p)
+        private void ObjectTeleportIn(global::Web_Mir2.Shared.Protocol.sc_ObjectTeleportIn p)
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
@@ -317,13 +314,13 @@ namespace Client.MirScenes
             }
         }
 
-        private void NPCGoods(S.NPCGoods p)
+        private void NPCGoods(global::Web_Mir2.Shared.Protocol.sc_NPCGoods p)
         {
             // 收到商店商品包说明服务端已确认商店请求，清掉购买链接的节流，保证关闭后可再次打开
             NPCTime = 0;
             for (int i = 0; i < p.List.Count; i++)
             {
-                p.List[i].Info = GetItemInfo(p.List[i].ItemIndex);
+                ProtoBridge.FromProtoUserItem(p.List[i]).Info = GetItemInfo(p.List[i].ItemIndex);
                 // 原始传奇商店价格：从包里的并行数组填入
                 if (i < p.CurrencyTypes.Count && i < p.Prices.Count)
                 {
@@ -333,45 +330,45 @@ namespace Client.MirScenes
             }
 
             NPCRate = p.Rate;
-            NPCPanelType = p.Type;
+            NPCPanelType = (PanelType)(p.Type);
             HideAddedStoreStats = p.HideAddedStats;
 
-            // 原始传奇商店：服务端对 @BuySell 故意抑制了 S.NPCResponse，主对话框并不一定会保持可见，
+            // 原始传奇商店：服务端对 @BuySell 故意抑制了 global::Web_Mir2.Shared.Protocol.sc_NPCResponse，主对话框并不一定会保持可见，
             // 不能再以 NPCDialog.Visible 为前提静默丢掉商品包，否则点击"购买"表现为完全没反应。
             switch (NPCPanelType)
             {
                 case PanelType.Buy:
                     NPCGoodsDialog.UsePearls = false;
-                    NPCGoodsDialog.NewGoods(p.List);
+                    NPCGoodsDialog.NewGoods(System.Linq.Enumerable.Select(p.List, ProtoBridge.FromProtoUserItem));
                     NPCGoodsDialog.Show();
                     break;
                 case PanelType.BuySub:
                     NPCSubGoodsDialog.UsePearls = false;
-                    NPCSubGoodsDialog.NewGoods(p.List);
+                    NPCSubGoodsDialog.NewGoods(System.Linq.Enumerable.Select(p.List, ProtoBridge.FromProtoUserItem));
                     NPCSubGoodsDialog.Show();
                     break;
                 case PanelType.Craft:
                     NPCCraftGoodsDialog.UsePearls = false;
-                    NPCCraftGoodsDialog.NewGoods(p.List);
+                    NPCCraftGoodsDialog.NewGoods(System.Linq.Enumerable.Select(p.List, ProtoBridge.FromProtoUserItem));
                     NPCCraftGoodsDialog.Show();
                     CraftDialog.Show();
                     break;
             }
         }
-        private void NPCPearlGoods(S.NPCPearlGoods p)
+        private void NPCPearlGoods(global::Web_Mir2.Shared.Protocol.sc_NPCPearlGoods p)
         {
             for (int i = 0; i < p.List.Count; i++)
             {
-                p.List[i].Info = GetItemInfo(p.List[i].ItemIndex);
+                ProtoBridge.FromProtoUserItem(p.List[i]).Info = GetItemInfo(p.List[i].ItemIndex);
             }
 
             NPCRate = p.Rate;
-            NPCPanelType = p.Type;
+            NPCPanelType = (PanelType)(p.Type);
 
             if (!NPCDialog.Visible) return;
 
             NPCGoodsDialog.UsePearls = true;
-            NPCGoodsDialog.NewGoods(p.List);
+            NPCGoodsDialog.NewGoods(System.Linq.Enumerable.Select(p.List, ProtoBridge.FromProtoUserItem));
             NPCGoodsDialog.Show();
         }
 
@@ -381,7 +378,7 @@ namespace Client.MirScenes
             NPCDropDialog.PType = PanelType.Sell;
             NPCDropDialog.Show();
         }
-        private void NPCRepair(S.NPCRepair p)
+        private void NPCRepair(global::Web_Mir2.Shared.Protocol.sc_NPCRepair p)
         {
             NPCRate = p.Rate;
             if (!NPCDialog.Visible) return;
@@ -393,27 +390,27 @@ namespace Client.MirScenes
             if (NPCDialog.Visible)
                 StorageDialog.Show();
         }
-        private void StorageUnlockResult(S.StorageUnlockResult p)
+        private void StorageUnlockResult(global::Web_Mir2.Shared.Protocol.sc_StorageUnlockResult p)
         {
             StorageDialog?.HandleStorageUnlockResult(p);
         }
-        private void StoragePasswordResult(S.StoragePasswordResult p)
+        private void StoragePasswordResult(global::Web_Mir2.Shared.Protocol.sc_StoragePasswordResult p)
         {
             StorageDialog?.HandleStoragePasswordResult(p);
         }
-        private void NPCRequestInput(S.NPCRequestInput p)
+        private void NPCRequestInput(global::Web_Mir2.Shared.Protocol.sc_NPCRequestInput p)
         {
             MirInputBox inputBox = new MirInputBox(LanguageMgr.Get("PleaseEnterRequiredInformation"));
 
             inputBox.OKButton.Click += (o1, e1) =>
             {
-                Network.Enqueue(new C.NPCConfirmInput { Value = inputBox.InputTextBox.Text, NPCID = p.NPCID, PageName = p.PageName });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_NPCConfirmInput { Value = inputBox.InputTextBox.Text, NPCID = p.NPCID, PageName = p.PageName });
                 inputBox.Dispose();
             };
             inputBox.Show();
         }
 
-        private void NPCSRepair(S.NPCSRepair p)
+        private void NPCSRepair(global::Web_Mir2.Shared.Protocol.sc_NPCSRepair p)
         {
             NPCRate = p.Rate;
             if (!NPCDialog.Visible) return;
@@ -421,7 +418,7 @@ namespace Client.MirScenes
             NPCDropDialog.Show();
         }
 
-        private void NPCRefine(S.NPCRefine p)
+        private void NPCRefine(global::Web_Mir2.Shared.Protocol.sc_NPCRefine p)
         {
             NPCRate = p.Rate;
             if (!NPCDialog.Visible) return;
@@ -435,20 +432,20 @@ namespace Client.MirScenes
                 NPCDropDialog.Show();
         }
 
-        private void NPCCheckRefine(S.NPCCheckRefine p)
+        private void NPCCheckRefine(global::Web_Mir2.Shared.Protocol.sc_NPCCheckRefine p)
         {
             if (!NPCDialog.Visible) return;
             NPCDropDialog.PType = PanelType.CheckRefine;
             NPCDropDialog.Show();
         }
 
-        private void NPCCollectRefine(S.NPCCollectRefine p)
+        private void NPCCollectRefine(global::Web_Mir2.Shared.Protocol.sc_NPCCollectRefine p)
         {
             if (!NPCDialog.Visible) return;
             NPCDialog.Hide();
         }
 
-        private void NPCReplaceWedRing(S.NPCReplaceWedRing p)
+        private void NPCReplaceWedRing(global::Web_Mir2.Shared.Protocol.sc_NPCReplaceWedRing p)
         {
             if (!NPCDialog.Visible) return;
             NPCRate = p.Rate;
@@ -457,7 +454,7 @@ namespace Client.MirScenes
         }
 
 
-        private void SellItem(S.SellItem p)
+        private void SellItem(global::Web_Mir2.Shared.Protocol.sc_SellItem p)
         {
             MirItemCell cell = InventoryDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
 
@@ -470,11 +467,11 @@ namespace Client.MirScenes
             if (p.Count == cell.Item.Count)
                 cell.Item = null;
             else
-                cell.Item.Count -= p.Count;
+                cell.Item.Count -= (ushort)p.Count;
 
             User.RefreshStats();
         }
-        private void RepairItem(S.RepairItem p)
+        private void RepairItem(global::Web_Mir2.Shared.Protocol.sc_RepairItem p)
         {
             MirItemCell cell = InventoryDialog.GetCell(p.UniqueID) ?? BeltDialog.GetCell(p.UniqueID);
 
@@ -482,14 +479,14 @@ namespace Client.MirScenes
 
             cell.Locked = false;
         }
-        private void CraftItem(S.CraftItem p)
+        private void CraftItem(global::Web_Mir2.Shared.Protocol.sc_CraftItem p)
         {
             if (!p.Success) return;
 
             CraftDialog.UpdateCraftCells();
             User.RefreshStats();
         }
-        private void ItemRepaired(S.ItemRepaired p)
+        private void ItemRepaired(global::Web_Mir2.Shared.Protocol.sc_ItemRepaired p)
         {
             UserItem item = null;
             for (int i = 0; i < User.Inventory.Length; i++)
@@ -515,8 +512,8 @@ namespace Client.MirScenes
 
             if (item == null) return;
 
-            item.MaxDura = p.MaxDura;
-            item.CurrentDura = p.CurrentDura;
+            item.MaxDura = (ushort)(p.MaxDura);
+            item.CurrentDura = (ushort)(p.CurrentDura);
 
             if (HoverItem == item)
             {
@@ -525,7 +522,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void ItemSlotSizeChanged(S.ItemSlotSizeChanged p)
+        private void ItemSlotSizeChanged(global::Web_Mir2.Shared.Protocol.sc_ItemSlotSizeChanged p)
         {
             UserItem item = null;
             for (int i = 0; i < User.Inventory.Length; i++)
@@ -554,7 +551,7 @@ namespace Client.MirScenes
             item.SetSlotSize(p.SlotSize);
         }
 
-        private void ItemSealChanged(S.ItemSealChanged p)
+        private void ItemSealChanged(global::Web_Mir2.Shared.Protocol.sc_ItemSealChanged p)
         {
             UserItem item = null;
             for (int i = 0; i < User.Inventory.Length; i++)
@@ -580,7 +577,7 @@ namespace Client.MirScenes
 
             if (item == null) return;
 
-            item.SealedInfo = new SealedInfo { ExpiryDate = p.ExpiryDate };
+            item.SealedInfo = new SealedInfo { ExpiryDate = System.DateTime.FromBinary(p.ExpiryDate )};
 
             if (HoverItem == item)
             {
@@ -589,7 +586,7 @@ namespace Client.MirScenes
             }
         }
 
-        private void ItemUpgraded(S.ItemUpgraded p)
+        private void ItemUpgraded(global::Web_Mir2.Shared.Protocol.sc_ItemUpgraded p)
         {
             UserItem item = null;
             MirGridType grid = MirGridType.Inventory;
@@ -605,10 +602,10 @@ namespace Client.MirScenes
             if (item == null) return;
 
             item.AddedStats.Clear();
-            item.AddedStats.Add(p.Item.AddedStats);
+            item.AddedStats.Add(ProtoBridge.FromProtoStats(p.Item.AddedStats));
 
-            item.MaxDura = p.Item.MaxDura;
-            item.RefineAdded = p.Item.RefineAdded;
+            item.MaxDura = (ushort)(p.Item.MaxDura);
+            item.RefineAdded = (byte)(p.Item.RefineAdded);
 
             switch (grid)
             {

@@ -1,9 +1,6 @@
 using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -80,7 +77,7 @@ namespace Server.MirObjects.Monsters
             if (!Stoned) return;
 
             Stoned = false;
-            Broadcast(new S.ObjectShow { ObjectID = ObjectID });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectShow { ObjectID = ObjectID });
             ActionTime = Envir.Time + 1000;
         }
 
@@ -164,7 +161,7 @@ namespace Server.MirObjects.Monsters
 
             InSafeZone = CurrentMap.GetSafeZone(CurrentLocation) != null;
 
-            Broadcast(new S.ObjectWalk { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectWalk { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             cell = CurrentMap.GetCell(CurrentLocation);
 
@@ -182,7 +179,7 @@ namespace Server.MirObjects.Monsters
 
         public override Packet GetInfo()
         {
-            var packet = (S.ObjectMonster)base.GetInfo();
+            var packet = (global::Web_Mir2.Shared.Protocol.sc_ObjectMonster)base.GetInfo();
             packet.Extra = Stoned;
             return packet;
         }

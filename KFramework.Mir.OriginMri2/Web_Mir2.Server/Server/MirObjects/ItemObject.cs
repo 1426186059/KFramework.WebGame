@@ -1,8 +1,6 @@
 using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.MirObjects
 {
     public sealed class ItemObject : MapObject
@@ -365,20 +363,20 @@ namespace Server.MirObjects
         public override Packet GetInfo()
         {
             if (Item != null)
-                return new S.ObjectItem
+                return new global::Web_Mir2.Shared.Protocol.sc_ObjectItem
                     {
                         ObjectID = ObjectID,
                         Name = Item.Count > 1 ? string.Format("{0} ({1})", Name, Item.Count) : Name,
-                        NameColour = NameColour,
-                        Location = CurrentLocation,
+                        NameColour = (uint)NameColour.ToArgb(),
+                        Location = ProtoConv.PPoint(CurrentLocation),
                         Image = Item.Image
                     };
 
-            return new S.ObjectGold
+            return new global::Web_Mir2.Shared.Protocol.sc_ObjectGold
                 {
                     ObjectID =  ObjectID,
                     Gold = Gold,
-                    Location = CurrentLocation,
+                    Location = ProtoConv.PPoint(CurrentLocation),
                 };
         }
 

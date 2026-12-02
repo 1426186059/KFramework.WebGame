@@ -1,21 +1,21 @@
 ﻿syntax = "proto3";
-option csharp_namespace = "Web_Mir2.Shared.Protocol.Client";
+option csharp_namespace = "Web_Mir2.Shared.Protocol";
 import "Proto/models.proto";
 
 // auto-generated; do not edit by hand.
 
-message ClientVersion {
+message cs_ClientVersion {
   bytes VersionHash = 1;
 }
 
-message Disconnect {
+message cs_Disconnect {
 }
 
-message KeepAlive {
+message cs_KeepAlive {
   int64 Time = 1;
 }
 
-message NewAccount {
+message cs_NewAccount {
   string AccountID = 1;
   string Password = 2;
   int64 BirthDate = 3;
@@ -25,144 +25,144 @@ message NewAccount {
   string EMailAddress = 7;
 }
 
-message ChangePassword {
+message cs_ChangePassword {
   string AccountID = 1;
   string CurrentPassword = 2;
   string NewPassword = 3;
 }
 
-message UnlockStorage {
+message cs_UnlockStorage {
   string Password = 1;
 }
 
-message SetStoragePassword {
+message cs_SetStoragePassword {
   string CurrentPassword = 1;
   string NewPassword = 2;
 }
 
-message RemoveStoragePassword {
+message cs_RemoveStoragePassword {
   string CurrentPassword = 1;
 }
 
-message Login {
+message cs_Login {
   string AccountID = 1;
   string Password = 2;
 }
 
-message NewCharacter {
+message cs_NewCharacter {
   string Name = 1;
   int32 Gender = 2;
   int32 Class = 3;
 }
 
-message DeleteCharacter {
+message cs_DeleteCharacter {
   int32 CharacterIndex = 1;
 }
 
-message StartGame {
+message cs_StartGame {
   int32 CharacterIndex = 1;
 }
 
-message LogOut {
+message cs_LogOut {
 }
 
-message Turn {
+message cs_Turn {
   int32 Direction = 1;
 }
 
-message Walk {
+message cs_Walk {
   int32 Direction = 1;
 }
 
-message Run {
+message cs_Run {
   int32 Direction = 1;
 }
 
-message Chat {
+message cs_Chat {
   string Message = 1;
   repeated PChatItem LinkedItems = 2;
   int32 Type = 3;
   uint32 PrivateChatTargetId = 4;
 }
 
-message GMCommand {
+message cs_GMCommand {
   string Message = 1;
 }
 
-message SortInventory {
+message cs_SortInventory {
 }
 
-message MoveItem {
+message cs_MoveItem {
   int32 Grid = 1;
   int32 From = 2;
   int32 To = 3;
 }
 
-message StoreItem {
+message cs_StoreItem {
   int32 From = 1;
   int32 To = 2;
 }
 
-message DepositRefineItem {
+message cs_DepositRefineItem {
   int32 From = 1;
   int32 To = 2;
 }
 
-message RetrieveRefineItem {
+message cs_RetrieveRefineItem {
   int32 From = 1;
   int32 To = 2;
 }
 
-message RefineCancel {
+message cs_RefineCancel {
 }
 
-message RefineItem {
+message cs_RefineItem {
   uint64 UniqueID = 1;
 }
 
-message CheckRefine {
+message cs_CheckRefine {
   uint64 UniqueID = 1;
 }
 
-message ReplaceWedRing {
+message cs_ReplaceWedRing {
   uint64 UniqueID = 1;
 }
 
-message DepositTradeItem {
+message cs_DepositTradeItem {
   int32 From = 1;
   int32 To = 2;
 }
 
-message RetrieveTradeItem {
+message cs_RetrieveTradeItem {
   int32 From = 1;
   int32 To = 2;
 }
 
-message TakeBackItem {
+message cs_TakeBackItem {
   int32 From = 1;
   int32 To = 2;
 }
 
-message MergeItem {
+message cs_MergeItem {
   int32 GridFrom = 1;
   uint64 IDFrom = 2;
   uint64 IDTo = 3;
   int32 GridTo = 4;
 }
 
-message EquipItem {
+message cs_EquipItem {
   int32 Grid = 1;
   uint64 UniqueID = 2;
   int32 To = 3;
 }
 
-message RemoveItem {
+message cs_RemoveItem {
   int32 Grid = 1;
   uint64 UniqueID = 2;
   int32 To = 3;
 }
 
-message RemoveSlotItem {
+message cs_RemoveSlotItem {
   int32 Grid = 1;
   int32 GridTo = 2;
   uint64 UniqueID = 3;
@@ -170,122 +170,122 @@ message RemoveSlotItem {
   uint64 FromUniqueID = 5;
 }
 
-message SplitItem {
+message cs_SplitItem {
   int32 Grid = 1;
   uint64 UniqueID = 2;
   int32 Count = 3;
 }
 
-message UseItem {
+message cs_UseItem {
   uint64 UniqueID = 1;
   int32 Grid = 2;
 }
 
-message DropItem {
+message cs_DropItem {
   uint64 UniqueID = 1;
   int32 Count = 2;
 }
 
-message DropGold {
+message cs_DropGold {
   uint32 Amount = 1;
 }
 
-message PickUp {
+message cs_PickUp {
 }
 
-message Inspect {
+message cs_Inspect {
   uint32 ObjectID = 1;
   bool Ranking = 2;
 }
 
-message Observe {
+message cs_Observe {
   string Name = 1;
 }
 
-message ChangeAMode {
+message cs_ChangeAMode {
   int32 Mode = 1;
 }
 
-message ChangePMode {
+message cs_ChangePMode {
   int32 Mode = 1;
 }
 
-message ChangeTrade {
+message cs_ChangeTrade {
   bool AllowTrade = 1;
 }
 
-message RangeAttack {
+message cs_RangeAttack {
   int32 Direction = 1;
   Point Location = 2;
   uint32 TargetID = 3;
   Point TargetLocation = 4;
 }
 
-message Harvest {
+message cs_Harvest {
   int32 Direction = 1;
 }
 
-message CallNPC {
+message cs_CallNPC {
   uint32 ObjectID = 1;
   string Key = 2;
 }
 
-message BuyItem {
+message cs_BuyItem {
   uint64 ItemIndex = 1;
   int32 Count = 2;
   int32 Type = 3;
 }
 
-message SellItem {
+message cs_SellItem {
   uint64 UniqueID = 1;
   int32 Count = 2;
 }
 
-message CraftItem {
+message cs_CraftItem {
   uint64 UniqueID = 1;
   int32 Count = 2;
   repeated int32 Slots = 3;
 }
 
-message RepairItem {
+message cs_RepairItem {
   uint64 UniqueID = 1;
 }
 
-message BuyItemBack {
+message cs_BuyItemBack {
   uint64 UniqueID = 1;
   int32 Count = 2;
 }
 
-message SRepairItem {
+message cs_SRepairItem {
   uint64 UniqueID = 1;
 }
 
-message RequestMapInfo {
+message cs_RequestMapInfo {
   int32 MapIndex = 1;
 }
 
-message TeleportToNPC {
+message cs_TeleportToNPC {
   uint32 ObjectID = 1;
 }
 
-message TeleportToQuestTarget {
+message cs_TeleportToQuestTarget {
   uint32 MapIndex = 1;
   int32 X = 2;
   int32 Y = 3;
   uint32 MonsterIndex = 4;
 }
 
-message SearchMap {
+message cs_SearchMap {
   string Text = 1;
 }
 
-message MagicKey {
+message cs_MagicKey {
   int32 Spell = 1;
   int32 OldKey = 2;
   int32 Key = 3;
 }
 
-message UseSkill {
+message cs_UseSkill {
   int32 Spell = 1;
   int32 Direction = 2;
   uint32 TargetID = 3;
@@ -294,94 +294,94 @@ message UseSkill {
   bool SpellTargetLock = 6;
 }
 
-message SwitchGroup {
+message cs_SwitchGroup {
   bool AllowGroup = 1;
 }
 
-message AddMember {
+message cs_AddMember {
   string Name = 1;
 }
 
-message DelMember {
+message cs_DelMember {
   string Name = 1;
 }
 
-message GroupInvite {
+message cs_GroupInvite {
   bool AcceptInvite = 1;
 }
 
-message MarriageRequest {
+message cs_MarriageRequest {
 }
 
-message MarriageReply {
+message cs_MarriageReply {
   bool AcceptInvite = 1;
 }
 
-message ChangeMarriage {
+message cs_ChangeMarriage {
 }
 
-message DivorceRequest {
+message cs_DivorceRequest {
 }
 
-message DivorceReply {
+message cs_DivorceReply {
   bool AcceptInvite = 1;
 }
 
-message AddMentor {
+message cs_AddMentor {
   string Name = 1;
 }
 
-message MentorReply {
+message cs_MentorReply {
   bool AcceptInvite = 1;
 }
 
-message AllowMentor {
+message cs_AllowMentor {
 }
 
-message CancelMentor {
+message cs_CancelMentor {
 }
 
-message TradeReply {
+message cs_TradeReply {
   bool AcceptInvite = 1;
 }
 
-message TradeRequest {
+message cs_TradeRequest {
 }
 
-message TradeGold {
+message cs_TradeGold {
   uint32 Amount = 1;
 }
 
-message TradeConfirm {
+message cs_TradeConfirm {
   bool Locked = 1;
 }
 
-message TradeCancel {
+message cs_TradeCancel {
 }
 
-message TownRevive {
+message cs_TownRevive {
 }
 
-message SpellToggle {
+message cs_SpellToggle {
   int32 Spell = 1;
   int32 canUse = 2;
 }
 
-message ConsignItem {
+message cs_ConsignItem {
   uint64 UniqueID = 1;
   uint32 Price = 2;
   int32 Type = 3;
 }
 
-message GuildTerritoryPage {
+message cs_GuildTerritoryPage {
   int32 Page = 1;
 }
 
-message PurchaseGuildTerritory {
+message cs_PurchaseGuildTerritory {
   string Owner = 1;
 }
 
-message MarketSearch {
+message cs_MarketSearch {
   string Match = 1;
   int32 Type = 2;
   bool Usermode = 3;
@@ -389,74 +389,74 @@ message MarketSearch {
   int32 MarketType = 5;
 }
 
-message MarketRefresh {
+message cs_MarketRefresh {
 }
 
-message MarketPage {
+message cs_MarketPage {
   int32 Page = 1;
 }
 
-message MarketBuy {
+message cs_MarketBuy {
   uint64 AuctionID = 1;
   uint32 BidPrice = 2;
 }
 
-message MarketSellNow {
+message cs_MarketSellNow {
   uint64 AuctionID = 1;
 }
 
-message MarketGetBack {
+message cs_MarketGetBack {
   int32 Mode = 1;
   uint64 AuctionID = 2;
 }
 
-message RequestUserName {
+message cs_RequestUserName {
   uint32 UserID = 1;
 }
 
-message RequestChatItem {
+message cs_RequestChatItem {
   uint64 ChatItemID = 1;
 }
 
-message EditGuildMember {
+message cs_EditGuildMember {
   int32 ChangeType = 1;
   int32 RankIndex = 2;
   string Name = 3;
   string RankName = 4;
 }
 
-message EditGuildNotice {
+message cs_EditGuildNotice {
   repeated string notice = 1;
 }
 
-message GuildInvite {
+message cs_GuildInvite {
   bool AcceptInvite = 1;
 }
 
-message RequestGuildInfo {
+message cs_RequestGuildInfo {
   int32 Type = 1;
 }
 
-message GuildNameReturn {
+message cs_GuildNameReturn {
   string Name = 1;
 }
 
-message GuildWarReturn {
+message cs_GuildWarReturn {
   string Name = 1;
 }
 
-message GuildStorageGoldChange {
+message cs_GuildStorageGoldChange {
   int32 Type = 1;
   uint32 Amount = 2;
 }
 
-message GuildStorageItemChange {
+message cs_GuildStorageItemChange {
   int32 Type = 1;
   int32 From = 2;
   int32 To = 3;
 }
 
-message EquipSlotItem {
+message cs_EquipSlotItem {
   int32 Grid = 1;
   uint64 UniqueID = 2;
   int32 To = 3;
@@ -464,79 +464,79 @@ message EquipSlotItem {
   uint64 ToUniqueID = 5;
 }
 
-message FishingCast {
+message cs_FishingCast {
   bool CastOut = 1;
 }
 
-message FishingChangeAutocast {
+message cs_FishingChangeAutocast {
   bool AutoCast = 1;
 }
 
-message AcceptQuest {
+message cs_AcceptQuest {
   uint32 NPCIndex = 1;
   int32 QuestIndex = 2;
   bool Navigate = 3;
 }
 
-message TrackQuest {
+message cs_TrackQuest {
   int32 QuestIndex = 1;
   bool Track = 2;
 }
 
-message QuestCmd {
+message cs_QuestCmd {
   int32 Action = 1;
   int32 QuestIndex = 2;
 }
 
-message FinishQuest {
+message cs_FinishQuest {
   int32 QuestIndex = 1;
 }
 
-message ShareQuest {
+message cs_ShareQuest {
   int32 QuestIndex = 1;
 }
 
-message AcceptReincarnation {
+message cs_AcceptReincarnation {
 }
 
-message CancelReincarnation {
+message cs_CancelReincarnation {
 }
 
-message CombineItem {
+message cs_CombineItem {
   int32 Grid = 1;
   uint64 IDFrom = 2;
   uint64 IDTo = 3;
 }
 
-message AwakeningNeedMaterials {
+message cs_AwakeningNeedMaterials {
   uint64 UniqueID = 1;
   int32 Type = 2;
 }
 
-message AwakeningLockedItem {
+message cs_AwakeningLockedItem {
   uint64 UniqueID = 1;
   bool Locked = 2;
 }
 
-message Awakening {
+message cs_Awakening {
   uint64 UniqueID = 1;
   int32 Type = 2;
   uint32 PositionIdx = 3;
 }
 
-message DisassembleItem {
+message cs_DisassembleItem {
   uint64 UniqueID = 1;
 }
 
-message DowngradeAwakening {
+message cs_DowngradeAwakening {
   uint64 UniqueID = 1;
 }
 
-message ResetAddedItem {
+message cs_ResetAddedItem {
   uint64 UniqueID = 1;
 }
 
-message SendMail {
+message cs_SendMail {
   string Name = 1;
   string Message = 2;
   uint32 Gold = 3;
@@ -544,138 +544,138 @@ message SendMail {
   bool Stamped = 5;
 }
 
-message ReadMail {
+message cs_ReadMail {
   uint64 MailID = 1;
 }
 
-message CollectParcel {
+message cs_CollectParcel {
   uint64 MailID = 1;
 }
 
-message DeleteMail {
+message cs_DeleteMail {
   uint64 MailID = 1;
 }
 
-message LockMail {
+message cs_LockMail {
   uint64 MailID = 1;
   bool Lock = 2;
 }
 
-message MailLockedItem {
+message cs_MailLockedItem {
   uint64 UniqueID = 1;
   bool Locked = 2;
 }
 
-message MailCost {
+message cs_MailCost {
   uint32 Gold = 1;
   repeated uint64 ItemsIdx = 2;
   bool Stamped = 3;
 }
 
-message RequestIntelligentCreatureUpdates {
+message cs_RequestIntelligentCreatureUpdates {
   bool Update = 1;
 }
 
-message UpdateIntelligentCreature {
+message cs_UpdateIntelligentCreature {
   PClientIntelligentCreature Creature = 1;
   bool SummonMe = 2;
   bool UnSummonMe = 3;
   bool ReleaseMe = 4;
 }
 
-message IntelligentCreaturePickup {
+message cs_IntelligentCreaturePickup {
   bool MouseMode = 1;
   Point Location = 2;
 }
 
-message AddFriend {
+message cs_AddFriend {
   string Name = 1;
   bool Blocked = 2;
 }
 
-message RemoveFriend {
+message cs_RemoveFriend {
   int32 CharacterIndex = 1;
 }
 
-message RefreshFriends {
+message cs_RefreshFriends {
 }
 
-message AddMemo {
+message cs_AddMemo {
   int32 CharacterIndex = 1;
   string Memo = 2;
 }
 
-message GuildBuffUpdate {
+message cs_GuildBuffUpdate {
   int32 Action = 1;
   int32 Id = 2;
 }
 
-message GameshopBuy {
+message cs_GameshopBuy {
   int32 GIndex = 1;
   int32 Quantity = 2;
   int32 PType = 3;
 }
 
-message NPCConfirmInput {
+message cs_NPCConfirmInput {
   uint32 NPCID = 1;
   string PageName = 2;
   string Value = 3;
 }
 
-message ReportIssue {
+message cs_ReportIssue {
   bytes Image = 1;
   int32 ImageSize = 2;
   int32 ImageChunk = 3;
   string Message = 4;
 }
 
-message GetRanking {
+message cs_GetRanking {
   int32 RankType = 1;
   int32 RankIndex = 2;
   bool OnlineOnly = 3;
 }
 
-message Opendoor {
+message cs_Opendoor {
   int32 DoorIndex = 1;
 }
 
-message GetRentedItems {
+message cs_GetRentedItems {
 }
 
-message ItemRentalRequest {
+message cs_ItemRentalRequest {
 }
 
-message ItemRentalFee {
+message cs_ItemRentalFee {
   uint32 Amount = 1;
 }
 
-message ItemRentalPeriod {
+message cs_ItemRentalPeriod {
   uint32 Days = 1;
 }
 
-message DepositRentalItem {
+message cs_DepositRentalItem {
   int32 From = 1;
   int32 To = 2;
 }
 
-message RetrieveRentalItem {
+message cs_RetrieveRentalItem {
   int32 From = 1;
   int32 To = 2;
 }
 
-message CancelItemRental {
+message cs_CancelItemRental {
 }
 
-message ItemRentalLockFee {
+message cs_ItemRentalLockFee {
 }
 
-message ItemRentalLockItem {
+message cs_ItemRentalLockItem {
 }
 
-message ConfirmItemRental {
+message cs_ConfirmItemRental {
 }
 
-message DeleteItem {
+message cs_DeleteItem {
   uint64 UniqueID = 1;
   int32 Count = 2;
 }

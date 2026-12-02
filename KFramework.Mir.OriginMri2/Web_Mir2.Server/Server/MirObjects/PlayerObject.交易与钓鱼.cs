@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 using Server.MirDatabase;
@@ -17,7 +15,7 @@ namespace Server.MirObjects
 
         public void DepositTradeItem(int from, int to)
         {
-            S.DepositTradeItem p = new S.DepositTradeItem { From = from, To = to, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_DepositTradeItem p = new global::Web_Mir2.Shared.Protocol.sc_DepositTradeItem { From = from, To = to, Success = false };
 
             if (from < 0 || from >= Info.Inventory.Length)
             {
@@ -68,7 +66,7 @@ namespace Server.MirObjects
         }
         public void RetrieveTradeItem(int from, int to)
         {
-            S.RetrieveTradeItem p = new S.RetrieveTradeItem { From = from, To = to, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_RetrieveTradeItem p = new global::Web_Mir2.Shared.Protocol.sc_RetrieveTradeItem { From = from, To = to, Success = false };
 
             if (from < 0 || from >= Info.Trade.Length)
             {
@@ -188,7 +186,7 @@ namespace Server.MirObjects
                 }
 
                 player.TradeInvitation = this;
-                player.Enqueue(new S.TradeRequest { Name = Info.Name });
+                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeRequest { Name = Info.Name });
             }
         }
         public void TradeReply(bool accept)
@@ -224,8 +222,8 @@ namespace Server.MirObjects
             TradeInvitation.TradePartner = this;
             TradeInvitation = null;
 
-            Enqueue(new S.TradeAccept { Name = TradePartner.Info.Name });
-            TradePartner.Enqueue(new S.TradeAccept { Name = Info.Name });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeAccept { Name = TradePartner.Info.Name });
+            TradePartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeAccept { Name = Info.Name });
         }
         public void TradeGold(uint amount)
         {
@@ -241,8 +239,8 @@ namespace Server.MirObjects
             TradeGoldAmount += amount;
             Info.Gold -= amount;
 
-            Enqueue(new S.LoseGold { Gold = amount });
-            TradePartner.Enqueue(new S.TradeGold { Amount = TradeGoldAmount });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = amount });
+            TradePartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeGold { Amount = TradeGoldAmount });
         }
         public void TradeItem()
         {
@@ -259,7 +257,7 @@ namespace Server.MirObjects
                 TradePartner.CheckItem(u);
             }
 
-            TradePartner.Enqueue(new S.TradeItem { TradeItems = Info.Trade });
+            TradePartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeItem { TradeItemsWritable = ProtoConv.UserItemSlots(Info.Trade) });
         }
 
         public void TradeUnlock()
@@ -316,10 +314,10 @@ namespace Server.MirObjects
                 {
                     CanTrade = false;
                     TradePair[p].ReceiveChat(LanguageMgr.Get("TradingPartnerCannotAcceptAllItems"), ChatType.System);
-                    TradePair[p].Enqueue(new S.TradeCancel { Unlock = true });
+                    TradePair[p].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeCancel { Unlock = true });
 
                     TradePair[o].ReceiveChat(LanguageMgr.Get("UnableAcceptAllItems"), ChatType.System);
-                    TradePair[o].Enqueue(new S.TradeCancel { Unlock = true });
+                    TradePair[o].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeCancel { Unlock = true });
 
                     return;
                 }
@@ -328,10 +326,10 @@ namespace Server.MirObjects
                 {
                     CanTrade = false;
                     TradePair[p].ReceiveChat(LanguageMgr.Get("PartnerCannotAcceptMoreGold"), ChatType.System);
-                    TradePair[p].Enqueue(new S.TradeCancel { Unlock = true });
+                    TradePair[p].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeCancel { Unlock = true });
 
                     TradePair[o].ReceiveChat(LanguageMgr.Get("UnableAcceptMoreGold"), ChatType.System);
-                    TradePair[o].Enqueue(new S.TradeCancel { Unlock = true });
+                    TradePair[o].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeCancel { Unlock = true });
 
                     return;
                 }
@@ -365,7 +363,7 @@ namespace Server.MirObjects
                     }
 
                     TradePair[p].ReceiveChat(LanguageMgr.Get("TradeSuccessful"), ChatType.System);
-                    TradePair[p].Enqueue(new S.TradeConfirm());
+                    TradePair[p].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeConfirm());
 
                     TradePair[p].TradeLocked = false;
                     TradePair[p].TradePartner = null;
@@ -398,7 +396,7 @@ namespace Server.MirObjects
                             TradePair[p].GainItemMail(temp, 1);
                             Report.ItemMailed(temp, temp.Count, 1);
 
-                            TradePair[p].Enqueue(new S.DeleteItem { UniqueID = temp.UniqueID, Count = temp.Count });
+                            TradePair[p].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = temp.UniqueID, Count = temp.Count });
                             TradePair[p].Info.Trade[t] = null;
                             continue;
                         }
@@ -417,7 +415,7 @@ namespace Server.MirObjects
                                 TradePair[p].GainItemMail(temp, 1);
                                 Report.ItemMailed(temp, temp.Count, 1);
 
-                                TradePair[p].Enqueue(new S.DeleteItem { UniqueID = temp.UniqueID, Count = temp.Count });
+                                TradePair[p].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = temp.UniqueID, Count = temp.Count });
                             }
 
                             TradePair[p].Info.Trade[t] = null;
@@ -438,7 +436,7 @@ namespace Server.MirObjects
                     TradePair[p].TradeLocked = false;
                     TradePair[p].TradePartner = null;
 
-                    TradePair[p].Enqueue(new S.TradeCancel { Unlock = false });
+                    TradePair[p].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TradeCancel { Unlock = false });
                 }
             }
         }
@@ -719,12 +717,12 @@ namespace Server.MirObjects
         {
             FishingProgress = _fishCounter > 0 ? (int)(((decimal)_fishCounter / FishingProgressMax) * 100) : 0;
 
-            return new S.FishingUpdate
+            return new global::Web_Mir2.Shared.Protocol.sc_FishingUpdate
             {
                 ObjectID = ObjectID,
                 Fishing = Fishing,
                 ProgressPercent = FishingProgress,
-                FishingPoint = Functions.PointMove(CurrentLocation, Direction, 3),
+                FishingPoint = ProtoConv.PPoint(Functions.PointMove(CurrentLocation, Direction, 3)),
                 ChancePercent = FishingChance,
                 FoundFish = FishFound
             };

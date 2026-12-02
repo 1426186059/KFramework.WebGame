@@ -3,8 +3,6 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirSounds;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class FishingDialog : MirImageControl
@@ -244,7 +242,7 @@ namespace Client.MirScenes.Dialogs
             };
             FishButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.FishingCast { CastOut = false });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_FishingCast { CastOut = false });
             };
 
             AutoCastButton = new MirButton
@@ -266,7 +264,7 @@ namespace Client.MirScenes.Dialogs
                     //AutoCastTick.Visible = _autoCast;
                     AutoCastBox.Index = _autoCast ? 1344 : 1343;
 
-                    Network.Enqueue(new C.FishingChangeAutocast { AutoCast = _autoCast });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_FishingChangeAutocast { AutoCast = _autoCast });
                 }
             };
 
@@ -340,7 +338,7 @@ namespace Client.MirScenes.Dialogs
             {
                 _autoCast = false;
 
-                Network.Enqueue(new C.FishingChangeAutocast { AutoCast = _autoCast });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_FishingChangeAutocast { AutoCast = _autoCast });
             }
         }
 
@@ -376,7 +374,7 @@ namespace Client.MirScenes.Dialogs
         public void Cancel()
         {
             if (Visible)
-                Network.Enqueue(new C.FishingCast { CastOut = false });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_FishingCast { CastOut = false });
             Hide();
 
         }

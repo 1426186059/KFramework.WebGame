@@ -5,8 +5,6 @@ using System.Linq;
 using MirEngine;
 using Client.MirSounds;
 using Client.MirNetwork;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
 
@@ -118,7 +116,7 @@ namespace Client.MirScenes.Dialogs
                 if ((Page - 1) >= 0)
                 {
                     Page--;
-                    Network.Enqueue(new C.GuildTerritoryPage { Page = Page });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildTerritoryPage { Page = Page });
                     Reset();
                 }
             };
@@ -138,7 +136,7 @@ namespace Client.MirScenes.Dialogs
                 if (((Page + 1) * 7) < Lenght)
                 {
                     Page++;
-                    Network.Enqueue(new C.GuildTerritoryPage { Page = Page });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildTerritoryPage { Page = Page });
                     Reset();
                 }
             };
@@ -182,7 +180,7 @@ namespace Client.MirScenes.Dialogs
                 if (GT == null || GT.OwnerName.Text == LanguageMgr.Get("None")) return;
                 if (GT.Status.Text != LanguageMgr.Get("ForSale")) return;
 
-                Network.Enqueue(new C.PurchaseGuildTerritory { Owner = GT.GuildOwner.Text });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_PurchaseGuildTerritory { Owner = GT.GuildOwner.Text });
             };
 
 

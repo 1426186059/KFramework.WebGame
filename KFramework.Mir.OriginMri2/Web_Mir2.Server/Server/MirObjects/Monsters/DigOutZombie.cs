@@ -1,7 +1,5 @@
 using System.Drawing;
 using Server.MirDatabase;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -55,7 +53,7 @@ namespace Server.MirObjects.Monsters
                     Visible = true;
                     CellTime = Envir.Time + 500;
                     Broadcast(GetInfo());
-                    Broadcast(new S.ObjectShow { ObjectID = ObjectID });
+                    Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectShow { ObjectID = ObjectID });
                     ActionTime = Envir.Time + 2000;
                     DigOutTime = Envir.Time;
                     DigOutLocation = CurrentLocation;

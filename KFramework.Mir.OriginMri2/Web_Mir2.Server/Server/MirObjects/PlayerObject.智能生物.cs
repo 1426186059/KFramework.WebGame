@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 using Server.MirDatabase;
@@ -289,7 +287,7 @@ namespace Server.MirObjects
                 var pet = (IntelligentCreatureObject)Pets[i];
                 if (pet.PetType != pType) continue;
 
-                Enqueue(new S.ObjectChat { ObjectID = Pets[i].ObjectID, Text = message, Type = ChatType.Nearby });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ObjectChat { ObjectID = Pets[i].ObjectID, Text = message, Type = (int)(ChatType.Nearby )});
                 return;
             }
         }
@@ -419,15 +417,15 @@ namespace Server.MirObjects
 
         private void GetCreaturesInfo()
         {
-            S.UpdateIntelligentCreatureList packet = new S.UpdateIntelligentCreatureList
+            global::Web_Mir2.Shared.Protocol.sc_UpdateIntelligentCreatureList packet = new global::Web_Mir2.Shared.Protocol.sc_UpdateIntelligentCreatureList
             {
                 CreatureSummoned = CreatureSummoned,
-                SummonedCreatureType = SummonedCreatureType,
+                SummonedCreatureType = (int)(SummonedCreatureType),
                 PearlCount = Info.PearlCount,
             };
 
             for (int i = 0; i < Info.IntelligentCreatures.Count; i++)
-                packet.CreatureList.Add(Info.IntelligentCreatures[i].CreateClientIntelligentCreature());
+                packet.CreatureList.Add(ProtoBridge.ToProtoClientIntelligentCreature(Info.IntelligentCreatures[i].CreateClientIntelligentCreature()));
 
             Enqueue(packet);
         }

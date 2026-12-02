@@ -1,6 +1,4 @@
 using Server.MirDatabase;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -60,7 +58,7 @@ namespace Server.MirObjects.Monsters
                 {
                     Harvested = true;
                     _drops = null;
-                    Broadcast(new S.ObjectHarvested { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                    Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectHarvested { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 }
                 else player.ReceiveChat(LanguageMgr.Get("YouCannotCarryAnymore"), ChatType.System);
 
@@ -105,7 +103,7 @@ namespace Server.MirObjects.Monsters
                 player.ReceiveChat(LanguageMgr.Get("NothingWasFound"), ChatType.System);
                 Harvested = true;
                 _drops = null;
-                Broadcast(new S.ObjectHarvested { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectHarvested { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
             }
 
             return true;

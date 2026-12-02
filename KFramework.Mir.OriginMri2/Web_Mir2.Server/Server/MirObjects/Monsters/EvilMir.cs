@@ -1,6 +1,4 @@
 using Server.MirDatabase;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -124,7 +122,7 @@ namespace Server.MirObjects.Monsters
             {
                 MassAttack = false;
                 Direction = SetDirection(Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation));
-                Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = Target.ObjectID });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), TargetID = Target.ObjectID });
                 int delay = Functions.MaxDistance(CurrentLocation, Target.CurrentLocation) * 50 + 620; //50 MS per Step
 
                 ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + delay));
@@ -132,7 +130,7 @@ namespace Server.MirObjects.Monsters
             else
             {
                 MassAttack = true;
-                Broadcast(new S.ObjectAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 ActionList.Add(new DelayedAction(DelayedType.Damage, Envir.Time + 500));
             }
             ActionTime = Envir.Time + 300;

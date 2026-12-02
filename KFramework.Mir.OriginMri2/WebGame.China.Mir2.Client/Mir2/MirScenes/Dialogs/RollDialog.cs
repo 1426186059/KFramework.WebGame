@@ -3,8 +3,6 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class RollDialog : MirControl
@@ -194,7 +192,7 @@ namespace Client.MirScenes.Dialogs
             if (CMain.Time <= GameScene.NPCTime) return;
 
             GameScene.NPCTime = CMain.Time + 5000;
-            Network.Enqueue(new C.CallNPC { ObjectID = GameScene.NPCID, Key = $"[{_npcPage}]" });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CallNPC { ObjectID = GameScene.NPCID, Key = $"[{_npcPage}]" });
         }
     }
 }

@@ -2,8 +2,6 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class RelationshipDialog : MirImageControl
@@ -57,7 +55,7 @@ namespace Client.MirScenes.Dialogs
                 PressedIndex = 612,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("SwitchMarriage")};
-            AllowButton.Click += (o, e) => Network.Enqueue(new C.ChangeMarriage());
+            AllowButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeMarriage());
 
             RequestButton = new MirButton
             {
@@ -77,7 +75,7 @@ namespace Client.MirScenes.Dialogs
                     return;
                 }
 
-                Network.Enqueue(new C.MarriageRequest());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarriageRequest());
             };
 
             DivorceButton = new MirButton
@@ -98,7 +96,7 @@ namespace Client.MirScenes.Dialogs
                     return;
                 }
 
-                Network.Enqueue(new C.DivorceRequest());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DivorceRequest());
             };
 
             MailButton = new MirButton

@@ -1,7 +1,5 @@
 using System.Net;
 using Server.MirEnvir;
-using S = ServerPackets;
-
 namespace Server.Library.Utils
 {
     class HttpServer : HttpService
@@ -54,7 +52,7 @@ namespace Server.Library.Utils
                         var question = request.QueryString["question"];
                         var answer = request.QueryString["answer"];
                         var ip = request.QueryString["ip"];
-                        var p = new ClientPackets.NewAccount();
+                        var p = new global::Web_Mir2.Shared.Protocol.cs_NewAccount();
                         p.AccountID = id;
                         p.Password = psd;
                         p.EMailAddress = email;
@@ -77,10 +75,10 @@ namespace Server.Library.Utils
                             WriteResponse(response, "short");
                             return;
                         }
-                        Envir.Main.Broadcast(new S.Chat
+                        Envir.Main.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_Chat
                         {
                             Message = msg.Trim(),
-                            Type = ChatType.World
+                            Type = (int)(ChatType.World)
                         });
                         WriteResponse(response, "true");
                         break;

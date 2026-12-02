@@ -8,8 +8,6 @@ using SlimDX;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     /// <summary>
@@ -948,7 +946,7 @@ namespace Client.MirScenes.Dialogs
     /// 技能数字键面板（主角/英雄通用）。按原始传奇 JS SkillHotKeySkin(516×217) 布局移植：
     /// 技能图标 + "X快捷键设置为" 描述 + 16 个数字键网格(0~15) + 清空/确定按钮 + 双排技能栏勾选。
     /// 图集全部走 CDN（y_skillhotkey-sheet），键号用 word_kjjsz_{n}，选中框 y_select。
-    /// 绑定沿用现有 C.MagicKey(Spell,Key) 协议，key = 键号 + KeyOffset（主角 offset=1 → F1..F16 槽位）。
+    /// 绑定沿用现有 global::Web_Mir2.Shared.Protocol.cs_MagicKey(Spell,Key) 协议，key = 键号 + KeyOffset（主角 offset=1 → F1..F16 槽位）。
     /// </summary>
     public sealed class AssignKeyPanel : MirImageControl
     {
@@ -1180,7 +1178,7 @@ namespace Client.MirScenes.Dialogs
                     }
                 }
 
-                Network.Enqueue(new C.MagicKey { Spell = Magic.Spell, Key = Key, OldKey = Magic.Key });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MagicKey { Spell = (int)(Magic.Spell), Key = Key, OldKey = Magic.Key });
                 Magic.Key = Key;
                 GameScene.Scene.SkillBarDialogs.UpdateUI();
             }

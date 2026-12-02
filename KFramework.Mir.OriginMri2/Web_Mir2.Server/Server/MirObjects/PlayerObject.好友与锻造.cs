@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -84,7 +82,7 @@ namespace Server.MirObjects
                 }
             }
 
-            Enqueue(new S.FriendUpdate { Friends = friends });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_FriendUpdate { FriendsWritable = System.Linq.Enumerable.Select(friends , ProtoBridge.ToProtoClientFriend)});
         }
 
         #endregion
@@ -94,7 +92,7 @@ namespace Server.MirObjects
         public void DepositRefineItem(int from, int to)
         {
 
-            S.DepositRefineItem p = new S.DepositRefineItem { From = from, To = to, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_DepositRefineItem p = new global::Web_Mir2.Shared.Protocol.sc_DepositRefineItem { From = from, To = to, Success = false };
 
             if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.RefineKey, StringComparison.CurrentCultureIgnoreCase))
             {
@@ -152,7 +150,7 @@ namespace Server.MirObjects
         }
         public void RetrieveRefineItem(int from, int to)
         {
-            S.RetrieveRefineItem p = new S.RetrieveRefineItem { From = from, To = to, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_RetrieveRefineItem p = new global::Web_Mir2.Shared.Protocol.sc_RetrieveRefineItem { From = from, To = to, Success = false };
 
             if (from < 0 || from >= Info.Refine.Length)
             {
@@ -207,7 +205,7 @@ namespace Server.MirObjects
                     }
                     else //Send item via mail if it can no longer be stored
                     {
-                        Enqueue(new S.DeleteItem { UniqueID = temp.UniqueID, Count = temp.Count });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = temp.UniqueID, Count = temp.Count });
 
                         MailInfo mail = new MailInfo(Info.Index)
                         {
@@ -228,7 +226,7 @@ namespace Server.MirObjects
         }
         public void RefineItem(ulong uniqueID)
         {
-            Enqueue(new S.RepairItem { UniqueID = uniqueID }); //CHECK THIS.
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RepairItem { UniqueID = uniqueID }); //CHECK THIS.
 
             if (Dead) return;
 
@@ -285,14 +283,14 @@ namespace Server.MirObjects
             }
 
             Info.Gold -= cost;
-            Enqueue(new S.LoseGold { Gold = cost });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = cost });
 
             //START OF FORMULA
 
             Info.CurrentRefine = Info.Inventory[index];
             Info.Inventory[index] = null;
             Info.CollectTime = (Envir.Time + (Settings.RefineTime * Settings.Minute));
-            Enqueue(new S.RefineItem { UniqueID = uniqueID });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefineItem { UniqueID = uniqueID });
 
 
             short orePurity = 0;
@@ -445,7 +443,7 @@ namespace Server.MirObjects
         }
         public void CollectRefine()
         {
-            S.NPCCollectRefine p = new S.NPCCollectRefine { Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_NPCCollectRefine p = new global::Web_Mir2.Shared.Protocol.sc_NPCCollectRefine { Success = false };
 
             if (Info.CurrentRefine == null)
             {
@@ -549,13 +547,13 @@ namespace Server.MirObjects
             else if ((Info.Inventory[index].RefinedValue == RefinedValue.None) && (Info.Inventory[index].RefineAdded > 0))
             {
                 ReceiveChat(LanguageMgr.Get("ItemSmashedOnTest", Info.Inventory[index].FriendlyName), ChatType.System);
-                Enqueue(new S.RefineItem { UniqueID = Info.Inventory[index].UniqueID });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefineItem { UniqueID = Info.Inventory[index].UniqueID });
                 Info.Inventory[index].RefineSuccessChance = 0;
                 Info.Inventory[index] = null;
                 return;
             }
 
-            Enqueue(new S.ItemUpgraded { Item = Info.Inventory[index] });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemUpgraded { Item = ProtoBridge.ToProtoUserItem(Info.Inventory[index] )});
             return;
         }
 

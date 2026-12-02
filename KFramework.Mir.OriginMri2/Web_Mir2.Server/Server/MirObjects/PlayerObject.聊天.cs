@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -217,7 +215,7 @@ namespace Server.MirObjects
 
                         message = ProcessChatItems(message, GroupMembers, linkedItems);
 
-                        p = new S.ObjectChat { ObjectID = ObjectID, Text = message, Type = ChatType.Team };
+                        p = new global::Web_Mir2.Shared.Protocol.sc_ObjectChat { ObjectID = ObjectID, Text = message, Type = (int)(ChatType.Team )};
 
                         for (int i = 0; i < GroupMembers.Count; i++)
                             GroupMembers[i].Enqueue(p);
@@ -256,7 +254,7 @@ namespace Server.MirObjects
                         {
                             message = ProcessChatItems(message, CurrentMap.Players, linkedItems);
 
-                            p = new S.Chat { Message = message, Type = ChatType.World };
+                            p = new global::Web_Mir2.Shared.Protocol.sc_Chat { Message = message, Type = (int)(ChatType.World )};
                             HasMapShout = false;
 
                             for (int i = 0; i < CurrentMap.Players.Count; i++)
@@ -269,7 +267,7 @@ namespace Server.MirObjects
                         {
                             message = ProcessChatItems(message, Envir.Players, linkedItems);
 
-                            p = new S.Chat { Message = message, Type = ChatType.World };
+                            p = new global::Web_Mir2.Shared.Protocol.sc_Chat { Message = message, Type = (int)(ChatType.World )};
                             HasServerShout = false;
 
                             for (int i = 0; i < Envir.Players.Count; i++)
@@ -291,7 +289,7 @@ namespace Server.MirObjects
 
                             message = ProcessChatItems(message, playersInRange, linkedItems);
 
-                            p = new S.Chat { Message = " " + message, Type = ChatType.World };
+                            p = new global::Web_Mir2.Shared.Protocol.sc_Chat { Message = " " + message, Type = (int)(ChatType.World )};
 
                             for (int i = 0; i < playersInRange.Count; i++)
                             {
@@ -307,7 +305,7 @@ namespace Server.MirObjects
 
                         message = ProcessChatItems(message, null, linkedItems);
 
-                        p = new S.ObjectChat { ObjectID = ObjectID, Text = message, Type = ChatType.Nearby };
+                        p = new global::Web_Mir2.Shared.Protocol.sc_ObjectChat { ObjectID = ObjectID, Text = message, Type = (int)(ChatType.Nearby )};
 
                         Enqueue(p);
                         Broadcast(p);
@@ -370,7 +368,7 @@ namespace Server.MirObjects
 
                                 if (!player.Connection.SentChatItem.Contains(item))
                                 {
-                                    player.Enqueue(new S.NewChatItem { Item = item });
+                                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewChatItem { Item = ProtoBridge.ToProtoUserItem(item )});
                                     player.Connection.SentChatItem.Add(item);
                                 }
                             }
@@ -389,7 +387,7 @@ namespace Server.MirObjects
 
                             if (!player.Connection.SentChatItem.Contains(item))
                             {
-                                player.Enqueue(new S.NewChatItem { Item = item });
+                                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewChatItem { Item = ProtoBridge.ToProtoUserItem(item )});
                                 player.Connection.SentChatItem.Add(item);
                             }
                         }
@@ -397,7 +395,7 @@ namespace Server.MirObjects
 
                     if (!Connection.SentChatItem.Contains(item))
                     {
-                        Enqueue(new S.NewChatItem { Item = item });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewChatItem { Item = ProtoBridge.ToProtoUserItem(item )});
                         Connection.SentChatItem.Add(item);
                     }
                 }

@@ -9,7 +9,6 @@ using Client.MirSounds;
 using KFramework.MonoGameExtend;
 using SlimDX.Direct3D9;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
 using Effect = Client.MirObjects.Effect;
 
 
@@ -1115,7 +1114,7 @@ public sealed partial class MapControl : MirControl
                         // 城市传送员：直接打开原始传奇 DeliverDialog 分类面板。
                         // 这批 NPC（600/13051）在服务端 NPCInfo.FileName 为空、没有对话脚本，
                         // 发 [@Main] 不会收到任何 NPCResponse —— 这就是"点了没反应"的根因。
-                        // 面板目的地复用 C.CallNPC("@deliver:<id>")，由服务端按 3config.deliver 表结算传送。
+                        // 面板目的地复用 global::Web_Mir2.Shared.Protocol.cs_CallNPC("@deliver:<id>")，由服务端按 3config.deliver 表结算传送。
                         if (TeleporterData.UseCustomDialog && TeleporterData.IsCityTeleporter(npc))
                         {
                             GameScene.NPCID = npc.ObjectID;
@@ -1134,7 +1133,7 @@ public sealed partial class MapControl : MirControl
                         GameScene.NPCTime = CMain.Time + 5000;
                         GameScene.NPCID = npc.ObjectID;
                         GameScene.Scene.NPCTeleporterDialog.Hide();
-                        Network.Enqueue(new C.CallNPC { ObjectID = npc.ObjectID, Key = "[@Main]" });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CallNPC { ObjectID = npc.ObjectID, Key = "[@Main]" });
                     }
                 }
                 break;
@@ -1159,7 +1158,7 @@ public sealed partial class MapControl : MirControl
                         {
                             GameScene.InspectTime = CMain.Time + 500;
                             InspectDialog.InspectID = player.ObjectID;
-                            Network.Enqueue(new C.Inspect { ObjectID = player.ObjectID });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Inspect { ObjectID = player.ObjectID });
                             return;
                         }
                     }
@@ -1210,7 +1209,7 @@ public sealed partial class MapControl : MirControl
 
                 messageBox.YesButton.Click += (o, a) =>
                 {
-                    Network.Enqueue(new C.DropItem
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DropItem
                     {
                         UniqueID = cell.Item.UniqueID,
                         Count = 1
@@ -1227,7 +1226,7 @@ public sealed partial class MapControl : MirControl
                 amountBox.OKButton.Click += (o, a) =>
                 {
                     if (amountBox.Amount <= 0) return;
-                    Network.Enqueue(new C.DropItem
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DropItem
                     {
                         UniqueID = cell.Item.UniqueID,
                         Count = (ushort)amountBox.Amount
@@ -1251,7 +1250,7 @@ public sealed partial class MapControl : MirControl
             {
                 if (amountBox.Amount > 0)
                 {
-                    Network.Enqueue(new C.DropGold { Amount = amountBox.Amount });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DropGold { Amount = amountBox.Amount });
                 }
             };
 
@@ -1477,7 +1476,7 @@ public sealed partial class MapControl : MirControl
                         if (CMain.Time > GameScene.PickUpTime)
                         {
                             GameScene.PickUpTime = CMain.Time + 200;
-                            Network.Enqueue(new C.PickUp());
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_PickUp());
                         }
                         return;
                     }
@@ -1534,7 +1533,7 @@ public sealed partial class MapControl : MirControl
                     if (CanFish(direction))
                     {
                         User.FishingTime = CMain.Time;
-                        Network.Enqueue(new C.FishingCast { CastOut = true });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_FishingCast { CastOut = true });
                         return;
                     }
 
@@ -1603,7 +1602,7 @@ public sealed partial class MapControl : MirControl
                 return;
             }
 
-            // 情况一：跑步跨 2 格转弯落点不在逐格节点上 / 被服务端 S.UserLocation 拉回，
+            // 情况一：跑步跨 2 格转弯落点不在逐格节点上 / 被服务端 global::Web_Mir2.Shared.Protocol.sc_UserLocation 拉回，
             // 当前位置已不在路径里。继续朝旧路径头走会指向身后 → 短距离来回跑，必须重规划。
             if (!CurrentPath.Any(x => x.Location == User.CurrentLocation))
             {
@@ -1613,7 +1612,7 @@ public sealed partial class MapControl : MirControl
 
             // 关键：绝不在这里删除路径节点。QueuedAction 只是“预约”，真正移动由
             // PlayerObject.SetAction 消费，而且受 MapControl.NextAction 锁（走路后 +2500ms，
-            // 要等服务端 S.UserLocation 回包才清零）。如果动作还没执行就删掉当前节点，
+            // 要等服务端 global::Web_Mir2.Shared.Protocol.sc_UserLocation 回包才清零）。如果动作还没执行就删掉当前节点，
             // 下一帧 CurrentLocation 还在原地却已不在路径里，会被误判“脱节”反复重规划
             // —— 表现就是跑一步停一步。改成按真实位置查索引，动作执行后索引自然前移。
             int pathIndex = CurrentPath.FindIndex(x => x.Location == User.CurrentLocation);
@@ -1636,7 +1635,7 @@ public sealed partial class MapControl : MirControl
 
                 // 与手动移动（本文件 MouseButtons.Left/Right 分支）以及 PlayerObject.SetAction 的
                 // steps = (Sprint && !Sneaking ? 3 : 2) 完全对齐：落点步数漏掉 Sprint 时，
-                // 服务端实际跑 3 格、客户端只预测 2 格，S.UserLocation 会不断把人拉回，
+                // 服务端实际跑 3 格、客户端只预测 2 格，global::Web_Mir2.Shared.Protocol.sc_UserLocation 会不断把人拉回，
                 // 路径节点全部对不上 → 一走一停 → 最终被服务端判为异常移动而掉线。
                 int runDistance = (User.RidingMount || (User.Sprint && !User.Sneaking)) ? 3 : 2;
                 if (GameScene.CanRun && CanRun(dir) && CMain.Time > GameScene.NextRunTime && User.HP >= 10
@@ -1995,10 +1994,10 @@ public sealed partial class MapControl : MirControl
     private void AutoMoveStep(MirDirection dir)
     {
         // 必须和服务端 HumanObject.Run 的 steps 一致：RidingMount || ActiveSwiftFeet(客户端 Sprint) ? 3 : 2。
-        // 少算 Sprint 时服务端跑 3 格、客户端只预测 2 格 → 每次都被 S.UserLocation 拉回并锁输入 400ms。
+        // 少算 Sprint 时服务端跑 3 格、客户端只预测 2 格 → 每次都被 global::Web_Mir2.Shared.Protocol.sc_UserLocation 拉回并锁输入 400ms。
         int runDistance = (User.RidingMount || (User.Sprint && !User.Sneaking)) ? 3 : 2;
         // 条件与手动寻路 AutoPath 完全一致（含 GameScene.CanRun 的跑/走节奏锁）：
-        // 少任何一项都会让客户端预测格数与服务端判定不一致，服务端回 S.UserLocation 把人拉回原位。
+        // 少任何一项都会让客户端预测格数与服务端判定不一致，服务端回 global::Web_Mir2.Shared.Protocol.sc_UserLocation 把人拉回原位。
         if (GameScene.CanRun && CanRun(dir) && CMain.Time > GameScene.NextRunTime && User.HP >= 10)
         {
             User.QueuedAction = new QueuedAction
@@ -2148,7 +2147,7 @@ public sealed partial class MapControl : MirControl
             if (CMain.Time > _doorTime)
             {
                 _doorTime = CMain.Time + 4000;
-                Network.Enqueue(new C.Opendoor() { DoorIndex = DoorInfo.index });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Opendoor() { DoorIndex = DoorInfo.index });
             }
 
             return false;
@@ -2158,7 +2157,7 @@ public sealed partial class MapControl : MirControl
             if (CMain.Time > _doorTime)
             {
                 _doorTime = CMain.Time + 4000;
-                Network.Enqueue(new C.Opendoor() { DoorIndex = DoorInfo.index });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Opendoor() { DoorIndex = DoorInfo.index });
             }
         }
         return true;

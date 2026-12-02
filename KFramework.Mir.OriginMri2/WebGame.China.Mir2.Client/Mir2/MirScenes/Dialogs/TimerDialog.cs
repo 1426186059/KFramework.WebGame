@@ -1,4 +1,3 @@
-using S = ServerPackets;
 using Client.MirControls;
 using Client.MirGraphics;
 using WebGame.Mir2.MonoGame.Client;
@@ -149,17 +148,17 @@ namespace Client.MirScenes.Dialogs
             return ActiveTimers.FirstOrDefault(x => x.Key == key);
         }
 
-        public void AddTimer(S.SetTimer p)
+        public void AddTimer(global::Web_Mir2.Shared.Protocol.sc_SetTimer p)
         {
             var currentTimer = GetTimer(p.Key);
 
             if (currentTimer != null)
             {
-                currentTimer.Update(p.Seconds, p.Type);
+                currentTimer.Update(p.Seconds, (byte)(p.Type));
                 return;
             }
 
-            ActiveTimers.Add(new ClientTimer(p.Key, p.Seconds, p.Type));
+            ActiveTimers.Add(new ClientTimer(p.Key, p.Seconds, (byte)(p.Type)));
         }
 
         public void ExpireTimer(string key)

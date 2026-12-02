@@ -3,7 +3,6 @@ using Server.MirEnvir;
 using Server.MirNetwork;
 using Server.MirObjects.Monsters;
 using System.Numerics;
-using S = ServerPackets;
 using Server.MirDatabase;
 
 namespace Server.MirObjects
@@ -12,7 +11,7 @@ namespace Server.MirObjects
     // 原始传奇（fugu_20201203）技能效果处理（服务端）
     // 原始 skill id 到引擎 Spell 的路由 + 无专门实现技能的数据驱动通用伤害结算。
     // 数据来源：5config.skill（Aoe/AreaDis/MaxTarget/ReleaseType/HurtDelay）。
-    // 飞行/命中特效由 S.ObjectProjectile 回包驱动客户端本地播放，服务端只算伤害。
+    // 飞行/命中特效由 global::Web_Mir2.Shared.Protocol.sc_ObjectProjectile 回包驱动客户端本地播放，服务端只算伤害。
     // ============================================================================
     public partial class HumanObject
     {

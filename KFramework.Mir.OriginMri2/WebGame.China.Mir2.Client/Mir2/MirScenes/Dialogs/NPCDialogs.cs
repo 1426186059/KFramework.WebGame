@@ -6,9 +6,6 @@ using Client.MirSounds;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-using S = ServerPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class NPCDialog : MirImageControl
@@ -247,7 +244,7 @@ namespace Client.MirScenes.Dialogs
             if (!shopAction && CMain.Time <= GameScene.NPCTime) return;
 
             GameScene.NPCTime = CMain.Time + (shopAction ? 0 : 5000);
-            Network.Enqueue(new C.CallNPC { ObjectID = GameScene.NPCID, Key = $"[{action}]" });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CallNPC { ObjectID = GameScene.NPCID, Key = $"[{action}]" });
         }
 
 
@@ -848,7 +845,7 @@ namespace Client.MirScenes.Dialogs
                         if (!PendingMapInfoRequests.Contains(npc.MapIndex) && !GameScene.MapInfoList.ContainsKey(npc.MapIndex))
                         {
                             PendingMapInfoRequests.Add(npc.MapIndex);
-                            Network.Enqueue(new C.RequestMapInfo() { MapIndex = npc.MapIndex });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RequestMapInfo() { MapIndex = npc.MapIndex });
                         }
 
                         // Show a loading placeholder while we wait for the map title to arrive.
@@ -1125,7 +1122,7 @@ namespace Client.MirScenes.Dialogs
                     }
                     if (GameScene.Gold + TargetItem.Price() / 2 <= uint.MaxValue)
                     {
-                        Network.Enqueue(new C.SellItem { UniqueID = TargetItem.UniqueID, Count = TargetItem.Count });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SellItem { UniqueID = TargetItem.UniqueID, Count = TargetItem.Count });
                         TargetItem = null;
                         return;
                     }
@@ -1139,7 +1136,7 @@ namespace Client.MirScenes.Dialogs
                     }
                     if (GameScene.Gold >= TargetItem.RepairPrice() * GameScene.NPCRate)
                     {
-                        Network.Enqueue(new C.RepairItem { UniqueID = TargetItem.UniqueID });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RepairItem { UniqueID = TargetItem.UniqueID });
                         TargetItem = null;
                         return;
                     }
@@ -1153,7 +1150,7 @@ namespace Client.MirScenes.Dialogs
                     }
                     if (GameScene.Gold >= (TargetItem.RepairPrice() * 3) * GameScene.NPCRate)
                     {
-                        Network.Enqueue(new C.SRepairItem { UniqueID = TargetItem.UniqueID });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SRepairItem { UniqueID = TargetItem.UniqueID });
                         TargetItem = null;
                         return;
                     }
@@ -1174,20 +1171,20 @@ namespace Client.MirScenes.Dialogs
                     box.Show();
                     box.OKButton.Click += (o, e) =>
                     {
-                        Network.Enqueue(new C.ConsignItem { UniqueID = TargetItem.UniqueID, Price = box.Amount, Type = MarketPanelType.Consign });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ConsignItem { UniqueID = TargetItem.UniqueID, Price = box.Amount, Type = (int)(MarketPanelType.Consign )});
                         TargetItem = null;
                     };
                     return;
                 case PanelType.Disassemble:
-                    Network.Enqueue(new C.DisassembleItem { UniqueID = TargetItem.UniqueID });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DisassembleItem { UniqueID = TargetItem.UniqueID });
                     break;
                 case PanelType.Downgrade:
-                    Network.Enqueue(new C.DowngradeAwakening { UniqueID = TargetItem.UniqueID });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DowngradeAwakening { UniqueID = TargetItem.UniqueID });
                     break;
                 case PanelType.Reset:
                     if (TargetItem.Info.NeedIdentify == false)
                     {
-                        Network.Enqueue(new C.ResetAddedItem { UniqueID = TargetItem.UniqueID });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ResetAddedItem { UniqueID = TargetItem.UniqueID });
                     }
                     break;
                 case PanelType.Refine:
@@ -1198,7 +1195,7 @@ namespace Client.MirScenes.Dialogs
                         {
                             if (GameScene.Gold >= ((TargetItem.Info.RequiredAmount * 10) * GameScene.NPCRate))
                             {
-                                Network.Enqueue(new C.RefineItem { UniqueID = TargetItem.UniqueID });
+                                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RefineItem { UniqueID = TargetItem.UniqueID });
                                 TargetItem = null;
                                 return;
                             }
@@ -1216,7 +1213,7 @@ namespace Client.MirScenes.Dialogs
                         GameScene.Scene.ChatDialog.ReceiveChat(LanguageMgr.Get("ItemHasntBeenRefinedNoChecking", TargetItem.FriendlyName), ChatType.System);
                         return;
                     }
-                    Network.Enqueue(new C.CheckRefine { UniqueID = TargetItem.UniqueID });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CheckRefine { UniqueID = TargetItem.UniqueID });
                     break;
 
                 case PanelType.ReplaceWedRing:
@@ -1227,7 +1224,7 @@ namespace Client.MirScenes.Dialogs
                         return;
                     }
 
-                    Network.Enqueue(new C.ReplaceWedRing { UniqueID = TargetItem.UniqueID });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ReplaceWedRing { UniqueID = TargetItem.UniqueID });
                     break;
             }
 
@@ -1753,7 +1750,7 @@ namespace Client.MirScenes.Dialogs
             CurrentAwakeType = type;
             if (type != AwakeType.None)
             {
-                Network.Enqueue(new C.AwakeningNeedMaterials { UniqueID = Items[0].UniqueID, Type = type });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AwakeningNeedMaterials { UniqueID = Items[0].UniqueID, Type = (int)(type )});
             }
         }
 
@@ -1813,7 +1810,7 @@ namespace Client.MirScenes.Dialogs
 
                 if (type != AwakeType.None)
                 {
-                    Network.Enqueue(new C.Awakening { UniqueID = Items[0].UniqueID, Type = type });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Awakening { UniqueID = Items[0].UniqueID, Type = (int)(type )});
                     MapControl.AwakeningAction = true;
                 }
             }
@@ -1825,7 +1822,7 @@ namespace Client.MirScenes.Dialogs
             {
                 if (item.Item != null)
                 {
-                    Network.Enqueue(new C.AwakeningLockedItem { UniqueID = item.Item.UniqueID, Locked = false });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AwakeningLockedItem { UniqueID = item.Item.UniqueID, Locked = false });
                     item.Item = null;
                 }
             }
@@ -2174,11 +2171,11 @@ namespace Client.MirScenes.Dialogs
                             return;
                         }
 
-                        Network.Enqueue(new C.CraftItem
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CraftItem
                         {
                             UniqueID = RecipeItem.UniqueID,
                             Count = (ushort)amountBox.Amount,
-                            Slots = Selected.Select(x => x.Key.ItemSlot).ToArray()
+                            SlotsWritable = Selected.Select(x => x.Key.ItemSlot)
                         });
                     }
                 };
@@ -2187,11 +2184,11 @@ namespace Client.MirScenes.Dialogs
             }
             else
             {
-                Network.Enqueue(new C.CraftItem
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CraftItem
                 {
                     UniqueID = RecipeItem.UniqueID,
                     Count = 1,
-                    Slots = Selected.Select(x => x.Key.ItemSlot).ToArray()
+                    SlotsWritable = Selected.Select(x => x.Key.ItemSlot)
                 });
             }
         }
@@ -2368,7 +2365,7 @@ namespace Client.MirScenes.Dialogs
 
         public void RefineCancel()
         {
-            Network.Enqueue(new C.RefineCancel());
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RefineCancel());
         }
 
         public void RefineReset()
@@ -2477,7 +2474,7 @@ namespace Client.MirScenes.Dialogs
 
                 messageBox.OKButton.Click += (o1, a) =>
                 {
-                    Network.Enqueue(new C.Chat { Message = "@ADDSTORAGE" });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Chat { Message = "@ADDSTORAGE" });
                 };
                 messageBox.Show();
             };
@@ -2596,7 +2593,7 @@ namespace Client.MirScenes.Dialogs
             base.Hide();
         }
 
-        public void HandleStorageUnlockResult(S.StorageUnlockResult p)
+        public void HandleStorageUnlockResult(global::Web_Mir2.Shared.Protocol.sc_StorageUnlockResult p)
         {
             if (GameScene.User != null)
                 GameScene.User.HasStoragePassword = p.HasPassword;
@@ -2620,13 +2617,13 @@ namespace Client.MirScenes.Dialogs
             }
         }
 
-        public void HandleStoragePasswordResult(S.StoragePasswordResult p)
+        public void HandleStoragePasswordResult(global::Web_Mir2.Shared.Protocol.sc_StoragePasswordResult p)
         {
             bool hadPassword = GameScene.User != null && GameScene.User.HasStoragePassword;
             if (GameScene.User != null)
             {
                 GameScene.User.HasStoragePassword = p.HasPassword;
-                GameScene.User.StoragePasswordLastSet = p.LastSetTime;
+                GameScene.User.StoragePasswordLastSet = System.DateTime.FromBinary(p.LastSetTime);
             }
             StoragePasswordLabel.Visible = false;
 
@@ -2745,7 +2742,7 @@ namespace Client.MirScenes.Dialogs
                         return false;
                     }
 
-                    Network.Enqueue(new C.SetStoragePassword { CurrentPassword = string.Empty, NewPassword = newPassword });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SetStoragePassword { CurrentPassword = string.Empty, NewPassword = newPassword });
                     return true;
                 }, onCancel);
                 return true;
@@ -2776,7 +2773,7 @@ namespace Client.MirScenes.Dialogs
                             return false;
                         }
 
-                        Network.Enqueue(new C.SetStoragePassword { CurrentPassword = currentPassword, NewPassword = newPassword });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SetStoragePassword { CurrentPassword = currentPassword, NewPassword = newPassword });
                         return true;
                     });
                     return true;
@@ -2794,7 +2791,7 @@ namespace Client.MirScenes.Dialogs
                     return false;
                 }
 
-                Network.Enqueue(new C.UnlockStorage { Password = password });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_UnlockStorage { Password = password });
                 return true;
             }, () => Hide());
         }

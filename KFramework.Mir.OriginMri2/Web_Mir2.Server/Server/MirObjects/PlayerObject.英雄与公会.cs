@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -92,7 +90,7 @@ namespace Server.MirObjects
                         if (Info.Gold >= Required.Amount)
                         {
                             Info.Gold -= Required.Amount;
-                            Enqueue(new S.LoseGold { Gold = Required.Amount });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = Required.Amount });
                         }
                     }
                     else
@@ -107,19 +105,19 @@ namespace Server.MirObjects
 
                             if ((Required.Item.Type == ItemType.Ore) && (item.CurrentDura / 1000 > Required.Amount))
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                                 Info.Inventory[o] = null;
                                 break;
                             }
                             if (count > item.Count)
                             {
-                                Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                                 Info.Inventory[o] = null;
                                 count -= item.Count;
                                 continue;
                             }
 
-                            Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = (ushort)count });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = (ushort)count });
                             if (count == item.Count)
                                 Info.Inventory[o] = null;
                             else
@@ -197,7 +195,7 @@ namespace Server.MirObjects
                         return;
                     }
 
-                    player.Enqueue(new S.GuildInvite { Name = MyGuild.Name });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildInvite { Name = MyGuild.Name });
                     player.PendingGuildInvite = MyGuild;
                     break;
                 case 1: //delete member
@@ -321,7 +319,7 @@ namespace Server.MirObjects
             //refresh guildbuffs
             RefreshStats();
             if (MyGuild.BuffList.Count > 0)
-                Enqueue(new S.GuildBuffList() { ActiveBuffs = MyGuild.BuffList });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { ActiveBuffsWritable = System.Linq.Enumerable.Select(MyGuild.BuffList , ProtoBridge.ToProtoGuildBuff)});
         }
         public void RequestGuildInfo(byte Type)
         {
@@ -331,12 +329,12 @@ namespace Server.MirObjects
             {
                 case 0://notice
                     if (GuildNoticeChanged)
-                        Enqueue(new S.GuildNoticeChange() { notice = MyGuild.Info.Notice });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildNoticeChange() { noticeWritable = MyGuild.Info.Notice });
                     GuildNoticeChanged = false;
                     break;
                 case 1://memberlist
                     if (GuildMembersChanged)
-                        Enqueue(new S.GuildMemberChange() { Status = 255, Ranks = MyGuild.Ranks });
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange() { Status = 255, RanksWritable = System.Linq.Enumerable.Select(MyGuild.Ranks , ProtoBridge.ToProtoGuildRank)});
                     break;
             }
         }
@@ -402,8 +400,8 @@ namespace Server.MirObjects
 
                 Info.Gold -= amount;
                 MyGuild.Gold += amount;
-                Enqueue(new S.LoseGold { Gold = amount });
-                MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 0, Name = Info.Name, Amount = amount });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = amount });
+                MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 0, Name = Info.Name, Amount = amount });
                 MyGuild.NeedSave = true;
             }
             else
@@ -428,13 +426,13 @@ namespace Server.MirObjects
 
                 MyGuild.Gold -= amount;
                 GainGold(amount);
-                MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 1, Name = Info.Name, Amount = amount });
+                MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 1, Name = Info.Name, Amount = amount });
                 MyGuild.NeedSave = true;
             }
         }
         public void GuildStorageItemChange(byte type, int from, int to)
         {
-            S.GuildStorageItemChange p = new S.GuildStorageItemChange { Type = (byte)(3 + type), From = from, To = to };
+            global::Web_Mir2.Shared.Protocol.sc_GuildStorageItemChange p = new global::Web_Mir2.Shared.Protocol.sc_GuildStorageItemChange { Type = (byte)(3 + type), From = from, To = to };
             if ((MyGuild == null) || (MyGuildRank == null))
             {
                 Enqueue(p);
@@ -492,7 +490,7 @@ namespace Server.MirObjects
                     MyGuild.StoredItems[to] = new GuildStorageItem() { Item = Info.Inventory[from], UserId = Info.Index };
                     Info.Inventory[from] = null;
                     MyGuild.SendItemInfo(MyGuild.StoredItems[to].Item);
-                    MyGuild.SendServerPacket(new S.GuildStorageItemChange() { Type = 0, User = Info.Index, Item = MyGuild.StoredItems[to], To = to, From = from });
+                    MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageItemChange() { Type = 0, User = Info.Index, Item = ProtoBridge.ToProtoGuildStorageItem(MyGuild.StoredItems[to]), To = to, From = from });
                     MyGuild.NeedSave = true;
                     break;
                 case 1://retrieve
@@ -530,7 +528,7 @@ namespace Server.MirObjects
                     }
                     Info.Inventory[to] = MyGuild.StoredItems[from].Item;
                     MyGuild.StoredItems[from] = null;
-                    MyGuild.SendServerPacket(new S.GuildStorageItemChange() { Type = 1, User = Info.Index, To = to, From = from });
+                    MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageItemChange() { Type = 1, User = Info.Index, To = to, From = from });
                     MyGuild.NeedSave = true;
                     break;
                 case 2: // Move Item
@@ -573,7 +571,7 @@ namespace Server.MirObjects
 
                     if (MyGuild.StoredItems[from] != null) MyGuild.SendItemInfo(MyGuild.StoredItems[from].Item);
 
-                    MyGuild.SendServerPacket(new S.GuildStorageItemChange() { Type = 2, User = Info.Index, Item = MyGuild.StoredItems[to], To = to, From = from });
+                    MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageItemChange() { Type = 2, User = Info.Index, Item = ProtoBridge.ToProtoGuildStorageItem(MyGuild.StoredItems[to]), To = to, From = from });
                     MyGuild.NeedSave = true;
                     break;
                 case 3://request list
@@ -587,7 +585,7 @@ namespace Server.MirObjects
                         //CheckItemInfo(item.Info);
                         CheckItem(item);
                     }
-                    Enqueue(new S.GuildStorageList() { Items = MyGuild.StoredItems });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageList() { ItemsWritable = System.Linq.Enumerable.Select(MyGuild.StoredItems , ProtoBridge.ToProtoGuildStorageItem)});
                     break;
             }
 
@@ -634,7 +632,7 @@ namespace Server.MirObjects
                 enemyGuild.SendMessage(LanguageMgr.Get("HasStartedWar", MyGuild.Name), ChatType.System);
 
                 MyGuild.Gold -= Settings.Guild_WarCost;
-                MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Name = Info.Name, Amount = Settings.Guild_WarCost });
+                MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 2, Name = Info.Name, Amount = Settings.Guild_WarCost });
             }
         }
 
@@ -668,7 +666,7 @@ namespace Server.MirObjects
             {
                 case 0://request info list
                     if (RequestedGuildBuffInfo) return;
-                    Enqueue(new S.GuildBuffList() { GuildBuffs = Settings.Guild_BuffList });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { GuildBuffsWritable = System.Linq.Enumerable.Select(Settings.Guild_BuffList , ProtoBridge.ToProtoGuildBuffInfo)});
                     break;
                 case 1://buy the buff
                     if (!MyGuildRank.Options.HasFlag(GuildRankOptions.CanActivateBuff))
@@ -761,7 +759,7 @@ namespace Server.MirObjects
                 tempList.Add(Envir.GTMapList[i].ToClientGTMap());
             }
 
-            Enqueue(new S.GuildTerritoryPage { Listings = tempList, length = Envir.GTMapList.Count });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage { ListingsWritable = System.Linq.Enumerable.Select(tempList, ProtoBridge.ToProtoClientGTMap), length = Envir.GTMapList.Count });
         }
 
         public void PurchaseGuildTerritory(string owner)
@@ -805,19 +803,19 @@ namespace Server.MirObjects
             }
 
             MyGuild.Gold -= (uint)gt.Price;
-            MyGuild.SendServerPacket(new S.GuildStorageGoldChange { Type = 2, Amount = (uint)gt.Price });
+            MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange { Type = 2, Amount = (uint)gt.Price });
             ReceiveChat(LanguageMgr.Get("GuildTerritoryPurchaseProcess24Hrs"), ChatType.System);
 
             GuildObject guild = Envir.GetGuild(gt.Owner);
             if (guild != null)
             {
                 guild.Gold += (uint)gt.Price;
-                guild.SendServerPacket(new S.GuildStorageGoldChange { Type = 3, Amount = (uint)gt.Price });
+                guild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange { Type = 3, Amount = (uint)gt.Price });
                 guild.EndGT();
-                guild.SendServerPacket(new S.Chat
+                guild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_Chat
                 {
                     Message = LanguageMgr.Get("TerritorySold"),
-                    Type = ChatType.System
+                    Type = (int)(ChatType.System)
                 });
             }
 

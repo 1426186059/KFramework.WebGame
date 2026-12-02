@@ -3,8 +3,6 @@ using Client.MirNetwork;
 using Client.MirScenes;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirControls
 {
     public sealed class GameShopCell : MirImageControl
@@ -213,7 +211,7 @@ namespace Client.MirControls
                     {
                         CreditCost = Item.CreditPrice * Quantity;
                         messageBox = new MirMessageBox(LanguageMgr.Get("ConfirmBuyItemCredits", Item.Info.FriendlyName, Quantity, CreditCost, Item.Count), MirMessageBoxButtons.YesNo);
-                        messageBox.YesButton.Click += (o, e) => Network.Enqueue(new C.GameshopBuy { GIndex = Item.GIndex, Quantity = Quantity, PType = pType });
+                        messageBox.YesButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GameshopBuy { GIndex = Item.GIndex, Quantity = Quantity, PType = pType });
                         messageBox.NoButton.Click += (o, e) => { };
                         messageBox.Show();
                     }
@@ -225,7 +223,7 @@ namespace Client.MirControls
                     {
                         GoldCost = Item.GoldPrice * Quantity;
                         messageBox = new MirMessageBox(LanguageMgr.Get("ConfirmPurchaseItemGold", Item.Info.FriendlyName, Quantity, GoldCost, Item.Count), MirMessageBoxButtons.YesNo);
-                        messageBox.YesButton.Click += (o, e) => Network.Enqueue(new C.GameshopBuy { GIndex = Item.GIndex, Quantity = Quantity, PType = pType });
+                        messageBox.YesButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GameshopBuy { GIndex = Item.GIndex, Quantity = Quantity, PType = pType });
                         messageBox.NoButton.Click += (o, e) => { };
                         messageBox.Show();
                     }

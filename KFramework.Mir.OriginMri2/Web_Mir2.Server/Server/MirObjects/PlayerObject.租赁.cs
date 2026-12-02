@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -16,7 +14,7 @@ namespace Server.MirObjects
 
         public void GetRentedItems()
         {
-            Enqueue(new S.GetRentedItems { RentedItems = Info.RentedItems });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GetRentedItems { RentedItemsWritable = System.Linq.Enumerable.Select(Info.RentedItems , ProtoBridge.ToProtoItemRentalInformation)});
         }
 
         public void ItemRentalRequest()
@@ -102,8 +100,8 @@ namespace Server.MirObjects
             ItemRentalPartner = targetPlayer;
             targetPlayer.ItemRentalPartner = this;
 
-            Enqueue(new S.ItemRentalRequest { Name = targetPlayer.Name, Renting = false });
-            ItemRentalPartner.Enqueue(new S.ItemRentalRequest { Name = Name, Renting = true });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRentalRequest { Name = targetPlayer.Name, Renting = false });
+            ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRentalRequest { Name = Name, Renting = true });
         }
 
         public void SetItemRentalFee(uint amount)
@@ -123,8 +121,8 @@ namespace Server.MirObjects
             ItemRentalFeeAmount += amount;
             Info.Gold -= amount;
 
-            Enqueue(new S.LoseGold { Gold = amount });
-            ItemRentalPartner.Enqueue(new S.ItemRentalFee { Amount = amount });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = amount });
+            ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRentalFee { Amount = amount });
         }
 
         public void SetItemRentalPeriodLength(uint days)
@@ -139,12 +137,12 @@ namespace Server.MirObjects
                 return;
 
             ItemRentalPeriodLength = days;
-            ItemRentalPartner.Enqueue(new S.ItemRentalPeriod { Days = days });
+            ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRentalPeriod { Days = days });
         }
 
         public void DepositRentalItem(int from, int to)
         {
-            var packet = new S.DepositRentalItem { From = from, To = to, Success = false };
+            var packet = new global::Web_Mir2.Shared.Protocol.sc_DepositRentalItem { From = from, To = to, Success = false };
 
             if (ItemRentalItemLocked)
             {
@@ -209,7 +207,7 @@ namespace Server.MirObjects
 
         public void RetrieveRentalItem(int from, int to)
         {
-            var packet = new S.RetrieveRentalItem { From = from, To = to, Success = false };
+            var packet = new global::Web_Mir2.Shared.Protocol.sc_RetrieveRentalItem { From = from, To = to, Success = false };
 
             // TODO: Change this check.
             if (from < 0 || from >= 1)
@@ -253,7 +251,7 @@ namespace Server.MirObjects
             if (ItemRentalDepositedItem != null)
                 ItemRentalPartner.CheckItem(ItemRentalDepositedItem);
 
-            ItemRentalPartner.Enqueue(new S.UpdateRentalItem { LoanItem = ItemRentalDepositedItem });
+            ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UpdateRentalItem { LoanItem = ProtoBridge.ToProtoUserItem(ItemRentalDepositedItem )});
         }
 
         public void CancelItemRental()
@@ -280,7 +278,7 @@ namespace Server.MirObjects
                     if (FreeSpace(rentalPair[i].Info.Inventory) < 1)
                     {
                         rentalPair[i].GainItemMail(item, 1);
-                        rentalPair[i].Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        rentalPair[i].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                         rentalPair[i].ItemRentalDepositedItem = null;
 
                         Report.ItemMailed(item, item.Count, 1);
@@ -298,7 +296,7 @@ namespace Server.MirObjects
                         else
                         {
                             rentalPair[i].GainItemMail(item, 1);
-                            rentalPair[i].Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                            rentalPair[i].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
 
                             Report.ItemMailed(item, item.Count, 1);
                         }
@@ -318,13 +316,13 @@ namespace Server.MirObjects
                 }
 
                 rentalPair[i].ItemRentalPartner = null;
-                rentalPair[i].Enqueue(new S.CancelItemRental());
+                rentalPair[i].Enqueue(new global::Web_Mir2.Shared.Protocol.sc_CancelItemRental());
             }
         }
 
         public void ItemRentalLockFee()
         {
-            S.ItemRentalLock p = new S.ItemRentalLock { Success = false, GoldLocked = false, ItemLocked = false };
+            global::Web_Mir2.Shared.Protocol.sc_ItemRentalLock p = new global::Web_Mir2.Shared.Protocol.sc_ItemRentalLock { Success = false, GoldLocked = false, ItemLocked = false };
 
             if (ItemRentalFeeAmount > 0)
             {
@@ -332,11 +330,11 @@ namespace Server.MirObjects
                 p.GoldLocked = true;
                 p.Success = true;
 
-                ItemRentalPartner.Enqueue(new S.ItemRentalPartnerLock { GoldLocked = ItemRentalFeeLocked });
+                ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRentalPartnerLock { GoldLocked = ItemRentalFeeLocked });
             }
 
             if (ItemRentalFeeLocked && ItemRentalPartner.ItemRentalItemLocked)
-                ItemRentalPartner.Enqueue(new S.CanConfirmItemRental());
+                ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_CanConfirmItemRental());
             else if (ItemRentalFeeLocked && !ItemRentalPartner.ItemRentalItemLocked)
                 ItemRentalPartner.ReceiveChat(LanguageMgr.Get("PlayerLockedRentalFee", Name), ChatType.System);
 
@@ -345,7 +343,7 @@ namespace Server.MirObjects
 
         public void ItemRentalLockItem()
         {
-            S.ItemRentalLock p = new S.ItemRentalLock { Success = false, GoldLocked = false, ItemLocked = false };
+            global::Web_Mir2.Shared.Protocol.sc_ItemRentalLock p = new global::Web_Mir2.Shared.Protocol.sc_ItemRentalLock { Success = false, GoldLocked = false, ItemLocked = false };
 
             if (ItemRentalDepositedItem != null)
             {
@@ -353,11 +351,11 @@ namespace Server.MirObjects
                 p.ItemLocked = true;
                 p.Success = true;
 
-                ItemRentalPartner.Enqueue(new S.ItemRentalPartnerLock { ItemLocked = ItemRentalItemLocked });
+                ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRentalPartnerLock { ItemLocked = ItemRentalItemLocked });
             }
 
             if (ItemRentalItemLocked && ItemRentalPartner.ItemRentalFeeLocked)
-                Enqueue(new S.CanConfirmItemRental());
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_CanConfirmItemRental());
             else if (ItemRentalItemLocked && !ItemRentalPartner.ItemRentalFeeLocked)
                 ItemRentalPartner.ReceiveChat(LanguageMgr.Get("PlayerLockedRentalItem", Name), ChatType.System);
 
@@ -424,10 +422,10 @@ namespace Server.MirObjects
             if (!ItemRentalPartner.CanGainItem(ItemRentalDepositedItem))
             {
                 ReceiveChat(LanguageMgr.Get("PlayerUnableReceiveItem", ItemRentalPartner.Name), ChatType.System);
-                Enqueue(new S.CancelItemRental());
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_CancelItemRental());
 
                 ItemRentalPartner.ReceiveChat(LanguageMgr.Get("UnableToAcceptRentalItem"), ChatType.System);
-                ItemRentalPartner.Enqueue(new S.CancelItemRental());
+                ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_CancelItemRental());
 
                 return;
             }
@@ -435,10 +433,10 @@ namespace Server.MirObjects
             if (!CanGainGold(ItemRentalPartner.ItemRentalFeeAmount))
             {
                 ReceiveChat(LanguageMgr.Get("YouCannotReceiveMoreGold"), ChatType.System);
-                Enqueue(new S.CancelItemRental());
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_CancelItemRental());
 
                 ItemRentalPartner.ReceiveChat(LanguageMgr.Get("PlayerUnableReceiveGold", Name), ChatType.System);
-                ItemRentalPartner.Enqueue(new S.CancelItemRental());
+                ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_CancelItemRental());
 
                 return;
             }
@@ -471,8 +469,8 @@ namespace Server.MirObjects
             ReceiveChat(LanguageMgr.Get("ReceivedGoldForItemRental", ItemRentalPartner.ItemRentalFeeAmount), ChatType.System);
             ItemRentalPartner.ItemRentalFeeAmount = 0;
 
-            Enqueue(new S.ConfirmItemRental());
-            ItemRentalPartner.Enqueue(new S.ConfirmItemRental());
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ConfirmItemRental());
+            ItemRentalPartner.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ConfirmItemRental());
 
             ItemRentalRemoveLocks();
 

@@ -1,6 +1,4 @@
 using Server.MirDatabase;
-using S = ServerPackets;
-
 namespace Server.MirObjects.Monsters
 {
     /// <summary>
@@ -35,7 +33,7 @@ namespace Server.MirObjects.Monsters
             ShockTime = 0;
 
             Direction = Functions.DirectionFromPoint(CurrentLocation, Target.CurrentLocation);
-            Broadcast(new S.ObjectMagic { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Spell = Spell.雷电术, TargetID = Target.ObjectID, Target = Target.CurrentLocation, Cast = true, Level = 3 });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectMagic { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Spell = (int)(Spell.雷电术), TargetID = Target.ObjectID, Target = ProtoConv.PPoint(Target.CurrentLocation), Cast = true, Level = 3 });
 
             ActionTime = Envir.Time + 300;
             AttackTime = Envir.Time + AttackSpeed;
@@ -139,7 +137,7 @@ namespace Server.MirObjects.Monsters
             //DeadTime = Envir.Time + DeadDelay;
             DeadTime = 0;
 
-            Broadcast(new S.ObjectDied { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, Type = (byte)(Master != null ? 1 : 0) });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectDied { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), Type = (byte)(Master != null ? 1 : 0) });
 
             if (EXPOwner != null && EXPOwner.Node != null && Master == null && EXPOwner.Race == ObjectType.Player) EXPOwner.WinExp(Experience);
 
@@ -175,23 +173,23 @@ namespace Server.MirObjects.Monsters
                 wing = master.Looks_Wings;
             }
 
-            return new S.ObjectPlayer
+            return new global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer
             {
                 ObjectID = ObjectID,
                 Name = master != null ? master.Name : Name,
-                NameColour = NameColour,
-                Class = master != null ? master.Class : MirClass.Wizard,
-                Gender =  master != null ? master.Gender : MirGender.Male,
-                Location = CurrentLocation,
-                Direction = Direction,
+                NameColour = (uint)(NameColour.ToArgb()),
+                Class = (int)(master != null ? master.Class : MirClass.Wizard),
+                Gender =  (int)(master != null ? master.Gender : MirGender.Male),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 Hair = master != null ? master.Hair : (byte)0,
                 Weapon = weapon,
                 Armour = armour,
                 Light = master != null ? master.Light : Light,
-                Poison = CurrentPoison,
+                Poison = (int)(CurrentPoison),
                 Dead = Dead,
                 Hidden = Hidden,
-                Effect = SpellEffect.None,
+                Effect = (int)(SpellEffect.None),
                 WingEffect = wing,
                 Extra = Summoned,
                 TransformType = -1

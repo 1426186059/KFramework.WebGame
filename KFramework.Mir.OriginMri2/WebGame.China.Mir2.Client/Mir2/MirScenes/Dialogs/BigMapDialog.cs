@@ -3,8 +3,6 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirSounds;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class BigMapDialog : MirImageControl
@@ -179,7 +177,7 @@ namespace Client.MirScenes.Dialogs
             {
                 case 2: // 回城
                     if (MapObject.User != null)
-                        Network.Enqueue(new C.TownRevive());
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TownRevive());
                     break;
                 default:
                     GameScene.Scene.ChatDialog.ReceiveChat("该功能暂未开放", ChatType.System);
@@ -237,7 +235,7 @@ namespace Client.MirScenes.Dialogs
             TargetMapIndex = MapIndex;
             CurrentRecord = null;
             if (!GameScene.MapInfoList.ContainsKey(MapIndex))
-                Network.Enqueue(new C.RequestMapInfo() { MapIndex = MapIndex });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RequestMapInfo() { MapIndex = MapIndex });
             else
                 CurrentRecord = GameScene.MapInfoList[MapIndex];
             Redraw();

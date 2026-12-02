@@ -4,7 +4,6 @@ using Server.MirEnvir;
 using System.Globalization;
 using System.Numerics;
 using System.Text.RegularExpressions;
-using S = ServerPackets;
 using Timer = Server.MirEnvir.Timer;
 using Server.MirNetwork;
 using Server.Library.MirDatabase;
@@ -2826,7 +2825,7 @@ namespace Server.MirObjects
                     case ActionType.GlobalMessage:
                         if (!Enum.TryParse(param[1], true, out chatType)) return;
 
-                        p = new S.Chat { Message = param[0], Type = chatType };
+                        p = new global::Web_Mir2.Shared.Protocol.sc_Chat { Message = param[0], Type = (int)(chatType )};
                         Envir.Broadcast(p);
                         break;
 
@@ -2996,7 +2995,7 @@ namespace Server.MirObjects
                         }
 
                         player.MyGuild.Gold -= (uint)Settings.BuyGTGold;
-                        player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)Settings.BuyGTGold });
+                        player.MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 2, Amount = (uint)Settings.BuyGTGold });
                         player.ReceiveChat(LanguageMgr.Get("YouRentedGuildTerritory"), ChatType.System);
                         player.MyGuild.GTIndex = GTmap.Index;
                         player.MyGuild.GTRent = DateTime.Now.AddDays(Settings.GTDays);
@@ -3095,7 +3094,7 @@ namespace Server.MirObjects
                         }
 
                         player.MyGuild.Gold -= (uint)Settings.ExtendGT;
-                        player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)Settings.ExtendGT });
+                        player.MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 2, Amount = (uint)Settings.ExtendGT });
 
                         player.MyGuild.GTRent = player.MyGuild.GTRent.AddDays(Settings.GTDays);
                         GTmap.Price = 10000000;
@@ -3119,7 +3118,7 @@ namespace Server.MirObjects
                             if (gold >= player.Info.Gold) gold = player.Info.Gold;
 
                             player.Info.Gold -= gold;
-                            player.Enqueue(new S.LoseGold { Gold = gold });
+                            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = gold });
                         }
                         break;
                     case ActionType.GiveGuildGold:
@@ -3130,7 +3129,7 @@ namespace Server.MirObjects
                                 gold = uint.MaxValue - player.MyGuild.Gold;
 
                             player.MyGuild.Gold += gold;
-                            player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 3, Amount = gold });
+                            player.MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 3, Amount = gold });
                         }
                         break;
                     case ActionType.TakeGuildGold:
@@ -3140,7 +3139,7 @@ namespace Server.MirObjects
                             if (gold >= player.MyGuild.Gold) gold = player.MyGuild.Gold;
 
                             player.MyGuild.Gold -= gold;
-                            player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = gold });
+                            player.MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 2, Amount = gold });
                         }
                         break;
                     case ActionType.GiveCredit:
@@ -3161,7 +3160,7 @@ namespace Server.MirObjects
                             if (credit >= player.Info.Credit) credit = player.Info.Credit;
 
                             player.Info.Credit -= credit;
-                            player.Enqueue(new S.LoseCredit { Credit = credit });
+                            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseCredit { Credit = credit });
                         }
                         break;
 
@@ -3252,14 +3251,14 @@ namespace Server.MirObjects
 
                                 if (count > item.Count)
                                 {
-                                    player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                                     player.Info.Inventory[j] = null;
 
                                     count -= item.Count;
                                     continue;
                                 }
 
-                                player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = count });
+                                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = count });
                                 if (count == item.Count)
                                     player.Info.Inventory[j] = null;
                                 else
@@ -3499,7 +3498,7 @@ namespace Server.MirObjects
                         {
                             if (!Enum.TryParse(param[1], true, out ChatType chatType)) return;
 
-                            var p = new S.Chat { Message = param[0], Type = chatType };
+                            var p = new global::Web_Mir2.Shared.Protocol.sc_Chat { Message = param[0], Type = (int)(chatType )};
                             Envir.Broadcast(p);
                         }
                         break;
@@ -3536,7 +3535,7 @@ namespace Server.MirObjects
                                 if (player.Info.Magics[j].Spell != skill) continue;
 
                                 player.Info.Magics.RemoveAt(j);
-                                player.Enqueue(new S.RemoveMagic { PlaceId = j });
+                                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RemoveMagic { PlaceId = j });
                             }
                         }
                         break;
@@ -3833,7 +3832,7 @@ namespace Server.MirObjects
                     case ActionType.RefreshEffects:
                         {
                             player.SetLevelEffects();
-                            var p = new S.ObjectLevelEffects { ObjectID = player.ObjectID, LevelEffects = player.LevelEffects };
+                            var p = new global::Web_Mir2.Shared.Protocol.sc_ObjectLevelEffects { ObjectID = player.ObjectID, LevelEffects = (int)(player.LevelEffects )};
                             player.Enqueue(p);
                             player.Broadcast(p);
                         }
@@ -3997,7 +3996,7 @@ namespace Server.MirObjects
                                 if (player.MyGuild == null || player.MyGuild.Gold < conquestArcher.GetRepairCost()) return;
 
                                 player.MyGuild.Gold -= conquestArcher.GetRepairCost();
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = conquestArcher.GetRepairCost() });
+                                player.MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 2, Amount = conquestArcher.GetRepairCost() });
 
                                 conquestArcher.Spawn(true);
                             }
@@ -4022,7 +4021,7 @@ namespace Server.MirObjects
                                 if (player.MyGuild == null || player.MyGuild.Gold < conquestGate.GetRepairCost()) return;
 
                                 player.MyGuild.Gold -= (uint)conquestGate.GetRepairCost();
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)conquestGate.GetRepairCost() });
+                                player.MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 2, Amount = (uint)conquestGate.GetRepairCost() });
 
                                 conquestGate.Repair();
                             }
@@ -4048,7 +4047,7 @@ namespace Server.MirObjects
                                 if (player.MyGuild == null || player.MyGuild.Gold < conquestWall.GetRepairCost()) return;
 
                                 player.MyGuild.Gold -= (uint)conquestWall.GetRepairCost();
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)conquestWall.GetRepairCost() });
+                                player.MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 2, Amount = (uint)conquestWall.GetRepairCost() });
 
                                 conquestWall.Repair();
                             }
@@ -4078,7 +4077,7 @@ namespace Server.MirObjects
                                 if (player.MyGuild == null || player.MyGuild.Gold < conquestSiege.GetRepairCost()) return;
 
                                 player.MyGuild.Gold -= (uint)conquestSiege.GetRepairCost();
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 2, Amount = (uint)conquestSiege.GetRepairCost() });
+                                player.MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 2, Amount = (uint)conquestSiege.GetRepairCost() });
 
                                 conquestSiege.Repair();
                             }
@@ -4093,7 +4092,7 @@ namespace Server.MirObjects
                             if (player.MyGuild != null && player.MyGuild.Guildindex == conquest.GuildInfo.Owner)
                             {
                                 player.MyGuild.Gold += conquest.GuildInfo.GoldStorage;
-                                player.MyGuild.SendServerPacket(new S.GuildStorageGoldChange() { Type = 3, Amount = conquest.GuildInfo.GoldStorage });
+                                player.MyGuild.SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 3, Amount = conquest.GuildInfo.GoldStorage });
                                 conquest.GuildInfo.GoldStorage = 0;
                             }
                         }
@@ -4188,7 +4187,7 @@ namespace Server.MirObjects
                         break;
                     case ActionType.OpenBrowser:
                         {
-                            player.Enqueue(new S.OpenBrowser { Url = param[0] });
+                            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_OpenBrowser { Url = param[0] });
                         }
                         break;
                     case ActionType.GetRandomText:
@@ -4210,7 +4209,7 @@ namespace Server.MirObjects
                     case ActionType.PlaySound:
                         {
                             if (!int.TryParse(param[0], out int soundID)) return;
-                            player.Enqueue(new S.PlaySound { Sound = soundID });
+                            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_PlaySound { Sound = soundID });
                         }
                         break;
 
@@ -4277,14 +4276,14 @@ namespace Server.MirObjects
                                 }
                             }
 
-                            S.UserSlotsRefresh packet = new S.UserSlotsRefresh
+                            global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh packet = new global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh
                             {
-                                Inventory = new UserItem[player.Info.Inventory.Length],
-                                Equipment = new UserItem[player.Info.Equipment.Length],
+                                InventoryWritable = ProtoConv.UserItemSlots(new UserItem[player.Info.Inventory.Length]),
+                                EquipmentWritable = ProtoConv.UserItemSlots(new UserItem[player.Info.Equipment.Length]),
                             };
 
-                            player.Info.Inventory.CopyTo(packet.Inventory, 0);
-                            player.Info.Equipment.CopyTo(packet.Equipment, 0);
+                            packet.Inventory.AddRange(ProtoConv.UserItemSlots(player.Info.Inventory));
+                            packet.Equipment.AddRange(ProtoConv.UserItemSlots(player.Info.Equipment));
 
                             player.Enqueue(packet);
 
@@ -4424,7 +4423,7 @@ namespace Server.MirObjects
 
                             var result = Envir.Random.Next(1, 7);
 
-                            S.Roll p = new S.Roll { Type = 0, Page = param[0], AutoRoll = autoRoll, Result = result };
+                            global::Web_Mir2.Shared.Protocol.sc_Roll p = new global::Web_Mir2.Shared.Protocol.sc_Roll { Type = 0, Page = param[0], AutoRoll = autoRoll, Result = result };
 
                             player.NPCData["NPCRollResult"] = result;
                             player.Enqueue(p);
@@ -4436,7 +4435,7 @@ namespace Server.MirObjects
 
                             var result = Envir.Random.Next(1, 7);
 
-                            S.Roll p = new S.Roll { Type = 1, Page = param[0], AutoRoll = autoRoll, Result = result };
+                            global::Web_Mir2.Shared.Protocol.sc_Roll p = new global::Web_Mir2.Shared.Protocol.sc_Roll { Type = 1, Page = param[0], AutoRoll = autoRoll, Result = result };
 
                             player.NPCData["NPCRollResult"] = result;
                             player.Enqueue(p);
@@ -4596,7 +4595,7 @@ namespace Server.MirObjects
                         {
                             if (!Enum.TryParse(param[1], true, out ChatType chatType)) return;
 
-                            var p = new S.Chat { Message = param[0], Type = chatType };
+                            var p = new global::Web_Mir2.Shared.Protocol.sc_Chat { Message = param[0], Type = (int)(chatType )};
                             Envir.Broadcast(p);
                         }
                         break;

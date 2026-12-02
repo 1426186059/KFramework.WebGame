@@ -2,8 +2,6 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using System.Text.RegularExpressions;
-using C = ClientPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class LoginScene
@@ -397,14 +395,12 @@ namespace Client.MirScenes
             {
                 OKButton.Enabled = false;
 
-                Network.Enqueue(new C.NewAccount
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_NewAccount
                 {
                     AccountID = AccountIDTextBox.Text,
                     Password = Password1TextBox.Text,
                     EMailAddress = EMailTextBox.Text,
-                    BirthDate = !string.IsNullOrEmpty(BirthDateTextBox.Text)
-                                        ? DateTime.Parse(BirthDateTextBox.Text)
-                                        : DateTime.MinValue,
+                    BirthDate = (string.IsNullOrEmpty(BirthDateTextBox.Text) ? System.DateTime.Now : System.DateTime.Parse(BirthDateTextBox.Text)).ToBinary(),
                     UserName = UserNameTextBox.Text,
                     SecretQuestion = QuestionTextBox.Text,
                     SecretAnswer = AnswerTextBox.Text,

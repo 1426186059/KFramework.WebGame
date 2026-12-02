@@ -2,9 +2,6 @@ using Client.MirControls;
 using Client.MirNetwork;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class LoginScene : MirScene
@@ -24,7 +21,7 @@ namespace Client.MirScenes
         // 登录成功后的过场：MirAnimatedTexture2DControl 播完 9 帧才切到选人界面（对齐 Crystal
         // 的 _background.Animated = true / AfterAnimation 流程）。浏览器端 AfterAnimation 仍存在
         // 不触发的风险，故额外记录切换时刻，由 Process() 到点兜底，避免卡在空场景。
-        private S.LoginSuccess _pendingLogin;
+        private global::Web_Mir2.Shared.Protocol.sc_LoginSuccess _pendingLogin;
         private long _switchToSelectAt = -1;
         private bool _selectCreated;
 
@@ -136,25 +133,25 @@ namespace Client.MirScenes
                     SendVersion();
                     break;
                 case (short)ServerPacketIds.ClientVersion:
-                    ClientVersion((S.ClientVersion)p);
+                    ClientVersion((global::Web_Mir2.Shared.Protocol.sc_ClientVersion)p);
                     break;
                 case (short)ServerPacketIds.NewAccount:
-                    NewAccount((S.NewAccount)p);
+                    NewAccount((global::Web_Mir2.Shared.Protocol.sc_NewAccount)p);
                     break;
                 case (short)ServerPacketIds.ChangePassword:
-                    ChangePassword((S.ChangePassword)p);
+                    ChangePassword((global::Web_Mir2.Shared.Protocol.sc_ChangePassword)p);
                     break;
                 case (short)ServerPacketIds.ChangePasswordBanned:
-                    ChangePassword((S.ChangePasswordBanned)p);
+                    ChangePassword((global::Web_Mir2.Shared.Protocol.sc_ChangePasswordBanned)p);
                     break;
                 case (short)ServerPacketIds.Login:
-                    Login((S.Login)p);
+                    Login((global::Web_Mir2.Shared.Protocol.sc_Login)p);
                     break;
                 case (short)ServerPacketIds.LoginBanned:
-                    Login((S.LoginBanned)p);
+                    Login((global::Web_Mir2.Shared.Protocol.sc_LoginBanned)p);
                     break;
                 case (short)ServerPacketIds.LoginSuccess:
-                    Login((S.LoginSuccess)p);
+                    Login((global::Web_Mir2.Shared.Protocol.sc_LoginSuccess)p);
                     break;
                 default:
                     base.ProcessPacket(p);
@@ -182,14 +179,14 @@ namespace Client.MirScenes
 
             _connectBox.Label.Text = LanguageMgr.Get("SendingClientVersion");
 
-            C.ClientVersion p = new C.ClientVersion();
+            global::Web_Mir2.Shared.Protocol.cs_ClientVersion p = new global::Web_Mir2.Shared.Protocol.cs_ClientVersion();
             // 浏览器 WASM 无本地 exe（Application.ExecutablePath 为空串），无法做 exe 哈希校验；
             // 直接发送 16 字节占位哈希（MD5 长度），由服务器在 VersionHash 未强制时放行。
-            p.VersionHash = new byte[16];
+            p.VersionHash = Google.Protobuf.ByteString.CopyFrom(new byte[16]);
 
             Network.Enqueue(p);
         }
-        private void ClientVersion(S.ClientVersion p)
+        private void ClientVersion(global::Web_Mir2.Shared.Protocol.sc_ClientVersion p)
         {
             switch (p.Result)
             {
@@ -227,7 +224,7 @@ namespace Client.MirScenes
             _password.CurrentPasswordTextBox.Text = autoFillPassword;
             _password.Disposing += (o1, e1) => _login.Show();
         }
-        private void NewAccount(S.NewAccount p)
+        private void NewAccount(global::Web_Mir2.Shared.Protocol.sc_NewAccount p)
         {
             _account.OKButton.Enabled = true;
             switch (p.Result)
@@ -271,7 +268,7 @@ namespace Client.MirScenes
                     break;
             }
         }
-        private void ChangePassword(S.ChangePassword p)
+        private void ChangePassword(global::Web_Mir2.Shared.Protocol.sc_ChangePassword p)
         {
             _password.OKButton.Enabled = true;
 
@@ -308,15 +305,15 @@ namespace Client.MirScenes
                     break;
             }
         }
-        private void ChangePassword(S.ChangePasswordBanned p)
+        private void ChangePassword(global::Web_Mir2.Shared.Protocol.sc_ChangePasswordBanned p)
         {
             _password.Dispose();
 
-            TimeSpan d = p.ExpiryDate - CMain.Now;
+            TimeSpan d = System.DateTime.FromBinary(p.ExpiryDate) - CMain.Now;
             MirMessageBox.Show(LanguageMgr.Get("AccountBannedReasonDuration", p.Reason,
                                              p.ExpiryDate, Math.Floor(d.TotalHours), d.Minutes, d.Seconds));
         }
-        private void Login(S.Login p)
+        private void Login(global::Web_Mir2.Shared.Protocol.sc_Login p)
         {
             _login.OKButton.Enabled = true;
             switch (p.Result)
@@ -349,15 +346,15 @@ namespace Client.MirScenes
                     break;
             }
         }
-        private void Login(S.LoginBanned p)
+        private void Login(global::Web_Mir2.Shared.Protocol.sc_LoginBanned p)
         {
             _login.OKButton.Enabled = true;
 
-            TimeSpan d = p.ExpiryDate - CMain.Now;
+            TimeSpan d = System.DateTime.FromBinary(p.ExpiryDate) - CMain.Now;
             MirMessageBox.Show(LanguageMgr.Get("AccountBannedReasonDuration", p.Reason,
                                              p.ExpiryDate, Math.Floor(d.TotalHours), d.Minutes, d.Seconds));
         }
-        private void Login(S.LoginSuccess p)
+        private void Login(global::Web_Mir2.Shared.Protocol.sc_LoginSuccess p)
         {
             Enabled = false;
             _login.Dispose();
@@ -409,7 +406,7 @@ namespace Client.MirScenes
             //KFramework.MonoGame.PrintTool.Log("[Login] 切换到选人界面，角色数: " + (p != null && p.Characters != null ? p.Characters.Count : 0));
             Dispose();
             //KFramework.MonoGame.PrintTool.Log($"[Scene] 切换: {(ActiveScene == null ? "null" : ActiveScene.GetType().Name)} → SelectScene  时刻={DateTime.Now:HH:mm:ss.fff}");
-            ActiveScene = new SelectScene(p != null ? p.Characters : null);
+            ActiveScene = new SelectScene(System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p != null ? p.Characters : null, ProtoBridge.FromProtoSelectInfo)));
         }
 
         protected override void Dispose(bool disposing)

@@ -1,6 +1,4 @@
 using Client.MirControls;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
@@ -10,527 +8,527 @@ namespace Client.MirScenes
             switch (p.Index)
             {
                 case (short)ServerPacketIds.KeepAlive:
-                    KeepAlive((S.KeepAlive)p);
+                    KeepAlive((global::Web_Mir2.Shared.Protocol.sc_KeepAlive)p);
                     break;
                 case (short)ServerPacketIds.MapInformation: //MapInfo
-                    MapInformation((S.MapInformation)p);
+                    MapInformation((global::Web_Mir2.Shared.Protocol.sc_MapInformation)p);
                     break;
                 case (short)ServerPacketIds.NewMapInfo:
-                    NewMapInfo((S.NewMapInfo)p);
+                    NewMapInfo((global::Web_Mir2.Shared.Protocol.sc_NewMapInfo)p);
                     break;
                 case (short)ServerPacketIds.WorldMapSetup:
-                    WorldMapSetup((S.WorldMapSetupInfo)p);
+                    WorldMapSetup((global::Web_Mir2.Shared.Protocol.sc_WorldMapSetupInfo)p);
                     break;
                 case (short)ServerPacketIds.SearchMapResult:
-                    SearchMapResult((S.SearchMapResult)p);
+                    SearchMapResult((global::Web_Mir2.Shared.Protocol.sc_SearchMapResult)p);
                     break;
                 case (short)ServerPacketIds.UserInformation:
-                    UserInformation((S.UserInformation)p);
+                    UserInformation((global::Web_Mir2.Shared.Protocol.sc_UserInformation)p);
                     break;
                 case (short)ServerPacketIds.UserSlotsRefresh:
-                    UserSlotsRefresh((S.UserSlotsRefresh)p);
+                    UserSlotsRefresh((global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh)p);
                     break;
                 case (short)ServerPacketIds.UserLocation:
-                    UserLocation((S.UserLocation)p);
+                    UserLocation((global::Web_Mir2.Shared.Protocol.sc_UserLocation)p);
                     break;
                 case (short)ServerPacketIds.ObjectPlayer:
-                    ObjectPlayer((S.ObjectPlayer)p);
+                    ObjectPlayer((global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer)p);
                     break;
                 case (short)ServerPacketIds.ObjectRemove:
-                    ObjectRemove((S.ObjectRemove)p);
+                    ObjectRemove((global::Web_Mir2.Shared.Protocol.sc_ObjectRemove)p);
                     break;
                 case (short)ServerPacketIds.ObjectTurn:
-                    ObjectTurn((S.ObjectTurn)p);
+                    ObjectTurn((global::Web_Mir2.Shared.Protocol.sc_ObjectTurn)p);
                     break;
                 case (short)ServerPacketIds.ObjectWalk:
-                    ObjectWalk((S.ObjectWalk)p);
+                    ObjectWalk((global::Web_Mir2.Shared.Protocol.sc_ObjectWalk)p);
                     break;
                 case (short)ServerPacketIds.ObjectRun:
-                    ObjectRun((S.ObjectRun)p);
+                    ObjectRun((global::Web_Mir2.Shared.Protocol.sc_ObjectRun)p);
                     break;
                 case (short)ServerPacketIds.Chat:
-                    ReceiveChat((S.Chat)p);
+                    ReceiveChat((global::Web_Mir2.Shared.Protocol.sc_Chat)p);
                     break;
                 case (short)ServerPacketIds.ObjectChat:
-                    ObjectChat((S.ObjectChat)p);
+                    ObjectChat((global::Web_Mir2.Shared.Protocol.sc_ObjectChat)p);
                     break;
                 case (short)ServerPacketIds.MoveItem:
-                    MoveItem((S.MoveItem)p);
+                    MoveItem((global::Web_Mir2.Shared.Protocol.sc_MoveItem)p);
                     break;
                 case (short)ServerPacketIds.RefreshInventory:
-                    ApplyRefreshedInventory((S.RefreshInventory)p);
+                    ApplyRefreshedInventory((global::Web_Mir2.Shared.Protocol.sc_RefreshInventory)p);
                     break;
                 case (short)ServerPacketIds.EquipItem:
-                    EquipItem((S.EquipItem)p);
+                    EquipItem((global::Web_Mir2.Shared.Protocol.sc_EquipItem)p);
                     break;
                 case (short)ServerPacketIds.MergeItem:
-                    MergeItem((S.MergeItem)p);
+                    MergeItem((global::Web_Mir2.Shared.Protocol.sc_MergeItem)p);
                     break;
                 case (short)ServerPacketIds.RemoveItem:
-                    RemoveItem((S.RemoveItem)p);
+                    RemoveItem((global::Web_Mir2.Shared.Protocol.sc_RemoveItem)p);
                     break;
                 case (short)ServerPacketIds.RemoveSlotItem:
-                    RemoveSlotItem((S.RemoveSlotItem)p);
+                    RemoveSlotItem((global::Web_Mir2.Shared.Protocol.sc_RemoveSlotItem)p);
                     break;
                 case (short)ServerPacketIds.TakeBackItem:
-                    TakeBackItem((S.TakeBackItem)p);
+                    TakeBackItem((global::Web_Mir2.Shared.Protocol.sc_TakeBackItem)p);
                     break;
                 case (short)ServerPacketIds.StoreItem:
-                    StoreItem((S.StoreItem)p);
+                    StoreItem((global::Web_Mir2.Shared.Protocol.sc_StoreItem)p);
                     break;
                 case (short)ServerPacketIds.DepositRefineItem:
-                    DepositRefineItem((S.DepositRefineItem)p);
+                    DepositRefineItem((global::Web_Mir2.Shared.Protocol.sc_DepositRefineItem)p);
                     break;
                 case (short)ServerPacketIds.RetrieveRefineItem:
-                    RetrieveRefineItem((S.RetrieveRefineItem)p);
+                    RetrieveRefineItem((global::Web_Mir2.Shared.Protocol.sc_RetrieveRefineItem)p);
                     break;
                 case (short)ServerPacketIds.RefineCancel:
-                    RefineCancel((S.RefineCancel)p);
+                    RefineCancel((global::Web_Mir2.Shared.Protocol.sc_RefineCancel)p);
                     break;
                 case (short)ServerPacketIds.RefineItem:
-                    RefineItem((S.RefineItem)p);
+                    RefineItem((global::Web_Mir2.Shared.Protocol.sc_RefineItem)p);
                     break;
                 case (short)ServerPacketIds.DepositTradeItem:
-                    DepositTradeItem((S.DepositTradeItem)p);
+                    DepositTradeItem((global::Web_Mir2.Shared.Protocol.sc_DepositTradeItem)p);
                     break;
                 case (short)ServerPacketIds.RetrieveTradeItem:
-                    RetrieveTradeItem((S.RetrieveTradeItem)p);
+                    RetrieveTradeItem((global::Web_Mir2.Shared.Protocol.sc_RetrieveTradeItem)p);
                     break;
                 case (short)ServerPacketIds.SplitItem:
-                    SplitItem((S.SplitItem)p);
+                    SplitItem((global::Web_Mir2.Shared.Protocol.sc_SplitItem)p);
                     break;
                 case (short)ServerPacketIds.SplitItem1:
-                    SplitItem1((S.SplitItem1)p);
+                    SplitItem1((global::Web_Mir2.Shared.Protocol.sc_SplitItem1)p);
                     break;
                 case (short)ServerPacketIds.UseItem:
-                    UseItem((S.UseItem)p);
+                    UseItem((global::Web_Mir2.Shared.Protocol.sc_UseItem)p);
                     break;
                 case (short)ServerPacketIds.DropItem:
-                    DropItem((S.DropItem)p);
+                    DropItem((global::Web_Mir2.Shared.Protocol.sc_DropItem)p);
                     break;
                 case (short)ServerPacketIds.PlayerUpdate:
-                    PlayerUpdate((S.PlayerUpdate)p);
+                    PlayerUpdate((global::Web_Mir2.Shared.Protocol.sc_PlayerUpdate)p);
                     break;
                 case (short)ServerPacketIds.PlayerInspect:
-                    PlayerInspect((S.PlayerInspect)p);
+                    PlayerInspect((global::Web_Mir2.Shared.Protocol.sc_PlayerInspect)p);
                     break;
                 case (short)ServerPacketIds.LogOutSuccess:
-                    LogOutSuccess((S.LogOutSuccess)p);
+                    LogOutSuccess((global::Web_Mir2.Shared.Protocol.sc_LogOutSuccess)p);
                     break;
                 case (short)ServerPacketIds.LogOutFailed:
-                    LogOutFailed((S.LogOutFailed)p);
+                    LogOutFailed((global::Web_Mir2.Shared.Protocol.sc_LogOutFailed)p);
                     break;
                 case (short)ServerPacketIds.ReturnToLogin:
-                    ReturnToLogin((S.ReturnToLogin)p);
+                    ReturnToLogin((global::Web_Mir2.Shared.Protocol.sc_ReturnToLogin)p);
                     break;
                 case (short)ServerPacketIds.ChangeAMode:
-                    ChangeAMode((S.ChangeAMode)p);
+                    ChangeAMode((global::Web_Mir2.Shared.Protocol.sc_ChangeAMode)p);
                     break;
                 case (short)ServerPacketIds.ChangePMode:
-                    ChangePMode((S.ChangePMode)p);
+                    ChangePMode((global::Web_Mir2.Shared.Protocol.sc_ChangePMode)p);
                     break;
                 case (short)ServerPacketIds.ObjectItem:
-                    ObjectItem((S.ObjectItem)p);
+                    ObjectItem((global::Web_Mir2.Shared.Protocol.sc_ObjectItem)p);
                     break;
                 case (short)ServerPacketIds.ObjectGold:
-                    ObjectGold((S.ObjectGold)p);
+                    ObjectGold((global::Web_Mir2.Shared.Protocol.sc_ObjectGold)p);
                     break;
                 case (short)ServerPacketIds.GainedItem:
-                    GainedItem((S.GainedItem)p);
+                    GainedItem((global::Web_Mir2.Shared.Protocol.sc_GainedItem)p);
                     break;
                 case (short)ServerPacketIds.GainedGold:
-                    GainedGold((S.GainedGold)p);
+                    GainedGold((global::Web_Mir2.Shared.Protocol.sc_GainedGold)p);
                     break;
                 case (short)ServerPacketIds.LoseGold:
-                    LoseGold((S.LoseGold)p);
+                    LoseGold((global::Web_Mir2.Shared.Protocol.sc_LoseGold)p);
                     break;
                 case (short)ServerPacketIds.GainedCredit:
-                    GainedCredit((S.GainedCredit)p);
+                    GainedCredit((global::Web_Mir2.Shared.Protocol.sc_GainedCredit)p);
                     break;
                 case (short)ServerPacketIds.LoseCredit:
-                    LoseCredit((S.LoseCredit)p);
+                    LoseCredit((global::Web_Mir2.Shared.Protocol.sc_LoseCredit)p);
                     break;
                 case (short)ServerPacketIds.GainedLegendCoin:
-                    GainedLegendCoin((S.GainedLegendCoin)p);
+                    GainedLegendCoin((global::Web_Mir2.Shared.Protocol.sc_GainedLegendCoin)p);
                     break;
                 case (short)ServerPacketIds.LoseLegendCoin:
-                    LoseLegendCoin((S.LoseLegendCoin)p);
+                    LoseLegendCoin((global::Web_Mir2.Shared.Protocol.sc_LoseLegendCoin)p);
                     break;
                 case (short)ServerPacketIds.ObjectMonster:
-                    ObjectMonster((S.ObjectMonster)p);
+                    ObjectMonster((global::Web_Mir2.Shared.Protocol.sc_ObjectMonster)p);
                     break;
                 case (short)ServerPacketIds.ObjectAttack:
-                    ObjectAttack((S.ObjectAttack)p);
+                    ObjectAttack((global::Web_Mir2.Shared.Protocol.sc_ObjectAttack)p);
                     break;
                 case (short)ServerPacketIds.Struck:
-                    Struck((S.Struck)p);
+                    Struck((global::Web_Mir2.Shared.Protocol.sc_Struck)p);
                     break;
                 case (short)ServerPacketIds.DamageIndicator:
-                    DamageIndicator((S.DamageIndicator)p);
+                    DamageIndicator((global::Web_Mir2.Shared.Protocol.sc_DamageIndicator)p);
                     break;
                 case (short)ServerPacketIds.ObjectStruck:
-                    ObjectStruck((S.ObjectStruck)p);
+                    ObjectStruck((global::Web_Mir2.Shared.Protocol.sc_ObjectStruck)p);
                     break;
                 case (short)ServerPacketIds.DuraChanged:
-                    DuraChanged((S.DuraChanged)p);
+                    DuraChanged((global::Web_Mir2.Shared.Protocol.sc_DuraChanged)p);
                     break;
                 case (short)ServerPacketIds.HealthChanged:
-                    HealthChanged((S.HealthChanged)p);
+                    HealthChanged((global::Web_Mir2.Shared.Protocol.sc_HealthChanged)p);
                     break;
                 case (short)ServerPacketIds.DeleteItem:
-                    DeleteItem((S.DeleteItem)p);
+                    DeleteItem((global::Web_Mir2.Shared.Protocol.sc_DeleteItem)p);
                     break;
                 case (short)ServerPacketIds.Death:
-                    Death((S.Death)p);
+                    Death((global::Web_Mir2.Shared.Protocol.sc_Death)p);
                     break;
                 case (short)ServerPacketIds.ObjectDied:
-                    ObjectDied((S.ObjectDied)p);
+                    ObjectDied((global::Web_Mir2.Shared.Protocol.sc_ObjectDied)p);
                     break;
                 case (short)ServerPacketIds.ColourChanged:
-                    ColourChanged((S.ColourChanged)p);
+                    ColourChanged((global::Web_Mir2.Shared.Protocol.sc_ColourChanged)p);
                     break;
                 case (short)ServerPacketIds.ObjectColourChanged:
-                    ObjectColourChanged((S.ObjectColourChanged)p);
+                    ObjectColourChanged((global::Web_Mir2.Shared.Protocol.sc_ObjectColourChanged)p);
                     break;
                 case (short)ServerPacketIds.ObjectGuildNameChanged:
-                    ObjectGuildNameChanged((S.ObjectGuildNameChanged)p);
+                    ObjectGuildNameChanged((global::Web_Mir2.Shared.Protocol.sc_ObjectGuildNameChanged)p);
                     break;
                 case (short)ServerPacketIds.GainExperience:
-                    GainExperience((S.GainExperience)p);
+                    GainExperience((global::Web_Mir2.Shared.Protocol.sc_GainExperience)p);
                     break;
                 case (short)ServerPacketIds.LevelChanged:
-                    LevelChanged((S.LevelChanged)p);
+                    LevelChanged((global::Web_Mir2.Shared.Protocol.sc_LevelChanged)p);
                     break;
                 case (short)ServerPacketIds.ObjectLeveled:
-                    ObjectLeveled((S.ObjectLeveled)p);
+                    ObjectLeveled((global::Web_Mir2.Shared.Protocol.sc_ObjectLeveled)p);
                     break;
                 case (short)ServerPacketIds.ObjectHarvest:
-                    ObjectHarvest((S.ObjectHarvest)p);
+                    ObjectHarvest((global::Web_Mir2.Shared.Protocol.sc_ObjectHarvest)p);
                     break;
                 case (short)ServerPacketIds.ObjectHarvested:
-                    ObjectHarvested((S.ObjectHarvested)p);
+                    ObjectHarvested((global::Web_Mir2.Shared.Protocol.sc_ObjectHarvested)p);
                     break;
                 case (short)ServerPacketIds.ObjectNpc:
-                    ObjectNPC((S.ObjectNPC)p);
+                    ObjectNPC((global::Web_Mir2.Shared.Protocol.sc_ObjectNPC)p);
                     break;
                 case (short)ServerPacketIds.NPCResponse:
-                    NPCResponse((S.NPCResponse)p);
+                    NPCResponse((global::Web_Mir2.Shared.Protocol.sc_NPCResponse)p);
                     break;
                 case (short)ServerPacketIds.ObjectHide:
-                    ObjectHide((S.ObjectHide)p);
+                    ObjectHide((global::Web_Mir2.Shared.Protocol.sc_ObjectHide)p);
                     break;
                 case (short)ServerPacketIds.ObjectShow:
-                    ObjectShow((S.ObjectShow)p);
+                    ObjectShow((global::Web_Mir2.Shared.Protocol.sc_ObjectShow)p);
                     break;
                 case (short)ServerPacketIds.Poisoned:
-                    Poisoned((S.Poisoned)p);
+                    Poisoned((global::Web_Mir2.Shared.Protocol.sc_Poisoned)p);
                     break;
                 case (short)ServerPacketIds.ObjectPoisoned:
-                    ObjectPoisoned((S.ObjectPoisoned)p);
+                    ObjectPoisoned((global::Web_Mir2.Shared.Protocol.sc_ObjectPoisoned)p);
                     break;
                 case (short)ServerPacketIds.MapChanged:
-                    MapChanged((S.MapChanged)p);
+                    MapChanged((global::Web_Mir2.Shared.Protocol.sc_MapChanged)p);
                     break;
                 case (short)ServerPacketIds.ObjectTeleportOut:
-                    ObjectTeleportOut((S.ObjectTeleportOut)p);
+                    ObjectTeleportOut((global::Web_Mir2.Shared.Protocol.sc_ObjectTeleportOut)p);
                     break;
                 case (short)ServerPacketIds.ObjectTeleportIn:
-                    ObjectTeleportIn((S.ObjectTeleportIn)p);
+                    ObjectTeleportIn((global::Web_Mir2.Shared.Protocol.sc_ObjectTeleportIn)p);
                     break;
                 case (short)ServerPacketIds.TeleportIn:
                     TeleportIn();
                     break;
                 case (short)ServerPacketIds.NPCGoods:
-                    NPCGoods((S.NPCGoods)p);
+                    NPCGoods((global::Web_Mir2.Shared.Protocol.sc_NPCGoods)p);
                     break;
                 case (short)ServerPacketIds.NPCSell:
                     NPCSell();
                     break;
                 case (short)ServerPacketIds.NPCRepair:
-                    NPCRepair((S.NPCRepair)p);
+                    NPCRepair((global::Web_Mir2.Shared.Protocol.sc_NPCRepair)p);
                     break;
                 case (short)ServerPacketIds.NPCSRepair:
-                    NPCSRepair((S.NPCSRepair)p);
+                    NPCSRepair((global::Web_Mir2.Shared.Protocol.sc_NPCSRepair)p);
                     break;
                 case (short)ServerPacketIds.NPCRefine:
-                    NPCRefine((S.NPCRefine)p);
+                    NPCRefine((global::Web_Mir2.Shared.Protocol.sc_NPCRefine)p);
                     break;
                 case (short)ServerPacketIds.NPCCheckRefine:
-                    NPCCheckRefine((S.NPCCheckRefine)p);
+                    NPCCheckRefine((global::Web_Mir2.Shared.Protocol.sc_NPCCheckRefine)p);
                     break;
                 case (short)ServerPacketIds.NPCCollectRefine:
-                    NPCCollectRefine((S.NPCCollectRefine)p);
+                    NPCCollectRefine((global::Web_Mir2.Shared.Protocol.sc_NPCCollectRefine)p);
                     break;
                 case (short)ServerPacketIds.NPCReplaceWedRing:
-                    NPCReplaceWedRing((S.NPCReplaceWedRing)p);
+                    NPCReplaceWedRing((global::Web_Mir2.Shared.Protocol.sc_NPCReplaceWedRing)p);
                     break;
                 case (short)ServerPacketIds.NPCStorage:
                     NPCStorage();
                     break;
                 case (short)ServerPacketIds.StorageUnlockResult:
-                    StorageUnlockResult((S.StorageUnlockResult)p);
+                    StorageUnlockResult((global::Web_Mir2.Shared.Protocol.sc_StorageUnlockResult)p);
                     break;
                 case (short)ServerPacketIds.StoragePasswordResult:
-                    StoragePasswordResult((S.StoragePasswordResult)p);
+                    StoragePasswordResult((global::Web_Mir2.Shared.Protocol.sc_StoragePasswordResult)p);
                     break;
                 case (short)ServerPacketIds.NPCRequestInput:
-                    NPCRequestInput((S.NPCRequestInput)p);
+                    NPCRequestInput((global::Web_Mir2.Shared.Protocol.sc_NPCRequestInput)p);
                     break;
                 case (short)ServerPacketIds.SellItem:
-                    SellItem((S.SellItem)p);
+                    SellItem((global::Web_Mir2.Shared.Protocol.sc_SellItem)p);
                     break;
                 case (short)ServerPacketIds.CraftItem:
-                    CraftItem((S.CraftItem)p);
+                    CraftItem((global::Web_Mir2.Shared.Protocol.sc_CraftItem)p);
                     break;
                 case (short)ServerPacketIds.RepairItem:
-                    RepairItem((S.RepairItem)p);
+                    RepairItem((global::Web_Mir2.Shared.Protocol.sc_RepairItem)p);
                     break;
                 case (short)ServerPacketIds.ItemRepaired:
-                    ItemRepaired((S.ItemRepaired)p);
+                    ItemRepaired((global::Web_Mir2.Shared.Protocol.sc_ItemRepaired)p);
                     break;
                 case (short)ServerPacketIds.ItemSlotSizeChanged:
-                    ItemSlotSizeChanged((S.ItemSlotSizeChanged)p);
+                    ItemSlotSizeChanged((global::Web_Mir2.Shared.Protocol.sc_ItemSlotSizeChanged)p);
                     break;
                 case (short)ServerPacketIds.ItemSealChanged:
-                    ItemSealChanged((S.ItemSealChanged)p);
+                    ItemSealChanged((global::Web_Mir2.Shared.Protocol.sc_ItemSealChanged)p);
                     break;
                 case (short)ServerPacketIds.NewMagic:
-                    NewMagic((S.NewMagic)p);
+                    NewMagic((global::Web_Mir2.Shared.Protocol.sc_NewMagic)p);
                     break;
                 case (short)ServerPacketIds.MagicLeveled:
-                    MagicLeveled((S.MagicLeveled)p);
+                    MagicLeveled((global::Web_Mir2.Shared.Protocol.sc_MagicLeveled)p);
                     break;
                 case (short)ServerPacketIds.Magic:
-                    Magic((S.Magic)p);
+                    Magic((global::Web_Mir2.Shared.Protocol.sc_Magic)p);
                     break;
                 case (short)ServerPacketIds.MagicDelay:
-                    MagicDelay((S.MagicDelay)p);
+                    MagicDelay((global::Web_Mir2.Shared.Protocol.sc_MagicDelay)p);
                     break;
                 case (short)ServerPacketIds.MagicCast:
-                    MagicCast((S.MagicCast)p);
+                    MagicCast((global::Web_Mir2.Shared.Protocol.sc_MagicCast)p);
                     break;
                 case (short)ServerPacketIds.ObjectMagic:
-                    ObjectMagic((S.ObjectMagic)p);
+                    ObjectMagic((global::Web_Mir2.Shared.Protocol.sc_ObjectMagic)p);
                     break;
                 case (short)ServerPacketIds.ObjectProjectile:
-                    ObjectProjectile((S.ObjectProjectile)p);
+                    ObjectProjectile((global::Web_Mir2.Shared.Protocol.sc_ObjectProjectile)p);
                     break;
                 case (short)ServerPacketIds.ObjectEffect:
-                    ObjectEffect((S.ObjectEffect)p);
+                    ObjectEffect((global::Web_Mir2.Shared.Protocol.sc_ObjectEffect)p);
                     break;
                 case (short)ServerPacketIds.RangeAttack:
-                    RangeAttack((S.RangeAttack)p);
+                    RangeAttack((global::Web_Mir2.Shared.Protocol.sc_RangeAttack)p);
                     break;
                 case (short)ServerPacketIds.Pushed:
-                    Pushed((S.Pushed)p);
+                    Pushed((global::Web_Mir2.Shared.Protocol.sc_Pushed)p);
                     break;
                 case (short)ServerPacketIds.ObjectPushed:
-                    ObjectPushed((S.ObjectPushed)p);
+                    ObjectPushed((global::Web_Mir2.Shared.Protocol.sc_ObjectPushed)p);
                     break;
                 case (short)ServerPacketIds.ObjectName:
-                    ObjectName((S.ObjectName)p);
+                    ObjectName((global::Web_Mir2.Shared.Protocol.sc_ObjectName)p);
                     break;
                 case (short)ServerPacketIds.UserStorage:
-                    UserStorage((S.UserStorage)p);
+                    UserStorage((global::Web_Mir2.Shared.Protocol.sc_UserStorage)p);
                     break;
                 case (short)ServerPacketIds.SwitchGroup:
-                    SwitchGroup((S.SwitchGroup)p);
+                    SwitchGroup((global::Web_Mir2.Shared.Protocol.sc_SwitchGroup)p);
                     break;
                 case (short)ServerPacketIds.DeleteGroup:
                     DeleteGroup();
                     break;
                 case (short)ServerPacketIds.DeleteMember:
-                    DeleteMember((S.DeleteMember)p);
+                    DeleteMember((global::Web_Mir2.Shared.Protocol.sc_DeleteMember)p);
                     break;
                 case (short)ServerPacketIds.GroupInvite:
-                    GroupInvite((S.GroupInvite)p);
+                    GroupInvite((global::Web_Mir2.Shared.Protocol.sc_GroupInvite)p);
                     break;
                 case (short)ServerPacketIds.AddMember:
-                    AddMember((S.AddMember)p);
+                    AddMember((global::Web_Mir2.Shared.Protocol.sc_AddMember)p);
                     break;
                 case (short)ServerPacketIds.GroupMembersMap:
-                    GroupMembersMap((S.GroupMembersMap)p);
+                    GroupMembersMap((global::Web_Mir2.Shared.Protocol.sc_GroupMembersMap)p);
                     break;
                 case (short)ServerPacketIds.SendMemberLocation:
-                    SendMemberLocation((S.SendMemberLocation)p);
+                    SendMemberLocation((global::Web_Mir2.Shared.Protocol.sc_SendMemberLocation)p);
                     break;
                 case (short)ServerPacketIds.Revived:
                     Revived();
                     break;
                 case (short)ServerPacketIds.ObjectRevived:
-                    ObjectRevived((S.ObjectRevived)p);
+                    ObjectRevived((global::Web_Mir2.Shared.Protocol.sc_ObjectRevived)p);
                     break;
                 case (short)ServerPacketIds.SpellToggle:
-                    SpellToggle((S.SpellToggle)p);
+                    SpellToggle((global::Web_Mir2.Shared.Protocol.sc_SpellToggle)p);
                     break;
                 case (short)ServerPacketIds.ObjectHealth:
-                    ObjectHealth((S.ObjectHealth)p);
+                    ObjectHealth((global::Web_Mir2.Shared.Protocol.sc_ObjectHealth)p);
                     break;
                 case (short)ServerPacketIds.ObjectMana:
-                    ObjectMana((S.ObjectMana)p);
+                    ObjectMana((global::Web_Mir2.Shared.Protocol.sc_ObjectMana)p);
                     break;
                 case (short)ServerPacketIds.MapEffect:
-                    MapEffect((S.MapEffect)p);
+                    MapEffect((global::Web_Mir2.Shared.Protocol.sc_MapEffect)p);
                     break;
                 case (short)ServerPacketIds.AllowObserve:
-                    AllowObserve = ((S.AllowObserve)p).Allow;
+                    AllowObserve = ((global::Web_Mir2.Shared.Protocol.sc_AllowObserve)p).Allow;
                     break;
                 case (short)ServerPacketIds.ObjectRangeAttack:
-                    ObjectRangeAttack((S.ObjectRangeAttack)p);
+                    ObjectRangeAttack((global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack)p);
                     break;
                 case (short)ServerPacketIds.AddBuff:
-                    AddBuff((S.AddBuff)p);
+                    AddBuff((global::Web_Mir2.Shared.Protocol.sc_AddBuff)p);
                     break;
                 case (short)ServerPacketIds.RemoveBuff:
-                    RemoveBuff((S.RemoveBuff)p);
+                    RemoveBuff((global::Web_Mir2.Shared.Protocol.sc_RemoveBuff)p);
                     break;
                 case (short)ServerPacketIds.PauseBuff:
-                    PauseBuff((S.PauseBuff)p);
+                    PauseBuff((global::Web_Mir2.Shared.Protocol.sc_PauseBuff)p);
                     break;
                 case (short)ServerPacketIds.ObjectHidden:
-                    ObjectHidden((S.ObjectHidden)p);
+                    ObjectHidden((global::Web_Mir2.Shared.Protocol.sc_ObjectHidden)p);
                     break;
                 case (short)ServerPacketIds.RefreshItem:
-                    RefreshItem((S.RefreshItem)p);
+                    RefreshItem((global::Web_Mir2.Shared.Protocol.sc_RefreshItem)p);
                     break;
                 case (short)ServerPacketIds.ObjectSpell:
-                    ObjectSpell((S.ObjectSpell)p);
+                    ObjectSpell((global::Web_Mir2.Shared.Protocol.sc_ObjectSpell)p);
                     break;
                 case (short)ServerPacketIds.UserDash:
-                    UserDash((S.UserDash)p);
+                    UserDash((global::Web_Mir2.Shared.Protocol.sc_UserDash)p);
                     break;
                 case (short)ServerPacketIds.ObjectDash:
-                    ObjectDash((S.ObjectDash)p);
+                    ObjectDash((global::Web_Mir2.Shared.Protocol.sc_ObjectDash)p);
                     break;
                 case (short)ServerPacketIds.UserDashFail:
-                    UserDashFail((S.UserDashFail)p);
+                    UserDashFail((global::Web_Mir2.Shared.Protocol.sc_UserDashFail)p);
                     break;
                 case (short)ServerPacketIds.ObjectDashFail:
-                    ObjectDashFail((S.ObjectDashFail)p);
+                    ObjectDashFail((global::Web_Mir2.Shared.Protocol.sc_ObjectDashFail)p);
                     break;
                 case (short)ServerPacketIds.NPCConsign:
                     NPCConsign();
                     break;
                 case (short)ServerPacketIds.NPCMarket:
-                    NPCMarket((S.NPCMarket)p);
+                    NPCMarket((global::Web_Mir2.Shared.Protocol.sc_NPCMarket)p);
                     break;
                 case (short)ServerPacketIds.NPCMarketPage:
-                    NPCMarketPage((S.NPCMarketPage)p);
+                    NPCMarketPage((global::Web_Mir2.Shared.Protocol.sc_NPCMarketPage)p);
                     break;
                 case (short)ServerPacketIds.ConsignItem:
-                    ConsignItem((S.ConsignItem)p);
+                    ConsignItem((global::Web_Mir2.Shared.Protocol.sc_ConsignItem)p);
                     break;
                 case (short)ServerPacketIds.MarketFail:
-                    MarketFail((S.MarketFail)p);
+                    MarketFail((global::Web_Mir2.Shared.Protocol.sc_MarketFail)p);
                     break;
                 case (short)ServerPacketIds.MarketSuccess:
-                    MarketSuccess((S.MarketSuccess)p);
+                    MarketSuccess((global::Web_Mir2.Shared.Protocol.sc_MarketSuccess)p);
                     break;
                 case (short)ServerPacketIds.ObjectSitDown:
-                    ObjectSitDown((S.ObjectSitDown)p);
+                    ObjectSitDown((global::Web_Mir2.Shared.Protocol.sc_ObjectSitDown)p);
                     break;
                 case (short)ServerPacketIds.InTrapRock:
-                    S.InTrapRock packetdata = (S.InTrapRock)p;
+                    global::Web_Mir2.Shared.Protocol.sc_InTrapRock packetdata = (global::Web_Mir2.Shared.Protocol.sc_InTrapRock)p;
                     User.InTrapRock = packetdata.Trapped;
                     break;
                 case (short)ServerPacketIds.RemoveMagic:
-                    RemoveMagic((S.RemoveMagic)p);
+                    RemoveMagic((global::Web_Mir2.Shared.Protocol.sc_RemoveMagic)p);
                     break;
                 case (short)ServerPacketIds.BaseStatsInfo:
-                    BaseStatsInfo((S.BaseStatsInfo)p);
+                    BaseStatsInfo((global::Web_Mir2.Shared.Protocol.sc_BaseStatsInfo)p);
                     break;
                 case (short)ServerPacketIds.UserName:
-                    UserName((S.UserName)p);
+                    UserName((global::Web_Mir2.Shared.Protocol.sc_UserName)p);
                     break;
                 case (short)ServerPacketIds.ChatItemStats:
-                    ChatItemStats((S.ChatItemStats)p);
+                    ChatItemStats((global::Web_Mir2.Shared.Protocol.sc_ChatItemStats)p);
                     break;
                 case (short)ServerPacketIds.GuildInvite:
-                    GuildInvite((S.GuildInvite)p);
+                    GuildInvite((global::Web_Mir2.Shared.Protocol.sc_GuildInvite)p);
                     break;
                 case (short)ServerPacketIds.GuildMemberChange:
-                    GuildMemberChange((S.GuildMemberChange)p);
+                    GuildMemberChange((global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange)p);
                     break;
                 case (short)ServerPacketIds.GuildNoticeChange:
-                    GuildNoticeChange((S.GuildNoticeChange)p);
+                    GuildNoticeChange((global::Web_Mir2.Shared.Protocol.sc_GuildNoticeChange)p);
                     break;
                 case (short)ServerPacketIds.GuildStatus:
-                    GuildStatus((S.GuildStatus)p);
+                    GuildStatus((global::Web_Mir2.Shared.Protocol.sc_GuildStatus)p);
                     break;
                 case (short)ServerPacketIds.GuildExpGain:
-                    GuildExpGain((S.GuildExpGain)p);
+                    GuildExpGain((global::Web_Mir2.Shared.Protocol.sc_GuildExpGain)p);
                     break;
                 case (short)ServerPacketIds.GuildNameRequest:
-                    GuildNameRequest((S.GuildNameRequest)p);
+                    GuildNameRequest((global::Web_Mir2.Shared.Protocol.sc_GuildNameRequest)p);
                     break;
                 case (short)ServerPacketIds.GuildStorageGoldChange:
-                    GuildStorageGoldChange((S.GuildStorageGoldChange)p);
+                    GuildStorageGoldChange((global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange)p);
                     break;
                 case (short)ServerPacketIds.GuildStorageItemChange:
-                    GuildStorageItemChange((S.GuildStorageItemChange)p);
+                    GuildStorageItemChange((global::Web_Mir2.Shared.Protocol.sc_GuildStorageItemChange)p);
                     break;
                 case (short)ServerPacketIds.GuildStorageList:
-                    GuildStorageList((S.GuildStorageList)p);
+                    GuildStorageList((global::Web_Mir2.Shared.Protocol.sc_GuildStorageList)p);
                     break;
                 case (short)ServerPacketIds.GuildRequestWar:
-                    GuildRequestWar((S.GuildRequestWar)p);
+                    GuildRequestWar((global::Web_Mir2.Shared.Protocol.sc_GuildRequestWar)p);
                     break;
                 case (short)ServerPacketIds.DefaultNPC:
-                    DefaultNPC((S.DefaultNPC)p);
+                    DefaultNPC((global::Web_Mir2.Shared.Protocol.sc_DefaultNPC)p);
                     break;
                 case (short)ServerPacketIds.NPCUpdate:
-                    NPCUpdate((S.NPCUpdate)p);
+                    NPCUpdate((global::Web_Mir2.Shared.Protocol.sc_NPCUpdate)p);
                     break;
                 case (short)ServerPacketIds.NPCImageUpdate:
-                    NPCImageUpdate((S.NPCImageUpdate)p);
+                    NPCImageUpdate((global::Web_Mir2.Shared.Protocol.sc_NPCImageUpdate)p);
                     break;
                 case (short)ServerPacketIds.MarriageRequest:
-                    MarriageRequest((S.MarriageRequest)p);
+                    MarriageRequest((global::Web_Mir2.Shared.Protocol.sc_MarriageRequest)p);
                     break;
                 case (short)ServerPacketIds.DivorceRequest:
-                    DivorceRequest((S.DivorceRequest)p);
+                    DivorceRequest((global::Web_Mir2.Shared.Protocol.sc_DivorceRequest)p);
                     break;
                 case (short)ServerPacketIds.MentorRequest:
-                    MentorRequest((S.MentorRequest)p);
+                    MentorRequest((global::Web_Mir2.Shared.Protocol.sc_MentorRequest)p);
                     break;
                 case (short)ServerPacketIds.TradeRequest:
-                    TradeRequest((S.TradeRequest)p);
+                    TradeRequest((global::Web_Mir2.Shared.Protocol.sc_TradeRequest)p);
                     break;
                 case (short)ServerPacketIds.TradeAccept:
-                    TradeAccept((S.TradeAccept)p);
+                    TradeAccept((global::Web_Mir2.Shared.Protocol.sc_TradeAccept)p);
                     break;
                 case (short)ServerPacketIds.TradeGold:
-                    TradeGold((S.TradeGold)p);
+                    TradeGold((global::Web_Mir2.Shared.Protocol.sc_TradeGold)p);
                     break;
                 case (short)ServerPacketIds.TradeItem:
-                    TradeItem((S.TradeItem)p);
+                    TradeItem((global::Web_Mir2.Shared.Protocol.sc_TradeItem)p);
                     break;
                 case (short)ServerPacketIds.TradeConfirm:
                     TradeConfirm();
                     break;
                 case (short)ServerPacketIds.TradeCancel:
-                    TradeCancel((S.TradeCancel)p);
+                    TradeCancel((global::Web_Mir2.Shared.Protocol.sc_TradeCancel)p);
                     break;
                 case (short)ServerPacketIds.MountUpdate:
-                    MountUpdate((S.MountUpdate)p);
+                    MountUpdate((global::Web_Mir2.Shared.Protocol.sc_MountUpdate)p);
                     break;
                 case (short)ServerPacketIds.TransformUpdate:
-                    TransformUpdate((S.TransformUpdate)p);
+                    TransformUpdate((global::Web_Mir2.Shared.Protocol.sc_TransformUpdate)p);
                     break;
                 case (short)ServerPacketIds.EquipSlotItem:
-                    EquipSlotItem((S.EquipSlotItem)p);
+                    EquipSlotItem((global::Web_Mir2.Shared.Protocol.sc_EquipSlotItem)p);
                     break;
                 case (short)ServerPacketIds.FishingUpdate:
-                    FishingUpdate((S.FishingUpdate)p);
+                    FishingUpdate((global::Web_Mir2.Shared.Protocol.sc_FishingUpdate)p);
                     break;
                 case (short)ServerPacketIds.ChangeQuest:
-                    ChangeQuest((S.ChangeQuest)p);
+                    ChangeQuest((global::Web_Mir2.Shared.Protocol.sc_ChangeQuest)p);
                     break;
                 case (short)ServerPacketIds.GainedQuestItem:
-                    GainedQuestItem((S.GainedQuestItem)p);
+                    GainedQuestItem((global::Web_Mir2.Shared.Protocol.sc_GainedQuestItem)p);
                     break;
                 case (short)ServerPacketIds.DeleteQuestItem:
-                    DeleteQuestItem((S.DeleteQuestItem)p);
+                    DeleteQuestItem((global::Web_Mir2.Shared.Protocol.sc_DeleteQuestItem)p);
                     break;
                 case (short)ServerPacketIds.CancelReincarnation:
                     User.ReincarnationStopTime = 0;
@@ -540,49 +538,49 @@ namespace Client.MirScenes
                     RequestReincarnation();
                     break;
                 case (short)ServerPacketIds.UserBackStep:
-                    UserBackStep((S.UserBackStep)p);
+                    UserBackStep((global::Web_Mir2.Shared.Protocol.sc_UserBackStep)p);
                     break;
                 case (short)ServerPacketIds.ObjectBackStep:
-                    ObjectBackStep((S.ObjectBackStep)p);
+                    ObjectBackStep((global::Web_Mir2.Shared.Protocol.sc_ObjectBackStep)p);
                     break;
                 case (short)ServerPacketIds.UserDashAttack:
-                    UserDashAttack((S.UserDashAttack)p);
+                    UserDashAttack((global::Web_Mir2.Shared.Protocol.sc_UserDashAttack)p);
                     break;
                 case (short)ServerPacketIds.ObjectDashAttack:
-                    ObjectDashAttack((S.ObjectDashAttack)p);
+                    ObjectDashAttack((global::Web_Mir2.Shared.Protocol.sc_ObjectDashAttack)p);
                     break;
                 case (short)ServerPacketIds.UserAttackMove://Warrior Skill - SlashingBurst
-                    UserAttackMove((S.UserAttackMove)p);
+                    UserAttackMove((global::Web_Mir2.Shared.Protocol.sc_UserAttackMove)p);
                     break;
                 case (short)ServerPacketIds.CombineItem:
-                    CombineItem((S.CombineItem)p);
+                    CombineItem((global::Web_Mir2.Shared.Protocol.sc_CombineItem)p);
                     break;
                 case (short)ServerPacketIds.ItemUpgraded:
-                    ItemUpgraded((S.ItemUpgraded)p);
+                    ItemUpgraded((global::Web_Mir2.Shared.Protocol.sc_ItemUpgraded)p);
                     break;
                 case (short)ServerPacketIds.SetConcentration:
-                    SetConcentration((S.SetConcentration)p);
+                    SetConcentration((global::Web_Mir2.Shared.Protocol.sc_SetConcentration)p);
                     break;
                 case (short)ServerPacketIds.SetElemental:
-                    SetElemental((S.SetElemental)p);
+                    SetElemental((global::Web_Mir2.Shared.Protocol.sc_SetElemental)p);
                     break;
                 case (short)ServerPacketIds.RemoveDelayedExplosion:
-                    RemoveDelayedExplosion((S.RemoveDelayedExplosion)p);
+                    RemoveDelayedExplosion((global::Web_Mir2.Shared.Protocol.sc_RemoveDelayedExplosion)p);
                     break;
                 case (short)ServerPacketIds.ObjectDeco:
-                    ObjectDeco((S.ObjectDeco)p);
+                    ObjectDeco((global::Web_Mir2.Shared.Protocol.sc_ObjectDeco)p);
                     break;
                 case (short)ServerPacketIds.ObjectSneaking:
-                    ObjectSneaking((S.ObjectSneaking)p);
+                    ObjectSneaking((global::Web_Mir2.Shared.Protocol.sc_ObjectSneaking)p);
                     break;
                 case (short)ServerPacketIds.ObjectLevelEffects:
-                    ObjectLevelEffects((S.ObjectLevelEffects)p);
+                    ObjectLevelEffects((global::Web_Mir2.Shared.Protocol.sc_ObjectLevelEffects)p);
                     break;
                 case (short)ServerPacketIds.SetBindingShot:
-                    SetBindingShot((S.SetBindingShot)p);
+                    SetBindingShot((global::Web_Mir2.Shared.Protocol.sc_SetBindingShot)p);
                     break;
                 case (short)ServerPacketIds.SendOutputMessage:
-                    SendOutputMessage((S.SendOutputMessage)p);
+                    SendOutputMessage((global::Web_Mir2.Shared.Protocol.sc_SendOutputMessage)p);
                     break;
                 case (short)ServerPacketIds.NPCAwakening:
                     NPCAwakening();
@@ -597,136 +595,136 @@ namespace Client.MirScenes
                     NPCReset();
                     break;
                 case (short)ServerPacketIds.AwakeningNeedMaterials:
-                    AwakeningNeedMaterials((S.AwakeningNeedMaterials)p);
+                    AwakeningNeedMaterials((global::Web_Mir2.Shared.Protocol.sc_AwakeningNeedMaterials)p);
                     break;
                 case (short)ServerPacketIds.AwakeningLockedItem:
-                    AwakeningLockedItem((S.AwakeningLockedItem)p);
+                    AwakeningLockedItem((global::Web_Mir2.Shared.Protocol.sc_AwakeningLockedItem)p);
                     break;
                 case (short)ServerPacketIds.Awakening:
-                    Awakening((S.Awakening)p);
+                    Awakening((global::Web_Mir2.Shared.Protocol.sc_Awakening)p);
                     break;
                 case (short)ServerPacketIds.ReceiveMail:
-                    ReceiveMail((S.ReceiveMail)p);
+                    ReceiveMail((global::Web_Mir2.Shared.Protocol.sc_ReceiveMail)p);
                     break;
                 case (short)ServerPacketIds.MailLockedItem:
-                    MailLockedItem((S.MailLockedItem)p);
+                    MailLockedItem((global::Web_Mir2.Shared.Protocol.sc_MailLockedItem)p);
                     break;
                 case (short)ServerPacketIds.MailSent:
-                    MailSent((S.MailSent)p);
+                    MailSent((global::Web_Mir2.Shared.Protocol.sc_MailSent)p);
                     break;
                 case (short)ServerPacketIds.MailSendRequest:
-                    MailSendRequest((S.MailSendRequest)p);
+                    MailSendRequest((global::Web_Mir2.Shared.Protocol.sc_MailSendRequest)p);
                     break;
                 case (short)ServerPacketIds.ParcelCollected:
-                    ParcelCollected((S.ParcelCollected)p);
+                    ParcelCollected((global::Web_Mir2.Shared.Protocol.sc_ParcelCollected)p);
                     break;
                 case (short)ServerPacketIds.MailCost:
-                    MailCost((S.MailCost)p);
+                    MailCost((global::Web_Mir2.Shared.Protocol.sc_MailCost)p);
                     break;
                 case (short)ServerPacketIds.ResizeInventory:
-                    ResizeInventory((S.ResizeInventory)p);
+                    ResizeInventory((global::Web_Mir2.Shared.Protocol.sc_ResizeInventory)p);
                     break;
                 case (short)ServerPacketIds.ResizeStorage:
-                    ResizeStorage((S.ResizeStorage)p);
+                    ResizeStorage((global::Web_Mir2.Shared.Protocol.sc_ResizeStorage)p);
                     break;
                 case (short)ServerPacketIds.NewIntelligentCreature:
-                    NewIntelligentCreature((S.NewIntelligentCreature)p);
+                    NewIntelligentCreature((global::Web_Mir2.Shared.Protocol.sc_NewIntelligentCreature)p);
                     break;
                 case (short)ServerPacketIds.UpdateIntelligentCreatureList:
-                    UpdateIntelligentCreatureList((S.UpdateIntelligentCreatureList)p);
+                    UpdateIntelligentCreatureList((global::Web_Mir2.Shared.Protocol.sc_UpdateIntelligentCreatureList)p);
                     break;
                 case (short)ServerPacketIds.IntelligentCreatureEnableRename:
-                    IntelligentCreatureEnableRename((S.IntelligentCreatureEnableRename)p);
+                    IntelligentCreatureEnableRename((global::Web_Mir2.Shared.Protocol.sc_IntelligentCreatureEnableRename)p);
                     break;
                 case (short)ServerPacketIds.IntelligentCreaturePickup:
-                    IntelligentCreaturePickup((S.IntelligentCreaturePickup)p);
+                    IntelligentCreaturePickup((global::Web_Mir2.Shared.Protocol.sc_IntelligentCreaturePickup)p);
                     break;
                 case (short)ServerPacketIds.NPCPearlGoods:
-                    NPCPearlGoods((S.NPCPearlGoods)p);
+                    NPCPearlGoods((global::Web_Mir2.Shared.Protocol.sc_NPCPearlGoods)p);
                     break;
                 case (short)ServerPacketIds.FriendUpdate:
-                    FriendUpdate((S.FriendUpdate)p);
+                    FriendUpdate((global::Web_Mir2.Shared.Protocol.sc_FriendUpdate)p);
                     break;
                 case (short)ServerPacketIds.LoverUpdate:
-                    LoverUpdate((S.LoverUpdate)p);
+                    LoverUpdate((global::Web_Mir2.Shared.Protocol.sc_LoverUpdate)p);
                     break;
                 case (short)ServerPacketIds.MentorUpdate:
-                    MentorUpdate((S.MentorUpdate)p);
+                    MentorUpdate((global::Web_Mir2.Shared.Protocol.sc_MentorUpdate)p);
                     break;
                 case (short)ServerPacketIds.GuildBuffList:
-                    GuildBuffList((S.GuildBuffList)p);
+                    GuildBuffList((global::Web_Mir2.Shared.Protocol.sc_GuildBuffList)p);
                     break;
                 case (short)ServerPacketIds.GameShopInfo:
-                    GameShopUpdate((S.GameShopInfo)p);
+                    GameShopUpdate((global::Web_Mir2.Shared.Protocol.sc_GameShopInfo)p);
                     break;
                 case (short)ServerPacketIds.GameShopStock:
-                    GameShopStock((S.GameShopStock)p);
+                    GameShopStock((global::Web_Mir2.Shared.Protocol.sc_GameShopStock)p);
                     break;
                 case (short)ServerPacketIds.Rankings:
-                    Rankings((S.Rankings)p);
+                    Rankings((global::Web_Mir2.Shared.Protocol.sc_Rankings)p);
                     break;
                 case (short)ServerPacketIds.Opendoor:
-                    Opendoor((S.Opendoor)p);
+                    Opendoor((global::Web_Mir2.Shared.Protocol.sc_Opendoor)p);
                     break;
                 case (short)ServerPacketIds.GetRentedItems:
-                    RentedItems((S.GetRentedItems)p);
+                    RentedItems((global::Web_Mir2.Shared.Protocol.sc_GetRentedItems)p);
                     break;
                 case (short)ServerPacketIds.ItemRentalRequest:
-                    ItemRentalRequest((S.ItemRentalRequest)p);
+                    ItemRentalRequest((global::Web_Mir2.Shared.Protocol.sc_ItemRentalRequest)p);
                     break;
                 case (short)ServerPacketIds.ItemRentalFee:
-                    ItemRentalFee((S.ItemRentalFee)p);
+                    ItemRentalFee((global::Web_Mir2.Shared.Protocol.sc_ItemRentalFee)p);
                     break;
                 case (short)ServerPacketIds.ItemRentalPeriod:
-                    ItemRentalPeriod((S.ItemRentalPeriod)p);
+                    ItemRentalPeriod((global::Web_Mir2.Shared.Protocol.sc_ItemRentalPeriod)p);
                     break;
                 case (short)ServerPacketIds.DepositRentalItem:
-                    DepositRentalItem((S.DepositRentalItem)p);
+                    DepositRentalItem((global::Web_Mir2.Shared.Protocol.sc_DepositRentalItem)p);
                     break;
                 case (short)ServerPacketIds.RetrieveRentalItem:
-                    RetrieveRentalItem((S.RetrieveRentalItem)p);
+                    RetrieveRentalItem((global::Web_Mir2.Shared.Protocol.sc_RetrieveRentalItem)p);
                     break;
                 case (short)ServerPacketIds.UpdateRentalItem:
-                    UpdateRentalItem((S.UpdateRentalItem)p);
+                    UpdateRentalItem((global::Web_Mir2.Shared.Protocol.sc_UpdateRentalItem)p);
                     break;
                 case (short)ServerPacketIds.CancelItemRental:
-                    CancelItemRental((S.CancelItemRental)p);
+                    CancelItemRental((global::Web_Mir2.Shared.Protocol.sc_CancelItemRental)p);
                     break;
                 case (short)ServerPacketIds.ItemRentalLock:
-                    ItemRentalLock((S.ItemRentalLock)p);
+                    ItemRentalLock((global::Web_Mir2.Shared.Protocol.sc_ItemRentalLock)p);
                     break;
                 case (short)ServerPacketIds.ItemRentalPartnerLock:
-                    ItemRentalPartnerLock((S.ItemRentalPartnerLock)p);
+                    ItemRentalPartnerLock((global::Web_Mir2.Shared.Protocol.sc_ItemRentalPartnerLock)p);
                     break;
                 case (short)ServerPacketIds.CanConfirmItemRental:
-                    CanConfirmItemRental((S.CanConfirmItemRental)p);
+                    CanConfirmItemRental((global::Web_Mir2.Shared.Protocol.sc_CanConfirmItemRental)p);
                     break;
                 case (short)ServerPacketIds.ConfirmItemRental:
-                    ConfirmItemRental((S.ConfirmItemRental)p);
+                    ConfirmItemRental((global::Web_Mir2.Shared.Protocol.sc_ConfirmItemRental)p);
                     break;
                 case (short)ServerPacketIds.OpenBrowser:
-                    OpenBrowser((S.OpenBrowser)p);
+                    OpenBrowser((global::Web_Mir2.Shared.Protocol.sc_OpenBrowser)p);
                     break;
                 case (short)ServerPacketIds.PlaySound:
-                    PlaySound((S.PlaySound)p);
+                    PlaySound((global::Web_Mir2.Shared.Protocol.sc_PlaySound)p);
                     break;
                 case (short)ServerPacketIds.SetTimer:
-                    SetTimer((S.SetTimer)p);
+                    SetTimer((global::Web_Mir2.Shared.Protocol.sc_SetTimer)p);
                     break;
                 case (short)ServerPacketIds.ExpireTimer:
-                    ExpireTimer((S.ExpireTimer)p);
+                    ExpireTimer((global::Web_Mir2.Shared.Protocol.sc_ExpireTimer)p);
                     break;
                 case (short)ServerPacketIds.UpdateNotice:
-                    ShowWelcomeNotice((S.UpdateNotice)p);
+                    ShowWelcomeNotice((global::Web_Mir2.Shared.Protocol.sc_UpdateNotice)p);
                     break;
                 case (short)ServerPacketIds.Roll:
-                    Roll((S.Roll)p);
+                    Roll((global::Web_Mir2.Shared.Protocol.sc_Roll)p);
                     break;
                 case (short)ServerPacketIds.SetCompass:
-                    SetCompass((S.SetCompass)p);
+                    SetCompass((global::Web_Mir2.Shared.Protocol.sc_SetCompass)p);
                     break;
                 case (short)ServerPacketIds.GuildTerritoryPage:
-                    GuildTerritoryPage((S.GuildTerritoryPage)p);
+                    GuildTerritoryPage((global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage)p);
                     break;
                 default:
                     base.ProcessPacket(p);

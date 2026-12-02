@@ -1,7 +1,5 @@
 using Client.MirGraphics;
 using Client.MirScenes;
-using S = ServerPackets;
-
 namespace Client.MirObjects
 {
     public class ItemObject : MapObject
@@ -23,15 +21,15 @@ namespace Client.MirObjects
         }
 
 
-        public void Load(S.ObjectItem info)
+        public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectItem info)
         {
             Name = info.Name;
-            NameColour = info.NameColour;
+            NameColour = KFramework.MonoGame.Color.FromArgb(info.NameColour);
 
             BodyLibrary = Libraries.FloorItems;
 
-            CurrentLocation = info.Location;
-            MapLocation = info.Location;
+            CurrentLocation = (info.Location).ToDrawingPoint();
+            MapLocation = (info.Location).ToDrawingPoint();
             GameScene.Scene.MapControl.AddObject(this);
             DrawFrame = info.Image;
 
@@ -40,15 +38,15 @@ namespace Client.MirObjects
             DrawY = CurrentLocation.Y;
             
         }
-        public void Load(S.ObjectGold info)
+        public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectGold info)
         {
             Name = LanguageMgr.Get("GoldAmount", info.Gold);
 
 
             BodyLibrary = Libraries.FloorItems;
 
-            CurrentLocation = info.Location;
-            MapLocation = info.Location;
+            CurrentLocation = (info.Location).ToDrawingPoint();
+            MapLocation = (info.Location).ToDrawingPoint();
             GameScene.Scene.MapControl.AddObject(this);
 
             if (info.Gold < 100)

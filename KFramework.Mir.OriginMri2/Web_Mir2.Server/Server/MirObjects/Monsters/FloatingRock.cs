@@ -1,7 +1,6 @@
 using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
-using S = ServerPackets;
 using Shared.Extensions;
 using Server.MirDatabase;
 
@@ -69,7 +68,7 @@ namespace Server.MirObjects.Monsters
                         {
                             Direction = Functions.DirectionFromPoint(CurrentLocation, target.CurrentLocation);
 
-                            Broadcast(new S.ObjectRangeAttack { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation, TargetID = mob.ObjectID });
+                            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRangeAttack { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation), TargetID = mob.ObjectID });
 
                             SlaveList.Add(mob);
 

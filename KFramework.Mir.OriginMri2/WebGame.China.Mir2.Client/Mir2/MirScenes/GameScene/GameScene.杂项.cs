@@ -6,10 +6,7 @@ using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using SlimDX;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
 using Effect = Client.MirObjects.Effect;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene
@@ -198,7 +195,7 @@ namespace Client.MirScenes
                 if (id == who.Id)
                     return who.UserName;
             }
-            Network.Enqueue(new C.RequestUserName { UserID = id });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RequestUserName { UserID = id });
             UserIdList.Add(new UserId() { Id = id, UserName = LanguageMgr.Get("UserNameUnknown")});
             return String.Empty;
         }
@@ -216,9 +213,9 @@ namespace Client.MirScenes
             public OutputMessageType Type;
         }
 
-        public void Rankings(S.Rankings p)
+        public void Rankings(global::Web_Mir2.Shared.Protocol.sc_Rankings p)
         {
-            foreach (RankCharacterInfo info in p.ListingDetails)
+            foreach (RankCharacterInfo info in System.Linq.Enumerable.Select(p.ListingDetails, ProtoBridge.FromProtoRankCharacterInfo))
             {
                 if (RankingList.ContainsKey(info.PlayerId))
                     RankingList[info.PlayerId] = info;
@@ -229,20 +226,20 @@ namespace Client.MirScenes
             foreach (long id in p.Listings)
                 listings.Add(RankingList[id]);
 
-            RankingDialog.RecieveRanks(listings, p.RankType, p.MyRank, p.Count);
+            RankingDialog.RecieveRanks(listings, (byte)(p.RankType), p.MyRank, p.Count);
         }
 
-        public void Opendoor(S.Opendoor p)
+        public void Opendoor(global::Web_Mir2.Shared.Protocol.sc_Opendoor p)
         {
-            MapControl.OpenDoor(p.DoorIndex, p.Close);
+            MapControl.OpenDoor((byte)(p.DoorIndex), p.Close);
         }
 
-        private void RentedItems(S.GetRentedItems p)
+        private void RentedItems(global::Web_Mir2.Shared.Protocol.sc_GetRentedItems p)
         {
-            ItemRentalDialog.ReceiveRentedItems(p.RentedItems);
+            ItemRentalDialog.ReceiveRentedItems(System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p.RentedItems, ProtoBridge.FromProtoItemRentalInformation)));
         }
 
-        private void ItemRentalRequest(S.ItemRentalRequest p)
+        private void ItemRentalRequest(global::Web_Mir2.Shared.Protocol.sc_ItemRentalRequest p)
         {
             if (!p.Renting)
             {
@@ -258,19 +255,19 @@ namespace Client.MirScenes
             ItemRentalDialog.Visible = false;
         }
 
-        private void ItemRentalFee(S.ItemRentalFee p)
+        private void ItemRentalFee(global::Web_Mir2.Shared.Protocol.sc_ItemRentalFee p)
         {
             GuestItemRentDialog.SetGuestFee(p.Amount);
             ItemRentDialog.RefreshInterface();
         }
 
-        private void ItemRentalPeriod(S.ItemRentalPeriod p)
+        private void ItemRentalPeriod(global::Web_Mir2.Shared.Protocol.sc_ItemRentalPeriod p)
         {
             GuestItemRentingDialog.GuestRentalPeriod = p.Days;
             ItemRentingDialog.RefreshInterface();
         }
 
-        private void DepositRentalItem(S.DepositRentalItem p)
+        private void DepositRentalItem(global::Web_Mir2.Shared.Protocol.sc_DepositRentalItem p)
         {
             var fromCell = p.From < User.BeltIdx ? BeltDialog.Grid[p.From] : InventoryDialog.Grid[p.From - User.BeltIdx];
             var toCell = ItemRentingDialog.ItemCell;
@@ -292,7 +289,7 @@ namespace Client.MirScenes
                 ItemRentingDialog.InputRentalPeroid();
         }
 
-        private void RetrieveRentalItem(S.RetrieveRentalItem p)
+        private void RetrieveRentalItem(global::Web_Mir2.Shared.Protocol.sc_RetrieveRentalItem p)
         {
             var fromCell = ItemRentingDialog.ItemCell;
             var toCell = p.To < User.BeltIdx ? BeltDialog.Grid[p.To] : InventoryDialog.Grid[p.To - User.BeltIdx];
@@ -311,13 +308,13 @@ namespace Client.MirScenes
             User.RefreshStats();
         }
 
-        private void UpdateRentalItem(S.UpdateRentalItem p)
+        private void UpdateRentalItem(global::Web_Mir2.Shared.Protocol.sc_UpdateRentalItem p)
         {
-            GuestItemRentingDialog.GuestLoanItem = p.LoanItem;
+            GuestItemRentingDialog.GuestLoanItem = ProtoBridge.FromProtoUserItem(p.LoanItem);
             ItemRentDialog.RefreshInterface();
         }
 
-        private void CancelItemRental(S.CancelItemRental p)
+        private void CancelItemRental(global::Web_Mir2.Shared.Protocol.sc_CancelItemRental p)
         {
             User.RentalGoldLocked = false;
             User.RentalItemLocked = false;
@@ -329,7 +326,7 @@ namespace Client.MirScenes
             messageBox.Show();
         }
 
-        private void ItemRentalLock(S.ItemRentalLock p)
+        private void ItemRentalLock(global::Web_Mir2.Shared.Protocol.sc_ItemRentalLock p)
         {
             if (!p.Success)
                 return;
@@ -343,7 +340,7 @@ namespace Client.MirScenes
                 ItemRentingDialog.Lock();
         }
 
-        private void ItemRentalPartnerLock(S.ItemRentalPartnerLock p)
+        private void ItemRentalPartnerLock(global::Web_Mir2.Shared.Protocol.sc_ItemRentalPartnerLock p)
         {
             if (p.GoldLocked)
                 GuestItemRentDialog.Lock();
@@ -351,12 +348,12 @@ namespace Client.MirScenes
                 GuestItemRentingDialog.Lock();
         }
 
-        private void CanConfirmItemRental(S.CanConfirmItemRental p)
+        private void CanConfirmItemRental(global::Web_Mir2.Shared.Protocol.sc_CanConfirmItemRental p)
         {
             ItemRentingDialog.EnableConfirmButton();
         }
 
-        private void ConfirmItemRental(S.ConfirmItemRental p)
+        private void ConfirmItemRental(global::Web_Mir2.Shared.Protocol.sc_ConfirmItemRental p)
         {
             User.RentalGoldLocked = false;
             User.RentalItemLocked = false;
@@ -365,38 +362,38 @@ namespace Client.MirScenes
             ItemRentDialog.Reset();
         }
 
-        private void OpenBrowser(S.OpenBrowser p)
+        private void OpenBrowser(global::Web_Mir2.Shared.Protocol.sc_OpenBrowser p)
         {
             BrowserHelper.OpenDefaultBrowser(p.Url);
         }
 
-        public void PlaySound(S.PlaySound p)
+        public void PlaySound(global::Web_Mir2.Shared.Protocol.sc_PlaySound p)
         {
             SoundManager.PlaySound(p.Sound, false);
         }
-        private void SetTimer(S.SetTimer p)
+        private void SetTimer(global::Web_Mir2.Shared.Protocol.sc_SetTimer p)
         {
             GameScene.Scene.TimerControl.AddTimer(p);
         }
 
-        private void ExpireTimer(S.ExpireTimer p)
+        private void ExpireTimer(global::Web_Mir2.Shared.Protocol.sc_ExpireTimer p)
         {
             GameScene.Scene.TimerControl.ExpireTimer(p.Key);
         }
 
-        private void SetCompass(S.SetCompass p)
+        private void SetCompass(global::Web_Mir2.Shared.Protocol.sc_SetCompass p)
         {
-            GameScene.Scene.CompassControl.SetPoint(p.Location);
+            GameScene.Scene.CompassControl.SetPoint((p.Location).ToDrawingPoint());
         }
 
-        private void Roll(S.Roll p)
+        private void Roll(global::Web_Mir2.Shared.Protocol.sc_Roll p)
         {
             GameScene.Scene.RollControl.Setup(p.Type, p.Page, p.Result, p.AutoRoll);
         }
 
-        public void ShowWelcomeNotice(S.UpdateNotice p)
+        public void ShowWelcomeNotice(global::Web_Mir2.Shared.Protocol.sc_UpdateNotice p)
         {
-            WelcomeNoticeDialog.Update(p.Notice);
+            WelcomeNoticeDialog.Update(ProtoBridge.FromProtoNotice(p.Notice));
         }
 
 

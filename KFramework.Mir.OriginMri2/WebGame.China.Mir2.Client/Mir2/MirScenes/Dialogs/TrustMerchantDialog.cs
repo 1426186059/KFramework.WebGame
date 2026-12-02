@@ -6,9 +6,6 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
-
 namespace Client.MirScenes.Dialogs
 {
     public sealed class TrustMerchantDialog : MirImageControl
@@ -216,7 +213,7 @@ namespace Client.MirScenes.Dialogs
                     return;
                 }
 
-                Network.Enqueue(new C.MarketPage { Page = Page + 1 });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketPage { Page = Page + 1 });
 
             };
 
@@ -340,7 +337,7 @@ namespace Client.MirScenes.Dialogs
                 }
                 SearchTime = CMain.Time + Globals.SearchDelay;
                 SearchTextBox.Text = string.Empty;
-                Network.Enqueue(new C.MarketRefresh());
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketRefresh());
             };
 
             BuyButton = new MirButton
@@ -367,14 +364,14 @@ namespace Client.MirScenes.Dialogs
                             box.YesButton.Click += (o1, e2) =>
                             {
                                 MarketTime = CMain.Time + 3000;
-                                Network.Enqueue(new C.MarketGetBack { AuctionID = Selected.Listing.AuctionID });
+                                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketGetBack { AuctionID = Selected.Listing.AuctionID });
                             };
                             box.Show();
                         }
                         else
                         {
                             MarketTime = CMain.Time + 3000;
-                            Network.Enqueue(new C.MarketGetBack { AuctionID = Selected.Listing.AuctionID });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketGetBack { AuctionID = Selected.Listing.AuctionID });
                         }
                     }
                     else if (Selected.Listing.ItemType == MarketItemType.Auction)
@@ -385,14 +382,14 @@ namespace Client.MirScenes.Dialogs
                             box.YesButton.Click += (o1, e2) =>
                             {
                                 MarketTime = CMain.Time + 3000;
-                                Network.Enqueue(new C.MarketGetBack { AuctionID = Selected.Listing.AuctionID });
+                                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketGetBack { AuctionID = Selected.Listing.AuctionID });
                             };
                             box.Show();
                         }
                         else
                         {
                             MarketTime = CMain.Time + 3000;
-                            Network.Enqueue(new C.MarketGetBack { AuctionID = Selected.Listing.AuctionID });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketGetBack { AuctionID = Selected.Listing.AuctionID });
                         }
                     }
                 }
@@ -407,7 +404,7 @@ namespace Client.MirScenes.Dialogs
                                 box.YesButton.Click += (o1, e2) =>
                                 {
                                     MarketTime = CMain.Time + 3000;
-                                    Network.Enqueue(new C.MarketBuy { AuctionID = Selected.Listing.AuctionID });
+                                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketBuy { AuctionID = Selected.Listing.AuctionID });
                                 };
                                 box.Show();
                             }
@@ -422,7 +419,7 @@ namespace Client.MirScenes.Dialogs
                                     box.YesButton.Click += (o2, e2) =>
                                     {
                                         MarketTime = CMain.Time + 3000;
-                                        Network.Enqueue(new C.MarketBuy { AuctionID = Selected.Listing.AuctionID, BidPrice = bidAmount.Amount });
+                                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketBuy { AuctionID = Selected.Listing.AuctionID, BidPrice = bidAmount.Amount });
                                     };
 
                                     box.Show();
@@ -450,7 +447,7 @@ namespace Client.MirScenes.Dialogs
                 if (Selected == null || CMain.Time < MarketTime) return;
 
                 MarketTime = CMain.Time + 3000;
-                Network.Enqueue(new C.MarketSellNow { AuctionID = Selected.Listing.AuctionID });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketSellNow { AuctionID = Selected.Listing.AuctionID });
             };
 
             CollectSoldButton = new MirButton
@@ -470,8 +467,8 @@ namespace Client.MirScenes.Dialogs
                 if (UserMode)
                 {
                     MarketTime = CMain.Time + 3000;
-                    Network.Enqueue(new C.MarketGetBack { Mode = MarketCollectionMode.Sold, AuctionID = 0 });
-                    Network.Enqueue(new C.MarketRefresh());
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketGetBack { Mode = (int)(MarketCollectionMode.Sold), AuctionID = 0 });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketRefresh());
                 }
             };
 
@@ -511,10 +508,10 @@ namespace Client.MirScenes.Dialogs
                 }
 
                 SearchTime = CMain.Time + Globals.SearchDelay;
-                Network.Enqueue(new C.MarketSearch
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketSearch
                 {
                     Match = SearchTextBox.Text,
-                    MarketType = MarketType
+                    MarketType = (int)(MarketType)
                 });
             };
 
@@ -569,7 +566,7 @@ namespace Client.MirScenes.Dialogs
             };
             SellItemButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.ConsignItem { UniqueID = SellItemSlot.UniqueID, Price = Amount, Type = MarketType });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ConsignItem { UniqueID = SellItemSlot.UniqueID, Price = Amount, Type = (int)(MarketType )});
                 SellItemSlot = null;
                 PriceTextBox.Text = null;
                 SellItemButton.Enabled = false;
@@ -767,7 +764,7 @@ namespace Client.MirScenes.Dialogs
 
                         if (item.Type.HasValue)
                         {
-                            Network.Enqueue(new C.MarketSearch { Match = SearchTextBox.Text, Type = item.Type.Value, Usermode = false, MinShape = item.MinShape, MaxShape = item.MaxShape, MarketType = MarketType });
+                            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketSearch { Match = SearchTextBox.Text, Type = (int)(item.Type.Value), Usermode = false, MinShape = item.MinShape,  MarketType = (int)(MarketType )});
                         }
                     }
                 };
@@ -831,7 +828,7 @@ namespace Client.MirScenes.Dialogs
 
                             if (subItem.Type.HasValue)
                             {
-                                Network.Enqueue(new C.MarketSearch { Match = SearchTextBox.Text, Type = subItem.Type.Value, Usermode = false, MinShape = subItem.MinShape, MaxShape = subItem.MaxShape, MarketType = MarketType });
+                                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketSearch { Match = SearchTextBox.Text, Type = (int)(subItem.Type.Value), Usermode = false, MinShape = subItem.MinShape,  MarketType = (int)(MarketType )});
                             }
                         };
 
@@ -1032,10 +1029,10 @@ namespace Client.MirScenes.Dialogs
                     e.Handled = true;
                     if (string.IsNullOrEmpty(SearchTextBox.Text)) return;
                     SearchTime = CMain.Time + Globals.SearchDelay;
-                    Network.Enqueue(new C.MarketSearch
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketSearch
                     {
                         Match = SearchTextBox.Text,
-                        MarketType = MarketType
+                        MarketType = (int)(MarketType)
                     });
                     CMain.Instance.ActiveControl = null;
                     break;
@@ -1142,12 +1139,12 @@ namespace Client.MirScenes.Dialogs
                     RefreshButton.Visible = true;
                     HelpLabel.Visible = false;
                     MarketType = MarketPanelType.Market;
-                    Network.Enqueue(new C.MarketSearch
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketSearch
                     {
                         Match = "",
-                        Type = ItemType.Nothing,
+                        Type = (int)(ItemType.Nothing),
                         Usermode = false,
-                        MarketType = MarketType
+                        MarketType = (int)(MarketType)
                     });
                     break;
                 case MarketPanelType.Consign:
@@ -1192,12 +1189,12 @@ namespace Client.MirScenes.Dialogs
                     }
 
                     MarketType = MarketPanelType.Consign;
-                    Network.Enqueue(new C.MarketSearch
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketSearch
                     {
                         Match = "",
-                        Type = ItemType.Nothing,
+                        Type = (int)(ItemType.Nothing),
                         Usermode = true,
-                        MarketType = MarketType
+                        MarketType = (int)(MarketType)
                     });
                     break;
                 case MarketPanelType.Auction:
@@ -1242,12 +1239,12 @@ namespace Client.MirScenes.Dialogs
                     }
 
                     MarketType = MarketPanelType.Auction;
-                    Network.Enqueue(new C.MarketSearch
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketSearch
                     {
                         Match = "",
-                        Type = ItemType.Nothing,
+                        Type = (int)(ItemType.Nothing),
                         Usermode = true,
-                        MarketType = MarketType
+                        MarketType = (int)(MarketType)
                     });
                     break;
                 case MarketPanelType.GameShop:
@@ -1285,12 +1282,12 @@ namespace Client.MirScenes.Dialogs
                     TitleExpiryLabel.Text = "";
 
                     MarketType = MarketPanelType.GameShop;
-                    Network.Enqueue(new C.MarketSearch
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_MarketSearch
                     {
                         Match = "",
-                        Type = ItemType.Nothing,
+                        Type = (int)(ItemType.Nothing),
                         Usermode = false,
-                        MarketType = MarketType
+                        MarketType = (int)(MarketType)
                     });
                     break;
             }

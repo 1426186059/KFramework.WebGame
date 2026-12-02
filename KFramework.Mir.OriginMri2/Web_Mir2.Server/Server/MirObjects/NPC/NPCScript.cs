@@ -2,7 +2,6 @@ using System.Drawing;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using System.Text.RegularExpressions;
-using S = ServerPackets;
 using Server.MirDatabase;
 
 namespace Server.MirObjects
@@ -886,7 +885,7 @@ namespace Server.MirObjects
             if (key.StartsWith("[@@") && !player.NPCData.TryGetValue("NPCInputStr", out object _npcInputStr))
             {
                 //send off packet to request input
-                player.Enqueue(new S.NPCRequestInput { NPCID = player.NPCObjectID, PageName = key });
+                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCRequestInput { NPCID = player.NPCObjectID, PageName = key });
                 return;
             }
 
@@ -923,7 +922,7 @@ namespace Server.MirObjects
                 var questNPC = NPCObject.Get(objectID);
                 bool hasQuest = questNPC != null && PlayerHasQuestAt(player, questNPC);
                 if (hasQuest)
-                    player.Enqueue(new S.NPCResponse { Page = new List<string>(), OpenQuestPanel = TakeQuestPanelFlag(player) });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCResponse { PageWritable = new List<string>(), OpenQuestPanel = TakeQuestPanelFlag(player) });
             }
 
             player.NPCData.Remove("NPCInputStr");
@@ -992,7 +991,7 @@ namespace Server.MirObjects
                 originStoreBuy = callingNPC?.Info?.OriginSettings != null && callingNPC.Info.OriginSettings.StoreId > 0;
             }
             if (!originStoreBuy)
-                player.Enqueue(new S.NPCResponse { Page = player.NPCSpeech, OpenQuestPanel = TakeQuestPanelFlag(player) });
+                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCResponse { PageWritable = player.NPCSpeech, OpenQuestPanel = TakeQuestPanelFlag(player) });
 
             ProcessSpecial(player, page);
         }
@@ -1071,13 +1070,13 @@ namespace Server.MirObjects
                     player.SendNPCGoods(sentGoods, PriceRate(player), PanelType.Buy, Settings.GoodsHideAddedStats);
                     break;
                 case SellKey:
-                    player.Enqueue(new S.NPCSell());
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCSell());
                     break;
                 case RepairKey:
-                    player.Enqueue(new S.NPCRepair { Rate = PriceRate(player) });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCRepair { Rate = PriceRate(player) });
                     break;
                 case SRepairKey:
-                    player.Enqueue(new S.NPCSRepair { Rate = PriceRate(player) });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCSRepair { Rate = PriceRate(player) });
                     break;
                 case CraftKey:
                     for (int i = 0; i < CraftGoods.Count; i++)
@@ -1089,25 +1088,25 @@ namespace Server.MirObjects
                     if (player.Info.CurrentRefine != null)
                     {
                         player.ReceiveChat(LanguageMgr.Get("YouAreRefiningItem"), ChatType.System);
-                        player.Enqueue(new S.NPCRefine { Rate = (Settings.RefineCost), Refining = true });
+                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCRefine { Rate = (Settings.RefineCost), Refining = true });
                         break;
                     }
                     else
-                        player.Enqueue(new S.NPCRefine { Rate = (Settings.RefineCost), Refining = false });
+                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCRefine { Rate = (Settings.RefineCost), Refining = false });
                     break;
                 case RefineCheckKey:
-                    player.Enqueue(new S.NPCCheckRefine());
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCCheckRefine());
                     break;
                 case RefineCollectKey:
                     player.CollectRefine();
                     break;
                 case ReplaceWedRingKey:
-                    player.Enqueue(new S.NPCReplaceWedRing { Rate = Settings.ReplaceWedRingCost });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCReplaceWedRing { Rate = Settings.ReplaceWedRingCost });
                     break;
                 case StorageKey:
                     player.ResetStorageUnlock();
                     player.SendStorage();
-                    player.Enqueue(new S.NPCStorage());
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCStorage());
                     break;
                 case BuyBackKey:
                     {
@@ -1146,7 +1145,7 @@ namespace Server.MirObjects
                     }
                     break;
                 case ConsignKey:
-                    player.Enqueue(new S.NPCConsign());
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCConsign());
                     break;
                 case MarketKey:
                     player.UserMatch = false;
@@ -1160,7 +1159,7 @@ namespace Server.MirObjects
                     else if (player.MyGuild == null)
                     {
                         player.CanCreateGuild = true;
-                        player.Enqueue(new S.GuildNameRequest());
+                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildNameRequest());
                     }
                     else
                         player.ReceiveChat(LanguageMgr.Get("YouAreInGuild"), ChatType.System);
@@ -1173,7 +1172,7 @@ namespace Server.MirObjects
                             player.ReceiveChat(LanguageMgr.Get("YouMustBeLeaderToRequestWar"), ChatType.System);
                             return;
                         }
-                        player.Enqueue(new S.GuildRequestWar());
+                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildRequestWar());
                     }
                     else
                     {
@@ -1181,7 +1180,7 @@ namespace Server.MirObjects
                     }
                     break;
                 case SendParcelKey:
-                    player.Enqueue(new S.MailSendRequest());
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MailSendRequest());
                     break;
                 case CollectParcelKey:
 
@@ -1198,26 +1197,26 @@ namespace Server.MirObjects
                             if (mail.Parcel) mail.Collected = true;
                         }
                     }
-                    player.Enqueue(new S.ParcelCollected { Result = result });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ParcelCollected { Result = result });
                     player.GetMail();
                     break;
                 case AwakeningKey:
-                    player.Enqueue(new S.NPCAwakening());
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCAwakening());
                     break;
                 case DisassembleKey:
-                    player.Enqueue(new S.NPCDisassemble());
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCDisassemble());
                     break;
                 case DowngradeKey:
-                    player.Enqueue(new S.NPCDowngrade());
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCDowngrade());
                     break;
                 case ResetKey:
-                    player.Enqueue(new S.NPCReset());
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCReset());
                     break;
                 case PearlBuyKey:
                     for (int i = 0; i < Goods.Count; i++)
                         player.CheckItem(Goods[i]);
 
-                    player.Enqueue(new S.NPCPearlGoods { List = Goods, Rate = PriceRate(player), Type = PanelType.Buy });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCPearlGoods { ListWritable = System.Linq.Enumerable.Select(Goods, ProtoBridge.ToProtoUserItem), Rate = PriceRate(player), Type = (int)(PanelType.Buy )});
                     break;
                 case GuildTerritoryKey:
                     player.GetGuildTerritories(0);
@@ -1382,15 +1381,15 @@ namespace Server.MirObjects
                 {
                     case 1: // 元宝
                         player.Info.Credit -= cost;
-                        player.Enqueue(new S.LoseCredit { Credit = cost });
+                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseCredit { Credit = cost });
                         break;
                     case 2: // 传奇币
                         player.Info.LegendCoin -= cost;
-                        player.Enqueue(new S.LoseLegendCoin { LegendCoin = cost });
+                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseLegendCoin { LegendCoin = cost });
                         break;
                     default: // 金币
                         player.Info.Gold -= cost;
-                        player.Enqueue(new S.LoseGold { Gold = cost });
+                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = cost });
                         break;
                 }
 
@@ -1441,7 +1440,7 @@ namespace Server.MirObjects
         }
         public void Craft(PlayerObject player, ulong index, ushort count, int[] slots)
         {
-            S.CraftItem p = new S.CraftItem();
+            global::Web_Mir2.Shared.Protocol.sc_CraftItem p = new global::Web_Mir2.Shared.Protocol.sc_CraftItem();
 
             RecipeInfo recipe = null;
 
@@ -1615,13 +1614,13 @@ namespace Server.MirObjects
 
                     if (item.Count > amount)
                     {
-                        player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = amount });
+                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = amount });
                         player.Info.Inventory[slot].Count -= amount;
                         break;
                     }
                     else
                     {
-                        player.Enqueue(new S.DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
+                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = item.UniqueID, Count = item.Count });
                         amount -= item.Count;
                         player.Info.Inventory[slot] = null;
                     }
@@ -1632,7 +1631,7 @@ namespace Server.MirObjects
 
             //Take Gold
             player.Info.Gold -= (recipe.Gold * count);
-            player.Enqueue(new S.LoseGold { Gold = (recipe.Gold * count) });
+            player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = (recipe.Gold * count) });
 
             if (Envir.Random.Next(100) >= recipe.Chance + player.Stats[Stat.CraftRatePercent])
             {

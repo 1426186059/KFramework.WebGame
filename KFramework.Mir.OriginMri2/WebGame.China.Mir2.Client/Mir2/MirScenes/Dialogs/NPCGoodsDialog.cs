@@ -6,9 +6,6 @@ using Client.MirSounds;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-using S = ServerPackets;
-
 namespace Client.MirScenes.Dialogs
 {
     /// <summary>
@@ -150,7 +147,7 @@ namespace Client.MirScenes.Dialogs
                 return;
             }
 
-            Network.Enqueue(new C.BuyItem { ItemIndex = SelectedItem.UniqueID, Count = 1, Type = PanelType.Buy });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_BuyItem { ItemIndex = SelectedItem.UniqueID, Count = 1, Type = (int)(PanelType.Buy )});
         }
 
         private void Update()

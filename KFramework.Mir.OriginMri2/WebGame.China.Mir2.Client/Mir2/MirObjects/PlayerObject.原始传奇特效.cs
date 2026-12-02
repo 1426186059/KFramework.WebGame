@@ -7,7 +7,7 @@
 //   type=1 命中特效：addEffect(effect, target, targetX, targetY-e, ..., void 0)，画在目标，方向固定用 effect.dir；
 //   type=2 飞行子弹：addSkillBullet(...)，飞抵终点后由 flyComplete 触发 type=1 命中特效。
 // pos 字段不是"挂施法者还是挂目标"，它只是 addEffect 的 layer（1→5，否则→3）。
-// efftype=0 走这里的 skillEffects；efftype=1 走 bufferEffects（buff 持续特效，由 S.ObjectEffect 驱动）。
+// efftype=0 走这里的 skillEffects；efftype=1 走 bufferEffects（buff 持续特效，由 global::Web_Mir2.Shared.Protocol.sc_ObjectEffect 驱动）。
 // ============================================================================
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;

@@ -3,8 +3,6 @@ using Client.MirObjects;
 using KFramework.MonoGameExtend;
 using Client.MirNetwork;
 using Client.MirGraphics;
-using ClientPackets;
-using C = ClientPackets;
 using KFramework.MonoGame;
 
 namespace Client.MirScenes.Dialogs
@@ -161,7 +159,7 @@ namespace Client.MirScenes.Dialogs
             private void TryAcceptQuest()
             {
                 if (_quest == null || !_isOffered) return;
-                Network.Enqueue(new C.QuestCmd { Action = (byte)QuestCmdType.Offered, QuestIndex = _quest.Id });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Offered, QuestIndex = _quest.Id });
             }
 
             // 传送到指定任务目标：行内子标签点各自的 target 时调用。
@@ -169,7 +167,7 @@ namespace Client.MirScenes.Dialogs
             {
                 if (_quest == null || _isOffered || target == null) return;
 
-                C.TeleportToQuestTarget packet = new C.TeleportToQuestTarget
+                global::Web_Mir2.Shared.Protocol.cs_TeleportToQuestTarget packet = new global::Web_Mir2.Shared.Protocol.cs_TeleportToQuestTarget
                 {
                     MapIndex = target.MapIndex,
                     X = target.X,

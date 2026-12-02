@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -31,7 +29,7 @@ namespace Server.MirObjects
             if (Info.Equipment[(int)EquipmentSlot.RingL] != null)
             {
                 Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = -1;
-                Enqueue(new S.RefreshItem { Item = Info.Equipment[(int)EquipmentSlot.RingL] });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(Info.Equipment[(int)EquipmentSlot.RingL] )});
             }
 
             GetRelationship(false);
@@ -46,7 +44,7 @@ namespace Server.MirObjects
                 player.GetRelationship(false);
                 player.ReceiveChat(LanguageMgr.Get("ForcefullyDivorced"), ChatType.System);
                 if (player.Info.Equipment[(int)EquipmentSlot.RingL] != null)
-                    player.Enqueue(new S.RefreshItem { Item = player.Info.Equipment[(int)EquipmentSlot.RingL] });
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(player.Info.Equipment[(int)EquipmentSlot.RingL] )});
             }
         }
 
@@ -84,7 +82,7 @@ namespace Server.MirObjects
             if (CheckMakeWeddingRing())
             {
                 Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = Info.Married;
-                Enqueue(new S.RefreshItem { Item = Info.Equipment[(int)EquipmentSlot.RingL] });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(Info.Equipment[(int)EquipmentSlot.RingL] )});
             }
         }
 
@@ -151,7 +149,7 @@ namespace Server.MirObjects
             }
 
             Info.Gold -= cost;
-            Enqueue(new S.LoseGold { Gold = cost });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = cost });
 
 
             temp.WeddingRing = Info.Married;
@@ -160,10 +158,10 @@ namespace Server.MirObjects
             Info.Equipment[(int)EquipmentSlot.RingL] = temp;
             Info.Inventory[index] = CurrentRing;
 
-            Enqueue(new S.EquipItem { Grid = MirGridType.Inventory, UniqueID = temp.UniqueID, To = (int)EquipmentSlot.RingL, Success = true });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_EquipItem { Grid = (int)(MirGridType.Inventory), UniqueID = temp.UniqueID, To = (int)EquipmentSlot.RingL, Success = true });
 
-            Enqueue(new S.RefreshItem { Item = Info.Inventory[index] });
-            Enqueue(new S.RefreshItem { Item = Info.Equipment[(int)EquipmentSlot.RingL] });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(Info.Inventory[index] )});
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(Info.Equipment[(int)EquipmentSlot.RingL] )});
 
         }
 
@@ -265,7 +263,7 @@ namespace Server.MirObjects
                 }
 
                 player.MarriageProposal = this;
-                player.Enqueue(new S.MarriageRequest { Name = Info.Name });
+                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MarriageRequest { Name = Info.Name });
             }
             else
             {
@@ -383,7 +381,7 @@ namespace Server.MirObjects
                 }
 
                 player.DivorceProposal = this;
-                player.Enqueue(new S.DivorceRequest { Name = Info.Name });
+                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DivorceRequest { Name = Info.Name });
             }
             else
             {
@@ -419,7 +417,7 @@ namespace Server.MirObjects
             if (DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL] != null)
             {
                 DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = -1;
-                DivorceProposal.Enqueue(new S.RefreshItem { Item = DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL] });
+                DivorceProposal.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(DivorceProposal.Info.Equipment[(int)EquipmentSlot.RingL] )});
             }
 
             Info.Married = 0;
@@ -427,7 +425,7 @@ namespace Server.MirObjects
             if (Info.Equipment[(int)EquipmentSlot.RingL] != null)
             {
                 Info.Equipment[(int)EquipmentSlot.RingL].WeddingRing = -1;
-                Enqueue(new S.RefreshItem { Item = Info.Equipment[(int)EquipmentSlot.RingL] });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(Info.Equipment[(int)EquipmentSlot.RingL] )});
             }
 
             DivorceProposal.ReceiveChat(LanguageMgr.Get("YouAreDivorced", Info.Name), ChatType.System);
@@ -442,7 +440,7 @@ namespace Server.MirObjects
         {
             if (Info.Married == 0)
             {
-                Enqueue(new S.LoverUpdate { Name = "", Date = Info.MarriedDate, MapName = "", MarriedDays = 0 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoverUpdate { Name = "", Date = (Info.MarriedDate).ToBinary(), MapName = "", MarriedDays = 0 });
             }
             else
             {
@@ -451,10 +449,10 @@ namespace Server.MirObjects
                 PlayerObject player = Envir.GetPlayer(Lover.Name);
 
                 if (player == null)
-                    Enqueue(new S.LoverUpdate { Name = Lover.Name, Date = Info.MarriedDate, MapName = "", MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoverUpdate { Name = Lover.Name, Date = (Info.MarriedDate).ToBinary(), MapName = "", MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
                 else
                 {
-                    Enqueue(new S.LoverUpdate { Name = Lover.Name, Date = Info.MarriedDate, MapName = player.CurrentMap.Info.Title, MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoverUpdate { Name = Lover.Name, Date = (Info.MarriedDate).ToBinary(), MapName = player.CurrentMap.Info.Title, MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
                     if (CheckOnline)
                     {
                         player.GetRelationship(false);
@@ -477,7 +475,7 @@ namespace Server.MirObjects
             PlayerObject player = Envir.GetPlayer(lover.Name);
             if (player != null)
             {
-                player.Enqueue(new S.LoverUpdate { Name = Info.Name, Date = player.Info.MarriedDate, MapName = "", MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
+                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoverUpdate { Name = Info.Name, Date = (player.Info.MarriedDate).ToBinary(), MapName = "", MarriedDays = (short)(Envir.Now - Info.MarriedDate).TotalDays });
                 player.ReceiveChat(LanguageMgr.Get("PlayerHasGoneOffline", Info.Name), ChatType.System);
             }
         }
@@ -620,7 +618,7 @@ namespace Server.MirObjects
                 }
 
                 mentor.MentorRequest = this;
-                mentor.Enqueue(new S.MentorRequest { Name = Info.Name, Level = Info.Level });
+                mentor.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MentorRequest { Name = Info.Name, Level = Info.Level });
                 ReceiveChat(LanguageMgr.Get("RequestSent"), ChatType.System);
             }
 
@@ -691,7 +689,7 @@ namespace Server.MirObjects
         {
             if (Info.Mentor == 0)
             {
-                Enqueue(new S.MentorUpdate { Name = "", Level = 0, Online = false, MenteeEXP = 0 });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MentorUpdate { Name = "", Level = 0, Online = false, MenteeEXP = 0 });
             }
             else
             {
@@ -699,7 +697,7 @@ namespace Server.MirObjects
 
                 PlayerObject player = Envir.GetPlayer(mentor.Name);
 
-                Enqueue(new S.MentorUpdate { Name = mentor.Name, Level = mentor.Level, Online = player != null, MenteeEXP = Info.MentorExp });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MentorUpdate { Name = mentor.Name, Level = mentor.Level, Online = player != null, MenteeEXP = Info.MentorExp });
 
                 if (player != null && CheckOnline)
                 {
@@ -730,7 +728,7 @@ namespace Server.MirObjects
 
             if (player != null)
             {
-                player.Enqueue(new S.MentorUpdate { Name = Info.Name, Level = Info.Level, Online = false, MenteeEXP = mentor.MentorExp });
+                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MentorUpdate { Name = Info.Name, Level = Info.Level, Online = false, MenteeEXP = mentor.MentorExp });
                 player.ReceiveChat(LanguageMgr.Get("PlayerHasGoneOffline", Info.Name), ChatType.System);
             }
         }

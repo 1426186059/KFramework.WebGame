@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 using Web_Mir2.Shared;
@@ -24,7 +22,7 @@ namespace Server.MirObjects
                 if (CheckMovement(CurrentLocation)) return;
 
                 // 不在 Turn 里清 _stepCounter：跑动中变向时客户端会先发 Turn 再发 Run，
-                // 清掉后紧跟着的 Run 因 CanRun=false 被拒，服务端回 S.UserLocation 拉回 = 卡顿。
+                // 清掉后紧跟着的 Run 因 CanRun=false 被拒，服务端回 global::Web_Mir2.Shared.Protocol.sc_UserLocation 拉回 = 卡顿。
                 // 停步超时由 Process() 的 CellTime+700 兜底清零。
 
                 SafeZoneInfo szi = CurrentMap.GetSafeZone(CurrentLocation);
@@ -61,16 +59,16 @@ namespace Server.MirObjects
                 if (ItemRentalPartner != null)
                     CancelItemRental();
 
-                Broadcast(new S.ObjectTurn { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectTurn { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
             }
 
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
         }
         public void Harvest(MirDirection dir)
         {
             if (!CanMove)
             {
-                Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
                 return;
             }
 
@@ -78,8 +76,8 @@ namespace Server.MirObjects
 
             Direction = dir;
 
-            Enqueue(new S.UserLocation { Direction = Direction, Location = CurrentLocation });
-            Broadcast(new S.ObjectHarvest { ObjectID = ObjectID, Direction = Direction, Location = CurrentLocation });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UserLocation { Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectHarvest { ObjectID = ObjectID, Direction = (int)(Direction), Location = ProtoConv.PPoint(CurrentLocation )});
 
             Point front = Front;
             bool send = false;
@@ -170,7 +168,7 @@ namespace Server.MirObjects
 
             UserItem slotItem = Info.Equipment[(int)EquipmentSlot.Weapon].Slots[(int)type];
 
-            Enqueue(new S.DeleteItem { UniqueID = slotItem.UniqueID, Count = 1 });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = slotItem.UniqueID, Count = 1 });
             Info.Equipment[(int)EquipmentSlot.Weapon].Slots[(int)type] = null;
 
             Report.ItemChanged(slotItem, 1, 1);
@@ -240,7 +238,7 @@ namespace Server.MirObjects
                 if (temp == null || !temp.ValidPoint(info.Destination)) continue;
 
                 CurrentMap.RemoveObject(this);
-                Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+                Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID });
 
                 CompleteMapMovement(temp, info.Destination, CurrentMap, CurrentLocation);
                 return true;
@@ -299,17 +297,17 @@ namespace Server.MirObjects
 
             MovementTime = Envir.Time + MovementDelay;
 
-            Enqueue(new S.MapChanged
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MapChanged
             {
                 MapIndex = CurrentMap.Info.Index,
                 FileName = CurrentMap.Info.FileName,
                 Title = CurrentMap.Info.Title,
-                Weather = CurrentMap.Info.WeatherParticles,
+                Weather = (int)(CurrentMap.Info.WeatherParticles),
                 MiniMap = CurrentMap.Info.MiniMap,
                 BigMap = CurrentMap.Info.BigMap,
-                Lights = CurrentMap.Info.Light,
-                Location = CurrentLocation,
-                Direction = Direction,
+                Lights = (int)(CurrentMap.Info.Light),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 MapDarkLight = CurrentMap.Info.MapDarkLight,
                 Music = CurrentMap.Info.Music
             });
@@ -514,27 +512,27 @@ namespace Server.MirObjects
 
             }
 
-            return new S.ObjectPlayer
+            return new global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer
             {
                 ObjectID = ObjectID,
                 Name = CurrentMap.Info.NoNames ? "?????" : Name,
-                NameColour = NameColour,
+                NameColour = (uint)(NameColour.ToArgb()),
                 GuildName = CurrentMap.Info.NoNames ? "?????" : gName,
                 GuildRankName = CurrentMap.Info.NoNames ? "?????" : MyGuildRank != null ? MyGuildRank.Name : "",
-                Class = Class,
-                Gender = Gender,
+                Class = (int)(Class),
+                Gender = (int)(Gender),
                 Level = Level,
-                Location = CurrentLocation,
-                Direction = Direction,
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 Hair = Hair,
                 Weapon = Looks_Weapon,
                 WeaponEffect = Looks_WeaponEffect,
                 Armour = Looks_Armour,
                 Light = Light,
-                Poison = CurrentPoison,
+                Poison = (int)(CurrentPoison),
                 Dead = Dead,
                 Hidden = Hidden,
-                Effect = HasBuff(BuffType.MagicShield, out _) ? SpellEffect.MagicShieldUp : HasBuff(BuffType.ElementalBarrier, out _) ? SpellEffect.ElementalBarrierUp : SpellEffect.None,
+                Effect = (int)(HasBuff(BuffType.MagicShield, out _) ? SpellEffect.MagicShieldUp : HasBuff(BuffType.ElementalBarrier, out _) ? SpellEffect.ElementalBarrierUp : SpellEffect.None),
                 WingEffect = Looks_Wings,
                 MountType = Mount.MountType,
                 RidingMount = RidingMount,
@@ -546,9 +544,9 @@ namespace Server.MirObjects
                 ElementOrbLvl = (uint)ElementsLevel,
                 ElementOrbMax = (uint)Settings.OrbsExpList[Settings.OrbsExpList.Count - 1],
 
-                Buffs = Buffs.Where(d => d.Info.Visible).Select(e => e.Type).ToList(),
+                BuffsWritable = Buffs.Where(d => d.Info.Visible).Select(e => (int)e.Type).ToList(),
 
-                LevelEffects = LevelEffects,
+                LevelEffects = (int)(LevelEffects),
 
                 // 原始传奇 origin 分层渲染：下发各层页游 id（客户端查 cm.item[col17] 或 cm.title[id].model 得模型号）。
                 // 坐骑(MountType)/翅膀(Looks_Wings) 由服务端既有字段提供；装扮类由 CharacterInfo 的 Active* 字段提供（装扮系统激活后填充，默认 0 = 不绘制）。
@@ -585,7 +583,7 @@ namespace Server.MirObjects
 
         public void EquipSlotItem(MirGridType grid, ulong id, int to, MirGridType gridTo, ulong idTo)
         {
-            S.EquipSlotItem p = new S.EquipSlotItem { Grid = grid, UniqueID = id, To = to, GridTo = gridTo, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_EquipSlotItem p = new global::Web_Mir2.Shared.Protocol.sc_EquipSlotItem { Grid = (int)(grid), UniqueID = id, To = to, GridTo = (int)(gridTo), Success = false };
 
             UserItem item = null;
 
@@ -729,7 +727,7 @@ namespace Server.MirObjects
                 if (temp.Info.NeedIdentify && !temp.Identified)
                 {
                     temp.Identified = true;
-                    Enqueue(new S.RefreshItem { Item = temp });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(temp )});
                 }
 
                 switch (temp.Info.Shape)
@@ -760,7 +758,7 @@ namespace Server.MirObjects
                 //if ((temp.Info.BindOnEquip) && (temp.SoulBoundId == -1))
                 //{
                 //    temp.SoulBoundId = Info.Index;
-                //    Enqueue(new S.RefreshItem { Item = temp });
+                //    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = temp });
                 //}
                 //if (UnlockCurse && Info.Equipment[to].Cursed)
                 //    UnlockCurse = false;
@@ -781,7 +779,7 @@ namespace Server.MirObjects
         }
         public void RemoveItem(MirGridType grid, ulong id, int to)
         {
-            S.RemoveItem p = new S.RemoveItem { Grid = grid, UniqueID = id, To = to, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_RemoveItem p = new global::Web_Mir2.Shared.Protocol.sc_RemoveItem { Grid = (int)(grid), UniqueID = id, To = to, Success = false };
             UserItem[] toArray, fromArray;
             MirGridType fromGrid;
             switch (grid)
@@ -893,7 +891,7 @@ namespace Server.MirObjects
         }
         public void RemoveSlotItem(MirGridType grid, ulong id, int to, MirGridType gridTo, ulong idFrom)
         {
-            S.RemoveSlotItem p = new S.RemoveSlotItem { Grid = grid, UniqueID = id, To = to, GridTo = gridTo, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_RemoveSlotItem p = new global::Web_Mir2.Shared.Protocol.sc_RemoveSlotItem { Grid = (int)(grid), UniqueID = id, To = to, GridTo = (int)(gridTo), Success = false };
             UserItem[] array;
             switch (gridTo)
             {
@@ -1037,7 +1035,7 @@ namespace Server.MirObjects
         }
         public void MoveItem(MirGridType grid, int from, int to)
         {
-            S.MoveItem p = new S.MoveItem { Grid = grid, From = from, To = to, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_MoveItem p = new global::Web_Mir2.Shared.Protocol.sc_MoveItem { Grid = (int)(grid), From = from, To = to, Success = false };
             UserItem[] array;
             switch (grid)
             {
@@ -1122,7 +1120,7 @@ namespace Server.MirObjects
         /// 2) 同类可堆叠物品先合并成满堆，腾出格子（照 AddItem/MergeItem 的同类堆叠规则）；
         /// 3) 按一定规则排序：物品大类 → 品质(高在前) → 需求等级(高在前) → Index → 数量；
         /// 4) 从 BeltSize 起依次放进【前面的空格子】，空槽全部留在末尾（紧凑，前排不留空洞）。
-        /// 合并会删物品、改数量，逐格 S.MoveItem 交换表达不了，故整理完整体下发背包数组 S.RefreshInventory。</summary>
+        /// 合并会删物品、改数量，逐格 global::Web_Mir2.Shared.Protocol.sc_MoveItem 交换表达不了，故整理完整体下发背包数组 global::Web_Mir2.Shared.Protocol.sc_RefreshInventory。</summary>
         public void SortInventory()
         {
             UserItem[] array = Info.Inventory;
@@ -1181,11 +1179,11 @@ namespace Server.MirObjects
             RefreshStats();
 
             // 4) 整体下发整理后的背包（含空槽），客户端替换数组并刷新界面
-            Enqueue(new S.RefreshInventory { Inventory = (UserItem[])array.Clone() });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshInventory { InventoryWritable = ProtoConv.UserItemSlots((UserItem[])array.Clone()) });
         }
         public void StoreItem(int from, int to)
         {
-            S.StoreItem p = new S.StoreItem { From = from, To = to, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_StoreItem p = new global::Web_Mir2.Shared.Protocol.sc_StoreItem { From = from, To = to, Success = false };
 
             if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
             {
@@ -1265,7 +1263,7 @@ namespace Server.MirObjects
         }
         public void TakeBackItem(int from, int to)
         {
-            S.TakeBackItem p = new S.TakeBackItem { From = from, To = to, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_TakeBackItem p = new global::Web_Mir2.Shared.Protocol.sc_TakeBackItem { From = from, To = to, Success = false };
 
             if (NPCPage == null || !String.Equals(NPCPage.Key, NPCScript.StorageKey, StringComparison.CurrentCultureIgnoreCase))
             {
@@ -1334,7 +1332,7 @@ namespace Server.MirObjects
         }
         public void EquipItem(MirGridType grid, ulong id, int to)
         {
-            S.EquipItem p = new S.EquipItem { Grid = grid, UniqueID = id, To = to, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_EquipItem p = new global::Web_Mir2.Shared.Protocol.sc_EquipItem { Grid = (int)(grid), UniqueID = id, To = to, Success = false };
 
             if ((grid == MirGridType.Inventory || grid == MirGridType.Storage) && Fishing)
             {
@@ -1452,12 +1450,12 @@ namespace Server.MirObjects
                 if (temp.Info.NeedIdentify && !temp.Identified)
                 {
                     temp.Identified = true;
-                    Enqueue(new S.RefreshItem { Item = temp });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(temp )});
                 }
                 if ((temp.Info.Bind.HasFlag(BindMode.BindOnEquip)) && (temp.SoulBoundId == -1))
                 {
                     temp.SoulBoundId = Info.Index;
-                    Enqueue(new S.RefreshItem { Item = temp });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_RefreshItem { Item = ProtoBridge.ToProtoUserItem(temp )});
                 }
 
                 if ((toArray[to] != null) && (toArray[to].Cursed) && (UnlockCurse))
@@ -1482,7 +1480,7 @@ namespace Server.MirObjects
         }
         public override void UseItem(ulong id)
         {
-            S.UseItem p = new S.UseItem { UniqueID = id, Grid = MirGridType.Inventory, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_UseItem p = new global::Web_Mir2.Shared.Protocol.sc_UseItem { UniqueID = id, Grid = (int)(MirGridType.Inventory), Success = false };
 
             UserItem item = null;
             int index = -1;
@@ -1588,7 +1586,7 @@ namespace Server.MirObjects
                 }
 
                 SendMagicInfo(existing);
-                Enqueue(new S.MagicDelay { ObjectID = ObjectID, Spell = existing.Spell, Delay = existing.GetDelay() });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicDelay { ObjectID = ObjectID, Spell = (int)(existing.Spell), Delay = existing.GetDelay() });
                 RefreshStats();
 
                 CheckSkillGoalQuests(); // 原始传奇"学习技能"支线：学会对应技能即自动完成领奖
@@ -1770,7 +1768,7 @@ namespace Server.MirObjects
                             temp.DuraChanged = false;
 
                             ReceiveChat(LanguageMgr.Get("WeaponPartiallyRepaired"), ChatType.System);
-                            Enqueue(new S.ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
                             break;
                         case 5: //WarGodOil
                             temp = Info.Equipment[(int)EquipmentSlot.Weapon];
@@ -1788,7 +1786,7 @@ namespace Server.MirObjects
                             temp.DuraChanged = false;
 
                             ReceiveChat(LanguageMgr.Get("WeaponCompletelyRepaired"), ChatType.System);
-                            Enqueue(new S.ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
                             break;
                         case 6: //ResurrectionScroll
                             if (CurrentMap.Info.NoReincarnation)
@@ -1903,7 +1901,7 @@ namespace Server.MirObjects
                     temp.DuraChanged = false;
 
                     ReceiveChat(LanguageMgr.Get("MountFed"), ChatType.System);
-                    Enqueue(new S.ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRepaired { UniqueID = temp.UniqueID, MaxDura = temp.MaxDura, CurrentDura = temp.CurrentDura });
 
                     RefreshStats();
                     break;
@@ -1914,7 +1912,7 @@ namespace Server.MirObjects
                         {
                             case 20://Mirror
                                 {
-                                    Enqueue(new S.IntelligentCreatureEnableRename());
+                                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_IntelligentCreatureEnableRename());
                                 }
                                 break;
                             case 21://BlackStone
@@ -2117,7 +2115,7 @@ namespace Server.MirObjects
         }
         public void SplitItem(MirGridType grid, ulong id, ushort count)
         {
-            S.SplitItem1 p = new S.SplitItem1 { Grid = grid, UniqueID = id, Count = count, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_SplitItem1 p = new global::Web_Mir2.Shared.Protocol.sc_SplitItem1 { Grid = (int)(grid), UniqueID = id, Count = count, Success = false };
             UserItem[] array;
             switch (grid)
             {
@@ -2201,7 +2199,7 @@ namespace Server.MirObjects
 
             p.Success = true;
             Enqueue(p);
-            Enqueue(new S.SplitItem { Item = temp, Grid = grid });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SplitItem { Item = ProtoBridge.ToProtoUserItem(temp), Grid = (int)(grid )});
 
             if (grid == MirGridType.Inventory && (temp.Info.Type == ItemType.Potion || temp.Info.Type == ItemType.Scroll || temp.Info.Type == ItemType.Amulet || (temp.Info.Type == ItemType.Script && temp.Info.Effect == 1)))
             {
@@ -2241,7 +2239,7 @@ namespace Server.MirObjects
         }
         public void MergeItem(MirGridType gridFrom, MirGridType gridTo, ulong fromID, ulong toID)
         {
-            S.MergeItem p = new S.MergeItem { GridFrom = gridFrom, GridTo = gridTo, IDFrom = fromID, IDTo = toID, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_MergeItem p = new global::Web_Mir2.Shared.Protocol.sc_MergeItem { GridFrom = (int)(gridFrom), GridTo = (int)(gridTo), IDFrom = fromID, IDTo = toID, Success = false };
 
             UserItem[] arrayFrom;
 
@@ -2426,7 +2424,7 @@ namespace Server.MirObjects
         }
         public void CombineItem(MirGridType grid, ulong fromID, ulong toID)
         {
-            S.CombineItem p = new S.CombineItem { Grid = grid, IDFrom = fromID, IDTo = toID, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_CombineItem p = new global::Web_Mir2.Shared.Protocol.sc_CombineItem { Grid = (int)(grid), IDFrom = fromID, IDTo = toID, Success = false };
 
             UserItem[] array = null;
             switch (grid)
@@ -2868,21 +2866,21 @@ namespace Server.MirObjects
                 tempTo.DuraChanged = false;
 
                 ReceiveChat(LanguageMgr.Get("ItemRepaired"), ChatType.System);
-                Enqueue(new S.ItemRepaired { UniqueID = tempTo.UniqueID, MaxDura = tempTo.MaxDura, CurrentDura = tempTo.CurrentDura });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemRepaired { UniqueID = tempTo.UniqueID, MaxDura = tempTo.MaxDura, CurrentDura = tempTo.CurrentDura });
             }
 
             if (canUpgrade && array[indexTo] != null)
             {
                 tempTo.GemCount++;
                 ReceiveChat(LanguageMgr.Get("ItemUpgraded"), ChatType.System);
-                Enqueue(new S.ItemUpgraded { Item = tempTo });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemUpgraded { Item = ProtoBridge.ToProtoUserItem(tempTo )});
             }
 
             if (canSlotUpgrade && array[indexTo] != null)
             {
                 tempTo.SetSlotSize(tempTo.Slots.Length + 1);
                 ReceiveChat(LanguageMgr.Get("ItemSocketsIncreased"), ChatType.System);
-                Enqueue(new S.ItemSlotSizeChanged { UniqueID = tempTo.UniqueID, SlotSize = tempTo.Slots.Length });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemSlotSizeChanged { UniqueID = tempTo.UniqueID, SlotSize = tempTo.Slots.Length });
             }
 
             if (canSeal && array[indexTo] != null)
@@ -2896,7 +2894,7 @@ namespace Server.MirObjects
 
                 ReceiveChat(LanguageMgr.Get("ItemSealedFor", Functions.PrintTimeSpanFromSeconds(minutes * 60)), ChatType.System);
 
-                Enqueue(new S.ItemSealChanged { UniqueID = tempTo.UniqueID, ExpiryDate = tempTo.SealedInfo.ExpiryDate });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ItemSealChanged { UniqueID = tempTo.UniqueID, ExpiryDate = (tempTo.SealedInfo.ExpiryDate ).ToBinary()});
             }
 
             if (tempFrom.Count > 1) tempFrom.Count--;
@@ -3040,7 +3038,7 @@ namespace Server.MirObjects
 
         public void DeleteItem(ulong id, ushort count)
         {
-            var resp = new S.DeleteItem { UniqueID = id, Count = count };
+            var resp = new global::Web_Mir2.Shared.Protocol.sc_DeleteItem { UniqueID = id, Count = count };
 
             if (Dead)
             {
@@ -3085,7 +3083,7 @@ namespace Server.MirObjects
         //Gems granting multiple stat types are not compatible with this method.        
         public void DropItem(ulong id, ushort count)
         {
-            S.DropItem p = new S.DropItem { UniqueID = id, Count = count, Success = false };
+            global::Web_Mir2.Shared.Protocol.sc_DropItem p = new global::Web_Mir2.Shared.Protocol.sc_DropItem { UniqueID = id, Count = count, Success = false };
             if (Dead)
             {
                 Enqueue(p);
@@ -3171,7 +3169,7 @@ namespace Server.MirObjects
 
             if (!ob.Drop(5)) return;
             Info.Gold -= gold;
-            Enqueue(new S.LoseGold { Gold = gold });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = gold });
         }
         public void PickUp()
         {
@@ -3267,7 +3265,7 @@ namespace Server.MirObjects
                 if (CurrentMap.ValidPoint(p))
                 {
                     Info.Gold -= cost;
-                    Enqueue(new S.LoseGold { Gold = cost });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoseGold { Gold = cost });
                     Teleport(CurrentMap, p);
                 }
 
@@ -3463,7 +3461,7 @@ namespace Server.MirObjects
         {
             if (string.IsNullOrWhiteSpace(text) || text.Length < 3) return;
 
-            S.SearchMapResult p = new S.SearchMapResult();
+            global::Web_Mir2.Shared.Protocol.sc_SearchMapResult p = new global::Web_Mir2.Shared.Protocol.sc_SearchMapResult();
 
             Map map = Envir.GetWorldMap(text);
             if (map != null)
@@ -3536,7 +3534,7 @@ namespace Server.MirObjects
 
             Info.Gold += gold;
 
-            Enqueue(new S.GainedGold { Gold = gold });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GainedGold { Gold = gold });
         }
         public void GainCredit(uint credit)
         {
@@ -3547,7 +3545,7 @@ namespace Server.MirObjects
 
             Info.Credit += credit;
 
-            Enqueue(new S.GainedCredit { Credit = credit });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GainedCredit { Credit = credit });
         }
         public void GainLegendCoin(uint coin)
         {
@@ -3558,7 +3556,7 @@ namespace Server.MirObjects
 
             Info.LegendCoin += coin;
 
-            Enqueue(new S.GainedLegendCoin { LegendCoin = coin });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GainedLegendCoin { LegendCoin = coin });
         }
         public void GainItemMail(UserItem item, int reason)
         {
@@ -3636,7 +3634,7 @@ namespace Server.MirObjects
 
             UserItem clonedItem = item.Clone();
 
-            Enqueue(new S.GainedQuestItem { Item = clonedItem });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GainedQuestItem { Item = ProtoBridge.ToProtoUserItem(clonedItem )});
 
             AddQuestItem(item);
         }
@@ -3650,14 +3648,14 @@ namespace Server.MirObjects
 
                 if (count > item.Count)
                 {
-                    Enqueue(new S.DeleteQuestItem { UniqueID = item.UniqueID, Count = item.Count });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteQuestItem { UniqueID = item.UniqueID, Count = item.Count });
                     Info.QuestInventory[o] = null;
 
                     count -= item.Count;
                     continue;
                 }
 
-                Enqueue(new S.DeleteQuestItem { UniqueID = item.UniqueID, Count = count });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DeleteQuestItem { UniqueID = item.UniqueID, Count = count });
 
                 if (count == item.Count)
                     Info.QuestInventory[o] = null;
@@ -3669,16 +3667,16 @@ namespace Server.MirObjects
 
         public void RequestChatItem(ulong id)
         {
-            //Enqueue(new S.ChatItemStats { ChatItemId = id, Stats = whatever });
+            //Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChatItemStats { ChatItemId = id, Stats = whatever });
         }
 
         public override void ReceiveChat(string text, ChatType type)
         {
-            Enqueue(new S.Chat { Message = text, Type = type });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Chat { Message = text, Type = (int)(type )});
         }
         public void ReceiveOutputMessage(string text, OutputMessageType type)
         {
-            Enqueue(new S.SendOutputMessage { Message = text, Type = type });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SendOutputMessage { Message = text, Type = (int)(type )});
         }
         // 【门已移除】原 Opendoor(byte) 删除：原始传奇地图数据不含门信息，服务端不再有门状态机。
 

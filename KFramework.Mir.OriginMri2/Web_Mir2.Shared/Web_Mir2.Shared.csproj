@@ -13,7 +13,7 @@
   <!-- 枚举两份共享源：Enums.cs 编进本程序集供静态配置 DTO 使用；
        ClientPackets/ServerPackets/Packet 由服务端与客户端各自链接编译，绑定各自的 Color/Point/数据类。 -->
   <ItemGroup>
-    <Compile Remove="Protocol\ClientPackets.cs;Protocol\ServerPackets.cs;Protocol\Packet.cs;Protocol\ProtoBridge.cs" />
+    <Compile Remove="Protocol\ClientPackets.cs;Protocol\ServerPackets.cs;Protocol\ProtoBridge.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="ExcelTable.BaseData\" />

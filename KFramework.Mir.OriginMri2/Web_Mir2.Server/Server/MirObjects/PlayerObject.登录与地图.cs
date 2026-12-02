@@ -1,10 +1,8 @@
 // partial 文件：PlayerObject 功能拆分（原 PlayerObject.cs 原样迁入）。
 using System.Drawing;
-using C = ClientPackets;
 using Server.MirDatabase;
 using Server.MirEnvir;
 using Server.MirNetwork;
-using S = ServerPackets;
 using System.Text.RegularExpressions;
 using Timer = Server.MirEnvir.Timer;
 
@@ -98,7 +96,7 @@ namespace Server.MirObjects
         {
             Connection.Stage = GameStage.Game;
 
-            Enqueue(new S.StartGame { Result = 4, Resolution = Settings.AllowedResolution });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_StartGame { Result = 4, Resolution = Settings.AllowedResolution });
             ReceiveChat(LanguageMgr.Get("Welcome", LanguageMgr.Get("GameName")), ChatType.System);
 
             if (Settings.TestServer)
@@ -139,7 +137,7 @@ namespace Server.MirObjects
 
             if (!string.IsNullOrWhiteSpace(Settings.Notice.Message) && Settings.Notice.LastUpdate > Info.LastLogoutDate)
             {
-                Enqueue(new S.UpdateNotice { Notice = Settings.Notice });
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_UpdateNotice { Notice = ProtoBridge.ToProtoNotice(Settings.Notice )});
             }
 
             SetLevelEffects();
@@ -182,20 +180,20 @@ namespace Server.MirObjects
 
             SendBaseStats();
             GetObjectsPassive();
-            Enqueue(new S.TimeOfDay { Lights = Envir.Lights });
-            Enqueue(new S.ChangeAMode { Mode = AMode });
-            Enqueue(new S.ChangePMode { Mode = PMode });
-            Enqueue(new S.SwitchGroup { AllowGroup = AllowGroup });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_TimeOfDay { Lights = (int)(Envir.Lights )});
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangeAMode { Mode = (int)(AMode )});
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ChangePMode { Mode = (int)(PMode )});
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SwitchGroup { AllowGroup = AllowGroup });
 
-            Enqueue(new S.DefaultNPC { ObjectID = Envir.DefaultNPC.LoadedObjectID });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DefaultNPC { ObjectID = Envir.DefaultNPC.LoadedObjectID });
 
-            Enqueue(new S.GuildBuffList() { GuildBuffs = Settings.Guild_BuffList });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { GuildBuffsWritable = System.Linq.Enumerable.Select(Settings.Guild_BuffList , ProtoBridge.ToProtoGuildBuffInfo)});
             RequestedGuildBuffInfo = true;
 
-            if (Info.Thrusting) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.刺杀剑术, CanUse = true });
-            if (Info.HalfMoon) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.半月弯刀, CanUse = true });
-            if (Info.CrossHalfMoon) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.无, CanUse = true });
-            if (Info.DoubleSlash) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.无, CanUse = true });
+            if (Info.Thrusting) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.刺杀剑术), CanUse = true });
+            if (Info.HalfMoon) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.半月弯刀), CanUse = true });
+            if (Info.CrossHalfMoon) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.无), CanUse = true });
+            if (Info.DoubleSlash) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.无), CanUse = true });
 
             // --- Re-spawn saved pets ---
             for (int i = 0; i < Info.Pets.Count; i++)
@@ -280,7 +278,7 @@ namespace Server.MirObjects
                 MyGuild.PlayerLogged(this, true);
                 if (MyGuild.BuffList.Count > 0)
                 {
-                    Enqueue(new S.GuildBuffList() { ActiveBuffs = MyGuild.BuffList });
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { ActiveBuffsWritable = System.Linq.Enumerable.Select(MyGuild.BuffList , ProtoBridge.ToProtoGuildBuff)});
                 }
             }
 
@@ -318,7 +316,7 @@ namespace Server.MirObjects
 
         private void StartGameFailed()
         {
-            Enqueue(new S.StartGame { Result = 3 });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_StartGame { Result = 3 });
             CleanUp();
         }
         public void GiveRestedBonus(int count)
@@ -388,31 +386,31 @@ namespace Server.MirObjects
             RefreshStats();
 
             CurrentMap.RemoveObject(this);
-            Broadcast(new S.ObjectRemove { ObjectID = ObjectID });
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRemove { ObjectID = ObjectID });
 
             CurrentMap = temp;
             CurrentLocation = bindLocation;
 
             CurrentMap.AddObject(this);
 
-            Enqueue(new S.MapChanged
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MapChanged
             {
                 MapIndex = CurrentMap.Info.Index,
                 FileName = CurrentMap.Info.FileName,
                 Title = CurrentMap.Info.Title,
-                Weather = CurrentMap.Info.WeatherParticles,
+                Weather = (int)(CurrentMap.Info.WeatherParticles),
                 MiniMap = CurrentMap.Info.MiniMap,
                 BigMap = CurrentMap.Info.BigMap,
-                Lights = CurrentMap.Info.Light,
-                Location = CurrentLocation,
-                Direction = Direction,
+                Lights = (int)(CurrentMap.Info.Light),
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 MapDarkLight = CurrentMap.Info.MapDarkLight,
                 Music = CurrentMap.Info.Music
             });
 
             GetObjects();
-            Enqueue(new S.Revived());
-            Broadcast(new S.ObjectRevived { ObjectID = ObjectID, Effect = true });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_Revived());
+            Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectRevived { ObjectID = ObjectID, Effect = true });
 
             InSafeZone = true;
             Fishing = false;
@@ -498,7 +496,7 @@ namespace Server.MirObjects
                     pet.PMode = PetMode.None;
 
                     // small visual nudge
-                    pet.Broadcast(new S.ObjectTurn { Direction = pet.Direction, Location = pet.CurrentLocation });
+                    pet.Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectTurn { Direction = (int)(pet.Direction), Location = ProtoConv.PPoint(pet.CurrentLocation )});
                     restrictedPetFound = true;
                 }
 
@@ -569,12 +567,12 @@ namespace Server.MirObjects
             GetUserInfo(observer);
             GetObjectsPassive(observer);
 
-            if (Info.Thrusting) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.刺杀剑术, CanUse = true }, observer);
-            if (Info.HalfMoon) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.半月弯刀, CanUse = true }, observer);
-            if (Info.CrossHalfMoon) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.无, CanUse = true }, observer);
-            if (Info.DoubleSlash) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.无, CanUse = true }, observer);
-            if (Slaying) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.攻杀剑术, CanUse = true }, observer);
-            if (FlamingSword) Enqueue(new S.SpellToggle { ObjectID = ObjectID, Spell = Spell.烈火剑法, CanUse = true }, observer);
+            if (Info.Thrusting) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.刺杀剑术), CanUse = true }, observer);
+            if (Info.HalfMoon) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.半月弯刀), CanUse = true }, observer);
+            if (Info.CrossHalfMoon) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.无), CanUse = true }, observer);
+            if (Info.DoubleSlash) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.无), CanUse = true }, observer);
+            if (Slaying) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.攻杀剑术), CanUse = true }, observer);
+            if (FlamingSword) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.烈火剑法), CanUse = true }, observer);
 
             if (observer.Player != null)
                 observer.Player.StopGame(24);
@@ -612,19 +610,19 @@ namespace Server.MirObjects
         {
             string guildname = MyGuild != null ? MyGuild.Name : "";
             string guildrank = MyGuild != null ? MyGuildRank.Name : "";
-            S.UserInformation packet = new S.UserInformation
+            global::Web_Mir2.Shared.Protocol.sc_UserInformation packet = new global::Web_Mir2.Shared.Protocol.sc_UserInformation
             {
                 ObjectID = ObjectID,
                 RealId = (uint)Info.Index,
                 Name = Name,
                 GuildName = guildname,
                 GuildRank = guildrank,
-                NameColour = GetNameColour(this),
-                Class = Class,
-                Gender = Gender,
+                NameColour = (uint)(GetNameColour(this).ToArgb()),
+                Class = (int)(Class),
+                Gender = (int)(Gender),
                 Level = Level,
-                Location = CurrentLocation,
-                Direction = Direction,
+                Location = ProtoConv.PPoint(CurrentLocation),
+                Direction = (int)(Direction),
                 Hair = Hair,
                 HP = HP,
                 MP = MP,
@@ -632,11 +630,11 @@ namespace Server.MirObjects
                 Experience = Experience,
                 MaxExperience = MaxExperience,
 
-                LevelEffects = LevelEffects,
+                LevelEffects = (int)(LevelEffects),
 
-                Inventory = new UserItem[Info.Inventory.Length],
-                Equipment = new UserItem[Info.Equipment.Length],
-                QuestInventory = new UserItem[Info.QuestInventory.Length],
+                InventoryWritable = ProtoConv.UserItemSlots(new UserItem[Info.Inventory.Length]),
+                EquipmentWritable = ProtoConv.UserItemSlots(new UserItem[Info.Equipment.Length]),
+                QuestInventoryWritable = ProtoConv.UserItemSlots(new UserItem[Info.QuestInventory.Length]),
                 Gold = Info.Gold,
                 Credit = Info.Credit,
                 LegendCoin = Info.LegendCoin,
@@ -644,41 +642,41 @@ namespace Server.MirObjects
                 HasExpandedStorage = Account.ExpandedStorageExpiryDate > Envir.Now ? true : false,
                 HasStoragePassword = Account.HasStoragePassword,
                 RequireStoragePassword = Settings.RequireStoragePassword,
-                StoragePasswordLastSet = Account.StoragePasswordLastSet,
-                ExpandedStorageExpiryTime = Account.ExpandedStorageExpiryDate,
+                StoragePasswordLastSet = (Account.StoragePasswordLastSet).ToBinary(),
+                ExpandedStorageExpiryTime = (Account.ExpandedStorageExpiryDate).ToBinary(),
                 AllowObserve = AllowObserve,
                 Observer = c != Connection,
             };
 
             //Copy this method to prevent modification before sending packet information.
             for (int i = 0; i < Info.Magics.Count; i++)
-                packet.Magics.Add(Info.Magics[i].CreateClientMagic());
+                packet.Magics.Add(ProtoBridge.ToProtoClientMagic(Info.Magics[i].CreateClientMagic()));
 
-            Info.Inventory.CopyTo(packet.Inventory, 0);
-            Info.Equipment.CopyTo(packet.Equipment, 0);
-            Info.QuestInventory.CopyTo(packet.QuestInventory, 0);
+            packet.Inventory.AddRange(ProtoConv.UserItemSlots(Info.Inventory));
+            packet.Equipment.AddRange(ProtoConv.UserItemSlots(Info.Equipment));
+            packet.QuestInventory.AddRange(ProtoConv.UserItemSlots(Info.QuestInventory));
 
             for (int i = 0; i < Info.IntelligentCreatures.Count; i++)
             {
-                packet.IntelligentCreatures.Add(Info.IntelligentCreatures[i].CreateClientIntelligentCreature());
+                packet.IntelligentCreatures.Add(ProtoBridge.ToProtoClientIntelligentCreature(Info.IntelligentCreatures[i].CreateClientIntelligentCreature()));
             }
 
-            packet.SummonedCreatureType = SummonedCreatureType;
+            packet.SummonedCreatureType = (int)(SummonedCreatureType);
             packet.CreatureSummoned = CreatureSummoned;
 
             Enqueue(packet, c);
         }
         private void GetMapInfo(MirConnection c)
         {
-            Enqueue(new S.MapInformation
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MapInformation
             {
                 MapIndex = CurrentMap.Info.Index,
                 FileName = CurrentMap.Info.FileName,
                 Title = CurrentMap.Info.Title,
                 MiniMap = CurrentMap.Info.MiniMap,
-                Lights = CurrentMap.Info.Light,
+                Lights = (int)(CurrentMap.Info.Light),
                 BigMap = CurrentMap.Info.BigMap,
-                WeatherParticles = CurrentMap.Info.WeatherParticles,
+                WeatherParticles = (int)(CurrentMap.Info.WeatherParticles),
                 Lightning = CurrentMap.Info.Lightning,
                 Fire = CurrentMap.Info.Fire,
                 MapDarkLight = CurrentMap.Info.MapDarkLight,
@@ -806,7 +804,7 @@ namespace Server.MirObjects
 
             if (prevColor == NameColour) return;
 
-            Enqueue(new S.ColourChanged { NameColour = NameColour });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ColourChanged { NameColour = (uint)(NameColour .ToArgb())});
             BroadcastColourChange();
         }
 

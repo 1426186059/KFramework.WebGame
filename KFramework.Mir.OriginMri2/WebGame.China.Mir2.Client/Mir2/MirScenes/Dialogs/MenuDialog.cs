@@ -6,8 +6,6 @@ using Client.MirSounds;
 using SlimDX;
 using System.Text.RegularExpressions;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-
 namespace Client.MirScenes.Dialogs
 {
 
@@ -146,7 +144,7 @@ namespace Client.MirScenes.Dialogs
                     GameScene.Scene.ChatDialog.ReceiveChat(LanguageMgr.Get("YouNotGroupLeader"), ChatType.System);
                 }
 
-                Network.Enqueue(new C.AddMember { Name = Name });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AddMember { Name = Name });
                 return;
             };
 
@@ -163,7 +161,7 @@ namespace Client.MirScenes.Dialogs
             };
             FriendButton.Click += (o, e) =>
             {
-                Network.Enqueue(new C.AddFriend { Name = Name, Blocked = false });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AddFriend { Name = Name, Blocked = false });
             };
 
             MailButton = new MirButton
@@ -190,7 +188,7 @@ namespace Client.MirScenes.Dialogs
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("Trade"),
             };
-            TradeButton.Click += (o, e) => Network.Enqueue(new C.TradeRequest());
+            TradeButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_TradeRequest());
 
             ObserveButton = new MirButton
             {
@@ -207,7 +205,7 @@ namespace Client.MirScenes.Dialogs
             {
                 if (AllowObserve)
                 {
-                    Network.Enqueue(new C.Observe { Name = Name });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Observe { Name = Name });
                 }
                 else
                 {
@@ -681,7 +679,7 @@ namespace Client.MirScenes.Dialogs
         {
             if (GameScene.AllowObserve == allow) return;
 
-            Network.Enqueue(new C.Chat
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Chat
             {
                 Message = "@ALLOWOBSERVE",
             });

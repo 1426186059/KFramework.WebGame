@@ -3,9 +3,6 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using C = ClientPackets;
-using S = ServerPackets;
-
 namespace Client.MirScenes
 {
     public sealed class SelectScene : MirScene
@@ -675,7 +672,7 @@ namespace Client.MirScenes
                 return;
             }
             _submitButton.Enabled = false;
-            Network.Enqueue(new C.NewCharacter { Name = name, Class = _newClass, Gender = _newGender });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_NewCharacter { Name = name, Class = (int)(_newClass), Gender = (int)(_newGender )});
             ResetCountdown();
         }
 
@@ -687,7 +684,7 @@ namespace Client.MirScenes
             // 该库不再加载，Libraries.Loaded 恒为 false 会死循环弹「资源加载中」。现资源由 Mir2AtlasLibrary /
             // Mir2OriginObjectLibrary / ExcelTableMgr 懒加载并按需兜底，故移除该门禁。
             _startButton.Enabled = false;
-            Network.Enqueue(new C.StartGame { CharacterIndex = Characters[_selected].Index });
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_StartGame { CharacterIndex = Characters[_selected].Index });
         }
 
         private void DeleteCharacter()
@@ -704,7 +701,7 @@ namespace Client.MirScenes
                     if (inputBox.InputTextBox.Text == name)
                     {
                         _deleteButton.Enabled = false;
-                        Network.Enqueue(new C.DeleteCharacter { CharacterIndex = index });
+                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_DeleteCharacter { CharacterIndex = index });
                     }
                     else MirMessageBox.Show("输入不正确");
                     inputBox.Dispose();
@@ -770,18 +767,18 @@ namespace Client.MirScenes
         {
             switch (p.Index)
             {
-                case (short)ServerPacketIds.NewCharacter: NewCharacter((S.NewCharacter)p); break;
-                case (short)ServerPacketIds.NewCharacterSuccess: NewCharacter((S.NewCharacterSuccess)p); break;
-                case (short)ServerPacketIds.DeleteCharacter: DeleteCharacter((S.DeleteCharacter)p); break;
-                case (short)ServerPacketIds.DeleteCharacterSuccess: DeleteCharacter((S.DeleteCharacterSuccess)p); break;
-                case (short)ServerPacketIds.StartGame: StartGame((S.StartGame)p); break;
-                case (short)ServerPacketIds.StartGameBanned: StartGame((S.StartGameBanned)p); break;
-                case (short)ServerPacketIds.StartGameDelay: StartGame((S.StartGameDelay)p); break;
+                case (short)ServerPacketIds.NewCharacter: NewCharacter((global::Web_Mir2.Shared.Protocol.sc_NewCharacter)p); break;
+                case (short)ServerPacketIds.NewCharacterSuccess: NewCharacter((global::Web_Mir2.Shared.Protocol.sc_NewCharacterSuccess)p); break;
+                case (short)ServerPacketIds.DeleteCharacter: DeleteCharacter((global::Web_Mir2.Shared.Protocol.sc_DeleteCharacter)p); break;
+                case (short)ServerPacketIds.DeleteCharacterSuccess: DeleteCharacter((global::Web_Mir2.Shared.Protocol.sc_DeleteCharacterSuccess)p); break;
+                case (short)ServerPacketIds.StartGame: StartGame((global::Web_Mir2.Shared.Protocol.sc_StartGame)p); break;
+                case (short)ServerPacketIds.StartGameBanned: StartGame((global::Web_Mir2.Shared.Protocol.sc_StartGameBanned)p); break;
+                case (short)ServerPacketIds.StartGameDelay: StartGame((global::Web_Mir2.Shared.Protocol.sc_StartGameDelay)p); break;
                 default: base.ProcessPacket(p); break;
             }
         }
 
-        private void NewCharacter(S.NewCharacter p)
+        private void NewCharacter(global::Web_Mir2.Shared.Protocol.sc_NewCharacter p)
         {
             _submitButton.Enabled = true;
             switch (p.Result)
@@ -795,24 +792,24 @@ namespace Client.MirScenes
             }
         }
 
-        private void NewCharacter(S.NewCharacterSuccess p)
+        private void NewCharacter(global::Web_Mir2.Shared.Protocol.sc_NewCharacterSuccess p)
         {
             CloseCreate();
             MirMessageBox.Show("角色创建成功");
-            Characters.Insert(0, p.CharInfo);
+            Characters.Insert(0, ProtoBridge.FromProtoSelectInfo(p.CharInfo));
             _selected = 0;
             SetInfo();
             ResetCountdown();
         }
 
-        private void DeleteCharacter(S.DeleteCharacter p)
+        private void DeleteCharacter(global::Web_Mir2.Shared.Protocol.sc_DeleteCharacter p)
         {
             _deleteButton.Enabled = true;
             if (p.Result == 0) ShowError("当前禁止删除角色");
             else if (p.Result == 1) ShowError("所选角色不存在");
         }
 
-        private void DeleteCharacter(S.DeleteCharacterSuccess p)
+        private void DeleteCharacter(global::Web_Mir2.Shared.Protocol.sc_DeleteCharacterSuccess p)
         {
             _deleteButton.Enabled = true;
             MirMessageBox.Show("角色删除成功");
@@ -822,7 +819,7 @@ namespace Client.MirScenes
             ResetCountdown();
         }
 
-        private void StartGame(S.StartGameDelay p)
+        private void StartGame(global::Web_Mir2.Shared.Protocol.sc_StartGameDelay p)
         {
             _startButton.Enabled = true;
             long time = CMain.Time + p.Milliseconds;
@@ -831,13 +828,13 @@ namespace Client.MirScenes
             message.Show();
         }
 
-        private void StartGame(S.StartGameBanned p)
+        private void StartGame(global::Web_Mir2.Shared.Protocol.sc_StartGameBanned p)
         {
             _startButton.Enabled = true;
             MirMessageBox.Show("账号被封禁：" + p.Reason + "，到期 " + p.ExpiryDate);
         }
 
-        private void StartGame(S.StartGame p)
+        private void StartGame(global::Web_Mir2.Shared.Protocol.sc_StartGame p)
         {
             _startButton.Enabled = true;
             switch (p.Result)

@@ -2,8 +2,6 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using System.Text.RegularExpressions;
-using C = ClientPackets;
-
 namespace Client.MirScenes
 {
     public sealed partial class LoginScene
@@ -184,7 +182,7 @@ namespace Client.MirScenes
             {
                 OKButton.Enabled = false;
 
-                Network.Enqueue(new C.ChangePassword
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangePassword
                 {
                     AccountID = AccountIDTextBox.Text,
                     CurrentPassword = CurrentPasswordTextBox.Text,
