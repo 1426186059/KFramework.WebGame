@@ -27,18 +27,23 @@ namespace Client.MirScenes.Dialogs
 
         private const int PanelW = 818;
         private const int PanelH = 536;
-        private const int PageX = 62;
-        private const int PageY = 66;
-        private const int PageW = 730;
+        private const int PageX = 16;
+        private const int PageY = 52;
+        private const int PageW = 750;
         private const int PageH = 445;
         private const int RowH = 28;
+
+        // 页签：与背包右侧竖排页签同款（com_btn_page0/1），间隔 70px。
+        private const int TabX = 776;
+        private const int TabFirstY = 50;
+        private const int TabStepY = 70;
 
         private static readonly string[] PageNames = { "设置", "保护", "战斗", "拾取", "快捷" };
         private static readonly EPage[] PageOrder = { EPage.JiChu, EPage.BaoHu, EPage.ZDong, EPage.ShiQu, EPage.KuaiJie };
 
         private MirButton _closeButton;
         private readonly MirButton[] _tabButtons = new MirButton[5];
-        private readonly MirImageControl[] _tabSelected = new MirImageControl[5];
+        private readonly MirButton[] _tabSelected = new MirButton[5];
         private MirScrollView2 _list;
         private EPage _currentPage = EPage.JiChu;
 
@@ -74,29 +79,42 @@ namespace Client.MirScenes.Dialogs
             for (int i = 0; i < PageNames.Length; i++)
             {
                 int pageIndex = i;
+                Point tabLocation = new Point(TabX, TabFirstY + i * TabStepY);
+
+                // 未选中页签：与背包 Bag1Button 同款（com_btn_page0，灰字）。
                 var tab = new MirButton
                 {
+                    Location = tabLocation,
                     Parent = this,
-                    Location = new Point(20 + i * 105, 30),
-                    Size = new Size(100, 30),
                     Sound = SoundList.ButtonA,
-                    AtlasNameKey = "y_common-sheet#hide_unselect",
+                    AtlasNameKey = "y_common-sheet",
+                    AtlasFrame = "com_btn_page0",
+                    Size = new Size(27, 79),
                 };
                 tab.Label.Text = PageNames[i];
-                tab.Label.ForeColour = CommonColor.White;
                 tab.Label.OutLine = true;
+                tab.Label.ForeColour = CommonColor.Gray;
+                tab.Label.Location = new Point(0, 10);
                 tab.Click += (o, e) => ShowPage(PageOrder[pageIndex]);
                 _tabButtons[i] = tab;
 
-                var selected = new MirImageControl
+                // 选中态覆盖层：与背包 Bag1SelectButton 同款（com_btn_page1，白字，偏移 -5px，NotControl）。
+                var selected = new MirButton
                 {
+                    Location = new Point(tabLocation.X - 5, tabLocation.Y),
                     Parent = this,
-                    Location = tab.Location,
-                    Size = tab.Size,
-                    AtlasNameKey = "y_common-sheet#hide_select",
+                    Sound = SoundList.ButtonA,
+                    AtlasNameKey = "y_common-sheet",
+                    AtlasFrame = "com_btn_page1",
+                    Size = new Size(34, 92),
                     NotControl = true,
                     Visible = false,
                 };
+                selected.Label.Text = PageNames[i];
+                selected.Label.OutLine = true;
+                selected.Label.ForeColour = CommonColor.White;
+                selected.Label.Location = new Point(5, 10);
+                selected.Label.Size = new Size(20, 92);
                 _tabSelected[i] = selected;
             }
 
