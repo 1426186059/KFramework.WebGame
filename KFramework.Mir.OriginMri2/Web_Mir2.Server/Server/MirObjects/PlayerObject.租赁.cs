@@ -14,7 +14,10 @@ namespace Server.MirObjects
 
         public void GetRentedItems()
         {
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GetRentedItems { RentedItemsWritable = ProtoBatch.From(Info.RentedItems , ProtoBridge.ToProtoItemRentalInformation)});
+            global::Web_Mir2.Shared.Protocol.sc_GetRentedItems rentalPacket = new global::Web_Mir2.Shared.Protocol.sc_GetRentedItems();
+            rentalPacket.RentedItems.Clear();
+            rentalPacket.RentedItems.AddRange(Info.RentedItems);
+            Enqueue(rentalPacket);
         }
 
         public void ItemRentalRequest()
@@ -449,13 +452,12 @@ namespace Server.MirObjects
                 BindingFlags = BindMode.DontDrop | BindMode.DontStore | BindMode.DontSell | BindMode.DontTrade | BindMode.UnableToRent | BindMode.DontUpgrade | BindMode.UnableToDisassemble
             };
 
-            var itemRentalInformation = new ItemRentalInformation
+            var itemRentalInformation = new global::Web_Mir2.Shared.Protocol.PItemRentalInformation
             {
                 ItemId = item.UniqueID,
                 ItemName = item.FriendlyName,
                 RentingPlayerName = ItemRentalPartner.Name,
-                ItemReturnDate = item.RentalInformation.ExpiryDate,
-
+                ItemReturnDate = item.RentalInformation.ExpiryDate.ToBinary()
             };
 
             Info.RentedItems.Add(itemRentalInformation);

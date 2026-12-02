@@ -2854,7 +2854,7 @@ namespace Server.MirObjects
 
         public override Packet GetInfo()
         {
-            return new global::Web_Mir2.Shared.Protocol.sc_ObjectMonster
+            global::Web_Mir2.Shared.Protocol.sc_ObjectMonster monsterPacket = new global::Web_Mir2.Shared.Protocol.sc_ObjectMonster
             {
                 ObjectID = ObjectID,
                 Name = Name,
@@ -2871,10 +2871,18 @@ namespace Server.MirObjects
                 Hidden = Hidden,
                 ShockTime = (ShockTime > 0 ? ShockTime - Envir.Time : 0),
                 BindingShotCenter = BindingShotCenter,
-                BuffsWritable = ProtoBatch.FromFilter(Buffs, d => d.Info != null && d.Info.Visible, e => (int)e.Type),
                 MasterObjectId = Master?.ObjectID ?? 0,
                 Rarity= (int)(MonsterType)
             };
+            monsterPacket.Buffs.Clear();
+            foreach (var buff in Buffs)
+            {
+                if (buff.Info != null && buff.Info.Visible)
+                {
+                    monsterPacket.Buffs.Add((int)buff.Type);
+                }
+            }
+            return monsterPacket;
         }
 
         public override void ReceiveChat(string text, ChatType type)

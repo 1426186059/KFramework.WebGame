@@ -112,16 +112,19 @@ namespace Client.MirScenes.Dialogs
                 RequestRentedItems();
         }
         
-        public void ReceiveRentedItems(List<ItemRentalInformation> rentedItems)
+        public void ReceiveRentedItems(IList<global::Web_Mir2.Shared.Protocol.PItemRentalInformation> rentedItems)
         {
             for (var i = 0; i < _itemRows.Length; i++)
             {
                 _itemRows[i].Clear();
 
                 if (i < rentedItems.Count && rentedItems[i] != null)
+                {
+                    DateTime returnDate = DateTime.FromBinary(rentedItems[i].ItemReturnDate);
                     _itemRows[i].Update(rentedItems[i].ItemName,
                         rentedItems[i].RentingPlayerName,
-                        rentedItems[i].ItemReturnDate.ToString(CultureInfo.InvariantCulture));
+                        returnDate.ToString(CultureInfo.InvariantCulture));
+                }
             }
         }
 

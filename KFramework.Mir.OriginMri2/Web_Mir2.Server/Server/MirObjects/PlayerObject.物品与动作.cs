@@ -512,7 +512,7 @@ namespace Server.MirObjects
 
             }
 
-            return new global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer
+            global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer playerPacket = new global::Web_Mir2.Shared.Protocol.sc_ObjectPlayer
             {
                 ObjectID = ObjectID,
                 Name = CurrentMap.Info.NoNames ? "?????" : Name,
@@ -544,8 +544,6 @@ namespace Server.MirObjects
                 ElementOrbLvl = (uint)ElementsLevel,
                 ElementOrbMax = (uint)Settings.OrbsExpList[Settings.OrbsExpList.Count - 1],
 
-                BuffsWritable = ProtoBatch.FromFilter(Buffs, d => d.Info != null && d.Info.Visible, e => (int)e.Type),
-
                 LevelEffects = (int)(LevelEffects),
 
                 // 原始传奇 origin 分层渲染：下发各层页游 id（客户端查 cm.item[col17] 或 cm.title[id].model 得模型号）。
@@ -572,6 +570,15 @@ namespace Server.MirObjects
                 OriginPiFengID = Info.ActivePiFeng,
                 OriginLiaoShangID = EquippedIndex(EquipmentSlot.LiaoShang, Info.ActiveLiaoShang),
             };
+            playerPacket.Buffs.Clear();
+            foreach (var buff in Buffs)
+            {
+                if (buff.Info != null && buff.Info.Visible)
+                {
+                    playerPacket.Buffs.Add((int)buff.Type);
+                }
+            }
+            return playerPacket;
         }
         /// <summary>取指定装备槽里物品的 cm.item 键（物品 Index）；空槽回落到旧的装扮字段。</summary>
         private int EquippedIndex(EquipmentSlot slot, int fallback)

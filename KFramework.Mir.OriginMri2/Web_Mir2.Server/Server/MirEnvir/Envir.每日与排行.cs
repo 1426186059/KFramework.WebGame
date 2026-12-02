@@ -45,8 +45,10 @@ namespace Server.MirEnvir
 
                 foreach (var rentedItemInfo in characterInfo.RentedItems)
                 {
-                    if (rentedItemInfo.ItemReturnDate >= Now)
+                    if (DateTime.FromBinary(rentedItemInfo.ItemReturnDate) >= Now)
+                    {
                         continue;
+                    }
 
                     var rentingPlayer = GetCharacterInfo(rentedItemInfo.RentingPlayerName);
 
@@ -261,10 +263,9 @@ namespace Server.MirEnvir
                 }
             }
 
-            con.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_PlayerInspect
+            global::Web_Mir2.Shared.Protocol.sc_PlayerInspect inspectPacket = new global::Web_Mir2.Shared.Protocol.sc_PlayerInspect
             {
                 Name = player.Name,
-                EquipmentWritable = ProtoBatch.From(player.Equipment, ProtoBridge.ToProtoUserItem),
                 GuildName = guildname,
                 GuildRank = guildrank,
                 Hair = player.Hair,
@@ -273,7 +274,9 @@ namespace Server.MirEnvir
                 Level = player.Level,
                 LoverName = loverName,
                 AllowObserve = player.AllowObserve && Settings.AllowObserve
-            });
+            };
+            ProtoBatch.CopyUserItem(inspectPacket.Equipment, player.Equipment);
+            con.Enqueue(inspectPacket);
         }
 
         public void Observe(MirConnection con, string Name)

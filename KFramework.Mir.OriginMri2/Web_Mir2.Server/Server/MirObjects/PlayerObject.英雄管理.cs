@@ -58,15 +58,20 @@ namespace Server.MirObjects
                 prices.Add(item.ShopPrice > 0 ? item.ShopPrice : item.Price()); // 无 shop 价的回落到 Info.Price
             }
 
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCGoods
+            global::Web_Mir2.Shared.Protocol.sc_NPCGoods goodsPacket = new global::Web_Mir2.Shared.Protocol.sc_NPCGoods
             {
-                ListWritable = ProtoBatch.From(goods, ProtoBridge.ToProtoUserItem),
                 Rate = rate,
                 Type = (int)(panelType),
                 HideAddedStats = hideAddedStats,
-                CurrencyTypesWritable = ProtoBatch.From(currencyTypes, c => (int)c),
                 PricesWritable = prices
-            });
+            };
+            ProtoBatch.CopyUserItem(goodsPacket.List, goods);
+            goodsPacket.CurrencyTypes.Clear();
+            foreach (var c in currencyTypes)
+            {
+                goodsPacket.CurrencyTypes.Add((int)c);
+            }
+            Enqueue(goodsPacket);
         }
     }
 }

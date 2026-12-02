@@ -319,7 +319,11 @@ namespace Server.MirObjects
             //refresh guildbuffs
             RefreshStats();
             if (MyGuild.BuffList.Count > 0)
-                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { ActiveBuffsWritable = ProtoBatch.From(MyGuild.BuffList , ProtoBridge.ToProtoGuildBuff)});
+            {
+                global::Web_Mir2.Shared.Protocol.sc_GuildBuffList buffPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList();
+                ProtoBatch.CopyGuildBuff(buffPacket.ActiveBuffs, MyGuild.BuffList);
+                Enqueue(buffPacket);
+            }
         }
         public void RequestGuildInfo(byte Type)
         {
@@ -334,7 +338,11 @@ namespace Server.MirObjects
                     break;
                 case 1://memberlist
                     if (GuildMembersChanged)
-                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange() { Status = 255, RanksWritable = ProtoBatch.From(MyGuild.Ranks , ProtoBridge.ToProtoGuildRank)});
+                    {
+                        global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange rankPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange { Status = 255 };
+                        ProtoBatch.CopyGuildRank(rankPacket.Ranks, MyGuild.Ranks);
+                        Enqueue(rankPacket);
+                    }
                     break;
             }
         }
@@ -585,7 +593,9 @@ namespace Server.MirObjects
                         //CheckItemInfo(item.Info);
                         CheckItem(item);
                     }
-                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageList() { ItemsWritable = ProtoBatch.From(MyGuild.StoredItems , ProtoBridge.ToProtoGuildStorageItem)});
+                    global::Web_Mir2.Shared.Protocol.sc_GuildStorageList storagePacket = new global::Web_Mir2.Shared.Protocol.sc_GuildStorageList();
+                    ProtoBatch.CopyGuildStorageItem(storagePacket.Items, MyGuild.StoredItems);
+                    Enqueue(storagePacket);
                     break;
             }
 
@@ -666,7 +676,9 @@ namespace Server.MirObjects
             {
                 case 0://request info list
                     if (RequestedGuildBuffInfo) return;
-                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { GuildBuffsWritable = ProtoBatch.From(Settings.Guild_BuffList , ProtoBridge.ToProtoGuildBuffInfo)});
+                    global::Web_Mir2.Shared.Protocol.sc_GuildBuffList buffInfoPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList();
+                    ProtoBatch.CopyGuildBuffInfo(buffInfoPacket.GuildBuffs, Settings.Guild_BuffList);
+                    Enqueue(buffInfoPacket);
                     break;
                 case 1://buy the buff
                     if (!MyGuildRank.Options.HasFlag(GuildRankOptions.CanActivateBuff))
@@ -759,7 +771,9 @@ namespace Server.MirObjects
                 tempList.Add(Envir.GTMapList[i].ToClientGTMap());
             }
 
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage { ListingsWritable = ProtoBatch.From(tempList, ProtoBridge.ToProtoClientGTMap), length = Envir.GTMapList.Count });
+            global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage territoryPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage { length = Envir.GTMapList.Count };
+            ProtoBatch.CopyClientGTMap(territoryPacket.Listings, tempList);
+            Enqueue(territoryPacket);
         }
 
         public void PurchaseGuildTerritory(string owner)

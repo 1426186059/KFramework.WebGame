@@ -83,8 +83,8 @@ namespace Server.MirDatabase
         public byte MentalStateLvl;
 
         public UserItem[] Inventory = new UserItem[InventoryLayout.InitialSlots], Equipment = new UserItem[Enum.GetNames(typeof(EquipmentSlot)).Length], Trade = new UserItem[10], QuestInventory = new UserItem[40], Refine = new UserItem[16];
-        public List<ItemRentalInformation> RentedItems = new List<ItemRentalInformation>();
-        public List<ItemRentalInformation> RentedItemsToRemove = new List<ItemRentalInformation>();
+        public List<global::Web_Mir2.Shared.Protocol.PItemRentalInformation> RentedItems = new List<global::Web_Mir2.Shared.Protocol.PItemRentalInformation>();
+        public List<global::Web_Mir2.Shared.Protocol.PItemRentalInformation> RentedItemsToRemove = new List<global::Web_Mir2.Shared.Protocol.PItemRentalInformation>();
         public bool HasRentedItem;
         public UserItem CurrentRefine = null;
         public long CollectTime = 0, RefineTimeRemaining = 0;
@@ -386,7 +386,13 @@ namespace Server.MirDatabase
                 count = reader.ReadInt32();
                 for (var i = 0; i < count; i++)
                 {
-                    RentedItems.Add(new ItemRentalInformation(reader, version, customVersion));
+                    RentedItems.Add(new global::Web_Mir2.Shared.Protocol.PItemRentalInformation
+                    {
+                        ItemId = reader.ReadUInt64(),
+                        ItemName = reader.ReadString(),
+                        RentingPlayerName = reader.ReadString(),
+                        ItemReturnDate = reader.ReadInt64()
+                    });
                 }
 
                 HasRentedItem = reader.ReadBoolean();
@@ -602,7 +608,10 @@ namespace Server.MirDatabase
             writer.Write(RentedItems.Count);
             foreach (var rentedItemInformation in RentedItems)
             {
-                rentedItemInformation.Save(writer);
+                writer.Write(rentedItemInformation.ItemId);
+                writer.Write(rentedItemInformation.ItemName);
+                writer.Write(rentedItemInformation.RentingPlayerName);
+                writer.Write(rentedItemInformation.ItemReturnDate);
             }
 
             writer.Write(HasRentedItem);

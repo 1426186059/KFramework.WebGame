@@ -317,7 +317,9 @@ namespace Server.MirObjects
             if (player != null)
             {
                 player.MyGuildRank = Ranks[rankIndex];
-                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange() { Name = self.Info.Name, Status = (byte)8, RanksWritable = ProtoBatch.From(NewRankList , ProtoBridge.ToProtoGuildRank)});
+                global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange rankPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange { Name = self.Info.Name, Status = (byte)8 };
+                ProtoBatch.CopyGuildRank(rankPacket.Ranks, NewRankList);
+                player.Enqueue(rankPacket);
                 player.BroadcastInfo();
             }
 
@@ -347,7 +349,9 @@ namespace Server.MirObjects
             {
                 NewRank
             };
-            SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange() { Name = Self.Name, Status = (byte)6, RanksWritable = ProtoBatch.From(NewRankList, ProtoBridge.ToProtoGuildRank)});
+            global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange rankPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange { Name = Self.Name, Status = (byte)6 };
+            ProtoBatch.CopyGuildRank(rankPacket.Ranks, NewRankList);
+            SendServerPacket(rankPacket);
             NeedSave = true;
             return true;
         }
@@ -374,7 +378,9 @@ namespace Server.MirObjects
             {
                 Ranks[RankIndex]
             };
-            SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange() { Name = Self.Name, Status = (byte)7, RanksWritable = ProtoBatch.From(NewRankList , ProtoBridge.ToProtoGuildRank)});
+            global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange rankPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange { Name = Self.Name, Status = (byte)7 };
+            ProtoBatch.CopyGuildRank(rankPacket.Ranks, NewRankList);
+            SendServerPacket(rankPacket);
             NeedSave = true;
             return true;
         }
@@ -417,7 +423,9 @@ namespace Server.MirObjects
                     PlayerObject player = (PlayerObject)Ranks[i].Members[j].Player;
                     if (player != null)
                     {
-                        player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange() { Name = Self.Info.Name, Status = (byte)7, RanksWritable = ProtoBatch.From(NewRankList , ProtoBridge.ToProtoGuildRank)});
+                        global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange rankPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange { Name = Self.Info.Name, Status = (byte)7 };
+                        ProtoBatch.CopyGuildRank(rankPacket.Ranks, NewRankList);
+                        player.Enqueue(rankPacket);
                         player.GuildMembersChanged = true;
                         if (i == RankIndex)
                         {
@@ -819,7 +827,9 @@ namespace Server.MirObjects
             {
                 if (UpdatedBuffs.Count > 0)
                 {
-                    SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList { ActiveBuffsWritable = ProtoBatch.From(UpdatedBuffs , ProtoBridge.ToProtoGuildBuff)});
+                    global::Web_Mir2.Shared.Protocol.sc_GuildBuffList buffPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList();
+                    ProtoBatch.CopyGuildBuff(buffPacket.ActiveBuffs, UpdatedBuffs);
+                    SendServerPacket(buffPacket);
                 }
 
                 RefreshAllStats();
@@ -964,7 +974,9 @@ namespace Server.MirObjects
                 buff
             };
 
-            SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList { ActiveBuffsWritable = ProtoBatch.From(NewBuff , ProtoBridge.ToProtoGuildBuff)});
+            global::Web_Mir2.Shared.Protocol.sc_GuildBuffList buffPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList();
+            ProtoBatch.CopyGuildBuff(buffPacket.ActiveBuffs, NewBuff);
+            SendServerPacket(buffPacket);
 
             //now tell everyone our new sparepoints
             for (int i = 0; i < Ranks.Count; i++)
@@ -1009,7 +1021,9 @@ namespace Server.MirObjects
                 buff
             };
 
-            SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList { ActiveBuffsWritable = ProtoBatch.From(NewBuff , ProtoBridge.ToProtoGuildBuff)});
+            global::Web_Mir2.Shared.Protocol.sc_GuildBuffList buffPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList();
+            ProtoBatch.CopyGuildBuff(buffPacket.ActiveBuffs, NewBuff);
+            SendServerPacket(buffPacket);
             SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageGoldChange() { Type = 2, Name = "", Amount = (uint)buff.Info.ActivationCost });
 
             NeedSave = true;
@@ -1020,7 +1034,9 @@ namespace Server.MirObjects
         public void RemoveAllBuffs()
         {
             //note this removes them all but doesnt reset the sparepoints!(should make some sort of 'refreshpoints' procedure for that
-            SendServerPacket(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList {Remove = 1, ActiveBuffsWritable = ProtoBatch.From(BuffList, ProtoBridge.ToProtoGuildBuff)});
+            global::Web_Mir2.Shared.Protocol.sc_GuildBuffList removeBuffPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList { Remove = 1 };
+            ProtoBatch.CopyGuildBuff(removeBuffPacket.ActiveBuffs, BuffList);
+            SendServerPacket(removeBuffPacket);
 
             BuffList.Clear();
             RefreshAllStats();

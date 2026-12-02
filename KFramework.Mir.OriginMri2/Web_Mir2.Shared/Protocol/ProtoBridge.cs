@@ -780,27 +780,6 @@ public static class ProtoBridge
         return d;
     }
 
-    public static Web_Mir2.Shared.Protocol.PItemRentalInformation ToProtoItemRentalInformation(ItemRentalInformation src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PItemRentalInformation();
-        m.ItemId = src.ItemId;
-        m.ItemName = src.ItemName;
-        m.RentingPlayerName = src.RentingPlayerName;
-        m.ItemReturnDate = src.ItemReturnDate.ToBinary();
-        return m;
-    }
-    public static ItemRentalInformation FromProtoItemRentalInformation(Web_Mir2.Shared.Protocol.PItemRentalInformation m)
-    {
-        if (m == null) return null;
-        var d = new ItemRentalInformation();
-        d.ItemId = m.ItemId;
-        d.ItemName = m.ItemName;
-        d.RentingPlayerName = m.RentingPlayerName;
-        d.ItemReturnDate = DateTime.FromBinary(m.ItemReturnDate);
-        return d;
-    }
-
     public static Web_Mir2.Shared.Protocol.PNotice ToProtoNotice(Notice src)
     {
         if (src == null) return null;
@@ -1200,13 +1179,6 @@ public static class ProtoBatch
         foreach (var item in src) dest.Add(ProtoBridge.ToProtoIntelligentCreatureRules(item));
     }
 
-    public static void CopyItemRentalInformation(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PItemRentalInformation> dest, System.Collections.Generic.IEnumerable<ItemRentalInformation> src)
-    {
-        if (dest == null || src == null) return;
-        dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoItemRentalInformation(item));
-    }
-
     public static void CopyNotice(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PNotice> dest, System.Collections.Generic.IEnumerable<Notice> src)
     {
         if (dest == null || src == null) return;
@@ -1268,74 +1240,5 @@ public static class ProtoBatch
         if (dest == null || src == null) return;
         dest.Clear();
         foreach (var item in src) dest.Add(ProtoBridge.ToProtoWorldMapSetup(item));
-    }
-
-
-    // 零分配枚举源：替代 Select 迭代器。struct 枚举器不产生堆分配（ToProto 产生的对象除外）。
-    public static FromEnumerable<TSrc, TDest> From<TSrc, TDest>(System.Collections.Generic.IEnumerable<TSrc> src, System.Func<TSrc, TDest> conv)
-        => new FromEnumerable<TSrc, TDest>(src, conv);
-
-    public readonly struct FromEnumerable<TSrc, TDest> : System.Collections.Generic.IEnumerable<TDest>
-    {
-        private readonly System.Collections.Generic.IEnumerable<TSrc> _src;
-        private readonly System.Func<TSrc, TDest> _conv;
-        public FromEnumerable(System.Collections.Generic.IEnumerable<TSrc> src, System.Func<TSrc, TDest> conv) { _src = src; _conv = conv; }
-        public Enumerator GetEnumerator() => new Enumerator(_src == null ? null : _src.GetEnumerator(), _conv);
-        System.Collections.Generic.IEnumerator<TDest> System.Collections.Generic.IEnumerable<TDest>.GetEnumerator() => GetEnumerator();
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
-
-        public struct Enumerator : System.Collections.Generic.IEnumerator<TDest>
-        {
-            private readonly System.Collections.Generic.IEnumerator<TSrc> _e;
-            private readonly System.Func<TSrc, TDest> _conv;
-            public Enumerator(System.Collections.Generic.IEnumerator<TSrc> e, System.Func<TSrc, TDest> conv) { _e = e; _conv = conv; Current = default(TDest); }
-            public TDest Current { get; private set; }
-            object System.Collections.IEnumerator.Current => Current;
-            public bool MoveNext()
-            {
-                if (_e == null || !_e.MoveNext()) return false;
-                Current = _conv(_e.Current);
-                return true;
-            }
-            public void Reset() { if (_e != null) _e.Reset(); }
-            public void Dispose() { if (_e != null) _e.Dispose(); }
-        }
-    }
-
-    // 带过滤的零分配枚举源：替代 Where(...).Select(...).ToList()
-    public static FilterEnumerable<TSrc, TDest> FromFilter<TSrc, TDest>(System.Collections.Generic.IEnumerable<TSrc> src, System.Func<TSrc, bool> filter, System.Func<TSrc, TDest> conv)
-        => new FilterEnumerable<TSrc, TDest>(src, filter, conv);
-
-    public readonly struct FilterEnumerable<TSrc, TDest> : System.Collections.Generic.IEnumerable<TDest>
-    {
-        private readonly System.Collections.Generic.IEnumerable<TSrc> _src;
-        private readonly System.Func<TSrc, bool> _filter;
-        private readonly System.Func<TSrc, TDest> _conv;
-        public FilterEnumerable(System.Collections.Generic.IEnumerable<TSrc> src, System.Func<TSrc, bool> filter, System.Func<TSrc, TDest> conv) { _src = src; _filter = filter; _conv = conv; }
-        public Enumerator GetEnumerator() => new Enumerator(_src == null ? null : _src.GetEnumerator(), _filter, _conv);
-        System.Collections.Generic.IEnumerator<TDest> System.Collections.Generic.IEnumerable<TDest>.GetEnumerator() => GetEnumerator();
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
-
-        public struct Enumerator : System.Collections.Generic.IEnumerator<TDest>
-        {
-            private readonly System.Collections.Generic.IEnumerator<TSrc> _e;
-            private readonly System.Func<TSrc, bool> _filter;
-            private readonly System.Func<TSrc, TDest> _conv;
-            public Enumerator(System.Collections.Generic.IEnumerator<TSrc> e, System.Func<TSrc, bool> filter, System.Func<TSrc, TDest> conv) { _e = e; _filter = filter; _conv = conv; Current = default(TDest); }
-            public TDest Current { get; private set; }
-            object System.Collections.IEnumerator.Current => Current;
-            public bool MoveNext()
-            {
-                while (_e != null && _e.MoveNext())
-                {
-                    if (_filter != null && !_filter(_e.Current)) continue;
-                    Current = _conv(_e.Current);
-                    return true;
-                }
-                return false;
-            }
-            public void Reset() { if (_e != null) _e.Reset(); }
-            public void Dispose() { if (_e != null) _e.Dispose(); }
-        }
     }
 }

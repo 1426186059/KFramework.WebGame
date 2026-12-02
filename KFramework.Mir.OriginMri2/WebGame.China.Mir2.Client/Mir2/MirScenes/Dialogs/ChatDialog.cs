@@ -259,13 +259,14 @@ namespace Client.MirScenes.Dialogs
                     LastPrivateChatTargetId = 0;
                 }
 
-                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Chat
+                global::Web_Mir2.Shared.Protocol.cs_Chat chatPacket = new global::Web_Mir2.Shared.Protocol.cs_Chat
                 {
                     Message = msg,
-                    LinkedItemsWritable = ProtoBatch.From(LinkedItems, ProtoBridge.ToProtoChatItem),
                     Type = (int)(type),
                     PrivateChatTargetId = targetId,
-                });
+                };
+                ProtoBatch.CopyChatItem(chatPacket.LinkedItems, LinkedItems);
+                Network.Enqueue(chatPacket);
             }
 
             // 无论是否发送,都收起输入框(空内容时等同于按 Enter 关闭输入),与 Enter 键行为一致

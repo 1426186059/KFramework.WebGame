@@ -82,7 +82,9 @@ namespace Server.MirObjects
                 }
             }
 
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_FriendUpdate { FriendsWritable = ProtoBatch.From(friends , ProtoBridge.ToProtoClientFriend)});
+            global::Web_Mir2.Shared.Protocol.sc_FriendUpdate friendPacket = new global::Web_Mir2.Shared.Protocol.sc_FriendUpdate();
+            ProtoBatch.CopyClientFriend(friendPacket.Friends, friends);
+            Enqueue(friendPacket);
         }
 
         #endregion

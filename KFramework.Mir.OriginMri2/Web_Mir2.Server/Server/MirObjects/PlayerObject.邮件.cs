@@ -325,7 +325,9 @@ namespace Server.MirObjects
 
             NewMail = false;
 
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_ReceiveMail { MailWritable = ProtoBatch.From(mail , ProtoBridge.ToProtoClientMail)});
+            global::Web_Mir2.Shared.Protocol.sc_ReceiveMail mailPacket = new global::Web_Mir2.Shared.Protocol.sc_ReceiveMail();
+            ProtoBatch.CopyClientMail(mailPacket.Mail, mail);
+            Enqueue(mailPacket);
         }
 
         public int GetMailAwaitingCollectionAmount()

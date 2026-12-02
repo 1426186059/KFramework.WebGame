@@ -2171,12 +2171,17 @@ namespace Client.MirScenes.Dialogs
                             return;
                         }
 
-                        Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CraftItem
+                        global::Web_Mir2.Shared.Protocol.cs_CraftItem craftPacket = new global::Web_Mir2.Shared.Protocol.cs_CraftItem
                         {
                             UniqueID = RecipeItem.UniqueID,
                             Count = (ushort)amountBox.Amount,
-                            SlotsWritable = ProtoBatch.From(Selected.Keys, x => x.ItemSlot)
-                        });
+                        };
+                        craftPacket.Slots.Clear();
+                        foreach (var key in Selected.Keys)
+                        {
+                            craftPacket.Slots.Add(key.ItemSlot);
+                        }
+                        Network.Enqueue(craftPacket);
                     }
                 };
 
@@ -2184,12 +2189,17 @@ namespace Client.MirScenes.Dialogs
             }
             else
             {
-                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CraftItem
+                global::Web_Mir2.Shared.Protocol.cs_CraftItem craftPacket = new global::Web_Mir2.Shared.Protocol.cs_CraftItem
                 {
                     UniqueID = RecipeItem.UniqueID,
                     Count = 1,
-                    SlotsWritable = ProtoBatch.From(Selected.Keys, x => x.ItemSlot)
-                });
+                };
+                craftPacket.Slots.Clear();
+                foreach (var key in Selected.Keys)
+                {
+                    craftPacket.Slots.Add(key.ItemSlot);
+                }
+                Network.Enqueue(craftPacket);
             }
         }
 

@@ -236,7 +236,7 @@ namespace Client.MirScenes
 
         private void RentedItems(global::Web_Mir2.Shared.Protocol.sc_GetRentedItems p)
         {
-            ItemRentalDialog.ReceiveRentedItems(System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p.RentedItems, ProtoBridge.FromProtoItemRentalInformation)));
+            ItemRentalDialog.ReceiveRentedItems(p.RentedItems);
         }
 
         private void ItemRentalRequest(global::Web_Mir2.Shared.Protocol.sc_ItemRentalRequest p)
