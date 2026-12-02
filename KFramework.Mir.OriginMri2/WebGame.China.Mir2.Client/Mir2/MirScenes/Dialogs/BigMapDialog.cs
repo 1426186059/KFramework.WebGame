@@ -54,6 +54,9 @@ namespace Client.MirScenes.Dialogs
             NotControl = false;
             DrawImage = false;
             Sort = true;
+            // 标题栏/背景都是 NotControl，点击会落到本对话框，按住即可拖动。
+            // 地图视口有自己的点击寻路逻辑（Sort=false），点地图时不会触发本对话框拖动。
+            Movable = true;
 
             // 背景：原始传奇 common_bg.png（gameui4/jpg，走 manifest 哈希布局解析）
             var bg = new MirImageControl
