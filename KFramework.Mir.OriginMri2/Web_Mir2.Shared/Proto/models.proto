@@ -1,4 +1,4 @@
-syntax = "proto3";
+﻿syntax = "proto3";
 option csharp_namespace = "Web_Mir2.Shared.Protocol.Models";
 
 // auto-generated; do not edit by hand.
@@ -348,4 +348,9 @@ message PWorldMapIcon {
 message PWorldMapSetup {
   bool Enabled = 1;
   repeated PWorldMapIcon Icons = 2;
+}
+
+message PUserItemSlot {
+  int32 Slot = 1;
+  PUserItem Item = 2;
 }

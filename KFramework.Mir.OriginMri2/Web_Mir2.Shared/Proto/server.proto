@@ -1,4 +1,4 @@
-syntax = "proto3";
+﻿syntax = "proto3";
 option csharp_namespace = "Web_Mir2.Shared.Protocol.Server";
 import "Proto/models.proto";
 
@@ -94,6 +94,11 @@ message MapInformation {
   int32 Lights = 4;
   int32 MapDarkLight = 5;
   int32 WeatherParticles = 6;
+  int32 MiniMap = 7;
+  int32 BigMap = 8;
+  int32 Music = 9;
+  bool Lightning = 10;
+  bool Fire = 11;
 }
 
 message NewMapInfo {
@@ -125,6 +130,19 @@ message UserInformation {
   int32 Direction = 11;
   int32 Hair = 12;
   int32 LevelEffects = 13;
+  int32 HP = 26;
+  int32 MP = 27;
+  int64 Experience = 28;
+  int64 MaxExperience = 29;
+  int32 InventoryLength = 930;
+  repeated PUserItemSlot Inventory = 30;
+  int32 EquipmentLength = 931;
+  repeated PUserItemSlot Equipment = 31;
+  int32 QuestInventoryLength = 932;
+  repeated PUserItemSlot QuestInventory = 32;
+  uint32 Gold = 33;
+  uint32 Credit = 34;
+  uint32 LegendCoin = 35;
   uint32 SExp = 14;
   bool HasExpandedStorage = 15;
   bool HasStoragePassword = 16;
@@ -140,6 +158,12 @@ message UserInformation {
 }
 
 message UserSlotsRefresh {
+  int32 InventoryLength = 901;
+  repeated PUserItemSlot Inventory = 1;
+
+  int32 EquipmentLength = 902;
+  repeated PUserItemSlot Equipment = 2;
+
 }
 
 message UserLocation {
@@ -192,6 +216,14 @@ message ObjectPlayer {
   int32 OriginPiFengID = 42;
   int32 OriginLiaoShangID = 43;
   repeated int32 Buffs = 44;
+  int32 Weapon = 45;
+  int32 WeaponEffect = 46;
+  int32 Armour = 47;
+  bool Dead = 48;
+  int32 EquipmentLength = 949;
+  repeated PUserItemSlot Equipment = 49;
+
+  bool Hidden = 950;
 }
 
 message ObjectRemove {
@@ -228,7 +260,8 @@ message ObjectChat {
 }
 
 message RefreshInventory {
-  repeated PUserItem Inventory = 1;
+  int32 InventoryLength = 901;
+  repeated PUserItemSlot Inventory = 1;
 }
 
 message NewChatItem {
@@ -238,6 +271,8 @@ message NewChatItem {
 message MoveItem {
   int32 Grid = 1;
   bool Success = 2;
+  int32 From = 3;
+  int32 To = 4;
 }
 
 message EquipItem {
@@ -249,6 +284,10 @@ message EquipItem {
 
 message MergeItem {
   bool Success = 1;
+  int32 GridFrom = 2;
+  uint64 IDFrom = 3;
+  uint64 IDTo = 4;
+  int32 GridTo = 5;
 }
 
 message RemoveItem {
@@ -268,18 +307,26 @@ message RemoveSlotItem {
 
 message TakeBackItem {
   bool Success = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message StoreItem {
   bool Success = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message DepositRefineItem {
   bool Success = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message RetrieveRefineItem {
   bool Success = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message RefineCancel {
@@ -292,10 +339,14 @@ message RefineItem {
 
 message DepositTradeItem {
   bool Success = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message RetrieveTradeItem {
   bool Success = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message SplitItem {
@@ -326,6 +377,9 @@ message PlayerUpdate {
   uint32 ObjectID = 1;
   int32 Light = 2;
   int32 WingEffect = 3;
+  int32 Weapon = 4;
+  int32 WeaponEffect = 5;
+  int32 Armour = 6;
 }
 
 message PlayerInspect {
@@ -367,7 +421,8 @@ message TradeGold {
 }
 
 message TradeItem {
-  repeated PUserItem TradeItems = 1;
+  int32 TradeItemsLength = 901;
+  repeated PUserItemSlot TradeItems = 1;
 }
 
 message TradeConfirm {
@@ -456,6 +511,13 @@ message ObjectMonster {
   uint32 MasterObjectId = 11;
   int32 Rarity = 12;
   repeated int32 Buffs = 13;
+  int32 AI = 14;
+  bool Dead = 15;
+  bool Skeleton = 16;
+  int32 Effect = 17;
+  int32 Light = 18;
+  bool Hidden = 19;
+  bool Extra = 20;
 }
 
 message ObjectAttack {
@@ -491,6 +553,8 @@ message DuraChanged {
 }
 
 message HealthChanged {
+  int32 HP = 1;
+  int32 MP = 2;
 }
 
 message DeleteItem {
@@ -532,6 +596,8 @@ message GainExperience {
 
 message LevelChanged {
   int32 Level = 1;
+  int64 Experience = 2;
+  int64 MaxExperience = 3;
 }
 
 message ObjectLeveled {
@@ -595,6 +661,9 @@ message MapChanged {
   int32 Direction = 6;
   int32 MapDarkLight = 7;
   int32 Weather = 8;
+  int32 MiniMap = 9;
+  int32 BigMap = 10;
+  int32 Music = 11;
 }
 
 message ObjectTeleportOut {
@@ -661,6 +730,8 @@ message RepairItem {
 
 message ItemRepaired {
   uint64 UniqueID = 1;
+  int32 MaxDura = 2;
+  int32 CurrentDura = 3;
 }
 
 message ItemSlotSizeChanged {
@@ -757,7 +828,8 @@ message ObjectName {
 }
 
 message UserStorage {
-  repeated PUserItem Storage = 1;
+  int32 StorageLength = 901;
+  repeated PUserItemSlot Storage = 1;
 }
 
 message SwitchGroup {
@@ -805,6 +877,10 @@ message SpellToggle {
 
 message ObjectHealth {
   uint32 ObjectID = 1;
+  int32 Percent = 4;
+  int32 Expire = 2;
+  int32 HP = 5;
+  int32 MaxHP = 3;
 }
 
 message ObjectMana {
@@ -1130,6 +1206,8 @@ message CombineItem {
   int32 Grid = 1;
   bool Success = 2;
   bool Destroy = 3;
+  uint64 IDFrom = 4;
+  uint64 IDTo = 5;
 }
 
 message ItemUpgraded {
@@ -1323,10 +1401,14 @@ message ItemRentalPeriod {
 
 message DepositRentalItem {
   bool Success = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message RetrieveRentalItem {
   bool Success = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message UpdateRentalItem {

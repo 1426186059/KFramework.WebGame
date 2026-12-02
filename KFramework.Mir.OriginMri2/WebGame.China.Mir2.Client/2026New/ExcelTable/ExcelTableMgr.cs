@@ -49,8 +49,9 @@ public static partial class ExcelTableMgr
                 PrintTool.LogError("[ExcelTableMgr] QuestInfo.json 为空");
                 return;
             }
+            var json = System.Text.Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF');
             var list = JsonTool.FromJson<List<QuestInfoTable>>(
-                System.Text.Encoding.UTF8.GetString(bytes), AppJsonContext.Default.QuestInfoTableList);
+                json, AppJsonContext.Default.QuestInfoTableList);
             var byIndex = new Dictionary<int, QuestInfoTable>(list?.Count ?? 0);
             if (list != null)
             {
@@ -82,8 +83,10 @@ public static partial class ExcelTableMgr
                 PrintTool.LogError("[ExcelTableMgr] NPCInfo.json 为空");
                 return;
             }
+            // NPCInfo.json 带 UTF-8 BOM，Encoding.UTF8.GetString 会保留 \uFEFF 导致 JsonSerializer 抛 0xEF 异常
+            var json = System.Text.Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF');
             var list = JsonTool.FromJson<List<NPCInfoTable>>(
-                System.Text.Encoding.UTF8.GetString(bytes), AppJsonContext.Default.NPCInfoTableList);
+                json, AppJsonContext.Default.NPCInfoTableList);
             var byIndex = new Dictionary<int, NPCInfoTable>(list?.Count ?? 0);
             if (list != null)
             {

@@ -1,4 +1,4 @@
-syntax = "proto3";
+﻿syntax = "proto3";
 option csharp_namespace = "Web_Mir2.Shared.Protocol.Client";
 import "Proto/models.proto";
 
@@ -94,15 +94,23 @@ message SortInventory {
 
 message MoveItem {
   int32 Grid = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message StoreItem {
+  int32 From = 1;
+  int32 To = 2;
 }
 
 message DepositRefineItem {
+  int32 From = 1;
+  int32 To = 2;
 }
 
 message RetrieveRefineItem {
+  int32 From = 1;
+  int32 To = 2;
 }
 
 message RefineCancel {
@@ -121,15 +129,25 @@ message ReplaceWedRing {
 }
 
 message DepositTradeItem {
+  int32 From = 1;
+  int32 To = 2;
 }
 
 message RetrieveTradeItem {
+  int32 From = 1;
+  int32 To = 2;
 }
 
 message TakeBackItem {
+  int32 From = 1;
+  int32 To = 2;
 }
 
 message MergeItem {
+  int32 GridFrom = 1;
+  uint64 IDFrom = 2;
+  uint64 IDTo = 3;
+  int32 GridTo = 4;
 }
 
 message EquipItem {
@@ -263,6 +281,8 @@ message SearchMap {
 
 message MagicKey {
   int32 Spell = 1;
+  int32 OldKey = 2;
+  int32 Key = 3;
 }
 
 message UseSkill {
@@ -432,6 +452,8 @@ message GuildStorageGoldChange {
 
 message GuildStorageItemChange {
   int32 Type = 1;
+  int32 From = 2;
+  int32 To = 3;
 }
 
 message EquipSlotItem {
@@ -482,6 +504,8 @@ message CancelReincarnation {
 
 message CombineItem {
   int32 Grid = 1;
+  uint64 IDFrom = 2;
+  uint64 IDTo = 3;
 }
 
 message AwakeningNeedMaterials {
@@ -630,9 +654,13 @@ message ItemRentalPeriod {
 }
 
 message DepositRentalItem {
+  int32 From = 1;
+  int32 To = 2;
 }
 
 message RetrieveRentalItem {
+  int32 From = 1;
+  int32 To = 2;
 }
 
 message CancelItemRental {
