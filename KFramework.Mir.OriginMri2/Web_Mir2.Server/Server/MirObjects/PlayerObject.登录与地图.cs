@@ -187,7 +187,7 @@ namespace Server.MirObjects
 
             Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DefaultNPC { ObjectID = Envir.DefaultNPC.LoadedObjectID });
 
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { GuildBuffsWritable = System.Linq.Enumerable.Select(Settings.Guild_BuffList , ProtoBridge.ToProtoGuildBuffInfo)});
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { GuildBuffsWritable = ProtoBatch.From(Settings.Guild_BuffList , ProtoBridge.ToProtoGuildBuffInfo)});
             RequestedGuildBuffInfo = true;
 
             if (Info.Thrusting) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.刺杀剑术), CanUse = true });
@@ -278,7 +278,7 @@ namespace Server.MirObjects
                 MyGuild.PlayerLogged(this, true);
                 if (MyGuild.BuffList.Count > 0)
                 {
-                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { ActiveBuffsWritable = System.Linq.Enumerable.Select(MyGuild.BuffList , ProtoBridge.ToProtoGuildBuff)});
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { ActiveBuffsWritable = ProtoBatch.From(MyGuild.BuffList , ProtoBridge.ToProtoGuildBuff)});
                 }
             }
 

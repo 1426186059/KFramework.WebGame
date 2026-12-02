@@ -2871,7 +2871,7 @@ namespace Server.MirObjects
                 Hidden = Hidden,
                 ShockTime = (ShockTime > 0 ? ShockTime - Envir.Time : 0),
                 BindingShotCenter = BindingShotCenter,
-                BuffsWritable = Buffs.Where(d => d.Info.Visible).Select(e => (int)e.Type).ToList(),
+                BuffsWritable = ProtoBatch.FromFilter(Buffs, d => d.Info != null && d.Info.Visible, e => (int)e.Type),
                 MasterObjectId = Master?.ObjectID ?? 0,
                 Rarity= (int)(MonsterType)
             };

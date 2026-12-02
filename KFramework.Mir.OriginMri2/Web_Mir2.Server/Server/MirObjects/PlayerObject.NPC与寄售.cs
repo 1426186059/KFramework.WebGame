@@ -605,7 +605,7 @@ namespace Server.MirObjects
             }
 
             PageSent = page;
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCMarketPage { ListingsWritable = System.Linq.Enumerable.Select(clientListings , ProtoBridge.ToProtoClientAuction)});
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCMarketPage { ListingsWritable = ProtoBatch.From(clientListings , ProtoBridge.ToProtoClientAuction)});
         }
 
         public void GetMarket(string name, ItemType type)
@@ -651,7 +651,7 @@ namespace Server.MirObjects
             for (int i = 0; i < listings.Count; i++)
                 CheckItem(listings[i].Item);
 
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCMarket { ListingsWritable = System.Linq.Enumerable.Select(clientListings, ProtoBridge.ToProtoClientAuction), Pages = (Search.Count - 1) / 10 + 1, UserMode = UserMatch });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCMarket { ListingsWritable = ProtoBatch.From(clientListings, ProtoBridge.ToProtoClientAuction), Pages = (Search.Count - 1) / 10 + 1, UserMode = UserMatch });
 
             MessageQueue.EnqueueDebugging(LanguageMgr.Get("MsToMatchItems", Envir.Stopwatch.ElapsedMilliseconds - start, MarketPanelType == MarketPanelType.GameShop ? Envir.GameShopList.Count : (UserMatch ? Account.Auctions.Count : Envir.Auctions.Count)));
         }

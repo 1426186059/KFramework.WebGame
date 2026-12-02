@@ -3,6 +3,7 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
+using PSelectInfo = global::Web_Mir2.Shared.Protocol.PSelectInfo;
 namespace Client.MirScenes
 {
     public sealed class SelectScene : MirScene
@@ -39,7 +40,7 @@ namespace Client.MirScenes
             return new Size(Math.Max(1, (int)(w * s)), Math.Max(1, (int)(h * s)));
         }
 
-        public List<SelectInfo> Characters = new List<SelectInfo>();
+        public List<PSelectInfo> Characters = new List<PSelectInfo>();
         private int _selected;
 
         private MirImageControl _root, _mainBg;
@@ -68,7 +69,7 @@ namespace Client.MirScenes
         private int _slideSlot, _modelBaseY;
         private bool _slideRunning;
 
-        public SelectScene(List<SelectInfo> characters)
+        public SelectScene(List<PSelectInfo> characters)
         {
             // 选人界面 BGM：原始传奇 audio/1003.mp3（Dispose 时统一 StopMusic）。
             SoundManager.PlayOriginMusic(1003, true);
@@ -76,7 +77,7 @@ namespace Client.MirScenes
             // EXML 的 bg 是 1920x1080 居中黑色 eui.Rect，容器底部 100px 就是这块黑底。
             BackColour = CommonColor.Black;
 
-            Characters = characters ?? new List<SelectInfo>();
+            Characters = characters ?? new List<PSelectInfo>();
             SortList();
 
             KeyPress += OnKeyPress;
@@ -438,13 +439,18 @@ namespace Client.MirScenes
 
                 if (has)
                 {
-                    SelectInfo info = Characters[i];
-                    _slotModel[i].AtlasNameKey = Atlas + "#" + ModelKey(info.Class, info.Gender);
+                    PSelectInfo info = Characters[i];
+                    MirClass roleClass = (MirClass)info.Class;
+                    MirGender roleGender = (MirGender)info.Gender;
+                    _slotModel[i].AtlasNameKey = Atlas + "#" + ModelKey(roleClass, roleGender);
                     _slotValue[i][0].Text = info.Name;
                     _slotValue[i][1].Text = info.Level.ToString();
-                    _slotValue[i][2].Text = ClassName(info.Class);
-                    for (int k = 0; k < 3; k++) _slotValue[i][k].Visible = true;
-                    UpdateSlotAnimation(i, MovieKey(info.Class, info.Gender), true);
+                    _slotValue[i][2].Text = ClassName(roleClass);
+                    for (int k = 0; k < 3; k++)
+                    {
+                        _slotValue[i][k].Visible = true;
+                    }
+                    UpdateSlotAnimation(i, MovieKey(roleClass, roleGender), true);
                 }
                 else
                 {
@@ -493,10 +499,16 @@ namespace Client.MirScenes
             _huifuButton.Visible = false;
             _exitButton.Visible = true;
 
-            _lastAccessLabel.Text = hasChar
-                ? "上次登录：" + (Characters[_selected].LastAccess == DateTime.MinValue
-                    ? "从未" : Characters[_selected].LastAccess.ToString("yyyy/MM/dd HH:mm:ss"))
-                : "";
+            if (hasChar)
+            {
+                DateTime lastAccess = DateTime.FromBinary(Characters[_selected].LastAccess);
+                _lastAccessLabel.Text = "上次登录：" + (lastAccess == DateTime.MinValue
+                    ? "从未" : lastAccess.ToString("yyyy/MM/dd HH:mm:ss"));
+            }
+            else
+            {
+                _lastAccessLabel.Text = "";
+            }
             if (Characters.Count > 2)
                 _lastAccessLabel.Text += "（还有 " + (Characters.Count - 2) + " 个角色未显示：原版选人界面只有 2 个槽）";
         }
@@ -796,7 +808,7 @@ namespace Client.MirScenes
         {
             CloseCreate();
             MirMessageBox.Show("角色创建成功");
-            Characters.Insert(0, ProtoBridge.FromProtoSelectInfo(p.CharInfo));
+            Characters.Insert(0, p.CharInfo);
             _selected = 0;
             SetInfo();
             ResetCountdown();

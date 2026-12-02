@@ -406,7 +406,9 @@ namespace Client.MirScenes
             //KFramework.MonoGame.PrintTool.Log("[Login] 切换到选人界面，角色数: " + (p != null && p.Characters != null ? p.Characters.Count : 0));
             Dispose();
             //KFramework.MonoGame.PrintTool.Log($"[Scene] 切换: {(ActiveScene == null ? "null" : ActiveScene.GetType().Name)} → SelectScene  时刻={DateTime.Now:HH:mm:ss.fff}");
-            ActiveScene = new SelectScene(System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p != null ? p.Characters : null, ProtoBridge.FromProtoSelectInfo)));
+            ActiveScene = new SelectScene(p != null
+                ? new List<global::Web_Mir2.Shared.Protocol.PSelectInfo>(p.Characters)
+                : new List<global::Web_Mir2.Shared.Protocol.PSelectInfo>());
         }
 
         protected override void Dispose(bool disposing)

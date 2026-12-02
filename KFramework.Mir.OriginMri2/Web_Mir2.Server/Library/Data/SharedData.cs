@@ -1,37 +1,6 @@
 using Server.MirDatabase;
 using System.Drawing;
 
-public class SelectInfo
-{
-    public int Index;
-    public string Name = string.Empty;
-    public ushort Level;
-    public MirClass Class;
-    public MirGender Gender;
-    public DateTime LastAccess;
-
-    public SelectInfo() { }
-
-    public SelectInfo(BinaryReader reader)
-    {
-        Index = reader.ReadInt32();
-        Name = reader.ReadString();
-        Level = reader.ReadUInt16();
-        Class = (MirClass)reader.ReadByte();
-        Gender = (MirGender)reader.ReadByte();
-        LastAccess = DateTime.FromBinary(reader.ReadInt64());
-    }
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Index);
-        writer.Write(Name);
-        writer.Write(Level);
-        writer.Write((byte)Class);
-        writer.Write((byte)Gender);
-        writer.Write(LastAccess.ToBinary());
-    }
-}
-
 // 【门已移除】原 Door 类删除：原始传奇地图数据不含门信息（老 .map 的 DoorIndex/DoorOffset 遗留）。
 
 public class RankCharacterInfo

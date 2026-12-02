@@ -206,7 +206,7 @@ namespace Client.MirScenes
             User = null;
             // 先 Dispose 旧场景（停掉地图 BGM），再创建新场景（播选人 BGM）；顺序反了会把新场景的音乐停掉。
             Dispose();
-            ActiveScene = new SelectScene(System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p.Characters, ProtoBridge.FromProtoSelectInfo)));
+            ActiveScene = new SelectScene(new List<global::Web_Mir2.Shared.Protocol.PSelectInfo>(p.Characters));
         }
         private void LogOutFailed(global::Web_Mir2.Shared.Protocol.sc_LogOutFailed p)
         {

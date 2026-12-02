@@ -2175,7 +2175,7 @@ namespace Client.MirScenes.Dialogs
                         {
                             UniqueID = RecipeItem.UniqueID,
                             Count = (ushort)amountBox.Amount,
-                            SlotsWritable = Selected.Select(x => x.Key.ItemSlot)
+                            SlotsWritable = ProtoBatch.From(Selected.Keys, x => x.ItemSlot)
                         });
                     }
                 };
@@ -2188,7 +2188,7 @@ namespace Client.MirScenes.Dialogs
                 {
                     UniqueID = RecipeItem.UniqueID,
                     Count = 1,
-                    SlotsWritable = Selected.Select(x => x.Key.ItemSlot)
+                    SlotsWritable = ProtoBatch.From(Selected.Keys, x => x.ItemSlot)
                 });
             }
         }

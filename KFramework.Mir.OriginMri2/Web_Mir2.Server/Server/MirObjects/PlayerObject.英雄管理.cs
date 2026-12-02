@@ -60,11 +60,11 @@ namespace Server.MirObjects
 
             Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCGoods
             {
-                ListWritable = System.Linq.Enumerable.Select(goods, ProtoBridge.ToProtoUserItem),
+                ListWritable = ProtoBatch.From(goods, ProtoBridge.ToProtoUserItem),
                 Rate = rate,
                 Type = (int)(panelType),
                 HideAddedStats = hideAddedStats,
-                CurrencyTypesWritable = currencyTypes.Select(c => (int)c),
+                CurrencyTypesWritable = ProtoBatch.From(currencyTypes, c => (int)c),
                 PricesWritable = prices
             });
         }

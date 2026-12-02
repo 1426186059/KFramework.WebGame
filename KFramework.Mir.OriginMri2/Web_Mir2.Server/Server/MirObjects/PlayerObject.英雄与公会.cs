@@ -319,7 +319,7 @@ namespace Server.MirObjects
             //refresh guildbuffs
             RefreshStats();
             if (MyGuild.BuffList.Count > 0)
-                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { ActiveBuffsWritable = System.Linq.Enumerable.Select(MyGuild.BuffList , ProtoBridge.ToProtoGuildBuff)});
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { ActiveBuffsWritable = ProtoBatch.From(MyGuild.BuffList , ProtoBridge.ToProtoGuildBuff)});
         }
         public void RequestGuildInfo(byte Type)
         {
@@ -334,7 +334,7 @@ namespace Server.MirObjects
                     break;
                 case 1://memberlist
                     if (GuildMembersChanged)
-                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange() { Status = 255, RanksWritable = System.Linq.Enumerable.Select(MyGuild.Ranks , ProtoBridge.ToProtoGuildRank)});
+                        Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildMemberChange() { Status = 255, RanksWritable = ProtoBatch.From(MyGuild.Ranks , ProtoBridge.ToProtoGuildRank)});
                     break;
             }
         }
@@ -585,7 +585,7 @@ namespace Server.MirObjects
                         //CheckItemInfo(item.Info);
                         CheckItem(item);
                     }
-                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageList() { ItemsWritable = System.Linq.Enumerable.Select(MyGuild.StoredItems , ProtoBridge.ToProtoGuildStorageItem)});
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildStorageList() { ItemsWritable = ProtoBatch.From(MyGuild.StoredItems , ProtoBridge.ToProtoGuildStorageItem)});
                     break;
             }
 
@@ -666,7 +666,7 @@ namespace Server.MirObjects
             {
                 case 0://request info list
                     if (RequestedGuildBuffInfo) return;
-                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { GuildBuffsWritable = System.Linq.Enumerable.Select(Settings.Guild_BuffList , ProtoBridge.ToProtoGuildBuffInfo)});
+                    Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList() { GuildBuffsWritable = ProtoBatch.From(Settings.Guild_BuffList , ProtoBridge.ToProtoGuildBuffInfo)});
                     break;
                 case 1://buy the buff
                     if (!MyGuildRank.Options.HasFlag(GuildRankOptions.CanActivateBuff))
@@ -759,7 +759,7 @@ namespace Server.MirObjects
                 tempList.Add(Envir.GTMapList[i].ToClientGTMap());
             }
 
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage { ListingsWritable = System.Linq.Enumerable.Select(tempList, ProtoBridge.ToProtoClientGTMap), length = Envir.GTMapList.Count });
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage { ListingsWritable = ProtoBatch.From(tempList, ProtoBridge.ToProtoClientGTMap), length = Envir.GTMapList.Count });
         }
 
         public void PurchaseGuildTerritory(string owner)

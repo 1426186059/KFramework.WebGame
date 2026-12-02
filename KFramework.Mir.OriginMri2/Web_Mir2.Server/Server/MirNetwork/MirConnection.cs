@@ -1150,7 +1150,7 @@ namespace Server.MirNetwork
                 Stage = GameStage.Select;
                 Player = null;
 
-                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LogOutSuccess { CharactersWritable = System.Linq.Enumerable.Select(Account.GetSelectInfo() , ProtoBridge.ToProtoSelectInfo)});
+                Enqueue(Account.CreateLogOutSuccessPacket());
             }
             else if (Stage == GameStage.Observer)
             {
@@ -1160,7 +1160,7 @@ namespace Server.MirNetwork
                 Observing = null;
                 Stage = GameStage.Select;
 
-                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LogOutSuccess { CharactersWritable = System.Linq.Enumerable.Select(Account.GetSelectInfo() , ProtoBridge.ToProtoSelectInfo)});
+                Enqueue(Account.CreateLogOutSuccessPacket());
             }
         }
 

@@ -298,7 +298,7 @@ namespace Server.MirEnvir
             account.LastIP = c.IPAddress;
 
             MessageQueue.Enqueue(string.Format("{0}, {1}, User logged in.", account.Connection.SessionID, account.Connection.IPAddress));
-            c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_LoginSuccess { CharactersWritable = System.Linq.Enumerable.Select(account.GetSelectInfo() , ProtoBridge.ToProtoSelectInfo)});
+            c.Enqueue(account.CreateLoginSuccessPacket());
         }
 
         public int HTTPLogin(string AccountID, string Password)
@@ -440,7 +440,7 @@ namespace Server.MirEnvir
                 c.Account.Characters.Add(info);
                 CharacterList.Add(info);
 
-                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacterSuccess { CharInfo = ProtoBridge.ToProtoSelectInfo(info.ToSelectInfo() )});
+                c.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewCharacterSuccess { CharInfo = info.ToSelectInfo() });
             }
         }
 

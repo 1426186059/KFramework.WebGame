@@ -1,4 +1,4 @@
-﻿// auto-generated proto bridge; do not edit by hand.
+// auto-generated proto bridge; do not edit by hand.
 using System.Linq;
 using Web_Mir2.Shared;
 public static class ProtoBridge
@@ -934,31 +934,6 @@ public static class ProtoBridge
         return d;
     }
 
-    public static Web_Mir2.Shared.Protocol.PSelectInfo ToProtoSelectInfo(SelectInfo src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PSelectInfo();
-        m.Index = src.Index;
-        m.Name = src.Name;
-        m.Level = ((int)src.Level);
-        m.Class = ((int)src.Class);
-        m.Gender = ((int)src.Gender);
-        m.LastAccess = src.LastAccess.ToBinary();
-        return m;
-    }
-    public static SelectInfo FromProtoSelectInfo(Web_Mir2.Shared.Protocol.PSelectInfo m)
-    {
-        if (m == null) return null;
-        var d = new SelectInfo();
-        d.Index = m.Index;
-        d.Name = m.Name;
-        d.Level = ((ushort)m.Level);
-        d.Class = ((MirClass)m.Class);
-        d.Gender = ((MirGender)m.Gender);
-        d.LastAccess = DateTime.FromBinary(m.LastAccess);
-        return d;
-    }
-
     public static Web_Mir2.Shared.Protocol.PUserItem ToProtoUserItem(UserItem src)
     {
         if (src == null) return null;
@@ -1060,4 +1035,307 @@ public static class ProtoBridge
         return d;
     }
 
+}
+// ===== 批量原地 Copy：Clear + foreach Add，替代 Select 迭代器（降 GC）=====
+public static class ProtoBatch
+{
+    public static void CopyStats(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PStats> dest, System.Collections.Generic.IEnumerable<Stats> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoStats(item));
+    }
+
+    public static void CopyAwake(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PAwake> dest, System.Collections.Generic.IEnumerable<Awake> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoAwake(item));
+    }
+
+    public static void CopyBaseStat(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PBaseStat> dest, System.Collections.Generic.IEnumerable<BaseStat> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoBaseStat(item));
+    }
+
+    public static void CopyBaseStats(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PBaseStats> dest, System.Collections.Generic.IEnumerable<BaseStats> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoBaseStats(item));
+    }
+
+    public static void CopyChatItem(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PChatItem> dest, System.Collections.Generic.IEnumerable<ChatItem> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoChatItem(item));
+    }
+
+    public static void CopyClientAuction(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientAuction> dest, System.Collections.Generic.IEnumerable<ClientAuction> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientAuction(item));
+    }
+
+    public static void CopyClientBuff(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientBuff> dest, System.Collections.Generic.IEnumerable<ClientBuff> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientBuff(item));
+    }
+
+    public static void CopyClientFriend(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientFriend> dest, System.Collections.Generic.IEnumerable<ClientFriend> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientFriend(item));
+    }
+
+    public static void CopyClientGTMap(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientGTMap> dest, System.Collections.Generic.IEnumerable<ClientGTMap> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientGTMap(item));
+    }
+
+    public static void CopyClientIntelligentCreature(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientIntelligentCreature> dest, System.Collections.Generic.IEnumerable<ClientIntelligentCreature> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientIntelligentCreature(item));
+    }
+
+    public static void CopyClientMagic(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientMagic> dest, System.Collections.Generic.IEnumerable<ClientMagic> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientMagic(item));
+    }
+
+    public static void CopyClientMail(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientMail> dest, System.Collections.Generic.IEnumerable<ClientMail> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientMail(item));
+    }
+
+    public static void CopyClientMovementInfo(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientMovementInfo> dest, System.Collections.Generic.IEnumerable<ClientMovementInfo> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientMovementInfo(item));
+    }
+
+    public static void CopyClientQuestProgress(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientQuestProgress> dest, System.Collections.Generic.IEnumerable<ClientQuestProgress> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientQuestProgress(item));
+    }
+
+    public static void CopyClientRecipeInfo(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientRecipeInfo> dest, System.Collections.Generic.IEnumerable<ClientRecipeInfo> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientRecipeInfo(item));
+    }
+
+    public static void CopyExpireInfo(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PExpireInfo> dest, System.Collections.Generic.IEnumerable<ExpireInfo> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoExpireInfo(item));
+    }
+
+    public static void CopyGuildBuff(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildBuff> dest, System.Collections.Generic.IEnumerable<GuildBuff> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildBuff(item));
+    }
+
+    public static void CopyGuildBuffInfo(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildBuffInfo> dest, System.Collections.Generic.IEnumerable<GuildBuffInfo> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildBuffInfo(item));
+    }
+
+    public static void CopyGuildMember(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildMember> dest, System.Collections.Generic.IEnumerable<GuildMember> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildMember(item));
+    }
+
+    public static void CopyGuildRank(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildRank> dest, System.Collections.Generic.IEnumerable<GuildRank> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildRank(item));
+    }
+
+    public static void CopyGuildStorageItem(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildStorageItem> dest, System.Collections.Generic.IEnumerable<GuildStorageItem> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildStorageItem(item));
+    }
+
+    public static void CopyIntelligentCreatureItemFilter(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PIntelligentCreatureItemFilter> dest, System.Collections.Generic.IEnumerable<IntelligentCreatureItemFilter> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoIntelligentCreatureItemFilter(item));
+    }
+
+    public static void CopyIntelligentCreatureRules(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PIntelligentCreatureRules> dest, System.Collections.Generic.IEnumerable<IntelligentCreatureRules> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoIntelligentCreatureRules(item));
+    }
+
+    public static void CopyItemRentalInformation(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PItemRentalInformation> dest, System.Collections.Generic.IEnumerable<ItemRentalInformation> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoItemRentalInformation(item));
+    }
+
+    public static void CopyNotice(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PNotice> dest, System.Collections.Generic.IEnumerable<Notice> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoNotice(item));
+    }
+
+    public static void CopyQuestItemReward(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PQuestItemReward> dest, System.Collections.Generic.IEnumerable<QuestItemReward> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoQuestItemReward(item));
+    }
+
+    public static void CopyQuestTaskTarget(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PQuestTaskTarget> dest, System.Collections.Generic.IEnumerable<QuestTaskTarget> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoQuestTaskTarget(item));
+    }
+
+    public static void CopyRankCharacterInfo(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PRankCharacterInfo> dest, System.Collections.Generic.IEnumerable<RankCharacterInfo> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoRankCharacterInfo(item));
+    }
+
+    public static void CopyRentalInformation(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PRentalInformation> dest, System.Collections.Generic.IEnumerable<RentalInformation> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoRentalInformation(item));
+    }
+
+    public static void CopySealedInfo(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PSealedInfo> dest, System.Collections.Generic.IEnumerable<SealedInfo> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoSealedInfo(item));
+    }
+
+    public static void CopyUserItem(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PUserItem> dest, System.Collections.Generic.IEnumerable<UserItem> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoUserItem(item));
+    }
+
+    public static void CopyWorldMapIcon(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PWorldMapIcon> dest, System.Collections.Generic.IEnumerable<WorldMapIcon> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoWorldMapIcon(item));
+    }
+
+    public static void CopyWorldMapSetup(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PWorldMapSetup> dest, System.Collections.Generic.IEnumerable<WorldMapSetup> src)
+    {
+        if (dest == null || src == null) return;
+        dest.Clear();
+        foreach (var item in src) dest.Add(ProtoBridge.ToProtoWorldMapSetup(item));
+    }
+
+
+    // 零分配枚举源：替代 Select 迭代器。struct 枚举器不产生堆分配（ToProto 产生的对象除外）。
+    public static FromEnumerable<TSrc, TDest> From<TSrc, TDest>(System.Collections.Generic.IEnumerable<TSrc> src, System.Func<TSrc, TDest> conv)
+        => new FromEnumerable<TSrc, TDest>(src, conv);
+
+    public readonly struct FromEnumerable<TSrc, TDest> : System.Collections.Generic.IEnumerable<TDest>
+    {
+        private readonly System.Collections.Generic.IEnumerable<TSrc> _src;
+        private readonly System.Func<TSrc, TDest> _conv;
+        public FromEnumerable(System.Collections.Generic.IEnumerable<TSrc> src, System.Func<TSrc, TDest> conv) { _src = src; _conv = conv; }
+        public Enumerator GetEnumerator() => new Enumerator(_src == null ? null : _src.GetEnumerator(), _conv);
+        System.Collections.Generic.IEnumerator<TDest> System.Collections.Generic.IEnumerable<TDest>.GetEnumerator() => GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+        public struct Enumerator : System.Collections.Generic.IEnumerator<TDest>
+        {
+            private readonly System.Collections.Generic.IEnumerator<TSrc> _e;
+            private readonly System.Func<TSrc, TDest> _conv;
+            public Enumerator(System.Collections.Generic.IEnumerator<TSrc> e, System.Func<TSrc, TDest> conv) { _e = e; _conv = conv; Current = default(TDest); }
+            public TDest Current { get; private set; }
+            object System.Collections.IEnumerator.Current => Current;
+            public bool MoveNext()
+            {
+                if (_e == null || !_e.MoveNext()) return false;
+                Current = _conv(_e.Current);
+                return true;
+            }
+            public void Reset() { if (_e != null) _e.Reset(); }
+            public void Dispose() { if (_e != null) _e.Dispose(); }
+        }
+    }
+
+    // 带过滤的零分配枚举源：替代 Where(...).Select(...).ToList()
+    public static FilterEnumerable<TSrc, TDest> FromFilter<TSrc, TDest>(System.Collections.Generic.IEnumerable<TSrc> src, System.Func<TSrc, bool> filter, System.Func<TSrc, TDest> conv)
+        => new FilterEnumerable<TSrc, TDest>(src, filter, conv);
+
+    public readonly struct FilterEnumerable<TSrc, TDest> : System.Collections.Generic.IEnumerable<TDest>
+    {
+        private readonly System.Collections.Generic.IEnumerable<TSrc> _src;
+        private readonly System.Func<TSrc, bool> _filter;
+        private readonly System.Func<TSrc, TDest> _conv;
+        public FilterEnumerable(System.Collections.Generic.IEnumerable<TSrc> src, System.Func<TSrc, bool> filter, System.Func<TSrc, TDest> conv) { _src = src; _filter = filter; _conv = conv; }
+        public Enumerator GetEnumerator() => new Enumerator(_src == null ? null : _src.GetEnumerator(), _filter, _conv);
+        System.Collections.Generic.IEnumerator<TDest> System.Collections.Generic.IEnumerable<TDest>.GetEnumerator() => GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+
+        public struct Enumerator : System.Collections.Generic.IEnumerator<TDest>
+        {
+            private readonly System.Collections.Generic.IEnumerator<TSrc> _e;
+            private readonly System.Func<TSrc, bool> _filter;
+            private readonly System.Func<TSrc, TDest> _conv;
+            public Enumerator(System.Collections.Generic.IEnumerator<TSrc> e, System.Func<TSrc, bool> filter, System.Func<TSrc, TDest> conv) { _e = e; _filter = filter; _conv = conv; Current = default(TDest); }
+            public TDest Current { get; private set; }
+            object System.Collections.IEnumerator.Current => Current;
+            public bool MoveNext()
+            {
+                while (_e != null && _e.MoveNext())
+                {
+                    if (_filter != null && !_filter(_e.Current)) continue;
+                    Current = _conv(_e.Current);
+                    return true;
+                }
+                return false;
+            }
+            public void Reset() { if (_e != null) _e.Reset(); }
+            public void Dispose() { if (_e != null) _e.Dispose(); }
+        }
+    }
 }

@@ -1216,7 +1216,7 @@ namespace Server.MirObjects
                     for (int i = 0; i < Goods.Count; i++)
                         player.CheckItem(Goods[i]);
 
-                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCPearlGoods { ListWritable = System.Linq.Enumerable.Select(Goods, ProtoBridge.ToProtoUserItem), Rate = PriceRate(player), Type = (int)(PanelType.Buy )});
+                    player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCPearlGoods { ListWritable = ProtoBatch.From(Goods, ProtoBridge.ToProtoUserItem), Rate = PriceRate(player), Type = (int)(PanelType.Buy )});
                     break;
                 case GuildTerritoryKey:
                     player.GetGuildTerritories(0);

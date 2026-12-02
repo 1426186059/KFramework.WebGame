@@ -14,7 +14,7 @@ namespace Server.MirObjects
 
         public void GetRentedItems()
         {
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GetRentedItems { RentedItemsWritable = System.Linq.Enumerable.Select(Info.RentedItems , ProtoBridge.ToProtoItemRentalInformation)});
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GetRentedItems { RentedItemsWritable = ProtoBatch.From(Info.RentedItems , ProtoBridge.ToProtoItemRentalInformation)});
         }
 
         public void ItemRentalRequest()

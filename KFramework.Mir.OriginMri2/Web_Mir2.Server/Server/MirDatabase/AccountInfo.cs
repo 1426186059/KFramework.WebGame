@@ -241,18 +241,37 @@ namespace Server.MirDatabase
             writer.Write(AdminAccount);
         }
 
-        public List<SelectInfo> GetSelectInfo()
+        public void FillSelectInfo(Google.Protobuf.Collections.RepeatedField<global::Web_Mir2.Shared.Protocol.PSelectInfo> dest)
         {
-            List<SelectInfo> list = new List<SelectInfo>();
-
             for (int i = 0; i < Characters.Count; i++)
             {
-                if (Characters[i].Deleted) continue;
-                list.Add(Characters[i].ToSelectInfo());
-                if (list.Count >= Globals.MaxCharacterCount) break;
-            }
+                if (Characters[i].Deleted)
+                {
+                    continue;
+                }
 
-            return list;
+                dest.Add(Characters[i].ToSelectInfo());
+                if (dest.Count >= Globals.MaxCharacterCount)
+                {
+                    break;
+                }
+            }
+        }
+
+        public global::Web_Mir2.Shared.Protocol.sc_LoginSuccess CreateLoginSuccessPacket()
+        {
+            global::Web_Mir2.Shared.Protocol.sc_LoginSuccess packet = new global::Web_Mir2.Shared.Protocol.sc_LoginSuccess();
+            packet.Characters.Clear();
+            FillSelectInfo(packet.Characters);
+            return packet;
+        }
+
+        public global::Web_Mir2.Shared.Protocol.sc_LogOutSuccess CreateLogOutSuccessPacket()
+        {
+            global::Web_Mir2.Shared.Protocol.sc_LogOutSuccess packet = new global::Web_Mir2.Shared.Protocol.sc_LogOutSuccess();
+            packet.Characters.Clear();
+            FillSelectInfo(packet.Characters);
+            return packet;
         }
 
         public int ExpandStorage()

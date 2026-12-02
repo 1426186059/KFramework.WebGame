@@ -544,7 +544,7 @@ namespace Server.MirObjects
                 ElementOrbLvl = (uint)ElementsLevel,
                 ElementOrbMax = (uint)Settings.OrbsExpList[Settings.OrbsExpList.Count - 1],
 
-                BuffsWritable = Buffs.Where(d => d.Info.Visible).Select(e => (int)e.Type).ToList(),
+                BuffsWritable = ProtoBatch.FromFilter(Buffs, d => d.Info != null && d.Info.Visible, e => (int)e.Type),
 
                 LevelEffects = (int)(LevelEffects),
 

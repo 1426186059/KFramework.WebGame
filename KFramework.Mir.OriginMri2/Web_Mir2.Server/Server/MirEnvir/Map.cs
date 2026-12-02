@@ -577,12 +577,19 @@ namespace Server.MirEnvir
                     monster = (MonsterObject)data[2];
                     front = (Point)data[3];
 
-                    if (monster.Master == null || monster.Master.Dead) break;
+                    if (monster.Master == null || monster.Master.Dead)
+                    {
+                        break;
+                    }
 
                     if (ValidPoint(front))
+                    {
                         monster.Spawn(this, front);
+                    }
                     else
+                    {
                         monster.Spawn(player.CurrentMap, player.CurrentLocation);
+                    }
 
                     monster.Master.Pets.Add(monster);
                     break;

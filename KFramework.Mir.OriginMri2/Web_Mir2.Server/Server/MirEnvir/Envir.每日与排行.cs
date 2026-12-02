@@ -264,7 +264,7 @@ namespace Server.MirEnvir
             con.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_PlayerInspect
             {
                 Name = player.Name,
-                EquipmentWritable = System.Linq.Enumerable.Select(player.Equipment, ProtoBridge.ToProtoUserItem),
+                EquipmentWritable = ProtoBatch.From(player.Equipment, ProtoBridge.ToProtoUserItem),
                 GuildName = guildname,
                 GuildRank = guildrank,
                 Hair = player.Hair,

@@ -648,17 +648,17 @@ namespace Server.MirDatabase
             writer.Write(SExp);
         }
 
-        public SelectInfo ToSelectInfo()
+        public global::Web_Mir2.Shared.Protocol.PSelectInfo ToSelectInfo()
         {
-            return new SelectInfo
-                {
-                    Index = Index,
-                    Name = Name,
-                    Level = Level,
-                    Class = Class,
-                    Gender = Gender,
-                    LastAccess = LastLogoutDate
-                };
+            return new global::Web_Mir2.Shared.Protocol.PSelectInfo
+            {
+                Index = Index,
+                Name = Name,
+                Level = Level,
+                Class = (int)Class,
+                Gender = (int)Gender,
+                LastAccess = LastLogoutDate.ToBinary()
+            };
         }
 
         public bool CheckHasIntelligentCreature(IntelligentCreatureType petType)

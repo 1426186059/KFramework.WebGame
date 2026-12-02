@@ -62,7 +62,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_LoginSuccess : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.LoginSuccess;
-        public System.Collections.Generic.IEnumerable<PSelectInfo> CharactersWritable { set => Characters.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PSelectInfo> CharactersWritable { set { Characters.Clear(); Characters.AddRange(value); } }
     }
 
     public sealed partial class sc_NewCharacter : global::Packet
@@ -123,18 +123,18 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_UserInformation : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.UserInformation;
-        public System.Collections.Generic.IEnumerable<PUserItemSlot> InventoryWritable { set => Inventory.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<PUserItemSlot> EquipmentWritable { set => Equipment.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<PUserItemSlot> QuestInventoryWritable { set => QuestInventory.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<PClientMagic> MagicsWritable { set => Magics.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<PClientIntelligentCreature> IntelligentCreaturesWritable { set => IntelligentCreatures.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PUserItemSlot> InventoryWritable { set { Inventory.Clear(); Inventory.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<PUserItemSlot> EquipmentWritable { set { Equipment.Clear(); Equipment.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<PUserItemSlot> QuestInventoryWritable { set { QuestInventory.Clear(); QuestInventory.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<PClientMagic> MagicsWritable { set { Magics.Clear(); Magics.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<PClientIntelligentCreature> IntelligentCreaturesWritable { set { IntelligentCreatures.Clear(); IntelligentCreatures.AddRange(value); } }
     }
 
     public sealed partial class sc_UserSlotsRefresh : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.UserSlotsRefresh;
-        public System.Collections.Generic.IEnumerable<PUserItemSlot> InventoryWritable { set => Inventory.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<PUserItemSlot> EquipmentWritable { set => Equipment.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PUserItemSlot> InventoryWritable { set { Inventory.Clear(); Inventory.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<PUserItemSlot> EquipmentWritable { set { Equipment.Clear(); Equipment.AddRange(value); } }
     }
 
     public sealed partial class sc_UserLocation : global::Packet
@@ -146,8 +146,8 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_ObjectPlayer : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.ObjectPlayer;
-        public System.Collections.Generic.IEnumerable<int> BuffsWritable { set => Buffs.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<PUserItemSlot> EquipmentWritable { set => Equipment.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<int> BuffsWritable { set { Buffs.Clear(); Buffs.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<PUserItemSlot> EquipmentWritable { set { Equipment.Clear(); Equipment.AddRange(value); } }
     }
 
     public sealed partial class sc_ObjectRemove : global::Packet
@@ -185,7 +185,7 @@ namespace Web_Mir2.Shared.Protocol
     {
         public override short Index => (short)global::ServerPacketIds.RefreshInventory;
         public override bool Observable => false;
-        public System.Collections.Generic.IEnumerable<PUserItemSlot> InventoryWritable { set => Inventory.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PUserItemSlot> InventoryWritable { set { Inventory.Clear(); Inventory.AddRange(value); } }
     }
 
     public sealed partial class sc_NewChatItem : global::Packet
@@ -287,7 +287,7 @@ namespace Web_Mir2.Shared.Protocol
     {
         public override short Index => (short)global::ServerPacketIds.PlayerInspect;
         public override bool Observable => false;
-        public System.Collections.Generic.IEnumerable<PUserItem> EquipmentWritable { set => Equipment.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PUserItem> EquipmentWritable { set { Equipment.Clear(); Equipment.AddRange(value); } }
     }
 
     public sealed partial class sc_MarriageRequest : global::Packet
@@ -323,7 +323,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_TradeItem : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.TradeItem;
-        public System.Collections.Generic.IEnumerable<PUserItemSlot> TradeItemsWritable { set => TradeItems.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PUserItemSlot> TradeItemsWritable { set { TradeItems.Clear(); TradeItems.AddRange(value); } }
     }
 
     public sealed partial class sc_TradeConfirm : global::Packet
@@ -340,7 +340,7 @@ namespace Web_Mir2.Shared.Protocol
     {
         public override short Index => (short)global::ServerPacketIds.LogOutSuccess;
         public override bool Observable => false;
-        public System.Collections.Generic.IEnumerable<PSelectInfo> CharactersWritable { set => Characters.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PSelectInfo> CharactersWritable { set { Characters.Clear(); Characters.AddRange(value); } }
     }
 
     public sealed partial class sc_LogOutFailed : global::Packet
@@ -419,7 +419,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_ObjectMonster : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.ObjectMonster;
-        public System.Collections.Generic.IEnumerable<int> BuffsWritable { set => Buffs.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<int> BuffsWritable { set { Buffs.Clear(); Buffs.AddRange(value); } }
     }
 
     public sealed partial class sc_ObjectAttack : global::Packet
@@ -510,13 +510,13 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_ObjectNPC : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.ObjectNpc;
-        public System.Collections.Generic.IEnumerable<int> QuestIDsWritable { set => QuestIDs.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<int> QuestIDsWritable { set { QuestIDs.Clear(); QuestIDs.AddRange(value); } }
     }
 
     public sealed partial class sc_NPCResponse : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.NPCResponse;
-        public System.Collections.Generic.IEnumerable<string> PageWritable { set => Page.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<string> PageWritable { set { Page.Clear(); Page.AddRange(value); } }
     }
 
     public sealed partial class sc_ObjectHide : global::Packet
@@ -562,9 +562,9 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_NPCGoods : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.NPCGoods;
-        public System.Collections.Generic.IEnumerable<PUserItem> ListWritable { set => List.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<int> CurrencyTypesWritable { set => CurrencyTypes.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<uint> PricesWritable { set => Prices.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PUserItem> ListWritable { set { List.Clear(); List.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<int> CurrencyTypesWritable { set { CurrencyTypes.Clear(); CurrencyTypes.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<uint> PricesWritable { set { Prices.Clear(); Prices.AddRange(value); } }
     }
 
     public sealed partial class sc_NPCSell : global::Packet
@@ -650,7 +650,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_Magic : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.Magic;
-        public System.Collections.Generic.IEnumerable<uint> SecondaryTargetIDsWritable { set => SecondaryTargetIDs.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<uint> SecondaryTargetIDsWritable { set { SecondaryTargetIDs.Clear(); SecondaryTargetIDs.AddRange(value); } }
     }
 
     public sealed partial class sc_MagicDelay : global::Packet
@@ -666,7 +666,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_ObjectMagic : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.ObjectMagic;
-        public System.Collections.Generic.IEnumerable<uint> SecondaryTargetIDsWritable { set => SecondaryTargetIDs.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<uint> SecondaryTargetIDsWritable { set { SecondaryTargetIDs.Clear(); SecondaryTargetIDs.AddRange(value); } }
     }
 
     public sealed partial class sc_ObjectEffect : global::Packet
@@ -702,7 +702,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_UserStorage : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.UserStorage;
-        public System.Collections.Generic.IEnumerable<PUserItemSlot> StorageWritable { set => Storage.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PUserItemSlot> StorageWritable { set { Storage.Clear(); Storage.AddRange(value); } }
     }
 
     public sealed partial class sc_SwitchGroup : global::Packet
@@ -843,20 +843,20 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_NPCMarket : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.NPCMarket;
-        public System.Collections.Generic.IEnumerable<PClientAuction> ListingsWritable { set => Listings.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PClientAuction> ListingsWritable { set { Listings.Clear(); Listings.AddRange(value); } }
     }
 
     public sealed partial class sc_NPCMarketPage : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.NPCMarketPage;
-        public System.Collections.Generic.IEnumerable<PClientAuction> ListingsWritable { set => Listings.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PClientAuction> ListingsWritable { set { Listings.Clear(); Listings.AddRange(value); } }
     }
 
     public sealed partial class sc_GuildTerritoryPage : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.GuildTerritoryPage;
         public int length { get => Length; set => Length = value; }
-        public System.Collections.Generic.IEnumerable<PClientGTMap> ListingsWritable { set => Listings.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PClientGTMap> ListingsWritable { set { Listings.Clear(); Listings.AddRange(value); } }
     }
 
     public sealed partial class sc_ConsignItem : global::Packet
@@ -903,13 +903,13 @@ namespace Web_Mir2.Shared.Protocol
     {
         public override short Index => (short)global::ServerPacketIds.GuildNoticeChange;
         public int update { get => Update; set => Update = value; }
-        public System.Collections.Generic.IEnumerable<string> noticeWritable { set => Notice.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<string> noticeWritable { set { Notice.Clear(); Notice.AddRange(value); } }
     }
 
     public sealed partial class sc_GuildMemberChange : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.GuildMemberChange;
-        public System.Collections.Generic.IEnumerable<PGuildRank> RanksWritable { set => Ranks.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PGuildRank> RanksWritable { set { Ranks.Clear(); Ranks.AddRange(value); } }
     }
 
     public sealed partial class sc_GuildStatus : global::Packet
@@ -945,7 +945,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_GuildStorageList : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.GuildStorageList;
-        public System.Collections.Generic.IEnumerable<PGuildStorageItem> ItemsWritable { set => Items.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PGuildStorageItem> ItemsWritable { set { Items.Clear(); Items.AddRange(value); } }
     }
 
     public sealed partial class sc_GuildRequestWar : global::Packet
@@ -991,7 +991,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_ChangeQuest : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.ChangeQuest;
-        public System.Collections.Generic.IEnumerable<int> CompletedQuestsWritable { set => CompletedQuests.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<int> CompletedQuestsWritable { set { CompletedQuests.Clear(); CompletedQuests.AddRange(value); } }
     }
 
     public sealed partial class sc_TrackQuest : global::Packet
@@ -1002,7 +1002,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_CompleteQuest : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.CompleteQuest;
-        public System.Collections.Generic.IEnumerable<int> CompletedQuestsWritable { set => CompletedQuests.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<int> CompletedQuestsWritable { set { CompletedQuests.Clear(); CompletedQuests.AddRange(value); } }
     }
 
     public sealed partial class sc_ShareQuest : global::Packet
@@ -1150,7 +1150,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_ReceiveMail : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.ReceiveMail;
-        public System.Collections.Generic.IEnumerable<PClientMail> MailWritable { set => Mail.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PClientMail> MailWritable { set { Mail.Clear(); Mail.AddRange(value); } }
     }
 
     public sealed partial class sc_MailLockedItem : global::Packet
@@ -1196,7 +1196,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_UpdateIntelligentCreatureList : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.UpdateIntelligentCreatureList;
-        public System.Collections.Generic.IEnumerable<PClientIntelligentCreature> CreatureListWritable { set => CreatureList.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PClientIntelligentCreature> CreatureListWritable { set { CreatureList.Clear(); CreatureList.AddRange(value); } }
     }
 
     public sealed partial class sc_IntelligentCreatureEnableRename : global::Packet
@@ -1212,20 +1212,20 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_NPCPearlGoods : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.NPCPearlGoods;
-        public System.Collections.Generic.IEnumerable<PUserItem> ListWritable { set => List.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PUserItem> ListWritable { set { List.Clear(); List.AddRange(value); } }
     }
 
     public sealed partial class sc_FriendUpdate : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.FriendUpdate;
-        public System.Collections.Generic.IEnumerable<PClientFriend> FriendsWritable { set => Friends.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PClientFriend> FriendsWritable { set { Friends.Clear(); Friends.AddRange(value); } }
     }
 
     public sealed partial class sc_GuildBuffList : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.GuildBuffList;
-        public System.Collections.Generic.IEnumerable<PGuildBuff> ActiveBuffsWritable { set => ActiveBuffs.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<PGuildBuffInfo> GuildBuffsWritable { set => GuildBuffs.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PGuildBuff> ActiveBuffsWritable { set { ActiveBuffs.Clear(); ActiveBuffs.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<PGuildBuffInfo> GuildBuffsWritable { set { GuildBuffs.Clear(); GuildBuffs.AddRange(value); } }
     }
 
     public sealed partial class sc_LoverUpdate : global::Packet
@@ -1247,8 +1247,8 @@ namespace Web_Mir2.Shared.Protocol
     {
         public override short Index => (short)global::ServerPacketIds.Rankings;
         public override bool Observable => false;
-        public System.Collections.Generic.IEnumerable<PRankCharacterInfo> ListingDetailsWritable { set => ListingDetails.AddRange(value); }
-        public System.Collections.Generic.IEnumerable<long> ListingsWritable { set => Listings.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PRankCharacterInfo> ListingDetailsWritable { set { ListingDetails.Clear(); ListingDetails.AddRange(value); } }
+        public System.Collections.Generic.IEnumerable<long> ListingsWritable { set { Listings.Clear(); Listings.AddRange(value); } }
     }
 
     public sealed partial class sc_Opendoor : global::Packet
@@ -1259,7 +1259,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_GetRentedItems : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.GetRentedItems;
-        public System.Collections.Generic.IEnumerable<PItemRentalInformation> RentedItemsWritable { set => RentedItems.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PItemRentalInformation> RentedItemsWritable { set { RentedItems.Clear(); RentedItems.AddRange(value); } }
     }
 
     public sealed partial class sc_ItemRentalRequest : global::Packet
@@ -1445,7 +1445,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class cs_Chat : global::Packet
     {
         public override short Index => (short)global::ClientPacketIds.Chat;
-        public System.Collections.Generic.IEnumerable<PChatItem> LinkedItemsWritable { set => LinkedItems.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<PChatItem> LinkedItemsWritable { set { LinkedItems.Clear(); LinkedItems.AddRange(value); } }
     }
 
     public sealed partial class cs_GMCommand : global::Packet
@@ -1611,7 +1611,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class cs_CraftItem : global::Packet
     {
         public override short Index => (short)global::ClientPacketIds.CraftItem;
-        public System.Collections.Generic.IEnumerable<int> SlotsWritable { set => Slots.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<int> SlotsWritable { set { Slots.Clear(); Slots.AddRange(value); } }
     }
 
     public sealed partial class cs_RepairItem : global::Packet
@@ -1823,7 +1823,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class cs_EditGuildNotice : global::Packet
     {
         public override short Index => (short)global::ClientPacketIds.EditGuildNotice;
-        public System.Collections.Generic.IEnumerable<string> noticeWritable { set => Notice.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<string> noticeWritable { set { Notice.Clear(); Notice.AddRange(value); } }
     }
 
     public sealed partial class cs_GuildInvite : global::Packet
@@ -1944,7 +1944,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class cs_SendMail : global::Packet
     {
         public override short Index => (short)global::ClientPacketIds.SendMail;
-        public System.Collections.Generic.IEnumerable<ulong> ItemsIdxWritable { set => ItemsIdx.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<ulong> ItemsIdxWritable { set { ItemsIdx.Clear(); ItemsIdx.AddRange(value); } }
     }
 
     public sealed partial class cs_ReadMail : global::Packet
@@ -1975,7 +1975,7 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class cs_MailCost : global::Packet
     {
         public override short Index => (short)global::ClientPacketIds.MailCost;
-        public System.Collections.Generic.IEnumerable<ulong> ItemsIdxWritable { set => ItemsIdx.AddRange(value); }
+        public System.Collections.Generic.IEnumerable<ulong> ItemsIdxWritable { set { ItemsIdx.Clear(); ItemsIdx.AddRange(value); } }
     }
 
     public sealed partial class cs_RequestIntelligentCreatureUpdates : global::Packet

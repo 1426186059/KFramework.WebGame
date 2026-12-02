@@ -82,7 +82,7 @@ namespace Server.MirObjects
                 }
             }
 
-            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_FriendUpdate { FriendsWritable = System.Linq.Enumerable.Select(friends , ProtoBridge.ToProtoClientFriend)});
+            Enqueue(new global::Web_Mir2.Shared.Protocol.sc_FriendUpdate { FriendsWritable = ProtoBatch.From(friends , ProtoBridge.ToProtoClientFriend)});
         }
 
         #endregion

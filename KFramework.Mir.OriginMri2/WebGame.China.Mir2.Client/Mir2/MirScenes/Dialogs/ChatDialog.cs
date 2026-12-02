@@ -262,7 +262,7 @@ namespace Client.MirScenes.Dialogs
                 Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_Chat
                 {
                     Message = msg,
-                    LinkedItemsWritable = System.Linq.Enumerable.Select(LinkedItems, ProtoBridge.ToProtoChatItem),
+                    LinkedItemsWritable = ProtoBatch.From(LinkedItems, ProtoBridge.ToProtoChatItem),
                     Type = (int)(type),
                     PrivateChatTargetId = targetId,
                 });
