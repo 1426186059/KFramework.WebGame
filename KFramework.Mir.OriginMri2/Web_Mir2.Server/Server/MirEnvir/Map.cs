@@ -571,6 +571,21 @@ namespace Server.MirEnvir
                 case Spell.召唤骷髅: // 召唤骷髅
                 case Spell.召唤神兽: // 召唤神兽
                 case Spell.召唤骨龙: // 召唤骨龙
+                    // 召唤兽的 Spawn + Pets.Add 在此完成（施法端 HumanObject.SummonXxx 故意没 Pets.Add）。
+                    // 这里原本是空 case，fall-through 到下面冰咆哮的 (int)data[2]，
+                    // 把 MonsterObject 强转成 int 导致服务端崩溃。
+                    monster = (MonsterObject)data[2];
+                    front = (Point)data[3];
+
+                    if (monster.Master == null || monster.Master.Dead) break;
+
+                    if (ValidPoint(front))
+                        monster.Spawn(this, front);
+                    else
+                        monster.Spawn(player.CurrentMap, player.CurrentLocation);
+
+                    monster.Master.Pets.Add(monster);
+                    break;
                 #endregion
 
                 #region FireBang, IceStorm
