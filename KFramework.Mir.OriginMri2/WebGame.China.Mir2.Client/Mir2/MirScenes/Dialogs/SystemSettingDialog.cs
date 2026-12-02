@@ -25,7 +25,7 @@ namespace Client.MirScenes.Dialogs
 
         // 页签：与背包右侧竖排页签同款（com_btn_page0/1），间隔 70px。
         private const int TabX = 780;
-        private const int TabFirstY = 50;
+        private const int TabFirstY = 70;
         private const int TabStepY = 70;
 
         private static readonly string[] PageNames = { "设置", "保护", "战斗", "拾取", "快捷" };
@@ -56,7 +56,7 @@ namespace Client.MirScenes.Dialogs
             var closeButton = new MirButton
             {
                 Parent = this,
-                Location = new Point(780, 8),
+                Location = new Point(780, 10),
                 Size = new Size(28, 28),
                 Sound = SoundList.ButtonA,
                 AtlasNameKey = "y_common-sheet#com_btn_close0",
