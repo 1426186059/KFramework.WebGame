@@ -13,8 +13,9 @@ namespace Client.MirScenes
     {
         private void GainedQuestItem(global::Web_Mir2.Shared.Protocol.sc_GainedQuestItem p)
         {
-            Bind(ProtoBridge.FromProtoUserItem(p.Item));
-            AddQuestItem(ProtoBridge.FromProtoUserItem(p.Item));
+            UserItem item = ProtoBridge.FromProtoUserItem(p.Item);
+            Bind(item);
+            AddQuestItem(item);
         }
 
         private void GainedGold(global::Web_Mir2.Shared.Protocol.sc_GainedGold p)

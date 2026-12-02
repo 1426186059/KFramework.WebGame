@@ -749,7 +749,8 @@ namespace Client.MirScenes
 
         private void RefreshItem(global::Web_Mir2.Shared.Protocol.sc_RefreshItem p)
         {
-            Bind(ProtoBridge.FromProtoUserItem(p.Item));
+            UserItem item = ProtoBridge.FromProtoUserItem(p.Item);
+            Bind(item);
 
             if (SelectedCell != null && SelectedCell.Item.UniqueID == p.Item.UniqueID)
                 SelectedCell = null;
@@ -757,14 +758,14 @@ namespace Client.MirScenes
             if (HoverItem != null && HoverItem.UniqueID == p.Item.UniqueID)
             {
                 DisposeItemLabel();
-                CreateItemLabel(ProtoBridge.FromProtoUserItem(p.Item));
+                CreateItemLabel(item);
             }
 
             for (int i = 0; i < User.Inventory.Length; i++)
             {
                 if (User.Inventory[i] != null && User.Inventory[i].UniqueID == p.Item.UniqueID)
                 {
-                    User.Inventory[i] = ProtoBridge.FromProtoUserItem(p.Item);
+                    User.Inventory[i] = item;
                     User.RefreshStats();
                     return;
                 }
@@ -774,7 +775,7 @@ namespace Client.MirScenes
             {
                 if (User.Equipment[i] != null && User.Equipment[i].UniqueID == p.Item.UniqueID)
                 {
-                    User.Equipment[i] = ProtoBridge.FromProtoUserItem(p.Item);
+                    User.Equipment[i] = item;
                     User.RefreshStats();
                     return;
                 }

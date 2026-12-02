@@ -255,21 +255,21 @@ namespace Client.MirControls
         {
             if (GameScene.ChatItemList.Any(x => x.UniqueID == p.Item.UniqueID)) return;
 
-            GameScene.Bind(ProtoBridge.FromProtoUserItem(p.Item));
-            GameScene.ChatItemList.Add(ProtoBridge.FromProtoUserItem(p.Item));
+            var item = ProtoBridge.FromProtoUserItem(p.Item);
+            GameScene.Bind(item);
+            GameScene.ChatItemList.Add(item);
         }
 
         private void NewRecipeInfo(global::Web_Mir2.Shared.Protocol.sc_NewRecipeInfo info)
         {
-            GameScene.RecipeInfoList.Add(ProtoBridge.FromProtoClientRecipeInfo(info.Info));
+            // FromProtoClientRecipeInfo 内部已把 Item/Tools/Ingredients 转成 UserItem；
+            // 必须 Bind 这些同一个对象，否则列表里的 UserItem.Info 为 null。
+            var recipe = ProtoBridge.FromProtoClientRecipeInfo(info.Info);
+            GameScene.RecipeInfoList.Add(recipe);
 
-            GameScene.Bind(ProtoBridge.FromProtoUserItem(info.Info.Item));
-
-            for (int j = 0; j < info.Info.Tools.Count; j++)
-                GameScene.Bind(ProtoBridge.FromProtoUserItem(info.Info.Tools[j]));
-
-            for (int j = 0; j < info.Info.Ingredients.Count; j++)
-                GameScene.Bind(ProtoBridge.FromProtoUserItem(info.Info.Ingredients[j]));
+            GameScene.Bind(recipe.Item);
+            foreach (var tool in recipe.Tools) GameScene.Bind(tool);
+            foreach (var ingredient in recipe.Ingredients) GameScene.Bind(ingredient);
         }
 
         private static void Disconnect(global::Web_Mir2.Shared.Protocol.sc_Disconnect p)

@@ -290,14 +290,17 @@ namespace Client.MirScenes
         }
         private void GainedItem(global::Web_Mir2.Shared.Protocol.sc_GainedItem p)
         {
-            Bind(ProtoBridge.FromProtoUserItem(p.Item));
-            AddItem(ProtoBridge.FromProtoUserItem(p.Item));
+            // proto PUserItem 是纯 DTO，每次 FromProtoUserItem 都生成新对象；
+            // Bind 只给第一个对象填 Info，必须复用同一个 UserItem，否则 AddItem 里 item.Info 为 null。
+            UserItem item = ProtoBridge.FromProtoUserItem(p.Item);
+            Bind(item);
+            AddItem(item);
             User.RefreshStats();
 
             // “获得”亮绿，其余白色（引擎 MirLabel 支持 <color=...> 富文本标签）；固定中文绕过远程语言包
-            OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> {ProtoBridge.FromProtoUserItem(p.Item).FriendlyName} x{p.Item.Count}");
+            OutputMessage($"<color={CommonColor.LimeGreenHex}>获得</color> {item.FriendlyName} x{p.Item.Count}");
 
-            TryShowQuickAction(ProtoBridge.FromProtoUserItem(p.Item));
+            TryShowQuickAction(item);
         }
 
         /// <summary>

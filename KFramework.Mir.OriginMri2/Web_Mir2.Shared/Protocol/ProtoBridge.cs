@@ -1015,6 +1015,12 @@ public static class ProtoBridge
         d.ShopPrice = m.ShopPrice;
         d.Awake = ProtoBridge.FromProtoAwake(m.Awake);
         d.AddedStats = ProtoBridge.FromProtoStats(m.AddedStats);
+#if MIR2_CLIENT
+        // 客户端 UserItem.Info 是查表字段（ItemInfoTable），GetUninitializedObject 不会填充。
+        // 历史上 Info 是计算属性自动查表；proto 迁移后必须在这里主动按 ItemIndex 查表，
+        // 否则所有 FromProtoUserItem 生成的 UserItem.Info 都是 null（AddItem/Bind 后读取崩）。
+        if (ExcelTableMgr.TryGetItem(d.ItemIndex, out var infoTable)) d.Info = infoTable;
+#endif
         return d;
     }
 

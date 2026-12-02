@@ -459,7 +459,8 @@ namespace Client.MirScenes
         }
         private void SplitItem(global::Web_Mir2.Shared.Protocol.sc_SplitItem p)
         {
-            Bind(ProtoBridge.FromProtoUserItem(p.Item));
+            UserItem item = ProtoBridge.FromProtoUserItem(p.Item);
+            Bind(item);
 
             UserItem[] array;
             switch (p.Grid)
@@ -474,24 +475,24 @@ namespace Client.MirScenes
                     return;
             }
 
-            if ((int)p.Grid == (int)MirGridType.Inventory && (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Potion || ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Scroll || ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Amulet || (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Script && ProtoBridge.FromProtoUserItem(p.Item).Info.Effect == 1)))
+            if ((int)p.Grid == (int)MirGridType.Inventory && (item.Info.Type == ItemType.Potion || item.Info.Type == ItemType.Scroll || item.Info.Type == ItemType.Amulet || (item.Info.Type == ItemType.Script && item.Info.Effect == 1)))
             {
-                if (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Potion || ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Scroll || (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Script && ProtoBridge.FromProtoUserItem(p.Item).Info.Effect == 1))
+                if (item.Info.Type == ItemType.Potion || item.Info.Type == ItemType.Scroll || (item.Info.Type == ItemType.Script && item.Info.Effect == 1))
                 {
                     for (int i = 0; i < 4; i++)
                     {
                         if (array[i] != null) continue;
-                        array[i] = ProtoBridge.FromProtoUserItem(p.Item);
+                        array[i] = item;
                         User.RefreshStats();
                         return;
                     }
                 }
-                else if (ProtoBridge.FromProtoUserItem(p.Item).Info.Type == ItemType.Amulet)
+                else if (item.Info.Type == ItemType.Amulet)
                 {
                     for (int i = 4; i < GameScene.User.BeltIdx; i++)
                     {
                         if (array[i] != null) continue;
-                        array[i] = ProtoBridge.FromProtoUserItem(p.Item);
+                        array[i] = item;
                         User.RefreshStats();
                         return;
                     }
@@ -501,7 +502,7 @@ namespace Client.MirScenes
             for (int i = GameScene.User.BeltIdx; i < array.Length; i++)
             {
                 if (array[i] != null) continue;
-                array[i] = ProtoBridge.FromProtoUserItem(p.Item);
+                array[i] = item;
                 User.RefreshStats();
                 return;
             }
@@ -509,7 +510,7 @@ namespace Client.MirScenes
             for (int i = 0; i < GameScene.User.BeltIdx; i++)
             {
                 if (array[i] != null) continue;
-                array[i] = ProtoBridge.FromProtoUserItem(p.Item);
+                array[i] = item;
                 User.RefreshStats();
                 return;
             }
