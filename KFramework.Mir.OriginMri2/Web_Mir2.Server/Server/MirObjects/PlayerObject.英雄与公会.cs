@@ -761,18 +761,16 @@ namespace Server.MirObjects
         {
             if (Dead) return;
 
-            List<ClientGTMap> tempList = new List<ClientGTMap>();
+            global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage territoryPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage { length = Envir.GTMapList.Count };
 
             if (page < 0) return;
 
             var max = Math.Min(Envir.GTMapList.Count, (page + 1) * 7);
             for (int i = page * 7; i < max; i++)
             {
-                tempList.Add(Envir.GTMapList[i].ToClientGTMap());
+                territoryPacket.Listings.Add(Envir.GTMapList[i].ToClientGTMap());
             }
 
-            global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage territoryPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage { length = Envir.GTMapList.Count };
-            ProtoBatch.CopyClientGTMap(territoryPacket.Listings, tempList);
             Enqueue(territoryPacket);
         }
 

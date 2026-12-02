@@ -12,8 +12,8 @@ namespace Client.MirScenes.Dialogs
         public MirButton AddButton, RemoveButton, MemoButton, EmailButton, WhisperButton;
         public FriendRow[] Rows = new FriendRow[12];
 
-        public List<ClientFriend> Friends = new List<ClientFriend>();
-        private ClientFriend SelectedFriend = null;
+        public List<global::Web_Mir2.Shared.Protocol.PClientFriend> Friends = new List<global::Web_Mir2.Shared.Protocol.PClientFriend>();
+        private global::Web_Mir2.Shared.Protocol.PClientFriend SelectedFriend = null;
         private bool _tempBlockedTab = false;
         private bool _blockedTab = false;
 
@@ -283,7 +283,7 @@ namespace Client.MirScenes.Dialogs
                 Rows[i] = null;
             }
 
-            List<ClientFriend> filteredFriends = new List<ClientFriend>();
+            List<global::Web_Mir2.Shared.Protocol.PClientFriend> filteredFriends = new List<global::Web_Mir2.Shared.Protocol.PClientFriend>();
 
             if (_blockedTab)
                 filteredFriends = Friends.Where(e => e.Blocked).ToList();
@@ -392,7 +392,7 @@ namespace Client.MirScenes.Dialogs
     }
     public sealed class FriendRow : MirControl
     {
-        public ClientFriend Friend;
+        public global::Web_Mir2.Shared.Protocol.PClientFriend Friend;
         public MirLabel NameLabel, OnlineLabel;
 
         public bool Selected = false;
@@ -477,7 +477,7 @@ namespace Client.MirScenes.Dialogs
         public MirTextBox MemoTextBox;
         public MirButton CloseButton, OKButton, CancelButton;
 
-        public ClientFriend Friend;
+        public global::Web_Mir2.Shared.Protocol.PClientFriend Friend;
 
         public MemoDialog()
         {

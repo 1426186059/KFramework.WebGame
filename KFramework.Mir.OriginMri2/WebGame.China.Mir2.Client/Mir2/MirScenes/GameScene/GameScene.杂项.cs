@@ -152,7 +152,7 @@ namespace Client.MirScenes
             MailLabel.Size = new Size(Math.Max(MailLabel.Size.Width, openedLabel.DisplayRectangle.Right + 4),
             Math.Max(MailLabel.Size.Height, openedLabel.DisplayRectangle.Bottom));
         }
-        public void CreateMemoLabel(ClientFriend friend)
+        public void CreateMemoLabel(global::Web_Mir2.Shared.Protocol.PClientFriend friend)
         {
             if (friend == null)
             {

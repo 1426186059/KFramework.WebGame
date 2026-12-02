@@ -219,13 +219,6 @@ namespace Server
             form.ShowDialog();
         }
 
-        private void balanceToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            BalanceConfigForm form = new BalanceConfigForm();
-
-            form.ShowDialog();
-        }
-
         private void GlobalMessageButton_Click(object sender, EventArgs e)
         {
             if (GlobalMessageTextBox.Text.Length < 1) return;

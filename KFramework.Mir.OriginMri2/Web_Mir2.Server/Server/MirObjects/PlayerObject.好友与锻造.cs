@@ -72,18 +72,17 @@ namespace Server.MirObjects
 
         public void GetFriends()
         {
-            List<ClientFriend> friends = new List<ClientFriend>();
+            global::Web_Mir2.Shared.Protocol.sc_FriendUpdate friendPacket = new global::Web_Mir2.Shared.Protocol.sc_FriendUpdate();
+            friendPacket.Friends.Clear();
 
             foreach (FriendInfo friend in Info.Friends)
             {
                 if (friend.Info != null)
                 {
-                    friends.Add(friend.CreateClientFriend());
+                    friendPacket.Friends.Add(friend.CreateClientFriend());
                 }
             }
 
-            global::Web_Mir2.Shared.Protocol.sc_FriendUpdate friendPacket = new global::Web_Mir2.Shared.Protocol.sc_FriendUpdate();
-            ProtoBatch.CopyClientFriend(friendPacket.Friends, friends);
             Enqueue(friendPacket);
         }
 

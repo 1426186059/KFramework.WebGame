@@ -2,6 +2,7 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirScenes;
 using SlimDX.Direct3D9;
+using Web_Mir2.Shared.Protocol;
 using WebGame.Mir2.MonoGame.Client;
 namespace Client.MirControls
 {

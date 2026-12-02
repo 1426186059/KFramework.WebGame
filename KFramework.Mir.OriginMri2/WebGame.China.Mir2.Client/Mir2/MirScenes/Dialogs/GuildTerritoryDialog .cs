@@ -76,7 +76,7 @@ namespace Client.MirScenes.Dialogs
     public sealed class GuildTerritoryDialog : MirImageControl
     {
 
-        public List<ClientGTMap> GTMapList = new List<ClientGTMap>();
+        public List<global::Web_Mir2.Shared.Protocol.PClientGTMap> GTMapList = new List<global::Web_Mir2.Shared.Protocol.PClientGTMap>();
         public List<GTRow> GTRowList = new List<GTRow>();
         public int Page = 0, Lenght = 0;
         public MirButton BuyButton;
@@ -321,14 +321,22 @@ namespace Client.MirScenes.Dialogs
                         gtRow.OwnerName.Text += LanguageMgr.Get("AndPlaceholder", gtMap.Leader2);
 
                     if (gtMap.Owner != LanguageMgr.Get("None"))
-                        if (gtMap.begin > 0)
+                    {
+                        if (gtMap.Begin > 0)
+                        {
                             gtRow.Status.Text = LanguageMgr.Get("SalePending");
+                        }
+                        else
+                        {
+                            gtRow.Status.Text = gtMap.Price > 0 ? LanguageMgr.Get("ForSale") : LanguageMgr.Get("Unavailable");
+                        }
+                    }
                     else
-                        gtRow.Status.Text = gtMap.price > 0 ? LanguageMgr.Get("ForSale"): LanguageMgr.Get("Unavailable");
-                    else
+                    {
                         gtRow.Status.Text = LanguageMgr.Get("Available");
+                    }
 
-                    gtRow.Price.Text = gtMap.price.ToString("###,###,##0");
+                    gtRow.Price.Text = gtMap.Price.ToString("###,###,##0");
                 }
                 else
                 {

@@ -118,7 +118,7 @@ namespace Client.MirScenes
 
         private void BaseStatsInfo(global::Web_Mir2.Shared.Protocol.sc_BaseStatsInfo p)
         {
-            User.CoreStats = ProtoBridge.FromProtoBaseStats(p.Stats);
+            User.CoreStats = p.Stats;
             User.RefreshStats();
         }
 
@@ -424,7 +424,7 @@ namespace Client.MirScenes
                 GuildTerritoryDialog.Show();
             }
 
-            GuildTerritoryDialog.GTMapList = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p.Listings, ProtoBridge.FromProtoClientGTMap));
+            GuildTerritoryDialog.GTMapList = new List<global::Web_Mir2.Shared.Protocol.PClientGTMap>(p.Listings);
             GuildTerritoryDialog.Lenght = p.length;
             GuildTerritoryDialog.UpdateInterface();
         }
@@ -882,7 +882,7 @@ namespace Client.MirScenes
 
         private void FriendUpdate(global::Web_Mir2.Shared.Protocol.sc_FriendUpdate p)
         {
-            FriendDialog.Friends = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(p.Friends, ProtoBridge.FromProtoClientFriend));
+            FriendDialog.Friends = new List<global::Web_Mir2.Shared.Protocol.PClientFriend>(p.Friends);
 
             if (FriendDialog.Visible)
                 FriendDialog.Update(false);

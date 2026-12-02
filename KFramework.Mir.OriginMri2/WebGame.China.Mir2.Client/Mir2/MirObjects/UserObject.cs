@@ -26,7 +26,7 @@ namespace Client.MirObjects
 
         public SpecialItemMode ItemMode;
 
-        public BaseStats CoreStats = new BaseStats(0);
+        public global::Web_Mir2.Shared.Protocol.PBaseStats CoreStats = new global::Web_Mir2.Shared.Protocol.PBaseStats();
 
         public virtual BuffDialog GetBuffDialog => GameScene.Scene.BuffsDialog;
 

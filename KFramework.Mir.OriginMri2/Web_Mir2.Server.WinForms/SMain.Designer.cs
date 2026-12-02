@@ -97,7 +97,6 @@ namespace Server
             recipeToolStripMenuItem = new ToolStripMenuItem();
             configToolStripMenuItem1 = new ToolStripMenuItem();
             serverToolStripMenuItem = new ToolStripMenuItem();
-            balanceToolStripMenuItem = new ToolStripMenuItem();
             systemToolStripMenuItem = new ToolStripMenuItem();
             dragonSystemToolStripMenuItem = new ToolStripMenuItem();
             miningToolStripMenuItem = new ToolStripMenuItem();
@@ -603,7 +602,7 @@ namespace Server
             // configToolStripMenuItem1
             // 
             // 精简：Config 只保留 Server/Balance（服务器配置）；System/MonsterTuner/DropBuilder 均为本地数据表编辑入口，移除
-            configToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { serverToolStripMenuItem, balanceToolStripMenuItem });
+            configToolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { serverToolStripMenuItem });
             configToolStripMenuItem1.Name = "configToolStripMenuItem1";
             configToolStripMenuItem1.Size = new Size(55, 20);
             configToolStripMenuItem1.Text = "配置";
@@ -614,14 +613,6 @@ namespace Server
             serverToolStripMenuItem.Size = new Size(152, 22);
             serverToolStripMenuItem.Text = "服务器";
             serverToolStripMenuItem.Click += serverToolStripMenuItem_Click;
-            // 
-            // balanceToolStripMenuItem
-            // 
-            balanceToolStripMenuItem.Name = "balanceToolStripMenuItem";
-            balanceToolStripMenuItem.Size = new Size(152, 22);
-            balanceToolStripMenuItem.Text = "平衡配置";
-            balanceToolStripMenuItem.Click += balanceToolStripMenuItem_Click;
-            // 
             // systemToolStripMenuItem
             // 
             systemToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { dragonSystemToolStripMenuItem, miningToolStripMenuItem, guildsToolStripMenuItem, fishingToolStripMenuItem, mailToolStripMenuItem, goodsToolStripMenuItem, refiningToolStripMenuItem, relationshipToolStripMenuItem, mentorToolStripMenuItem, gemToolStripMenuItem, conquestToolStripMenuItem, respawnsToolStripMenuItem });
@@ -802,7 +793,6 @@ namespace Server
         private ToolStripMenuItem questInfoToolStripMenuItem;
         private ToolStripMenuItem configToolStripMenuItem1;
         private ToolStripMenuItem serverToolStripMenuItem;
-        private ToolStripMenuItem balanceToolStripMenuItem;
         private ToolStripMenuItem systemToolStripMenuItem;
         private ToolStripMenuItem dragonSystemToolStripMenuItem;
         private ToolStripMenuItem guildsToolStripMenuItem;

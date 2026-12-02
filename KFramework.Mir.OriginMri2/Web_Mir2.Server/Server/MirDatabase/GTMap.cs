@@ -50,20 +50,19 @@ namespace Server.Library.MirDatabase
             writer.Write(Begin);
         }
 
-        public ClientGTMap ToClientGTMap()
+        public global::Web_Mir2.Shared.Protocol.PClientGTMap ToClientGTMap()
         {
-            ClientGTMap result = new ClientGTMap
+            return new global::Web_Mir2.Shared.Protocol.PClientGTMap
             {
-                index = Index,
+                Index = Index,
                 Name = Name,
                 Owner = Owner,
                 Leader = Leader,
                 Leader2 = Leader2,
-                price = Price,
-                days = Days,
-                begin = Begin,
+                Price = Price,
+                Days = Days,
+                Begin = Begin,
             };
-            return result;
         }
     }
 }

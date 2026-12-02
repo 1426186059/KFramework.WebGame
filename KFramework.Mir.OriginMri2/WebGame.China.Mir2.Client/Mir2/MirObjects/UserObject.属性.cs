@@ -49,7 +49,7 @@ namespace Client.MirObjects
 
             foreach (var stat in CoreStats.Stats)
             {
-                Stats[stat.Type] = stat.Calculate(Class, Level);
+                Stats[(Stat)stat.Type] = BaseStatCalc.Calculate(stat, Class, Level);
             }
         }
 
@@ -506,7 +506,7 @@ namespace Client.MirObjects
         {
             foreach (var cap in CoreStats.Caps.Values)
             {
-                Stats[cap.Key] = Math.Min(cap.Value, Stats[cap.Key]);
+                Stats[(Stat)cap.Key] = Math.Min(cap.Value, Stats[(Stat)cap.Key]);
             }
 
             Stats[Stat.HP] = Math.Max(0, Stats[Stat.HP]);

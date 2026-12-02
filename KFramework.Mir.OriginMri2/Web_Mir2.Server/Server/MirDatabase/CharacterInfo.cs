@@ -842,9 +842,9 @@ namespace Server.MirDatabase
             writer.Write(Memo);
         }
 
-        public ClientFriend CreateClientFriend()
+        public global::Web_Mir2.Shared.Protocol.PClientFriend CreateClientFriend()
         {
-            return new ClientFriend()
+            return new global::Web_Mir2.Shared.Protocol.PClientFriend
             {
                 Index = Index,
                 Name = Info.Name,
