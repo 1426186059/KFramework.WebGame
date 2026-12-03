@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KFramework.MonoGame;
+using KFramework.MonoGame.Setting;
 using KFramework.MonoGameExtend;
 
 namespace KFramework.Test.Common.Tests.MapImageCompare
@@ -16,12 +17,12 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
 
         private static readonly string[] TileIds = { "4967", "4999" };
 
-        private static readonly (string Name, JSImageBitmapOptionsFlags Flags)[] DecodeModes =
+        private static readonly (string Name, JSEngineSetting.BitmapDecodeFlags Flags)[] DecodeModes =
         {
-            ("default", JSImageBitmapOptionsFlags.None),
-            ("colorSpace=none", JSImageBitmapOptionsFlags.ColorSpaceNone),
-            ("premultiply=none", JSImageBitmapOptionsFlags.PremultiplyNone),
-            ("premultiply", JSImageBitmapOptionsFlags.Premultiply),
+            ("default", JSEngineSetting.BitmapDecodeFlags.None),
+            ("colorSpace=none", JSEngineSetting.BitmapDecodeFlags.ColorSpaceNone),
+            ("premultiply=none", JSEngineSetting.BitmapDecodeFlags.PremultiplyNone),
+            ("premultiply", JSEngineSetting.BitmapDecodeFlags.Premultiply),
         };
         private int _decodeModeIndex;
 
@@ -54,11 +55,22 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
         protected override void DrawBody(SpriteBatch batch, Vector2 origin)
         {
             BeginButtons(68);
+            AddUiButton("解码方案: " + (JSEngineSetting.ImageDecode == JSEngineSetting.ImageDecodeMethod.CreateImageBitmap ? "createImageBitmap" : "img标签") + " [点击切换]",
+                        () =>
+                        {
+                            JSEngineSetting.ImageDecode = JSEngineSetting.ImageDecode == JSEngineSetting.ImageDecodeMethod.CreateImageBitmap
+                                ? JSEngineSetting.ImageDecodeMethod.ImgElement
+                                : JSEngineSetting.ImageDecodeMethod.CreateImageBitmap;
+                            JSEngineSetting.Apply();
+                            _items.Clear();
+                            _ = RunAsync();
+                        });
             AddUiButton("位图选项: " + DecodeModes[_decodeModeIndex].Name + " [点击切换]",
                         () =>
                         {
                             _decodeModeIndex = (_decodeModeIndex + 1) % DecodeModes.Length;
-                            ContentManager.DecodeFlags = DecodeModes[_decodeModeIndex].Flags;
+                            JSEngineSetting.ImageBitmapOptionsFlags = DecodeModes[_decodeModeIndex].Flags;
+                            JSEngineSetting.Apply();
                             _items.Clear();
                             _ = RunAsync();
                         });
@@ -74,7 +86,8 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
             y = DrawItems(batch, x, y, blend);
 
             y += DrawLine(batch, Font,
-                "512×256 原尺寸 1:1 显示。createImageBitmap 选项：" + DecodeModes[_decodeModeIndex].Name +
+                "512×256 原尺寸 1:1 显示。方案：" + (JSEngineSetting.ImageDecode == JSEngineSetting.ImageDecodeMethod.CreateImageBitmap ? "createImageBitmap(Worker)" : "img标签(主线程)") +
+                "；位图选项：" + DecodeModes[_decodeModeIndex].Name +
                 "；混合：" + BlendModes[_blendIndex].Name + "。切选项会重新加载。",
                 new Vector2(x, y + 8f), new Color(150, 165, 195));
         }
