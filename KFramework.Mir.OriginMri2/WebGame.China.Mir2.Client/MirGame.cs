@@ -17,6 +17,11 @@ namespace WebGame.Mir2.MonoGame.Client
         {
             IsFixedTimeStep = false;
             Components.Add(new KEngineComponent(this));
+
+            // 引擎全局设置：createImageBitmap 跳过浏览器色彩空间转换（更接近原始传奇 Egret 的解码表现）。
+            // 必须在加载任何纹理之前下发到 TS 全局。
+            JSEngineSetting.ImageBitmapOptionsFlags = JSEngineSetting.BitmapDecodeFlags.ColorSpaceNone;
+            JSEngineSetting.Apply();
         }
 
         protected override void Initialize()
@@ -29,11 +34,6 @@ namespace WebGame.Mir2.MonoGame.Client
 
         protected override async Task LoadContentAsync()
         {
-            // 引擎全局设置：createImageBitmap 跳过浏览器色彩空间转换（更接近原始传奇 Egret 的解码表现）。
-            // 必须在加载任何纹理之前下发到 TS 全局。
-            JSEngineSetting.ImageBitmapOptionsFlags = JSEngineSetting.BitmapDecodeFlags.ColorSpaceNone;
-            JSEngineSetting.Apply();
-
             // CMain 的初始化与主循环已收敛到 KMainScene（场景加载时自动 InitAsync）。
             await KSceneMgr.SetMainSceneAsync(new KMainScene()).ConfigureAwait(false);
         }
