@@ -1,12 +1,11 @@
 // 【依赖 C#】由 KFramework.MonoGame.JSBind_Texture 经 [JSImport(module: "texture")] 调用（含 KTX2/Basis 转码）；产物 texture.js 由 SyncJsEngine 复制。
 import { sharedBytesOf } from './custom_data_byte_cache.js';
 import { assert } from './cusotm_func.js';
+import { getBitmapDecodeFlags, getImageDecodeMethod } from './JSEngineSetting.js';
+import { callWorker } from './JSEngineWorker.js';
+import { mimeFromBytes } from './texture_codec.js';
 // 取图像源字节：优先【零拷贝】拿共享托管内存的视图；拿不到才退回 slice() 拷一份。
-//
-// 为什么这里敢用共享视图：new Blob(...) 是【同步读取】的 —— 数据在 Blob 构造函数返回前
-// 就已固化成 Blob 自己的字节，之后 await createImageBitmap(blob) 用的是那份，
-// 与共享视图此后是否失效无关。于是全程只拷一遍（Blob 那次）；
-// 若退回 slice()，就变成"先把视图拷成副本 + Blob 再拷一遍"，白多一次几 MB 的 memcpy。
+// 注意：视图只用于主线程读取并复制成独立 ArrayBuffer 传给 Worker；绝不 transfer 共享的 WASM 内存。
 function sourceBytes(view) {
     const shared = sharedBytesOf(view);
     if (shared)
@@ -14,67 +13,66 @@ function sourceBytes(view) {
     const sliced = view.slice();
     return new Uint8Array(sliced.buffer, sliced.byteOffset, sliced.byteLength);
 }
-// 从 magic 字节推断图像 MIME 类型。
-// 关键：createImageBitmap 对「无 type 的 Blob」在部分浏览器（尤其 WebP）无法嗅探而抛异常，
-// 显式设置 type 可保证解码成功；若真失败，catch 会打印真实异常（不再静默 return）。
-function mimeFromBytes(b) {
-    if (b.length >= 8 &&
-        b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47 &&
-        b[4] === 0x0D && b[5] === 0x0A && b[6] === 0x1A && b[7] === 0x0A) {
-        return 'image/png';
-    }
-    if (b.length >= 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) {
-        return 'image/jpeg';
-    }
-    if (b.length >= 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
-        b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) {
-        return 'image/webp';
-    }
-    if (b.length >= 6 &&
-        b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 &&
-        b[3] === 0x38 && (b[4] === 0x37 || b[4] === 0x39) && b[5] === 0x61) {
-        return 'image/gif';
-    }
-    if (b.length >= 2 && b[0] === 0x42 && b[1] === 0x4D) {
-        return 'image/bmp';
-    }
-    // TIFF：小端 "II*\0" 或大端 "MM\0*"
-    if (b.length >= 4 &&
-        ((b[0] === 0x49 && b[1] === 0x49 && b[2] === 0x2A && b[3] === 0x00) ||
-            (b[0] === 0x4D && b[1] === 0x4D && b[2] === 0x00 && b[3] === 0x2A))) {
-        return 'image/tiff';
-    }
-    return '';
-}
 // 未知尺寸解码的像素缓存：decodeImageToRgbaAsync1 按 token 入缓存，getImageData(token) 取回后清空。
-// 用 Map + token 取代单例 _lastDecoded：主线程里多个瓦片 async 解码会交错，单例会被互相覆盖/提前取空，
-// 导致部分 getImageData 落空（"未知尺寸"）。每请求一个 token，彻底并发安全。
+// 用 Map + token 取代单例 _lastDecoded：主线程里多个瓦片 async 解码会交错（await createImageBitmap 让出后，
+// 其他瓦片的 decode 续体可能先写入/取走单例），单例会被互相覆盖或提前取空，导致部分 getImageData 落空
+// （"未知尺寸"）。每请求一个 token，彻底并发安全。
 const _decodeCache = new Map();
-// 纹理解码：借浏览器原生解码器把图像字节（PNG / WebP 等）解码为 RGBA8。
-// 因 WASM 无托管 WebP 解码器，统一走 createImageBitmap（浏览器原生，覆盖 Png / Webp）。
-// bytes 走 ArraySegment + MemoryView：C# 侧跨界（await createImageBitmap）时不再整块拷贝（理由见 JSBind_Texture 的注释）。
+// <img> 标签 + img.decode() 方案（方法 1）：Worker 无 DOM/Image，只能在主线程执行。
+// 复用一张 canvas 做 drawImage + getImageData，占 CPU 的回读仍是同步的。
+let _imgCanvas = null;
+let _imgCtx = null;
+async function decodeViaImgElement(owned) {
+    const blob = new Blob([owned], { type: mimeFromBytes(owned) });
+    const url = URL.createObjectURL(blob);
+    try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const w = img.naturalWidth, h = img.naturalHeight;
+        if (!_imgCanvas) {
+            _imgCanvas = document.createElement('canvas');
+            _imgCtx = _imgCanvas.getContext('2d', { willReadFrequently: true });
+        }
+        if (_imgCanvas.width !== w || _imgCanvas.height !== h) {
+            _imgCanvas.width = w;
+            _imgCanvas.height = h;
+        }
+        const c = _imgCtx;
+        c.clearRect(0, 0, w, h);
+        c.drawImage(img, 0, 0);
+        const image = c.getImageData(0, 0, w, h).data;
+        return { w, h, pixels: image.buffer };
+    }
+    finally {
+        URL.revokeObjectURL(url);
+    }
+}
+// 把字节复制成独立 ArrayBuffer 并 transfer 给 Worker（共享的 WASM 内存不可 transfer）。
+// 解码方案从 JSEngineSetting.ts 全局读取，随请求一并传递：
+//   0 = createImageBitmap（Worker 任务）；1 = <img> 标签（主线程，Worker 无 DOM）。
+function dispatchDecode(raw) {
+    const owned = new Uint8Array(raw.byteLength);
+    owned.set(raw);
+    if (getImageDecodeMethod() !== 0) {
+        return decodeViaImgElement(owned);
+    }
+    return callWorker('decodeTexture', { buffer: owned.buffer, flags: getBitmapDecodeFlags() }, [owned.buffer]);
+}
+// 纹理解码：借浏览器原生解码器把图像字节（PNG / WebP / JPG 等）解码为 RGBA8。
+// C# 侧接口不变，字节经 MemoryView 跨界后复制成独立 ArrayBuffer。
 // 未知尺寸（松散图片）：解码成功后把 RGBA8 像素暂存进 _lastDecoded 缓存，返回打包宽高的 int（(w << 16) | h：高 16 位宽、低 16 位高）；
 // 调用方解出宽高后，用 getImageData 取回像素。失败（解码失败）返回 -1，不抛。
 export async function decodeImageToRgbaAsync1(bytes, token) {
     try {
         const raw = sourceBytes(bytes);
-        const blob = new Blob([raw], { type: mimeFromBytes(raw) });
-        const bitmap = await createImageBitmap(blob);
-        const w = bitmap.width, h = bitmap.height;
+        const result = await dispatchDecode(raw);
+        const { w, h, pixels } = result;
         // 断言：宽高均不得大于 short 的最大值（32767），即 ≤ 32767；否则 (w<<16)|h 打包会失真/越界。
-        // 用不依赖 console 的硬断言（throw），以免 Release 剥离 console 时把断言一并删掉。
         assert(w <= 32767 && h <= 32767, `decodeImageToRgbaAsync1 尺寸越界：w=${w} h=${h}（须 ≤ 32767 / short.MaxValue）`);
-        const cv = document.createElement('canvas');
-        cv.width = w;
-        cv.height = h;
-        const c = cv.getContext('2d');
-        c.drawImage(bitmap, 0, 0);
-        const image = c.getImageData(0, 0, w, h).data;
-        if (bitmap.close)
-            bitmap.close();
         // 未知尺寸：按 token 缓存像素，供 getImageData(token) 取回（Map 隔离，不再用单例）
-        _decodeCache.set(token, { width: w, height: h, data: new Uint8Array(image) });
-        // 打包宽高：高 16 位存 w、低 16 位存 h，即 (w << 16) | h（每维 < 65536 时位不重叠；本函数断言已限制更严 < 32767）；解码失败返回 -1。
+        _decodeCache.set(token, { width: w, height: h, data: new Uint8Array(pixels) });
+        // 打包宽高：高 16 位存 w、低 16 位存 h，即 (w << 16) | h。
         return (w << 16) | h;
     }
     catch (e) {
@@ -92,26 +90,15 @@ export async function decodeImageToRgbaAsync1(bytes, token) {
 export async function decodeImageToRgbaAsync2(bytes, outSize, outPixels) {
     try {
         const raw = sourceBytes(bytes);
-        const blob = new Blob([raw], { type: mimeFromBytes(raw) });
-        const bitmap = await createImageBitmap(blob);
-        const w = bitmap.width, h = bitmap.height;
-        const cv = document.createElement('canvas');
-        cv.width = w;
-        cv.height = h;
-        const c = cv.getContext('2d');
-        c.drawImage(bitmap, 0, 0);
-        const image = c.getImageData(0, 0, w, h).data;
-        if (bitmap.close)
-            bitmap.close();
+        const result = await dispatchDecode(raw);
+        const { w, h, pixels } = result;
+        const image = new Uint8Array(pixels);
         // 已知尺寸：直接写入预分配缓冲
         if (image.byteLength > outPixels.byteLength)
             return false;
-        // image 是 Uint8ClampedArray（getImageData 返回），而 outPixels 是 ArraySegment<byte> 经
-        // JSType.MemoryView 传进来的 MemoryView（viewType=Uint8Array）。MemoryView.set 严格校验
-        // e.constructor === n.constructor，Uint8ClampedArray !== Uint8Array 会抛 "Assert failed" 被
-        // 外层 catch 吞掉返回 false，表现为"纹理解码失败"。故先转成 Uint8Array 再写。
-        outPixels.set(new Uint8Array(image), 0);
-        outSize.set(new Int32Array([w, h]), 0);
+        outPixels.set(image, 0);
+        outSize[0] = w;
+        outSize[1] = h;
         return true;
     }
     catch (e) {

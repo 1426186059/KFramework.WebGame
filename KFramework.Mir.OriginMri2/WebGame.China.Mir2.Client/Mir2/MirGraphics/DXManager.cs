@@ -89,10 +89,16 @@ namespace Client.MirGraphics
         // UI 放大图（如角色立绘）专用采样材质，与全局 Point 隔离，避免小图放大成像素块。
         private static readonly Dictionary<KFramework.MonoGame.BlendState, KFramework.MonoGame.Material> _uiMaterials
             = new Dictionary<KFramework.MonoGame.BlendState, KFramework.MonoGame.Material>();
+        // 地图瓦片专用采样材质：地图用线性采样，与全局 Point（文字/精灵保持锐利）隔离。
+        private static readonly Dictionary<KFramework.MonoGame.BlendState, KFramework.MonoGame.Material> _mapMaterials
+            = new Dictionary<KFramework.MonoGame.BlendState, KFramework.MonoGame.Material>();
 
         /// <summary>【UI 立绘专用】采样器：仅放大的小图（角色立绘等）用线性平滑。
         /// 默认 Linear；设回 SamplerState.Point 则立绘也恢复像素风。文字/地图/精灵一律不受影响，始终用 Point（保持字形清晰）。</summary>
         public static KFramework.MonoGame.SamplerState UISampler = KFramework.MonoGame.SamplerState.Linear;
+
+        /// <summary>【地图瓦片专用】采样器：固定 Linear。只作用于地图瓦片绘制，文字/精灵/UI 仍用各自采样器，不受影响。</summary>
+        public static KFramework.MonoGame.SamplerState MapSampler = KFramework.MonoGame.SamplerState.Linear;
 
         private static KFramework.MonoGame.Material BuildMaterial(KFramework.MonoGame.BlendState blend, KFramework.MonoGame.SamplerState sampler)
         {
@@ -123,6 +129,17 @@ namespace Client.MirGraphics
             {
                 mat = BuildMaterial(blend, UISampler);
                 _uiMaterials[blend] = mat;
+            }
+            return mat;
+        }
+
+        /// <summary>地图瓦片专用材质；MapSampler 变更时自动重建，与全局 Point 材质隔离。</summary>
+        private static KFramework.MonoGame.Material GetMapMaterial(KFramework.MonoGame.BlendState blend)
+        {
+            if (!_mapMaterials.TryGetValue(blend, out var mat) || !ReferenceEquals(mat.Sampler, MapSampler))
+            {
+                mat = BuildMaterial(blend, MapSampler);
+                _mapMaterials[blend] = mat;
             }
             return mat;
         }
@@ -351,6 +368,14 @@ void main()
             if (texture == null) return;
             BeginSprite(GetUIMaterial(ResolveBlend(blendState)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color, 0f, KFramework.MonoGame.Vector2.Zero, (KFramework.MonoGame.Vector2?)null, effects, 0f);
+        }
+
+        /// <summary>用 MapSampler（Linear）绘制地图瓦片；独立材质，BeginSprite 自动切批，不影响文字/精灵/UI 的 Point 采样。</summary>
+        public static void DrawWithMapSampler(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null)
+        {
+            if (texture == null) return;
+            BeginSprite(GetMapMaterial(ResolveBlend(blendState)), RenderTransform);
+            Batch.Draw(texture, destRect, sourceRect, color);
         }
 
         /// <summary>用调用方提供的材质绘制纹理（如 Mask.Alpha 遮罩材质）。

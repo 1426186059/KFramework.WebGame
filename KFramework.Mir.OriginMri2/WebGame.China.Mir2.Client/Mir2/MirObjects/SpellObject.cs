@@ -133,7 +133,9 @@ namespace Client.MirObjects
                     _originModel = 11081;
                     FrameInterval = OriginIntval;
                     FrameCount = 8;
-                    Blend = true;
+                    // 原始传奇 effect[261] 无 blendmode 字段，addEffect(261,null,x,y,3,-1) 走默认 normal 混合。
+                    // 之前写死 Additive 会让光柱过分发白，按配置还原为普通混合。
+                    Blend = false;
                     Repeat = true;   // 安全区光柱是持续装饰，不是一次性技能特效
                     Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _originModel, 1, OriginDir,
                                                     EResLoadPriority.Visible);

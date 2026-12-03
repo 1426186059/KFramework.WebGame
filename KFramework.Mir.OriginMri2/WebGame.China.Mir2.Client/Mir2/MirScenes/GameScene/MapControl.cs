@@ -860,7 +860,7 @@ public sealed partial class MapControl : MirControl
 
                         int tileDrawX = c * TileTexWidth - User.Movement.X * CellWidth + OffSetX * CellWidth - OffSetX + User.OffSetMove.X;
                         int tileDrawY = r * TileTexHeight - User.Movement.Y * CellHeight + OffSetY * CellHeight + User.OffSetMove.Y;
-                        DXManager.Draw(tex, new Rectangle(0, 0, tex.Width, tex.Height), new RectangleF(tileDrawX, tileDrawY, TileTexWidth, TileTexHeight), new Color(1f, 1f, 1f, 1f));
+                        DXManager.DrawWithMapSampler(tex, new Rectangle(0, 0, tex.Width, tex.Height), new RectangleF(tileDrawX, tileDrawY, TileTexWidth, TileTexHeight), new Color(1f, 1f, 1f, 1f));
                     }
                 }
             }
