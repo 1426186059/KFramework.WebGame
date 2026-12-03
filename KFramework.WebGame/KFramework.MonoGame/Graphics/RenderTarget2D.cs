@@ -76,7 +76,8 @@ namespace KFramework.MonoGame
         public RenderTarget2D(GraphicsDevice graphicsDevice, int width, int height, bool mipMap,
                               SurfaceFormat preferredFormat, DepthFormat preferredDepthFormat,
                               int preferredMultiSampleCount, RenderTargetUsage usage, TextureImportSetting importSetting = null)
-            : base(graphicsDevice, width, height, mipMap, preferredFormat, SurfaceType.RenderTarget, importSetting)
+            : base(graphicsDevice, width, height, SurfaceType.RenderTarget,
+                   (importSetting ?? TextureImportSetting.Default) with { Mipmap = mipMap, Format = preferredFormat })
         {
             DepthStencilFormat = preferredDepthFormat;
             // 保留请求的采样数；实际能否生效、上限多少由 GraphicsDevice.PlatformCreateRenderTarget 决定。

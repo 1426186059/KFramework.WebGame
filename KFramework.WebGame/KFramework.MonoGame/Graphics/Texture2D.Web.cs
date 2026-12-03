@@ -10,7 +10,7 @@ namespace KFramework.MonoGame
         /// <para>具体 WebGL 调用已迁到 <c>WebGl20Backend</c>（见 Graphics/Backend/WebGl20Backend.cs），
         /// 这里只做转发，使纹理的平台操作与渲染后端解耦。</para>
         /// </summary>
-        private void PlatformConstruct(int width, int height, bool mipmap, SurfaceFormat format, SurfaceType type, bool shared)
+        private void PlatformConstruct(int width, int height, bool mipmap, SurfaceFormat format, SurfaceType type)
             => graphicsDevice.Backend.CreateTexture(this, width, height, mipmap, format, type);
 
         /// <summary>平台层：整层上传（照 MonoGame 的 PlatformSetData）。字节转换留在本类，上传交给后端；同时保留 CPU 副本。</summary>
@@ -33,7 +33,7 @@ namespace KFramework.MonoGame
         /// readable 为 false 时不保留任何副本；readable 为 true 时构造已禁止压缩格式，故此处无需处理压缩分支。</summary>
         private void StoreCpuData(int level, Rectangle rect, byte[] bytes)
         {
-            if (!_readable) return;
+            if (!ImportSetting.Readable) return;
             if (level != 0) return;
             int fSize = Format.GetSize();
             int fullSize = width * height * fSize;
@@ -56,7 +56,7 @@ namespace KFramework.MonoGame
         /// </summary>
         private void PlatformGetData<T>(int level, int arraySlice, Rectangle rect, T[] data, int startIndex, int elementCount) where T : struct
         {
-            if (!_readable)
+            if (!ImportSetting.Readable)
                 throw new InvalidOperationException(
                     "此纹理未开启可读写（创建时未指定 TextureImportSetting.ReadableTexture），GetData 不可用；请创建时传入 importSetting: TextureImportSetting.ReadableTexture 以在 CPU 侧保留像素副本。");
             if (_cpuData == null)

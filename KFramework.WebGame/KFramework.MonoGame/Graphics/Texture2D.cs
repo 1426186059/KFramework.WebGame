@@ -39,9 +39,6 @@ namespace KFramework.MonoGame
         /// 使 GetData 无需昂贵的 GPU 读回（readPixels）即可同步拿回像素；与平台无关，WebGL / WebGPU 通用。</summary>
         private byte[]? _cpuData;
 
-        /// <summary>是否可读写（等价于 Unity 的 Read/Write Enabled）。为 true 时 SetData 才保留 CPU 副本以支持 GetData；默认 false。</summary>
-        internal readonly bool _readable;
-
         /// <summary>本纹理的逐贴图导入/采样设置（filter / wrap / mipmap / 颜色空间 / 可读写）。默认 <see cref="TextureImportSetting.Default"/>。</summary>
         public TextureImportSetting ImportSetting { get; private set; } = TextureImportSetting.Default;
 
@@ -62,52 +59,40 @@ namespace KFramework.MonoGame
         /// 如需 GetData 请传 <see cref="TextureImportSetting.ReadableTexture"/>。
         /// </summary>
         public Texture2D(GraphicsDevice graphicsDevice, int width, int height, TextureImportSetting importSetting = null)
-            : this(graphicsDevice, width, height,
-                   (importSetting ?? TextureImportSetting.Default).Mipmap,
-                   (importSetting ?? TextureImportSetting.Default).Format,
-                   SurfaceType.Texture, false, 1, importSetting) { }
-
-        internal Texture2D(GraphicsDevice graphicsDevice, int width, int height, bool mipmap, SurfaceFormat format, SurfaceType type, TextureImportSetting importSetting = null)
-            : this(graphicsDevice, width, height, mipmap, format, type, false, 1, importSetting) { }
+            : this(graphicsDevice, width, height, SurfaceType.Texture, importSetting) { }
 
         /// <summary>真正的构造入口（照 MonoGame 的 protected 构造），负责校验、赋值并交由平台层 PlatformConstruct 创建 GL 纹理。</summary>
         protected Texture2D(
             GraphicsDevice graphicsDevice, 
             int width, 
-            int height, 
-            bool mipmap, 
-            SurfaceFormat format, 
+            int height,
             SurfaceType type, 
-            bool shared, 
-            int arraySize, 
             TextureImportSetting importSetting = null)
         {
             if (graphicsDevice == null) throw new ArgumentNullException(nameof(graphicsDevice), "graphicsDevice 不能为空。");
             if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width), "纹理宽度必须大于零。");
             if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height), "纹理高度必须大于零。");
-            if (arraySize > 1) throw new ArgumentException("当前 WebGL 后端不支持纹理数组（arraySize 必须 <= 1）。", nameof(arraySize));
 
+            ImportSetting = importSetting ?? TextureImportSetting.Default;
             this.graphicsDevice = graphicsDevice;
             this.width = width;
             this.height = height;
             this.TexelWidth = 1f / (float)width;
             this.TexelHeight = 1f / (float)height;
 
-            Format = format;
-            LevelCount = mipmap ? CalculateMipLevels(width, height) : 1;
-            ArraySize = arraySize;
-            IsCompressed = format.IsCompressed();
+            Format = ImportSetting.Format;
+            LevelCount = ImportSetting.Mipmap ? CalculateMipLevels(width, height) : 1;
+            ArraySize = 1; // 当前后端不支持纹理数组，恒为 1。
+            IsCompressed = Format.IsCompressed();
             OwnsHandle = true;
-            ImportSetting = importSetting ?? TextureImportSetting.Default;
             // 可读写唯一来源是 ImportSetting.Readable；压缩纹理不支持（与 Unity 一致），保留像素副本没有意义。
             if (ImportSetting.Readable && IsCompressed)
                 throw new NotSupportedException("压缩纹理不支持 CPU 可读写（Readable），与 Unity 一致；如需 GetData 请使用非压缩格式（如 SurfaceFormat.Color）。");
-            _readable = ImportSetting.Readable;
 
             // Swap chain 渲染目标的纹理由外部赋值，这里跳过 GL 创建。
             if (type == SurfaceType.SwapChainRenderTarget) return;
 
-            PlatformConstruct(width, height, mipmap, format, type, shared);
+            PlatformConstruct(width, height, ImportSetting.Mipmap, Format, type);
         }
 
         /// <summary>纹理像素宽度（照 MonoGame）。</summary>
@@ -117,7 +102,7 @@ namespace KFramework.MonoGame
         public int Height => height;
 
         /// <summary>是否可读写（等价于 Unity 的 Read/Write Enabled）。为 true 时 SetData 才在 CPU 侧保留像素副本以支持 GetData。</summary>
-        public bool IsReadable => _readable;
+        public bool IsReadable => ImportSetting.Readable;
 
 
         /// <summary>把数据复制到指定 mip 层级、数组切片与区域（照 MonoGame）。</summary>
