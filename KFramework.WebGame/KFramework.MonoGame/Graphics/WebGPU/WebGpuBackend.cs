@@ -253,7 +253,9 @@ namespace KFramework.MonoGame
                 return; // 没有绑定纹理就无从采样，跳过（WebGL 侧会绑到 0 号纹理，行为不同但 2D 链路必先绑纹理）
 
             int pipeline = GetOrCreatePipeline(_blend, _depthStencil);
-            int samplerHandle = GetOrCreateSampler(_sampler);
+            // 逐贴图 ImportSetting.Sampler 优先，为空沿用 SpriteBatch.Begin 的全局 _sampler。
+            SamplerState effectiveSampler = _boundTexture.ImportSetting.ResolveSampler(_sampler);
+            int samplerHandle = GetOrCreateSampler(effectiveSampler);
             int bindGroup = GetOrCreateBindGroup(pipeline, textureHandle, samplerHandle, _uniformSlot);
 
             if (_vertexBump + vRun > MaxSpritesPerFrame * VerticesPerSprite)
@@ -803,7 +805,7 @@ namespace KFramework.MonoGame
             };
 
             @group(0) @binding(0) var<uniform> uTransform : Transform;
-            @group(0) @binding(1) var uTexture : texture_2d<f32>;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
             @group(0) @binding(2) var uSampler : sampler;
 
             // 顶点输入对齐 Unity 精灵着色器的 appdata_t：position ↔ float4 vertex : POSITION，
@@ -845,7 +847,7 @@ namespace KFramework.MonoGame
 
             @fragment
             fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
-                return textureSample(uTexture, uSampler, input.texCoord) * input.color;
+                return textureSample(_MainTex, uSampler, input.texCoord) * input.color;
             }
             """;
 
@@ -875,6 +877,11 @@ namespace KFramework.MonoGame
                 // WebGPU 目前只有默认精灵管线（自定义着色器回落为它），着色器属性没有对应的 uniform 槽位，
                 // 故 material / block 都忽略。
                 _backend.AllocateTransform(projection);
+            }
+
+            public void ApplyMainTexture(Texture2D texture)
+            {
+                _backend.BindTexture(texture);
             }
 
             public bool IsAnimated => false;

@@ -202,14 +202,14 @@ namespace KFramework.Test.WebGL20.Tests
         // ============================================================
         // 自定义片元着色器（GLSL ES 3.00）
         // 约定：顶点复用标准精灵顶点（aPosition / aTexCoord / aColor + uProjection）；
-        // 片元可用 vTexCoord / vColor / uTexture，外加 uTime（动画时间）与 uParams（vec4）。
+        // 片元可用 vTexCoord / vColor / _MainTex，外加 uTime（动画时间）与 uParams（vec4）。
         // ============================================================
 
         private const string FragBlur = @"#version 300 es
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uTime;
 uniform vec4 uParams; // x=W, y=H, z=模糊半径(px)
 out vec4 fragColor;
@@ -222,7 +222,7 @@ void main(){
     for(int j=-2;j<=2;j++){
       vec2 off = vec2(float(i), float(j)) * texel * r;
       float w = exp(-(float(i*i + j*j)) / 4.0);
-      sum += texture(uTexture, vTexCoord + off) * w;
+      sum += texture(_MainTex, vTexCoord + off) * w;
       wsum += w;
     }
   }
@@ -233,23 +233,23 @@ void main(){
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uTime;
 uniform vec4 uParams; // x=W, y=H, z=边缘阈值
 out vec4 fragColor;
 void main(){
   vec2 texel = vec2(1.0/uParams.x, 1.0/uParams.y);
-  float a = texture(uTexture, vTexCoord).a;
+  float a = texture(_MainTex, vTexCoord).a;
   float edge = 0.0;
   for(int i=-1;i<=1;i++){
     for(int j=-1;j<=1;j++){
       if(i==0 && j==0) continue;
-      float na = texture(uTexture, vTexCoord + vec2(float(i), float(j)) * texel * 2.0).a;
+      float na = texture(_MainTex, vTexCoord + vec2(float(i), float(j)) * texel * 2.0).a;
       edge += step(uParams.z, na) * (1.0 - step(uParams.z, a));
     }
   }
   vec3 glow = vec3(0.25, 0.9, 1.0);
-  vec4 base = texture(uTexture, vTexCoord) * vColor;
+  vec4 base = texture(_MainTex, vTexCoord) * vColor;
   float g = clamp(edge, 0.0, 1.0);
   fragColor = vec4(base.rgb + glow * g, max(base.a, g));
 }";
@@ -258,7 +258,7 @@ void main(){
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uTime;
 uniform vec4 uParams; // z=振幅
 out vec4 fragColor;
@@ -268,14 +268,14 @@ void main(){
   vec2 uv = vTexCoord;
   uv.x += sin(vTexCoord.y * freq + uTime * 2.0) * amp;
   uv.y += cos(vTexCoord.x * freq + uTime * 1.7) * amp;
-  fragColor = texture(uTexture, uv) * vColor;
+  fragColor = texture(_MainTex, uv) * vColor;
 }";
 
         private const string FragMetaball = @"#version 300 es
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uTime;
 uniform vec4 uParams;
 out vec4 fragColor;
@@ -291,7 +291,7 @@ void main(){
     f += 0.03 / (d * d + 0.002);
   }
   float ball = smoothstep(0.8, 1.3, f);
-  vec4 tex = texture(uTexture, p);
+  vec4 tex = texture(_MainTex, p);
   vec3 col = mix(tex.rgb, vec3(0.3, 0.85, 1.0), ball);
   fragColor = vec4(col * vColor.rgb, tex.a);
 }";
@@ -300,13 +300,13 @@ void main(){
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uTime;
 uniform vec4 uParams; // z=偏移X(uv), w=偏移Y(uv)
 out vec4 fragColor;
 void main(){
   vec2 off = uParams.zw;
-  float a = texture(uTexture, vTexCoord - off).a;
+  float a = texture(_MainTex, vTexCoord - off).a;
   fragColor = vec4(0.0, 0.0, 0.0, a * 0.6);
 }";
 
@@ -314,26 +314,26 @@ void main(){
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uTime;
 uniform vec4 uParams; // x=格子数
 out vec4 fragColor;
 void main(){
   float cells = max(uParams.x, 2.0);
   vec2 uv = floor(vTexCoord * cells) / cells + 0.5 / cells;
-  fragColor = texture(uTexture, uv) * vColor;
+  fragColor = texture(_MainTex, uv) * vColor;
 }";
 
         private const string FragInvert = @"#version 300 es
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uTime;
 uniform vec4 uParams;
 out vec4 fragColor;
 void main(){
-  vec4 c = texture(uTexture, vTexCoord) * vColor;
+  vec4 c = texture(_MainTex, vTexCoord) * vColor;
   fragColor = vec4(1.0 - c.rgb, c.a);
 }";
 
@@ -341,12 +341,12 @@ void main(){
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uTime;
 uniform vec4 uParams; // x=扫描线数
 out vec4 fragColor;
 void main(){
-  vec4 c = texture(uTexture, vTexCoord) * vColor;
+  vec4 c = texture(_MainTex, vTexCoord) * vColor;
   float scan = 0.85 + 0.15 * sin(vTexCoord.y * uParams.x + uTime * 6.0);
   fragColor = vec4(c.rgb * scan, c.a);
 }";

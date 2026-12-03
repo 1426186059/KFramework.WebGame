@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
@@ -30,11 +29,8 @@ void main()
 }";
 
         private readonly JSObject _program;
-        private readonly JSObject? _projectionLocation;
-        private readonly JSObject? _textureLocation;
-        private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
-        private const int MaterialTextureUnit = 1;
-        private readonly Dictionary<string, JSObject?> _propertyLocations = new(StringComparer.Ordinal);
+        /// <summary>通用材质属性应用器（uniform location / 贴图单元 / 矩阵缓冲都按本 program 缓存在里面）。</summary>
+        private readonly WebGl20Backend.ShaderPropertyApplier _properties;
 
         internal WebGL_ShaderProgram_2D_Custom(string fragmentSource)
         {
@@ -55,8 +51,7 @@ void main()
             JSBind_WEBGL20.DeleteShader(vertexShader);
             JSBind_WEBGL20.DeleteShader(fragmentShader);
 
-            _projectionLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uProjection");
-            _textureLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uTexture");
+            _properties = new WebGl20Backend.ShaderPropertyApplier(_program);
         }
 
         private static JSObject Compile(int type, string source)
@@ -75,108 +70,30 @@ void main()
 
         public bool IsAnimated => true;
 
+        /// <summary>材质全局采样器（SpriteBatch.Begin 传入），Apply 时记住，供 ApplyMainTexture 回退。</summary>
+        private SamplerState _materialSampler = SamplerState.Point;
+
         public void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
         {
+            _materialSampler = material.Sampler;
             JSBind_WEBGL20.UseProgram(_program);
-            if (_projectionLocation is not null)
-            {
-                WriteMatrix(projection, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_projectionLocation, 0, _matrixBuffer);
-            }
-            if (_textureLocation is not null)
-            {
-                JSBind_WEBGL20.Uniform1i(_textureLocation, 0);
-            }
-            ApplyProperties(material.Effect!, material.Sampler);
-            if (block is not null) ApplyProperties(block, material.Sampler);
-        }
+            _properties.SetMatrix("uProjection", projection);
 
-        private void ApplyProperties(ShaderProperties source, SamplerState sampler)
-        {
-            IReadOnlyDictionary<string, ShaderProperty> properties = source.Properties;
-            if (properties.Count == 0) return;
-
-            foreach (KeyValuePair<string, ShaderProperty> pair in properties)
+            _properties.ApplyProperties(material.Effect!, material.Sampler);
+            if (block is not null)
             {
-                JSObject? location = PropertyLocation(pair.Key);
-                if (location is null) continue;
-
-                ShaderProperty property = pair.Value;
-                switch (property.Type)
-                {
-                    case ShaderPropertyType.Int:
-                        JSBind_WEBGL20.Uniform1i(location, property.Int);
-                        break;
-                    case ShaderPropertyType.Vector:
-                    case ShaderPropertyType.Color:
-                        JSBind_WEBGL20.Uniform4f(location, property.Vector.X, property.Vector.Y, property.Vector.Z, property.Vector.W);
-                        break;
-                    case ShaderPropertyType.Matrix:
-                        WriteMatrix(property.Matrix, _matrixBuffer);
-                        JSBind_WEBGL20.UniformMatrix4fv(location, 0, _matrixBuffer);
-                        break;
-                    case ShaderPropertyType.Texture:
-                        BindMaterialTexture(location, sampler, property.Texture);
-                        break;
-                    default:
-                        JSBind_WEBGL20.Uniform1f(location, property.Float);
-                        break;
-                }
+                _properties.ApplyProperties(block, material.Sampler);
             }
-        }
-
-        /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 null 并一直跳过）。</summary>
-        private JSObject? PropertyLocation(string name)
-        {
-            if (_propertyLocations.TryGetValue(name, out JSObject? cached))
-            {
-                return cached;
-            }
-            JSObject? location = JSBind_WEBGL20.GetUniformLocation(_program, name);
-            _propertyLocations[name] = location;
-            return location;
         }
 
         /// <summary>
-        /// 把材质纹理绑到 1 号纹理单元并把单元号写进 sampler uniform（0 号留给 SpriteBatch 的精灵纹理）；
-        /// 采样参数写在纹理对象上（WebGL2 无独立 sampler 对象），同一张纹理 + 同一采样器只下发一次。
+        /// 应用主贴图（_MainTex）：由通用应用器按属性名取单元 + 绑定纹理 + 写 sampler uniform + 应用逐贴图采样器。
         /// </summary>
-        private void BindMaterialTexture(JSObject location, SamplerState sampler, Texture2D? texture)
+        public void ApplyMainTexture(Texture2D texture)
         {
-            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0 + MaterialTextureUnit);
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture?.Handle ?? 0);
-
-            if (texture is not null && !ReferenceEquals(texture._appliedSampler, sampler))
-            {
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, WebGl20Backend.ToGLFilter(sampler.MinFilter));
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, WebGl20Backend.ToGLFilter(sampler.MagFilter));
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, WebGl20Backend.ToGLAddressMode(sampler.WrapMode));
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, WebGl20Backend.ToGLAddressMode(sampler.WrapMode));
-                texture._appliedSampler = sampler;
-            }
-
-            JSBind_WEBGL20.Uniform1i(location, MaterialTextureUnit);
-            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
+            _properties.ApplyMainTexture(texture, _materialSampler);
         }
 
         public void Dispose() => JSBind_WEBGL20.DeleteProgram(_program);
-
-        /// <summary>
-        /// 把矩阵写成 16 个 float 的小端字节流交给 WebGL（列主序 + 转置抵消，见 <see cref="WebGL_ShaderProgram_2D_Default"/> 说明）。
-        /// </summary>
-        private static void WriteMatrix(in Matrix4x4 value, Span<byte> destination)
-        {
-            Write(destination, 0, value.M11); Write(destination, 1, value.M12);
-            Write(destination, 2, value.M13); Write(destination, 3, value.M14);
-            Write(destination, 4, value.M21); Write(destination, 5, value.M22);
-            Write(destination, 6, value.M23); Write(destination, 7, value.M24);
-            Write(destination, 8, value.M31); Write(destination, 9, value.M32);
-            Write(destination, 10, value.M33); Write(destination, 11, value.M34);
-            Write(destination, 12, value.M41); Write(destination, 13, value.M42);
-            Write(destination, 14, value.M43); Write(destination, 15, value.M44);
-        }
-
-        private static void Write(Span<byte> destination, int index, float value)
-            => BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
     }
 }

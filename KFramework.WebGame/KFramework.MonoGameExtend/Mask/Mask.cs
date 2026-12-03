@@ -64,14 +64,14 @@ namespace KFramework.MonoGameExtend
         public const string ShaderName = "KFramework/Mask/Combined";
 
         // 严格遵循引擎契约：声明 in vec2 vTexCoord / in vec4 vColor；#version 300 es 必须第一行；precision highp float；out vec4 fragColor。
-        // 每个 sampler 都配一个 *_ST（Unity 约定，纹理可能是图集图）。主图 uTexture 的 UV 已由 SpriteBatch 映射，不叠 _ST。
+        // 每个 sampler 都配一个 *_ST（Unity 约定，纹理可能是图集图）。主图 _MainTex 的 UV 已由 SpriteBatch 映射，不叠 _ST。
         // 用 #ifdef ALPHA_MASK / RECT_MASK 切换不同遮罩分支（编译期宏，等价于 Unity 的 shader_feature 变体）。
         private const string VersionLine = "#version 300 es\n";
 
         private const string Body = @"precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;   // 主图（0 号单元，SpriteBatch 自动绑）
+uniform sampler2D _MainTex;   // 主图（0 号单元，SpriteBatch 自动绑）
 #ifdef ALPHA_MASK
 uniform sampler2D uMask;      // 遮罩图（1 号单元，SetMaskTexture 绑）
 uniform vec4  uMask_ST;       // 遮罩图缩放/偏移（照 Unity _MainTex_ST：xy=tiling, zw=offset）
@@ -85,7 +85,7 @@ uniform float uRectEnabled;   // 1=启用矩形裁切（运行时开关）
 #endif
 out vec4 fragColor;
 void main(){
-  vec4 c = texture(uTexture, vTexCoord) * vColor;
+  vec4 c = texture(_MainTex, vTexCoord) * vColor;
 #ifdef RECT_MASK
   if (uRectEnabled > 0.5) {
     bool inside = vTexCoord.x >= uRect.x && vTexCoord.x <= uRect.x + uRect.z

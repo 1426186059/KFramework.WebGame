@@ -1,4 +1,3 @@
-using System.Buffers.Binary;
 using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
@@ -50,20 +49,21 @@ namespace KFramework.MonoGame
             in vec2 vTexCoord;
             in vec4 vColor;
 
-            uniform sampler2D uTexture;
+            uniform sampler2D _MainTex;
 
             out vec4 fragColor;
 
             void main()
             {
-                fragColor = texture(uTexture, vTexCoord) * vColor;
+                fragColor = texture(_MainTex, vTexCoord) * vColor;
             }
             """;
 
         private readonly JSObject _program;
-        private readonly JSObject? _projectionLocation;
-        private readonly JSObject? _textureLocation;
-        private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
+        private readonly WebGl20Backend.ShaderPropertyApplier _properties;
+
+        /// <summary>材质全局采样器（SpriteBatch.Begin 传入），Apply 时记住，供 ApplyMainTexture 回退。</summary>
+        private SamplerState _materialSampler = SamplerState.Point;
 
         internal readonly int PositionLocation;
         internal readonly int TexCoordLocation;
@@ -90,8 +90,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.DeleteShader(vertexShader);
             JSBind_WEBGL20.DeleteShader(fragmentShader);
 
-            _projectionLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uProjection");
-            _textureLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uTexture");
+            _properties = new WebGl20Backend.ShaderPropertyApplier(_program);
             PositionLocation = JSBind_WEBGL20.GetAttribLocation(_program, "aPosition");
             TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(_program, "aTexCoord");
             ColorLocation = JSBind_WEBGL20.GetAttribLocation(_program, "aColor");
@@ -116,46 +115,24 @@ namespace KFramework.MonoGame
 
         public void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
         {
+            _materialSampler = material.Sampler;
             JSBind_WEBGL20.UseProgram(_program);
-            if (_projectionLocation is not null)
-            {
-                WriteMatrix(projection, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_projectionLocation, 0, _matrixBuffer);
-            }
+            _properties.SetMatrix("uProjection", projection);
 
-            if (_textureLocation is not null)
+            _properties.ApplyProperties(material.Effect!, material.Sampler);
+            if (block is not null)
             {
-                JSBind_WEBGL20.Uniform1i(_textureLocation, 0);
+                _properties.ApplyProperties(block, material.Sampler);
             }
         }
 
         /// <summary>
-        /// 把矩阵写成 16 个 float 的小端字节流交给 WebGL。
-        ///
-        /// WebGL 的 uniformMatrix4fv 要求【列主序】数据，且 transpose 参数必须为 false
-        /// （传 true 会直接产生 INVALID_VALUE 错误，不能指望 GPU 帮我们转置）。
-        ///
-        /// 而本引擎的矩阵是行主序 + 行向量（p' = p × M），与 GLSL 的列向量（v' = M × v）
-        /// 相差一个转置。好在"行主序内存按原样摊平"恰好等于"转置矩阵的列主序"，且
-        ///     v' = Mᵀ × v   与   p' = p × M
-        /// 数学上完全等价，所以这里【按字段原顺序直写】即可，不需要任何额外转置操作。
-        /// 平移 M41 / M42 / M43 会自然落到列主序数组的第 12 / 13 / 14 位（也就是第 4 列），
-        /// 正是 GLSL 期望的平移位置。
+        /// 应用主贴图（_MainTex）：与材质贴图共用同一个纹理单元分配器，不再固定单元 0。
         /// </summary>
-        private static void WriteMatrix(in Matrix4x4 value, Span<byte> destination)
+        public void ApplyMainTexture(Texture2D texture)
         {
-            Write(destination, 0, value.M11);  Write(destination, 1, value.M12);
-            Write(destination, 2, value.M13);  Write(destination, 3, value.M14);
-            Write(destination, 4, value.M21);  Write(destination, 5, value.M22);
-            Write(destination, 6, value.M23);  Write(destination, 7, value.M24);
-            Write(destination, 8, value.M31);  Write(destination, 9, value.M32);
-            Write(destination, 10, value.M33); Write(destination, 11, value.M34);
-            Write(destination, 12, value.M41); Write(destination, 13, value.M42);
-            Write(destination, 14, value.M43); Write(destination, 15, value.M44);
+            _properties.ApplyMainTexture(texture, _materialSampler);
         }
-
-        private static void Write(Span<byte> destination, int index, float value)
-            => BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
 
         public void Dispose() => JSBind_WEBGL20.DeleteProgram(_program);
     }

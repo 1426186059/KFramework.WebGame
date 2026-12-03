@@ -204,7 +204,7 @@ namespace KFramework.MonoGame
                             _blockApplied = false;
                         }
 
-                        _device.BindTexture(tex!);
+                        _device.ApplyMaterial_MainTexture(tex!);
                     }
 
                     _vertexArray[index] = item.vertexTL;

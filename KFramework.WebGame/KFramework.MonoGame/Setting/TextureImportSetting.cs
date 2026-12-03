@@ -83,11 +83,17 @@ namespace KFramework.MonoGame
         /// <summary>是否生成 mipmap（当前 WebGL 后端暂未真正生成，值先记录供后端扩展）。</summary>
         public bool Mipmap { get; init; }
 
-        /// <summary>纹理过滤（Point=最近邻像素风 / Linear=双线性平滑）。</summary>
+        /// <summary>纹理过滤（Point=最近邻像素风 / Linear=双线性平滑）。仅当 <see cref="Sampler"/> 为 null 时才作为回退生效。</summary>
         public TextureFilter Filter { get; init; } = TextureFilter.Point;
 
-        /// <summary>纹理寻址（Clamp / Wrap / Mirror）。</summary>
+        /// <summary>纹理寻址（Clamp / Wrap / Mirror）。仅当 <see cref="Sampler"/> 为 null 时才作为回退生效。</summary>
         public TextureAddressMode WrapMode { get; init; } = TextureAddressMode.Clamp;
+
+        /// <summary>
+        /// 逐贴图采样器；非空时优先于 SpriteBatch.Begin 传入的全局采样器，为空则沿用全局。
+        /// 用于让个别贴图（如地图瓦片）独立指定 Linear，而不影响全局 Point 的精灵/文字。
+        /// </summary>
+        public SamplerState? Sampler { get; init; }
 
         /// <summary>颜色空间（等价 Unity sRGB Texture：Gamma=勾选 sRGB / Linear=线性光）。</summary>
         public ColorSpace ColorSpace { get; init; } = ColorSpace.Gamma;
@@ -195,13 +201,24 @@ namespace KFramework.MonoGame
         /// <summary>默认设置：RGBA8 + Point + Clamp、不可读写、无 mipmap、伽马空间（与引擎既有默认一致）。</summary>
         public static readonly TextureImportSetting Default = new();
 
-        /// <summary>双线性平滑采样设置（需要贴图放大缩小时边缘平滑）。</summary>
-        public static readonly TextureImportSetting Linear = new() { Filter = TextureFilter.Linear };
+        /// <summary>双线性平滑采样设置（需要贴图放大缩小时边缘平滑，逐贴图 Sampler 覆盖全局）。</summary>
+        public static readonly TextureImportSetting Linear = new() { Filter = TextureFilter.Linear, Sampler = SamplerState.Linear };
 
         /// <summary>可读写设置（保留 CPU 像素副本以支持 GetData）。用于替代旧版的 readable: true。</summary>
         public static readonly TextureImportSetting ReadableTexture = new() { Readable = true };
 
-        /// <summary>由本设置生成采样器状态（供批次未显式指定采样器时的默认绑定）。</summary>
-        public SamplerState ToSamplerState() => SamplerState.Create(Filter, Filter, WrapMode);
+        /// <summary>
+        /// 解析本贴图实际使用的采样器：本设置 <see cref="Sampler"/> 非空时用它，否则回退到 SpriteBatch.Begin 传入的全局采样器。
+        /// </summary>
+        public SamplerState ResolveSampler(SamplerState global)
+        {
+            return Sampler ?? global;
+        }
+
+        /// <summary>由 Filter/WrapMode 生成采样器（未显式指定 <see cref="Sampler"/> 时的构造辅助）。</summary>
+        public SamplerState ToSamplerState()
+        {
+            return SamplerState.Create(Filter, Filter, WrapMode);
+        }
     }
 }

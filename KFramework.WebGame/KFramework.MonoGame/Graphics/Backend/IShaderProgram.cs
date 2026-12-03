@@ -22,6 +22,15 @@ namespace KFramework.MonoGame
         void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block);
 
         /// <summary>
+        /// 应用本批次的主贴图（等价 Unity <c>material.mainTexture</c>）：绑到纹理单元 0，
+        /// 并按逐贴图 <see cref="TextureImportSetting.Sampler"/> 解析采样器（为空则沿用材质的全局采样器）。
+        /// <para>
+        /// 逐段调用（一个批里每段贴图不同），不走 <see cref="GraphicsDevice.ApplyMaterial"/> 的材质去重。
+        /// </para>
+        /// </summary>
+        void ApplyMainTexture(Texture2D texture);
+
+        /// <summary>
         /// 是否为"逐帧动画"效果：为 true 时 GraphicsDevice 不对其做材质去重短路，
         /// 每帧都重新 Apply，以便把 uTime / 自定义参数等随时间变化的 uniform 灌入 GPU。
         /// 默认精灵着色器返回 false；自定义（<see cref="ShaderEffect"/> 带的）程序返回 true。

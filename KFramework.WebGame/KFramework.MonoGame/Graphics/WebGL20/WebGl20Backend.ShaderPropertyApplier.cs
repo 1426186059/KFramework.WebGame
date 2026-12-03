@@ -1,0 +1,133 @@
+using System.Numerics;
+using System.Runtime.InteropServices.JavaScript;
+
+namespace KFramework.MonoGame
+{
+    /// <summary>
+    /// WebGL2 后端 —— 通用材质属性应用器（所有 WebGL shader program 共用）。
+    /// </summary>
+    internal sealed partial class WebGl20Backend
+    {
+        /// <summary>
+        /// WebGL2 通用材质属性应用器：把 <see cref="ShaderProperties"/>（Effect 默认值 / Block 覆盖值）
+        /// 里的任意属性映射到某个具体 program 的 uniform。所有 WebGL shader 共用这同一套实现。
+        /// <para>
+        /// 每个 program 持有一个实例 —— uniform location 是 program 相关的，不能跨 program 共享。
+        /// 属性名 → uniform location 缓存（着色器里没有就缓存 null，之后一直跳过）；
+        /// 贴图属性名 → 纹理单元缓存（主贴图 _MainTex 与材质贴图共用同一个分配器，都按属性名分配）。
+        /// </para>
+        /// </summary>
+        internal sealed class ShaderPropertyApplier
+        {
+            private readonly JSObject _program;
+            private readonly Dictionary<string, JSObject?> _propertyLocations = new(StringComparer.Ordinal);
+            private readonly Dictionary<string, int> _textureUnits = new(StringComparer.Ordinal);
+            private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
+
+            /// <summary>WebGL2 保证 ≥ 16 个片元纹理单元，留一个余量防越界。</summary>
+            private const int MaxTextureUnits = 16;
+            private const int FirstTextureUnit = 0;
+            private int _nextTextureUnit = FirstTextureUnit;
+
+            internal ShaderPropertyApplier(JSObject program)
+            {
+                _program = program;
+            }
+
+            /// <summary>
+            /// 应用一份属性表：先 Effect 默认值、后 Block 覆盖值（同名以块为准）。
+            /// 着色器里不存在的属性会被忽略（同 Unity），shader 只需要声明自己用到的 uniform。
+            /// </summary>
+            internal void ApplyProperties(ShaderProperties source, SamplerState sampler)
+            {
+                IReadOnlyDictionary<string, ShaderProperty> properties = source.Properties;
+                if (properties.Count == 0) return;
+
+                foreach (KeyValuePair<string, ShaderProperty> pair in properties)
+                {
+                    JSObject? location = PropertyLocation(pair.Key);
+                    if (location is null) continue;
+
+                    ShaderProperty property = pair.Value;
+                    switch (property.Type)
+                    {
+                        case ShaderPropertyType.Int:
+                            JSBind_WEBGL20.Uniform1i(location, property.Int);
+                            break;
+                        case ShaderPropertyType.Vector:
+                        case ShaderPropertyType.Color:
+                            JSBind_WEBGL20.Uniform4f(location, property.Vector.X, property.Vector.Y, property.Vector.Z, property.Vector.W);
+                            break;
+                        case ShaderPropertyType.Matrix:
+                            WriteMeshMatrix(property.Matrix, _matrixBuffer);
+                            JSBind_WEBGL20.UniformMatrix4fv(location, 0, _matrixBuffer);
+                            break;
+                        case ShaderPropertyType.Texture:
+                            BindTexture(location, GetTextureUnit(pair.Key), sampler, property.Texture);
+                            break;
+                        default:
+                            JSBind_WEBGL20.Uniform1f(location, property.Float);
+                            break;
+                    }
+                }
+            }
+
+            /// <summary>
+            /// 应用主贴图（_MainTex）：与材质贴图走同一个分配器；逐贴图采样器优先，未指定时用调用方给的回退采样器。
+            /// 采样参数写在纹理对象上（WebGL2 无独立 sampler），同一张纹理 + 同一采样器只发一次。
+            /// </summary>
+            internal void ApplyMainTexture(Texture2D texture, SamplerState sampler)
+            {
+                JSObject? location = PropertyLocation(ShaderProperties.DefaultMainTextureName);
+                if (location is null) return;
+                BindTexture(location, GetTextureUnit(ShaderProperties.DefaultMainTextureName), sampler, texture);
+            }
+
+            /// <summary>写矩阵型 uniform（uProjection / uMVP 等），与材质属性共用暂存缓冲。</summary>
+            internal void SetMatrix(string name, in Matrix4x4 value)
+            {
+                JSObject? location = PropertyLocation(name);
+                if (location is null) return;
+                WriteMeshMatrix(value, _matrixBuffer);
+                JSBind_WEBGL20.UniformMatrix4fv(location, 0, _matrixBuffer);
+            }
+
+            /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 null 并一直跳过）。</summary>
+            private JSObject? PropertyLocation(string name)
+            {
+                if (_propertyLocations.TryGetValue(name, out JSObject? cached)) return cached;
+                JSObject? location = JSBind_WEBGL20.GetUniformLocation(_program, name);
+                _propertyLocations[name] = location;
+                return location;
+            }
+
+            /// <summary>按属性名取（或分配）贴图单元；同名恒定，Effect 与 Block 覆盖同一单元，主贴图与材质贴图一视同仁。</summary>
+            private int GetTextureUnit(string name)
+            {
+                if (_textureUnits.TryGetValue(name, out int unit)) return unit;
+                if (_nextTextureUnit >= MaxTextureUnits)
+                    throw new InvalidOperationException($"[webgl20] 材质贴图属性过多（> {MaxTextureUnits} 张），已耗尽纹理单元。");
+                unit = _nextTextureUnit++;
+                _textureUnits.Add(name, unit);
+                return unit;
+            }
+
+            /// <summary>把纹理绑到指定单元并把单元号写进 sampler uniform；单元号由 GetTextureUnit 按属性名分配。</summary>
+            private void BindTexture(JSObject location, int unit, SamplerState sampler, Texture2D? texture)
+            {
+                if (texture is null)
+                {
+                    // null = 解绑采样器：必须把单元清空，否则 shader 仍会从该单元采到上一帧残留的纹理。
+                    JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0 + unit);
+                    JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, 0);
+                    JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
+                }
+                else
+                {
+                    WebGl20Backend.BindTextureUnit(texture, unit, sampler);
+                }
+                JSBind_WEBGL20.Uniform1i(location, unit);
+            }
+        }
+    }
+}

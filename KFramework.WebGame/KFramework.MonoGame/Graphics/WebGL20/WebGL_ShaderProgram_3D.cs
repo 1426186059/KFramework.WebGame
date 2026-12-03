@@ -36,11 +36,11 @@ namespace KFramework.MonoGame
             precision highp float;
             in vec2 vTexCoord;
             in vec4 vColor;
-            uniform sampler2D uTexture;
+            uniform sampler2D _MainTex;
             out vec4 fragColor;
             void main()
             {
-                fragColor = texture(uTexture, vTexCoord) * vColor;
+                fragColor = texture(_MainTex, vTexCoord) * vColor;
             }
             """;
 
@@ -65,7 +65,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.DeleteShader(fragmentShader);
 
             MvpLocation = JSBind_WEBGL20.GetUniformLocation(Program, "uMVP");
-            TextureLocation = JSBind_WEBGL20.GetUniformLocation(Program, "uTexture");
+            TextureLocation = JSBind_WEBGL20.GetUniformLocation(Program, "_MainTex");
             PositionLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aPosition");
             ColorLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aColor");
             TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aTexCoord");

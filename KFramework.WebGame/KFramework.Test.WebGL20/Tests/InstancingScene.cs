@@ -259,11 +259,11 @@ precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;                 // 逐实例：色调（实例数据里的 Tint）
 flat in int vInstanceID;        // 逐实例：实例号（内置 gl_InstanceID 经顶点着色器透传）
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 out vec4 fragColor;
 void main()
 {
-    vec4 c = texture(uTexture, vTexCoord) * vColor;
+    vec4 c = texture(_MainTex, vTexCoord) * vColor;
     float pulse = 0.70 + 0.30 * sin(float(vInstanceID) * 0.7);
     fragColor = vec4(c.rgb * pulse, c.a);
 }";

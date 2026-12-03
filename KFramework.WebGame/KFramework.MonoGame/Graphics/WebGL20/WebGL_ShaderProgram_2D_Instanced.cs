@@ -71,11 +71,11 @@ void main()
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 out vec4 fragColor;
 void main()
 {
-    fragColor = texture(uTexture, vTexCoord) * vColor;
+    fragColor = texture(_MainTex, vTexCoord) * vColor;
 }";
 
         private readonly JSObject _program;
@@ -111,7 +111,7 @@ void main()
             JSBind_WEBGL20.DeleteShader(fragmentShader);
 
             _projectionLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uProjection");
-            _textureLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uTexture");
+            _textureLocation = JSBind_WEBGL20.GetUniformLocation(_program, "_MainTex");
 
             _quadBuffer = JSBind_WEBGL20.CreateBuffer();
             _indexBuffer = JSBind_WEBGL20.CreateBuffer();

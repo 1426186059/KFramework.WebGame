@@ -311,7 +311,7 @@ namespace KFramework.Test.WebGL20.Tests
 
         /// <summary>
         /// 演示用的片元着色器：把能设的每一类属性都用上一遍。
-        /// uTexture 是精灵纹理，其余 uniform 全部由 <c>effect.SetXXX("名字", …)</c> 写进来
+        /// _MainTex 是精灵纹理，其余 uniform 全部由 <c>effect.SetXXX("名字", …)</c> 写进来
         /// （uTime / uParams 只是约定名，引擎不做特殊处理）。
         /// </summary>
         private const string FragmentSource = @"#version 300 es
@@ -319,7 +319,7 @@ precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
 
-uniform sampler2D uTexture;   // 精灵纹理（0 号单元，SpriteBatch 绑）
+uniform sampler2D _MainTex;   // 精灵纹理（0 号单元，SpriteBatch 绑）
 uniform sampler2D uMask;      // 第二张纹理（1 号单元，effect.SetTexture 绑）
 uniform float uTime;          // effect.SetFloat
 uniform vec4  uParams;        // effect.SetVector：x=W y=H z=色相偏移 w=是否启用遮罩
@@ -342,7 +342,7 @@ void main(){
   else if (uOrientation == 2) uv.x = 1.0 - uv.x;
   if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { fragColor = vec4(0.0); return; }
 
-  vec4 c = texture(uTexture, uv) * vColor;
+  vec4 c = texture(_MainTex, uv) * vColor;
   c.rgb = hueShift(c.rgb, uParams.z);
   c.rgb *= uTint.rgb * uTint.a;
   c.rgb *= uPulse;

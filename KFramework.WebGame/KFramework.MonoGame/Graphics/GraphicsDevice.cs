@@ -439,7 +439,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 记录当前期望的采样参数（不再直接下发：实际 texParameteri 在 <see cref="BindTexture"/> 里
+        /// 记录当前期望的采样参数（不再直接下发：实际 texParameteri 在 <see cref="ApplyMaterial_MainTexture"/> 里
         /// 按「每张纹理记住自己已应用的采样器」惰性下发，避免每次换纹理重发 4 次 texParameteri）。
         /// </summary>
         internal void SetSamplerState(SamplerState state)
@@ -447,19 +447,32 @@ namespace KFramework.MonoGame
             _samplerState = state;
         }
 
-        internal void BindTexture(Texture2D texture)
+        /// <summary>
+        /// 应用材质的主贴图（等价 Unity <c>material.mainTexture</c>）：实际 GPU 绑定下沉到当前 program 的
+        /// <see cref="IShaderProgram.ApplyMainTexture"/>，本方法只维护设备侧的 TextureCollection 镜像与统计。
+        /// </summary>
+        internal void ApplyMaterial_MainTexture(Texture2D texture)
         {
-            Backend.BindTexture(texture);
+            if (_appliedEffect is not null)
+            {
+                // 2D 精灵路径：实际 GPU 绑定由当前 program 统一处理（逐贴图采样器优先）。
+                _appliedEffect.ApplyMainTexture(texture);
+            }
+            else
+            {
+                // 3D / 实例化 / URP 路径绕过了 ApplyMaterial（_appliedEffect 为空），直接走后端绑定。
+                Backend.BindTexture(texture);
+                SamplerState effectiveSampler = texture.ImportSetting.ResolveSampler(_samplerState);
+                if (!ReferenceEquals(texture._appliedSampler, effectiveSampler))
+                {
+                    Backend.SetSamplerState(effectiveSampler);
+                    texture._appliedSampler = effectiveSampler;
+                }
+            }
+
             Textures[0] = texture;
             _metrics._textureCount++;   // 照 MonoGame 的 TextureCollection：真正下发纹理绑定时计数
-            // WebGL2 无独立 sampler 对象：采样参数写在当前绑定的纹理上。
-            // 每张纹理记住自己上次应用的采样器，仅当与期望不一致才重发 texParameteri（每纹理至多一次，跨帧也复用）。
-            if (!ReferenceEquals(texture._appliedSampler, _samplerState))
-            {
-                Backend.SetSamplerState(_samplerState);
-                texture._appliedSampler = _samplerState;
-                SamplerStates[0] = _samplerState;
-            }
+            SamplerStates[0] = texture.ImportSetting.Sampler ?? _samplerState;
         }
 
         /// <summary>
@@ -595,7 +608,7 @@ namespace KFramework.MonoGame
                 ApplyDepthStencilState();
             }
 
-            BindTexture(texture);
+            ApplyMaterial_MainTexture(texture);
             Backend.DrawPrimitives3D(vertices, indices, mvp, texture);
 
             _metrics._drawCount++;
@@ -623,7 +636,7 @@ namespace KFramework.MonoGame
             ArgumentNullException.ThrowIfNull(program);
             if (count <= 0) return;
 
-            BindTexture(texture);
+            ApplyMaterial_MainTexture(texture);
 
             program.Draw(transform, instances, count, texture);
 
@@ -676,7 +689,7 @@ namespace KFramework.MonoGame
             ArgumentNullException.ThrowIfNull(program);
             if (count <= 0) return 0;
 
-            BindTexture(texture);
+            ApplyMaterial_MainTexture(texture);
 
             int drawCalls = program.DrawSegment(transform, draws, count, texture, materialColor, uploadMaterial);
 

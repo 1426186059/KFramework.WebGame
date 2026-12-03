@@ -5,26 +5,12 @@ using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
-    internal sealed class WebGl20Backend : IGraphicsBackend
+    internal sealed partial class WebGl20Backend : IGraphicsBackend
     {
-        /// <summary>FBO 缓存：一组渲染目标绑定组合对应一个 FBO（照 MonoGame 的 glFramebuffers）。</summary>
-        private readonly Dictionary<RenderTargetBinding[], JSObject> _glFramebuffers =
-            new Dictionary<RenderTargetBinding[], JSObject>(new RenderTargetBindingArrayComparer());
-
-        private WebGL_ShaderProgram_2D_Default _default2D = null!;
         private JSObject _vertexBuffer = default!;
         private JSObject _indexBuffer = default!;
         private JSObject _vertexArray = default!;
 
-        // —— 3D 网格绘制路径（与 2D 精灵批次完全隔离，自带 MVP 顶点着色器 + 深度缓冲）——
-        private WebGL_ShaderProgram_3D _mesh3D = null!;
-        private JSObject _meshVertexBuffer = default!;
-        private JSObject _meshIndexBuffer = default!;
-        private JSObject _meshVertexArray = default!;
-        private readonly byte[] _meshMatrixBuffer = new byte[16 * sizeof(float)];
-
-        private const int MeshVertexBufferCapacity = 64 * 1024 * VertexPositionColorTexture.SizeInBytes;
-        private const int MeshIndexBufferCapacity = 128 * 1024 * sizeof(ushort);
 
         public int MaxTextureSize { get; private set; }
 
@@ -88,48 +74,7 @@ namespace KFramework.MonoGame
             return Task.CompletedTask;
         }
 
-        public IShaderProgram CreateShaderProgram() => _default2D;
 
-        public IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource)
-            => new WebGL_ShaderProgram_2D_Custom(fragmentSource);
-
-        /// <summary>WebGL2 支持 SRP-Batcher 式的 UBO 绘制（uniform buffer + bindBufferRange）。</summary>
-        public bool SupportsUrpBatching => true;
-
-        /// <summary>WebGL2 原生支持 GPU 实例化（drawElementsInstanced + vertexAttribDivisor）。</summary>
-        public bool SupportsGpuInstancing => true;
-
-        /// <summary>创建 SRP-Batcher 式程序：逐物体缓冲按需增长，不需要容量参数。</summary>
-        public IUrpProgram CreateUrpProgram(string? fragmentSource)
-            => new WebGL_ShaderProgram_2D_Urp(fragmentSource);
-
-        /// <summary>创建 GPU 实例化程序。</summary>
-        public IGpuInstanceProgram CreateGpuInstanceProgram(string? fragmentSource, int capacity)
-            => new WebGL_ShaderProgram_2D_Instanced(fragmentSource, capacity);
-
-        private void ConfigureAttributes()
-        {
-            // 槽位顺序 = 顶点着色器的声明顺序（位置 → 颜色 → UV），
-            // 与 VertexPositionColorTexture 的 28 字节布局（0 / 16 / 20）严格对应。
-            // 三个顶点源（WebGL_ShaderProgram_2D_Default / WebGL_ShaderProgram_2D_Custom / ShaderEffect.DefaultVertexSource）必须同序声明：
-            // 属性位置由链接期分配，顺序不一致就会拿到与这里配置的槽位不同的编号。
-            int stride = VertexPositionColorTexture.SizeInBytes;
-            if (_default2D.PositionLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_default2D.PositionLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_default2D.PositionLocation, 4, JSBind_WEBGL20.FLOAT, false, stride, 0);
-            }
-            if (_default2D.ColorLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_default2D.ColorLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_default2D.ColorLocation, 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16);
-            }
-            if (_default2D.TexCoordLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_default2D.TexCoordLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_default2D.TexCoordLocation, 2, JSBind_WEBGL20.FLOAT, false, stride, 20);
-            }
-        }
 
         private static byte[] BuildQuadIndices(int spriteCount)
         {
@@ -371,6 +316,27 @@ namespace KFramework.MonoGame
         }
 
         // 供材质纹理绑定复用（WebGL_ShaderProgram_2D_Custom 把材质纹理绑到 1 号单元时也要下发同样的 filter/wrap）。
+        /// <summary>
+        /// 把纹理绑到指定纹理单元并按逐贴图导入设置解析采样器（WebGL2 无独立 sampler 对象，参数写在纹理对象上）；
+        /// 同一张纹理 + 同一采样器只下发一次。所有 program 的纹理绑定统一走本方法。
+        /// </summary>
+        internal static void BindTextureUnit(Texture2D texture, int unit, SamplerState sampler)
+        {
+            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0 + unit);
+            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
+
+            SamplerState effectiveSampler = texture.ImportSetting.ResolveSampler(sampler);
+            if (!ReferenceEquals(texture._appliedSampler, effectiveSampler))
+            {
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, ToGLFilter(effectiveSampler.MinFilter));
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, ToGLFilter(effectiveSampler.MagFilter));
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, ToGLAddressMode(effectiveSampler.WrapMode));
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, ToGLAddressMode(effectiveSampler.WrapMode));
+                texture._appliedSampler = effectiveSampler;
+            }
+            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
+        }
+
         internal static int ToGLFilter(TextureFilter filter)
             => filter == TextureFilter.Point ? JSBind_WEBGL20.NEAREST : JSBind_WEBGL20.LINEAR;
 
@@ -407,72 +373,6 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, vRun / 4 * 6, JSBind_WEBGL20.UNSIGNED_SHORT, (start / 4) * 6 * 2);
         }
 
-        /// <summary>
-        /// 硬件深度缓冲下的 3D 网格绘制：上传顶点（position + 逐顶点 color + uv）与索引，
-        /// 按 <paramref name="mvp"/> 投影并启用深度测试。与 2D 精灵批次完全隔离（独立程序 / 缓冲 / VAO）。
-        /// 绘制前上层必须已把 <c>DepthStencilState</c> 设为启用深度（如 <c>DepthStencilState.Default</c>）。
-        /// </summary>
-        public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
-        {
-            if (vertices == null || vertices.Length == 0 || indices == null || indices.Length == 0) return;
-            if (vertices.Length * VertexPositionColorTexture.SizeInBytes > MeshVertexBufferCapacity)
-                throw new InvalidOperationException($"[webgl20] 3D 顶点超出容量（上限 {MeshVertexBufferCapacity / VertexPositionColorTexture.SizeInBytes} 个）。");
-            if (indices.Length > MeshIndexBufferCapacity / sizeof(ushort))
-                throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {MeshIndexBufferCapacity / sizeof(ushort)} 个）。");
-
-            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
-            JSBind_WEBGL20.UseProgram(_mesh3D.Program);
-            if (_mesh3D.MvpLocation is not null)
-            {
-                WriteMeshMatrix(mvp, _meshMatrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_mesh3D.MvpLocation, 0, _meshMatrixBuffer);
-            }
-            if (_mesh3D.TextureLocation is not null)
-                JSBind_WEBGL20.Uniform1i(_mesh3D.TextureLocation, 0);
-
-            JSBind_WEBGL20.BindVertexArray(_meshVertexArray);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _meshVertexBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(vertices.AsSpan()));
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _meshIndexBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
-            JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, indices.Length, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
-        }
-
-        private void BindMeshAttributes()
-        {
-            int stride = VertexPositionColorTexture.SizeInBytes;
-            if (_mesh3D.PositionLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_mesh3D.PositionLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_mesh3D.PositionLocation, 4, JSBind_WEBGL20.FLOAT, false, stride, 0);
-            }
-            if (_mesh3D.ColorLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_mesh3D.ColorLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_mesh3D.ColorLocation, 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16);
-            }
-            if (_mesh3D.TexCoordLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_mesh3D.TexCoordLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_mesh3D.TexCoordLocation, 2, JSBind_WEBGL20.FLOAT, false, stride, 20);
-            }
-        }
-
-        private static void WriteMeshMatrix(in Matrix4x4 value, Span<byte> destination)
-        {
-            WriteSingle(destination, 0, value.M11); WriteSingle(destination, 1, value.M12);
-            WriteSingle(destination, 2, value.M13); WriteSingle(destination, 3, value.M14);
-            WriteSingle(destination, 4, value.M21); WriteSingle(destination, 5, value.M22);
-            WriteSingle(destination, 6, value.M23); WriteSingle(destination, 7, value.M24);
-            WriteSingle(destination, 8, value.M31); WriteSingle(destination, 9, value.M32);
-            WriteSingle(destination, 10, value.M33); WriteSingle(destination, 11, value.M34);
-            WriteSingle(destination, 12, value.M41); WriteSingle(destination, 13, value.M42);
-            WriteSingle(destination, 14, value.M43); WriteSingle(destination, 15, value.M44);
-        }
-
-        private static void WriteSingle(Span<byte> destination, int index, float value)
-            => BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
 
         // ============ 纹理资源（原 Texture2D.Web.cs 的平台层） ============
 
@@ -541,191 +441,6 @@ namespace KFramework.MonoGame
         public void DeleteTexture(Texture2D texture)
             => JSBind_WEBGL20.DeleteTexture(texture.Handle);
 
-        // ============ 渲染目标（原 GraphicsDevice 的 Platform* 系列） ============
-
-        public void CreateRenderTarget(IRenderTarget renderTarget, int width, int height, DepthFormat depthFormat)
-        {
-            int internalFormat = depthFormat switch
-            {
-                DepthFormat.Depth16 => JSBind_WEBGL20.DEPTH_COMPONENT16,
-                DepthFormat.Depth24 => JSBind_WEBGL20.DEPTH_COMPONENT24,
-                DepthFormat.Depth24Stencil8 => JSBind_WEBGL20.DEPTH24_STENCIL8,
-                _ => 0,
-            };
-
-            // —— 多重采样：颜色用 multisample renderbuffer，解析后写入纹理 ——
-            if (renderTarget.MultiSampleCount > 0)
-            {
-                int samples = renderTarget.MultiSampleCount;
-                int max = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.MAX_SAMPLES);
-                if (samples > max) samples = max;
-                if (samples < 1) samples = 1;
-
-                // MSAA 颜色 renderbuffer（RGBA8）
-                JSObject colorRB = JSBind_WEBGL20.CreateRenderbuffer();
-                JSBind_WEBGL20.BindRenderbuffer(JSBind_WEBGL20.RENDERBUFFER, colorRB);
-                JSBind_WEBGL20.RenderbufferStorageMultisample(JSBind_WEBGL20.RENDERBUFFER, samples, JSBind_WEBGL20.RGBA8, width, height);
-                renderTarget.GLColorRenderbuffer = colorRB;
-
-                // MSAA FBO：颜色挂 multisample renderbuffer
-                JSObject msFbo = JSBind_WEBGL20.CreateFramebuffer();
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, msFbo);
-                JSBind_WEBGL20.FramebufferRenderbuffer(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.COLOR_ATTACHMENT0, JSBind_WEBGL20.RENDERBUFFER, colorRB);
-
-                if (internalFormat != 0)
-                {
-                    JSObject depthRB = JSBind_WEBGL20.CreateRenderbuffer();
-                    JSBind_WEBGL20.BindRenderbuffer(JSBind_WEBGL20.RENDERBUFFER, depthRB);
-                    JSBind_WEBGL20.RenderbufferStorageMultisample(JSBind_WEBGL20.RENDERBUFFER, samples, internalFormat, width, height);
-                    JSBind_WEBGL20.FramebufferRenderbuffer(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.DEPTH_ATTACHMENT, JSBind_WEBGL20.RENDERBUFFER, depthRB);
-                    renderTarget.GLDepthBuffer = depthRB;
-                    // 照 MonoGame：Depth24Stencil8 时 stencil 与 depth 是同一个 renderbuffer。
-                    renderTarget.GLStencilBuffer = depthFormat == DepthFormat.Depth24Stencil8 ? depthRB : null;
-                }
-
-                int st = JSBind_WEBGL20.CheckFramebufferStatus(JSBind_WEBGL20.FRAMEBUFFER);
-                if (st != JSBind_WEBGL20.FRAMEBUFFER_COMPLETE)
-                    Console.Error.WriteLine($"[KFramework.MonoGame] MSAA 帧缓冲不完整: 0x{st:X4}");
-                renderTarget.GLMultiSampleFramebuffer = msFbo;
-
-                // 解析 FBO：把可采样纹理挂上，resolve 时 blit 进来
-                JSObject resolveFbo = JSBind_WEBGL20.CreateFramebuffer();
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, resolveFbo);
-                JSBind_WEBGL20.FramebufferTexture2D(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.COLOR_ATTACHMENT0,
-                    JSBind_WEBGL20.TEXTURE_2D, renderTarget.GLTexture, 0);
-                int st2 = JSBind_WEBGL20.CheckFramebufferStatus(JSBind_WEBGL20.FRAMEBUFFER);
-                if (st2 != JSBind_WEBGL20.FRAMEBUFFER_COMPLETE)
-                    Console.Error.WriteLine($"[KFramework.MonoGame] 解析帧缓冲不完整: 0x{st2:X4}");
-                renderTarget.GLResolveFramebuffer = resolveFbo;
-
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, null);
-                return;
-            }
-
-            if (internalFormat == 0)
-            {
-                renderTarget.GLDepthBuffer = null;
-                renderTarget.GLStencilBuffer = null;
-                return;
-            }
-
-            JSObject depth = JSBind_WEBGL20.CreateRenderbuffer();
-            JSBind_WEBGL20.BindRenderbuffer(JSBind_WEBGL20.RENDERBUFFER, depth);
-            JSBind_WEBGL20.RenderbufferStorage(JSBind_WEBGL20.RENDERBUFFER, internalFormat, width, height);
-
-            renderTarget.GLDepthBuffer = depth;
-            // 照 MonoGame：Depth24Stencil8 时 stencil 与 depth 是同一个 renderbuffer（GLES 无独立 stencil 格式）。
-            renderTarget.GLStencilBuffer = depthFormat == DepthFormat.Depth24Stencil8 ? depth : null;
-        }
-
-        public void DeleteRenderTarget(IRenderTarget renderTarget)
-        {
-            if (renderTarget.GLColorRenderbuffer is { } colorRB)
-            {
-                JSBind_WEBGL20.DeleteRenderbuffer(colorRB);
-                renderTarget.GLColorRenderbuffer = null;
-            }
-            if (renderTarget.GLMultiSampleFramebuffer is { } msFbo)
-            {
-                JSBind_WEBGL20.DeleteFramebuffer(msFbo);
-                renderTarget.GLMultiSampleFramebuffer = null;
-            }
-            if (renderTarget.GLResolveFramebuffer is { } resolveFbo)
-            {
-                JSBind_WEBGL20.DeleteFramebuffer(resolveFbo);
-                renderTarget.GLResolveFramebuffer = null;
-            }
-
-            if (renderTarget.GLDepthBuffer is { } depth)
-                JSBind_WEBGL20.DeleteRenderbuffer(depth);
-            renderTarget.GLDepthBuffer = null;
-            renderTarget.GLStencilBuffer = null;
-
-            List<RenderTargetBinding[]>? dead = null;
-            foreach (KeyValuePair<RenderTargetBinding[], JSObject> pair in _glFramebuffers)
-            {
-                foreach (RenderTargetBinding binding in pair.Key)
-                {
-                    if (ReferenceEquals(binding.RenderTarget, renderTarget))
-                    {
-                        (dead ??= new List<RenderTargetBinding[]>()).Add(pair.Key);
-                        break;
-                    }
-                }
-            }
-
-            if (dead is null) return;
-            foreach (RenderTargetBinding[] key in dead)
-            {
-                if (_glFramebuffers.TryGetValue(key, out JSObject? framebuffer) && _glFramebuffers.Remove(key))
-                    JSBind_WEBGL20.DeleteFramebuffer(framebuffer);
-            }
-        }
-
-        /// <summary>建 / 复用并绑定当前渲染目标组合的 FBO（照 MonoGame 的 PlatformApplyRenderTargets）。</summary>
-        public IRenderTarget ApplyRenderTargets(RenderTargetBinding[] bindings, int count)
-        {
-            var first = (IRenderTarget)bindings[0].RenderTarget!;
-
-            // 多重采样：颜色是 multisample renderbuffer，渲染时直接绑 MSAA FBO，不走组合缓存，
-            // 解析后才通过 GLResolveFramebuffer 写入 GLTexture。
-            if (first.MultiSampleCount > 0 && first.GLMultiSampleFramebuffer is { } msFbo)
-            {
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, msFbo);
-                return first;
-            }
-
-            if (!_glFramebuffers.TryGetValue(bindings, out JSObject? framebuffer))
-            {
-                framebuffer = JSBind_WEBGL20.CreateFramebuffer();
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, framebuffer);
-
-                // 深度 / 模板附件（照 MonoGame：Depth24Stencil8 时二者共用同一个 renderbuffer）。
-                if (first.GLDepthBuffer is { } depth)
-                    JSBind_WEBGL20.FramebufferRenderbuffer(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.DEPTH_ATTACHMENT,
-                        JSBind_WEBGL20.RENDERBUFFER, depth);
-                if (first.GLStencilBuffer is { } stencil)
-                    JSBind_WEBGL20.FramebufferRenderbuffer(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.STENCIL_ATTACHMENT,
-                        JSBind_WEBGL20.RENDERBUFFER, stencil);
-
-                for (int i = 0; i < count; i++)
-                {
-                    var target = (IRenderTarget)bindings[i].RenderTarget!;
-                    JSBind_WEBGL20.FramebufferTexture2D(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.COLOR_ATTACHMENT0 + i,
-                        JSBind_WEBGL20.TEXTURE_2D, target.GLTexture, 0);
-                }
-
-                int status = JSBind_WEBGL20.CheckFramebufferStatus(JSBind_WEBGL20.FRAMEBUFFER);
-                if (status != JSBind_WEBGL20.FRAMEBUFFER_COMPLETE)
-                    Console.Error.WriteLine($"[KFramework.MonoGame] Framebuffer 不完整: 0x{status:X4}");
-
-                _glFramebuffers.Add((RenderTargetBinding[])bindings.Clone(), framebuffer);
-            }
-            else
-            {
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, framebuffer);
-            }
-
-            return first;
-        }
-
-        public void ApplyDefaultRenderTarget()
-            => JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, null);
-
-        /// <summary>把多重采样帧缓冲解析到可采样纹理（照 MonoGame 的 PlatformResolveRenderTargets）。</summary>
-        public void ResolveRenderTarget(IRenderTarget rt)
-        {
-            if (rt.MultiSampleCount <= 0) return;
-            if (rt.GLMultiSampleFramebuffer is not { } ms || rt.GLResolveFramebuffer is not { } resolve) return;
-
-            JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.READ_FRAMEBUFFER, ms);
-            JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.DRAW_FRAMEBUFFER, resolve);
-            JSBind_WEBGL20.BlitFramebuffer(
-                0, 0, rt.Width, rt.Height, 0, 0, rt.Width, rt.Height,
-                JSBind_WEBGL20.COLOR_BUFFER_BIT, JSBind_WEBGL20.LINEAR);
-            JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.READ_FRAMEBUFFER, null);
-            JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.DRAW_FRAMEBUFFER, null);
-        }
 
         public void Dispose()
         {
@@ -739,35 +454,6 @@ namespace KFramework.MonoGame
             _default2D.Dispose();
         }
 
-        /// <summary>渲染目标绑定组合的比较器（照 MonoGame 的 RenderTargetBindingArrayComparer）。</summary>
-        private sealed class RenderTargetBindingArrayComparer : IEqualityComparer<RenderTargetBinding[]>
-        {
-            public bool Equals(RenderTargetBinding[]? first, RenderTargetBinding[]? second)
-            {
-                if (ReferenceEquals(first, second)) return true;
-                if (first is null || second is null) return false;
-                if (first.Length != second.Length) return false;
-
-                for (int i = 0; i < first.Length; i++)
-                {
-                    // 照 MonoGame：只比渲染目标本身与切片，槽位为 null 的两项也算相等。
-                    if (!ReferenceEquals(first[i].RenderTarget, second[i].RenderTarget)) return false;
-                    if (first[i].ArraySlice != second[i].ArraySlice) return false;
-                }
-                return true;
-            }
-
-            public int GetHashCode(RenderTargetBinding[] array)
-            {
-                var hashCode = new HashCode();
-                foreach (RenderTargetBinding binding in array)
-                {
-                    hashCode.Add(binding.RenderTarget?.GetHashCode() ?? 0);
-                    hashCode.Add(binding.ArraySlice);
-                }
-                return hashCode.ToHashCode();
-            }
-        }
     }
 
     /// <summary>

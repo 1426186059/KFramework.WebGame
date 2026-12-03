@@ -93,12 +93,12 @@ layout(std140) uniform UnityPerMaterial
     vec4 uColorScale;
 };
 
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 out vec4 fragColor;
 
 void main()
 {
-    fragColor = texture(uTexture, vTexCoord) * vColor * uColorScale;
+    fragColor = texture(_MainTex, vTexCoord) * vColor * uColorScale;
 }";
 
         private readonly JSObject _program;
@@ -146,7 +146,7 @@ void main()
             JSBind_WEBGL20.DeleteShader(fragmentShader);
 
             _projectionLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uProjection");
-            _textureLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uTexture");
+            _textureLocation = JSBind_WEBGL20.GetUniformLocation(_program, "_MainTex");
 
             // GLSL ES 3.00 的 uniform block 没有 layout(binding = N)：绑定点必须显式指定（一次即可）。
             int perDrawBlock = JSBind_WEBGL20.GetUniformBlockIndex(_program, "UnityPerDraw");

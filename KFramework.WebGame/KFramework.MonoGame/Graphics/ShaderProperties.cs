@@ -22,6 +22,9 @@ namespace KFramework.MonoGame
     /// </summary>
     public abstract class ShaderProperties
     {
+        /// <summary>主贴图属性名（照 Unity shader 的 _MainTex）：所有 shader 的主贴图 sampler 统一用这个名字。</summary>
+        public const string DefaultMainTextureName = "_MainTex";
+
         /// <summary>空的属性表：没设过任何属性时 <see cref="Properties"/> 返回它（避免每次分配）。</summary>
         private static readonly Dictionary<string, ShaderProperty> EmptyProperties = new();
 
