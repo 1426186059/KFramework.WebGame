@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>JPG JS 解码探针</title>
+<style>
+body { background:#202020; color:#ddd; font:14px/1.6 monospace; padding:16px; }
+.grid { display:flex; gap:16px; flex-wrap:wrap; }
+.cell { background:#000; padding:8px; }
+canvas { display:block; image-rendering:pixelated; }
+pre { background:#111; padding:10px; overflow:auto; }
+</style>
+</head>
+<body>
+<h2>JPG → createImageBitmap+canvas vs &lt;img&gt; 直接绘制</h2>
+<p>同一张 4967.jpg，两种浏览器解码路径，取同一像素对比。若数值不同 → JS 解码链路有问题；相同 → 问题在 C# 上传/渲染。</p>
+<div class="grid">
+  <div class="cell"><div>A: createImageBitmap → canvas.getImageData</div><canvas id="a" width="512" height="256"></canvas></div>
+  <div class="cell"><div>B: &lt;img&gt; → canvas.drawImage → getImageData</div><canvas id="b" width="512" height="256"></canvas></div>
+</div>
+<pre id="out">加载中…</pre>
+<script>
+const URL_IMG = 'hot_update_res/map/4967.jpg';
+const PTS = [[60,120],[100,140],[140,150],[180,160],[256,128],[0,0]]; // 樱花阴影等位置
+function px(d,w,x,y){ const i=(y*w+x)*4; return [d[i],d[i+1],d[i+2],d[i+3]]; }
+async function main(){
+  const out = document.getElementById('out');
+  const buf = await (await fetch(URL_IMG)).arrayBuffer();
+  const blob = new Blob([buf], {type:'image/jpeg'});
+
+  // A: createImageBitmap + canvas（引擎正在用的路径）
+  const bmp = await createImageBitmap(blob);
+  const ca = document.getElementById('a'), ctxA = ca.getContext('2d');
+  ctxA.drawImage(bmp,0,0);
+  const da = ctxA.getImageData(0,0,512,256).data;
+
+  // B: <img> 元素直接绘制
+  const img = new Image(); img.src = URL_IMG; await img.decode();
+  const cb = document.getElementById('b'), ctxB = cb.getContext('2d');
+  ctxB.drawImage(img,0,0);
+  const db = ctxB.getImageData(0,0,512,256).data;
+
+  // C: createImageBitmap 指定 colorSpaceConversion:'none'
+  const bmp2 = await createImageBitmap(blob, {colorSpaceConversion:'none'});
+  const cc = document.createElement('canvas'); cc.width=512; cc.height=256;
+  const ctxC = cc.getContext('2d'); ctxC.drawImage(bmp2,0,0);
+  const dc = ctxC.getImageData(0,0,512,256).data;
+
+  let lines = ['像素坐标 | A(createImageBitmap默认) | B(img标签) | C(colorSpaceConversion:none)'];
+  for (const [x,y] of PTS){
+    lines.push(`(${x},${y}) | ${px(da,512,x,y)} | ${px(db,512,x,y)} | ${px(dc,512,x,y)}`);
+  }
+  // 整图统计：暗像素数量
+  function stat(d){ let dark=0,sum=0; for(let i=0;i<d.length;i+=4){ const v=(d[i]+d[i+1]+d[i+2])/3; sum+=v; if(v<60)dark++; } return {dark, avg:(sum/(d.length/4)).toFixed(1)}; }
+  lines.push('统计A: '+JSON.stringify(stat(da)));
+  lines.push('统计B: '+JSON.stringify(stat(db)));
+  lines.push('统计C: '+JSON.stringify(stat(dc)));
+  lines.push('canvas颜色空间: '+ctxA.getContextAttributes?.());
+  out.textContent = lines.join('\n');
+}
+main().catch(e=>{ document.getElementById('out').textContent='ERR: '+e.message+'\n'+e.stack; });
+</script>
+</body>
+</html>

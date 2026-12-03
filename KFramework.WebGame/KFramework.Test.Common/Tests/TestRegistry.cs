@@ -37,6 +37,12 @@ namespace KFramework.Test.Common.Tests
             },
             new TestEntry
             {
+                Name = "地图图片加载对比",
+                Desc = "比奇省瓦片 4967/4999 两条加载路径对比：HTTP（ContentManager.LoadTexture2DAsync 从 hot_update_res 下载 + 浏览器解码）vs 本地 Bundle（AssetBundle.LoadTexture 从 .web.lib，构建期可能转 KTX2）；并排显示 + 逐像素 RGBA 差异统计",
+                Factory = static () => new MapImageCompare.MapImageCompareScene(),
+            },
+            new TestEntry
+            {
                 Name = "画布位置与尺寸",
                 Desc = "C# 控制 <canvas> 的 CSS 位置与尺寸：点按钮切预设分辨率、居中 / 左上角 / 填满整个 HTML 页面（软全屏）/ 恢复页面布局（html_canvas.ts）",
                 Factory = static () => new CanvasTest.CanvasTestScene(),
