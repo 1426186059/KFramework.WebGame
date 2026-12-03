@@ -1,6 +1,5 @@
 using Client.MirGraphics;
 using KFramework.MonoGame;
-using KFramework.MonoGame.Setting;
 using KFramework.MonoGameExtend;
 
 namespace WebGame.Mir2.MonoGame.Client

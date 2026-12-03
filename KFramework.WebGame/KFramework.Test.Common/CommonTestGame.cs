@@ -1,5 +1,4 @@
 using KFramework.MonoGame;
-using KFramework.MonoGame.Setting;
 using KFramework.MonoGameExtend;
 
 using KFramework.Test.Common.Tests;

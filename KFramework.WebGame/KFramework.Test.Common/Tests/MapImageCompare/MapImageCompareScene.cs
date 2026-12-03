@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using KFramework.MonoGame;
-using KFramework.MonoGame.Setting;
 using KFramework.MonoGameExtend;
 
 namespace KFramework.Test.Common.Tests.MapImageCompare
