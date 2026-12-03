@@ -20,7 +20,7 @@ namespace KFramework.MonoGame
         internal sealed class ShaderPropertyApplier
         {
             private readonly JSObject _program;
-            private readonly Dictionary<string, JSObject?> _propertyLocations = new(StringComparer.Ordinal);
+            private readonly Dictionary<string, JSObject?> _UniformLocationsDic = new(StringComparer.Ordinal);
             private readonly Dictionary<string, int> _textureUnits = new(StringComparer.Ordinal);
             private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
@@ -95,9 +95,9 @@ namespace KFramework.MonoGame
             /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 null 并一直跳过）。</summary>
             private JSObject? GetUniformLocation(string name)
             {
-                if (_propertyLocations.TryGetValue(name, out JSObject? cached)) return cached;
+                if (_UniformLocationsDic.TryGetValue(name, out JSObject? cached)) return cached;
                 JSObject? location = JSBind_WEBGL20.GetUniformLocation(_program, name);
-                _propertyLocations[name] = location;
+                _UniformLocationsDic[name] = location;
                 return location;
             }
 
