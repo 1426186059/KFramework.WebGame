@@ -315,28 +315,6 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, wrap);
         }
 
-        // 供材质纹理绑定复用（WebGL_ShaderProgram_2D_Custom 把材质纹理绑到 1 号单元时也要下发同样的 filter/wrap）。
-        /// <summary>
-        /// 把纹理绑到指定纹理单元并按逐贴图导入设置解析采样器（WebGL2 无独立 sampler 对象，参数写在纹理对象上）；
-        /// 同一张纹理 + 同一采样器只下发一次。所有 program 的纹理绑定统一走本方法。
-        /// </summary>
-        internal static void BindTextureUnit(Texture2D texture, int unit, SamplerState sampler)
-        {
-            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0 + unit);
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
-
-            SamplerState effectiveSampler = texture.ImportSetting.ResolveSampler(sampler);
-            if (!ReferenceEquals(texture._appliedSampler, effectiveSampler))
-            {
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, ToGLFilter(effectiveSampler.MinFilter));
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, ToGLFilter(effectiveSampler.MagFilter));
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, ToGLAddressMode(effectiveSampler.WrapMode));
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, ToGLAddressMode(effectiveSampler.WrapMode));
-                texture._appliedSampler = effectiveSampler;
-            }
-            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
-        }
-
         internal static int ToGLFilter(TextureFilter filter)
             => filter == TextureFilter.Point ? JSBind_WEBGL20.NEAREST : JSBind_WEBGL20.LINEAR;
 

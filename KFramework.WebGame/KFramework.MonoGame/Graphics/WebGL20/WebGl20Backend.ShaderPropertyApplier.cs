@@ -112,20 +112,33 @@ namespace KFramework.MonoGame
                 return unit;
             }
 
-            /// <summary>把纹理绑到指定单元并把单元号写进 sampler uniform；单元号由 GetTextureUnit 按属性名分配。</summary>
+            /// <summary>
+            /// 把纹理绑到指定单元并把单元号写进 sampler uniform；单元号由 GetTextureUnit 按属性名分配。
+            /// null = 解绑该单元（不清空会采到上一帧残留纹理）；非 null 时逐贴图 ImportSetting.Sampler 优先，
+            /// 采样参数写在纹理对象上（WebGL2 无独立 sampler），同一张纹理 + 同一采样器只发一次。
+            /// </summary>
             private void BindTexture(JSObject location, int unit, SamplerState sampler, Texture2D? texture)
             {
+                JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0 + unit);
                 if (texture is null)
                 {
-                    // null = 解绑采样器：必须把单元清空，否则 shader 仍会从该单元采到上一帧残留的纹理。
-                    JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0 + unit);
                     JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, 0);
-                    JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
                 }
                 else
                 {
-                    WebGl20Backend.BindTextureUnit(texture, unit, sampler);
+                    JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
+
+                    SamplerState effectiveSampler = texture.ImportSetting.ResolveSampler(sampler);
+                    if (!ReferenceEquals(texture._appliedSampler, effectiveSampler))
+                    {
+                        JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, ToGLFilter(effectiveSampler.MinFilter));
+                        JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, ToGLFilter(effectiveSampler.MagFilter));
+                        JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, ToGLAddressMode(effectiveSampler.WrapMode));
+                        JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, ToGLAddressMode(effectiveSampler.WrapMode));
+                        texture._appliedSampler = effectiveSampler;
+                    }
                 }
+                JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
                 JSBind_WEBGL20.Uniform1i(location, unit);
             }
         }
