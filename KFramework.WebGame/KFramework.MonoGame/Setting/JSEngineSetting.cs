@@ -1,4 +1,4 @@
-namespace KFramework.MonoGame.Setting
+namespace KFramework.MonoGame
 {
     /// <summary>
     /// 引擎浏览器侧全局设置：C# 与 TS(KFramework.TSEngine/src/JSEngineSetting.ts) 的桥接。

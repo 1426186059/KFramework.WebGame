@@ -42,7 +42,8 @@ namespace KFramework.MonoGameExtend
         //离相机的距离
         public float Distance;
         public float targetFrame;
-        protected Vector2 m_ReferenceResolution = new Vector2(GameConst.DesignWidth, GameConst.DesignHeight);
+        /// <summary>参考分辨率（对齐 Unity CanvasScaler.referenceResolution）：UI 按此分辨率设计，运行时按 uiScaleMode 缩放适配。</summary>
+        public Vector2 referenceResolution = new Vector2(1280, 720);
 
         public event EventHandler<EventArgs> DrawOrderChanged;
         public event EventHandler<EventArgs> VisibleChanged;
@@ -74,10 +75,10 @@ namespace KFramework.MonoGameExtend
             HandleScaleWithScreenSize();
             Viewport Screent = KSceneMgr.Game.GraphicsDevice.Viewport;
 
-            float tagetWidth = GameConst.DesignHeight * (float)Screent.Width / Screent.Height;
-            float tagetHeight = GameConst.DesignWidth / (float)Screent.Width * Screent.Height;
-            float X = MathHelper.Lerp(GameConst.DesignWidth, tagetWidth, matchWidthOrHeight);
-            float Y = MathHelper.Lerp(GameConst.DesignHeight, tagetHeight, 1 - matchWidthOrHeight);
+            float tagetWidth = referenceResolution.Y * (float)Screent.Width / Screent.Height;
+            float tagetHeight = referenceResolution.X / (float)Screent.Width * Screent.Height;
+            float X = MathHelper.Lerp(referenceResolution.X, tagetWidth, matchWidthOrHeight);
+            float Y = MathHelper.Lerp(referenceResolution.Y, tagetHeight, 1 - matchWidthOrHeight);
             Size = new Vector2(X, Y);
             WorldPosition = Vector2.Zero;
             LocalScale = new Vector2(scaleFactor, scaleFactor);
@@ -112,20 +113,20 @@ namespace KFramework.MonoGameExtend
                         // 如果一个轴的分辨率是另一个轴的两倍，而另一个轴的分辨率是前者的一半，那么当widthOrHeight的值为0.5时，两者应达到平衡。
                         // 在正常空间中，平均值应为（0.5 + 2） / 2 = 1.25
                         // 在对数空间中，平均值为 (-1 + 1) / 2 = 0
-                        float logWidth = (float)Math.Log(screenSize.X / m_ReferenceResolution.X, kLogBase);
-                        float logHeight = (float)Math.Log(screenSize.Y / m_ReferenceResolution.Y, kLogBase);
+                        float logWidth = (float)Math.Log(screenSize.X / referenceResolution.X, kLogBase);
+                        float logHeight = (float)Math.Log(screenSize.Y / referenceResolution.Y, kLogBase);
                         float logWeightedAverage = MathHelper.Lerp(logWidth, logHeight, matchWidthOrHeight);
                         scaleFactor = (float)Math.Pow(kLogBase, logWeightedAverage);
                         break;
                     }
                 case ScreenMatchMode.Expand:
                     {
-                        scaleFactor = Math.Min(screenSize.X / m_ReferenceResolution.X, screenSize.Y / m_ReferenceResolution.Y);
+                        scaleFactor = Math.Min(screenSize.X / referenceResolution.X, screenSize.Y / referenceResolution.Y);
                         break;
                     }
                 case ScreenMatchMode.Shrink:
                     {
-                        scaleFactor = Math.Max(screenSize.X / m_ReferenceResolution.X, screenSize.Y / m_ReferenceResolution.Y);
+                        scaleFactor = Math.Max(screenSize.X / referenceResolution.X, screenSize.Y / referenceResolution.Y);
                         break;
                     }
             }
