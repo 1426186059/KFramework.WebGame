@@ -45,7 +45,7 @@ namespace KFramework.MonoGame
 
                 foreach (KeyValuePair<string, ShaderProperty> pair in properties)
                 {
-                    JSObject? location = PropertyLocation(pair.Key);
+                    JSObject? location = GetUniformLocation(pair.Key);
                     if (location is null) continue;
 
                     ShaderProperty property = pair.Value;
@@ -78,7 +78,7 @@ namespace KFramework.MonoGame
             /// </summary>
             internal void ApplyMainTexture(Texture2D texture, SamplerState sampler)
             {
-                JSObject? location = PropertyLocation(ShaderProperties.DefaultMainTextureName);
+                JSObject? location = GetUniformLocation(ShaderProperties.DefaultMainTextureName);
                 if (location is null) return;
                 BindTexture(location, GetTextureUnit(ShaderProperties.DefaultMainTextureName), sampler, texture);
             }
@@ -86,14 +86,14 @@ namespace KFramework.MonoGame
             /// <summary>写矩阵型 uniform（uProjection / uMVP 等），与材质属性共用暂存缓冲。</summary>
             internal void SetMatrix(string name, in Matrix4x4 value)
             {
-                JSObject? location = PropertyLocation(name);
+                JSObject? location = GetUniformLocation(name);
                 if (location is null) return;
                 WriteMeshMatrix(value, _matrixBuffer);
                 JSBind_WEBGL20.UniformMatrix4fv(location, 0, _matrixBuffer);
             }
 
             /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 null 并一直跳过）。</summary>
-            private JSObject? PropertyLocation(string name)
+            private JSObject? GetUniformLocation(string name)
             {
                 if (_propertyLocations.TryGetValue(name, out JSObject? cached)) return cached;
                 JSObject? location = JSBind_WEBGL20.GetUniformLocation(_program, name);
