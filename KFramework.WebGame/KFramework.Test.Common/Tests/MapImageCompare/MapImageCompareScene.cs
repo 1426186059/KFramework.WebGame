@@ -16,6 +16,15 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
 
         private static readonly string[] TileIds = { "4967", "4999" };
 
+        private static readonly (string Name, JSImageBitmapOptionsFlags Flags)[] DecodeModes =
+        {
+            ("default", JSImageBitmapOptionsFlags.None),
+            ("colorSpace=none", JSImageBitmapOptionsFlags.ColorSpaceNone),
+            ("premultiply=none", JSImageBitmapOptionsFlags.PremultiplyNone),
+            ("premultiply", JSImageBitmapOptionsFlags.Premultiply),
+        };
+        private int _decodeModeIndex;
+
         private static readonly (string Name, BlendState Blend)[] BlendModes =
         {
             ("NonPremultiplied", BlendState.NonPremultiplied),
@@ -45,6 +54,14 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
         protected override void DrawBody(SpriteBatch batch, Vector2 origin)
         {
             BeginButtons(68);
+            AddUiButton("位图选项: " + DecodeModes[_decodeModeIndex].Name + " [点击切换]",
+                        () =>
+                        {
+                            _decodeModeIndex = (_decodeModeIndex + 1) % DecodeModes.Length;
+                            ContentManager.DecodeFlags = DecodeModes[_decodeModeIndex].Flags;
+                            _items.Clear();
+                            _ = RunAsync();
+                        });
             AddUiButton("重新加载", () => { _items.Clear(); _ = RunAsync(); });
             AddUiButton("混合: " + BlendModes[_blendIndex].Name + " [点击切换]",
                         () => _blendIndex = (_blendIndex + 1) % BlendModes.Length);
@@ -57,7 +74,8 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
             y = DrawItems(batch, x, y, blend);
 
             y += DrawLine(batch, Font,
-                "512×256 原尺寸 1:1 显示。混合模式：" + BlendModes[_blendIndex].Name + "。缩小显示会让 Point 采样跳过 1px 暗纹，阴影发白。",
+                "512×256 原尺寸 1:1 显示。createImageBitmap 选项：" + DecodeModes[_decodeModeIndex].Name +
+                "；混合：" + BlendModes[_blendIndex].Name + "。切选项会重新加载。",
                 new Vector2(x, y + 8f), new Color(150, 165, 195));
         }
 
