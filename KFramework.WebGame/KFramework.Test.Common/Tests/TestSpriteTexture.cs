@@ -50,7 +50,7 @@ namespace KFramework.Test.Common.Tests
                 }
             }
 
-            return device.CreateTexture(size, size, pixels, SurfaceFormat.Color);
+            return device.CreateTexture(size, size, pixels);
         }
 
         /// <summary>HSV → Color（h: 0..360，s / v: 0..1）。</summary>

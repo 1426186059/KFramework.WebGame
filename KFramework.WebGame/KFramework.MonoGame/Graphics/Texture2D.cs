@@ -42,6 +42,9 @@ namespace KFramework.MonoGame
         /// <summary>是否可读写（等价于 Unity 的 Read/Write Enabled）。为 true 时 SetData 才保留 CPU 副本以支持 GetData；默认 false。</summary>
         internal readonly bool _readable;
 
+        /// <summary>本纹理的逐贴图导入/采样设置（filter / wrap / mipmap / 颜色空间 / 可读写）。默认 <see cref="TextureImportSetting.Default"/>。</summary>
+        public TextureImportSetting ImportSetting { get; private set; } = TextureImportSetting.Default;
+
         internal float TexelWidth { get; private set; }
         internal float TexelHeight { get; private set; }
 
@@ -53,23 +56,19 @@ namespace KFramework.MonoGame
         public Rectangle Bounds => new Rectangle(0, 0, width, height);
 
         /// <summary>
-        /// 创建未初始化的 <see cref="Texture2D"/>（默认 RGBA8、不生成 mipmap，照 MonoGame）。
-        /// 数据须随后通过 <see cref="SetData{T}(T[])"/> 上传。
+        /// 创建未初始化的 <see cref="Texture2D"/>（数据须随后通过 <see cref="SetData{T}(T[])"/> 上传）。
+        /// 像素格式、mipmap、过滤/寻址、可读写、颜色空间全部由 <paramref name="importSetting"/> 决定
+        /// （默认 <see cref="TextureImportSetting.Default"/> = RGBA8 / 无 mipmap / Point / Clamp / 不可读写 / 伽马）。
+        /// 如需 GetData 请传 <see cref="TextureImportSetting.ReadableTexture"/>。
         /// </summary>
-        /// <summary>创建未初始化的 <see cref="Texture2D"/>（默认不可读写；如需 GetData 请传 readable: true）。</summary>
-        public Texture2D(GraphicsDevice graphicsDevice, int width, int height, bool readable = false)
-            : this(graphicsDevice, width, height, false, SurfaceFormat.Color, readable) { }
+        public Texture2D(GraphicsDevice graphicsDevice, int width, int height, TextureImportSetting importSetting = null)
+            : this(graphicsDevice, width, height,
+                   (importSetting ?? TextureImportSetting.Default).Mipmap,
+                   (importSetting ?? TextureImportSetting.Default).Format,
+                   SurfaceType.Texture, false, 1, importSetting) { }
 
-        /// <summary>创建未初始化的 <see cref="Texture2D"/>，可指定 mipmap 与像素格式（照 MonoGame）。readable 为 true 时保留 CPU 副本以支持 GetData。</summary>
-        public Texture2D(GraphicsDevice graphicsDevice, int width, int height, bool mipmap, SurfaceFormat format, bool readable = false)
-            : this(graphicsDevice, width, height, mipmap, format, SurfaceType.Texture, false, 1, readable) { }
-
-        /// <summary>创建未初始化的 <see cref="Texture2D"/>，可指定纹理数组大小（照 MonoGame；当前 WebGL 后端仅支持 arraySize = 1）。readable 默认 false。</summary>
-        public Texture2D(GraphicsDevice graphicsDevice, int width, int height, bool mipmap, SurfaceFormat format, int arraySize, bool readable = false)
-            : this(graphicsDevice, width, height, mipmap, format, SurfaceType.Texture, false, arraySize, readable) { }
-
-        internal Texture2D(GraphicsDevice graphicsDevice, int width, int height, bool mipmap, SurfaceFormat format, SurfaceType type, bool readable = false)
-            : this(graphicsDevice, width, height, mipmap, format, type, false, 1, readable) { }
+        internal Texture2D(GraphicsDevice graphicsDevice, int width, int height, bool mipmap, SurfaceFormat format, SurfaceType type, TextureImportSetting importSetting = null)
+            : this(graphicsDevice, width, height, mipmap, format, type, false, 1, importSetting) { }
 
         /// <summary>真正的构造入口（照 MonoGame 的 protected 构造），负责校验、赋值并交由平台层 PlatformConstruct 创建 GL 纹理。</summary>
         protected Texture2D(
@@ -81,7 +80,7 @@ namespace KFramework.MonoGame
             SurfaceType type, 
             bool shared, 
             int arraySize, 
-            bool readable = false)
+            TextureImportSetting importSetting = null)
         {
             if (graphicsDevice == null) throw new ArgumentNullException(nameof(graphicsDevice), "graphicsDevice 不能为空。");
             if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width), "纹理宽度必须大于零。");
@@ -99,10 +98,11 @@ namespace KFramework.MonoGame
             ArraySize = arraySize;
             IsCompressed = format.IsCompressed();
             OwnsHandle = true;
-            // 压缩纹理不支持 CPU 可读写（与 Unity 一致）：保留像素副本没有意义，故禁止开启 readable。
-            if (readable && IsCompressed)
-                throw new NotSupportedException("压缩纹理不支持 CPU 可读写（readable），与 Unity 一致；如需 GetData 请使用非压缩格式（如 SurfaceFormat.Color）。");
-            _readable = readable;
+            ImportSetting = importSetting ?? TextureImportSetting.Default;
+            // 可读写唯一来源是 ImportSetting.Readable；压缩纹理不支持（与 Unity 一致），保留像素副本没有意义。
+            if (ImportSetting.Readable && IsCompressed)
+                throw new NotSupportedException("压缩纹理不支持 CPU 可读写（Readable），与 Unity 一致；如需 GetData 请使用非压缩格式（如 SurfaceFormat.Color）。");
+            _readable = ImportSetting.Readable;
 
             // Swap chain 渲染目标的纹理由外部赋值，这里跳过 GL 创建。
             if (type == SurfaceType.SwapChainRenderTarget) return;
@@ -199,7 +199,7 @@ namespace KFramework.MonoGame
 
             // 中转 RT：非压缩 RGBA8、不开 MSAA（MSAA 需先 resolve 才能读）、可读。
             var rt = new RenderTarget2D(device, rect.Width, rect.Height, false, SurfaceFormat.Color,
-                                        DepthFormat.None, 0, RenderTargetUsage.DiscardContents, readable: true);
+                                        DepthFormat.None, 0, RenderTargetUsage.DiscardContents, TextureImportSetting.ReadableTexture);
 
             var prev = device.GetRenderTargets();
             try

@@ -480,13 +480,17 @@ namespace KFramework.MonoGame
         {
             texture.Handle = JSBind_WEBGL20.CreateTexture();
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
-            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, JSBind_WEBGL20.CLAMP_TO_EDGE);
-            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, JSBind_WEBGL20.CLAMP_TO_EDGE);
 
-            // 压缩纹理为不可变 GPU 数据，过滤固定为 LINEAR；未压缩用 NEAREST（照原 CreateTexture 行为）。
-            int filter = format.IsCompressed() ? JSBind_WEBGL20.LINEAR : JSBind_WEBGL20.NEAREST;
+            // 采样参数改为按逐贴图导入设置下发（此前硬编码“压缩 LINEAR / 未压缩 NEAREST + CLAMP”，
+            // 这正是不同压缩方式贴图呈现不一致的来源之一）。绘制时 SpriteBatch.Begin 显式传入的
+            // SamplerState 仍会在 BindTexture 时覆盖这里的初始值（保留按批次切换采样）。
+            TextureImportSetting setting = texture.ImportSetting ?? TextureImportSetting.Default;
+            int filter = ToGLFilter(setting.Filter);
+            int wrap = ToGLAddressMode(setting.WrapMode);
             JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, filter);
             JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, filter);
+            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, wrap);
+            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, wrap);
 
             // 渲染目标（照 MonoGame 的 RenderTarget2D.PlatformConstruct）：内容由 GPU 绘制产生，
             // 这里只把存储分配出来（传 null 像素），否则 FBO 挂的是一张没有存储的不完整纹理。

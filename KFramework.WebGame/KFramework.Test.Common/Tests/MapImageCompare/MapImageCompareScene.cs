@@ -186,7 +186,7 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
                         try
                         {
                             Texture2D tex = await ContentManager.Default
-                                .LoadTexture2DAsync("map/" + TileId + ".jpg", readable: true).ConfigureAwait(false);
+                                .LoadTexture2DAsync("map/" + TileId + ".jpg", importSetting: TextureImportSetting.ReadableTexture).ConfigureAwait(false);
                             if (tex != null && index < _slots.Length)
                             {
                                 _slots[index].Sprite = new KSprite(tex);

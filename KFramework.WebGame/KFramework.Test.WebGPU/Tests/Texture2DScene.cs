@@ -121,7 +121,7 @@ namespace KFramework.Test.WebGPU.Tests
 
         private Texture2D CreateReadableSource()
         {
-            var t = new Texture2D(Device, W, H, readable: true);
+            var t = new Texture2D(Device, W, H, TextureImportSetting.ReadableTexture);
             t.SetData(GenPattern(W, H));
             return t;
         }

@@ -58,7 +58,7 @@ namespace KFramework.MonoGame
         {
             if (!_readable)
                 throw new InvalidOperationException(
-                    "此纹理未开启可读写（创建 Texture2D 时 readable 未设为 true），GetData 不可用；请创建时传入 readable: true 以在 CPU 侧保留像素副本。");
+                    "此纹理未开启可读写（创建时未指定 TextureImportSetting.ReadableTexture），GetData 不可用；请创建时传入 importSetting: TextureImportSetting.ReadableTexture 以在 CPU 侧保留像素副本。");
             if (_cpuData == null)
                 throw new InvalidOperationException(
                     "此纹理尚未通过 SetData 上传过数据，CPU 侧无像素副本，GetData 不可用；如需读回请先通过 SetData 上传。");

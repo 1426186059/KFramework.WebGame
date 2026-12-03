@@ -823,14 +823,15 @@ namespace KFramework.MonoGame
 
         /// <summary>创建一张空的 RGBA8 纹理（便捷重载）。</summary>
         public Texture2D CreateTexture(int width, int height)
-            => CreateTexture(width, height, new byte[width * height * 4], SurfaceFormat.Color);
+            => CreateTexture(width, height, new byte[width * height * 4], TextureImportSetting.Default);
 
         /// <summary>
-        /// 创建纹理：<paramref name="data"/> 为 RGBA8 像素（<paramref name="format"/> = Color）或 GPU 压缩字节（DXT / ASTC / BC7 等）。
-        /// 压缩格式会先按「宽高 × 压缩块大小」校验 <paramref name="data"/> 长度；压缩纹理为不可变 GPU 数据，
-        /// 过滤固定为 LINEAR + CLAMP_TO_EDGE（不支持 generateMipmap / SetData 局部更新）。
+        /// 创建纹理：格式、过滤、寻址、mipmap、可读写、颜色空间全由逐贴图 <see cref="TextureImportSetting"/> 决定
+        /// （默认 <see cref="TextureImportSetting.Default"/> = RGBA8 / Point / Clamp / 不可读写）。
+        /// <paramref name="data"/> 为 RGBA8 像素或压缩字节（DXT / ASTC / BC7 等）；压缩数据按「宽高 × 块大小」校验长度，
+        /// 压缩纹理为不可变 GPU 数据（不支持 generateMipmap / SetData 局部更新）。
         /// </summary>
-        public Texture2D CreateTexture(int width, int height, byte[] data, SurfaceFormat format = SurfaceFormat.Color, bool readable = false)
+        public Texture2D CreateTexture(int width, int height, byte[] data, TextureImportSetting importSetting = null)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
             ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
@@ -839,6 +840,9 @@ namespace KFramework.MonoGame
             ArgumentNullException.ThrowIfNull(data);
             if (data.Length == 0)
                 throw new ArgumentException("纹理数据不能为空", nameof(data));
+
+            TextureImportSetting effective = importSetting ?? TextureImportSetting.Default;
+            SurfaceFormat format = effective.Format;
 
             // 压缩格式：先按宽高 × 块大小校验长度（上传前的兜底，避免创建无效 GL 纹理）。
             if (format.IsCompressed())
@@ -851,8 +855,7 @@ namespace KFramework.MonoGame
             }
 
             // 照 MonoGame 的「构造 + SetData」流程：构造时创建 GL 纹理，再由 SetData 上传像素。
-            // readable=true 时纹理会保留一份 CPU 副本，供 GetData 同步读回（如 UI 图集的 alpha 命中检测）。
-            var texture = new Texture2D(this, width, height, mipmap: false, format, readable);
+            var texture = new Texture2D(this, width, height, effective);
             texture.SetData(data);
 
             int error = Backend.GetError();

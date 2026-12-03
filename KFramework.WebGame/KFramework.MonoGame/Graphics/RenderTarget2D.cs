@@ -75,8 +75,8 @@ namespace KFramework.MonoGame
         /// <param name="preferredMultiSampleCount">请求的 MSAA 采样数；0 表示不多重采样，>0 由 GraphicsDevice 实现 resolve。</param>
         public RenderTarget2D(GraphicsDevice graphicsDevice, int width, int height, bool mipMap,
                               SurfaceFormat preferredFormat, DepthFormat preferredDepthFormat,
-                              int preferredMultiSampleCount, RenderTargetUsage usage, bool readable = false)
-            : base(graphicsDevice, width, height, mipMap, preferredFormat, SurfaceType.RenderTarget, readable)
+                              int preferredMultiSampleCount, RenderTargetUsage usage, TextureImportSetting importSetting = null)
+            : base(graphicsDevice, width, height, mipMap, preferredFormat, SurfaceType.RenderTarget, importSetting)
         {
             DepthStencilFormat = preferredDepthFormat;
             // 保留请求的采样数；实际能否生效、上限多少由 GraphicsDevice.PlatformCreateRenderTarget 决定。
