@@ -391,9 +391,29 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_ALIGNMENT, 1);
 
             if (texture.Format.IsCompressed())
-                JSBind_WEBGL20.CompressedTexImage2D(JSBind_WEBGL20.TEXTURE_2D, level, SurfaceFormatGL.ToInternalFormat(texture.Format), levelWidth, levelHeight, 0, bytes.AsSpan());
+            {
+                JSBind_WEBGL20.CompressedTexImage2D(
+                    JSBind_WEBGL20.TEXTURE_2D, 
+                    level, 
+                    SurfaceFormatGL.ToInternalFormat(texture.Format), 
+                    levelWidth, 
+                    levelHeight, 
+                    0, 
+                    bytes.AsSpan());
+            }
             else
-                JSBind_WEBGL20.TexImage2D(JSBind_WEBGL20.TEXTURE_2D, level, JSBind_WEBGL20.RGBA8, levelWidth, levelHeight, 0, JSBind_WEBGL20.RGBA, JSBind_WEBGL20.UNSIGNED_BYTE, bytes.AsSpan());
+            {
+                JSBind_WEBGL20.TexImage2D(
+                    JSBind_WEBGL20.TEXTURE_2D, 
+                    level, 
+                    JSBind_WEBGL20.RGBA8, 
+                    levelWidth, 
+                    levelHeight, 
+                    0, 
+                    JSBind_WEBGL20.RGBA, 
+                    JSBind_WEBGL20.UNSIGNED_BYTE, 
+                    bytes.AsSpan());
+            }
         }
 
         public void SetTextureData(Texture2D texture, int level, Rectangle rect, byte[] bytes)
