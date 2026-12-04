@@ -94,12 +94,18 @@ namespace KFramework.MonoGame
 
         protected override void Dispose(bool disposing)
         {
-            if (!IsDisposed && graphicsDevice != null)
+            if (IsDisposed) return;
+            IsDisposed = true;
+
+            if (graphicsDevice != null)
             {
                 graphicsDevice.PlatformDeleteRenderTarget(this);
             }
 
-            base.Dispose(disposing);
+            if (disposing)
+            {
+                GC.SuppressFinalize(this);
+            }
         }
 
     }

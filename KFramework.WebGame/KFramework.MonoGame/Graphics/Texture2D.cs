@@ -288,15 +288,18 @@ namespace KFramework.MonoGame
 
         protected override void Dispose(bool disposing)
         {
-            // 照 MonoGame：原生 GPU 句柄必须无条件释放（与 disposing 无关），
-            // 否则 ~GraphicsResource() => Dispose(false) 的终结器路径会泄漏纹理。
-            // 但终结器里不能假设 GraphicsDevice 仍可用，故做空值保护。
-            if (!IsDisposed && OwnsHandle && graphicsDevice != null)
+            if(IsDisposed) return;
+            IsDisposed = true;
+
+            if (OwnsHandle && graphicsDevice != null)
             {
                 graphicsDevice.Backend.DeleteTexture(this);
             }
 
-            base.Dispose(disposing);
+            if (disposing)
+            {
+                GC.SuppressFinalize(this);
+            }
         }
     }
 }
