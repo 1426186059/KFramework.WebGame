@@ -1,8 +1,6 @@
-using System.Runtime.InteropServices.JavaScript;
-
 namespace KFramework.MonoGame
 {
-    internal sealed class WebGL_ShaderProgram_2D_Custom : IShaderProgram
+    internal sealed class WebGL_ShaderProgram_2D_Custom : WebGLShaderProgramBase
     {
         private const string VertexSource = @"#version 300 es
 // 顶点输入对齐 Unity 精灵着色器的 appdata_t：aPosition ↔ float4 vertex : POSITION，
@@ -28,42 +26,11 @@ void main()
     vInstanceID = gl_InstanceID;
 }";
 
-        private readonly JSObject _program;
-        /// <summary>通用材质属性应用器（uniform location / 贴图单元 / 矩阵缓冲都按本 program 缓存在里面）。</summary>
-        private readonly WebGl20Backend.ShaderPropertyApplier _properties;
-
         internal WebGL_ShaderProgram_2D_Custom(string fragmentSource)
+            : base(VertexSource, fragmentSource, "自定义着色器")
         {
-            _program = WebGl20Backend.CreateProgram(VertexSource, fragmentSource, "自定义着色器");
-            _properties = new WebGl20Backend.ShaderPropertyApplier(_program);
         }
 
-        public bool IsAnimated => true;
-
-        /// <summary>材质全局采样器（SpriteBatch.Begin 传入），Apply 时记住，供 ApplyMainTexture 回退。</summary>
-        private SamplerState _materialSampler = SamplerState.Point;
-
-        public void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
-        {
-            _materialSampler = material.Sampler;
-            JSBind_WEBGL20.UseProgram(_program);
-            _properties.SetMatrix("uProjection", projection);
-
-            _properties.ApplyProperties(material.Effect!, material.Sampler);
-            if (block is not null)
-            {
-                _properties.ApplyProperties(block, material.Sampler);
-            }
-        }
-
-        /// <summary>
-        /// 应用主贴图（_MainTex）：由通用应用器按属性名取单元 + 绑定纹理 + 写 sampler uniform + 应用逐贴图采样器。
-        /// </summary>
-        public void ApplyMainTexture(Texture2D texture)
-        {
-            _properties.ApplyMainTexture(texture, _materialSampler);
-        }
-
-        public void Dispose() => JSBind_WEBGL20.DeleteProgram(_program);
+        public override bool IsAnimated => true;
     }
 }

@@ -10,7 +10,7 @@ namespace KFramework.MonoGame
         private Material _material = null;
 
         /// <summary>按片元源码缓存的后端程序：同一个源码只创建（编译）一次。</summary>
-        private readonly Dictionary<string, IGpuInstanceProgram?> _programs = new();
+        private readonly Dictionary<string, IShaderProgram?> _programs = new();
 
         /// <summary>本批已排队的实例（按绘制顺序；排序模式非 Deferred 时在提交前排序）。</summary>
         private readonly List<Entry> _entries = new();
@@ -21,7 +21,7 @@ namespace KFramework.MonoGame
         /// <summary>缓存比较委托，避免每次排序分配。</summary>
         private static readonly Comparison<Entry> EntryComparison = CompareEntries;
 
-        private IGpuInstanceProgram? _impl;
+        private IShaderProgram? _impl;
         private SpriteSortMode _sortMode;
         private Matrix4x4 _transform = Matrix4x4.Identity;
         private Matrix4x4 _projection;
@@ -44,7 +44,7 @@ namespace KFramework.MonoGame
         }
 
         public bool IsSupported => _device.Backend.SupportsGpuInstancing;
-        public int Capacity => _impl?.Capacity ?? 0;
+        public int Capacity => _impl is null ? 0 : _device.Backend.GetProgramCapacity(_impl);
         public int InstanceCount => _entries.Count;
         
         public void Begin(Material material, SpriteSortMode sortMode = SpriteSortMode.Deferred,
@@ -74,10 +74,10 @@ namespace KFramework.MonoGame
             _begun = true;
         }
 
-        private IGpuInstanceProgram? ResolveProgram(string? fragmentSource)
+        private IShaderProgram? ResolveProgram(string? fragmentSource)
         {
             string key = fragmentSource ?? string.Empty;
-            if (!_programs.TryGetValue(key, out IGpuInstanceProgram? program))
+            if (!_programs.TryGetValue(key, out IShaderProgram? program))
             {
                 program = _device.Backend.CreateGpuInstanceProgram(fragmentSource, GraphicsDevice.MaxBatchSize);
                 _programs.Add(key, program);
@@ -173,9 +173,10 @@ namespace KFramework.MonoGame
                     _scratch[i] = _entries[start + i].Data;
                 }
 
-                for (int offset = 0; offset < runLength; offset += _impl.Capacity)
+                int capacity = _device.Backend.GetProgramCapacity(_impl);
+                for (int offset = 0; offset < runLength; offset += capacity)
                 {
-                    int count = Math.Min(_impl.Capacity, runLength - offset);
+                    int count = Math.Min(capacity, runLength - offset);
                     _device.DrawGpuInstances(
                         _impl, 
                         transform, 
@@ -209,7 +210,10 @@ namespace KFramework.MonoGame
 
         public void Dispose()
         {
-            foreach (IGpuInstanceProgram? program in _programs.Values) program?.Dispose();
+            foreach (IShaderProgram? program in _programs.Values)
+            {
+                program?.Dispose();
+            }
             _programs.Clear();
             _impl = null;
         }

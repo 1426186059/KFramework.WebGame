@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -76,13 +77,37 @@ namespace KFramework.MonoGame
             => throw new NotSupportedException(
                 $"渲染后端「{Name}」不支持自定义着色器（Canvas2D 没有可编程管线）：请改用 WebGL2 / WebGPU 后端。");
 
+        private static Canvas2DShaderProgramBase AsCanvas2D(IShaderProgram program)
+        {
+            return program as Canvas2DShaderProgramBase
+                ?? throw new InvalidOperationException($"[canvas2d] 期望 Canvas2D 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
+        }
+
+        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+            => AsCanvas2D(program).Apply(projection, material, block);
+
+        public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
+            => AsCanvas2D(program).ApplyMainTexture(texture);
+
+        public bool IsProgramAnimated(IShaderProgram program)
+            => AsCanvas2D(program).IsAnimated;
+
+        public int GetProgramCapacity(IShaderProgram program) => 0;
+
+        public void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+            => throw new NotSupportedException("Canvas2D 后端不支持 GPU 实例化绘制。");
+
+        public int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
+                                  Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
+            => throw new NotSupportedException("Canvas2D 后端不支持 URP 批量绘制。");
+
         public bool SupportsGpuInstancing => false;
 
-        public IGpuInstanceProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity) => null;
+        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity) => null;
 
         public bool SupportsUrpBatching => false;
 
-        public IUrpProgram? CreateUrpProgram(string? fragmentSource) => null;
+        public IShaderProgram? CreateUrpProgram(string? fragmentSource) => null;
 
         // ============ 视口 / 裁剪 / 清屏 / 读像素 ============
 

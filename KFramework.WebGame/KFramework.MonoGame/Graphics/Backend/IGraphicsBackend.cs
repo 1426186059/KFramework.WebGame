@@ -100,6 +100,27 @@ namespace KFramework.MonoGame
         /// </summary>
         IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource);
 
+        // ---- 着色器程序操作转发（IShaderProgram 是标记接口，实际操作由后端按自己的基类分派）----
+
+        /// <summary>绑定程序并应用投影矩阵 / Effect / Block（上层只见标记接口，由后端转发到自己的基类）。</summary>
+        void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block);
+
+        /// <summary>应用主贴图（_MainTex）。</summary>
+        void ApplyMainTexture(IShaderProgram program, Texture2D texture);
+
+        /// <summary>程序是否每帧需要重新 Apply（如 Canvas2D 的模块级变换）。</summary>
+        bool IsProgramAnimated(IShaderProgram program);
+
+        /// <summary>GPU 实例化程序容量（不支持的程序返回 0）。</summary>
+        int GetProgramCapacity(IShaderProgram program);
+
+        /// <summary>GPU 实例化绘制（不支持的程序抛 <see cref="NotSupportedException"/>）。</summary>
+        void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture);
+
+        /// <summary>URP 批量绘制（不支持的程序抛 <see cref="NotSupportedException"/>）。</summary>
+        int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
+                           Texture2D texture, in Vector4 materialColor, bool uploadMaterial);
+
         // ============ GPU 实例化 ============
 
         /// <summary>后端是否支持 GPU 实例化（纯能力查询，不创建任何资源）。
@@ -112,7 +133,7 @@ namespace KFramework.MonoGame
         /// <param name="fragmentSource">片元着色器源码（null = 后端内置的"纹理 × 逐实例颜色"）。
         /// 来源是 <see cref="ShaderEffect.FragmentSource"/> —— 调用方通过 <see cref="Material.Effect"/> 指定自定义着色器。</param>
         /// <param name="capacity">实例缓冲容量（单次 draw 的实例上限）。</param>
-        IGpuInstanceProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity);
+        IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity);
 
         // ============ SRP Batcher 式（uniform buffer）============
 
@@ -127,7 +148,7 @@ namespace KFramework.MonoGame
         /// <param name="fragmentSource">片元着色器源码（null = 后端内置的"纹理 × 逐物体颜色 × 材质常量"）。
         /// 来源是 <see cref="ShaderEffect.FragmentSource"/>。自定义着色器必须声明 <c>UnityPerMaterial</c> 常量块
         /// （照 Unity 的 SRP Batcher 兼容要求）。</param>
-        IUrpProgram? CreateUrpProgram(string? fragmentSource);
+        IShaderProgram? CreateUrpProgram(string? fragmentSource);
 
         // ============ 纹理资源（由 Texture2D 的平台层调用） ============
 

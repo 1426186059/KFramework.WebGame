@@ -2,12 +2,11 @@ using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
-
     /// <summary>
     /// WebGL 2D 的默认着色器程序（GLSL ES 3.00）：SpriteBatch 未指定自定义 Effect 时用它。
     /// 顶点为 位置(float4)+颜色+UV，片元做一次纹理采样与颜色相乘。
     /// </summary>
-    internal sealed class WebGL_ShaderProgram_2D_Default : IShaderProgram
+    internal sealed class WebGL_ShaderProgram_2D_Default : WebGLShaderProgramBase
     {
         private const string VertexSource = """
             #version 300 es
@@ -59,52 +58,18 @@ namespace KFramework.MonoGame
             }
             """;
 
-        private readonly JSObject _program;
-        private readonly WebGl20Backend.ShaderPropertyApplier _properties;
-
-        /// <summary>材质全局采样器（SpriteBatch.Begin 传入），Apply 时记住，供 ApplyMainTexture 回退。</summary>
-        private SamplerState _materialSampler = SamplerState.Point;
-
         internal readonly int PositionLocation;
         internal readonly int TexCoordLocation;
         internal readonly int ColorLocation;
 
-        internal JSObject Program => _program;
+        internal JSObject ProgramHandle => Program;
 
         internal WebGL_ShaderProgram_2D_Default()
+            : base(VertexSource, FragmentSource, "着色器")
         {
-            _program = WebGl20Backend.CreateProgram(VertexSource, FragmentSource, "着色器");
-
-            _properties = new WebGl20Backend.ShaderPropertyApplier(_program);
-            PositionLocation = JSBind_WEBGL20.GetAttribLocation(_program, "aPosition");
-            TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(_program, "aTexCoord");
-            ColorLocation = JSBind_WEBGL20.GetAttribLocation(_program, "aColor");
+            PositionLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aPosition");
+            TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aTexCoord");
+            ColorLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aColor");
         }
-
-        // 实现 IShaderProgram：接口成员需为 public（接口本身与其实现类都是 internal，对外仍不可见）。
-        public bool IsAnimated => false;
-
-        public void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
-        {
-            _materialSampler = material.Sampler;
-            JSBind_WEBGL20.UseProgram(_program);
-            _properties.SetMatrix("uProjection", projection);
-
-            _properties.ApplyProperties(material.Effect!, material.Sampler);
-            if (block is not null)
-            {
-                _properties.ApplyProperties(block, material.Sampler);
-            }
-        }
-
-        /// <summary>
-        /// 应用主贴图（_MainTex）：与材质贴图共用同一个纹理单元分配器，不再固定单元 0。
-        /// </summary>
-        public void ApplyMainTexture(Texture2D texture)
-        {
-            _properties.ApplyMainTexture(texture, _materialSampler);
-        }
-
-        public void Dispose() => JSBind_WEBGL20.DeleteProgram(_program);
     }
 }

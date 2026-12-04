@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -43,7 +44,7 @@ namespace KFramework.MonoGame
         /// </summary>
         public bool SupportsGpuInstancing => false;
 
-        public IGpuInstanceProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity) => null;
+        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity) => null;
 
         /// <summary>
         /// WebGPU 侧的 SRP-Batcher 式绘制尚未接入（需要另一套「带 dynamic offset 的 uniform buffer」的 WGSL 与管线绑定），
@@ -51,7 +52,7 @@ namespace KFramework.MonoGame
         /// </summary>
         public bool SupportsUrpBatching => false;
 
-        public IUrpProgram? CreateUrpProgram(string? fragmentSource) => null;
+        public IShaderProgram? CreateUrpProgram(string? fragmentSource) => null;
 
         /// <summary>离屏渲染目标的纹理格式（画布格式可能不同，二者管线不可混用）。</summary>
         private const string RtColorFormat = "rgba8unorm";
@@ -143,6 +144,30 @@ namespace KFramework.MonoGame
         // WebGPU 暂未实现自定义 WGSL 程序，回落默认精灵着色器（ShaderEffect 在 WebGL 下才生效）。
         public IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource)
             => new WebGPU_ShaderProgram_2D_Default(this);
+
+        private static WebGPUShaderProgramBase AsWebGPU(IShaderProgram program)
+        {
+            return program as WebGPUShaderProgramBase
+                ?? throw new InvalidOperationException($"[webgpu] 期望 WebGPU 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
+        }
+
+        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+            => AsWebGPU(program).Apply(projection, material, block);
+
+        public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
+            => AsWebGPU(program).ApplyMainTexture(texture);
+
+        public bool IsProgramAnimated(IShaderProgram program)
+            => AsWebGPU(program).IsAnimated;
+
+        public int GetProgramCapacity(IShaderProgram program) => 0;
+
+        public void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+            => throw new NotSupportedException("WebGPU 后端尚未接入 GPU 实例化绘制。");
+
+        public int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
+                                  Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
+            => throw new NotSupportedException("WebGPU 后端尚未接入 URP 批量绘制。");
 
         // ================================================================
         // 主链路：清屏 / 状态 / 绘制 / 收帧
@@ -866,27 +891,12 @@ namespace KFramework.MonoGame
             "{\"shaderLocation\":2,\"offset\":20,\"format\":\"float32x2\"}]}]";
 
         /// <summary>WebGPU 的精灵程序：Apply 时把投影矩阵写进一个新的 uniform 槽位。</summary>
-        private sealed class WebGPU_ShaderProgram_2D_Default : IShaderProgram
+        private sealed class WebGPU_ShaderProgram_2D_Default : WebGPUShaderProgramBase
         {
-            private readonly WebGpuBackend _backend;
-
-            internal WebGPU_ShaderProgram_2D_Default(WebGpuBackend backend) => _backend = backend;
-
-            public void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+            internal WebGPU_ShaderProgram_2D_Default(WebGpuBackend backend)
+                : base(backend)
             {
-                // WebGPU 目前只有默认精灵管线（自定义着色器回落为它），着色器属性没有对应的 uniform 槽位，
-                // 故 material / block 都忽略。
-                _backend.AllocateTransform(projection);
             }
-
-            public void ApplyMainTexture(Texture2D texture)
-            {
-                _backend.BindTexture(texture);
-            }
-
-            public bool IsAnimated => false;
-
-            public void Dispose() { }
         }
     }
 

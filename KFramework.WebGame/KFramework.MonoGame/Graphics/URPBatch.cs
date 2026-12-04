@@ -62,7 +62,7 @@ namespace KFramework.MonoGame
         private readonly Material _material = new();
 
         /// <summary>按片元源码缓存的后端程序：同一个源码只创建（编译）一次。</summary>
-        private readonly Dictionary<string, IUrpProgram?> _programs = new();
+        private readonly Dictionary<string, IShaderProgram?> _programs = new();
 
         /// <summary>本批已排队的物体（按绘制顺序；排序模式非 Deferred 时在提交前排序）。</summary>
         private readonly List<Entry> _entries = new();
@@ -73,7 +73,7 @@ namespace KFramework.MonoGame
         /// <summary>缓存比较委托，避免每次排序分配。</summary>
         private static readonly Comparison<Entry> EntryComparison = CompareEntries;
 
-        private IUrpProgram? _impl;
+        private IShaderProgram? _impl;
         private SpriteSortMode _sortMode;
         private Matrix4x4 _transform = Matrix4x4.Identity;
         private Matrix4x4 _projection;
@@ -112,7 +112,7 @@ namespace KFramework.MonoGame
         public bool IsSupported => _device.Backend.SupportsUrpBatching;
 
         /// <summary>单段能画的物体上限（逐物体缓冲按需增长，Begin 之后可读当前值）。</summary>
-        public int Capacity => _impl?.Capacity ?? 0;
+        public int Capacity => _impl is null ? 0 : _device.Backend.GetProgramCapacity(_impl);
 
         /// <summary>本次 Begin 之后已加入的物体数。</summary>
         public int ObjectCount => _entries.Count;
@@ -160,10 +160,10 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>取（必要时创建）指定片元源码对应的 URP 程序；同一个源码只创建一次。</summary>
-        private IUrpProgram? ResolveProgram(string? fragmentSource)
+        private IShaderProgram? ResolveProgram(string? fragmentSource)
         {
             string key = fragmentSource ?? string.Empty;
-            if (!_programs.TryGetValue(key, out IUrpProgram? program))
+            if (!_programs.TryGetValue(key, out IShaderProgram? program))
             {
                 program = _device.Backend.CreateUrpProgram(fragmentSource);
                 _programs.Add(key, program);
@@ -303,7 +303,7 @@ namespace KFramework.MonoGame
 
         public void Dispose()
         {
-            foreach (IUrpProgram? program in _programs.Values)
+            foreach (IShaderProgram? program in _programs.Values)
             {
                 program?.Dispose();
             }

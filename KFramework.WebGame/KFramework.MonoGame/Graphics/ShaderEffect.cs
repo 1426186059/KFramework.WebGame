@@ -66,8 +66,21 @@ void main()
         /// </summary>
         public string? FragmentSource { get; }
 
+        /// <summary>
+        /// 创建本效果所属的后端；IShaderProgram 已退化为标记接口，IsAnimated / Dispose 需经它转发到具体后端基类。
+        /// 公开构造（外部直接 new）时为 null，此时这两项退化为"非动画 + 不释放"（外部没有程序所有权）。
+        /// </summary>
+        private readonly IGraphicsBackend? _backend;
+
         public ShaderEffect(IShaderProgram program, string? fragmentSource = null)
         {
+            Program = program ?? throw new ArgumentNullException(nameof(program));
+            FragmentSource = fragmentSource;
+        }
+
+        internal ShaderEffect(IGraphicsBackend backend, IShaderProgram program, string? fragmentSource = null)
+        {
+            _backend = backend ?? throw new ArgumentNullException(nameof(backend));
             Program = program ?? throw new ArgumentNullException(nameof(program));
             FragmentSource = fragmentSource;
         }
@@ -92,7 +105,7 @@ void main()
         /// <summary>是否为"逐帧动画"效果：为 true 时 GraphicsDevice 不做材质去重短路，每帧都重灌 uniform。</summary>
         public bool IsAnimated
         {
-            get { return Program.IsAnimated; }
+            get { return _backend?.IsProgramAnimated(Program) ?? false; }
         }
 
         public void Dispose()

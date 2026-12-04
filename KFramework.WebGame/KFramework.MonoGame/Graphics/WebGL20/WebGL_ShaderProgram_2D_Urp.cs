@@ -30,7 +30,7 @@ namespace KFramework.MonoGame
     /// </list>
     /// </para>
     /// </summary>
-    internal sealed class WebGL_ShaderProgram_2D_Urp : IUrpProgram
+    internal sealed class WebGL_ShaderProgram_2D_Urp : WebGLShaderProgramBase
     {
         /// <summary>单位四边形（逐顶点）：位置 0~1 + UV 0~1，16 字节/顶点。</summary>
         private const int QuadVertexBytes = 16;
@@ -101,7 +101,6 @@ void main()
     fragColor = texture(_MainTex, vTexCoord) * vColor * uColorScale;
 }";
 
-        private readonly JSObject _program;
         private readonly JSObject _vertexArray;
         private readonly JSObject _quadBuffer;
         private readonly JSObject _indexBuffer;
@@ -125,27 +124,27 @@ void main()
         private readonly int _materialSize;
 
         /// <summary>逐物体缓冲当前能放的物体数（不够就按 2 倍增长，调用方不需要关心）。</summary>
-        public int Capacity { get; private set; }
+        public override int Capacity { get; protected set; }
 
         internal WebGL_ShaderProgram_2D_Urp(string? fragmentSource)
+            : base(VertexSource,
+                   string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
+                   "URP 着色器")
         {
             Capacity = InitialCapacity;
 
-            _program = WebGl20Backend.CreateProgram(VertexSource,
-                string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!, "URP 着色器");
-
-            _projectionLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uProjection");
-            _textureLocation = JSBind_WEBGL20.GetUniformLocation(_program, "_MainTex");
+            _projectionLocation = JSBind_WEBGL20.GetUniformLocation(Program, "uProjection");
+            _textureLocation = JSBind_WEBGL20.GetUniformLocation(Program, "_MainTex");
 
             // GLSL ES 3.00 的 uniform block 没有 layout(binding = N)：绑定点必须显式指定（一次即可）。
-            int perDrawBlock = JSBind_WEBGL20.GetUniformBlockIndex(_program, "UnityPerDraw");
-            int perMaterialBlock = JSBind_WEBGL20.GetUniformBlockIndex(_program, "UnityPerMaterial");
+            int perDrawBlock = JSBind_WEBGL20.GetUniformBlockIndex(Program, "UnityPerDraw");
+            int perMaterialBlock = JSBind_WEBGL20.GetUniformBlockIndex(Program, "UnityPerMaterial");
             if (perDrawBlock == JSBind_WEBGL20.INVALID_INDEX || perMaterialBlock == JSBind_WEBGL20.INVALID_INDEX)
                 throw new InvalidOperationException(
                     "URP 着色器里找不到 uniform block（需要 UnityPerDraw 与 UnityPerMaterial）：检查顶点 / 片元源码。");
 
-            JSBind_WEBGL20.UniformBlockBinding(_program, perDrawBlock, PerDrawBindingPoint);
-            JSBind_WEBGL20.UniformBlockBinding(_program, perMaterialBlock, PerMaterialBindingPoint);
+            JSBind_WEBGL20.UniformBlockBinding(Program, perDrawBlock, PerDrawBindingPoint);
+            JSBind_WEBGL20.UniformBlockBinding(Program, perMaterialBlock, PerMaterialBindingPoint);
 
             // 对齐要求：bindBufferRange 的偏移必须是 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的整数倍。
             int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
@@ -194,7 +193,7 @@ void main()
         /// <summary>按名字取属性槽位并配置指针（着色器里没用到就跳过）。</summary>
         private void BindVertexAttribute(string name, int size, int stride, int offset)
         {
-            int location = JSBind_WEBGL20.GetAttribLocation(_program, name);
+            int location = JSBind_WEBGL20.GetAttribLocation(Program, name);
             if (location < 0) return;
 
             JSBind_WEBGL20.EnableVertexAttribArray(location);
@@ -221,7 +220,7 @@ void main()
             return MemoryMarshal.AsBytes(indices.AsSpan()).ToArray();
         }
 
-        public int DrawSegment(
+        public override int DrawSegment(
             in Matrix4x4 projection, 
             Span<UrpDrawData> draws, 
             int count,
@@ -231,7 +230,7 @@ void main()
         {
             if (count <= 0) return 0;
 
-            JSBind_WEBGL20.UseProgram(_program);
+            JSBind_WEBGL20.UseProgram(Program);
 
             // 逐帧数据：一段只设一次（不是逐物体）。
             if (_projectionLocation is not null)
@@ -329,13 +328,13 @@ void main()
         private static void Write(Span<byte> destination, int index, float value)
             => BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
 
-        public void Dispose()
+        public override void Dispose()
         {
             JSBind_WEBGL20.DeleteBuffer(_quadBuffer);
             JSBind_WEBGL20.DeleteBuffer(_indexBuffer);
             JSBind_WEBGL20.DeleteBuffer(_perDrawBuffer);
             JSBind_WEBGL20.DeleteBuffer(_materialBuffer);
-            JSBind_WEBGL20.DeleteProgram(_program);
+            JSBind_WEBGL20.DeleteProgram(Program);
         }
     }
 }

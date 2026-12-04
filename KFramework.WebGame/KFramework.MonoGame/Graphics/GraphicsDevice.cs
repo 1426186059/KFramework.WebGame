@@ -271,7 +271,7 @@ namespace KFramework.MonoGame
 
             // 设备默认效果写进静态字段（<see cref="ShaderEffect.Default"/>）：材质没指定效果时由程序自己去取它，
             // 因此本类不再持有该字段。
-            ShaderEffect.Default = new ShaderEffect(Backend.CreateShaderProgram());
+            ShaderEffect.Default = new ShaderEffect(Backend, Backend.CreateShaderProgram());
 
             ApplyCanvasSize(true);
 
@@ -295,7 +295,7 @@ namespace KFramework.MonoGame
             IShaderProgram program = Backend.CreateCustomShaderProgram(vertexSource ?? string.Empty, fragmentSource);
             // 源码一并存进效果：GpuInstanceBatch / UrpBatch 要拿它去创建"它们那一路"的程序
             //（顶点输入不同，不能复用这个普通精灵程序）。
-            return new ShaderEffect(program, fragmentSource);
+            return new ShaderEffect(Backend, program, fragmentSource);
         }
 
         /// <summary>
@@ -456,7 +456,7 @@ namespace KFramework.MonoGame
             if (_appliedEffect is not null)
             {
                 // 2D 精灵路径：实际 GPU 绑定由当前 program 统一处理（逐贴图采样器优先）。
-                _appliedEffect.ApplyMainTexture(texture);
+                Backend.ApplyMainTexture(_appliedEffect, texture);
             }
             else
             {
@@ -499,7 +499,7 @@ namespace KFramework.MonoGame
             IShaderProgram program = effect.Program;
 
             // 动画效果每帧都要重灌 uTime / 自定义参数，不做材质去重短路。
-            bool animated = program.IsAnimated;
+            bool animated = effect.IsAnimated;
             // 效果自带属性（PropertiesVersion 变了）、每次绘制的属性覆盖块（换实例或改值）都必须重发，
             // 故把它们一起并进去重键。
             bool sameProperties = ReferenceEquals(_appliedMaterial, material)
@@ -538,7 +538,7 @@ namespace KFramework.MonoGame
             _appliedBlockVersion = properties?.PropertiesVersion ?? -1;
 
             ApplyRenderStates(material);
-            program.Apply(transform, material, properties);
+            Backend.ApplyProgram(program, transform, material, properties);
         }
 
         /// <summary>
@@ -630,7 +630,7 @@ namespace KFramework.MonoGame
         /// 每个实例都算 1 个精灵、2 个三角形、而整批只算 1 次 DrawCall。
         /// </para>
         /// </summary>
-        internal void DrawGpuInstances(IGpuInstanceProgram program, in Matrix4x4 transform,
+        internal void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform,
                                        Span<GpuInstance> instances, int count, Texture2D texture)
         {
             ArgumentNullException.ThrowIfNull(program);
@@ -638,7 +638,7 @@ namespace KFramework.MonoGame
 
             ApplyMaterial_MainTexture(texture);
 
-            program.Draw(transform, instances, count, texture);
+            Backend.DrawGpuInstances(program, transform, instances, count, texture);
 
             // 实例化程序会自己 UseProgram / 绑定自己的 VAO，绕过了 ApplyMaterial 维护的「材质级去重」缓存。
             // 这里必须把缓存作废，否则紧接着的 SpriteBatch 批次会因为"材质/变换都没变"被去重短路，
@@ -682,7 +682,7 @@ namespace KFramework.MonoGame
         /// —— SRP Batcher 本来就不减少 DrawCall，它省的是每次 draw 前的状态与数据上传。
         /// </para>
         /// </summary>
-        internal int DrawUrpSegment(IUrpProgram program, in Matrix4x4 transform,
+        internal int DrawUrpSegment(IShaderProgram program, in Matrix4x4 transform,
                                     Span<UrpDrawData> draws, int count, Texture2D texture,
                                     in Vector4 materialColor, bool uploadMaterial)
         {
@@ -691,7 +691,7 @@ namespace KFramework.MonoGame
 
             ApplyMaterial_MainTexture(texture);
 
-            int drawCalls = program.DrawSegment(transform, draws, count, texture, materialColor, uploadMaterial);
+            int drawCalls = Backend.DrawUrpSegment(program, transform, draws, count, texture, materialColor, uploadMaterial);
 
             // 与实例化路径同理：URP 程序自己 UseProgram / 绑自己的 VAO / 改 UBO 绑定，
             // 绕过了 ApplyMaterial 的「材质级去重」缓存 —— 必须作废，否则紧接着的 SpriteBatch 批次

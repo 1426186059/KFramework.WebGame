@@ -27,7 +27,7 @@ namespace KFramework.MonoGame
     /// 要按物体覆盖 uniform 请走 <see cref="SpriteBatch"/> 或 <see cref="UrpBatch"/>。
     /// </para>
     /// </summary>
-    internal sealed class WebGL_ShaderProgram_2D_Instanced : IGpuInstanceProgram
+    internal sealed class WebGL_ShaderProgram_2D_Instanced : WebGLShaderProgramBase
     {
         /// <summary>单位四边形（逐顶点，divisor=0）：位置 0~1 + UV 0~1，16 字节/顶点。</summary>
         private const int QuadVertexBytes = 16;
@@ -78,7 +78,6 @@ void main()
     fragColor = texture(_MainTex, vTexCoord) * vColor;
 }";
 
-        private readonly JSObject _program;
         private readonly JSObject _vertexArray;
         private readonly JSObject _quadBuffer;
         private readonly JSObject _indexBuffer;
@@ -88,17 +87,17 @@ void main()
         private readonly JSObject? _textureLocation;
         private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
-        public int Capacity { get; }
+        public override int Capacity { get; protected set; }
 
         internal WebGL_ShaderProgram_2D_Instanced(string? fragmentSource, int capacity)
+            : base(VertexSource,
+                   string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
+                   "实例化着色器")
         {
             Capacity = capacity > 0 ? capacity : 256;
 
-            _program = WebGl20Backend.CreateProgram(VertexSource,
-                string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!, "实例化着色器");
-
-            _projectionLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uProjection");
-            _textureLocation = JSBind_WEBGL20.GetUniformLocation(_program, "_MainTex");
+            _projectionLocation = JSBind_WEBGL20.GetUniformLocation(Program, "uProjection");
+            _textureLocation = JSBind_WEBGL20.GetUniformLocation(Program, "_MainTex");
 
             _quadBuffer = JSBind_WEBGL20.CreateBuffer();
             _indexBuffer = JSBind_WEBGL20.CreateBuffer();
@@ -135,7 +134,7 @@ void main()
         /// <summary>按名字取属性槽位并配置指针 + 实例步长（着色器里没用到就跳过）。</summary>
         private void BindVertexAttribute(string name, int size, int type, bool normalized, int stride, int offset, int divisor)
         {
-            int location = JSBind_WEBGL20.GetAttribLocation(_program, name);
+            int location = JSBind_WEBGL20.GetAttribLocation(Program, name);
             if (location < 0) return;
 
             JSBind_WEBGL20.EnableVertexAttribArray(location);
@@ -149,7 +148,7 @@ void main()
         /// </summary>
         private void BindMatrixAttribute(string name, int stride, int offset, int divisor)
         {
-            int location = JSBind_WEBGL20.GetAttribLocation(_program, name);
+            int location = JSBind_WEBGL20.GetAttribLocation(Program, name);
             if (location < 0) return;
 
             for (int column = 0; column < 4; column++)
@@ -183,11 +182,11 @@ void main()
             return System.Runtime.InteropServices.MemoryMarshal.AsBytes(indices.AsSpan()).ToArray();
         }
 
-        public void Draw(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+        public override void Draw(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
         {
             if (count <= 0) return;
 
-            JSBind_WEBGL20.UseProgram(_program);
+            JSBind_WEBGL20.UseProgram(Program);
 
             if (_projectionLocation is not null)
             {
@@ -225,12 +224,12 @@ void main()
         private static void Write(Span<byte> destination, int index, float value)
             => System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
 
-        public void Dispose()
+        public override void Dispose()
         {
             JSBind_WEBGL20.DeleteBuffer(_quadBuffer);
             JSBind_WEBGL20.DeleteBuffer(_indexBuffer);
             JSBind_WEBGL20.DeleteBuffer(_instanceBuffer);
-            JSBind_WEBGL20.DeleteProgram(_program);
+            JSBind_WEBGL20.DeleteProgram(Program);
         }
     }
 }

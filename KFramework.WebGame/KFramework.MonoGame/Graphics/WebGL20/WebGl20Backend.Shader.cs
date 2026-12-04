@@ -72,6 +72,31 @@ namespace KFramework.MonoGame
             return new WebGL_ShaderProgram_2D_Custom(fragmentSource);
         }
 
+        private static WebGLShaderProgramBase AsWebGL(IShaderProgram program)
+        {
+            return program as WebGLShaderProgramBase
+                ?? throw new InvalidOperationException($"[webgl20] 期望 WebGL 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
+        }
+
+        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+            => AsWebGL(program).Apply(projection, material, block);
+
+        public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
+            => AsWebGL(program).ApplyMainTexture(texture);
+
+        public bool IsProgramAnimated(IShaderProgram program)
+            => AsWebGL(program).IsAnimated;
+
+        public int GetProgramCapacity(IShaderProgram program)
+            => AsWebGL(program).Capacity;
+
+        public void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+            => AsWebGL(program).Draw(transform, instances, count, texture);
+
+        public int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
+                                  Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
+            => AsWebGL(program).DrawSegment(projection, draws, count, texture, materialColor, uploadMaterial);
+
         /// <summary>WebGL2 支持 SRP-Batcher 式的 UBO 绘制（uniform buffer + bindBufferRange）。</summary>
         public bool SupportsUrpBatching
         {
@@ -85,13 +110,13 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>创建 SRP-Batcher 式程序：逐物体缓冲按需增长，不需要容量参数。</summary>
-        public IUrpProgram CreateUrpProgram(string? fragmentSource)
+        public IShaderProgram CreateUrpProgram(string? fragmentSource)
         {
             return new WebGL_ShaderProgram_2D_Urp(fragmentSource);
         }
 
         /// <summary>创建 GPU 实例化程序。</summary>
-        public IGpuInstanceProgram CreateGpuInstanceProgram(string? fragmentSource, int capacity)
+        public IShaderProgram CreateGpuInstanceProgram(string? fragmentSource, int capacity)
         {
             return new WebGL_ShaderProgram_2D_Instanced(fragmentSource, capacity);
         }
@@ -135,7 +160,7 @@ namespace KFramework.MonoGame
 
             JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
-            JSBind_WEBGL20.UseProgram(_mesh3D.Program);
+            JSBind_WEBGL20.UseProgram(_mesh3D.ProgramHandle);
             if (_mesh3D.MvpLocation is not null)
             {
                 WriteMeshMatrix(mvp, _meshMatrixBuffer);

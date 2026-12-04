@@ -10,7 +10,7 @@ namespace KFramework.MonoGame
     /// position(vec4)@0 / color(unorm8x4)@16 / uv(vec2)@20，步长 28。</para>
     /// <para>片元 = 纹理 × 逐顶点颜色。当纹理用 1×1 白图时，结果即为逐顶点 Lambert 色。</para>
     /// </summary>
-    internal sealed class WebGL_ShaderProgram_3D
+    internal sealed class WebGL_ShaderProgram_3D : WebGLShaderProgramBase
     {
         private const string VertexSource = """
             #version 300 es
@@ -44,7 +44,8 @@ namespace KFramework.MonoGame
             }
             """;
 
-        internal readonly JSObject Program;
+        internal JSObject ProgramHandle => Program;
+
         internal readonly JSObject? MvpLocation;
         internal readonly JSObject? TextureLocation;
         internal readonly int PositionLocation;
@@ -52,9 +53,8 @@ namespace KFramework.MonoGame
         internal readonly int TexCoordLocation;
 
         internal WebGL_ShaderProgram_3D()
+            : base(VertexSource, FragmentSource, "3D 着色器")
         {
-            Program = WebGl20Backend.CreateProgram(VertexSource, FragmentSource, "3D 着色器");
-
             MvpLocation = JSBind_WEBGL20.GetUniformLocation(Program, "uMVP");
             TextureLocation = JSBind_WEBGL20.GetUniformLocation(Program, "_MainTex");
             PositionLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aPosition");
@@ -62,6 +62,6 @@ namespace KFramework.MonoGame
             TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aTexCoord");
         }
 
-        public void Dispose() => JSBind_WEBGL20.DeleteProgram(Program);
+        public override void Dispose() => base.Dispose();
     }
 }
