@@ -295,11 +295,6 @@ namespace KFramework.MonoGame
             {
                 graphicsDevice.Backend.DeleteTexture(this);
             }
-
-            if (disposing)
-            {
-                GC.SuppressFinalize(this);
-            }
         }
     }
 }

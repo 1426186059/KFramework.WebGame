@@ -35,6 +35,7 @@ namespace KFramework.MonoGame
         public void Dispose()
         {
             Dispose(true);
+            GC.SuppressFinalize(this);
         }
 
         //disposing: 上层逻辑主动释放资源
@@ -42,11 +43,6 @@ namespace KFramework.MonoGame
         {
             if(IsDisposed) return;
             IsDisposed = true;
-
-            if (disposing)
-            {
-                GC.SuppressFinalize(this);
-            }
         }
 
         /// <summary>设备重置时调用；WebGL 后端无需重建资源，这里为空实现（保持与官方同名 API）。</summary>

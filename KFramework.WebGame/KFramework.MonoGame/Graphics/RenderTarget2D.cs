@@ -101,11 +101,6 @@ namespace KFramework.MonoGame
             {
                 graphicsDevice.PlatformDeleteRenderTarget(this);
             }
-
-            if (disposing)
-            {
-                GC.SuppressFinalize(this);
-            }
         }
 
     }
