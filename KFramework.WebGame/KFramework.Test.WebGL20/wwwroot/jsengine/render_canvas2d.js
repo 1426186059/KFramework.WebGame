@@ -12,6 +12,7 @@
 //     旋转 / 缩放 / 翻转 / 图集子图（UV 矩形）全都由这个仿射自动覆盖，不需要任何分支。
 import { getCanvas } from './html_canvas.js';
 import { ByteCache } from './custom_data_byte_cache.js';
+import { canvas2dTextureHandles, canvas2dTargetHandles } from './js_handle.js';
 /** 单个顶点的字节数（VertexPositionColorTexture：pos 4×f32 + color 4×u8 + uv 2×f32）。 */
 const VERTEX_STRIDE = 28;
 /** 顶点数据用的字节缓冲（与 WebGL 后端的顶点缓冲同量级：4096 四边形 × 4 × 28B ≈ 448KB）。 */
@@ -32,10 +33,7 @@ const TINT_POOL_LIMIT = 16;
 let screen = null;
 /** 当前绘制目标（未绑定时 = 主画布）。 */
 let current = null;
-/** 渲染目标表：句柄 → Surface。这些 canvas 同时登记在 textures 里，因此能直接被 drawImage 采样。 */
-const targets = new Map();
-/** 纹理表：C# 的 Texture2D.Handle（int）→ 承载像素的离屏 canvas + 尺寸。 */
-const textures = new Map();
+/** 纹理尺寸表：与 canvas2dTextureHandles 同句柄，单独记尺寸供上传/绘制用。 */
 const texSizes = new Map();
 /**
  * 着色副本：(纹理 id|RGB) → 已着色的离屏副本。
@@ -192,7 +190,7 @@ export function createTexture(id, w, h) {
     const c = canvas.getContext('2d');
     if (c)
         c.imageSmoothingEnabled = false;
-    textures.set(id, canvas);
+    canvas2dTextureHandles.set(id, canvas);
     texSizes.set(id, { w: canvas.width, h: canvas.height });
     // 纹理 id 单调递增、不会被旧副本命中，故无需动缓存；旧 id 的副本由 deleteTexture 精确回收。
 }
@@ -201,8 +199,8 @@ export function deleteTexture(id) {
     // 故一并摘掉；普通纹理在 targets 里查不到，删了也没影响。
     if (current && current.id === id)
         bindRenderTarget(MAIN_SURFACE_ID);
-    targets.delete(id);
-    textures.delete(id);
+    canvas2dTargetHandles.delete(id);
+    canvas2dTextureHandles.delete(id);
     texSizes.delete(id);
     clearTintsFor(id);
 }
@@ -225,16 +223,16 @@ export function createRenderTarget(id, w, h) {
         return;
     }
     context.imageSmoothingEnabled = false;
-    textures.set(id, canvas);
+    canvas2dTextureHandles.set(id, canvas);
     texSizes.set(id, { w: canvas.width, h: canvas.height });
-    targets.set(id, makeSurface(id, canvas, context));
+    canvas2dTargetHandles.set(id, makeSurface(id, canvas, context));
     // 同上：新 id 不会命中旧副本，不必整体清空。
 }
 /** 绑定渲染目标：把后续绘制切到该目标的 canvas；id &lt; 0 或查不到 → 回主画布。 */
 export function bindRenderTarget(id) {
     if (!screen)
         throw new Error('[canvas2d] 上下文尚未初始化');
-    const next = id < 0 ? screen : (targets.get(id) ?? screen);
+    const next = id < 0 ? screen : (canvas2dTargetHandles.get(id) ?? screen);
     if (next === current)
         return;
     // 离开旧目标前先撤掉它上面的裁剪：clip 是每上下文各自的状态，留着的话下次切回该目标会带着旧裁剪。
@@ -248,14 +246,14 @@ export function bindRenderTarget(id) {
 export function deleteRenderTarget(id) {
     if (current && current.id === id)
         bindRenderTarget(MAIN_SURFACE_ID);
-    targets.delete(id);
-    textures.delete(id);
+    canvas2dTargetHandles.delete(id);
+    canvas2dTextureHandles.delete(id);
     texSizes.delete(id);
     clearTintsFor(id);
 }
 /** 整张上传（level 只支持 0；压缩格式由 C# 侧拦截）。 */
 export function uploadTexture(id, level, bytes) {
-    const canvas = textures.get(id);
+    const canvas = canvas2dTextureHandles.get(id);
     if (!canvas || level !== 0)
         return;
     const data = toBytes(bytes);
@@ -275,7 +273,7 @@ export function uploadTexture(id, level, bytes) {
 }
 /** 局部上传（动态字形图集走这条）。 */
 export function uploadSubTexture(id, level, x, y, w, h, bytes) {
-    const canvas = textures.get(id);
+    const canvas = canvas2dTextureHandles.get(id);
     if (!canvas || level !== 0)
         return;
     const data = toBytes(bytes);
@@ -304,7 +302,7 @@ export function drawBatch(vertices, start, end) {
     const count = end - start;
     if (count <= 0)
         return;
-    const tex = textures.get(currentTexture);
+    const tex = canvas2dTextureHandles.get(currentTexture);
     const size = texSizes.get(currentTexture);
     if (!tex || !size)
         return;

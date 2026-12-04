@@ -23,6 +23,7 @@
 //   3. TextEncoder 全模块共用一个实例，别每次 new。
 
 import { sharedBytesOf } from './custom_data_byte_cache.js';
+import { webSocketHandles } from './js_handle.js';
 
 export interface NetHandlers {
     onOpen: (handle: number) => void;
@@ -32,7 +33,6 @@ export interface NetHandlers {
 }
 
 let handlers: NetHandlers | null = null;
-let nextId = 1;
 /** 文本帧编码复用同一个 TextEncoder（每帧 new 一个纯属浪费）。 */
 const utf8 = new TextEncoder();
 
@@ -48,8 +48,8 @@ class NetSocket {
 
     private readonly ws: WebSocket;
 
-    constructor(ws: WebSocket) {
-        this.handle = nextId++;
+    constructor(ws: WebSocket, handle: number) {
+        this.handle = handle;
         this.ws = ws;
         this.ws.binaryType = 'arraybuffer';
         // 事件回调是【原型上的普通方法】（类里不再有箭头函数字段）：直接赋引用的话
@@ -135,9 +135,6 @@ class NetSocket {
     }
 }
 
-/** 句柄 → 连接。C# 侧只拿得到句柄，所以这张表是必须的。 */
-const sockets = new Map<number, NetSocket>();
-
 /** C# 侧注册事件回调（由 main.ts 在拿到程序集导出后调用一次）。 */
 export function setHandlers(h: NetHandlers): void {
     handlers = h;
@@ -147,35 +144,35 @@ export function setHandlers(h: NetHandlers): void {
 
 /** 创建连接，返回句柄；连接结果通过 onOpen / onError 异步回报。 */
 export function netCreate(url: string): number {
+    const id = webSocketHandles.alloc();
     let ws: WebSocket;
     try {
         ws = new WebSocket(url);
     } catch (e) {
         // 构造就失败（非法 URL 等）：没有实例可登记，但错误同样要按句柄回报
-        const id = nextId++;
         handlers?.onError(id, String(e));
         return id;
     }
 
-    const socket = new NetSocket(ws);
-    sockets.set(socket.handle, socket);
+    const socket = new NetSocket(ws, id);
+    webSocketHandles.set(id, socket);
     return socket.handle;
 }
 
 /** 发送二进制帧；连接不存在或未处于 OPEN 状态时返回 false。 */
 export function netSend(handle: number, data: MemoryView_Span): boolean {
-    return sockets.get(handle)?.send(data) ?? false;
+    return webSocketHandles.get(handle)?.send(data) ?? false;
 }
 
 /** 关闭并注销连接。 */
 export function netClose(handle: number): void {
-    const socket = sockets.get(handle);
+    const socket = webSocketHandles.get(handle);
     if (!socket) return;
-    sockets.delete(handle);
+    webSocketHandles.delete(handle);
     socket.close();
 }
 
 /** 返回 WebSocket.readyState：0 CONNECTING / 1 OPEN / 2 CLOSING / 3 CLOSED。 */
 export function netState(handle: number): number {
-    return sockets.get(handle)?.readyState ?? 3;
+    return webSocketHandles.get(handle)?.readyState ?? 3;
 }

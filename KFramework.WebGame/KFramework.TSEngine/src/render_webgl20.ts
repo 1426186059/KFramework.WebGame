@@ -10,7 +10,7 @@ import { ByteCache } from './custom_data_byte_cache.js';
 import {
     shaderHandles, programHandles, locationHandles, bufferHandles,
     vaoHandles, framebufferHandles, renderbufferHandles, textureHandles,
-} from './render_webgl20.handle.js';
+} from './js_handle.js';
 
 // ============ 模块级字段（本模块持有的全部可变状态，集中放在文件开头便于一眼看全）============
 
@@ -46,7 +46,7 @@ const _cacheTexture = new ByteCache(2048, 32 * 1024 * 1024);  // texImage2D / te
 
 let _cacheMatrixF32: Float32Array | null = null;   // 矩阵还原用的 Float32Array 视图（建在 _cacheMatrix 的缓冲上）
 
-// 整数句柄映射统一放在 render_webgl20.handle.ts（按对象类别各一张字典），本文件只负责调用。
+// 整数句柄映射统一放在 js_handle.ts（按对象类别各一张字典），本文件只负责调用。
 
 // ============ 模块级字段结束 ============
 

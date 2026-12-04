@@ -16,6 +16,7 @@
 // 重要：.NET 侧 Span<T> 在 JS 侧是 MemoryView（不是 TypedArray），必须经 ByteCache 转换后才能交给 WebGPU。
 import { getCanvas } from './html_canvas.js';
 import { ByteCache } from './custom_data_byte_cache.js';
+import { webgpuShaderHandles, webgpuPipelineHandles, webgpuBufferHandles, webgpuTextureHandles, webgpuSamplerHandles, webgpuBindGroupHandles, } from './js_handle.js';
 // ---- 全局 WebGPU 状态 ----
 let device = null; // GPUDevice
 let adapter = null; // GPUAdapter
@@ -30,15 +31,6 @@ let msaaTexture = null;
 let screenTexture = null;
 // 当前通道是不是"画向画布"的（endFrame 时据此决定要不要拷回画布纹理）
 let passIsCanvas = false;
-// ---- GPU 对象句柄表（整数 id → GPU 对象）----
-const shaders = new Map();
-const pipelines = new Map();
-const buffers = new Map();
-const textures = new Map();
-const samplers = new Map();
-const bindGroups = new Map();
-let nextId = 1;
-function allocId() { return nextId++; }
 // ---- 复用的字节缓冲（见 custom_data_byte_cache.ts）----
 // .NET 的 MemoryView 没有 .buffer，只能 copyTo / slice 出副本交给 WebGPU：拷贝免不掉，
 // 但"每次调用都 new Uint8Array"的分配可以免。按用途分开 —— 两者量级差太远，不该共用。
@@ -262,23 +254,21 @@ export function createBuffer(size, usage) {
         console.error('[webgpu] device 未就绪');
         return 0;
     }
-    const id = allocId();
-    buffers.set(id, device.createBuffer({ size: Math.max(0, size | 0), usage: usage | 0 }));
-    return id;
+    return webgpuBufferHandles.create(device.createBuffer({ size: Math.max(0, size | 0), usage: usage | 0 }));
 }
 /** 上传字节到缓冲（queue.writeBuffer）。data 可为 TypedArray 或 .NET MemoryView。 */
 export function writeBuffer(id, offset, data) {
-    const buf = buffers.get(id);
+    const buf = webgpuBufferHandles.get(id);
     const bytes = _cacheBuffer.copyFrom(data);
     if (!buf || !bytes || !device)
         return;
     device.queue.writeBuffer(buf, offset | 0, bytes);
 }
 export function destroyBuffer(id) {
-    const buf = buffers.get(id);
+    const buf = webgpuBufferHandles.get(id);
     if (buf) {
         buf.destroy?.();
-        buffers.delete(id);
+        webgpuBufferHandles.delete(id);
     }
 }
 // ---------- 着色器（WGSL）----------
@@ -288,7 +278,6 @@ export function createShaderModule(code) {
         console.error('[webgpu] device 未就绪');
         return 0;
     }
-    const id = allocId();
     const mod = device.createShaderModule({ code });
     mod.getCompilationInfo?.().then((info) => {
         for (const m of (info?.messages ?? [])) {
@@ -296,11 +285,10 @@ export function createShaderModule(code) {
                 console.error('[webgpu] shader 编译错误 L' + m.lineNum + ': ' + m.message);
         }
     });
-    shaders.set(id, mod);
-    return id;
+    return webgpuShaderHandles.create(mod);
 }
 export function destroyShaderModule(id) {
-    shaders.delete(id);
+    webgpuShaderHandles.delete(id);
 }
 // ---------- 管线 ----------
 // 混合因子 / 混合运算：C# 侧的中立枚举（Blend）已由 WebGpuBackend 映射为
@@ -348,8 +336,8 @@ export function createPipeline(descriptorJson) {
         console.error('[webgpu] device 未就绪');
         return 0;
     }
-    const vs = shaders.get(desc?.vertexShader);
-    const fs = shaders.get(desc?.fragmentShader);
+    const vs = webgpuShaderHandles.get(desc?.vertexShader);
+    const fs = webgpuShaderHandles.get(desc?.fragmentShader);
     if (!vs || !fs) {
         console.error('[webgpu] createPipeline: 着色器缺失');
         return 0;
@@ -386,17 +374,15 @@ export function createPipeline(descriptorJson) {
             depthCompare: desc.depthStencil.depthCompare ?? 'less',
         };
     }
-    const id = allocId();
     try {
-        pipelines.set(id, device.createRenderPipeline(pipelineDesc));
+        return webgpuPipelineHandles.create(device.createRenderPipeline(pipelineDesc));
     }
     catch (e) {
         console.error('[webgpu] createRenderPipeline 失败:', e);
         return 0;
     }
-    return id;
 }
-export function destroyPipeline(id) { pipelines.delete(id); }
+export function destroyPipeline(id) { webgpuPipelineHandles.delete(id); }
 // ---------- 绑定组 ----------
 /**
  * 用管线（layout:'auto' 推导的绑定组布局）创建 GPUBindGroup。
@@ -407,7 +393,7 @@ export function destroyPipeline(id) { pipelines.delete(id); }
  */
 export function createBindGroup(pipelineId, groupIndex, entriesJson) {
     const entries = parseJson(entriesJson);
-    const pipe = pipelines.get(pipelineId);
+    const pipe = webgpuPipelineHandles.get(pipelineId);
     if (!pipe || !device) {
         console.error('[webgpu] createBindGroup: pipeline 缺失');
         return 0;
@@ -422,26 +408,24 @@ export function createBindGroup(pipelineId, groupIndex, entriesJson) {
     }
     const gpuEntries = (entries ?? []).map((e) => {
         if (e.type === 'texture') {
-            const tex = textures.get(e.id);
+            const tex = webgpuTextureHandles.get(e.id);
             return { binding: e.binding | 0, resource: tex?.createView() };
         }
         if (e.type === 'sampler') {
-            return { binding: e.binding | 0, resource: samplers.get(e.id) };
+            return { binding: e.binding | 0, resource: webgpuSamplerHandles.get(e.id) };
         }
-        const buf = buffers.get(e.id);
+        const buf = webgpuBufferHandles.get(e.id);
         return { binding: e.binding | 0, resource: { buffer: buf, offset: e.offset ?? 0, size: e.size ?? buf?.size } };
     });
-    const id = allocId();
     try {
-        bindGroups.set(id, device.createBindGroup({ layout, entries: gpuEntries }));
+        return webgpuBindGroupHandles.create(device.createBindGroup({ layout, entries: gpuEntries }));
     }
     catch (e) {
         console.error('[webgpu] createBindGroup 失败:', e);
         return 0;
     }
-    return id;
 }
-export function destroyBindGroup(id) { bindGroups.delete(id); }
+export function destroyBindGroup(id) { webgpuBindGroupHandles.delete(id); }
 // ---------- 纹理 / 采样器 ----------
 /** 创建空 GPUTexture（默认 usage 含 TEXTURE_BINDING | RENDER_ATTACHMENT | COPY_DST）。 */
 /**
@@ -464,14 +448,12 @@ export function createTexture(width, height, formatStr, sampleCount, extraUsage 
         : (samples > 1
             ? 0x10 // RENDER_ATTACHMENT（多重采样附件）
             : (0x04 | 0x10 | 0x02 | (extraUsage & 0x01))); // TEXTURE_BINDING | RENDER_ATTACHMENT | COPY_DST | COPY_SRC
-    const id = allocId();
-    textures.set(id, device.createTexture({
+    return webgpuTextureHandles.create(device.createTexture({
         size: [width | 0, height | 0],
         sampleCount: samples,
         format: fmt,
         usage,
     }));
-    return id;
 }
 /** 上传 RGBA8 像素到纹理（queue.writeTexture，按 rgba8unorm 假设 bytesPerRow = width*4）。 */
 /**
@@ -480,7 +462,7 @@ export function createTexture(width, height, formatStr, sampleCount, extraUsage 
  * 数据只含本块的 w×h×4 字节，故 bytesPerRow 按块宽计算，配合 origin 即可精确写进子区域。
  */
 export function uploadTexture(id, data, x, y, width, height, formatStr) {
-    const tex = textures.get(id);
+    const tex = webgpuTextureHandles.get(id);
     const bytes = _cacheTexels.copyFrom(data);
     if (!tex || !bytes || !device)
         return;
@@ -525,10 +507,10 @@ export function uploadTexture(id, data, x, y, width, height, formatStr) {
     }
 }
 export function destroyTexture(id) {
-    const t = textures.get(id);
+    const t = webgpuTextureHandles.get(id);
     if (t) {
         t.destroy?.();
-        textures.delete(id);
+        webgpuTextureHandles.delete(id);
     }
 }
 /** 创建 GPUSampler。descriptor: { magFilter?, minFilter?, addressU?, addressV?, mipmapFilter? }。 */
@@ -545,11 +527,9 @@ export function createSampler(descriptorJson) {
         addressModeV: desc?.addressV ?? 'clamp-to-edge',
         mipmapFilter: desc?.mipmapFilter ?? 'nearest',
     };
-    const id = allocId();
-    samplers.set(id, device.createSampler(d));
-    return id;
+    return webgpuSamplerHandles.create(device.createSampler(d));
 }
-export function destroySampler(id) { samplers.delete(id); }
+export function destroySampler(id) { webgpuSamplerHandles.delete(id); }
 // ---------- 帧绘制（即时模式外壳）----------
 /**
  * 开帧：建立命令编码器并 begin 一个渲染通道到画布。
@@ -604,9 +584,9 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
         }
     }
     else {
-        view = textures.get(colorTarget)?.createView();
+        view = webgpuTextureHandles.get(colorTarget)?.createView();
         if (resolveTarget !== 0)
-            resolved = textures.get(resolveTarget)?.createView();
+            resolved = webgpuTextureHandles.get(resolveTarget)?.createView();
     }
     if (!view) {
         console.error('[webgpu] beginFrame: 颜色目标句柄无效: ' + colorTarget);
@@ -629,7 +609,7 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
     const passDesc = { colorAttachments: [colorAttachment] };
     let depthView = null;
     if (depthTarget !== 0)
-        depthView = textures.get(depthTarget)?.createView();
+        depthView = webgpuTextureHandles.get(depthTarget)?.createView();
     else if (depthClear >= 0 && depthTexture)
         depthView = depthTexture.createView();
     if (depthView) {
@@ -645,23 +625,23 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
     curPipeline = null;
 }
 export function setPipeline(id) {
-    curPipeline = pipelines.get(id) ?? null;
+    curPipeline = webgpuPipelineHandles.get(id) ?? null;
     if (curPipeline && pass)
         pass.setPipeline(curPipeline);
 }
 export function setVertexBuffer(slot, id) {
-    const buf = buffers.get(id);
+    const buf = webgpuBufferHandles.get(id);
     if (buf && pass)
         pass.setVertexBuffer(slot | 0, buf);
 }
 export function setIndexBuffer(id, type) {
-    const buf = buffers.get(id);
+    const buf = webgpuBufferHandles.get(id);
     if (!buf || !pass)
         return;
     pass.setIndexBuffer(buf, type === 'uint32' ? 'uint32' : 'uint16');
 }
 export function setBindGroup(group, id) {
-    const bg = bindGroups.get(id);
+    const bg = webgpuBindGroupHandles.get(id);
     if (bg && pass)
         pass.setBindGroup(group | 0, bg);
 }
@@ -707,7 +687,7 @@ let pendingReadback = null;
 export async function readPixels(textureId, x, y, w, h) {
     if (!device)
         return;
-    const tex = textures.get(textureId);
+    const tex = webgpuTextureHandles.get(textureId);
     if (!tex)
         return;
     const wi = w | 0, hi = h | 0;
