@@ -221,8 +221,13 @@ void main()
             return MemoryMarshal.AsBytes(indices.AsSpan()).ToArray();
         }
 
-        public int DrawSegment(in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
-                               Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
+        public int DrawSegment(
+            in Matrix4x4 projection, 
+            Span<UrpDrawData> draws, 
+            int count,
+            Texture2D texture, 
+            in Vector4 materialColor, 
+            bool uploadMaterial)
         {
             if (count <= 0) return 0;
 
@@ -234,11 +239,16 @@ void main()
                 WriteMatrix(projection, _matrixBuffer);
                 JSBind_WEBGL20.UniformMatrix4fv(_projectionLocation, 0, _matrixBuffer);
             }
-            if (_textureLocation is not null) JSBind_WEBGL20.Uniform1i(_textureLocation, 0);
+            if (_textureLocation is not null)
+            {
+                JSBind_WEBGL20.Uniform1i(_textureLocation, 0);
+            }
 
             // 逐材质常量：材质/值变了才上传（这就是 SRP Batcher 的"每材质一份常驻常量缓冲"）。
-            if (uploadMaterial) UploadMaterial(materialColor);
-
+            if (uploadMaterial)
+            {
+                UploadMaterial(materialColor);
+            }
             UploadPerDraw(draws, count);
 
             JSBind_WEBGL20.BindVertexArray(_vertexArray);

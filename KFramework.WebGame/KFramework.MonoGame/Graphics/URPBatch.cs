@@ -132,7 +132,6 @@ namespace KFramework.MonoGame
         {
             if (_begun) throw new InvalidOperationException("上一次 Begin 还没有对应的 End。");
 
-            // 材质快照：复用同一个 Material 实例（照 SpriteBatch 的 _cache_Mat），逐批零分配。
             _material.Reset();
             if (material is not null)
             {
@@ -143,7 +142,6 @@ namespace KFramework.MonoGame
                 _material.Rasterizer = material.Rasterizer;
             }
 
-            // 着色器：来自 Material.Effect 的片元源码（null = 内置默认）。按源码缓存，故每帧 Begin 不会重编译。
             _impl = ResolveProgram(material?.Effect?.FragmentSource);
             if (_impl is null)
                 throw new NotSupportedException(
@@ -151,16 +149,9 @@ namespace KFramework.MonoGame
 
             _sortMode = sortMode;
             _transform = transformMatrix ?? Matrix4x4.Identity;
-            // projection：自定义投影矩阵（如透视），null = 默认正交屏幕投影（CreateSpriteProjection）
             _projection = projection ?? _device.CreateSpriteProjection();
             _transformProjection = _transform * _projection;
-
-            // ---- 批内不变的渲染状态，在这里一次性下发 ----
-            // 混合 / 深度 / 剔除 / 采样在整个 Begin/End 期间都不会变（一个批只有一个材质），
-            // 所以不必每段（更不必每个物体）重复下发；提交时每段只换纹理（见 FlushQueued）。
-            // 本路的着色器程序由 _impl 自己管理（它不在 Material.Effect 上），故此处的职责只是状态。
             _device.ApplyRenderStates(_material);
-
             _entries.Clear();
             _begun = true;
         }
@@ -237,13 +228,22 @@ namespace KFramework.MonoGame
         /// </summary>
         private int FlushQueued()
         {
-            if (_entries.Count == 0) return 0;
-            if (_impl is null) { _entries.Clear(); return 0; }
+            if (_entries.Count == 0)
+            {
+                return 0;
+            }
+
+            if (_impl is null) 
+            { 
+                _entries.Clear(); 
+                return 0; 
+            }
 
             if (_sortMode != SpriteSortMode.Deferred)
+            {
                 _entries.Sort(EntryComparison);
+            }
 
-            // 材质常量：材质/值没变就一次都不传（这就是"每材质一份常驻常量缓冲"）。
             bool uploadMaterial = !_materialUploaded || MaterialColor != _uploadedColor;
             if (uploadMaterial)
             {
@@ -253,8 +253,9 @@ namespace KFramework.MonoGame
             }
 
             if (_scratch.Length < _entries.Count)
+            {
                 _scratch = new UrpDrawData[Math.Max(_entries.Count, GraphicsDevice.MaxBatchSize)];
-
+            }
             Matrix4x4 transform = _transformProjection;
             Vector4 color = MaterialColor;
             int draws = 0;
@@ -262,7 +263,6 @@ namespace KFramework.MonoGame
             int start = 0;
             while (start < _entries.Count)
             {
-                // 连续同一张纹理拼成一段：段内只需绑定一次纹理。
                 Texture2D texture = _entries[start].Texture;
                 int end = start + 1;
                 while (end < _entries.Count && ReferenceEquals(_entries[end].Texture, texture)) end++;
@@ -300,9 +300,13 @@ namespace KFramework.MonoGame
 
         public void Dispose()
         {
-            foreach (IUrpProgram? program in _programs.Values) program?.Dispose();
+            foreach (IUrpProgram? program in _programs.Values)
+            {
+                program?.Dispose();
+            }
             _programs.Clear();
             _impl = null;
         }
+
     }
 }
