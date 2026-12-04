@@ -32,7 +32,7 @@ namespace KFramework.MonoGame
         public RasterizerState Rasterizer = RasterizerState.CullNone;
 
         //通用纹理采样状态（对应 Unity Texture2D 的 FilterMode / WrapMode / SamplerState）。
-        //如果Texture2D纹理本身有 采样状态，则在 BindTexture 时会代替本字段。
+        //如果Texture2D纹理本身有 采样状态，会代替本字段。
         public SamplerState Sampler = SamplerState.Point;
 
         /// <summary>恢复成一个「默认精灵材质」（渲染状态回默认 + 效果置空）。</summary>
