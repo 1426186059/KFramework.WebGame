@@ -131,19 +131,8 @@ void main()
         {
             Capacity = InitialCapacity;
 
-            _program = JSBind_WEBGL20.CreateProgram();
-            JSObject vertexShader = Compile(JSBind_WEBGL20.VERTEX_SHADER, VertexSource);
-            JSObject fragmentShader = Compile(JSBind_WEBGL20.FRAGMENT_SHADER,
-                string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!);
-
-            JSBind_WEBGL20.AttachShader(_program, vertexShader);
-            JSBind_WEBGL20.AttachShader(_program, fragmentShader);
-            JSBind_WEBGL20.LinkProgram(_program);
-            if (JSBind_WEBGL20.GetProgramParameter(_program, JSBind_WEBGL20.LINK_STATUS) == 0)
-                throw new InvalidOperationException("URP 着色器链接失败: " + JSBind_WEBGL20.GetProgramInfoLog(_program));
-
-            JSBind_WEBGL20.DeleteShader(vertexShader);
-            JSBind_WEBGL20.DeleteShader(fragmentShader);
+            _program = WebGl20Backend.CreateProgram(VertexSource,
+                string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!, "URP 着色器");
 
             _projectionLocation = JSBind_WEBGL20.GetUniformLocation(_program, "uProjection");
             _textureLocation = JSBind_WEBGL20.GetUniformLocation(_program, "_MainTex");
@@ -312,20 +301,6 @@ void main()
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, staging);
             JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, PerMaterialBindingPoint,
                                            _materialBuffer, 0, _materialSize);
-        }
-
-        private static JSObject Compile(int type, string source)
-        {
-            JSObject shader = JSBind_WEBGL20.CreateShader(type);
-            JSBind_WEBGL20.ShaderSource(shader, source);
-            JSBind_WEBGL20.CompileShader(shader);
-            if (JSBind_WEBGL20.GetShaderParameter(shader, JSBind_WEBGL20.COMPILE_STATUS) == 0)
-            {
-                string log = JSBind_WEBGL20.GetShaderInfoLog(shader);
-                JSBind_WEBGL20.DeleteShader(shader);
-                throw new InvalidOperationException($"URP 着色器编译失败: {log}");
-            }
-            return shader;
         }
 
         /// <summary>矩阵写法与 WebGL_ShaderProgram_2D_Default 一致（行主序直写 = GLSL 期望的列主序）。</summary>

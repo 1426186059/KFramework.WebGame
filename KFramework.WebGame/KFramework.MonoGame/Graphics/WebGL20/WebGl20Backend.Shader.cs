@@ -22,6 +22,46 @@ namespace KFramework.MonoGame
         private const int MeshVertexBufferCapacity = 64 * 1024 * VertexPositionColorTexture.SizeInBytes;
         private const int MeshIndexBufferCapacity = 128 * 1024 * sizeof(ushort);
 
+        /// <summary>
+        /// 创建并链接一个 GLSL program：编译顶点/片元 → 附加 → 链接 → 校验 → 释放中间 shader。
+        /// 所有 WebGL shader 程序共用本方法；<paramref name="label"/> 只用于错误信息（如 "URP 着色器"）。
+        /// </summary>
+        internal static JSObject CreateProgram(string vertexSource, string fragmentSource, string label)
+        {
+            JSObject program = JSBind_WEBGL20.CreateProgram();
+            JSObject vertexShader = CompileShader(JSBind_WEBGL20.VERTEX_SHADER, vertexSource, label);
+            JSObject fragmentShader = CompileShader(JSBind_WEBGL20.FRAGMENT_SHADER, fragmentSource, label);
+
+            JSBind_WEBGL20.AttachShader(program, vertexShader);
+            JSBind_WEBGL20.AttachShader(program, fragmentShader);
+            JSBind_WEBGL20.LinkProgram(program);
+
+            if (JSBind_WEBGL20.GetProgramParameter(program, JSBind_WEBGL20.LINK_STATUS) == 0)
+            {
+                string log = JSBind_WEBGL20.GetProgramInfoLog(program);
+                JSBind_WEBGL20.DeleteProgram(program);
+                throw new InvalidOperationException($"{label}链接失败: {log}");
+            }
+
+            JSBind_WEBGL20.DeleteShader(vertexShader);
+            JSBind_WEBGL20.DeleteShader(fragmentShader);
+            return program;
+        }
+
+        private static JSObject CompileShader(int type, string source, string label)
+        {
+            JSObject shader = JSBind_WEBGL20.CreateShader(type);
+            JSBind_WEBGL20.ShaderSource(shader, source);
+            JSBind_WEBGL20.CompileShader(shader);
+            if (JSBind_WEBGL20.GetShaderParameter(shader, JSBind_WEBGL20.COMPILE_STATUS) == 0)
+            {
+                string log = JSBind_WEBGL20.GetShaderInfoLog(shader);
+                JSBind_WEBGL20.DeleteShader(shader);
+                throw new InvalidOperationException($"{label}编译失败: {log}");
+            }
+            return shader;
+        }
+
         public IShaderProgram CreateShaderProgram()
         {
             return _default2D;

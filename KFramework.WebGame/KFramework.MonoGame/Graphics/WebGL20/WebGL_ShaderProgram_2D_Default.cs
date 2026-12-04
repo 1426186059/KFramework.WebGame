@@ -73,41 +73,12 @@ namespace KFramework.MonoGame
 
         internal WebGL_ShaderProgram_2D_Default()
         {
-            _program = JSBind_WEBGL20.CreateProgram();
-
-            JSObject vertexShader = Compile(JSBind_WEBGL20.VERTEX_SHADER, VertexSource);
-            JSObject fragmentShader = Compile(JSBind_WEBGL20.FRAGMENT_SHADER, FragmentSource);
-
-            JSBind_WEBGL20.AttachShader(_program, vertexShader);
-            JSBind_WEBGL20.AttachShader(_program, fragmentShader);
-            JSBind_WEBGL20.LinkProgram(_program);
-
-            if (JSBind_WEBGL20.GetProgramParameter(_program, JSBind_WEBGL20.LINK_STATUS) == 0)
-            {
-                throw new InvalidOperationException("着色器链接失败: " + JSBind_WEBGL20.GetProgramInfoLog(_program));
-            }
-
-            JSBind_WEBGL20.DeleteShader(vertexShader);
-            JSBind_WEBGL20.DeleteShader(fragmentShader);
+            _program = WebGl20Backend.CreateProgram(VertexSource, FragmentSource, "着色器");
 
             _properties = new WebGl20Backend.ShaderPropertyApplier(_program);
             PositionLocation = JSBind_WEBGL20.GetAttribLocation(_program, "aPosition");
             TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(_program, "aTexCoord");
             ColorLocation = JSBind_WEBGL20.GetAttribLocation(_program, "aColor");
-        }
-
-        private static JSObject Compile(int type, string source)
-        {
-            JSObject shader = JSBind_WEBGL20.CreateShader(type);
-            JSBind_WEBGL20.ShaderSource(shader, source);
-            JSBind_WEBGL20.CompileShader(shader);
-            if (JSBind_WEBGL20.GetShaderParameter(shader, JSBind_WEBGL20.COMPILE_STATUS) == 0)
-            {
-                string log = JSBind_WEBGL20.GetShaderInfoLog(shader);
-                JSBind_WEBGL20.DeleteShader(shader);
-                throw new InvalidOperationException($"着色器编译失败: {log}");
-            }
-            return shader;
         }
 
         // 实现 IShaderProgram：接口成员需为 public（接口本身与其实现类都是 internal，对外仍不可见）。

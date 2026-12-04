@@ -34,38 +34,8 @@ void main()
 
         internal WebGL_ShaderProgram_2D_Custom(string fragmentSource)
         {
-            _program = JSBind_WEBGL20.CreateProgram();
-
-            JSObject vertexShader = Compile(JSBind_WEBGL20.VERTEX_SHADER, VertexSource);
-            JSObject fragmentShader = Compile(JSBind_WEBGL20.FRAGMENT_SHADER, fragmentSource);
-
-            JSBind_WEBGL20.AttachShader(_program, vertexShader);
-            JSBind_WEBGL20.AttachShader(_program, fragmentShader);
-            JSBind_WEBGL20.LinkProgram(_program);
-
-            if (JSBind_WEBGL20.GetProgramParameter(_program, JSBind_WEBGL20.LINK_STATUS) == 0)
-            {
-                throw new InvalidOperationException("自定义着色器链接失败: " + JSBind_WEBGL20.GetProgramInfoLog(_program));
-            }
-
-            JSBind_WEBGL20.DeleteShader(vertexShader);
-            JSBind_WEBGL20.DeleteShader(fragmentShader);
-
+            _program = WebGl20Backend.CreateProgram(VertexSource, fragmentSource, "自定义着色器");
             _properties = new WebGl20Backend.ShaderPropertyApplier(_program);
-        }
-
-        private static JSObject Compile(int type, string source)
-        {
-            JSObject shader = JSBind_WEBGL20.CreateShader(type);
-            JSBind_WEBGL20.ShaderSource(shader, source);
-            JSBind_WEBGL20.CompileShader(shader);
-            if (JSBind_WEBGL20.GetShaderParameter(shader, JSBind_WEBGL20.COMPILE_STATUS) == 0)
-            {
-                string log = JSBind_WEBGL20.GetShaderInfoLog(shader);
-                JSBind_WEBGL20.DeleteShader(shader);
-                throw new InvalidOperationException($"自定义着色器编译失败: {log}");
-            }
-            return shader;
         }
 
         public bool IsAnimated => true;

@@ -53,36 +53,13 @@ namespace KFramework.MonoGame
 
         internal WebGL_ShaderProgram_3D()
         {
-            Program = JSBind_WEBGL20.CreateProgram();
-            JSObject vertexShader = Compile(JSBind_WEBGL20.VERTEX_SHADER, VertexSource);
-            JSObject fragmentShader = Compile(JSBind_WEBGL20.FRAGMENT_SHADER, FragmentSource);
-            JSBind_WEBGL20.AttachShader(Program, vertexShader);
-            JSBind_WEBGL20.AttachShader(Program, fragmentShader);
-            JSBind_WEBGL20.LinkProgram(Program);
-            if (JSBind_WEBGL20.GetProgramParameter(Program, JSBind_WEBGL20.LINK_STATUS) == 0)
-                throw new InvalidOperationException("3D 着色器链接失败: " + JSBind_WEBGL20.GetProgramInfoLog(Program));
-            JSBind_WEBGL20.DeleteShader(vertexShader);
-            JSBind_WEBGL20.DeleteShader(fragmentShader);
+            Program = WebGl20Backend.CreateProgram(VertexSource, FragmentSource, "3D 着色器");
 
             MvpLocation = JSBind_WEBGL20.GetUniformLocation(Program, "uMVP");
             TextureLocation = JSBind_WEBGL20.GetUniformLocation(Program, "_MainTex");
             PositionLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aPosition");
             ColorLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aColor");
             TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aTexCoord");
-        }
-
-        private static JSObject Compile(int type, string source)
-        {
-            JSObject shader = JSBind_WEBGL20.CreateShader(type);
-            JSBind_WEBGL20.ShaderSource(shader, source);
-            JSBind_WEBGL20.CompileShader(shader);
-            if (JSBind_WEBGL20.GetShaderParameter(shader, JSBind_WEBGL20.COMPILE_STATUS) == 0)
-            {
-                string log = JSBind_WEBGL20.GetShaderInfoLog(shader);
-                JSBind_WEBGL20.DeleteShader(shader);
-                throw new InvalidOperationException($"3D 着色器编译失败: {log}");
-            }
-            return shader;
         }
 
         public void Dispose() => JSBind_WEBGL20.DeleteProgram(Program);
