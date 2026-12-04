@@ -357,29 +357,37 @@ namespace KFramework.MonoGame
         public void CreateTexture(Texture2D texture, int width, int height, bool mipmap, SurfaceFormat format, Texture2D.SurfaceType type)
         {
             texture.Handle = JSBind_WEBGL20.CreateTexture();
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
-
-            // 采样参数改为按逐贴图导入设置下发（此前硬编码“压缩 LINEAR / 未压缩 NEAREST + CLAMP”，
-            // 这正是不同压缩方式贴图呈现不一致的来源之一）。绘制时 SpriteBatch.Begin 显式传入的
-            // SamplerState 仍会在 BindTexture 时覆盖这里的初始值（保留按批次切换采样）。
-            TextureImportSetting setting = texture.ImportSetting ?? TextureImportSetting.Default;
-            int filter = ToGLFilter(setting.Filter);
-            int wrap = ToGLAddressMode(setting.WrapMode);
-            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, filter);
-            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, filter);
-            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, wrap);
-            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, wrap);
 
             // 渲染目标（照 MonoGame 的 RenderTarget2D.PlatformConstruct）：内容由 GPU 绘制产生，
             // 这里只把存储分配出来（传 null 像素），否则 FBO 挂的是一张没有存储的不完整纹理。
             if (type == Texture2D.SurfaceType.RenderTarget)
             {
                 if (format.IsCompressed())
+                {
                     throw new ArgumentException("渲染目标不支持压缩格式。", nameof(format));
+                }
 
-                JSBind_WEBGL20.TexImage2DStorage(JSBind_WEBGL20.TEXTURE_2D, 0, JSBind_WEBGL20.RGBA8,
-                    width, height, JSBind_WEBGL20.RGBA, JSBind_WEBGL20.UNSIGNED_BYTE);
+                //这里 只有渲染目标，应该设置纹理采样，普通贴图在Shader中会自动设置采样状态
+                JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
+                TextureImportSetting setting = texture.ImportSetting ?? TextureImportSetting.Default;
+                int filter = ToGLFilter(setting.Filter);
+                int wrap = ToGLAddressMode(setting.WrapMode);
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, filter);
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, filter);
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, wrap);
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, wrap);
+                
+                JSBind_WEBGL20.TexImage2DStorage(
+                    JSBind_WEBGL20.TEXTURE_2D, 
+                    0, 
+                    JSBind_WEBGL20.RGBA8,
+                    width, 
+                    height, 
+                    JSBind_WEBGL20.RGBA, 
+                    JSBind_WEBGL20.UNSIGNED_BYTE);
+
             }
+
         }
 
         public void SetTextureData(Texture2D texture, int level, byte[] bytes)
