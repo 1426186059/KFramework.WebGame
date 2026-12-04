@@ -1,13 +1,9 @@
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// 渲染目标的内容保留策略（照 MonoGame 的 RenderTargetUsage）。
-    /// <para>
-    /// 影响的是「每次 SetRenderTarget 绑定时是否自动清屏」：XNA 时代因为 Xbox 的硬件限制，
-    /// 非 PreserveContents 的目标在绑定时会被清掉；WebGL 天然保留内容，因此 DiscardContents
-    /// 需要在绑定后显式 <see cref="GraphicsDevice.Clear"/>，PreserveContents 则什么都不做。
-    /// </para>
-    /// </summary>
+    /// 渲染目标贴图 内容保留策略（照 MonoGame 的 RenderTargetUsage）。
+    /// 这里的绑定指的是把 RenderTarget 设置为当前渲染输出目标这个操作，
+    /// 也就是 GPU 接下来画的像素都写进这块贴图里，而不是写进屏幕后备缓冲(back buffer)。
     public enum RenderTargetUsage
     {
         /// <summary>每次绑定都清空（XNA 兼容行为，也是默认值）。</summary>
