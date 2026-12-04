@@ -12,6 +12,7 @@ namespace KFramework.MonoGame
     /// </summary>
     internal sealed class SpriteBatchItem : IComparable<SpriteBatchItem>
     {
+        public readonly ShaderPropertyBlock DefaultShaderPropertyBlock = new ShaderPropertyBlock();
         public Texture2D Texture;
         public float SortKey;
 
@@ -75,5 +76,8 @@ namespace KFramework.MonoGame
         }
 
         public int CompareTo(SpriteBatchItem other) => SortKey.CompareTo(other.SortKey);
+
+        public ShaderPropertyBlock UsedPropertyBlock => Properties ?? DefaultShaderPropertyBlock;
+
     }
 }
