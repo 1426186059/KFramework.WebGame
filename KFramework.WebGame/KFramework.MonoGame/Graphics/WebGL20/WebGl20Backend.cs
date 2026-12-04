@@ -369,11 +369,12 @@ namespace KFramework.MonoGame
 
                 //这里 只有渲染目标，应该设置纹理采样，普通贴图在Shader中会自动设置采样状态
                 JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
-                TextureImportSetting setting = texture.ImportSetting ?? TextureImportSetting.Default;
-                int filter = ToGLFilter(setting.Filter);
-                int wrap = ToGLAddressMode(setting.WrapMode);
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, filter);
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, filter);
+                SamplerState sampler = (texture.ImportSetting ?? TextureImportSetting.Default).Sampler ?? SamplerState.Point;
+                int minFilter = ToGLFilter(sampler.MinFilter);
+                int magFilter = ToGLFilter(sampler.MagFilter);
+                int wrap = ToGLAddressMode(sampler.WrapMode);
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, minFilter);
+                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, magFilter);
                 JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, wrap);
                 JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, wrap);
                 

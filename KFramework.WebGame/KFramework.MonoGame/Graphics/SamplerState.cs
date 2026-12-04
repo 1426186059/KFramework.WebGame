@@ -38,7 +38,7 @@ namespace KFramework.MonoGame
             MinFilter = minFilter; MagFilter = magFilter; WrapMode = wrapMode;
         }
 
-        /// <summary>按给定过滤/寻址创建自定义采样器（供 TextureImportSetting.ToSamplerState 使用）。</summary>
+        /// <summary>按给定过滤/寻址创建自定义采样器。</summary>
         public static SamplerState Create(TextureFilter minFilter, TextureFilter magFilter, TextureAddressMode wrapMode)
             => new(minFilter, magFilter, wrapMode);
 

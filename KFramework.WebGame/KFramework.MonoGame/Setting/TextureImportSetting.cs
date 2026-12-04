@@ -65,7 +65,7 @@ namespace KFramework.MonoGame
     /// 单张纹理的导入/采样设置（逐贴图，后端无关），字段对齐 Unity TextureImporter。
     /// <para>
     /// 已接入渲染的字段：<see cref="Format"/>、<see cref="Readable"/>、<see cref="Mipmap"/>、
-    /// <see cref="Filter"/>、<see cref="WrapMode"/>、<see cref="ColorSpace"/>。
+    /// <see cref="Sampler"/>、<see cref="ColorSpace"/>。
     /// 其余字段按 Unity 选项先补齐，供构建期/后续后端扩展使用，当前不改变运行时行为。
     /// </para>
     /// <para>为 record：可用 <c>setting with { Format = ... }</c> 派生变体（如 AssetBundle 运行时转码出的压缩格式）。</para>
@@ -83,14 +83,8 @@ namespace KFramework.MonoGame
         /// <summary>是否生成 mipmap（当前 WebGL 后端暂未真正生成，值先记录供后端扩展）。</summary>
         public bool Mipmap { get; init; }
 
-        /// <summary>纹理过滤（Point=最近邻像素风 / Linear=双线性平滑）。仅当 <see cref="Sampler"/> 为 null 时才作为回退生效。</summary>
-        public TextureFilter Filter { get; init; } = TextureFilter.Point;
-
-        /// <summary>纹理寻址（Clamp / Wrap / Mirror）。仅当 <see cref="Sampler"/> 为 null 时才作为回退生效。</summary>
-        public TextureAddressMode WrapMode { get; init; } = TextureAddressMode.Clamp;
-
         /// <summary>
-        /// 逐贴图采样器；非空时优先于 SpriteBatch.Begin 传入的全局采样器，为空则沿用全局。
+        /// 逐贴图采样器（过滤 + 寻址合一）；非空时优先于 SpriteBatch.Begin 传入的全局采样器，为空则沿用全局。
         /// 用于让个别贴图（如地图瓦片）独立指定 Linear，而不影响全局 Point 的精灵/文字。
         /// </summary>
         public SamplerState? Sampler { get; init; }
@@ -184,10 +178,10 @@ namespace KFramework.MonoGame
         /// <summary>非 2 次幂尺寸缩放策略。</summary>
         public TextureImporterNPOTScale NPOTScale { get; init; } = TextureImporterNPOTScale.ToNearest;
 
-        /// <summary>U 方向寻址（可独立于 <see cref="WrapMode"/>）。</summary>
+        /// <summary>U 方向寻址（当前仅记录，实际运行时采样用 <see cref="Sampler"/>）。</summary>
         public TextureAddressMode WrapModeU { get; init; } = TextureAddressMode.Clamp;
 
-        /// <summary>V 方向寻址（可独立于 <see cref="WrapMode"/>）。</summary>
+        /// <summary>V 方向寻址（当前仅记录，实际运行时采样用 <see cref="Sampler"/>）。</summary>
         public TextureAddressMode WrapModeV { get; init; } = TextureAddressMode.Clamp;
 
         /// <summary>Streaming Mipmaps。</summary>
@@ -198,11 +192,11 @@ namespace KFramework.MonoGame
 
         // ===== 预设 =====
 
-        /// <summary>默认设置：RGBA8 + Point + Clamp、不可读写、无 mipmap、伽马空间（与引擎既有默认一致）。</summary>
+        /// <summary>默认设置：RGBA8 + 沿用全局采样器、不可读写、无 mipmap、伽马空间（与引擎既有默认一致）。</summary>
         public static readonly TextureImportSetting Default = new();
 
         /// <summary>双线性平滑采样设置（需要贴图放大缩小时边缘平滑，逐贴图 Sampler 覆盖全局）。</summary>
-        public static readonly TextureImportSetting Linear = new() { Filter = TextureFilter.Linear, Sampler = SamplerState.Linear };
+        public static readonly TextureImportSetting Linear = new() { Sampler = SamplerState.Linear };
 
         /// <summary>可读写设置（保留 CPU 像素副本以支持 GetData）。用于替代旧版的 readable: true。</summary>
         public static readonly TextureImportSetting ReadableTexture = new() { Readable = true };
@@ -213,12 +207,6 @@ namespace KFramework.MonoGame
         public SamplerState ResolveSampler(SamplerState global)
         {
             return Sampler ?? global;
-        }
-
-        /// <summary>由 Filter/WrapMode 生成采样器（未显式指定 <see cref="Sampler"/> 时的构造辅助）。</summary>
-        public SamplerState ToSamplerState()
-        {
-            return SamplerState.Create(Filter, Filter, WrapMode);
         }
     }
 }
