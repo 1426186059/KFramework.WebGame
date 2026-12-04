@@ -28,9 +28,9 @@ namespace KFramework.MonoGame
             private const int FirstTextureUnit = 0;
             private int _nextTextureUnit = FirstTextureUnit;
 
-            internal ShaderPropertyApplier(int program)
+            internal ShaderPropertyApplier(int _jsHandle_program)
             {
-                _jsHandle_program = program;
+                this._jsHandle_program = _jsHandle_program;
             }
 
             /// <summary>
@@ -44,28 +44,28 @@ namespace KFramework.MonoGame
 
                 foreach (KeyValuePair<string, ShaderProperty> pair in properties)
                 {
-                    int location = GetUniformLocation(pair.Key);
-                    if (location == 0) continue;
+                    int _jsHandle_location = GetUniformLocation(pair.Key);
+                    if (_jsHandle_location == 0) continue;
 
                     ShaderProperty property = pair.Value;
                     switch (property.Type)
                     {
                         case ShaderPropertyType.Int:
-                            JSBind_WEBGL20.Uniform1i(location, property.Int);
+                            JSBind_WEBGL20.Uniform1i(_jsHandle_location, property.Int);
                             break;
                         case ShaderPropertyType.Vector:
                         case ShaderPropertyType.Color:
-                            JSBind_WEBGL20.Uniform4f(location, property.Vector.X, property.Vector.Y, property.Vector.Z, property.Vector.W);
+                            JSBind_WEBGL20.Uniform4f(_jsHandle_location, property.Vector.X, property.Vector.Y, property.Vector.Z, property.Vector.W);
                             break;
                         case ShaderPropertyType.Matrix:
                             WriteMeshMatrix(property.Matrix, _matrixBuffer);
-                            JSBind_WEBGL20.UniformMatrix4fv(location, 0, _matrixBuffer);
+                            JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, 0, _matrixBuffer);
                             break;
                         case ShaderPropertyType.Texture:
-                            BindTexture(location, GetTextureUnit(pair.Key), sampler, property.Texture);
+                            BindTexture(_jsHandle_location, GetTextureUnit(pair.Key), sampler, property.Texture);
                             break;
                         default:
-                            JSBind_WEBGL20.Uniform1f(location, property.Float);
+                            JSBind_WEBGL20.Uniform1f(_jsHandle_location, property.Float);
                             break;
                     }
                 }
@@ -77,27 +77,27 @@ namespace KFramework.MonoGame
             /// </summary>
             internal void ApplyMainTexture(Texture2D texture, SamplerState sampler)
             {
-                int location = GetUniformLocation(ShaderProperties.DefaultMainTextureName);
-                if (location == 0) return;
-                BindTexture(location, GetTextureUnit(ShaderProperties.DefaultMainTextureName), sampler, texture);
+                int _jsHandle_location = GetUniformLocation(ShaderProperties.DefaultMainTextureName);
+                if (_jsHandle_location == 0) return;
+                BindTexture(_jsHandle_location, GetTextureUnit(ShaderProperties.DefaultMainTextureName), sampler, texture);
             }
 
             /// <summary>写矩阵型 uniform（uProjection / uMVP 等），与材质属性共用暂存缓冲。</summary>
             internal void SetMatrix(string name, in Matrix4x4 value)
             {
-                int location = GetUniformLocation(name);
-                if (location == 0) return;
+                int _jsHandle_location = GetUniformLocation(name);
+                if (_jsHandle_location == 0) return;
                 WriteMeshMatrix(value, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(location, 0, _matrixBuffer);
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, 0, _matrixBuffer);
             }
 
             /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 0 并一直跳过）。</summary>
             private int GetUniformLocation(string name)
             {
-                if (_UniformLocationsDic.TryGetValue(name, out int cached)) return cached;
-                int location = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, name);
-                _UniformLocationsDic[name] = location;
-                return location;
+                if (_UniformLocationsDic.TryGetValue(name, out int _jsHandle_cached)) return _jsHandle_cached;
+                int _jsHandle_location = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, name);
+                _UniformLocationsDic[name] = _jsHandle_location;
+                return _jsHandle_location;
             }
 
             /// <summary>按属性名取（或分配）贴图单元；同名恒定，Effect 与 Block 覆盖同一单元，主贴图与材质贴图一视同仁。</summary>
@@ -116,7 +116,7 @@ namespace KFramework.MonoGame
             /// null = 解绑该单元（不清空会采到上一帧残留纹理）；非 null 时逐贴图 ImportSetting.Sampler 优先，
             /// 采样参数写在纹理对象上（WebGL2 无独立 sampler），同一张纹理 + 同一采样器只发一次。
             /// </summary>
-            private void BindTexture(int location, int unit, SamplerState sampler, Texture2D? texture)
+            private void BindTexture(int _jsHandle_location, int unit, SamplerState sampler, Texture2D? texture)
             {
                 JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0 + unit);
                 if (texture is null)
@@ -138,7 +138,7 @@ namespace KFramework.MonoGame
                     }
                 }
                 JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
-                JSBind_WEBGL20.Uniform1i(location, unit);
+                JSBind_WEBGL20.Uniform1i(_jsHandle_location, unit);
             }
         }
     }

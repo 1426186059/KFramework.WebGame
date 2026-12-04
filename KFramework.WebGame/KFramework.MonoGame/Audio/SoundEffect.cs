@@ -76,22 +76,22 @@ namespace KFramework.MonoGame
                 return false;
             }
 
-            int instance = JSBind_Audio.CreateInstance(_jsHandle_sound);
-            if (instance == 0)
+            int _jsHandle_instance = JSBind_Audio.CreateInstance(_jsHandle_sound);
+            if (_jsHandle_instance == 0)
             {
                 Console.WriteLine($"[SoundEffect] 播放失败：创建实例失败 (handle={_jsHandle_sound})，音频可能未解码");
                 return false;
             }
 
-            JSBind_Audio.PlayInstance(instance, volume, pitch, pan, loop: false);
+            JSBind_Audio.PlayInstance(_jsHandle_instance, volume, pitch, pan, loop: false);
             return true;   // 实例由 JS 侧 onended 自动释放
         }
 
         /// <summary>创建受控播放实例（可暂停/循环/调音量）。</summary>
         public SoundEffectInstance CreateInstance()
         {
-            int instance = IsReady ? JSBind_Audio.CreateInstance(_jsHandle_sound) : 0;
-            return new SoundEffectInstance(instance);
+            int _jsHandle_instance = IsReady ? JSBind_Audio.CreateInstance(_jsHandle_sound) : 0;
+            return new SoundEffectInstance(_jsHandle_instance);
         }
 
         public void Dispose() => JSBind_Audio.ReleaseBuffer(_jsHandle_sound);

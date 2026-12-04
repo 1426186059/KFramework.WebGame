@@ -28,41 +28,41 @@ namespace KFramework.MonoGame
                 if (samples < 1) samples = 1;
 
                 // MSAA 颜色 renderbuffer（RGBA8）
-                int colorRB = JSBind_WEBGL20.CreateRenderbuffer();
-                JSBind_WEBGL20.BindRenderbuffer(JSBind_WEBGL20.RENDERBUFFER, colorRB);
+                int _jsHandle_colorRB = JSBind_WEBGL20.CreateRenderbuffer();
+                JSBind_WEBGL20.BindRenderbuffer(JSBind_WEBGL20.RENDERBUFFER, _jsHandle_colorRB);
                 JSBind_WEBGL20.RenderbufferStorageMultisample(JSBind_WEBGL20.RENDERBUFFER, samples, JSBind_WEBGL20.RGBA8, width, height);
-                renderTarget._jsHandle_colorRenderbuffer = colorRB;
+                renderTarget._jsHandle_colorRenderbuffer = _jsHandle_colorRB;
 
                 // MSAA FBO：颜色挂 multisample renderbuffer
-                int msFbo = JSBind_WEBGL20.CreateFramebuffer();
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, msFbo);
-                JSBind_WEBGL20.FramebufferRenderbuffer(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.COLOR_ATTACHMENT0, JSBind_WEBGL20.RENDERBUFFER, colorRB);
+                int _jsHandle_msFbo = JSBind_WEBGL20.CreateFramebuffer();
+                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, _jsHandle_msFbo);
+                JSBind_WEBGL20.FramebufferRenderbuffer(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.COLOR_ATTACHMENT0, JSBind_WEBGL20.RENDERBUFFER, _jsHandle_colorRB);
 
                 if (internalFormat != 0)
                 {
-                    int depthRB = JSBind_WEBGL20.CreateRenderbuffer();
-                    JSBind_WEBGL20.BindRenderbuffer(JSBind_WEBGL20.RENDERBUFFER, depthRB);
+                    int _jsHandle_depthRB = JSBind_WEBGL20.CreateRenderbuffer();
+                    JSBind_WEBGL20.BindRenderbuffer(JSBind_WEBGL20.RENDERBUFFER, _jsHandle_depthRB);
                     JSBind_WEBGL20.RenderbufferStorageMultisample(JSBind_WEBGL20.RENDERBUFFER, samples, internalFormat, width, height);
-                    JSBind_WEBGL20.FramebufferRenderbuffer(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.DEPTH_ATTACHMENT, JSBind_WEBGL20.RENDERBUFFER, depthRB);
-                    renderTarget._jsHandle_depthBuffer = depthRB;
+                    JSBind_WEBGL20.FramebufferRenderbuffer(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.DEPTH_ATTACHMENT, JSBind_WEBGL20.RENDERBUFFER, _jsHandle_depthRB);
+                    renderTarget._jsHandle_depthBuffer = _jsHandle_depthRB;
                     // 照 MonoGame：Depth24Stencil8 时 stencil 与 depth 是同一个 renderbuffer。
-                    renderTarget._jsHandle_stencilBuffer = depthFormat == DepthFormat.Depth24Stencil8 ? depthRB : 0;
+                    renderTarget._jsHandle_stencilBuffer = depthFormat == DepthFormat.Depth24Stencil8 ? _jsHandle_depthRB : 0;
                 }
 
                 int st = JSBind_WEBGL20.CheckFramebufferStatus(JSBind_WEBGL20.FRAMEBUFFER);
                 if (st != JSBind_WEBGL20.FRAMEBUFFER_COMPLETE)
                     Console.Error.WriteLine($"[KFramework.MonoGame] MSAA 帧缓冲不完整: 0x{st:X4}");
-                renderTarget._jsHandle_multiSampleFramebuffer = msFbo;
+                renderTarget._jsHandle_multiSampleFramebuffer = _jsHandle_msFbo;
 
                 // 解析 FBO：把可采样纹理挂上，resolve 时 blit 进来
-                int resolveFbo = JSBind_WEBGL20.CreateFramebuffer();
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, resolveFbo);
+                int _jsHandle_resolveFbo = JSBind_WEBGL20.CreateFramebuffer();
+                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, _jsHandle_resolveFbo);
                 JSBind_WEBGL20.FramebufferTexture2D(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.COLOR_ATTACHMENT0,
                     JSBind_WEBGL20.TEXTURE_2D, renderTarget._jsHandle_texture, 0);
                 int st2 = JSBind_WEBGL20.CheckFramebufferStatus(JSBind_WEBGL20.FRAMEBUFFER);
                 if (st2 != JSBind_WEBGL20.FRAMEBUFFER_COMPLETE)
                     Console.Error.WriteLine($"[KFramework.MonoGame] 解析帧缓冲不完整: 0x{st2:X4}");
-                renderTarget._jsHandle_resolveFramebuffer = resolveFbo;
+                renderTarget._jsHandle_resolveFramebuffer = _jsHandle_resolveFbo;
 
                 JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, 0);
                 return;
@@ -75,13 +75,13 @@ namespace KFramework.MonoGame
                 return;
             }
 
-            int depth = JSBind_WEBGL20.CreateRenderbuffer();
-            JSBind_WEBGL20.BindRenderbuffer(JSBind_WEBGL20.RENDERBUFFER, depth);
+            int _jsHandle_depth = JSBind_WEBGL20.CreateRenderbuffer();
+            JSBind_WEBGL20.BindRenderbuffer(JSBind_WEBGL20.RENDERBUFFER, _jsHandle_depth);
             JSBind_WEBGL20.RenderbufferStorage(JSBind_WEBGL20.RENDERBUFFER, internalFormat, width, height);
 
-            renderTarget._jsHandle_depthBuffer = depth;
+            renderTarget._jsHandle_depthBuffer = _jsHandle_depth;
             // 照 MonoGame：Depth24Stencil8 时 stencil 与 depth 是同一个 renderbuffer（GLES 无独立 stencil 格式）。
-            renderTarget._jsHandle_stencilBuffer = depthFormat == DepthFormat.Depth24Stencil8 ? depth : 0;
+            renderTarget._jsHandle_stencilBuffer = depthFormat == DepthFormat.Depth24Stencil8 ? _jsHandle_depth : 0;
         }
 
         public void DeleteRenderTarget(IRenderTarget renderTarget)
@@ -126,8 +126,8 @@ namespace KFramework.MonoGame
             if (dead is null) return;
             foreach (RenderTargetBinding[] key in dead)
             {
-                if (_glFramebuffers.TryGetValue(key, out int framebuffer) && _glFramebuffers.Remove(key))
-                    JSBind_WEBGL20.DeleteFramebuffer(framebuffer);
+                if (_glFramebuffers.TryGetValue(key, out int _jsHandle_framebuffer) && _glFramebuffers.Remove(key))
+                    JSBind_WEBGL20.DeleteFramebuffer(_jsHandle_framebuffer);
             }
         }
 
@@ -138,17 +138,17 @@ namespace KFramework.MonoGame
 
             // 多重采样：颜色是 multisample renderbuffer，渲染时直接绑 MSAA FBO，不走组合缓存，
             // 解析后才通过 _jsHandle_resolveFramebuffer 写入 _jsHandle_texture。
-            int msFbo = first._jsHandle_multiSampleFramebuffer;
-            if (first.MultiSampleCount > 0 && msFbo != 0)
+            int _jsHandle_msFbo = first._jsHandle_multiSampleFramebuffer;
+            if (first.MultiSampleCount > 0 && _jsHandle_msFbo != 0)
             {
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, msFbo);
+                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, _jsHandle_msFbo);
                 return first;
             }
 
-            if (!_glFramebuffers.TryGetValue(bindings, out int framebuffer))
+            if (!_glFramebuffers.TryGetValue(bindings, out int _jsHandle_framebuffer))
             {
-                framebuffer = JSBind_WEBGL20.CreateFramebuffer();
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, framebuffer);
+                _jsHandle_framebuffer = JSBind_WEBGL20.CreateFramebuffer();
+                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, _jsHandle_framebuffer);
 
                 // 深度 / 模板附件（照 MonoGame：Depth24Stencil8 时二者共用同一个 renderbuffer）。
                 if (first._jsHandle_depthBuffer != 0)
@@ -169,11 +169,11 @@ namespace KFramework.MonoGame
                 if (status != JSBind_WEBGL20.FRAMEBUFFER_COMPLETE)
                     Console.Error.WriteLine($"[KFramework.MonoGame] Framebuffer 不完整: 0x{status:X4}");
 
-                _glFramebuffers.Add((RenderTargetBinding[])bindings.Clone(), framebuffer);
+                _glFramebuffers.Add((RenderTargetBinding[])bindings.Clone(), _jsHandle_framebuffer);
             }
             else
             {
-                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, framebuffer);
+                JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, _jsHandle_framebuffer);
             }
 
             return first;
@@ -188,12 +188,12 @@ namespace KFramework.MonoGame
         public void ResolveRenderTarget(IRenderTarget rt)
         {
             if (rt.MultiSampleCount <= 0) return;
-            int ms = rt._jsHandle_multiSampleFramebuffer;
-            int resolve = rt._jsHandle_resolveFramebuffer;
-            if (ms == 0 || resolve == 0) return;
+            int _jsHandle_ms = rt._jsHandle_multiSampleFramebuffer;
+            int _jsHandle_resolve = rt._jsHandle_resolveFramebuffer;
+            if (_jsHandle_ms == 0 || _jsHandle_resolve == 0) return;
 
-            JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.READ_FRAMEBUFFER, ms);
-            JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.DRAW_FRAMEBUFFER, resolve);
+            JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.READ_FRAMEBUFFER, _jsHandle_ms);
+            JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.DRAW_FRAMEBUFFER, _jsHandle_resolve);
             JSBind_WEBGL20.BlitFramebuffer(
                 0, 0, rt.Width, rt.Height, 0, 0, rt.Width, rt.Height,
                 JSBind_WEBGL20.COLOR_BUFFER_BIT, JSBind_WEBGL20.LINEAR);

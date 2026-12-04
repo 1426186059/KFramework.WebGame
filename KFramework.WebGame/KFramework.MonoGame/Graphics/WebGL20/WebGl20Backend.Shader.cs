@@ -27,38 +27,38 @@ namespace KFramework.MonoGame
         /// </summary>
         internal static int CreateProgram(string vertexSource, string fragmentSource, string label)
         {
-            int program = JSBind_WEBGL20.CreateProgram();
-            int vertexShader = CompileShader(JSBind_WEBGL20.VERTEX_SHADER, vertexSource, label);
-            int fragmentShader = CompileShader(JSBind_WEBGL20.FRAGMENT_SHADER, fragmentSource, label);
+            int _jsHandle_program = JSBind_WEBGL20.CreateProgram();
+            int _jsHandle_vertexShader = CompileShader(JSBind_WEBGL20.VERTEX_SHADER, vertexSource, label);
+            int _jsHandle_fragmentShader = CompileShader(JSBind_WEBGL20.FRAGMENT_SHADER, fragmentSource, label);
 
-            JSBind_WEBGL20.AttachShader(program, vertexShader);
-            JSBind_WEBGL20.AttachShader(program, fragmentShader);
-            JSBind_WEBGL20.LinkProgram(program);
+            JSBind_WEBGL20.AttachShader(_jsHandle_program, _jsHandle_vertexShader);
+            JSBind_WEBGL20.AttachShader(_jsHandle_program, _jsHandle_fragmentShader);
+            JSBind_WEBGL20.LinkProgram(_jsHandle_program);
 
-            if (JSBind_WEBGL20.GetProgramParameter(program, JSBind_WEBGL20.LINK_STATUS) == 0)
+            if (JSBind_WEBGL20.GetProgramParameter(_jsHandle_program, JSBind_WEBGL20.LINK_STATUS) == 0)
             {
-                string log = JSBind_WEBGL20.GetProgramInfoLog(program);
-                JSBind_WEBGL20.DeleteProgram(program);
+                string log = JSBind_WEBGL20.GetProgramInfoLog(_jsHandle_program);
+                JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
                 throw new InvalidOperationException($"{label}链接失败: {log}");
             }
 
-            JSBind_WEBGL20.DeleteShader(vertexShader);
-            JSBind_WEBGL20.DeleteShader(fragmentShader);
-            return program;
+            JSBind_WEBGL20.DeleteShader(_jsHandle_vertexShader);
+            JSBind_WEBGL20.DeleteShader(_jsHandle_fragmentShader);
+            return _jsHandle_program;
         }
 
         private static int CompileShader(int type, string source, string label)
         {
-            int shader = JSBind_WEBGL20.CreateShader(type);
-            JSBind_WEBGL20.ShaderSource(shader, source);
-            JSBind_WEBGL20.CompileShader(shader);
-            if (JSBind_WEBGL20.GetShaderParameter(shader, JSBind_WEBGL20.COMPILE_STATUS) == 0)
+            int _jsHandle_shader = JSBind_WEBGL20.CreateShader(type);
+            JSBind_WEBGL20.ShaderSource(_jsHandle_shader, source);
+            JSBind_WEBGL20.CompileShader(_jsHandle_shader);
+            if (JSBind_WEBGL20.GetShaderParameter(_jsHandle_shader, JSBind_WEBGL20.COMPILE_STATUS) == 0)
             {
-                string log = JSBind_WEBGL20.GetShaderInfoLog(shader);
-                JSBind_WEBGL20.DeleteShader(shader);
+                string log = JSBind_WEBGL20.GetShaderInfoLog(_jsHandle_shader);
+                JSBind_WEBGL20.DeleteShader(_jsHandle_shader);
                 throw new InvalidOperationException($"{label}编译失败: {log}");
             }
-            return shader;
+            return _jsHandle_shader;
         }
 
         public IShaderProgram CreateShaderProgram()

@@ -274,14 +274,14 @@ namespace KFramework.MonoGame
 
             EnsureFrameActive();
 
-            if (_boundTexture is null || !_textures.TryGetValue(_boundTexture, out int textureHandle))
+            if (_boundTexture is null || !_textures.TryGetValue(_boundTexture, out int _jsHandle_texture))
                 return; // 没有绑定纹理就无从采样，跳过（WebGL 侧会绑到 0 号纹理，行为不同但 2D 链路必先绑纹理）
 
-            int pipeline = GetOrCreatePipeline(_blend, _depthStencil);
+            int _jsHandle_pipeline = GetOrCreatePipeline(_blend, _depthStencil);
             // 逐贴图 ImportSetting.Sampler 优先，为空沿用 SpriteBatch.Begin 的全局 _sampler。
             SamplerState effectiveSampler = _boundTexture.ImportSetting.ResolveSampler(_sampler);
-            int samplerHandle = GetOrCreateSampler(effectiveSampler);
-            int bindGroup = GetOrCreateBindGroup(pipeline, textureHandle, samplerHandle, _uniformSlot);
+            int _jsHandle_sampler = GetOrCreateSampler(effectiveSampler);
+            int _jsHandle_bindGroup = GetOrCreateBindGroup(_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, _uniformSlot);
 
             if (_vertexBump + vRun > MaxSpritesPerFrame * VerticesPerSprite)
                 throw new InvalidOperationException(
@@ -293,10 +293,10 @@ namespace KFramework.MonoGame
                 baseVertex * VertexSizeInBytes,
                 MemoryMarshal.AsBytes(vertices.AsSpan(start, vRun)));
 
-            JSBind_WebGPU.SetPipeline(pipeline);
+            JSBind_WebGPU.SetPipeline(_jsHandle_pipeline);
             JSBind_WebGPU.SetVertexBuffer(0, _jsHandle_vertexBuffer);
             JSBind_WebGPU.SetIndexBuffer(_jsHandle_indexBuffer, "uint16");
-            JSBind_WebGPU.SetBindGroup(0, bindGroup);
+            JSBind_WebGPU.SetBindGroup(0, _jsHandle_bindGroup);
             // firstIndex 恒为 0：静态索引以"每个四边形内部编号"为基准，靠 baseVertex 偏移到本批次顶点区间。
             JSBind_WebGPU.DrawIndexed(vRun / VerticesPerSprite * IndicesPerSprite, 1, 0, baseVertex);
 
@@ -316,7 +316,7 @@ namespace KFramework.MonoGame
                 throw new InvalidOperationException($"[webgpu] 3D 索引超出容量（上限 {MeshIndexCapacity}）。");
 
             EnsureFrameActive();
-            if (texture is null || !_textures.TryGetValue(texture, out int textureHandle)) return;
+            if (texture is null || !_textures.TryGetValue(texture, out int _jsHandle_texture)) return;
 
             // NDC z 修正：把 clip.z 映射成 0.5*z + 0.5*w（行主序：第 3 行 M33=0.5 / M34=0.5）。
             // 本引擎投影按 OpenGL 约定产出 NDC z ∈ [-1,1]，而 WebGPU 需要 NDC z ∈ [0,1]，故作此修正。
@@ -342,13 +342,13 @@ namespace KFramework.MonoGame
 
             JSBind_WebGPU.WriteBuffer(_jsHandle_meshIndexBuffer, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
 
-            int pipeline = GetOrCreatePipeline(_blend, DepthStencilState.Default);
-            int samplerHandle = GetOrCreateSampler(_sampler);
-            int bindGroup = GetOrCreateBindGroup(pipeline, textureHandle, samplerHandle, slot);
-            JSBind_WebGPU.SetPipeline(pipeline);
+            int _jsHandle_pipeline = GetOrCreatePipeline(_blend, DepthStencilState.Default);
+            int _jsHandle_sampler = GetOrCreateSampler(_sampler);
+            int _jsHandle_bindGroup = GetOrCreateBindGroup(_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, slot);
+            JSBind_WebGPU.SetPipeline(_jsHandle_pipeline);
             JSBind_WebGPU.SetVertexBuffer(0, _jsHandle_vertexBuffer);
             JSBind_WebGPU.SetIndexBuffer(_jsHandle_meshIndexBuffer, "uint16");
-            JSBind_WebGPU.SetBindGroup(0, bindGroup);
+            JSBind_WebGPU.SetBindGroup(0, _jsHandle_bindGroup);
             JSBind_WebGPU.DrawIndexed(indices.Length, 1, 0, baseVertex);
         }
 
@@ -389,7 +389,7 @@ namespace KFramework.MonoGame
                 + blend.SourceColorBlendFactor + "|" + blend.DestinationColorBlendFactor + "|" + blend.ColorBlendOperation + "|"
                 + blend.SourceAlphaBlendFactor + "|" + blend.DestinationAlphaBlendFactor + "|" + blend.AlphaBlendOperation + "|"
                 + depth.DepthWrite + "|" + depth.DepthCompare;
-            if (_pipelines.TryGetValue(key, out int pipeline)) return pipeline;
+            if (_pipelines.TryGetValue(key, out int _jsHandle_pipeline)) return _jsHandle_pipeline;
 
             // Enabled=false（如 Opaque）：WebGPU 管线不带 blend 字段 = 直接覆盖，等价于关闭混合。
             string blendField = blend.Enabled
@@ -418,16 +418,16 @@ namespace KFramework.MonoGame
                               : string.Empty) +
                           blendField + "}";
 
-            pipeline = JSBind_WebGPU.CreatePipeline(json);
-            if (pipeline == 0) throw new InvalidOperationException("[webgpu] 创建渲染管线失败。");
-            _pipelines[key] = pipeline;
-            return pipeline;
+            _jsHandle_pipeline = JSBind_WebGPU.CreatePipeline(json);
+            if (_jsHandle_pipeline == 0) throw new InvalidOperationException("[webgpu] 创建渲染管线失败。");
+            _pipelines[key] = _jsHandle_pipeline;
+            return _jsHandle_pipeline;
         }
 
         private int GetOrCreateSampler(SamplerState sampler)
         {
             string key = sampler.MinFilter + "|" + sampler.MagFilter + "|" + sampler.WrapMode;
-            if (_samplers.TryGetValue(key, out int handle)) return handle;
+            if (_samplers.TryGetValue(key, out int _jsHandle_sampler)) return _jsHandle_sampler;
 
             string json = "{\"magFilter\":\"" + FilterName(sampler.MagFilter) +
                           "\",\"minFilter\":\"" + FilterName(sampler.MinFilter) +
@@ -435,10 +435,10 @@ namespace KFramework.MonoGame
                           "\",\"addressV\":\"" + AddressName(sampler.WrapMode) +
                           "\",\"mipmapFilter\":\"nearest\"}";
 
-            handle = JSBind_WebGPU.CreateSampler(json);
-            if (handle == 0) throw new InvalidOperationException("[webgpu] 创建采样器失败。");
-            _samplers[key] = handle;
-            return handle;
+            _jsHandle_sampler = JSBind_WebGPU.CreateSampler(json);
+            if (_jsHandle_sampler == 0) throw new InvalidOperationException("[webgpu] 创建采样器失败。");
+            _samplers[key] = _jsHandle_sampler;
+            return _jsHandle_sampler;
         }
 
         /// <summary>中立混合因子 → WebGPU 的 GPUBlendFactor 字符串。</summary>
@@ -531,21 +531,21 @@ namespace KFramework.MonoGame
             return gpuFormat;
         }
 
-        private int GetOrCreateBindGroup(int pipeline, int textureHandle, int samplerHandle, int uniformSlot)
+        private int GetOrCreateBindGroup(int _jsHandle_pipeline, int _jsHandle_texture, int _jsHandle_sampler, int uniformSlot)
         {
-            var key = (pipeline, textureHandle, samplerHandle, uniformSlot);
-            if (_bindGroups.TryGetValue(key, out int bindGroup)) return bindGroup;
+            var key = (_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, uniformSlot);
+            if (_bindGroups.TryGetValue(key, out int _jsHandle_bindGroup)) return _jsHandle_bindGroup;
 
             string entries = "[{\"binding\":0,\"type\":\"uniform\",\"id\":" + _jsHandle_uniformBuffer +
                              ",\"offset\":" + (uniformSlot * UniformSlotStride) +
                              ",\"size\":" + TransformSizeInBytes + "}" +
-                             ",{\"binding\":1,\"type\":\"texture\",\"id\":" + textureHandle + "}" +
-                             ",{\"binding\":2,\"type\":\"sampler\",\"id\":" + samplerHandle + "}]";
+                             ",{\"binding\":1,\"type\":\"texture\",\"id\":" + _jsHandle_texture + "}" +
+                             ",{\"binding\":2,\"type\":\"sampler\",\"id\":" + _jsHandle_sampler + "}]";
 
-            bindGroup = JSBind_WebGPU.CreateBindGroup(pipeline, 0, entries);
-            if (bindGroup == 0) throw new InvalidOperationException("[webgpu] 创建绑定组失败。");
-            _bindGroups[key] = bindGroup;
-            return bindGroup;
+            _jsHandle_bindGroup = JSBind_WebGPU.CreateBindGroup(_jsHandle_pipeline, 0, entries);
+            if (_jsHandle_bindGroup == 0) throw new InvalidOperationException("[webgpu] 创建绑定组失败。");
+            _bindGroups[key] = _jsHandle_bindGroup;
+            return _jsHandle_bindGroup;
         }
 
         /// <summary>
@@ -590,10 +590,10 @@ namespace KFramework.MonoGame
             // CreateRenderTarget 里补建，与 MonoGame 各后端的分工一致。
             // 仅渲染目标（RenderTarget 类型）需要 COPY_SRC 用途，供 readPixels 中转读回；
             // 普通纹理（字体图集、白色像素、加载的贴图等）一律不加，避免污染用途组合导致闪烁。
-            int handle = JSBind_WebGPU.CreateTexture(width, height, SurfaceFormatToWebGpu(format), 1,
+            int _jsHandle_texture = JSBind_WebGPU.CreateTexture(width, height, SurfaceFormatToWebGpu(format), 1,
                 type == Texture2D.SurfaceType.RenderTarget ? 0x01 : 0);
-            if (handle == 0) throw new InvalidOperationException("[webgpu] 创建纹理失败。");
-            _textures[texture] = handle;
+            if (_jsHandle_texture == 0) throw new InvalidOperationException("[webgpu] 创建纹理失败。");
+            _textures[texture] = _jsHandle_texture;
         }
 
         /// <summary>整张上传（origin 为 0,0）。</summary>
@@ -611,14 +611,14 @@ namespace KFramework.MonoGame
 
         public void DeleteTexture(Texture2D texture)
         {
-            if (!_textures.TryGetValue(texture, out int handle)) return;
-            JSBind_WebGPU.DestroyTexture(handle);
+            if (!_textures.TryGetValue(texture, out int _jsHandle_texture)) return;
+            JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
             _textures.Remove(texture);
         }
 
         private int RequireTexture(Texture2D texture)
         {
-            if (_textures.TryGetValue(texture, out int handle)) return handle;
+            if (_textures.TryGetValue(texture, out int _jsHandle_texture)) return _jsHandle_texture;
             throw new InvalidOperationException("[webgpu] 纹理尚未在 WebGPU 后端创建。");
         }
 
@@ -656,23 +656,23 @@ namespace KFramework.MonoGame
         /// </summary>
         public void CreateRenderTarget(IRenderTarget renderTarget, int width, int height, DepthFormat depthFormat)
         {
-            int msaa = 0;
+            int _jsHandle_msaa = 0;
             if (renderTarget.MultiSampleCount > 0)
             {
                 // 多重采样颜色附件：只用于渲染，最后解析进单采样纹理。
-                msaa = JSBind_WebGPU.CreateTexture(width, height, RtColorFormat, renderTarget.MultiSampleCount, 0);
-                if (msaa == 0) throw new InvalidOperationException("[webgpu] 创建多重采样附件失败。");
+                _jsHandle_msaa = JSBind_WebGPU.CreateTexture(width, height, RtColorFormat, renderTarget.MultiSampleCount, 0);
+                if (_jsHandle_msaa == 0) throw new InvalidOperationException("[webgpu] 创建多重采样附件失败。");
             }
 
-            int depth = 0;
+            int _jsHandle_depth = 0;
             string depthName = DepthFormatName(depthFormat);
             if (depthName.Length > 0)
             {
-                depth = JSBind_WebGPU.CreateTexture(width, height, depthName, renderTarget.MultiSampleCount, 0);
-                if (depth == 0) throw new InvalidOperationException("[webgpu] 创建深度附件失败。");
+                _jsHandle_depth = JSBind_WebGPU.CreateTexture(width, height, depthName, renderTarget.MultiSampleCount, 0);
+                if (_jsHandle_depth == 0) throw new InvalidOperationException("[webgpu] 创建深度附件失败。");
             }
 
-            _renderTargetExtras[renderTarget] = (msaa, depth);
+            _renderTargetExtras[renderTarget] = (_jsHandle_msaa, _jsHandle_depth);
         }
 
         public void DeleteRenderTarget(IRenderTarget renderTarget)
@@ -760,16 +760,16 @@ namespace KFramework.MonoGame
 
         public void Dispose()
         {
-            foreach (int bindGroup in _bindGroups.Values) JSBind_WebGPU.DestroyBindGroup(bindGroup);
+            foreach (int _jsHandle_bindGroup in _bindGroups.Values) JSBind_WebGPU.DestroyBindGroup(_jsHandle_bindGroup);
             _bindGroups.Clear();
 
-            foreach (int sampler in _samplers.Values) JSBind_WebGPU.DestroySampler(sampler);
+            foreach (int _jsHandle_sampler in _samplers.Values) JSBind_WebGPU.DestroySampler(_jsHandle_sampler);
             _samplers.Clear();
 
-            foreach (int pipeline in _pipelines.Values) JSBind_WebGPU.DestroyPipeline(pipeline);
+            foreach (int _jsHandle_pipeline in _pipelines.Values) JSBind_WebGPU.DestroyPipeline(_jsHandle_pipeline);
             _pipelines.Clear();
 
-            foreach (int texture in _textures.Values) JSBind_WebGPU.DestroyTexture(texture);
+            foreach (int _jsHandle_texture in _textures.Values) JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
             _textures.Clear();
 
             JSBind_WebGPU.DestroyShaderModule(_jsHandle_shaderModule);
