@@ -208,7 +208,7 @@ namespace KFramework.MonoGame
             JSBind_Canvas2D.SetSampler(linear);
         }
 
-        public void BindTexture(Texture2D texture) => JSBind_Canvas2D.BindTexture(texture.Handle);
+        public void BindTexture(Texture2D texture) => JSBind_Canvas2D.BindTexture(texture._jsHandle_texture);
 
         // ============ 绘制 ============
 
@@ -236,7 +236,7 @@ namespace KFramework.MonoGame
                     $"渲染后端「{Name}」不支持压缩纹理（{format}）：Canvas2D 无法解码 DXT / ASTC / BC7 / KTX2。");
 
             int id = _nextTextureId++;
-            texture.Handle = id;
+            texture._jsHandle_texture = id;
 
             // 渲染目标 = 一块离屏 canvas：它既能被画进去（bindRenderTarget），也能直接被 drawImage 采样。
             // 与普通纹理的两点差别：上下文必须带 alpha（离屏分层靠透明层叠加合成）、不参与 putImageData 上传。
@@ -254,7 +254,7 @@ namespace KFramework.MonoGame
             if (level != 0)
                 throw new NotSupportedException($"渲染后端「{Name}」只支持 0 级纹理上传（收到 level={level}）。");
 
-            JSBind_Canvas2D.UploadTexture(texture.Handle, level, bytes);
+            JSBind_Canvas2D.UploadTexture(texture._jsHandle_texture, level, bytes);
         }
 
         public void SetTextureData(Texture2D texture, int level, Rectangle rect, byte[] bytes)
@@ -262,10 +262,10 @@ namespace KFramework.MonoGame
             if (level != 0)
                 throw new NotSupportedException($"渲染后端「{Name}」只支持 0 级纹理上传（收到 level={level}）。");
 
-            JSBind_Canvas2D.UploadSubTexture(texture.Handle, level, rect.X, rect.Y, rect.Width, rect.Height, bytes);
+            JSBind_Canvas2D.UploadSubTexture(texture._jsHandle_texture, level, rect.X, rect.Y, rect.Width, rect.Height, bytes);
         }
 
-        public void DeleteTexture(Texture2D texture) => JSBind_Canvas2D.DeleteTexture(texture.Handle);
+        public void DeleteTexture(Texture2D texture) => JSBind_Canvas2D.DeleteTexture(texture._jsHandle_texture);
 
         // ============ 渲染目标平台层 ============
         //
@@ -290,7 +290,7 @@ namespace KFramework.MonoGame
 
         /// <summary>释放渲染目标：把它的离屏 canvas 从目标表与纹理表一并摘掉。</summary>
         public void DeleteRenderTarget(IRenderTarget renderTarget)
-            => JSBind_Canvas2D.DeleteRenderTarget(renderTarget.GLTexture);
+            => JSBind_Canvas2D.DeleteRenderTarget(renderTarget._jsHandle_texture);
 
         /// <summary>
         /// 绑定渲染目标组合，并返回首个目标（契约要求：上层用它取 <c>Width</c> / <c>Height</c> / usage，
@@ -302,7 +302,7 @@ namespace KFramework.MonoGame
                 PrintTool.Log($"[KFramework.MonoGame] Canvas2D 不支持多渲染目标（MRT，收到 {count} 个）：只用第一个");
 
             var first = (IRenderTarget)bindings[0].RenderTarget!;
-            JSBind_Canvas2D.BindRenderTarget(first.GLTexture);
+            JSBind_Canvas2D.BindRenderTarget(first._jsHandle_texture);
             return first;
         }
 

@@ -6,10 +6,10 @@ namespace KFramework.MonoGame
     /// </summary>
     public sealed class SoundEffectInstance : IDisposable
     {
-        private int _instanceId;
+        private int _jsHandle_instance;
         private bool _disposed;
 
-        internal SoundEffectInstance(int instanceId) => _instanceId = instanceId;
+        internal SoundEffectInstance(int instanceId) => _jsHandle_instance = instanceId;
 
         public bool IsLooped { get; set; }
         public float Volume { get; set; } = 1f;
@@ -19,33 +19,33 @@ namespace KFramework.MonoGame
 
         public void Play()
         {
-            if (_instanceId == 0) return;   // 缓冲未解码
+            if (_jsHandle_instance == 0) return;   // 缓冲未解码
 
-            JSBind_Audio.SetInstanceLoop(_instanceId, IsLooped);
-            JSBind_Audio.SetInstanceVolume(_instanceId, Volume);
-            JSBind_Audio.SetInstancePitch(_instanceId, Pitch);
-            JSBind_Audio.SetInstancePan(_instanceId, Pan);
-            JSBind_Audio.PlayInstance(_instanceId, Volume, Pitch, Pan, IsLooped);
+            JSBind_Audio.SetInstanceLoop(_jsHandle_instance, IsLooped);
+            JSBind_Audio.SetInstanceVolume(_jsHandle_instance, Volume);
+            JSBind_Audio.SetInstancePitch(_jsHandle_instance, Pitch);
+            JSBind_Audio.SetInstancePan(_jsHandle_instance, Pan);
+            JSBind_Audio.PlayInstance(_jsHandle_instance, Volume, Pitch, Pan, IsLooped);
             State = SoundState.Playing;
         }
 
         public void Stop()
         {
-            if (_instanceId != 0) JSBind_Audio.StopInstance(_instanceId);
+            if (_jsHandle_instance != 0) JSBind_Audio.StopInstance(_jsHandle_instance);
             State = SoundState.Stopped;
         }
 
         public void Pause()
         {
-            if (_instanceId == 0 || State != SoundState.Playing) return;
-            JSBind_Audio.PauseInstance(_instanceId);
+            if (_jsHandle_instance == 0 || State != SoundState.Playing) return;
+            JSBind_Audio.PauseInstance(_jsHandle_instance);
             State = SoundState.Paused;
         }
 
         public void Resume()
         {
-            if (_instanceId == 0 || State != SoundState.Paused) return;
-            JSBind_Audio.ResumeInstance(_instanceId);
+            if (_jsHandle_instance == 0 || State != SoundState.Paused) return;
+            JSBind_Audio.ResumeInstance(_jsHandle_instance);
             State = SoundState.Playing;
         }
 
@@ -53,10 +53,10 @@ namespace KFramework.MonoGame
         {
             if (_disposed) return;
             _disposed = true;
-            if (_instanceId != 0)
+            if (_jsHandle_instance != 0)
             {
-                JSBind_Audio.ReleaseInstance(_instanceId);
-                _instanceId = 0;
+                JSBind_Audio.ReleaseInstance(_jsHandle_instance);
+                _jsHandle_instance = 0;
             }
         }
     }

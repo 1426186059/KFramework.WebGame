@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -78,13 +77,13 @@ void main()
     fragColor = texture(_MainTex, vTexCoord) * vColor;
 }";
 
-        private readonly JSObject _vertexArray;
-        private readonly JSObject _quadBuffer;
-        private readonly JSObject _indexBuffer;
-        private readonly JSObject _instanceBuffer;
+        private readonly int _jsHandle_vertexArray;
+        private readonly int _jsHandle_quadBuffer;
+        private readonly int _jsHandle_indexBuffer;
+        private readonly int _jsHandle_instanceBuffer;
 
-        private readonly JSObject? _projectionLocation;
-        private readonly JSObject? _textureLocation;
+        private readonly int _jsHandle_projectionLocation;
+        private readonly int _jsHandle_textureLocation;
         private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
         public override int Capacity { get; protected set; }
@@ -96,22 +95,22 @@ void main()
         {
             Capacity = capacity > 0 ? capacity : 256;
 
-            _projectionLocation = JSBind_WEBGL20.GetUniformLocation(Program, "uProjection");
-            _textureLocation = JSBind_WEBGL20.GetUniformLocation(Program, "_MainTex");
+            _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
+            _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
 
-            _quadBuffer = JSBind_WEBGL20.CreateBuffer();
-            _indexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _instanceBuffer = JSBind_WEBGL20.CreateBuffer();
-            _vertexArray = JSBind_WEBGL20.CreateVertexArray();
+            _jsHandle_quadBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_indexBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_instanceBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
 
-            JSBind_WEBGL20.BindVertexArray(_vertexArray);
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
 
-            //_quadBuffer 的 4 个顶点不会溢出，
+            //_jsHandle_quadBuffer 的 4 个顶点不会溢出，
             //因为逐实例属性根本不去动它；而逐顶点属性每个实例都重新从它开头读，是设计如此。
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _quadBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_quadBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ARRAY_BUFFER, BuildUnitQuad(), JSBind_WEBGL20.STATIC_DRAW);
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _indexBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildQuadIndices(), JSBind_WEBGL20.STATIC_DRAW);
 
             // 逐顶点属性（divisor = 0，WebGL2 里 divisor 的默认值就是 0，这里显式写出来便于对照）
@@ -119,7 +118,7 @@ void main()
             BindVertexAttribute("aQuadUv", 2, JSBind_WEBGL20.FLOAT, false, QuadVertexBytes, 8, 0);
 
             // 逐实例属性（divisor = 1：每个实例推进一条记录）
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _instanceBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_instanceBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ARRAY_BUFFER, Capacity * InstanceStride, JSBind_WEBGL20.DYNAMIC_DRAW);
 
             // 逐实例矩阵：Unity 的 unity_ObjectToWorld 等价物（偏移 0，占 4 个槽位）
@@ -128,13 +127,13 @@ void main()
             BindVertexAttribute("aUvRect", 4, JSBind_WEBGL20.FLOAT, false, InstanceStride, UvRectOffset, 1);
 
             // 收尾：把顶点数组解绑，避免污染其它绘制（SpriteBatch 每次绘制都会绑自己的 VAO）。
-            JSBind_WEBGL20.BindVertexArray(null!);
+            JSBind_WEBGL20.BindVertexArray(0);
         }
 
         /// <summary>按名字取属性槽位并配置指针 + 实例步长（着色器里没用到就跳过）。</summary>
         private void BindVertexAttribute(string name, int size, int type, bool normalized, int stride, int offset, int divisor)
         {
-            int location = JSBind_WEBGL20.GetAttribLocation(Program, name);
+            int location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
             if (location < 0) return;
 
             JSBind_WEBGL20.EnableVertexAttribArray(location);
@@ -148,7 +147,7 @@ void main()
         /// </summary>
         private void BindMatrixAttribute(string name, int stride, int offset, int divisor)
         {
-            int location = JSBind_WEBGL20.GetAttribLocation(Program, name);
+            int location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
             if (location < 0) return;
 
             for (int column = 0; column < 4; column++)
@@ -186,23 +185,23 @@ void main()
         {
             if (count <= 0) return;
 
-            JSBind_WEBGL20.UseProgram(Program);
+            JSBind_WEBGL20.UseProgram(_jsHandle_program);
 
-            if (_projectionLocation is not null)
+            if (_jsHandle_projectionLocation != 0)
             {
                 WriteMatrix(transform, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_projectionLocation, 0, _matrixBuffer);
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, 0, _matrixBuffer);
             }
             // 精灵纹理固定在 0 号单元（与 SpriteBatch / 自定义程序一致）。
-            if (_textureLocation is not null)
+            if (_jsHandle_textureLocation != 0)
             {
-                JSBind_WEBGL20.Uniform1i(_textureLocation, 0);
+                JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
             }
 
             // UV 矩形与逐实例矩阵都不走 uniform：它们随实例数据一起进缓冲（GpuInstance.UvRect / ObjectToWorld），
             // 所以同一个 draw 里每个实例都能取纹理的不同子区域、各有自己的变换。
-            JSBind_WEBGL20.BindVertexArray(_vertexArray);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _instanceBuffer);
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_instanceBuffer);
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0,
                 MemoryMarshal.AsBytes(instances.Slice(0, count)));
             JSBind_WEBGL20.DrawElementsInstanced(JSBind_WEBGL20.TRIANGLES, 6, JSBind_WEBGL20.UNSIGNED_SHORT, 0, count);
@@ -226,10 +225,10 @@ void main()
 
         public override void Dispose()
         {
-            JSBind_WEBGL20.DeleteBuffer(_quadBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_indexBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_instanceBuffer);
-            JSBind_WEBGL20.DeleteProgram(Program);
+            JSBind_WEBGL20.DeleteBuffer(_jsHandle_quadBuffer);
+            JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
+            JSBind_WEBGL20.DeleteBuffer(_jsHandle_instanceBuffer);
+            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
         }
     }
 }

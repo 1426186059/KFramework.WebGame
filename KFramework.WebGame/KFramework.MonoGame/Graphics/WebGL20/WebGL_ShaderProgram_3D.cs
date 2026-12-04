@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -44,10 +43,10 @@ namespace KFramework.MonoGame
             }
             """;
 
-        internal JSObject ProgramHandle => Program;
+        internal int ProgramHandle => _jsHandle_program;
 
-        internal readonly JSObject? MvpLocation;
-        internal readonly JSObject? TextureLocation;
+        internal readonly int _jsHandle_mvpLocation;
+        internal readonly int _jsHandle_textureLocation;
         internal readonly int PositionLocation;
         internal readonly int ColorLocation;
         internal readonly int TexCoordLocation;
@@ -55,11 +54,11 @@ namespace KFramework.MonoGame
         internal WebGL_ShaderProgram_3D()
             : base(VertexSource, FragmentSource, "3D 着色器")
         {
-            MvpLocation = JSBind_WEBGL20.GetUniformLocation(Program, "uMVP");
-            TextureLocation = JSBind_WEBGL20.GetUniformLocation(Program, "_MainTex");
-            PositionLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aPosition");
-            ColorLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aColor");
-            TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aTexCoord");
+            _jsHandle_mvpLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uMVP");
+            _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
+            PositionLocation = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, "aPosition");
+            ColorLocation = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, "aColor");
+            TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, "aTexCoord");
         }
 
         public override void Dispose() => base.Dispose();

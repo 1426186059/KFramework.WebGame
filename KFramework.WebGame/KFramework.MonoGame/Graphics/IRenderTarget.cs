@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices.JavaScript;
-
 namespace KFramework.MonoGame
 {
     /// <summary>
@@ -24,22 +22,22 @@ namespace KFramework.MonoGame
         /// </summary>
         int MultiSampleCount { get; }
 
-        /// <summary>底层的颜色纹理（作为 resolve 后的可采样结果；多重采样时由 <see cref="GLResolveFramebuffer"/> 写入）。</summary>
-        int GLTexture { get; }
+        /// <summary>底层的颜色纹理（作为 resolve 后的可采样结果；多重采样时由 <see cref="_jsHandle_resolveFramebuffer"/> 写入）。</summary>
+        int _jsHandle_texture { get; }
 
-        /// <summary>多重采样颜色 renderbuffer（RenderbufferStorageMultisample 分配）；非多重采样时为 null。</summary>
-        JSObject? GLColorRenderbuffer { get; set; }
+        /// <summary>多重采样颜色 renderbuffer（RenderbufferStorageMultisample 分配）；非多重采样时为 0。</summary>
+        int _jsHandle_colorRenderbuffer { get; set; }
 
-        /// <summary>多重采样 FBO（渲染时绑定的目标）；非多重采样时为 null。</summary>
-        JSObject? GLMultiSampleFramebuffer { get; set; }
+        /// <summary>多重采样 FBO（渲染时绑定的目标）；非多重采样时为 0。</summary>
+        int _jsHandle_multiSampleFramebuffer { get; set; }
 
-        /// <summary>解析 FBO（把多重采样结果 blit 进 <see cref="GLTexture"/> 用）；非多重采样时为 null。</summary>
-        JSObject? GLResolveFramebuffer { get; set; }
+        /// <summary>解析 FBO（把多重采样结果 blit 进 <see cref="_jsHandle_texture"/> 用）；非多重采样时为 0。</summary>
+        int _jsHandle_resolveFramebuffer { get; set; }
 
-        /// <summary>深度 renderbuffer（DepthFormat.None 时为 null）。</summary>
-        JSObject? GLDepthBuffer { get; set; }
+        /// <summary>深度 renderbuffer（DepthFormat.None 时为 0）。</summary>
+        int _jsHandle_depthBuffer { get; set; }
 
-        /// <summary>模板 renderbuffer；Depth24Stencil8 时与 <see cref="GLDepthBuffer"/> 是同一个对象。</summary>
-        JSObject? GLStencilBuffer { get; set; }
+        /// <summary>模板 renderbuffer；Depth24Stencil8 时与 <see cref="_jsHandle_depthBuffer"/> 是同一个句柄。</summary>
+        int _jsHandle_stencilBuffer { get; set; }
     }
 }

@@ -7,6 +7,10 @@
 
 import { getCanvas } from './html_canvas.js';
 import { ByteCache } from './custom_data_byte_cache.js';
+import {
+    shaderHandles, programHandles, locationHandles, bufferHandles,
+    vaoHandles, framebufferHandles, renderbufferHandles, textureHandles,
+} from './render_webgl20.handle.js';
 
 // ============ 模块级字段（本模块持有的全部可变状态，集中放在文件开头便于一眼看全）============
 
@@ -42,10 +46,7 @@ const _cacheTexture = new ByteCache(2048, 32 * 1024 * 1024);  // texImage2D / te
 
 let _cacheMatrixF32: Float32Array | null = null;   // 矩阵还原用的 Float32Array 视图（建在 _cacheMatrix 的缓冲上）
 
-// 整数句柄映射：原生 WebGL 的 createTexture 返回的是 WebGLTexture 对象而非整数，
-// 但 C# 侧 Texture2D.Handle 现已统一为 int（与 WebGPU 一致），故这里维护 id → WebGLTexture 的映射。
-let _texId = 0;
-const _texByInt = new Map<number, WebGLTexture | null>();
+// 整数句柄映射统一放在 render_webgl20.handle.ts（按对象类别各一张字典），本文件只负责调用。
 
 // ============ 模块级字段结束 ============
 
@@ -149,30 +150,74 @@ function toTextureBytes(view: MemoryView_Span | Uint8Array | null): Uint8Array |
 
 // ---------- 着色器 ----------
 
-export function createShader(type: number): WebGLShader | null { return gpu().createShader(type); }
-export function shaderSource(shader: WebGLShader, source: string): void { gpu().shaderSource(shader, source); }
-export function compileShader(shader: WebGLShader): void { gpu().compileShader(shader); }
-export function getShaderParameter(shader: WebGLShader, pname: number): number {
-    return gpu().getShaderParameter(shader, pname) ? 1 : 0;
-}
-export function getShaderInfoLog(shader: WebGLShader): string { return gpu().getShaderInfoLog(shader) ?? ''; }
-export function deleteShader(shader: WebGLShader): void { gpu().deleteShader(shader); }
+// 以下函数与 C# 的接口全部用 int 句柄（0 = null），原生对象从各类 HandleTable 取。
 
-export function createProgram(): WebGLProgram | null { return gpu().createProgram(); }
-export function attachShader(program: WebGLProgram, shader: WebGLShader): void { gpu().attachShader(program, shader); }
-export function linkProgram(program: WebGLProgram): void { gpu().linkProgram(program); }
-export function getProgramParameter(program: WebGLProgram, pname: number): number {
-    return gpu().getProgramParameter(program, pname) ? 1 : 0;
+export function createShader(type: number): number {
+    const shader = gpu().createShader(type);
+    return shader ? shaderHandles.create(shader) : 0;
 }
-export function getProgramInfoLog(program: WebGLProgram): string { return gpu().getProgramInfoLog(program) ?? ''; }
-export function useProgram(program: WebGLProgram | null): void { gpu().useProgram(program); }
-export function deleteProgram(program: WebGLProgram | null): void { gpu().deleteProgram(program); }
+export function shaderSource(shader: number, source: string): void {
+    const s = shaderHandles.get(shader);
+    if (s) gpu().shaderSource(s, source);
+}
+export function compileShader(shader: number): void {
+    const s = shaderHandles.get(shader);
+    if (s) gpu().compileShader(s);
+}
+export function getShaderParameter(shader: number, pname: number): number {
+    const s = shaderHandles.get(shader);
+    return s && gpu().getShaderParameter(s, pname) ? 1 : 0;
+}
+export function getShaderInfoLog(shader: number): string {
+    const s = shaderHandles.get(shader);
+    return s ? (gpu().getShaderInfoLog(s) ?? '') : '';
+}
+export function deleteShader(shader: number): void {
+    const s = shaderHandles.get(shader);
+    if (s) gpu().deleteShader(s);
+    shaderHandles.delete(shader);
+}
 
-export function getUniformLocation(program: WebGLProgram, name: string): WebGLUniformLocation | null {
-    return gpu().getUniformLocation(program, name);
+export function createProgram(): number {
+    const program = gpu().createProgram();
+    return program ? programHandles.create(program) : 0;
 }
-export function getAttribLocation(program: WebGLProgram, name: string): number {
-    return gpu().getAttribLocation(program, name);
+export function attachShader(program: number, shader: number): void {
+    const p = programHandles.get(program);
+    const s = shaderHandles.get(shader);
+    if (p && s) gpu().attachShader(p, s);
+}
+export function linkProgram(program: number): void {
+    const p = programHandles.get(program);
+    if (p) gpu().linkProgram(p);
+}
+export function getProgramParameter(program: number, pname: number): number {
+    const p = programHandles.get(program);
+    return p && gpu().getProgramParameter(p, pname) ? 1 : 0;
+}
+export function getProgramInfoLog(program: number): string {
+    const p = programHandles.get(program);
+    return p ? (gpu().getProgramInfoLog(p) ?? '') : '';
+}
+export function useProgram(program: number): void {
+    gpu().useProgram(programHandles.get(program));
+}
+export function deleteProgram(program: number): void {
+    const p = programHandles.get(program);
+    if (p) gpu().deleteProgram(p);
+    programHandles.delete(program);
+}
+
+export function getUniformLocation(program: number, name: string): number {
+    const p = programHandles.get(program);
+    if (!p) return 0;
+    const location = gpu().getUniformLocation(p, name);
+    // uniform 不存在时 WebGL 返回 null —— 用 0 表示，不登记进字典。
+    return location ? locationHandles.create(location) : 0;
+}
+export function getAttribLocation(program: number, name: string): number {
+    const p = programHandles.get(program);
+    return p ? gpu().getAttribLocation(p, name) : -1;
 }
 
 // ---------- Uniform Buffer（UBO） ----------
@@ -183,24 +228,33 @@ export function getAttribLocation(program: WebGLProgram, name: string): number {
 //   3) bindBufferRange 把缓冲的一段绑到该绑定点 —— 逐物体只是换个偏移，不上传任何字节。
 
 /** 取 uniform block 的索引；块名不存在时返回 0xFFFFFFFF（C# 侧读到的就是 -1）。 */
-export function getUniformBlockIndex(program: WebGLProgram, blockName: string): number {
-    return gpu().getUniformBlockIndex(program, blockName);
+export function getUniformBlockIndex(program: number, blockName: string): number {
+    const p = programHandles.get(program);
+    return p ? gpu().getUniformBlockIndex(p, blockName) : 0xFFFFFFFF;
 }
 
 /** 把一个 uniform block 绑定到指定绑定点（同一程序只需调用一次）。 */
-export function uniformBlockBinding(program: WebGLProgram, blockIndex: number, bindingPoint: number): void {
-    gpu().uniformBlockBinding(program, blockIndex, bindingPoint);
+export function uniformBlockBinding(program: number, blockIndex: number, bindingPoint: number): void {
+    const p = programHandles.get(program);
+    if (p) gpu().uniformBlockBinding(p, blockIndex, bindingPoint);
 }
 
-export function uniform1i(location: WebGLUniformLocation | null, v: number): void { gpu().uniform1i(location, v); }
-export function uniform1f(location: WebGLUniformLocation | null, v: number): void { gpu().uniform1f(location, v); }
-export function uniform4f(location: WebGLUniformLocation | null, x: number, y: number, z: number, w: number): void {
-    gpu().uniform4f(location, x, y, z, w);
+export function uniform1i(location: number, v: number): void {
+    const loc = locationHandles.get(location);
+    if (loc) gpu().uniform1i(loc, v);
+}
+export function uniform1f(location: number, v: number): void {
+    const loc = locationHandles.get(location);
+    if (loc) gpu().uniform1f(loc, v);
+}
+export function uniform4f(location: number, x: number, y: number, z: number, w: number): void {
+    const loc = locationHandles.get(location);
+    if (loc) gpu().uniform4f(loc, x, y, z, w);
 }
 // 矩阵固定为 16 个 float（64 字节）：直接把 MemoryView 拷进复用的缓冲再还原成 Float32Array，
 // 省掉一次中间分配 + 一次 set 拷贝（缓冲见文件开头）。
 
-export function uniformMatrix4fv(location: WebGLUniformLocation | null, transpose: number, value: MemoryView_Span | Float32Array): void {
+export function uniformMatrix4fv(location: number, transpose: number, value: MemoryView_Span | Float32Array): void {
     // C# 侧以 16 个 float 的小端字节流传入，这里还原成 Float32Array。
     let matrix: Float32Array;
     if (value instanceof Float32Array) {
@@ -228,21 +282,26 @@ export function uniformMatrix4fv(location: WebGLUniformLocation | null, transpos
         }
     }
 
-    gpu().uniformMatrix4fv(location, transpose !== 0, matrix);
+    const loc = locationHandles.get(location);
+    if (loc) gpu().uniformMatrix4fv(loc, transpose !== 0, matrix);
 }
 
 // ---------- 缓冲 ----------
 
-export function createBuffer(): WebGLBuffer | null { return gpu().createBuffer(); }
-export function bindBuffer(target: number, buffer: WebGLBuffer | null): void { gpu().bindBuffer(target, buffer); }
+export function createBuffer(): number {
+    const buffer = gpu().createBuffer();
+    return buffer ? bufferHandles.create(buffer) : 0;
+}
+export function bindBuffer(target: number, buffer: number): void { gpu().bindBuffer(target, bufferHandles.get(buffer)); }
 
 /**
  * 把缓冲的一段范围绑到某个 UBO 绑定点。
  * ⚠️ offset 必须是 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的整数倍（常见 256），
  * 所以"逐物体记录"的实际占位要按该值向上取整，不能直接用结构体大小。
  */
-export function bindBufferRange(target: number, index: number, buffer: WebGLBuffer | null, offset: number, size: number): void {
-    gpu().bindBufferRange(target, index, buffer, offset, size);
+export function bindBufferRange(target: number, index: number, buffer: number, offset: number, size: number): void {
+    const b = bufferHandles.get(buffer);
+    if (b) gpu().bindBufferRange(target, index, b, offset, size);
 }
 export function bufferDataSize(target: number, size: number, usage: number): void 
 { 
@@ -255,10 +314,17 @@ export function bufferData(target: number, data: MemoryView_Span | Uint8Array, u
 export function bufferSubData(target: number, offset: number, data: MemoryView_Span | Uint8Array): void {
     gpu().bufferSubData(target, offset, toVertexBytes(data) ?? new Uint8Array(0));
 }
-export function deleteBuffer(buffer: WebGLBuffer | null): void { gpu().deleteBuffer(buffer); }
+export function deleteBuffer(buffer: number): void {
+    const b = bufferHandles.get(buffer);
+    if (b) gpu().deleteBuffer(b);
+    bufferHandles.delete(buffer);
+}
 
-export function createVertexArray(): WebGLVertexArrayObject | null { return gpu().createVertexArray(); }
-export function bindVertexArray(vao: WebGLVertexArrayObject | null): void { gpu().bindVertexArray(vao); }
+export function createVertexArray(): number {
+    const vao = gpu().createVertexArray();
+    return vao ? vaoHandles.create(vao) : 0;
+}
+export function bindVertexArray(vao: number): void { gpu().bindVertexArray(vaoHandles.get(vao)); }
 export function enableVertexAttribArray(index: number): void { gpu().enableVertexAttribArray(index); }
 export function vertexAttribPointer(
     index: number, 
@@ -280,13 +346,11 @@ export function vertexAttribDivisor(index: number, divisor: number): void
 
 export function createTexture(): number {
     const t = gpu().createTexture();
-    const id = ++_texId;
-    _texByInt.set(id, t);
-    return id;
+    return t ? textureHandles.create(t) : 0;
 }
 
 export function bindTexture(target: number, texture: number): void {
-    gpu().bindTexture(target, texture ? (_texByInt.get(texture) ?? null) : null);
+    gpu().bindTexture(target, textureHandles.get(texture));
 }
 export function texImage2D(
     target: number, 
@@ -328,11 +392,9 @@ export function compressedTexImage2D(
 export function texParameteri(target: number, pname: number, param: number): void { gpu().texParameteri(target, pname, param); }
 export function activeTexture(unit: number): void { gpu().activeTexture(unit); }
 export function deleteTexture(texture: number): void {
-    if (texture) {
-        const t = _texByInt.get(texture);
-        if (t) gpu().deleteTexture(t);
-        _texByInt.delete(texture);
-    }
+    const t = textureHandles.get(texture);
+    if (t) gpu().deleteTexture(t);
+    textureHandles.delete(texture);
 }
 export function pixelStorei(pname: number, param: number): void { gpu().pixelStorei(pname, param); }
 export function generateMipmap(target: number): void { gpu().generateMipmap(target); }
@@ -371,36 +433,49 @@ export function texImage2DStorage(
 
 // ---------- 帧缓冲（离屏渲染 / RenderTarget，照 MonoGame 的 FramebufferHelper） ----------
 
-export function createFramebuffer(): WebGLFramebuffer | null { return gpu().createFramebuffer(); }
-export function bindFramebuffer(target: number, framebuffer: WebGLFramebuffer | null): void {
-    gpu().bindFramebuffer(target, framebuffer);
+export function createFramebuffer(): number {
+    const fb = gpu().createFramebuffer();
+    return fb ? framebufferHandles.create(fb) : 0;
 }
-export function deleteFramebuffer(framebuffer: WebGLFramebuffer | null): void { gpu().deleteFramebuffer(framebuffer); }
+export function bindFramebuffer(target: number, framebuffer: number): void {
+    gpu().bindFramebuffer(target, framebufferHandles.get(framebuffer));
+}
+export function deleteFramebuffer(framebuffer: number): void {
+    const fb = framebufferHandles.get(framebuffer);
+    if (fb) gpu().deleteFramebuffer(fb);
+    framebufferHandles.delete(framebuffer);
+}
 /** 把一张纹理挂到 FBO 的颜色附着点（attachment = COLOR_ATTACHMENT0 + i）。texture 为整数句柄（id），0 表示解挂。 */
 export function framebufferTexture2D(
     target: number, attachment: number, texTarget: number,
     texture: number, level: number,
 ): void {
-    const t = texture ? (_texByInt.get(texture) ?? null) : null;
-    gpu().framebufferTexture2D(target, attachment, texTarget, t, level);
+    gpu().framebufferTexture2D(target, attachment, texTarget, textureHandles.get(texture), level);
 }
 /** 返回 FBO 完整性状态（FRAMEBUFFER_COMPLETE 表示可用）。 */
 export function checkFramebufferStatus(target: number): number { return gpu().checkFramebufferStatus(target); }
 
-export function createRenderbuffer(): WebGLRenderbuffer | null { return gpu().createRenderbuffer(); }
-export function bindRenderbuffer(target: number, renderbuffer: WebGLRenderbuffer | null): void {
-    gpu().bindRenderbuffer(target, renderbuffer);
+export function createRenderbuffer(): number {
+    const rb = gpu().createRenderbuffer();
+    return rb ? renderbufferHandles.create(rb) : 0;
+}
+export function bindRenderbuffer(target: number, renderbuffer: number): void {
+    gpu().bindRenderbuffer(target, renderbufferHandles.get(renderbuffer));
 }
 export function renderbufferStorage(target: number, internalFormat: number, width: number, height: number): void {
     gpu().renderbufferStorage(target, internalFormat, width, height);
 }
 /** 把 renderbuffer（深度 / 模板）挂到 FBO 的对应附着点。 */
 export function framebufferRenderbuffer(
-    target: number, attachment: number, rbTarget: number, renderbuffer: WebGLRenderbuffer | null,
+    target: number, attachment: number, rbTarget: number, renderbuffer: number,
 ): void {
-    gpu().framebufferRenderbuffer(target, attachment, rbTarget, renderbuffer);
+    gpu().framebufferRenderbuffer(target, attachment, rbTarget, renderbufferHandles.get(renderbuffer));
 }
-export function deleteRenderbuffer(renderbuffer: WebGLRenderbuffer | null): void { gpu().deleteRenderbuffer(renderbuffer); }
+export function deleteRenderbuffer(renderbuffer: number): void {
+    const rb = renderbufferHandles.get(renderbuffer);
+    if (rb) gpu().deleteRenderbuffer(rb);
+    renderbufferHandles.delete(renderbuffer);
+}
 
 /**
  * 分配多重采样 renderbuffer 存储（MSAA 颜色 / 深度附件）。samples 为每像素采样数。

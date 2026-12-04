@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -14,9 +13,9 @@ namespace KFramework.MonoGame
 
         // —— 3D 网格绘制路径（与 2D 精灵批次完全隔离，自带 MVP 顶点着色器 + 深度缓冲）——
         private WebGL_ShaderProgram_3D _mesh3D = null!;
-        private JSObject _meshVertexBuffer = default!;
-        private JSObject _meshIndexBuffer = default!;
-        private JSObject _meshVertexArray = default!;
+        private int _jsHandle_meshVertexBuffer;
+        private int _jsHandle_meshIndexBuffer;
+        private int _jsHandle_meshVertexArray;
         private readonly byte[] _meshMatrixBuffer = new byte[16 * sizeof(float)];
 
         private const int MeshVertexBufferCapacity = 64 * 1024 * VertexPositionColorTexture.SizeInBytes;
@@ -26,11 +25,11 @@ namespace KFramework.MonoGame
         /// 创建并链接一个 GLSL program：编译顶点/片元 → 附加 → 链接 → 校验 → 释放中间 shader。
         /// 所有 WebGL shader 程序共用本方法；<paramref name="label"/> 只用于错误信息（如 "URP 着色器"）。
         /// </summary>
-        internal static JSObject CreateProgram(string vertexSource, string fragmentSource, string label)
+        internal static int CreateProgram(string vertexSource, string fragmentSource, string label)
         {
-            JSObject program = JSBind_WEBGL20.CreateProgram();
-            JSObject vertexShader = CompileShader(JSBind_WEBGL20.VERTEX_SHADER, vertexSource, label);
-            JSObject fragmentShader = CompileShader(JSBind_WEBGL20.FRAGMENT_SHADER, fragmentSource, label);
+            int program = JSBind_WEBGL20.CreateProgram();
+            int vertexShader = CompileShader(JSBind_WEBGL20.VERTEX_SHADER, vertexSource, label);
+            int fragmentShader = CompileShader(JSBind_WEBGL20.FRAGMENT_SHADER, fragmentSource, label);
 
             JSBind_WEBGL20.AttachShader(program, vertexShader);
             JSBind_WEBGL20.AttachShader(program, fragmentShader);
@@ -48,9 +47,9 @@ namespace KFramework.MonoGame
             return program;
         }
 
-        private static JSObject CompileShader(int type, string source, string label)
+        private static int CompileShader(int type, string source, string label)
         {
-            JSObject shader = JSBind_WEBGL20.CreateShader(type);
+            int shader = JSBind_WEBGL20.CreateShader(type);
             JSBind_WEBGL20.ShaderSource(shader, source);
             JSBind_WEBGL20.CompileShader(shader);
             if (JSBind_WEBGL20.GetShaderParameter(shader, JSBind_WEBGL20.COMPILE_STATUS) == 0)
@@ -159,20 +158,20 @@ namespace KFramework.MonoGame
                 throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {MeshIndexBufferCapacity / sizeof(ushort)} 个）。");
 
             JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
+            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
             JSBind_WEBGL20.UseProgram(_mesh3D.ProgramHandle);
-            if (_mesh3D.MvpLocation is not null)
+            if (_mesh3D._jsHandle_mvpLocation != 0)
             {
                 WriteMeshMatrix(mvp, _meshMatrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_mesh3D.MvpLocation, 0, _meshMatrixBuffer);
+                JSBind_WEBGL20.UniformMatrix4fv(_mesh3D._jsHandle_mvpLocation, 0, _meshMatrixBuffer);
             }
-            if (_mesh3D.TextureLocation is not null)
-                JSBind_WEBGL20.Uniform1i(_mesh3D.TextureLocation, 0);
+            if (_mesh3D._jsHandle_textureLocation != 0)
+                JSBind_WEBGL20.Uniform1i(_mesh3D._jsHandle_textureLocation, 0);
 
-            JSBind_WEBGL20.BindVertexArray(_meshVertexArray);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _meshVertexBuffer);
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_meshVertexArray);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_meshVertexBuffer);
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(vertices.AsSpan()));
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _meshIndexBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_meshIndexBuffer);
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
             JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, indices.Length, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
         }

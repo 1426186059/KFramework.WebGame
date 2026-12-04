@@ -1,15 +1,14 @@
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
     internal sealed partial class WebGl20Backend : IGraphicsBackend
     {
-        private JSObject _vertexBuffer = default!;
-        private JSObject _indexBuffer = default!;
-        private JSObject _vertexArray = default!;
+        private int _jsHandle_vertexBuffer;
+        private int _jsHandle_indexBuffer;
+        private int _jsHandle_vertexArray;
 
 
         public int MaxTextureSize { get; private set; }
@@ -37,32 +36,32 @@ namespace KFramework.MonoGame
 
             _default2D = new WebGL_ShaderProgram_2D_Default();
 
-            _vertexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _indexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _vertexArray = JSBind_WEBGL20.CreateVertexArray();
+            _jsHandle_vertexBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_indexBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
 
-            JSBind_WEBGL20.BindVertexArray(_vertexArray);
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _vertexBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ARRAY_BUFFER, GraphicsDevice.MaxBatchSize * 4 * VertexPositionColorTexture.SizeInBytes, JSBind_WEBGL20.DYNAMIC_DRAW);
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _indexBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildQuadIndices(GraphicsDevice.MaxBatchSize), JSBind_WEBGL20.STATIC_DRAW);
 
             ConfigureAttributes();
 
             // 3D 网格程序 + 缓冲 + VAO（与 2D 精灵批次完全隔离）
             _mesh3D = new WebGL_ShaderProgram_3D();
-            _meshVertexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _meshIndexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _meshVertexArray = JSBind_WEBGL20.CreateVertexArray();
-            JSBind_WEBGL20.BindVertexArray(_meshVertexArray);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _meshVertexBuffer);
+            _jsHandle_meshVertexBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_meshIndexBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_meshVertexArray = JSBind_WEBGL20.CreateVertexArray();
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_meshVertexArray);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_meshVertexBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ARRAY_BUFFER, MeshVertexBufferCapacity, JSBind_WEBGL20.DYNAMIC_DRAW);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _meshIndexBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_meshIndexBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, MeshIndexBufferCapacity, JSBind_WEBGL20.DYNAMIC_DRAW);
             BindMeshAttributes();
-            JSBind_WEBGL20.BindVertexArray(null!);
+            JSBind_WEBGL20.BindVertexArray(0);
 
             // 与 MonoGame 一致：正面 = 逆时针（CCW），供 3D 渲染使用。
             // 注意：本后端的正交投影会翻转 Y，2D 精灵四边形在窗口空间是顺时针绕序，
@@ -328,7 +327,7 @@ namespace KFramework.MonoGame
         public void BindTexture(Texture2D texture)
         {
             JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
+            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
         }
 
         /// <summary>
@@ -340,8 +339,8 @@ namespace KFramework.MonoGame
             int vRun = end - start;
             if (vRun <= 0) return;
 
-            JSBind_WEBGL20.BindVertexArray(_vertexArray);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _vertexBuffer);
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);
             // 索引缓冲是[0, MaxBatchSize*4)的绝对下标：第 i 个四边形占 6 个索引，起始字节 i*6*2。
             // 因此把本批顶点（从 start 顶点起）上传到顶点缓冲的 start*SizeInBytes 处，
             // 并让 DrawElements 从 (start/4)*6*2 字节处读取索引，即可精确引用到本批顶点——
@@ -356,7 +355,7 @@ namespace KFramework.MonoGame
 
         public void CreateTexture(Texture2D texture, int width, int height, bool mipmap, SurfaceFormat format, Texture2D.SurfaceType type)
         {
-            texture.Handle = JSBind_WEBGL20.CreateTexture();
+            texture._jsHandle_texture = JSBind_WEBGL20.CreateTexture();
 
             // 渲染目标（照 MonoGame 的 RenderTarget2D.PlatformConstruct）：内容由 GPU 绘制产生，
             // 这里只把存储分配出来（传 null 像素），否则 FBO 挂的是一张没有存储的不完整纹理。
@@ -368,7 +367,7 @@ namespace KFramework.MonoGame
                 }
 
                 //这里 只有渲染目标，应该设置纹理采样，普通贴图在Shader中会自动设置采样状态
-                JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
+                JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
                 SamplerState sampler = (texture.ImportSetting ?? TextureImportSetting.Default).Sampler ?? SamplerState.Point;
                 int minFilter = ToGLFilter(sampler.MinFilter);
                 int magFilter = ToGLFilter(sampler.MagFilter);
@@ -396,7 +395,7 @@ namespace KFramework.MonoGame
             int levelWidth = Math.Max(texture.Width >> level, 1);
             int levelHeight = Math.Max(texture.Height >> level, 1);
 
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
+            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
             JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_ALIGNMENT, 1);
 
             if (texture.Format.IsCompressed())
@@ -430,7 +429,7 @@ namespace KFramework.MonoGame
             int levelWidth = Math.Max(texture.Width >> level, 1);
             int levelHeight = Math.Max(texture.Height >> level, 1);
 
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
+            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
             JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_ALIGNMENT, 1);
 
             if (texture.Format.IsCompressed())
@@ -446,18 +445,18 @@ namespace KFramework.MonoGame
         }
 
         public void DeleteTexture(Texture2D texture)
-            => JSBind_WEBGL20.DeleteTexture(texture.Handle);
+            => JSBind_WEBGL20.DeleteTexture(texture._jsHandle_texture);
 
 
         public void Dispose()
         {
             // 渲染目标的 FBO 缓存归后端所有，随设备一起释放（单个 RT 的 Dispose 会先摘掉自己的条目）。
-            foreach (JSObject framebuffer in _glFramebuffers.Values)
+            foreach (int framebuffer in _glFramebuffers.Values)
                 JSBind_WEBGL20.DeleteFramebuffer(framebuffer);
             _glFramebuffers.Clear();
 
-            JSBind_WEBGL20.DeleteBuffer(_vertexBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_indexBuffer);
+            JSBind_WEBGL20.DeleteBuffer(_jsHandle_vertexBuffer);
+            JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
             _default2D.Dispose();
         }
 

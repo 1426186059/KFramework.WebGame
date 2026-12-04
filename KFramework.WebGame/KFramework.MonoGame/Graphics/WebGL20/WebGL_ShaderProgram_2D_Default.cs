@@ -1,5 +1,3 @@
-using System.Runtime.InteropServices.JavaScript;
-
 namespace KFramework.MonoGame
 {
     /// <summary>
@@ -62,14 +60,14 @@ namespace KFramework.MonoGame
         internal readonly int TexCoordLocation;
         internal readonly int ColorLocation;
 
-        internal JSObject ProgramHandle => Program;
+        internal int ProgramHandle => _jsHandle_program;
 
         internal WebGL_ShaderProgram_2D_Default()
             : base(VertexSource, FragmentSource, "着色器")
         {
-            PositionLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aPosition");
-            TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aTexCoord");
-            ColorLocation = JSBind_WEBGL20.GetAttribLocation(Program, "aColor");
+            PositionLocation = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, "aPosition");
+            TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, "aTexCoord");
+            ColorLocation = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, "aColor");
         }
     }
 }

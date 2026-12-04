@@ -4,12 +4,12 @@ namespace KFramework.MonoGame
     {
         private static int _nextHandle = 1;
 
-        private readonly int _handle;
+        private readonly int _jsHandle_sound;
         private bool _loaded;
 
         private SoundEffect(int handle)
         {
-            this._handle = handle;
+            this._jsHandle_sound = handle;
         }
 
         /// <summary>解码完成后的时长；未解码时为 <see cref="TimeSpan.Zero"/>。</summary>
@@ -23,7 +23,7 @@ namespace KFramework.MonoGame
         public static SoundEffect FromBytes(byte[] data)
         {
             var effect = new SoundEffect(Interlocked.Increment(ref _nextHandle));
-            JSBind_Audio.LoadAudio(effect._handle, data);
+            JSBind_Audio.LoadAudio(effect._jsHandle_sound, data);
             return effect;
         }
 
@@ -31,11 +31,11 @@ namespace KFramework.MonoGame
         public static async Task<SoundEffect> LoadAsync(byte[] data)
         {
             var effect = FromBytes(data);
-            while (!JSBind_Audio.IsLoaded(effect._handle))
+            while (!JSBind_Audio.IsLoaded(effect._jsHandle_sound))
                 await Task.Yield();
 
             effect._loaded = true;
-            effect.Duration = TimeSpan.FromSeconds(JSBind_Audio.GetDuration(effect._handle));
+            effect.Duration = TimeSpan.FromSeconds(JSBind_Audio.GetDuration(effect._jsHandle_sound));
             return effect;
         }
 
@@ -58,28 +58,28 @@ namespace KFramework.MonoGame
             return FromBytes(data);
         }
 
-        internal int Handle => _handle;
+        internal int Handle => _jsHandle_sound;
 
         /// <summary>一次性播放。未解码或缓冲缺失时返回 false。</summary>
         public bool Play() => Play(1f, 1f, 0f);
 
         /// <summary>底层音频缓冲是否已在浏览器侧解码完成（实时查询，兼容 <see cref="FromBytes"/> 的异步解码）。</summary>
-        private bool IsReady => _loaded || JSBind_Audio.IsLoaded(_handle);
+        private bool IsReady => _loaded || JSBind_Audio.IsLoaded(_jsHandle_sound);
 
         public bool Play(float volume, float pitch, float pan)
         {
             // 不再静默返回：解码未完成时丢弃播放是"声音听不见"的常见原因，必须能定位
             if (!IsReady)
             {
-                Console.WriteLine($"[SoundEffect] 播放被丢弃：音频尚未解码完成 (handle={_handle})，" +
+                Console.WriteLine($"[SoundEffect] 播放被丢弃：音频尚未解码完成 (handle={_jsHandle_sound})，" +
                                   $"请用 LoadAsync 等待解码，或稍后重试");
                 return false;
             }
 
-            int instance = JSBind_Audio.CreateInstance(_handle);
+            int instance = JSBind_Audio.CreateInstance(_jsHandle_sound);
             if (instance == 0)
             {
-                Console.WriteLine($"[SoundEffect] 播放失败：创建实例失败 (handle={_handle})，音频可能未解码");
+                Console.WriteLine($"[SoundEffect] 播放失败：创建实例失败 (handle={_jsHandle_sound})，音频可能未解码");
                 return false;
             }
 
@@ -90,10 +90,10 @@ namespace KFramework.MonoGame
         /// <summary>创建受控播放实例（可暂停/循环/调音量）。</summary>
         public SoundEffectInstance CreateInstance()
         {
-            int instance = IsReady ? JSBind_Audio.CreateInstance(_handle) : 0;
+            int instance = IsReady ? JSBind_Audio.CreateInstance(_jsHandle_sound) : 0;
             return new SoundEffectInstance(instance);
         }
 
-        public void Dispose() => JSBind_Audio.ReleaseBuffer(_handle);
+        public void Dispose() => JSBind_Audio.ReleaseBuffer(_jsHandle_sound);
     }
 }

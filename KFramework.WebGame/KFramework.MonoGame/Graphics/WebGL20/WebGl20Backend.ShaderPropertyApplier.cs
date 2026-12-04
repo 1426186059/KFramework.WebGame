@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -13,14 +12,14 @@ namespace KFramework.MonoGame
         /// 里的任意属性映射到某个具体 program 的 uniform。所有 WebGL shader 共用这同一套实现。
         /// <para>
         /// 每个 program 持有一个实例 —— uniform location 是 program 相关的，不能跨 program 共享。
-        /// 属性名 → uniform location 缓存（着色器里没有就缓存 null，之后一直跳过）；
+        /// 属性名 → uniform location 缓存（着色器里没有就缓存 0，之后一直跳过）；
         /// 贴图属性名 → 纹理单元缓存（主贴图 _MainTex 与材质贴图共用同一个分配器，都按属性名分配）。
         /// </para>
         /// </summary>
         internal sealed class ShaderPropertyApplier
         {
-            private readonly JSObject _program;
-            private readonly Dictionary<string, JSObject?> _UniformLocationsDic = new(StringComparer.Ordinal);
+            private readonly int _jsHandle_program;
+            private readonly Dictionary<string, int> _UniformLocationsDic = new(StringComparer.Ordinal);
             private readonly Dictionary<string, int> _textureUnits = new(StringComparer.Ordinal);
             private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
@@ -29,9 +28,9 @@ namespace KFramework.MonoGame
             private const int FirstTextureUnit = 0;
             private int _nextTextureUnit = FirstTextureUnit;
 
-            internal ShaderPropertyApplier(JSObject program)
+            internal ShaderPropertyApplier(int program)
             {
-                _program = program;
+                _jsHandle_program = program;
             }
 
             /// <summary>
@@ -45,8 +44,8 @@ namespace KFramework.MonoGame
 
                 foreach (KeyValuePair<string, ShaderProperty> pair in properties)
                 {
-                    JSObject? location = GetUniformLocation(pair.Key);
-                    if (location is null) continue;
+                    int location = GetUniformLocation(pair.Key);
+                    if (location == 0) continue;
 
                     ShaderProperty property = pair.Value;
                     switch (property.Type)
@@ -78,25 +77,25 @@ namespace KFramework.MonoGame
             /// </summary>
             internal void ApplyMainTexture(Texture2D texture, SamplerState sampler)
             {
-                JSObject? location = GetUniformLocation(ShaderProperties.DefaultMainTextureName);
-                if (location is null) return;
+                int location = GetUniformLocation(ShaderProperties.DefaultMainTextureName);
+                if (location == 0) return;
                 BindTexture(location, GetTextureUnit(ShaderProperties.DefaultMainTextureName), sampler, texture);
             }
 
             /// <summary>写矩阵型 uniform（uProjection / uMVP 等），与材质属性共用暂存缓冲。</summary>
             internal void SetMatrix(string name, in Matrix4x4 value)
             {
-                JSObject? location = GetUniformLocation(name);
-                if (location is null) return;
+                int location = GetUniformLocation(name);
+                if (location == 0) return;
                 WriteMeshMatrix(value, _matrixBuffer);
                 JSBind_WEBGL20.UniformMatrix4fv(location, 0, _matrixBuffer);
             }
 
-            /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 null 并一直跳过）。</summary>
-            private JSObject? GetUniformLocation(string name)
+            /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 0 并一直跳过）。</summary>
+            private int GetUniformLocation(string name)
             {
-                if (_UniformLocationsDic.TryGetValue(name, out JSObject? cached)) return cached;
-                JSObject? location = JSBind_WEBGL20.GetUniformLocation(_program, name);
+                if (_UniformLocationsDic.TryGetValue(name, out int cached)) return cached;
+                int location = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, name);
                 _UniformLocationsDic[name] = location;
                 return location;
             }
@@ -117,7 +116,7 @@ namespace KFramework.MonoGame
             /// null = 解绑该单元（不清空会采到上一帧残留纹理）；非 null 时逐贴图 ImportSetting.Sampler 优先，
             /// 采样参数写在纹理对象上（WebGL2 无独立 sampler），同一张纹理 + 同一采样器只发一次。
             /// </summary>
-            private void BindTexture(JSObject location, int unit, SamplerState sampler, Texture2D? texture)
+            private void BindTexture(int location, int unit, SamplerState sampler, Texture2D? texture)
             {
                 JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0 + unit);
                 if (texture is null)
@@ -126,7 +125,7 @@ namespace KFramework.MonoGame
                 }
                 else
                 {
-                    JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture.Handle);
+                    JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
 
                     SamplerState effectiveSampler = texture.ImportSetting.ResolveSampler(sampler);
                     if (!ReferenceEquals(texture._appliedSampler, effectiveSampler))

@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -13,7 +12,7 @@ namespace KFramework.MonoGame
     /// </summary>
     internal abstract class WebGLShaderProgramBase : IShaderProgram, IDisposable
     {
-        protected readonly JSObject Program;
+        protected readonly int _jsHandle_program;
         protected readonly WebGl20Backend.ShaderPropertyApplier Properties;
 
         /// <summary>材质全局采样器，Apply 时记住，供 ApplyMainTexture 回退。</summary>
@@ -21,8 +20,8 @@ namespace KFramework.MonoGame
 
         protected WebGLShaderProgramBase(string vertexSource, string fragmentSource, string label)
         {
-            Program = WebGl20Backend.CreateProgram(vertexSource, fragmentSource, label);
-            Properties = new WebGl20Backend.ShaderPropertyApplier(Program);
+            _jsHandle_program = WebGl20Backend.CreateProgram(vertexSource, fragmentSource, label);
+            Properties = new WebGl20Backend.ShaderPropertyApplier(_jsHandle_program);
         }
 
         public virtual bool IsAnimated => false;
@@ -31,7 +30,7 @@ namespace KFramework.MonoGame
         public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
         {
             MaterialSampler = material.Sampler;
-            JSBind_WEBGL20.UseProgram(Program);
+            JSBind_WEBGL20.UseProgram(_jsHandle_program);
             Properties.SetMatrix("uProjection", projection);
             Properties.ApplyProperties(material.Effect!, material.Sampler);
             if (block is not null)
@@ -64,7 +63,7 @@ namespace KFramework.MonoGame
 
         public virtual void Dispose()
         {
-            JSBind_WEBGL20.DeleteProgram(Program);
+            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
         }
     }
 }

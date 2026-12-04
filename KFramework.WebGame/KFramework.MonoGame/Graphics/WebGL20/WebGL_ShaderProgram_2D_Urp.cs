@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
 using System.Numerics;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -101,14 +100,14 @@ void main()
     fragColor = texture(_MainTex, vTexCoord) * vColor * uColorScale;
 }";
 
-        private readonly JSObject _vertexArray;
-        private readonly JSObject _quadBuffer;
-        private readonly JSObject _indexBuffer;
-        private readonly JSObject _perDrawBuffer;
-        private readonly JSObject _materialBuffer;
+        private readonly int _jsHandle_vertexArray;
+        private readonly int _jsHandle_quadBuffer;
+        private readonly int _jsHandle_indexBuffer;
+        private readonly int _jsHandle_perDrawBuffer;
+        private readonly int _jsHandle_materialBuffer;
 
-        private readonly JSObject? _projectionLocation;
-        private readonly JSObject? _textureLocation;
+        private readonly int _jsHandle_projectionLocation;
+        private readonly int _jsHandle_textureLocation;
         private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
         /// <summary>每条逐物体记录的实际占位（96 向上取整到 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>）。</summary>
@@ -133,18 +132,18 @@ void main()
         {
             Capacity = InitialCapacity;
 
-            _projectionLocation = JSBind_WEBGL20.GetUniformLocation(Program, "uProjection");
-            _textureLocation = JSBind_WEBGL20.GetUniformLocation(Program, "_MainTex");
+            _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
+            _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
 
             // GLSL ES 3.00 的 uniform block 没有 layout(binding = N)：绑定点必须显式指定（一次即可）。
-            int perDrawBlock = JSBind_WEBGL20.GetUniformBlockIndex(Program, "UnityPerDraw");
-            int perMaterialBlock = JSBind_WEBGL20.GetUniformBlockIndex(Program, "UnityPerMaterial");
+            int perDrawBlock = JSBind_WEBGL20.GetUniformBlockIndex(_jsHandle_program, "UnityPerDraw");
+            int perMaterialBlock = JSBind_WEBGL20.GetUniformBlockIndex(_jsHandle_program, "UnityPerMaterial");
             if (perDrawBlock == JSBind_WEBGL20.INVALID_INDEX || perMaterialBlock == JSBind_WEBGL20.INVALID_INDEX)
                 throw new InvalidOperationException(
                     "URP 着色器里找不到 uniform block（需要 UnityPerDraw 与 UnityPerMaterial）：检查顶点 / 片元源码。");
 
-            JSBind_WEBGL20.UniformBlockBinding(Program, perDrawBlock, PerDrawBindingPoint);
-            JSBind_WEBGL20.UniformBlockBinding(Program, perMaterialBlock, PerMaterialBindingPoint);
+            JSBind_WEBGL20.UniformBlockBinding(_jsHandle_program, perDrawBlock, PerDrawBindingPoint);
+            JSBind_WEBGL20.UniformBlockBinding(_jsHandle_program, perMaterialBlock, PerMaterialBindingPoint);
 
             // 对齐要求：bindBufferRange 的偏移必须是 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的整数倍。
             int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
@@ -154,32 +153,32 @@ void main()
             _staging = new byte[Capacity * _stride];
 
             // ---- 缓冲：单位四边形（静态）、索引（静态）、逐物体常量（动态）、逐材质常量（很小）----
-            _quadBuffer = JSBind_WEBGL20.CreateBuffer();
-            _indexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _perDrawBuffer = JSBind_WEBGL20.CreateBuffer();
-            _materialBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_quadBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_indexBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_perDrawBuffer = JSBind_WEBGL20.CreateBuffer();
+            _jsHandle_materialBuffer = JSBind_WEBGL20.CreateBuffer();
 
-            _vertexArray = JSBind_WEBGL20.CreateVertexArray();
+            _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
 
-            JSBind_WEBGL20.BindVertexArray(_vertexArray);
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _quadBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_quadBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ARRAY_BUFFER, BuildUnitQuad(), JSBind_WEBGL20.STATIC_DRAW);
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _indexBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildQuadIndices(), JSBind_WEBGL20.STATIC_DRAW);
 
             BindVertexAttribute("aQuadPos", 2, QuadVertexBytes, 0);
             BindVertexAttribute("aQuadUv", 2, QuadVertexBytes, 8);
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _perDrawBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, Capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _materialBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_materialBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, _materialSize, JSBind_WEBGL20.DYNAMIC_DRAW);
 
             // 收尾：解绑 VAO，避免污染其它绘制。
-            JSBind_WEBGL20.BindVertexArray(null!);
+            JSBind_WEBGL20.BindVertexArray(0);
 
             // 打一条诊断日志：UBO 的绑定点与对齐要求（出问题时这是第一手线索）。
             PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={perDrawBlock}@{PerDrawBindingPoint} " +
@@ -193,7 +192,7 @@ void main()
         /// <summary>按名字取属性槽位并配置指针（着色器里没用到就跳过）。</summary>
         private void BindVertexAttribute(string name, int size, int stride, int offset)
         {
-            int location = JSBind_WEBGL20.GetAttribLocation(Program, name);
+            int location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
             if (location < 0) return;
 
             JSBind_WEBGL20.EnableVertexAttribArray(location);
@@ -230,17 +229,17 @@ void main()
         {
             if (count <= 0) return 0;
 
-            JSBind_WEBGL20.UseProgram(Program);
+            JSBind_WEBGL20.UseProgram(_jsHandle_program);
 
             // 逐帧数据：一段只设一次（不是逐物体）。
-            if (_projectionLocation is not null)
+            if (_jsHandle_projectionLocation != 0)
             {
                 WriteMatrix(projection, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_projectionLocation, 0, _matrixBuffer);
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, 0, _matrixBuffer);
             }
-            if (_textureLocation is not null)
+            if (_jsHandle_textureLocation != 0)
             {
-                JSBind_WEBGL20.Uniform1i(_textureLocation, 0);
+                JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
             }
 
             // 逐材质常量：材质/值变了才上传（这就是 SRP Batcher 的"每材质一份常驻常量缓冲"）。
@@ -250,13 +249,13 @@ void main()
             }
             UploadPerDraw(draws, count);
 
-            JSBind_WEBGL20.BindVertexArray(_vertexArray);
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
 
             for (int i = 0; i < count; i++)
             {
                 // 【核心】换物体 = 只改这一次绑定：不上传数据、不设 uniform、不切程序。
                 JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, PerDrawBindingPoint,
-                                               _perDrawBuffer, i * _stride, _stride);
+                                               _jsHandle_perDrawBuffer, i * _stride, _stride);
                 JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, 6, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
             }
 
@@ -278,7 +277,7 @@ void main()
                 packed.Slice(i * UrpDrawData.SizeInBytes, UrpDrawData.SizeInBytes)
                       .CopyTo(staging.Slice(i * _stride, UrpDrawData.SizeInBytes));
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _perDrawBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, staging[..(count * _stride)]);
         }
 
@@ -293,7 +292,7 @@ void main()
             Capacity = Math.Max(count, Capacity * 2);
             _staging = new byte[Capacity * _stride];
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _perDrawBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, Capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
         }
 
@@ -306,10 +305,10 @@ void main()
             BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(8, 4), color.Z);
             BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(12, 4), color.W);
 
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _materialBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_materialBuffer);
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, staging);
             JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, PerMaterialBindingPoint,
-                                           _materialBuffer, 0, _materialSize);
+                                           _jsHandle_materialBuffer, 0, _materialSize);
         }
 
         /// <summary>矩阵写法与 WebGL_ShaderProgram_2D_Default 一致（行主序直写 = GLSL 期望的列主序）。</summary>
@@ -330,11 +329,11 @@ void main()
 
         public override void Dispose()
         {
-            JSBind_WEBGL20.DeleteBuffer(_quadBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_indexBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_perDrawBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_materialBuffer);
-            JSBind_WEBGL20.DeleteProgram(Program);
+            JSBind_WEBGL20.DeleteBuffer(_jsHandle_quadBuffer);
+            JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
+            JSBind_WEBGL20.DeleteBuffer(_jsHandle_perDrawBuffer);
+            JSBind_WEBGL20.DeleteBuffer(_jsHandle_materialBuffer);
+            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
         }
     }
 }

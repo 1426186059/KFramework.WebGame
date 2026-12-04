@@ -6,7 +6,7 @@ namespace KFramework.MonoGame
     {
         internal static readonly Dictionary<int, Net_WebSocket_Client> s_instances = new Dictionary<int, Net_WebSocket_Client>();
 
-        private int _handle = -1;
+        private int _jsHandle_socket = -1;
         public event Action? Opened;
         public event Action<ReadOnlySpan<byte>>? MessageReceived;
         public event Action<int>? Closed;
@@ -17,8 +17,8 @@ namespace KFramework.MonoGame
         {
             get
             {
-                if (_handle < 0) return false;
-                return JSBind_Net_WebSocket.NetState(_handle) == 1; // WebSocket.OPEN
+                if (_jsHandle_socket < 0) return false;
+                return JSBind_Net_WebSocket.NetState(_jsHandle_socket) == 1; // WebSocket.OPEN
             }
         }
 
@@ -37,14 +37,14 @@ namespace KFramework.MonoGame
         /// <summary>开始连接（结果通过 Opened / Error 事件异步回报）。</summary>
         public void Connect(string url)
         {
-            _handle = JSBind_Net_WebSocket.NetCreate(url);
-            s_instances[_handle] = this;
+            _jsHandle_socket = JSBind_Net_WebSocket.NetCreate(url);
+            s_instances[_jsHandle_socket] = this;
         }
 
         /// <summary>发送一帧二进制数据；连接未就绪时返回 false。</summary>
         public bool Send(ReadOnlySpan<byte> data)
         {
-            if (_handle < 0) return false;
+            if (_jsHandle_socket < 0) return false;
 
             // 直接传 Span（JS 侧按 MemoryView 收，零封送拷贝）。
             // 调用方给的是只读内存，而封送只认 Span / ArraySegment，故用 AsMemory 换个可变视图过去 ——
@@ -52,18 +52,18 @@ namespace KFramework.MonoGame
             // 这样也不再需要"整段数组才复用、否则 ToArray()"那条分支：Span 覆盖数组 / MemoryPool /
             // 自定义内存后端，顺带把那次 ToArray() 的分配和判断一起去掉。
             return JSBind_Net_WebSocket.NetSend(
-                _handle, 
+                _jsHandle_socket, 
                 MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(data), data.Length));
         }
 
         /// <summary>关闭连接。</summary>
         public void Close()
         {
-            if (_handle >= 0)
+            if (_jsHandle_socket >= 0)
             {
-                JSBind_Net_WebSocket.NetClose(_handle);
-                s_instances.Remove(_handle);
-                _handle = -1;
+                JSBind_Net_WebSocket.NetClose(_jsHandle_socket);
+                s_instances.Remove(_jsHandle_socket);
+                _jsHandle_socket = -1;
             }
         }
 

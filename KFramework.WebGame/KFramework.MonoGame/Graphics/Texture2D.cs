@@ -19,7 +19,7 @@ namespace KFramework.MonoGame
 
         /// <summary>底层纹理句柄（与 WebGPU 一致的整数 id；WebGL 侧由 render_webgl20.ts 维护 id → WebGLTexture 的映射，
         /// 存放在 .Web.cs 的 PlatformConstruct 中创建）。</summary>
-        internal int Handle = default;
+        internal int _jsHandle_texture = default;
 
         /// <summary>是否负责释放底层纹理。</summary>
         internal readonly bool OwnsHandle;

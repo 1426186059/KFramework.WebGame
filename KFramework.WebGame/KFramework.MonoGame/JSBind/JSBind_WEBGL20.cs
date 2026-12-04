@@ -211,105 +211,105 @@ namespace KFramework.MonoGame
 
         /// <summary>创建着色器对象（VERTEX_SHADER / FRAGMENT_SHADER）。</summary>
         [JSImport("createShader", "render_webgl20")]
-        public static partial JSObject CreateShader(int type);
+        public static partial int CreateShader(int type);
 
         /// <summary>设置着色器 GLSL 源码。</summary>
         [JSImport("shaderSource", "render_webgl20")]
-        public static partial void ShaderSource(JSObject shader, string source);
+        public static partial void ShaderSource(int shader, string source);
 
         /// <summary>编译着色器。</summary>
         [JSImport("compileShader", "render_webgl20")]
-        public static partial void CompileShader(JSObject shader);
+        public static partial void CompileShader(int shader);
 
         /// <summary>取着色器编译状态/参数（如 COMPILE_STATUS）。</summary>
         [JSImport("getShaderParameter", "render_webgl20")]
-        public static partial int GetShaderParameter(JSObject shader, int pname);
+        public static partial int GetShaderParameter(int shader, int pname);
 
         /// <summary>取着色器编译错误日志。</summary>
         [JSImport("getShaderInfoLog", "render_webgl20")]
-        public static partial string GetShaderInfoLog(JSObject shader);
+        public static partial string GetShaderInfoLog(int shader);
 
         /// <summary>删除着色器对象。</summary>
         [JSImport("deleteShader", "render_webgl20")]
-        public static partial void DeleteShader(JSObject shader);
+        public static partial void DeleteShader(int shader);
 
         /// <summary>创建着色器程序。</summary>
         [JSImport("createProgram", "render_webgl20")]
-        public static partial JSObject CreateProgram();
+        public static partial int CreateProgram();
 
         /// <summary>挂载着色器到程序。</summary>
         [JSImport("attachShader", "render_webgl20")]
-        public static partial void AttachShader(JSObject program, JSObject shader);
+        public static partial void AttachShader(int program, int shader);
 
         /// <summary>链接程序（把着色器组合成可执行管线）。</summary>
         [JSImport("linkProgram", "render_webgl20")]
-        public static partial void LinkProgram(JSObject program);
+        public static partial void LinkProgram(int program);
 
         /// <summary>取程序链接状态（如 LINK_STATUS）。</summary>
         [JSImport("getProgramParameter", "render_webgl20")]
-        public static partial int GetProgramParameter(JSObject program, int pname);
+        public static partial int GetProgramParameter(int program, int pname);
 
         /// <summary>取程序链接错误日志。</summary>
         [JSImport("getProgramInfoLog", "render_webgl20")]
-        public static partial string GetProgramInfoLog(JSObject program);
+        public static partial string GetProgramInfoLog(int program);
 
         /// <summary>启用着色器程序。</summary>
         [JSImport("useProgram", "render_webgl20")]
-        public static partial void UseProgram(JSObject program);
+        public static partial void UseProgram(int program);
 
         /// <summary>删除程序。</summary>
         [JSImport("deleteProgram", "render_webgl20")]
-        public static partial void DeleteProgram(JSObject program);
+        public static partial void DeleteProgram(int program);
 
         /// <summary>取 uniform 变量位置（按名查找）。</summary>
         [JSImport("getUniformLocation", "render_webgl20")]
-        public static partial JSObject? GetUniformLocation(JSObject program, string name);
+        public static partial int GetUniformLocation(int program, string name);
 
         /// <summary>取顶点属性位置（按名查找）。</summary>
         [JSImport("getAttribLocation", "render_webgl20")]
-        public static partial int GetAttribLocation(JSObject program, string name);
+        public static partial int GetAttribLocation(int program, string name);
 
         /// <summary>取 uniform block 的索引；块名不存在时返回 <see cref="INVALID_INDEX"/>（-1）。</summary>
         [JSImport("getUniformBlockIndex", "render_webgl20")]
-        public static partial int GetUniformBlockIndex(JSObject program, string blockName);
+        public static partial int GetUniformBlockIndex(int program, string blockName);
 
         /// <summary>把 uniform block 绑定到指定绑定点（同一程序调一次即可；GLSL ES 3.00 没有 layout(binding=)）。</summary>
         [JSImport("uniformBlockBinding", "render_webgl20")]
-        public static partial void UniformBlockBinding(JSObject program, int blockIndex, int bindingPoint);
+        public static partial void UniformBlockBinding(int program, int blockIndex, int bindingPoint);
 
         /// <summary>设置 int uniform。</summary>
         [JSImport("uniform1i", "render_webgl20")]
-        public static partial void Uniform1i(JSObject location, int v);
+        public static partial void Uniform1i(int location, int v);
 
         /// <summary>设置 float uniform。</summary>
         [JSImport("uniform1f", "render_webgl20")]
-        public static partial void Uniform1f(JSObject location, float v);
+        public static partial void Uniform1f(int location, float v);
 
         /// <summary>设置 vec4 uniform。</summary>
         [JSImport("uniform4f", "render_webgl20")]
-        public static partial void Uniform4f(JSObject location, float x, float y, float z, float w);
+        public static partial void Uniform4f(int location, float x, float y, float z, float w);
 
         /// <summary>设置 mat4 uniform（16 个 float 的小端字节流）。</summary>
         [JSImport("uniformMatrix4fv", "render_webgl20")]
-        public static partial void UniformMatrix4fv(JSObject location, int transpose,
+        public static partial void UniformMatrix4fv(int location, int transpose,
             [JSMarshalAs<JSType.MemoryView>] Span<byte> value);
 
 
 
         /// <summary>创建缓冲对象。</summary>
         [JSImport("createBuffer", "render_webgl20")]
-        public static partial JSObject CreateBuffer();
+        public static partial int CreateBuffer();
 
         /// <summary>绑定缓冲到目标（ARRAY_BUFFER / ELEMENT_ARRAY_BUFFER / UNIFORM_BUFFER）。</summary>
         [JSImport("bindBuffer", "render_webgl20")]
-        public static partial void BindBuffer(int target, JSObject buffer);
+        public static partial void BindBuffer(int target, int buffer);
 
         /// <summary>
         /// 把缓冲的一段范围绑到某个 UBO 绑定点。
         /// <c>offset</c> 必须是 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的整数倍（见 <see cref="UrpBatch"/>）。
         /// </summary>
         [JSImport("bindBufferRange", "render_webgl20")]
-        public static partial void BindBufferRange(int target, int index, JSObject buffer, int offset, int size);
+        public static partial void BindBufferRange(int target, int index, int buffer, int offset, int size);
 
         /// <summary>预分配指定字节数的缓冲（不上传数据）。</summary>
         [JSImport("bufferDataSize", "render_webgl20")]
@@ -325,15 +325,15 @@ namespace KFramework.MonoGame
 
         /// <summary>删除缓冲。</summary>
         [JSImport("deleteBuffer", "render_webgl20")]
-        public static partial void DeleteBuffer(JSObject buffer);
+        public static partial void DeleteBuffer(int buffer);
 
         /// <summary>创建 VAO（顶点数组对象）。</summary>
         [JSImport("createVertexArray", "render_webgl20")]
-        public static partial JSObject CreateVertexArray();
+        public static partial int CreateVertexArray();
 
         /// <summary>绑定 VAO（一次保存所有顶点状态）。</summary>
         [JSImport("bindVertexArray", "render_webgl20")]
-        public static partial void BindVertexArray(JSObject vao);
+        public static partial void BindVertexArray(int vao);
 
         /// <summary>启用第 index 个顶点属性。</summary>
         [JSImport("enableVertexAttribArray", "render_webgl20")]
@@ -408,15 +408,15 @@ namespace KFramework.MonoGame
 
         /// <summary>创建帧缓冲对象（FBO）。</summary>
         [JSImport("createFramebuffer", "render_webgl20")]
-        public static partial JSObject CreateFramebuffer();
+        public static partial int CreateFramebuffer();
 
-        /// <summary>绑定 FBO；传 null 表示绑回默认帧缓冲（画布）。</summary>
+        /// <summary>绑定 FBO；传 0 表示绑回默认帧缓冲（画布）。</summary>
         [JSImport("bindFramebuffer", "render_webgl20")]
-        public static partial void BindFramebuffer(int target, JSObject? framebuffer);
+        public static partial void BindFramebuffer(int target, int framebuffer);
 
         /// <summary>删除 FBO。</summary>
         [JSImport("deleteFramebuffer", "render_webgl20")]
-        public static partial void DeleteFramebuffer(JSObject framebuffer);
+        public static partial void DeleteFramebuffer(int framebuffer);
 
         /// <summary>把一张纹理挂到 FBO 的颜色附着点（attachment = COLOR_ATTACHMENT0 + i）；texture 为整数句柄。</summary>
         [JSImport("framebufferTexture2D", "render_webgl20")]
@@ -428,11 +428,11 @@ namespace KFramework.MonoGame
 
         /// <summary>创建渲染缓冲对象（深度 / 模板附件）。</summary>
         [JSImport("createRenderbuffer", "render_webgl20")]
-        public static partial JSObject CreateRenderbuffer();
+        public static partial int CreateRenderbuffer();
 
         /// <summary>绑定渲染缓冲对象到 RENDERBUFFER 目标。</summary>
         [JSImport("bindRenderbuffer", "render_webgl20")]
-        public static partial void BindRenderbuffer(int target, JSObject? renderbuffer);
+        public static partial void BindRenderbuffer(int target, int renderbuffer);
 
         /// <summary>为当前渲染缓冲分配存储（internalFormat 用 DEPTH_COMPONENT16 / DEPTH24_STENCIL8 等）。</summary>
         [JSImport("renderbufferStorage", "render_webgl20")]
@@ -440,11 +440,11 @@ namespace KFramework.MonoGame
 
         /// <summary>把渲染缓冲挂到 FBO 的指定附着点（DEPTH_ATTACHMENT / STENCIL_ATTACHMENT 等）。</summary>
         [JSImport("framebufferRenderbuffer", "render_webgl20")]
-        public static partial void FramebufferRenderbuffer(int target, int attachment, int rbTarget, JSObject? renderbuffer);
+        public static partial void FramebufferRenderbuffer(int target, int attachment, int rbTarget, int renderbuffer);
 
         /// <summary>删除渲染缓冲对象。</summary>
         [JSImport("deleteRenderbuffer", "render_webgl20")]
-        public static partial void DeleteRenderbuffer(JSObject renderbuffer);
+        public static partial void DeleteRenderbuffer(int renderbuffer);
 
         /// <summary>分配多重采样 renderbuffer 存储（RT 级 MSAA 颜色 / 深度附件用）。这是离屏 FBO 的多重采样，与画布 getContext 的 antialias 无关。</summary>
         [JSImport("renderbufferStorageMultisample", "render_webgl20")]

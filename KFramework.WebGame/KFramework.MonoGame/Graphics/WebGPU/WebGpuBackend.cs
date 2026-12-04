@@ -72,13 +72,13 @@ namespace KFramework.MonoGame
 
         private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
-        private int _shaderModule;
-        private int _vertexBuffer;
-        private int _indexBuffer;
-        private int _uniformBuffer;
+        private int _jsHandle_shaderModule;
+        private int _jsHandle_vertexBuffer;
+        private int _jsHandle_indexBuffer;
+        private int _jsHandle_uniformBuffer;
 
         // —— 3D 网格绘制路径（与 2D 精灵批次隔离，自带 MVP 顶点着色器 + 深度缓冲）——
-        private int _meshIndexBuffer;
+        private int _jsHandle_meshIndexBuffer;
         private const int MeshIndexCapacity = 128 * 1024;
 
         private BlendState _blend = null!;
@@ -118,23 +118,23 @@ namespace KFramework.MonoGame
             _canvasSampleCount = antialias ? 4 : 1;
             _targetSampleCount = _canvasSampleCount;
 
-            _shaderModule = JSBind_WebGPU.CreateShaderModule(WgslSource);
-            if (_shaderModule == 0) throw new InvalidOperationException("[webgpu] 创建着色器模块失败。");
+            _jsHandle_shaderModule = JSBind_WebGPU.CreateShaderModule(WgslSource);
+            if (_jsHandle_shaderModule == 0) throw new InvalidOperationException("[webgpu] 创建着色器模块失败。");
 
-            _indexBuffer = JSBind_WebGPU.CreateBuffer(
+            _jsHandle_indexBuffer = JSBind_WebGPU.CreateBuffer(
                 MaxSpritesPerFrame * IndicesPerSprite * sizeof(ushort),
                 JSBind_WebGPU.BUFFER_USAGE_INDEX | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
-            JSBind_WebGPU.WriteBuffer(_indexBuffer, 0, BuildQuadIndices(MaxSpritesPerFrame));
+            JSBind_WebGPU.WriteBuffer(_jsHandle_indexBuffer, 0, BuildQuadIndices(MaxSpritesPerFrame));
 
-            _meshIndexBuffer = JSBind_WebGPU.CreateBuffer(
+            _jsHandle_meshIndexBuffer = JSBind_WebGPU.CreateBuffer(
                 MeshIndexCapacity * sizeof(ushort),
                 JSBind_WebGPU.BUFFER_USAGE_INDEX | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
 
-            _vertexBuffer = JSBind_WebGPU.CreateBuffer(
+            _jsHandle_vertexBuffer = JSBind_WebGPU.CreateBuffer(
                 MaxSpritesPerFrame * VerticesPerSprite * VertexSizeInBytes,
                 JSBind_WebGPU.BUFFER_USAGE_VERTEX | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
 
-            _uniformBuffer = JSBind_WebGPU.CreateBuffer(
+            _jsHandle_uniformBuffer = JSBind_WebGPU.CreateBuffer(
                 UniformSlotCount * UniformSlotStride,
                 JSBind_WebGPU.BUFFER_USAGE_UNIFORM | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
         }
@@ -193,8 +193,8 @@ namespace KFramework.MonoGame
 
             JSBind_WebGPU.BeginFrame(
                 clearColor.R / 255f, clearColor.G / 255f, clearColor.B / 255f, clearColor.A / 255f,
-                _depthTarget != 0 ? 1f : -1f,   // depthClear < 0 → 不带深度附件（2D 精灵不需要）
-                _colorTarget, _resolveTarget, _depthTarget,
+                _jsHandle_depthTarget != 0 ? 1f : -1f,   // depthClear < 0 → 不带深度附件（2D 精灵不需要）
+                _jsHandle_colorTarget, _jsHandle_resolveTarget, _jsHandle_depthTarget,
                 clear ? 0 : 1);                 // 0 = clear，1 = load
 
             _frameActive = true;
@@ -212,7 +212,7 @@ namespace KFramework.MonoGame
             // 槽位重置；先占 0 号槽写单位矩阵，避免未 Apply 就绘制时取到无效槽位。
             _nextUniformSlot = 0;
             WriteMatrix(Matrix4x4.Identity, _matrixBuffer);
-            JSBind_WebGPU.WriteBuffer(_uniformBuffer, 0, _matrixBuffer);
+            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, 0, _matrixBuffer);
             _uniformSlot = 0;
             _nextUniformSlot = 1;
             // 0 号槽刚写入单位矩阵，记录下来以便首个批次直接复用它。
@@ -237,9 +237,9 @@ namespace KFramework.MonoGame
 
         // ---- 当前渲染目标集合（0 = 画布交换链）----
         // 通道附件在【通道创建时】就固定下来，所以切换目标必须先结束当前通道。
-        private int _colorTarget;
-        private int _resolveTarget;
-        private int _depthTarget;
+        private int _jsHandle_colorTarget;
+        private int _jsHandle_resolveTarget;
+        private int _jsHandle_depthTarget;
 
         /// <summary>当前目标集合的颜色格式（画布可能是 bgra8unorm，离屏 RT 是 rgba8unorm）。初始化时填入画布格式。</summary>
         private string _targetFormat = string.Empty;
@@ -289,13 +289,13 @@ namespace KFramework.MonoGame
 
             int baseVertex = _vertexBump;
             JSBind_WebGPU.WriteBuffer(
-                _vertexBuffer,
+                _jsHandle_vertexBuffer,
                 baseVertex * VertexSizeInBytes,
                 MemoryMarshal.AsBytes(vertices.AsSpan(start, vRun)));
 
             JSBind_WebGPU.SetPipeline(pipeline);
-            JSBind_WebGPU.SetVertexBuffer(0, _vertexBuffer);
-            JSBind_WebGPU.SetIndexBuffer(_indexBuffer, "uint16");
+            JSBind_WebGPU.SetVertexBuffer(0, _jsHandle_vertexBuffer);
+            JSBind_WebGPU.SetIndexBuffer(_jsHandle_indexBuffer, "uint16");
             JSBind_WebGPU.SetBindGroup(0, bindGroup);
             // firstIndex 恒为 0：静态索引以"每个四边形内部编号"为基准，靠 baseVertex 偏移到本批次顶点区间。
             JSBind_WebGPU.DrawIndexed(vRun / VerticesPerSprite * IndicesPerSprite, 1, 0, baseVertex);
@@ -331,23 +331,23 @@ namespace KFramework.MonoGame
                 throw new InvalidOperationException("[webgpu] 3D 绘制的 uniform 槽位超出容量。");
 
             WriteMatrix(mvpGpu, _matrixBuffer);
-            JSBind_WebGPU.WriteBuffer(_uniformBuffer, slot * UniformSlotStride, _matrixBuffer);
+            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, slot * UniformSlotStride, _matrixBuffer);
 
             int vRun = vertices.Length;
             if (_vertexBump + vRun > MaxSpritesPerFrame * VerticesPerSprite)
                 throw new InvalidOperationException($"[webgpu] 单帧顶点超出容量（上限 {MaxSpritesPerFrame * VerticesPerSprite} 个）。");
             int baseVertex = _vertexBump;
-            JSBind_WebGPU.WriteBuffer(_vertexBuffer, baseVertex * VertexSizeInBytes, MemoryMarshal.AsBytes(vertices.AsSpan()));
+            JSBind_WebGPU.WriteBuffer(_jsHandle_vertexBuffer, baseVertex * VertexSizeInBytes, MemoryMarshal.AsBytes(vertices.AsSpan()));
             _vertexBump += vRun;
 
-            JSBind_WebGPU.WriteBuffer(_meshIndexBuffer, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
+            JSBind_WebGPU.WriteBuffer(_jsHandle_meshIndexBuffer, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
 
             int pipeline = GetOrCreatePipeline(_blend, DepthStencilState.Default);
             int samplerHandle = GetOrCreateSampler(_sampler);
             int bindGroup = GetOrCreateBindGroup(pipeline, textureHandle, samplerHandle, slot);
             JSBind_WebGPU.SetPipeline(pipeline);
-            JSBind_WebGPU.SetVertexBuffer(0, _vertexBuffer);
-            JSBind_WebGPU.SetIndexBuffer(_meshIndexBuffer, "uint16");
+            JSBind_WebGPU.SetVertexBuffer(0, _jsHandle_vertexBuffer);
+            JSBind_WebGPU.SetIndexBuffer(_jsHandle_meshIndexBuffer, "uint16");
             JSBind_WebGPU.SetBindGroup(0, bindGroup);
             JSBind_WebGPU.DrawIndexed(indices.Length, 1, 0, baseVertex);
         }
@@ -384,7 +384,7 @@ namespace KFramework.MonoGame
             // WebGPU 的管线必须与通道附件严格匹配，故颜色格式 / 采样数 / 是否有深度附件都得进键，
             // 否则切换到不同目标时会因管线与附件不匹配而报错。
             // 混合运算（BlendOp）与深度状态同样是烘焙进管线的，也必须进键。
-            string key = _targetFormat + "|" + _targetSampleCount + "|" + (_depthTarget != 0 ? "d" : "-") + "|"
+            string key = _targetFormat + "|" + _targetSampleCount + "|" + (_jsHandle_depthTarget != 0 ? "d" : "-") + "|"
                 + blend.Enabled + "|"
                 + blend.SourceColorBlendFactor + "|" + blend.DestinationColorBlendFactor + "|" + blend.ColorBlendOperation + "|"
                 + blend.SourceAlphaBlendFactor + "|" + blend.DestinationAlphaBlendFactor + "|" + blend.AlphaBlendOperation + "|"
@@ -402,14 +402,14 @@ namespace KFramework.MonoGame
                   "\"}}"
                 : string.Empty;
 
-            string json = "{\"vertexShader\":" + _shaderModule +
-                          ",\"fragmentShader\":" + _shaderModule +
+            string json = "{\"vertexShader\":" + _jsHandle_shaderModule +
+                          ",\"fragmentShader\":" + _jsHandle_shaderModule +
                           ",\"vertex\":{\"entryPoint\":\"vs_main\",\"buffers\":" + VertexLayoutJson + "}" +
                           ",\"fragment\":{\"entryPoint\":\"fs_main\"}" +
                           ",\"primitive\":{\"topology\":\"triangle-list\",\"cullMode\":\"none\",\"frontFace\":\"ccw\"}" +
                           ",\"colorFormat\":\"" + _targetFormat + "\"" +
                           ",\"sampleCount\":" + _targetSampleCount +
-                          (_depthTarget != 0
+                          (_jsHandle_depthTarget != 0
                               // 深度测试关闭时用 always 比较 + 禁止写入，等价于 GL 的 disable(DEPTH_TEST)；
                               // WebGPU 没有独立的深度开关，只能这样表达。
                               ? ",\"depthStencil\":{\"format\":\"" + RtDepthFormat +
@@ -536,7 +536,7 @@ namespace KFramework.MonoGame
             var key = (pipeline, textureHandle, samplerHandle, uniformSlot);
             if (_bindGroups.TryGetValue(key, out int bindGroup)) return bindGroup;
 
-            string entries = "[{\"binding\":0,\"type\":\"uniform\",\"id\":" + _uniformBuffer +
+            string entries = "[{\"binding\":0,\"type\":\"uniform\",\"id\":" + _jsHandle_uniformBuffer +
                              ",\"offset\":" + (uniformSlot * UniformSlotStride) +
                              ",\"size\":" + TransformSizeInBytes + "}" +
                              ",{\"binding\":1,\"type\":\"texture\",\"id\":" + textureHandle + "}" +
@@ -569,7 +569,7 @@ namespace KFramework.MonoGame
             _lastTransform = matrix;
             _hasTransform = true;
             WriteMatrix(matrix, _matrixBuffer);
-            JSBind_WebGPU.WriteBuffer(_uniformBuffer, _uniformSlot * UniformSlotStride, _matrixBuffer);
+            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, _uniformSlot * UniformSlotStride, _matrixBuffer);
         }
 
         /// <summary>逐元素判等（Matrix4x4 未定义 == 运算符，且 Equals 走装箱，不适合每帧数百次的比较）。</summary>
@@ -637,7 +637,7 @@ namespace KFramework.MonoGame
             if (_frameActive) EndFrame();
 
             // 取当前绑定的单采样颜色纹理（MSAA 时取解析目标）；它须带 COPY_SRC 用途（createTexture 已加）。
-            int srcTex = _resolveTarget != 0 ? _resolveTarget : _colorTarget;
+            int srcTex = _jsHandle_resolveTarget != 0 ? _jsHandle_resolveTarget : _jsHandle_colorTarget;
             if (srcTex == 0) return;
             // 异步发起（copyTextureToBuffer + mapAsync），结果暂存 JS 模块；再同步拷回 rgba。
             await JSBind_WebGPU.ReadPixels(srcTex, x, y, width, height).ConfigureAwait(false);
@@ -703,15 +703,15 @@ namespace KFramework.MonoGame
 
             if (extras.Msaa != 0)
             {
-                _colorTarget = extras.Msaa;   // 渲染进多重采样附件
-                _resolveTarget = color;       // 解析回可采样的单采样纹理
+                _jsHandle_colorTarget = extras.Msaa;   // 渲染进多重采样附件
+                _jsHandle_resolveTarget = color;       // 解析回可采样的单采样纹理
             }
             else
             {
-                _colorTarget = color;
-                _resolveTarget = 0;
+                _jsHandle_colorTarget = color;
+                _jsHandle_resolveTarget = 0;
             }
-            _depthTarget = extras.Depth;
+            _jsHandle_depthTarget = extras.Depth;
 
             _targetFormat = RtColorFormat;
             _targetSampleCount = first.MultiSampleCount > 0 ? first.MultiSampleCount : 1;
@@ -723,9 +723,9 @@ namespace KFramework.MonoGame
 
         public void ApplyDefaultRenderTarget()
         {
-            _colorTarget = 0;
-            _resolveTarget = 0;
-            _depthTarget = 0;
+            _jsHandle_colorTarget = 0;
+            _jsHandle_resolveTarget = 0;
+            _jsHandle_depthTarget = 0;
             _targetFormat = _canvasFormat;
             _targetSampleCount = _canvasSampleCount;
 
@@ -754,7 +754,7 @@ namespace KFramework.MonoGame
         /// </summary>
         public void SetViewport(int x, int y, int width, int height)
         {
-            if (_colorTarget != 0) return;
+            if (_jsHandle_colorTarget != 0) return;
             JSBind_WebGPU.Resize(width, height);
         }
 
@@ -772,10 +772,10 @@ namespace KFramework.MonoGame
             foreach (int texture in _textures.Values) JSBind_WebGPU.DestroyTexture(texture);
             _textures.Clear();
 
-            JSBind_WebGPU.DestroyShaderModule(_shaderModule);
-            JSBind_WebGPU.DestroyBuffer(_vertexBuffer);
-            JSBind_WebGPU.DestroyBuffer(_indexBuffer);
-            JSBind_WebGPU.DestroyBuffer(_uniformBuffer);
+            JSBind_WebGPU.DestroyShaderModule(_jsHandle_shaderModule);
+            JSBind_WebGPU.DestroyBuffer(_jsHandle_vertexBuffer);
+            JSBind_WebGPU.DestroyBuffer(_jsHandle_indexBuffer);
+            JSBind_WebGPU.DestroyBuffer(_jsHandle_uniformBuffer);
         }
 
         /// <summary>

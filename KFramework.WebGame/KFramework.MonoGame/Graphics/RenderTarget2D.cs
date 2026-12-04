@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -15,17 +14,17 @@ namespace KFramework.MonoGame
         /// <summary>内容保留策略（照 MonoGame）。</summary>
         public RenderTargetUsage RenderTargetUsage { get; }
 
-        int IRenderTarget.GLTexture => Handle;
+        int IRenderTarget._jsHandle_texture => _jsHandle_texture;
 
-        JSObject? IRenderTarget.GLColorRenderbuffer { get; set; }
+        int IRenderTarget._jsHandle_colorRenderbuffer { get; set; }
 
-        JSObject? IRenderTarget.GLMultiSampleFramebuffer { get; set; }
+        int IRenderTarget._jsHandle_multiSampleFramebuffer { get; set; }
 
-        JSObject? IRenderTarget.GLResolveFramebuffer { get; set; }
+        int IRenderTarget._jsHandle_resolveFramebuffer { get; set; }
 
-        JSObject? IRenderTarget.GLDepthBuffer { get; set; }
+        int IRenderTarget._jsHandle_depthBuffer { get; set; }
 
-        JSObject? IRenderTarget.GLStencilBuffer { get; set; }
+        int IRenderTarget._jsHandle_stencilBuffer { get; set; }
 
         /// <summary>创建一个默认 RGBA8、无深度缓冲、DiscardContents 的渲染目标。</summary>
         public RenderTarget2D(GraphicsDevice graphicsDevice, int width, int height)
