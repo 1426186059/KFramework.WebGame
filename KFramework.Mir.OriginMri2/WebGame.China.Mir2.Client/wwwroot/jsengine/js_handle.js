@@ -45,35 +45,24 @@ class HandleTable {
     }
 }
 // ---------- WebGL2（render_webgl20.ts） ----------
-export const shaderHandles = new HandleTable();
-export const programHandles = new HandleTable();
-export const locationHandles = new HandleTable();
-export const bufferHandles = new HandleTable();
-export const vaoHandles = new HandleTable();
-export const framebufferHandles = new HandleTable();
-export const renderbufferHandles = new HandleTable();
-export const textureHandles = new HandleTable();
+export const webglShaderHandles = new HandleTable();
+export const webglProgramHandles = new HandleTable();
+export const webglLocationHandles = new HandleTable();
+export const webglBufferHandles = new HandleTable();
+export const webglVaoHandles = new HandleTable();
+export const webglFramebufferHandles = new HandleTable();
+export const webglRenderbufferHandles = new HandleTable();
+export const webglTextureHandles = new HandleTable();
 // ---------- WebGPU（render_webgpu.ts） ----------
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// 用 @webgpu/types 提供的真实 WebGPU 类型（见 src/types.d.ts 的 reference）。
 export const webgpuShaderHandles = new HandleTable();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const webgpuPipelineHandles = new HandleTable();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const webgpuBufferHandles = new HandleTable();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const webgpuTextureHandles = new HandleTable();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const webgpuSamplerHandles = new HandleTable();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const webgpuBindGroupHandles = new HandleTable();
-// ---------- 音频（audio.ts） ----------
 export const audioBufferHandles = new HandleTable();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const audioInstanceHandles = new HandleTable();
-// ---------- WebSocket（net_websocket.ts） ----------
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const webSocketHandles = new HandleTable();
-// ---------- Canvas2D（render_canvas2d.ts） ----------
 export const canvas2dTextureHandles = new HandleTable();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const canvas2dTargetHandles = new HandleTable();

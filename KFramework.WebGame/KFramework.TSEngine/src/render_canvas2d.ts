@@ -13,7 +13,7 @@
 
 import { getCanvas } from './html_canvas.js';
 import { ByteCache } from './custom_data_byte_cache.js';
-import { canvas2dTextureHandles, canvas2dTargetHandles } from './js_handle.js';
+import { canvas2dTextureHandles, canvas2dTargetHandles, Canvas2dSurfaceHandle } from './js_handle.js';
 
 /** 单个顶点的字节数（VertexPositionColorTexture：pos 4×f32 + color 4×u8 + uv 2×f32）。 */
 const VERTEX_STRIDE = 28;
@@ -41,17 +41,7 @@ const TINT_POOL_LIMIT = 16;
  * 这正是 Canvas2D 能支持离屏渲染的原因：绘制目标本身就是一张 canvas，画完可以直接当纹理 drawImage 采样，
  * 不需要 FBO / 附件那一套。
  */
-interface Surface {
-    /** 目标句柄：-1 = 主画布（屏幕），其余 = 创建渲染目标时给的 id。 */
-    id: number;
-    canvas: HTMLCanvasElement;
-    ctx: CanvasRenderingContext2D;
-    /** 上次见到的 backing 尺寸（给 canvas.width / height 赋值会重置整个 2D 状态，要靠它识别）。 */
-    lastWidth: number;
-    lastHeight: number;
-    /** 该目标上是否已经建立裁剪（clip 只能靠 save / restore 撤销，且这是每上下文各自的状态）。 */
-    scissorActive: boolean;
-}
+type Surface = Canvas2dSurfaceHandle;
 
 /** 主画布（屏幕）。 */
 let screen: Surface | null = null;

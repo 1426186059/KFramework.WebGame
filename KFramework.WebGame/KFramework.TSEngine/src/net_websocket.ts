@@ -23,7 +23,7 @@
 //   3. TextEncoder 全模块共用一个实例，别每次 new。
 
 import { sharedBytesOf } from './custom_data_byte_cache.js';
-import { webSocketHandles } from './js_handle.js';
+import { webSocketHandles, WebSocketHandle } from './js_handle.js';
 
 export interface NetHandlers {
     onOpen: (handle: number) => void;
@@ -42,7 +42,7 @@ const utf8 = new TextEncoder();
  * 句柄就是本实例的 id；四个事件回调是本类【原型上的普通方法】——
  * 构造器里各 bind 一次把 this 固定住，之后直接赋给 ws.onXxx（不包匿名函数）。
  */
-class NetSocket {
+class NetSocket implements WebSocketHandle {
     /** 连接句柄（C# 侧用它寻址）。 */
     public readonly handle: number;
 

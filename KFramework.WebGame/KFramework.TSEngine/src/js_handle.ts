@@ -49,39 +49,62 @@ class HandleTable<T extends object> {
 }
 
 // ---------- WebGL2（render_webgl20.ts） ----------
-export const shaderHandles = new HandleTable<WebGLShader>();
-export const programHandles = new HandleTable<WebGLProgram>();
-export const locationHandles = new HandleTable<WebGLUniformLocation>();
-export const bufferHandles = new HandleTable<WebGLBuffer>();
-export const vaoHandles = new HandleTable<WebGLVertexArrayObject>();
-export const framebufferHandles = new HandleTable<WebGLFramebuffer>();
-export const renderbufferHandles = new HandleTable<WebGLRenderbuffer>();
-export const textureHandles = new HandleTable<WebGLTexture>();
+export const webglShaderHandles = new HandleTable<WebGLShader>();
+export const webglProgramHandles = new HandleTable<WebGLProgram>();
+export const webglLocationHandles = new HandleTable<WebGLUniformLocation>();
+export const webglBufferHandles = new HandleTable<WebGLBuffer>();
+export const webglVaoHandles = new HandleTable<WebGLVertexArrayObject>();
+export const webglFramebufferHandles = new HandleTable<WebGLFramebuffer>();
+export const webglRenderbufferHandles = new HandleTable<WebGLRenderbuffer>();
+export const webglTextureHandles = new HandleTable<WebGLTexture>();
 
 // ---------- WebGPU（render_webgpu.ts） ----------
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const webgpuShaderHandles = new HandleTable<any>();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const webgpuPipelineHandles = new HandleTable<any>();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const webgpuBufferHandles = new HandleTable<any>();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const webgpuTextureHandles = new HandleTable<any>();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const webgpuSamplerHandles = new HandleTable<any>();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const webgpuBindGroupHandles = new HandleTable<any>();
+// 用 @webgpu/types 提供的真实 WebGPU 类型（见 src/types.d.ts 的 reference）。
+export const webgpuShaderHandles = new HandleTable<GPUShaderModule>();
+export const webgpuPipelineHandles = new HandleTable<GPURenderPipeline>();
+export const webgpuBufferHandles = new HandleTable<GPUBuffer>();
+export const webgpuTextureHandles = new HandleTable<GPUTexture>();
+export const webgpuSamplerHandles = new HandleTable<GPUSampler>();
+export const webgpuBindGroupHandles = new HandleTable<GPUBindGroup>();
 
 // ---------- 音频（audio.ts） ----------
+export interface AudioInstanceHandle {
+    buffer: AudioBuffer;
+    source: AudioBufferSourceNode | null;
+    gain: GainNode;
+    panner: StereoPannerNode;
+    loop: boolean;
+    volume: number;
+    pitch: number;
+    pan: number;
+    startedAt: number;
+    offset: number;
+    playing: boolean;
+    paused: boolean;
+}
+
 export const audioBufferHandles = new HandleTable<AudioBuffer>();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const audioInstanceHandles = new HandleTable<any>();
+export const audioInstanceHandles = new HandleTable<AudioInstanceHandle>();
 
 // ---------- WebSocket（net_websocket.ts） ----------
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const webSocketHandles = new HandleTable<any>();
+export interface WebSocketHandle {
+    readonly handle: number;
+    readonly readyState: number;
+    send(data: MemoryView_Span): boolean;
+    close(): void;
+}
+
+export const webSocketHandles = new HandleTable<WebSocketHandle>();
 
 // ---------- Canvas2D（render_canvas2d.ts） ----------
+export interface Canvas2dSurfaceHandle {
+    id: number;
+    canvas: HTMLCanvasElement;
+    ctx: CanvasRenderingContext2D;
+    lastWidth: number;
+    lastHeight: number;
+    scissorActive: boolean;
+}
+
 export const canvas2dTextureHandles = new HandleTable<HTMLCanvasElement>();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const canvas2dTargetHandles = new HandleTable<any>();
+export const canvas2dTargetHandles = new HandleTable<Canvas2dSurfaceHandle>();

@@ -22,22 +22,24 @@ import {
     webgpuTextureHandles, webgpuSamplerHandles, webgpuBindGroupHandles,
 } from './js_handle.js';
 
+// C# 侧传来的描述是动态 JSON（不是 WebGPU 原生对象），这里只能用 any；
+// WebGPU 原生对象一律使用 @webgpu/types 提供的真实类型。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type GPU = any;
+type JsonObject = any;
 
 // ---- 全局 WebGPU 状态 ----
-let device: GPU = null;          // GPUDevice
-let adapter: GPU = null;          // GPUAdapter
-let context: GPU = null;          // GPUCanvasContext
+let device: GPUDevice | null = null;
+let adapter: GPUAdapter | null = null;
+let context: GPUCanvasContext | null = null;
 let canvas: HTMLCanvasElement | null = null;
-let format = 'bgra8unorm';        // 画布首选格式（GPUTextureFormat）
+let format: GPUTextureFormat = 'bgra8unorm';
 let antialiasEnabled = false;
 let sampleCount = 1;
 
 // 深度 / 多重采样 / 屏幕缓冲附件（随画布尺寸变化，由 ensureAttachments 维护）
-let depthTexture: GPU = null;
-let msaaTexture: GPU = null;
-let screenTexture: GPU = null;
+let depthTexture: GPUTexture | null = null;
+let msaaTexture: GPUTexture | null = null;
+let screenTexture: GPUTexture | null = null;
 
 // 当前通道是不是"画向画布"的（endFrame 时据此决定要不要拷回画布纹理）
 let passIsCanvas = false;
@@ -51,9 +53,9 @@ const _cacheBuffer = new ByteCache(64 * 1024, 1024 * 1024);   // queue.writeBuff
 const _cacheTexels = new ByteCache(2048, 32 * 1024 * 1024);   // queue.writeTexture：块大但低频
 
 // ---- 当前帧状态（命令编码器 / 渲染通道）----
-let encoder: GPU = null;
-let pass: GPU = null;
-let curPipeline: GPU = null;
+let encoder: GPUCommandEncoder | null = null;
+let pass: GPURenderPassEncoder | null = null;
+let curPipeline: GPURenderPipeline | null = null;
 
 // MemoryView → Uint8Array 的转换统一走 ByteCache（见 custom_data_byte_cache.ts），
 // 按用途分流到 _cacheBuffer / _cacheTexels。
@@ -61,8 +63,14 @@ let curPipeline: GPU = null;
 // 把 C# 侧序列化好的描述对象（JSON 字符串）解析回 JS 对象。
 // 原因：本项目的 .NET 源码生成式 JS interop 不支持 JSMarshalAs<JSType.Object>/object，
 // 复杂描述只能以 JSON 字符串跨边界传递（见 JSBind_WebGPU.cs 的 CreatePipeline/CreateBindGroup/CreateSampler）。
-function parseJson(s: string): GPU {
+function parseJson(s: string): JsonObject {
     try { return JSON.parse(s); } catch { return null; }
+}
+
+// @webgpu/types 要求 GPUAllowSharedBufferSource（底层必须是 ArrayBuffer），
+// 而 .NET MemoryView 拷出来的 Uint8Array 泛型是 ArrayBufferLike。运行时两者等价，这里显式收窄。
+function asGpuBytes(v: Uint8Array): GPUAllowSharedBufferSource {
+    return v as unknown as GPUAllowSharedBufferSource;
 }
 
 // ---------- 初始化 ----------
@@ -86,25 +94,25 @@ export async function init(antialias: boolean): Promise<boolean> {
         return false;
     }
     try {
-        adapter = await (navigator as unknown as { gpu: GPU }).gpu.requestAdapter();
+        adapter = await navigator.gpu.requestAdapter();
         if (!adapter) { console.error('[webgpu] requestAdapter 返回 null'); return false; }
 
         // 按需启用压缩纹理特性：仅当 adapter 支持时才请求（否则 requestDevice 会抛错），
         // 启用后 device.features 才含这些特性，Ktx2TranscodeSelector 才能在 WebGPU 下选压缩格式。
-        const FEATURES = ['texture-compression-bc', 'texture-compression-etc2', 'texture-compression-astc'];
-        const requiredFeatures = [];
+        const FEATURES: GPUFeatureName[] = ['texture-compression-bc', 'texture-compression-etc2', 'texture-compression-astc'];
+        const requiredFeatures: GPUFeatureName[] = [];
         for (const f of FEATURES) {
             if (adapter.features.has(f)) requiredFeatures.push(f);
         }
         device = await adapter.requestDevice({ requiredFeatures });
         if (!device) { console.error('[webgpu] requestDevice 返回 null'); return false; }
-        device.lost.then((info: GPU) => {
+        device.lost.then((info: GPUDeviceLostInfo) => {
             console.error('[webgpu] WebGPU 设备已丢失（上下文丢失），渲染将暂停（刷新页面可恢复）。reason:', info?.reason, 'message:', info?.message);
             device = null;
             context = null;
         });
 
-        context = (canvas as unknown as { getContext(type: string): GPU }).getContext('webgpu');
+        context = canvas.getContext('webgpu') as GPUCanvasContext | null;
         if (!context) { console.error('[webgpu] getContext("webgpu") 返回 null'); return false; }
 
         // 画布格式【不用】getPreferredCanvasFormat()（多数平台是 bgra8unorm），固定用 rgba8unorm：
@@ -236,7 +244,8 @@ export function getError(): number { return 0; }
 export function getParameterInt(pname: number): number {
     const lim = adapter?.limits;
     if (pname === 0x0D33) return lim?.maxTextureDimension2D ?? 0; // MAX_TEXTURE_SIZE
-    if (pname === 0x8D57) return lim?.maxSampleCount ?? 0;          // MAX_SAMPLES
+    // @webgpu/types 0.1.74 的 GPUSupportedLimits 未声明 maxSampleCount，但浏览器运行时仍提供。
+    if (pname === 0x8D57) return (lim as unknown as { maxSampleCount?: number } | undefined)?.maxSampleCount ?? 0; // MAX_SAMPLES
     return 0;
 }
 export function getParameterString(pname: number): string {
@@ -258,7 +267,7 @@ export function writeBuffer(id: number, offset: number, data: MemoryView_Span | 
     const buf = webgpuBufferHandles.get(id);
     const bytes = _cacheBuffer.copyFrom(data);
     if (!buf || !bytes || !device) return;
-    device.queue.writeBuffer(buf, offset | 0, bytes);
+    device.queue.writeBuffer(buf, offset | 0, asGpuBytes(bytes));
 }
 
 export function destroyBuffer(id: number): void {
@@ -272,7 +281,7 @@ export function destroyBuffer(id: number): void {
 export function createShaderModule(code: string): number {
     if (!device) { console.error('[webgpu] device 未就绪'); return 0; }
     const mod = device.createShaderModule({ code });
-    mod.getCompilationInfo?.().then((info: GPU) => {
+    mod.getCompilationInfo?.().then((info: GPUCompilationInfo) => {
         for (const m of (info?.messages ?? [])) {
             if (m.type === 'error') console.error('[webgpu] shader 编译错误 L' + m.lineNum + ': ' + m.message);
         }
@@ -288,13 +297,13 @@ export function destroyShaderModule(id: number): void {
 
 // 混合因子 / 混合运算：C# 侧的中立枚举（Blend）已由 WebGpuBackend 映射为
 // WebGPU 原生字符串，这里只做非法值的兜底（混合状态不带 GL 常量，无需再兼容数字）。
-function blendFactor(v: unknown): string {
-    return typeof v === 'string' ? v : 'one';
+function blendFactor(v: unknown): GPUBlendFactor {
+    return (typeof v === 'string' ? v : 'one') as GPUBlendFactor;
 }
-function blendOp(v: unknown): string {
-    return typeof v === 'string' ? v : 'add';
+function blendOp(v: unknown): GPUBlendOperation {
+    return (typeof v === 'string' ? v : 'add') as GPUBlendOperation;
 }
-function buildBlend(b: GPU): GPU {
+function buildBlend(b: JsonObject): GPUBlendState {
     return {
         color: {
             srcFactor: blendFactor(b?.color?.srcFactor ?? 'one'),
@@ -333,10 +342,10 @@ export function createPipeline(descriptorJson: string): number {
     // 管线必须与通道的颜色附件【格式 + 采样数】完全一致，否则 WebGPU 报错。
     // 画布格式（bgra8unorm）与离屏 RT（rgba8unorm）可能不同，故格式要能按目标指定。
     const targetFormat = desc?.colorFormat ?? format;
-    const target: GPU = { format: targetFormat };
+    const target: GPUColorTargetState = { format: targetFormat };
     if (desc?.blend) target.blend = buildBlend(desc.blend);
 
-    const pipelineDesc: GPU = {
+    const pipelineDesc: GPURenderPipelineDescriptor = {
         layout: 'auto',
         vertex: {
             module: vs,
@@ -387,14 +396,14 @@ export function createBindGroup(pipelineId: number, groupIndex: number, entriesJ
     const entries = parseJson(entriesJson);
     const pipe = webgpuPipelineHandles.get(pipelineId);
     if (!pipe || !device) { console.error('[webgpu] createBindGroup: pipeline 缺失'); return 0; }
-    let layout: GPU;
+    let layout: GPUBindGroupLayout;
     try {
         layout = pipe.getBindGroupLayout(groupIndex | 0);
     } catch (e) {
         console.error('[webgpu] getBindGroupLayout 失败:', e);
         return 0;
     }
-    const gpuEntries = (entries ?? []).map((e: GPU) => {
+    const gpuEntries = (entries ?? []).map((e: JsonObject) => {
         if (e.type === 'texture') {
             const tex = webgpuTextureHandles.get(e.id);
             return { binding: e.binding | 0, resource: tex?.createView() };
@@ -425,7 +434,7 @@ export function destroyBindGroup(id: number): void { webgpuBindGroupHandles.dele
  */
 export function createTexture(width: number, height: number, formatStr: string, sampleCount: number, extraUsage: number = 0): number {
     if (!device) { console.error('[webgpu] device 未就绪'); return 0; }
-    const fmt = formatStr || 'rgba8unorm';
+    const fmt = (formatStr || 'rgba8unorm') as GPUTextureFormat;
     const comp = isCompressedFormat(fmt);
     // 压缩纹理不能做渲染目标（无 RENDER_ATTACHMENT），也不可多重采样（sampleCount 强制 1）；
     // usage 只需 TEXTURE_BINDING | COPY_DST（上传 + 采样）。
@@ -469,7 +478,7 @@ export function uploadTexture(id: number, data: MemoryView_Span | ArrayBufferVie
         if (bytesPerRow === rowBytes) {
             device.queue.writeTexture(
                 { texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } },
-                bytes,
+                asGpuBytes(bytes),
                 { offset: 0, bytesPerRow, rowsPerImage: hb },
                 { width: w, height: h, depthOrArrayLayers: 1 },
             );
@@ -481,7 +490,7 @@ export function uploadTexture(id: number, data: MemoryView_Span | ArrayBufferVie
             }
             device.queue.writeTexture(
                 { texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } },
-                padded,
+                asGpuBytes(padded),
                 { offset: 0, bytesPerRow, rowsPerImage: hb },
                 { width: w, height: h, depthOrArrayLayers: 1 },
             );
@@ -498,7 +507,7 @@ export function uploadTexture(id: number, data: MemoryView_Span | ArrayBufferVie
     if (h <= 1 || bytesPerRow % 256 === 0) {
         device.queue.writeTexture(
             { texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } },
-            bytes,
+            asGpuBytes(bytes),
             { offset: 0, bytesPerRow, rowsPerImage: h },
             { width: w, height: h, depthOrArrayLayers: 1 },
         );
@@ -507,7 +516,7 @@ export function uploadTexture(id: number, data: MemoryView_Span | ArrayBufferVie
     for (let r = 0; r < h; r++) {
         device.queue.writeTexture(
             { texture: tex, mipLevel: 0, origin: { x: x | 0, y: (y + r) | 0, z: 0 } },
-            bytes.subarray(r * bytesPerRow, (r + 1) * bytesPerRow),
+            asGpuBytes(bytes.subarray(r * bytesPerRow, (r + 1) * bytesPerRow)),
             { offset: 0, bytesPerRow, rowsPerImage: 1 },
             { width: w, height: 1, depthOrArrayLayers: 1 },
         );
@@ -523,7 +532,7 @@ export function destroyTexture(id: number): void {
 export function createSampler(descriptorJson: string): number {
     const desc = parseJson(descriptorJson);
     if (!device) { console.error('[webgpu] device 未就绪'); return 0; }
-    const d: GPU = {
+    const d: GPUSamplerDescriptor = {
         magFilter: desc?.magFilter ?? 'linear',
         minFilter: desc?.minFilter ?? 'linear',
         addressModeU: desc?.addressU ?? 'clamp-to-edge',
@@ -574,8 +583,8 @@ export function beginFrame(r: number, g: number, b: number, a: number, depthClea
     // 于是"切去离屏再切回画布继续画"时用 loadOp:'load' 取不到先前画的东西 ——
     // 表现就是切换前画的内容凭空消失（传奇那种一帧内来回切很多次的用法会整屏发黑）。
     // 换成自己的缓冲后，load / store 完全由我们掌控，跨通道续画才可靠。
-    let view: GPU;
-    let resolved: GPU = null;
+    let view: GPUTextureView | null = null;
+    let resolved: GPUTextureView | null = null;
 
     if (toCanvas) {
         if (!screenTexture) {
@@ -590,8 +599,8 @@ export function beginFrame(r: number, g: number, b: number, a: number, depthClea
             view = screenView;
         }
     } else {
-        view = webgpuTextureHandles.get(colorTarget)?.createView();
-        if (resolveTarget !== 0) resolved = webgpuTextureHandles.get(resolveTarget)?.createView();
+        view = webgpuTextureHandles.get(colorTarget)?.createView() ?? null;
+        if (resolveTarget !== 0) resolved = webgpuTextureHandles.get(resolveTarget)?.createView() ?? null;
     }
 
     if (!view) {
@@ -601,7 +610,7 @@ export function beginFrame(r: number, g: number, b: number, a: number, depthClea
 
     const load = loadMode === 1;
 
-    const colorAttachment: GPU = {
+    const colorAttachment: GPURenderPassColorAttachment = {
         view,
         clearValue: { r, g, b, a },
         loadOp: load ? 'load' : 'clear',
@@ -614,10 +623,10 @@ export function beginFrame(r: number, g: number, b: number, a: number, depthClea
     };
     if (resolved) colorAttachment.resolveTarget = resolved;
 
-    const passDesc: GPU = { colorAttachments: [colorAttachment] };
+    const passDesc: GPURenderPassDescriptor = { colorAttachments: [colorAttachment] };
 
-    let depthView: GPU = null;
-    if (depthTarget !== 0) depthView = webgpuTextureHandles.get(depthTarget)?.createView();
+    let depthView: GPUTextureView | null = null;
+    if (depthTarget !== 0) depthView = webgpuTextureHandles.get(depthTarget)?.createView() ?? null;
     else if (depthClear >= 0 && depthTexture) depthView = depthTexture.createView();
 
     if (depthView) {

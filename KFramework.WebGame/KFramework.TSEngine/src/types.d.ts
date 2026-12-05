@@ -1,3 +1,5 @@
+/// <reference types="@webgpu/types" />
+
 // 【共享类型】本文件定义 MemoryView_Span / MemoryView_ArraySegment 等共享类型，供引擎各模块（及对应 JSBind）使用；自身不产生独立 JS 文件。
 //
 // .NET 的 Span<T> / ArraySegment<T> 在 JS 侧都以 MemoryView 的形式传入（不是 TypedArray），但二者语义不同，故保留两个名字：

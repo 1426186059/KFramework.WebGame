@@ -4,7 +4,7 @@
 // 2) 真实音频：wav/mp3/ogg 经 decodeAudioData 解码成 AudioBuffer，再按实例播放（见 loadAudio / createInstance）。
 //    实例模型对齐 MonoGame 的 SoundEffectInstance：一个缓冲可对应多个实例，各自控制播放/音量/音高/声相。
 
-import { audioBufferHandles, audioInstanceHandles } from './js_handle.js';
+import { audioBufferHandles, audioInstanceHandles, AudioInstanceHandle } from './js_handle.js';
 
 let MASTER_VOLUME = 0.35;
 
@@ -12,21 +12,6 @@ let context: AudioContext | null = null;
 let master: GainNode | null = null;
 let muted = false;
 let noiseBuffer: AudioBuffer | null = null;
-
-interface Instance {
-    buffer: AudioBuffer;
-    source: AudioBufferSourceNode | null;
-    gain: GainNode;
-    panner: StereoPannerNode;
-    loop: boolean;
-    volume: number;
-    pitch: number;
-    pan: number;
-    startedAt: number;   // ctx.currentTime，用于 pause 时计算偏移
-    offset: number;      // 暂停后的播放位置（秒）
-    playing: boolean;
-    paused: boolean;
-}
 
 function ensureContext(): AudioContext | null {
     if (context) return context;
@@ -193,7 +178,7 @@ export function createInstance(handle: number): number {
     return id;
 }
 
-function startSource(inst: Instance, fromOffset: number, id: number): void {
+function startSource(inst: AudioInstanceHandle, fromOffset: number, id: number): void {
     if (!context || !master) return;
 
     // 防御性 resume：若在用户手势内触发播放但自动解锁尚未生效，这里再补一次。
