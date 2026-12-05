@@ -87,14 +87,14 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 与本机关联的呈现参数（照 MonoGame 的 <c>GraphicsDevice.PresentationParameters</c>）。
-        /// <para>
-        /// 其中 <see cref="PresentationParameters.BackBufferWidth/Height"/> 由
-        /// <see cref="SyncCanvasSize"/> 同步为真实画布尺寸；<see cref="PresentationParameters.RenderTargetUsage"/>
+        /// 当前呈现参数：直接用 <see cref="Game.EngineRuntimeSetting"/> 的那一份，不再在设备里另存一份。
+        /// 后备缓冲尺寸由 <see cref="ApplyCanvasSize"/> 从画布同步；<see cref="PresentationParameters.RenderTargetUsage"/>
         /// 决定 SetRenderTarget(null) 切回画布时是否自动清屏（默认 DiscardContents → 清）。
-        /// </para>
         /// </summary>
-        public PresentationParameters PresentationParameters { get; private set; }
+        private PresentationParameters PresentationParameters =>
+            Game.Current?.EngineRuntimeSetting.PresentationParameters
+            ?? throw new InvalidOperationException("Game.Current 尚未初始化，无法读取呈现参数。");
+
         /// <summary>
         /// WebGL2 上下文是否带 MSAA（<c>antialias</c>）。
         /// </summary>
@@ -261,9 +261,8 @@ namespace KFramework.MonoGame
 
             Antialias = antialias;
 
-            // 照 MonoGame 的无参内部构造：先建一份默认 PP，画布尺寸随后由 SyncCanvasSize 覆盖。
-            // 注：MonoGame 在这里还会把 DepthStencilFormat 设为 Depth24，本后端画布不带深度附件，保持 None。
-            PresentationParameters = new PresentationParameters();
+            // 呈现参数不再由设备另存一份，统一用 Game.EngineRuntimeSetting.PresentationParameters；
+            // 画布尺寸随后由 ApplyCanvasSize 同步进去。
 
             Backend = backend;
             MaxTextureSize = Backend.MaxTextureSize;

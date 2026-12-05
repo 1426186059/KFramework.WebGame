@@ -7,14 +7,9 @@ namespace KFramework.MonoGame
     /// </summary>
     public class EngineRuntimeSetting
     {
-        /// <summary>
-        /// 把本设置重新应用到设备。改了呈现参数（格式 / 深度 / 限帧等）后调它生效。
-        /// Game 持有的就是唯一实例，改完它的属性直接调本方法即可。
-        /// </summary>
         public void Apply()
         {
-            Game game = Game.Current ?? throw new InvalidOperationException("Game.Current 尚未初始化，无法应用图形设置。");
-            game.ApplyGraphicsSettings();
+            Game.Current?.ApplyGraphicsSettings();
         }
 
         /// <summary>实际用于配置设备的呈现参数。</summary>

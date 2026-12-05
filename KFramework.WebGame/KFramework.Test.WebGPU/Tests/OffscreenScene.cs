@@ -176,7 +176,7 @@ namespace KFramework.Test.WebGPU.Tests
 
                     // 只有以画布为目标的测试才需要保住画布上已画的内容
                     //（PresentationParameters 默认是 DiscardContents，切回画布本来就会清屏，属设计行为）。
-                    Device.PresentationParameters.RenderTargetUsage = _screen == Screen.CanvasRoundTrip
+                    Game.Current!.EngineRuntimeSetting.PresentationParameters.RenderTargetUsage = _screen == Screen.CanvasRoundTrip
                         ? RenderTargetUsage.PreserveContents
                         : RenderTargetUsage.DiscardContents;
                 }
@@ -684,7 +684,7 @@ namespace KFramework.Test.WebGPU.Tests
                         x, rty, new Color(255, 206, 110));
                     rty = DrawLine(batch, "哪组开始缺 → 问题就在那一层：①缺=绘制本身；②缺=批次清屏；③缺=切换清屏",
                         x, rty, new Color(255, 150, 150));
-                    DrawLine(batch, $"后台缓冲策略={Device.PresentationParameters.RenderTargetUsage}"
+                    DrawLine(batch, $"后台缓冲策略={Game.Current!.EngineRuntimeSetting.PresentationParameters.RenderTargetUsage}"
                         + $"    视口 {Device.Viewport.Width}x{Device.Viewport.Height}",
                         x, rty, new Color(150, 165, 195));
                     break;

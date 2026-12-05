@@ -44,6 +44,7 @@ namespace KFramework.MonoGame
             {
                 throw new InvalidOperationException("HTML_Canvas.Current 已存在，不能重复创建。");
             }
+            Current = this;
 
             Id = ToCanvasId(idOrSelector);
             if (!Create(LayoutMode.Fullscreen, 0, 0, 0, 0))
@@ -51,7 +52,6 @@ namespace KFramework.MonoGame
                 throw new Exception("创建Canvas失败");
             }
             SyncJSInfo();
-            Current = this;
         }
 
         public static string ToCanvasId(string idOrSelector)

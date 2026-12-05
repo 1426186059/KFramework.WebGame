@@ -34,19 +34,6 @@ namespace KFramework.Test.Common
             EngineRuntimeSetting.PreferredBackBufferFormat = SurfaceFormat.Color;
             EngineRuntimeSetting.PreferredDepthStencilFormat = DepthFormat.Depth24;
 
-            // 设备就绪回调：MonoGame 里通常在这里做与设备绑定的初始化（例如重建 RenderTarget、恢复纹理）。
-            DeviceCreated += static (sender, _) =>
-            {
-                var game = (Game)sender!;
-                Console.WriteLine($"[Example1] DeviceCreated：{game.GraphicsDevice.Viewport.Width} x {game.GraphicsDevice.Viewport.Height}");
-            };
-
-            // 创建设备前的最后一次改参数机会（例如按设备能力调整 PresentInterval / 后备缓冲格式）。
-            PreparingDeviceSettings += static (_, args) =>
-            {
-                args.RuntimeSetting.PresentationParameters.RenderTargetUsage = RenderTargetUsage.DiscardContents;
-            };
-
             // 组件式接入 MonoGameExtend：输入（自动激活键鼠/触摸）、KTime、场景树、
             // KTween / KTimer 等全由它每帧驱动，本类不再重写 Update / Draw 转发。
             Components.Add(new KEngineComponent(this));

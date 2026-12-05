@@ -6,7 +6,7 @@ namespace KFramework.MonoGame
     /// 然后在 Main 里 <c>await game.RunAsync()</c>。
     /// 在浏览器上主循环由 requestAnimationFrame 驱动，因此 Run 不会阻塞线程。
     /// </summary>
-    public abstract class Game : IDisposable
+    public abstract partial class Game : IDisposable
     {
         public static Game? Current { get; private set; }
         /// <summary>单帧最大推进时间，防止切后台回来时一次性模拟过多（大 dt 截断，避免穿模 / 螺旋死亡）。</summary>
@@ -32,41 +32,9 @@ namespace KFramework.MonoGame
 
         public GraphicsDevice GraphicsDevice { get; private set; }
 
-        /// <summary>
-        /// 全游戏唯一的精灵批。<see cref="Graphics.SpriteBatch"/> 的构造函数是 internal，
-        /// 外部程序集不能自己 new，一律从这里取用 —— 保证"一份顶点池 + 一份材质 / 变换状态"。
-        /// <para>
-        /// 在设备就绪（<see cref="CreateDeviceAsync"/>）之后建立，因此 <see cref="Initialize"/> /
-        /// <see cref="LoadContent"/> 及其后各阶段都能安全取用；构造阶段（设备尚未创建）还取不到。
-        /// </para>
-        /// <para>
-        /// 与 <see cref="Current"/> 一样做成静态的：本引擎不允许同时存在两个 <see cref="Game"/> 实例。
-        /// 需要"在一个批中间插入另一套材质"时不要新建实例，用 <see cref="SpriteNestedBatch"/>。
-        /// </para>
-        /// </summary>
         public static SpriteBatch SpriteBatch { get; private set; } = null!;
 
         public GameWindow Window { get; private set; }
-
-        /// <summary>创建了 <see cref="GraphicsDevice"/> 后触发。</summary>
-        public event EventHandler<EventArgs>? DeviceCreated;
-
-        /// <summary><see cref="GraphicsDevice"/> 被释放时触发。</summary>
-        public event EventHandler<EventArgs>? DeviceDisposing;
-
-        /// <summary>创建 / 应用图形设置前触发，允许用户改写呈现参数。</summary>
-        public event EventHandler<PreparingDeviceSettingsEventArgs>? PreparingDeviceSettings;
-
-        private bool _deviceCreatedRaised;
-
-        /// <summary>启动期设置（后端 / 画布 / 抗锯齿）：构造时定下，之后只读。</summary>
-        public EngineInitSetting EngineInitSetting { get;}
-
-        /// <summary>
-        /// 运行期设置（呈现参数 / 清屏色 / 时间步等）：Game 持有唯一实例，游戏中可直接改它的属性，
-        /// 每帧的 TickFrame 读的就是它，改动立即生效。
-        /// </summary>
-        public EngineRuntimeSetting EngineRuntimeSetting { get; protected set; } = new();
 
         public GameComponentCollection Components { get; }
 
@@ -81,118 +49,11 @@ namespace KFramework.MonoGame
             {
                 throw new InvalidOperationException("Game.Current 已存在，不能重复创建 Game 实例。");
             }
+            Current = this;
 
             EngineInitSetting = initSetting ?? global::KFramework.MonoGame.EngineInitSetting.Default;
-            Current = this;
-            HTML_Canvas.Current = new HTML_Canvas(EngineInitSetting.CanvasSelector);
-            _backendKind = EngineInitSetting.Backend;
+            _ = new HTML_Canvas(EngineInitSetting.CanvasSelector);
             Components = new GameComponentCollection();
-        }
-
-        private GraphicsBackendKind _backendKind = GraphicsBackendKind.WebGL20;
-
-        /// <summary>
-        /// 异步创建设备并搭建窗口（照 MonoGame 的 DoInitialize：Run 进入 Initialize 之前建好设备）。
-        /// WebGPU 走 <see cref="GraphicsDevice.CreateAsync(GraphicsBackendKind, bool, bool)"/>（不支持时回落 WebGL 2.0），
-        /// WebGL 2.0 / Canvas2D 走同步构造（它们的初始化本来就是同步的）。
-        /// <para>
-        /// 画布抗锯齿开关来自启动期不可变的 <see cref="EngineInitSetting.Antialias"/>：它只能在建上下文时定死；
-        /// 运行期可变的呈现参数由 <see cref="EngineRuntimeSetting"/> 持有，这里建完设备立即应用一次。
-        /// </para>
-        /// </summary>
-        private async Task CreateDeviceAsync()
-        {
-            bool antialias = EngineInitSetting.Antialias;
-            GraphicsDevice = _backendKind switch
-            {
-                GraphicsBackendKind.WebGPU => await GraphicsDevice.CreateAsync(antialias, preferWebGpu: true),
-                GraphicsBackendKind.Canvas2D => new GraphicsDevice(antialias, GraphicsBackendKind.Canvas2D),
-                _ => new GraphicsDevice(antialias),
-            };
-            Window = new GameWindow(GraphicsDevice);
-
-            // 唯一的那把批：在设备就绪处建立，于是 Initialize / LoadContent 里就能直接取用。
-            SpriteBatch = new SpriteBatch(GraphicsDevice);
-
-            ApplyGraphicsSettingsCore();
-        }
-
-        /// <summary>
-        /// 把 <see cref="EngineRuntimeSetting"/> 当前值重新应用到设备。
-        /// 改了呈现参数（格式 / 深度 / 限帧等）后调它生效；设备尚未建好时调用会直接返回，建完设备会自动应用一次。
-        /// 可重复调用；<see cref="DeviceCreated"/> 只触发一次。
-        /// </summary>
-        public void ApplyGraphicsSettings()
-        {
-            ObjectDisposedException.ThrowIf(_disposed, this);
-            if (GraphicsDevice is null)
-                return;
-
-            ApplyGraphicsSettingsCore();
-        }
-
-        private void ApplyGraphicsSettingsCore()
-        {
-            PresentationParameters presentationParameters = EngineRuntimeSetting.PresentationParameters
-                ?? throw new InvalidOperationException("EngineRuntimeSetting.PresentationParameters 不能为 null。");
-
-            // Web 的后备缓冲尺寸完全由画布决定，不接受上层"期望分辨率"覆盖。
-            int width;
-            int height;
-            if (Window is not null)
-            {
-                width = Math.Max(Window.Width, Window.Height);
-                height = Math.Min(Window.Width, Window.Height);
-            }
-            else
-            {
-                width = 1;
-                height = 1;
-            }
-            presentationParameters.BackBufferWidth = Math.Max(1, width);
-            presentationParameters.BackBufferHeight = Math.Max(1, height);
-
-            presentationParameters.IsFullScreen = false;
-            presentationParameters.HardwareModeSwitch = false;
-
-            if (PreparingDeviceSettings is not null)
-            {
-                PreparingDeviceSettings(this, new PreparingDeviceSettingsEventArgs(EngineRuntimeSetting));
-                presentationParameters = EngineRuntimeSetting.PresentationParameters
-                    ?? throw new InvalidOperationException("PreparingDeviceSettings 不能把 PresentationParameters 设为 null。");
-            }
-
-            ApplyPresentationParameters(presentationParameters);
-            JSBind_GameUpdate.SetFrameInterval(presentationParameters.PresentationInterval.ToFramesPerPresent());
-
-            if (!_deviceCreatedRaised)
-            {
-                _deviceCreatedRaised = true;
-                EventHelpers.Raise(this, DeviceCreated, EventArgs.Empty);
-            }
-        }
-
-        private void ApplyPresentationParameters(PresentationParameters source)
-        {
-            PresentationParameters presentationParameters = GraphicsDevice.PresentationParameters;
-            presentationParameters.BackBufferFormat = source.BackBufferFormat;
-            presentationParameters.DepthStencilFormat = source.DepthStencilFormat;
-            presentationParameters.IsFullScreen = source.IsFullScreen;
-            presentationParameters.HardwareModeSwitch = source.HardwareModeSwitch;
-            presentationParameters.PresentationInterval = source.PresentationInterval;
-            presentationParameters.DisplayOrientation = source.DisplayOrientation;
-        }
-
-        /// <summary>收到画布尺寸事件：应用新尺寸，变了才通知 Window（与原先每帧同步的行为一致）。</summary>
-        private void OnWindowSizeChanged()
-        {
-            if (GraphicsDevice.ApplyCanvasSize())
-                Window.OnWindowSizeChanged();
-        }
-
-        private void OnWindowFocusChanged(bool bFocus)
-        {
-            Window.OnWindowFocusChanged(bFocus);
         }
 
         /// <summary>启动主循环；返回的 Task 在 <see cref="Exit"/> 后完成。</summary>
@@ -232,27 +93,37 @@ namespace KFramework.MonoGame
             await _exitSignal.Task;
         }
 
+        /// <summary>
+        /// 异步创建设备并搭建窗口（照 MonoGame 的 DoInitialize：Run 进入 Initialize 之前建好设备）。
+        /// WebGPU 走 <see cref="GraphicsDevice.CreateAsync(GraphicsBackendKind, bool, bool)"/>（不支持时回落 WebGL 2.0），
+        /// WebGL 2.0 / Canvas2D 走同步构造（它们的初始化本来就是同步的）。
+        /// <para>
+        /// 画布抗锯齿开关来自启动期不可变的 <see cref="EngineInitSetting.Antialias"/>：它只能在建上下文时定死；
+        /// 运行期可变的呈现参数由 <see cref="EngineRuntimeSetting"/> 持有，这里建完设备立即应用一次。
+        /// </para>
+        /// </summary>
+        private async Task CreateDeviceAsync()
+        {
+            bool antialias = EngineInitSetting.Antialias;
+            GraphicsDevice = EngineInitSetting.Backend switch
+            {
+                GraphicsBackendKind.WebGPU => await GraphicsDevice.CreateAsync(antialias, preferWebGpu: true),
+                GraphicsBackendKind.Canvas2D => new GraphicsDevice(antialias, GraphicsBackendKind.Canvas2D),
+                _ => new GraphicsDevice(antialias),
+            };
+            Window = new GameWindow(GraphicsDevice);
+
+            // 唯一的那把批：在设备就绪处建立，于是 Initialize / LoadContent 里就能直接取用。
+            SpriteBatch = new SpriteBatch(GraphicsDevice);
+
+            ApplyGraphicsSettings();
+        }
+
         /// <summary>结束主循环。</summary>
         public void Exit() => _exitSignal.TrySetResult();
 
         public void SetFrameInterval(int framesPerPresent)
             => _frameInterval = Math.Max(1, framesPerPresent);
-
-        protected virtual void Initialize() { }
-        /// <summary>
-        /// 异步加载入口，默认转发到 <see cref="LoadContent"/>。
-        /// 需要下载内容包时重写它：<c>await ContentManager.Default.LoadAsync(progress)</c>。
-        /// </summary>
-        protected virtual Task LoadContentAsync()
-        {
-            return Task.CompletedTask;
-        }
-
-        protected virtual void UnloadContent() { }
-
-        protected virtual void Update(GameTime gameTime) { }
-
-        protected virtual void Draw(GameTime gameTime) { }
 
         internal void TickFrame(double timestampMs)
         {
@@ -342,9 +213,6 @@ namespace KFramework.MonoGame
             _disposed = true;
             Input_GameFrameData.WindowSizeChanged -= OnWindowSizeChanged;
             Input_GameFrameData.WindowFocusChanged -= OnWindowFocusChanged;
-
-            UnloadContent();
-            EventHelpers.Raise(this, DeviceDisposing, EventArgs.Empty);
             GraphicsDevice?.Dispose();
             GC.SuppressFinalize(this);
         }

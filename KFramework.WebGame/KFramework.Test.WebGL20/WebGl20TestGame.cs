@@ -26,6 +26,7 @@ namespace KFramework.Test.WebGL20
             EngineRuntimeSetting.IsFixedTimeStep = false;
             EngineRuntimeSetting.PreferredBackBufferFormat = SurfaceFormat.Color;
             EngineRuntimeSetting.PreferredDepthStencilFormat = DepthFormat.Depth24;
+            EngineRuntimeSetting.Apply();
 
             // 组件式接入 MonoGameExtend：输入、KTime、场景树、KTween / KTimer 等全由它每帧驱动。
             // 键盘绑到画布：页面里有输入框时不会误收游戏键（画布会自行聚焦并在 pointerdown 时重新聚焦）。
