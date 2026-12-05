@@ -125,29 +125,36 @@ export function playNoise(duration: number, volume: number, cutoffFrom: number, 
 
 // ===== 真实音频缓冲 =====
 
-export function loadAudio(handle: number, data: Uint8Array): void {
+export function loadAudio(data: Uint8Array): number {
     const ctx = ensureContext();
-    if (!ctx) return;
+    if (!ctx) return 0;
+
+    // 先登记占位对象拿到句柄，解码完成后把 buffer 填进去。
+    // 句柄只由 HandleTable 分配，C# 侧不再自己生成 id。
+    const handle = audioBufferHandles.create({ buffer: null });
 
     // decodeAudioData 会 detach 底层 ArrayBuffer，必须把托管内存拷贝出来。
     const copy = data.slice();
     ctx.decodeAudioData(
         copy.buffer,
-        (buf) => { audioBufferHandles.set(handle, buf); },
+        (buf) => {
+            const entry = audioBufferHandles.get(handle);
+            if (entry) entry.buffer = buf;
+        },
         (err) => {
             // 不能再静默：解码失败是"声音听不见"的常见原因，必须能定位到
             console.error('[audio] decodeAudioData 失败, handle=' + handle, err);
         },
     );
+    return handle;
 }
 
 export function isLoaded(handle: number): boolean {
-    return audioBufferHandles.has(handle);
+    return !!audioBufferHandles.get(handle)?.buffer;
 }
 
 export function getDuration(handle: number): number {
-    const b = audioBufferHandles.get(handle);
-    return b ? b.duration : 0;
+    return audioBufferHandles.get(handle)?.buffer?.duration ?? 0;
 }
 
 export function releaseBuffer(handle: number): void {
@@ -157,11 +164,10 @@ export function releaseBuffer(handle: number): void {
 // ===== 播放实例 =====
 
 export function createInstance(handle: number): number {
-    const buffer = audioBufferHandles.get(handle);
+    const buffer = audioBufferHandles.get(handle)?.buffer;
     if (!buffer || !context) return 0;
 
-    const id = audioInstanceHandles.alloc();
-    audioInstanceHandles.set(id, {
+    return audioInstanceHandles.create({
         buffer,
         source: null,
         gain: context.createGain(),
@@ -175,7 +181,6 @@ export function createInstance(handle: number): number {
         playing: false,
         paused: false,
     });
-    return id;
 }
 
 function startSource(inst: AudioInstanceHandle, fromOffset: number, id: number): void {

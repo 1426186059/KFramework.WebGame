@@ -59,17 +59,17 @@ namespace KFramework.MonoGame
         public static partial void SetProjection(float a, float b, float c, float d, float e, float f);
 
         [JSImport("createTexture", "render_canvas2d")]
-        public static partial void CreateTexture(int id, int width, int height);
+        public static partial int CreateTexture(int width, int height);
 
         [JSImport("deleteTexture", "render_canvas2d")]
         public static partial void DeleteTexture(int id);
 
         /// <summary>
-        /// 建渲染目标（离屏 canvas）。同一 id 既是绘制目标、也能当纹理采样，
-        /// 故它与 <see cref="CreateTexture"/> 共用同一套句柄空间（<c>RenderTarget2D</c> 的 Handle）。
+        /// 建渲染目标（离屏 canvas），返回 JS 分配的句柄。
+        /// 同一句柄既是绘制目标、也能当纹理采样，故它与 <see cref="CreateTexture"/> 共用同一套句柄空间。
         /// </summary>
         [JSImport("createRenderTarget", "render_canvas2d")]
-        public static partial void CreateRenderTarget(int id, int width, int height);
+        public static partial int CreateRenderTarget(int width, int height);
 
         /// <summary>绑定渲染目标：把后续绘制切到该目标的离屏 canvas；<paramref name="id"/> &lt; 0 表示回主画布。</summary>
         [JSImport("bindRenderTarget", "render_canvas2d")]

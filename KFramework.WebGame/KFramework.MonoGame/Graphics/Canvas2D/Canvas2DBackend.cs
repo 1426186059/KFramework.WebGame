@@ -27,9 +27,6 @@ namespace KFramework.MonoGame
     {
         private Canvas2DShaderProgram _default2D = null!;
 
-        /// <summary>纹理句柄分配器（Canvas2D 的纹理就是一张离屏 canvas，句柄只需会话内唯一）。</summary>
-        private int _nextTextureId = 1;
-
         /// <summary>最近一次设置的裁剪矩形（Canvas2D 的 clip 只能"整块换"，故记录后按需重建）。</summary>
         private (int X, int Y, int W, int H) _scissorRect;
 
@@ -235,18 +232,12 @@ namespace KFramework.MonoGame
                 throw new NotSupportedException(
                     $"渲染后端「{Name}」不支持压缩纹理（{format}）：Canvas2D 无法解码 DXT / ASTC / BC7 / KTX2。");
 
-            int id = _nextTextureId++;
-            texture._jsHandle_texture = id;
-
+            // 句柄统一由 JS 侧 js_handle.ts 分配；这里只接收返回值（0 表示创建失败）。
             // 渲染目标 = 一块离屏 canvas：它既能被画进去（bindRenderTarget），也能直接被 drawImage 采样。
             // 与普通纹理的两点差别：上下文必须带 alpha（离屏分层靠透明层叠加合成）、不参与 putImageData 上传。
-            if (type == Texture2D.SurfaceType.RenderTarget)
-            {
-                JSBind_Canvas2D.CreateRenderTarget(id, width, height);
-                return;
-            }
-
-            JSBind_Canvas2D.CreateTexture(id, width, height);
+            texture._jsHandle_texture = type == Texture2D.SurfaceType.RenderTarget
+                ? JSBind_Canvas2D.CreateRenderTarget(width, height)
+                : JSBind_Canvas2D.CreateTexture(width, height);
         }
 
         public void SetTextureData(Texture2D texture, int level, byte[] bytes)

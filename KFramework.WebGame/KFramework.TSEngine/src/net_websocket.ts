@@ -43,13 +43,12 @@ const utf8 = new TextEncoder();
  * 构造器里各 bind 一次把 this 固定住，之后直接赋给 ws.onXxx（不包匿名函数）。
  */
 class NetSocket implements WebSocketHandle {
-    /** 连接句柄（C# 侧用它寻址）。 */
-    public readonly handle: number;
+    /** 连接句柄（由 webSocketHandles.create 分配后回填）。 */
+    public handle = 0;
 
     private readonly ws: WebSocket;
 
-    constructor(ws: WebSocket, handle: number) {
-        this.handle = handle;
+    constructor(ws: WebSocket) {
         this.ws = ws;
         this.ws.binaryType = 'arraybuffer';
         // 事件回调是【原型上的普通方法】（类里不再有箭头函数字段）：直接赋引用的话
@@ -144,18 +143,24 @@ export function setHandlers(h: NetHandlers): void {
 
 /** 创建连接，返回句柄；连接结果通过 onOpen / onError 异步回报。 */
 export function netCreate(url: string): number {
-    const id = webSocketHandles.alloc();
     let ws: WebSocket;
     try {
         ws = new WebSocket(url);
     } catch (e) {
-        // 构造就失败（非法 URL 等）：没有实例可登记，但错误同样要按句柄回报
-        handlers?.onError(id, String(e));
-        return id;
+        // 构造就失败（非法 URL 等）：登记一个空壳，让错误仍能按句柄回报。
+        const failed: WebSocketHandle = {
+            handle: 0,
+            readyState: 3,
+            send: () => false,
+            close: () => { },
+        };
+        failed.handle = webSocketHandles.create(failed);
+        handlers?.onError(failed.handle, String(e));
+        return failed.handle;
     }
 
-    const socket = new NetSocket(ws, id);
-    webSocketHandles.set(id, socket);
+    const socket = new NetSocket(ws);
+    socket.handle = webSocketHandles.create(socket);
     return socket.handle;
 }
 

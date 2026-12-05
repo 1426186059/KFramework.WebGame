@@ -4,28 +4,15 @@
 // id → 原生对象 的映射。0 约定为 null，id 从 1 开始自增。
 // 每类对象独立计数器 + 独立字典：类型安全、查找快、不会跨类串号。
 //
-// 注意：audio / Canvas2D 的句柄由 C# 侧生成，TS 只负责登记（set），
-// 因此 HandleTable 同时提供 alloc() / set() 两种登记方式。
+// 句柄只能由本文件的 HandleTable 分配（create），不允许外部指定 id 登记。
 class HandleTable {
     _nextId = 0;
     _byId = new Map();
-    /** 只分配一个 id，不登记对象（用于先要 id、后构造对象的场景）。 */
-    alloc() {
-        return ++this._nextId;
-    }
     /** 登记一个新对象，返回新句柄（0 永远保留给 null）。 */
     create(obj) {
-        const id = this.alloc();
+        const id = ++this._nextId;
         this._byId.set(id, obj);
         return id;
-    }
-    /** 用外部指定的 id 登记对象（C# 侧生成句柄的后端走这里）。 */
-    set(id, obj) {
-        if (!id)
-            return;
-        this._byId.set(id, obj);
-        if (id >= this._nextId)
-            this._nextId = id + 1;
     }
     /** 句柄 → 原生对象；句柄为 0 或已删除时返回 null。 */
     get(id) {
@@ -65,4 +52,3 @@ export const audioBufferHandles = new HandleTable();
 export const audioInstanceHandles = new HandleTable();
 export const webSocketHandles = new HandleTable();
 export const canvas2dTextureHandles = new HandleTable();
-export const canvas2dTargetHandles = new HandleTable();

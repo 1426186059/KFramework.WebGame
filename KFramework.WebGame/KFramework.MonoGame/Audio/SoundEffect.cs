@@ -2,8 +2,6 @@ namespace KFramework.MonoGame
 {
     public sealed class SoundEffect : IDisposable
     {
-        private static int _nextHandle = 1;
-
         private readonly int _jsHandle_sound;
         private bool _loaded;
 
@@ -22,9 +20,7 @@ namespace KFramework.MonoGame
         /// <remarks>浏览器 <c>decodeAudioData</c> 按字节自动识别格式，无需 MIME 提示。</remarks>
         public static SoundEffect FromBytes(byte[] data)
         {
-            var effect = new SoundEffect(Interlocked.Increment(ref _nextHandle));
-            JSBind_Audio.LoadAudio(effect._jsHandle_sound, data);
-            return effect;
+            return new SoundEffect(JSBind_Audio.LoadAudio(data));
         }
 
         /// <summary>提交字节并等待浏览器解码完成。</summary>

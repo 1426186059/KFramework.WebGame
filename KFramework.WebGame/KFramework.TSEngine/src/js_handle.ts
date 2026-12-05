@@ -4,30 +4,17 @@
 // id → 原生对象 的映射。0 约定为 null，id 从 1 开始自增。
 // 每类对象独立计数器 + 独立字典：类型安全、查找快、不会跨类串号。
 //
-// 注意：audio / Canvas2D 的句柄由 C# 侧生成，TS 只负责登记（set），
-// 因此 HandleTable 同时提供 alloc() / set() 两种登记方式。
+// 句柄只能由本文件的 HandleTable 分配（create），不允许外部指定 id 登记。
 
 class HandleTable<T extends object> {
     private _nextId = 0;
     private readonly _byId = new Map<number, T>();
 
-    /** 只分配一个 id，不登记对象（用于先要 id、后构造对象的场景）。 */
-    alloc(): number {
-        return ++this._nextId;
-    }
-
     /** 登记一个新对象，返回新句柄（0 永远保留给 null）。 */
     create(obj: T): number {
-        const id = this.alloc();
+        const id = ++this._nextId;
         this._byId.set(id, obj);
         return id;
-    }
-
-    /** 用外部指定的 id 登记对象（C# 侧生成句柄的后端走这里）。 */
-    set(id: number, obj: T): void {
-        if (!id) return;
-        this._byId.set(id, obj);
-        if (id >= this._nextId) this._nextId = id + 1;
     }
 
     /** 句柄 → 原生对象；句柄为 0 或已删除时返回 null。 */
@@ -68,6 +55,11 @@ export const webgpuSamplerHandles = new HandleTable<GPUSampler>();
 export const webgpuBindGroupHandles = new HandleTable<GPUBindGroup>();
 
 // ---------- 音频（audio.ts） ----------
+/** 解码是异步的：先登记占位对象，拿到句柄后把 buffer 填进去。 */
+export interface AudioBufferHandle {
+    buffer: AudioBuffer | null;
+}
+
 export interface AudioInstanceHandle {
     buffer: AudioBuffer;
     source: AudioBufferSourceNode | null;
@@ -83,12 +75,12 @@ export interface AudioInstanceHandle {
     paused: boolean;
 }
 
-export const audioBufferHandles = new HandleTable<AudioBuffer>();
+export const audioBufferHandles = new HandleTable<AudioBufferHandle>();
 export const audioInstanceHandles = new HandleTable<AudioInstanceHandle>();
 
 // ---------- WebSocket（net_websocket.ts） ----------
 export interface WebSocketHandle {
-    readonly handle: number;
+    handle: number;
     readonly readyState: number;
     send(data: MemoryView_Span): boolean;
     close(): void;
@@ -97,6 +89,7 @@ export interface WebSocketHandle {
 export const webSocketHandles = new HandleTable<WebSocketHandle>();
 
 // ---------- Canvas2D（render_canvas2d.ts） ----------
+/** Canvas2D 的纹理和渲染目标都是同一张离屏 canvas，共用一张句柄表、一个 id。 */
 export interface Canvas2dSurfaceHandle {
     id: number;
     canvas: HTMLCanvasElement;
@@ -106,5 +99,4 @@ export interface Canvas2dSurfaceHandle {
     scissorActive: boolean;
 }
 
-export const canvas2dTextureHandles = new HandleTable<HTMLCanvasElement>();
-export const canvas2dTargetHandles = new HandleTable<Canvas2dSurfaceHandle>();
+export const canvas2dTextureHandles = new HandleTable<Canvas2dSurfaceHandle>();
