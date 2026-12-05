@@ -45,25 +45,33 @@ namespace KFramework.MonoGame
                     JSBind_WEBGL20.RenderbufferStorageMultisample(JSBind_WEBGL20.RENDERBUFFER, samples, internalFormat, width, height);
                     JSBind_WEBGL20.FramebufferRenderbuffer(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.DEPTH_ATTACHMENT, JSBind_WEBGL20.RENDERBUFFER, _jsHandle_depthRB);
                     renderTarget._jsHandle_depthBuffer = _jsHandle_depthRB;
-                    // 照 MonoGame：Depth24Stencil8 时 stencil 与 depth 是同一个 renderbuffer。
                     renderTarget._jsHandle_stencilBuffer = depthFormat == DepthFormat.Depth24Stencil8 ? _jsHandle_depthRB : 0;
                 }
 
                 int st = JSBind_WEBGL20.CheckFramebufferStatus(JSBind_WEBGL20.FRAMEBUFFER);
                 if (st != JSBind_WEBGL20.FRAMEBUFFER_COMPLETE)
-                    Console.Error.WriteLine($"[KFramework.MonoGame] MSAA 帧缓冲不完整: 0x{st:X4}");
+                {
+                    throw new Exception($"[KFramework.MonoGame] MSAA 帧缓冲不完整: 0x{st:X4}");
+                }
                 renderTarget._jsHandle_multiSampleFramebuffer = _jsHandle_msFbo;
 
                 // 解析 FBO：把可采样纹理挂上，resolve 时 blit 进来
                 int _jsHandle_resolveFbo = JSBind_WEBGL20.CreateFramebuffer();
                 JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, _jsHandle_resolveFbo);
-                JSBind_WEBGL20.FramebufferTexture2D(JSBind_WEBGL20.FRAMEBUFFER, JSBind_WEBGL20.COLOR_ATTACHMENT0,
-                    JSBind_WEBGL20.TEXTURE_2D, renderTarget._jsHandle_texture, 0);
+                JSBind_WEBGL20.FramebufferTexture2D(
+                    JSBind_WEBGL20.FRAMEBUFFER, 
+                    JSBind_WEBGL20.COLOR_ATTACHMENT0,
+                    JSBind_WEBGL20.TEXTURE_2D, 
+                    renderTarget._jsHandle_texture, 
+                    0);
+
                 int st2 = JSBind_WEBGL20.CheckFramebufferStatus(JSBind_WEBGL20.FRAMEBUFFER);
                 if (st2 != JSBind_WEBGL20.FRAMEBUFFER_COMPLETE)
-                    Console.Error.WriteLine($"[KFramework.MonoGame] 解析帧缓冲不完整: 0x{st2:X4}");
-                renderTarget._jsHandle_resolveFramebuffer = _jsHandle_resolveFbo;
+                {
+                    throw new Exception($"[KFramework.MonoGame] 解析帧缓冲不完整: 0x{st2:X4}");
+                }
 
+                renderTarget._jsHandle_resolveFramebuffer = _jsHandle_resolveFbo;
                 JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, 0);
                 return;
             }
@@ -80,7 +88,6 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.RenderbufferStorage(JSBind_WEBGL20.RENDERBUFFER, internalFormat, width, height);
 
             renderTarget._jsHandle_depthBuffer = _jsHandle_depth;
-            // 照 MonoGame：Depth24Stencil8 时 stencil 与 depth 是同一个 renderbuffer（GLES 无独立 stencil 格式）。
             renderTarget._jsHandle_stencilBuffer = depthFormat == DepthFormat.Depth24Stencil8 ? _jsHandle_depth : 0;
         }
 

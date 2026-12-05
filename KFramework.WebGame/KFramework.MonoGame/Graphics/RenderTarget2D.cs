@@ -28,20 +28,40 @@ namespace KFramework.MonoGame
 
         /// <summary>创建一个默认 RGBA8、无深度缓冲、DiscardContents 的渲染目标。</summary>
         public RenderTarget2D(GraphicsDevice graphicsDevice, int width, int height)
-            : this(graphicsDevice, width, height, false, SurfaceFormat.Color, DepthFormat.None,
-                   0, RenderTargetUsage.DiscardContents) { }
+            : this(graphicsDevice, 
+                  width, 
+                  height, 
+                  TextureImportSetting.Default, 
+                  DepthFormat.None,
+                   0, 
+                  RenderTargetUsage.DiscardContents) 
+        {
+        }
 
-        /// <summary>创建指定格式与深度格式的渲染目标（默认 DiscardContents）。</summary>
-        public RenderTarget2D(GraphicsDevice graphicsDevice, int width, int height, bool mipMap,
-                              SurfaceFormat preferredFormat, DepthFormat preferredDepthFormat)
-            : this(graphicsDevice, width, height, mipMap, preferredFormat, preferredDepthFormat,
-                   0, RenderTargetUsage.DiscardContents) { }
+        public RenderTarget2D(GraphicsDevice graphicsDevice, int width, int height, TextureImportSetting setting, int MSAASampleCount)
+         : this(graphicsDevice,
+               width,
+               height,
+               setting,
+               DepthFormat.None,
+               MSAASampleCount,
+               RenderTargetUsage.DiscardContents)
+        {
+        }
 
-        public RenderTarget2D(GraphicsDevice graphicsDevice, int width, int height, bool mipMap,
-                              SurfaceFormat preferredFormat, DepthFormat preferredDepthFormat,
-                              int preferredMultiSampleCount, RenderTargetUsage usage, TextureImportSetting importSetting = null)
-            : base(graphicsDevice, width, height, SurfaceType.RenderTarget,
-                   (importSetting ?? TextureImportSetting.Default) with { Mipmap = mipMap, Format = preferredFormat })
+        public RenderTarget2D(
+            GraphicsDevice graphicsDevice, 
+            int width, 
+            int height,
+            TextureImportSetting importSetting, 
+            DepthFormat preferredDepthFormat,
+            int preferredMultiSampleCount, 
+            RenderTargetUsage usage)
+                : base(graphicsDevice, 
+                      width, 
+                      height, 
+                      SurfaceType.RenderTarget,
+                      importSetting)
         {
             DepthStencilFormat = preferredDepthFormat;
             MultiSampleCount = preferredMultiSampleCount;

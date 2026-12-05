@@ -854,8 +854,8 @@ namespace KFramework.MonoGame
             if (data.Length == 0)
                 throw new ArgumentException("纹理数据不能为空", nameof(data));
 
-            TextureImportSetting effective = importSetting ?? TextureImportSetting.Default;
-            SurfaceFormat format = effective.Format;
+            TextureImportSetting mSetting = importSetting ?? TextureImportSetting.Default;
+            SurfaceFormat format = mSetting.Format;
 
             // 压缩格式：先按宽高 × 块大小校验长度（上传前的兜底，避免创建无效 GL 纹理）。
             if (format.IsCompressed())
@@ -868,12 +868,14 @@ namespace KFramework.MonoGame
             }
 
             // 照 MonoGame 的「构造 + SetData」流程：构造时创建 GL 纹理，再由 SetData 上传像素。
-            var texture = new Texture2D(this, width, height, effective);
+            var texture = new Texture2D(this, width, height, mSetting);
             texture.SetData(data);
 
             int error = Backend.GetError();
-            if (error != 0) Console.Error.WriteLine($"[KFramework.MonoGame] 纹理上传失败 0x{error:X4}（{(format.IsCompressed() ? "压缩" : "RGBA8")} {width}x{height}，{data.Length} 字节）");
-
+            if (error != 0)
+            {
+                Console.Error.WriteLine($"[KFramework.MonoGame] 纹理上传失败 0x{error:X4}（{(format.IsCompressed() ? "压缩" : "RGBA8")} {width}x{height}，{data.Length} 字节）");
+            }
             texture._sortingKey = _sortingKeySource++;
             return texture;
         }
