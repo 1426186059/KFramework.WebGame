@@ -557,6 +557,7 @@ namespace KFramework.MonoGame
             _rasterizerState = material.Rasterizer;
             ApplyRasterizerState();
             _samplerState = material.Sampler;
+            Backend.SetSamplerState(material.Sampler);
 
             // 记下"设备上此刻的渲染状态来自哪个材质"：这几项本就是 ApplyMaterial 去重键的一部分，
             // 与实际下发值保持一致，后续 ApplyMaterial 才不会误判成"状态没变"而跳过。

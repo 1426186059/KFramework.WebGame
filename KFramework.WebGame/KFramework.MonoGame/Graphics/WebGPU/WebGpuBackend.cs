@@ -82,7 +82,7 @@ namespace KFramework.MonoGame
         private const int MeshIndexCapacity = 128 * 1024;
 
         private BlendState _blend = null!;
-        private SamplerState _sampler = null!;
+        private SamplerState _sampler = SamplerState.Point;
         private Texture2D? _boundTexture;
 
         private bool _frameActive;
@@ -426,6 +426,9 @@ namespace KFramework.MonoGame
 
         private int GetOrCreateSampler(SamplerState sampler)
         {
+            if (sampler is null)
+                throw new InvalidOperationException("[webgpu] 采样器状态未设置：材质或后端未下发 SamplerState。");
+
             string key = sampler.MinFilter + "|" + sampler.MagFilter + "|" + sampler.WrapMode;
             if (_samplers.TryGetValue(key, out int _jsHandle_sampler)) return _jsHandle_sampler;
 
