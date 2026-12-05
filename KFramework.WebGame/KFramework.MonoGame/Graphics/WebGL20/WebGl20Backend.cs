@@ -1,16 +1,9 @@
-using System.Buffers.Binary;
-using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
     internal sealed partial class WebGl20Backend : IGraphicsBackend
     {
-        private int _jsHandle_vertexBuffer;
-        private int _jsHandle_indexBuffer;
-        private int _jsHandle_vertexArray;
-
-
         public int MaxTextureSize { get; private set; }
 
         public string Renderer { get; private set; } = string.Empty;
@@ -34,21 +27,8 @@ namespace KFramework.MonoGame
             MaxTextureSize = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.MAX_TEXTURE_SIZE);
             Renderer = JSBind_WEBGL20.GetParameterString(JSBind_WEBGL20.RENDERER);
 
+            // 默认 2D 程序（自带精灵 VAO + 缓冲 + 属性配置；Custom / ShaderEffect 复用它的 VAO）
             _default2D = new WebGL_ShaderProgram_2D_Default();
-
-            _jsHandle_vertexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _jsHandle_indexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
-
-            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
-
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);
-            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ARRAY_BUFFER, GraphicsDevice.MaxBatchSize * 4 * VertexPositionColorTexture.SizeInBytes, JSBind_WEBGL20.DYNAMIC_DRAW);
-
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
-            JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildQuadIndices(GraphicsDevice.MaxBatchSize), JSBind_WEBGL20.STATIC_DRAW);
-
-            Configure2DAttributes();
 
             // 3D 网格程序（自带 VAO + 缓冲 + 属性配置，与 2D 精灵批次完全隔离）
             _mesh3D = new WebGL_ShaderProgram_3D();
@@ -64,30 +44,6 @@ namespace KFramework.MonoGame
         }
 
 
-
-        private static byte[] BuildQuadIndices(int spriteCount)
-        {
-            // 每个精灵 2 个三角形：0,1,2 / 0,2,3（顶点顺序 TL,TR,BR,BL）
-            byte[] data = new byte[spriteCount * 6 * sizeof(ushort)];
-            Span<ushort> indices = MemoryMarshal.Cast<byte, ushort>(data.AsSpan());
-            for (int i = 0; i < spriteCount; i++)
-            {
-                int v = i * 4;
-                int o = i * 6;
-                // 与官方 MonoGame 完全一致的三角剖分：两个三角形绕向相同（都为 +1）。
-                // 三角1 = (TL, TR, BL)，三角2 = (TR, BR, BL)。
-                // 注意：本仓库早期版本用过 (TL, BL, BR) 写第二个三角形，绕向与三角1相反；
-                // 一旦外部代码（如 3D 渲染）开启了背面剔除而没关，绕向相反的那个三角形就会被剔掉，
-                // 表现为“每个四边形缺一个三角”。这里改回与 MonoGame 一致，使两个三角形绕向相同。
-                indices[o + 0] = (ushort)(v + 0);
-                indices[o + 1] = (ushort)(v + 1);
-                indices[o + 2] = (ushort)(v + 2);
-                indices[o + 3] = (ushort)(v + 1);
-                indices[o + 4] = (ushort)(v + 3);
-                indices[o + 5] = (ushort)(v + 2);
-            }
-            return data;
-        }
 
         public int GetError() => JSBind_WEBGL20.GetError();
 
@@ -310,24 +266,10 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 把若干顶点上传到动态顶点缓冲并发起一次索引绘制（照 MonoGame 的 DrawUserIndexedPrimitives）。
-        /// 索引来自初始化时建好的静态 ELEMENT_ARRAY_BUFFER（已绑进 VertexArray）。
+        /// 把若干顶点上传并发起一次索引绘制。实现在默认 2D 程序里（它持有精灵 VAO / VBO / IBO），本处只做接口转发。
         /// </summary>
         public void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
-        {
-            int vRun = end - start;
-            if (vRun <= 0) return;
-
-            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);
-            // 索引缓冲是[0, MaxBatchSize*4)的绝对下标：第 i 个四边形占 6 个索引，起始字节 i*6*2。
-            // 因此把本批顶点（从 start 顶点起）上传到顶点缓冲的 start*SizeInBytes 处，
-            // 并让 DrawElements 从 (start/4)*6*2 字节处读取索引，即可精确引用到本批顶点——
-            // 多纹理切批后，后面的 run 不会再串到前一批的几何（否则会丢失/错位三角形）。
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, start * VertexPositionColorTexture.SizeInBytes,
-                                    MemoryMarshal.AsBytes(vertices.AsSpan(start, vRun)));
-            JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, vRun / 4 * 6, JSBind_WEBGL20.UNSIGNED_SHORT, (start / 4) * 6 * 2);
-        }
+            => _default2D.DrawUserIndexedPrimitives(vertices, start, end);
 
 
         // ============ 纹理资源（原 Texture2D.Web.cs 的平台层） ============
@@ -433,10 +375,6 @@ namespace KFramework.MonoGame
             foreach (int _jsHandle_framebuffer in _glFramebuffers.Values)
                 JSBind_WEBGL20.DeleteFramebuffer(_jsHandle_framebuffer);
             _glFramebuffers.Clear();
-
-            JSBind_WEBGL20.DeleteBuffer(_jsHandle_vertexBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
-            JSBind_WEBGL20.DeleteVertexArray(_jsHandle_vertexArray);
 
             _default2D.Dispose();
             _mesh3D.Dispose();

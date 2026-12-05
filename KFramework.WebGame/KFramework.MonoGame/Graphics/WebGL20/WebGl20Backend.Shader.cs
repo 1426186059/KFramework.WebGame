@@ -114,19 +114,6 @@ namespace KFramework.MonoGame
             return new WebGL_ShaderProgram_2D_Instanced(fragmentSource, capacity);
         }
 
-        // VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
-        // 它不存顶点数据本身（数据放在 VBO 里），而是一个“状态容器”，
-        // 把一次绘制所需的顶点属性配置整体打包记住
-        // 所有的Shader 只要遵循
-        private void Configure2DAttributes()
-        {
-            int stride = VertexPositionColorTexture.SizeInBytes;
-            BindVertexAttribute(_default2D.ProgramHandle, "aPosition", 4, JSBind_WEBGL20.FLOAT, false, stride, 0);
-            BindVertexAttribute(_default2D.ProgramHandle, "aColor", 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16);
-            BindVertexAttribute(_default2D.ProgramHandle, "aTexCoord", 2, JSBind_WEBGL20.FLOAT, false, stride, 20);
-        }
-
-
         /// <summary>
         /// 硬件深度缓冲下的 3D 网格绘制：上传顶点（position + 逐顶点 color + uv）与索引，
         /// 按 <paramref name="mvp"/> 投影并启用深度测试。与 2D 精灵批次完全隔离（独立程序 / 缓冲 / VAO）。
@@ -159,24 +146,6 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, indices.Length, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
         }
 
-        public void BindVertexAttribute(
-            int _jsHandle_program, 
-            string name, 
-            int size, 
-            int type, 
-            bool normalized, 
-            int stride, 
-            int offset)
-        {
-            int _jsHandle_location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
-            if (_jsHandle_location <= 0)
-            {
-                return;
-            }
-
-            JSBind_WEBGL20.EnableVertexAttribArray(_jsHandle_location);
-            JSBind_WEBGL20.VertexAttribPointer(_jsHandle_location, size, type, normalized, stride, offset);
-        }
 
         private static void WriteMeshMatrix(in Matrix4x4 value, Span<byte> destination)
         {

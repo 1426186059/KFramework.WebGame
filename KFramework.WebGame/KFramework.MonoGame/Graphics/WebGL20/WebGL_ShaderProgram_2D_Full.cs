@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -125,7 +124,7 @@ namespace KFramework.MonoGame
 
         /// <summary>
         /// 画一段精灵顶点：上传 [start, end) 到自己的 VBO，用自己的 VAO 与索引绘制。
-        /// 索引缓冲存 MaxBatchSize 个四边形的绝对下标，与 WebGl20Backend.DrawUserIndexedPrimitives 同法。
+        /// 索引缓冲存 MaxBatchSize 个四边形的绝对下标，与 WebGL_ShaderProgram_2D_Default.DrawUserIndexedPrimitives 同法。
         /// </summary>
         internal void DrawBatch(in Matrix4x4 projection, VertexPositionColorTexture[] vertices,
                                 int start, int end, Texture2D texture)
