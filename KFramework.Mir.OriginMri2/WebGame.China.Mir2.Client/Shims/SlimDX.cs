@@ -1,4 +1,5 @@
 using Client.MirGraphics;
+using KFramework.MonoGame;
 
 namespace SlimDX.Direct3D9
 {
@@ -18,10 +19,15 @@ namespace SlimDX.Direct3D9
                 var g = DXManager.GDevice;
                 if (g != null)
                     RenderTarget = new KFramework.MonoGame.RenderTarget2D(
-                        g, width, height, false, KFramework.MonoGame.SurfaceFormat.Color,
+                        g, width, height, DefaultTextureImportSetting,
                         KFramework.MonoGame.DepthFormat.None, 0, KFramework.MonoGame.RenderTargetUsage.PreserveContents);
             }
         }
+
+        public static readonly KFramework.MonoGame.TextureImportSetting DefaultTextureImportSetting = new KFramework.MonoGame.TextureImportSetting
+        {
+            Sampler = SamplerState.LinearWrap,
+        };
 
         public Surface GetSurfaceLevel(int level) => new Surface(this);
 

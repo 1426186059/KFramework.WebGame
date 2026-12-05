@@ -27,7 +27,7 @@ namespace Client.MirGraphics
         {
             get
             {
-                var pp = GDevice?.PresentationParameters;
+                var pp = Game.Current?.EngineRuntimeSetting.PresentationParameters;
                 int w = pp != null && pp.BackBufferWidth > 0 ? pp.BackBufferWidth : GDevice.Viewport.Width;
                 int h = pp != null && pp.BackBufferHeight > 0 ? pp.BackBufferHeight : GDevice.Viewport.Height;
                 return new Size(w, h);
@@ -41,7 +41,7 @@ namespace Client.MirGraphics
             GDevice = device;
             Batch = batch;
 
-            var pp = GDevice.PresentationParameters;
+            var pp = Game.Current!.EngineRuntimeSetting.PresentationParameters;
             if (pp != null && pp.BackBufferWidth > 0 && pp.BackBufferHeight > 0)
             {
                 var vp = GDevice.Viewport;
@@ -51,8 +51,8 @@ namespace Client.MirGraphics
                 GDevice.Viewport = vp;
             }
 
-            GDevice.PresentationParameters.PresentationInterval = Settings.FPSCap ? KFramework.MonoGame.PresentInterval.One : KFramework.MonoGame.PresentInterval.Immediate;
-            GDevice.PresentationParameters.RenderTargetUsage = RenderTargetUsage.PreserveContents;
+            pp.PresentationInterval = Settings.FPSCap ? KFramework.MonoGame.PresentInterval.One : KFramework.MonoGame.PresentInterval.Immediate;
+            pp.RenderTargetUsage = RenderTargetUsage.PreserveContents;
             LoadTextures();
         }
 

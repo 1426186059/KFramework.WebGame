@@ -13,9 +13,16 @@ namespace WebGame.Mir2.MonoGame.Client
     /// </summary>
     public sealed class MirGame : Game
     {
-        public MirGame() : base(GraphicsBackendKind.WebGL20, "#game")
+        private static readonly EngineInitSetting InitSetting = new EngineInitSetting
         {
-            IsFixedTimeStep = false;
+            Backend = GraphicsBackendKind.WebGL20,
+            CanvasSelector = "#game",
+        };
+
+        public MirGame() : base(InitSetting)
+        {
+            // 非固定步长：每帧都渲染（Mir2 自绘，避免跳帧）。
+            EngineRuntimeSetting.IsFixedTimeStep = false;
             Components.Add(new KEngineComponent(this));
 
             // 引擎全局设置：createImageBitmap 跳过浏览器色彩空间转换（更接近原始传奇 Egret 的解码表现）。
