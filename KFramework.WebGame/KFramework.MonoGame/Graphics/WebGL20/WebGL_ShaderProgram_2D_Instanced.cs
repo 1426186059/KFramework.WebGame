@@ -244,6 +244,9 @@ void main()
 
         public override void Dispose()
         {
+            if (isDisposed) return;
+            isDisposed = true;
+
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_quadBuffer);
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_instanceBuffer);
