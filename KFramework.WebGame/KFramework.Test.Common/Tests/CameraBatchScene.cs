@@ -27,8 +27,7 @@ namespace KFramework.Test.Common.Tests
         public override async Task LoadContentAsync()
         {
             var device = KSceneMgr.Game.GraphicsDevice;
-            _rt = new RenderTarget2D(device, 512, 512, false,
-                SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.DiscardContents);
+            _rt = new RenderTarget2D(device, 512, 512);
 
             // 三种材质：80 个世界精灵共享 matWorld（相邻同材质 → 自动合批成 1 个批）；
             // UI 精灵共享 matUI；合成面板用 matComposite（与 UI 不同材质 → 自动断批重开）。

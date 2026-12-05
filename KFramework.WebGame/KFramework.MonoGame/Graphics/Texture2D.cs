@@ -182,9 +182,9 @@ namespace KFramework.MonoGame
             if (rect.X < 0 || rect.Y < 0 || rect.X + rect.Width > width || rect.Y + rect.Height > height)
                 throw new ArgumentOutOfRangeException(nameof(sourceRect), "区域超出纹理范围。");
 
-            // 中转 RT：非压缩 RGBA8、不开 MSAA（MSAA 需先 resolve 才能读）、可读。
-            var rt = new RenderTarget2D(device, rect.Width, rect.Height, false, SurfaceFormat.Color,
-                                        DepthFormat.None, 0, RenderTargetUsage.DiscardContents, TextureImportSetting.ReadableTexture);
+            // 中转 RT：非压缩 RGBA8（RenderTarget2D 固定此格式）、不开 MSAA（MSAA 需先 resolve 才能读）、可读。
+            var rt = new RenderTarget2D(device, rect.Width, rect.Height,
+                                        TextureImportSetting.ReadableTexture, DepthFormat.None, 0, RenderTargetUsage.DiscardContents);
 
             var prev = device.GetRenderTargets();
             try

@@ -33,10 +33,8 @@ namespace KFramework.Test.WebGL20.Tests
         {
             _tex ??= MakeChecker(24, new Color(120, 235, 170), new Color(24, 60, 48));
 
-            _plain ??= new RenderTarget2D(Device, TargetWidth, TargetHeight, false,
-                SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.DiscardContents);
-            _msaa ??= new RenderTarget2D(Device, TargetWidth, TargetHeight, false,
-                SurfaceFormat.Color, DepthFormat.None, 4, RenderTargetUsage.DiscardContents);
+            _plain ??= new RenderTarget2D(Device, TargetWidth, TargetHeight, TextureImportSetting.Default, 0);
+            _msaa ??= new RenderTarget2D(Device, TargetWidth, TargetHeight, TextureImportSetting.Default, 4);
 
             DrawInto(_plain, batch);
             DrawInto(_msaa, batch);
