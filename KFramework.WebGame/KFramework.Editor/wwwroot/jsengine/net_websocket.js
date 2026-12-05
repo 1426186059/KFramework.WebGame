@@ -22,8 +22,8 @@
 //   2. JS→C# 的二进制帧直接建视图交给 C#（C# 的 byte[] 参数只认 Uint8Array，裸 ArrayBuffer 会被运行时断言拒绝）；
 //   3. TextEncoder 全模块共用一个实例，别每次 new。
 import { sharedBytesOf } from './custom_data_byte_cache.js';
+import { webSocketHandles } from './js_handle.js';
 let handlers = null;
-let nextId = 1;
 /** 文本帧编码复用同一个 TextEncoder（每帧 new 一个纯属浪费）。 */
 const utf8 = new TextEncoder();
 /**
@@ -33,11 +33,10 @@ const utf8 = new TextEncoder();
  * 构造器里各 bind 一次把 this 固定住，之后直接赋给 ws.onXxx（不包匿名函数）。
  */
 class NetSocket {
-    /** 连接句柄（C# 侧用它寻址）。 */
-    handle;
+    /** 连接句柄（由 webSocketHandles.create 分配后回填）。 */
+    handle = 0;
     ws;
     constructor(ws) {
-        this.handle = nextId++;
         this.ws = ws;
         this.ws.binaryType = 'arraybuffer';
         // 事件回调是【原型上的普通方法】（类里不再有箭头函数字段）：直接赋引用的话
@@ -115,8 +114,6 @@ class NetSocket {
         handlers?.onError(this.handle, 'websocket error');
     }
 }
-/** 句柄 → 连接。C# 侧只拿得到句柄，所以这张表是必须的。 */
-const sockets = new Map();
 /** C# 侧注册事件回调（由 main.ts 在拿到程序集导出后调用一次）。 */
 export function setHandlers(h) {
     handlers = h;
@@ -129,28 +126,34 @@ export function netCreate(url) {
         ws = new WebSocket(url);
     }
     catch (e) {
-        // 构造就失败（非法 URL 等）：没有实例可登记，但错误同样要按句柄回报
-        const id = nextId++;
-        handlers?.onError(id, String(e));
-        return id;
+        // 构造就失败（非法 URL 等）：登记一个空壳，让错误仍能按句柄回报。
+        const failed = {
+            handle: 0,
+            readyState: 3,
+            send: () => false,
+            close: () => { },
+        };
+        failed.handle = webSocketHandles.create(failed);
+        handlers?.onError(failed.handle, String(e));
+        return failed.handle;
     }
     const socket = new NetSocket(ws);
-    sockets.set(socket.handle, socket);
+    socket.handle = webSocketHandles.create(socket);
     return socket.handle;
 }
 /** 发送二进制帧；连接不存在或未处于 OPEN 状态时返回 false。 */
 export function netSend(handle, data) {
-    return sockets.get(handle)?.send(data) ?? false;
+    return webSocketHandles.get(handle)?.send(data) ?? false;
 }
 /** 关闭并注销连接。 */
 export function netClose(handle) {
-    const socket = sockets.get(handle);
+    const socket = webSocketHandles.get(handle);
     if (!socket)
         return;
-    sockets.delete(handle);
+    webSocketHandles.delete(handle);
     socket.close();
 }
 /** 返回 WebSocket.readyState：0 CONNECTING / 1 OPEN / 2 CLOSING / 3 CLOSED。 */
 export function netState(handle) {
-    return sockets.get(handle)?.readyState ?? 3;
+    return webSocketHandles.get(handle)?.readyState ?? 3;
 }

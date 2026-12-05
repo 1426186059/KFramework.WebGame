@@ -3,14 +3,12 @@
 // 1) 合成音效：WebAudio 振荡器 + 噪声实时合成，零资源，适合原型（见 playSynth）。
 // 2) 真实音频：wav/mp3/ogg 经 decodeAudioData 解码成 AudioBuffer，再按实例播放（见 loadAudio / createInstance）。
 //    实例模型对齐 MonoGame 的 SoundEffectInstance：一个缓冲可对应多个实例，各自控制播放/音量/音高/声相。
+import { audioBufferHandles, audioInstanceHandles } from './js_handle.js';
 let MASTER_VOLUME = 0.35;
 let context = null;
 let master = null;
 let muted = false;
 let noiseBuffer = null;
-const buffers = new Map(); // 缓冲 handle → AudioBuffer
-const instances = new Map(); // 实例 id → 播放实例
-let nextInstance = 1;
 function ensureContext() {
     if (context)
         return context;
@@ -107,34 +105,40 @@ export function playNoise(duration, volume, cutoffFrom, cutoffTo) {
     source.stop(start + duration);
 }
 // ===== 真实音频缓冲 =====
-export function loadAudio(handle, data) {
+export function loadAudio(data) {
     const ctx = ensureContext();
     if (!ctx)
-        return;
+        return 0;
+    // 先登记占位对象拿到句柄，解码完成后把 buffer 填进去。
+    // 句柄只由 HandleTable 分配，C# 侧不再自己生成 id。
+    const handle = audioBufferHandles.create({ buffer: null });
     // decodeAudioData 会 detach 底层 ArrayBuffer，必须把托管内存拷贝出来。
     const copy = data.slice();
-    ctx.decodeAudioData(copy.buffer, (buf) => { buffers.set(handle, buf); }, (err) => {
+    ctx.decodeAudioData(copy.buffer, (buf) => {
+        const entry = audioBufferHandles.get(handle);
+        if (entry)
+            entry.buffer = buf;
+    }, (err) => {
         // 不能再静默：解码失败是"声音听不见"的常见原因，必须能定位到
         console.error('[audio] decodeAudioData 失败, handle=' + handle, err);
     });
+    return handle;
 }
 export function isLoaded(handle) {
-    return buffers.has(handle);
+    return !!audioBufferHandles.get(handle)?.buffer;
 }
 export function getDuration(handle) {
-    const b = buffers.get(handle);
-    return b ? b.duration : 0;
+    return audioBufferHandles.get(handle)?.buffer?.duration ?? 0;
 }
 export function releaseBuffer(handle) {
-    buffers.delete(handle);
+    audioBufferHandles.delete(handle);
 }
 // ===== 播放实例 =====
 export function createInstance(handle) {
-    const buffer = buffers.get(handle);
+    const buffer = audioBufferHandles.get(handle)?.buffer;
     if (!buffer || !context)
         return 0;
-    const id = nextInstance++;
-    instances.set(id, {
+    return audioInstanceHandles.create({
         buffer,
         source: null,
         gain: context.createGain(),
@@ -148,7 +152,6 @@ export function createInstance(handle) {
         playing: false,
         paused: false,
     });
-    return id;
 }
 function startSource(inst, fromOffset, id) {
     if (!context || !master)
@@ -176,11 +179,11 @@ function startSource(inst, fromOffset, id) {
             return;
         inst.playing = false;
         inst.source = null;
-        instances.delete(id); // 一次性播放（非循环、非暂停）结束后自动清理实例
+        audioInstanceHandles.delete(id); // 一次性播放（非循环、非暂停）结束后自动清理实例
     };
 }
 export function playInstance(id, volume, pitch, pan, loop) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     if (!inst || !context)
         return;
     // 若正在播，先停旧源再起新源（AudioBufferSourceNode 一次性）
@@ -199,7 +202,7 @@ export function playInstance(id, volume, pitch, pan, loop) {
     startSource(inst, inst.paused ? inst.offset : 0, id);
 }
 export function stopInstance(id) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     if (!inst)
         return;
     inst.paused = false;
@@ -215,7 +218,7 @@ export function stopInstance(id) {
     inst.playing = false;
 }
 export function pauseInstance(id) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     if (!inst || !inst.source || !context)
         return;
     inst.offset += context.currentTime - inst.startedAt;
@@ -228,13 +231,13 @@ export function pauseInstance(id) {
     inst.playing = false;
 }
 export function resumeInstance(id) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     if (!inst || !inst.paused)
         return;
     startSource(inst, inst.offset, id);
 }
 export function setInstanceVolume(id, volume) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     if (!inst)
         return;
     inst.volume = volume;
@@ -242,7 +245,7 @@ export function setInstanceVolume(id, volume) {
         inst.gain.gain.value = volume;
 }
 export function setInstancePitch(id, pitch) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     if (!inst)
         return;
     inst.pitch = pitch;
@@ -250,7 +253,7 @@ export function setInstancePitch(id, pitch) {
         inst.source.playbackRate.value = pitch;
 }
 export function setInstancePan(id, pan) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     if (!inst)
         return;
     inst.pan = pan;
@@ -258,7 +261,7 @@ export function setInstancePan(id, pan) {
         inst.panner.pan.value = pan;
 }
 export function setInstanceLoop(id, loop) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     if (!inst)
         return;
     inst.loop = loop;
@@ -266,11 +269,11 @@ export function setInstanceLoop(id, loop) {
         inst.source.loop = loop;
 }
 export function isInstancePlaying(id) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     return !!inst && inst.playing;
 }
 export function releaseInstance(id) {
-    const inst = instances.get(id);
+    const inst = audioInstanceHandles.get(id);
     if (!inst)
         return;
     if (inst.source) {
@@ -280,5 +283,5 @@ export function releaseInstance(id) {
         }
         catch { /* 已停止 */ }
     }
-    instances.delete(id);
+    audioInstanceHandles.delete(id);
 }
