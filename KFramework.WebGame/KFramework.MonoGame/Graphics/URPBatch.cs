@@ -271,8 +271,10 @@ namespace KFramework.MonoGame
                 while (end < _entries.Count && ReferenceEquals(_entries[end].Texture, texture)) end++;
 
                 int runLength = end - start;
-                for (int i = 0; i < runLength; i++) _scratch[i] = _entries[start + i].Data;
-
+                for (int i = 0; i < runLength; i++)
+                {
+                    _scratch[i] = _entries[start + i].Data;
+                }
                 // 逐物体缓冲在后端按需增长，所以这里不分块：一段一次性上传 + N 次 drawElements。
                 draws += _device.DrawUrpSegment(_impl, transform, _scratch.AsSpan(0, runLength), runLength,
                                                 texture, color, uploadMaterial);

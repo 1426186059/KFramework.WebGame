@@ -1,5 +1,14 @@
 namespace KFramework.MonoGame
 {
+    /// <summary>
+    /// 自定义 2D 精灵着色器（只换片元源码，顶点源码固定）。
+    /// <para>
+    /// 本类不调用 CreateVertexArray()，绘制时复用 WebGl20Backend 那份共享的 2D 精灵 VAO
+    /// （属性槽位在启动时由 ConfigureAttributes() 用默认 shader 配好）。切换 program 时只换片元阶段，
+    /// 顶点属性状态留在共享 VAO 里不动，所以这里的顶点源码必须和默认 shader 同序声明，
+    /// 保证链接器分配相同槽位。需要独立顶点布局的程序（Instanced / URP）才自己 CreateVertexArray。
+    /// </para>
+    /// </summary>
     internal sealed class WebGL_ShaderProgram_2D_Custom : WebGLShaderProgramBase
     {
         private const string VertexSource = @"#version 300 es

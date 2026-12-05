@@ -48,7 +48,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildQuadIndices(GraphicsDevice.MaxBatchSize), JSBind_WEBGL20.STATIC_DRAW);
 
-            ConfigureAttributes();
+            Configure2DAttributes();
 
             // 3D 网格程序 + 缓冲 + VAO（与 2D 精灵批次完全隔离）
             _mesh3D = new WebGL_ShaderProgram_3D();
@@ -60,7 +60,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ARRAY_BUFFER, MeshVertexBufferCapacity, JSBind_WEBGL20.DYNAMIC_DRAW);
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_meshIndexBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, MeshIndexBufferCapacity, JSBind_WEBGL20.DYNAMIC_DRAW);
-            BindMeshAttributes();
+            Bind3DMeshAttributes();
             JSBind_WEBGL20.BindVertexArray(0);
 
             // 与 MonoGame 一致：正面 = 逆时针（CCW），供 3D 渲染使用。

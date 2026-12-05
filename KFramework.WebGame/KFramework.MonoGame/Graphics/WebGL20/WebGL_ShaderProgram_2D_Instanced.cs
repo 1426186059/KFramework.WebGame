@@ -130,7 +130,11 @@ void main()
             JSBind_WEBGL20.BindVertexArray(0);
         }
 
-        /// <summary>按名字取属性槽位并配置指针 + 实例步长（着色器里没用到就跳过）。</summary>
+        /// <summary>
+        /// 按名字取属性槽位并配置指针 + 实例步长（着色器里没用到就跳过）。
+        /// 本类在构造时自己 CreateVertexArray()，配的是自己 VAO 里的顶点 / 逐实例属性，
+        /// 不复用 WebGl20Backend 的共享精灵 VAO；槽位按名字查出来，不依赖声明顺序。
+        /// </summary>
         private void BindVertexAttribute(string name, int size, int type, bool normalized, int stride, int offset, int divisor)
         {
             int location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);

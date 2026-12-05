@@ -120,28 +120,25 @@ namespace KFramework.MonoGame
             return new WebGL_ShaderProgram_2D_Instanced(fragmentSource, capacity);
         }
 
-        private void ConfigureAttributes()
+        // VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
+        // 它不存顶点数据本身（数据放在 VBO 里），而是一个“状态容器”，
+        // 把一次绘制所需的顶点属性配置整体打包记住
+        // 所有的Shader 只要遵循
+        private void Configure2DAttributes()
         {
-            // 槽位顺序 = 顶点着色器的声明顺序（位置 → 颜色 → UV），
-            // 与 VertexPositionColorTexture 的 28 字节布局（0 / 16 / 20）严格对应。
-            // 三个顶点源（WebGL_ShaderProgram_2D_Default / WebGL_ShaderProgram_2D_Custom / ShaderEffect.DefaultVertexSource）必须同序声明：
-            // 属性位置由链接期分配，顺序不一致就会拿到与这里配置的槽位不同的编号。
             int stride = VertexPositionColorTexture.SizeInBytes;
-            if (_default2D.PositionLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_default2D.PositionLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_default2D.PositionLocation, 4, JSBind_WEBGL20.FLOAT, false, stride, 0);
-            }
-            if (_default2D.ColorLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_default2D.ColorLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_default2D.ColorLocation, 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16);
-            }
-            if (_default2D.TexCoordLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_default2D.TexCoordLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_default2D.TexCoordLocation, 2, JSBind_WEBGL20.FLOAT, false, stride, 20);
-            }
+            BindVertexAttribute(_default2D.ProgramHandle, "aPosition", 4, JSBind_WEBGL20.FLOAT, false, stride, 0);
+            BindVertexAttribute(_default2D.ProgramHandle, "aColor", 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16);
+            BindVertexAttribute(_default2D.ProgramHandle, "aTexCoord", 2, JSBind_WEBGL20.FLOAT, false, stride, 20);
+        }
+
+
+        private void Bind3DMeshAttributes()
+        {
+            int stride = VertexPositionColorTexture.SizeInBytes;
+            BindVertexAttribute(_mesh3D.ProgramHandle, "aPosition", 4, JSBind_WEBGL20.FLOAT, false, stride, 0);
+            BindVertexAttribute(_mesh3D.ProgramHandle, "aColor", 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16);
+            BindVertexAttribute(_mesh3D.ProgramHandle, "aTexCoord", 2, JSBind_WEBGL20.FLOAT, false, stride, 20);
         }
 
         /// <summary>
@@ -176,24 +173,23 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, indices.Length, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
         }
 
-        private void BindMeshAttributes()
+        public void BindVertexAttribute(
+            int _jsHandle_program, 
+            string name, 
+            int size, 
+            int type, 
+            bool normalized, 
+            int stride, 
+            int offset)
         {
-            int stride = VertexPositionColorTexture.SizeInBytes;
-            if (_mesh3D.PositionLocation >= 0)
+            int _jsHandle_location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
+            if (_jsHandle_location <= 0)
             {
-                JSBind_WEBGL20.EnableVertexAttribArray(_mesh3D.PositionLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_mesh3D.PositionLocation, 4, JSBind_WEBGL20.FLOAT, false, stride, 0);
+                return;
             }
-            if (_mesh3D.ColorLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_mesh3D.ColorLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_mesh3D.ColorLocation, 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16);
-            }
-            if (_mesh3D.TexCoordLocation >= 0)
-            {
-                JSBind_WEBGL20.EnableVertexAttribArray(_mesh3D.TexCoordLocation);
-                JSBind_WEBGL20.VertexAttribPointer(_mesh3D.TexCoordLocation, 2, JSBind_WEBGL20.FLOAT, false, stride, 20);
-            }
+
+            JSBind_WEBGL20.EnableVertexAttribArray(_jsHandle_location);
+            JSBind_WEBGL20.VertexAttribPointer(_jsHandle_location, size, type, normalized, stride, offset);
         }
 
         private static void WriteMeshMatrix(in Matrix4x4 value, Span<byte> destination)

@@ -1,3 +1,40 @@
 uniform 就是“一次绘制调用内，对所有顶点和片段都相同的全局只读参数”。
 UBO 全称是 Uniform Buffer Object，中文叫“统一缓冲区对象”。
 in Matrix4x4 value 里的 in 是 只读引用传参，C# 7.2 起支持。
+
+VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
+它不存顶点数据本身（数据放在 VBO 里），而是一个“状态容器”，把一次绘制所需的顶点属性配置整体打包记住：
+  1. 每个 attribute 是否启用（EnableVertexAttribArray）；
+  2. 每个 attribute 怎么取数（VertexAttribPointer：从哪个 VBO 读、几个分量、什么类型、是否归一化、stride 步长、offset 偏移）；
+  3. 索引缓冲（Element Array Buffer）的绑定。
+有了 VAO，上面这些配置只在初始化时做一次；绘制时只要 BindVertexArray 绑定它，驱动就一次性恢复全部属性状态，
+不必每次都重复一长串 EnableVertexAttribArray / VertexAttribPointer。解绑就是 BindVertexArray(0)。
+
+关键点：VAO 记录的是“属性槽位（location）→ 取数方式”的映射，而槽位号是 shader 链接时由链接器分配的。
+
+【三个 VAO 别混淆】
+  A. WebGL 规范自带的“默认 VAO”（handle = 0）：BindVertexArray(0) 绑的就是它，驱动给的。
+     引擎只在初始化收尾用它解绑，平时绘制不用它 —— 它里面没有配置任何精灵顶点属性。
+  B. 引擎的共享精灵 VAO：WebGl20Backend.InitializeAsync 里显式 CreateVertexArray() 创建的具名对象，
+     并用 ConfigureAttributes() 配好 aPosition/aColor/aTexCoord 的槽位。每次画精灵都由
+     DrawUserIndexedPrimitives 里 BindVertexArray(_jsHandle_vertexArray) 主动绑它。
+  C. 各程序自己的 VAO：URP / Instanced / 3D 各自 CreateVertexArray() 创建的另外的对象，
+     画自己时绑自己那份，与 A、B 都无关。
+
+【规则】不是“没建 VAO 就由 WebGL 底层塞一个默认的”，而是看绘制路径最后绑的是哪个 VAO：
+  - 着色器自己不建 VAO（Default / Custom / ShaderEffect）→ 走精灵绘制路径，那条路径绑的是 B（引擎共享 VAO），
+    于是这几个程序共用 B 里配好的属性状态；切换 program 只换 shader，不动 B。
+  - 着色器自己建了 VAO（Instanced / URP / 3D）→ 构造时把自己的属性配进自己的 VAO，绘制时绑自己那份，不用 B。
+所以判断一个 shader 用哪套顶点属性，看它有没有 CreateVertexArray 即可：
+  - 没有 → 共享 VAO（B）：WebGL_ShaderProgram_2D_Default / WebGL_ShaderProgram_2D_Custom / ShaderEffect。
+  - 有   → 自己 VAO（C）：WebGL_ShaderProgram_2D_Instanced / WebGL_ShaderProgram_2D_Urp / WebGL_ShaderProgram_3D。
+
+用共享 VAO 的程序不查 location、也不配属性（属性状态已在共享 VAO 里），
+因此三份顶点源码（WebGL_ShaderProgram_2D_Default / WebGL_ShaderProgram_2D_Custom / ShaderEffect.DefaultVertexSource）
+必须按相同顺序声明 aPosition / aColor / aTexCoord，链接器才会给它们分配相同槽位，
+否则自定义 shader 就会按错位的槽位读顶点（形状错乱 / 全黑）。
+更稳妥的做法是在顶点源码里写 layout(location = 0/1/2) 把槽位钉死，不依赖“同序声明”这个隐式契约。
+
+用自己 VAO 的程序（URP / Instanced）则相反：它们在各自构造函数里 CreateVertexArray，
+按属性名 GetAttribLocation 查出槽位再 EnableVertexAttribArray / VertexAttribPointer 配置，
+槽位是按名字查出来的，不依赖声明顺序，所以没有上面那个同序契约问题。

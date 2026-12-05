@@ -10,8 +10,9 @@ namespace KFramework.MonoGame
     /// <see cref="Capacity"/> / <see cref="Draw"/> / <see cref="DrawSegment"/>；其余走基类默认实现。
     /// </para>
     /// </summary>
-    internal abstract class WebGLShaderProgramBase : IShaderProgram, IDisposable
+    internal abstract partial class WebGLShaderProgramBase : IShaderProgram, IDisposable
     {
+        protected bool isDisposed;
         protected readonly int _jsHandle_program;
         protected readonly WebGl20Backend.ShaderPropertyApplier Properties;
 
@@ -63,6 +64,8 @@ namespace KFramework.MonoGame
 
         public virtual void Dispose()
         {
+            if(isDisposed) return;
+            isDisposed = true;
             JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
         }
     }

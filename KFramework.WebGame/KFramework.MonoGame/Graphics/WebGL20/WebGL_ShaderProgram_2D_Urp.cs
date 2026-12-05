@@ -189,7 +189,11 @@ void main()
         private static int AlignUp(int value, int alignment)
             => alignment <= 1 ? value : (value + alignment - 1) / alignment * alignment;
 
-        /// <summary>按名字取属性槽位并配置指针（着色器里没用到就跳过）。</summary>
+        /// <summary>
+        /// 按名字取属性槽位并配置指针（着色器里没用到就跳过）。
+        /// 本类在构造时自己 CreateVertexArray()，配的是自己 VAO 里的 aQuadPos / aQuadUv，
+        /// 不复用 WebGl20Backend 的共享精灵 VAO；槽位按名字查出来，不依赖声明顺序。
+        /// </summary>
         private void BindVertexAttribute(string name, int size, int stride, int offset)
         {
             int location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
