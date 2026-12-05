@@ -18,11 +18,11 @@ import { getCanvas } from './html_canvas.js';
 import { ByteCache } from './custom_data_byte_cache.js';
 import { webgpuShaderHandles, webgpuPipelineHandles, webgpuBufferHandles, webgpuTextureHandles, webgpuSamplerHandles, webgpuBindGroupHandles, } from './js_handle.js';
 // ---- 全局 WebGPU 状态 ----
-let device = null; // GPUDevice
-let adapter = null; // GPUAdapter
-let context = null; // GPUCanvasContext
+let device = null;
+let adapter = null;
+let context = null;
 let canvas = null;
-let format = 'bgra8unorm'; // 画布首选格式（GPUTextureFormat）
+let format = 'bgra8unorm';
 let antialiasEnabled = false;
 let sampleCount = 1;
 // 深度 / 多重采样 / 屏幕缓冲附件（随画布尺寸变化，由 ensureAttachments 维护）
@@ -54,6 +54,11 @@ function parseJson(s) {
     catch {
         return null;
     }
+}
+// @webgpu/types 要求 GPUAllowSharedBufferSource（底层必须是 ArrayBuffer），
+// 而 .NET MemoryView 拷出来的 Uint8Array 泛型是 ArrayBufferLike。运行时两者等价，这里显式收窄。
+function asGpuBytes(v) {
+    return v;
 }
 // ---------- 初始化 ----------
 /**
@@ -236,6 +241,7 @@ export function getParameterInt(pname) {
     const lim = adapter?.limits;
     if (pname === 0x0D33)
         return lim?.maxTextureDimension2D ?? 0; // MAX_TEXTURE_SIZE
+    // @webgpu/types 0.1.74 的 GPUSupportedLimits 未声明 maxSampleCount，但浏览器运行时仍提供。
     if (pname === 0x8D57)
         return lim?.maxSampleCount ?? 0; // MAX_SAMPLES
     return 0;
@@ -262,7 +268,7 @@ export function writeBuffer(id, offset, data) {
     const bytes = _cacheBuffer.copyFrom(data);
     if (!buf || !bytes || !device)
         return;
-    device.queue.writeBuffer(buf, offset | 0, bytes);
+    device.queue.writeBuffer(buf, offset | 0, asGpuBytes(bytes));
 }
 export function destroyBuffer(id) {
     const buf = webgpuBufferHandles.get(id);
@@ -294,10 +300,10 @@ export function destroyShaderModule(id) {
 // 混合因子 / 混合运算：C# 侧的中立枚举（Blend）已由 WebGpuBackend 映射为
 // WebGPU 原生字符串，这里只做非法值的兜底（混合状态不带 GL 常量，无需再兼容数字）。
 function blendFactor(v) {
-    return typeof v === 'string' ? v : 'one';
+    return (typeof v === 'string' ? v : 'one');
 }
 function blendOp(v) {
-    return typeof v === 'string' ? v : 'add';
+    return (typeof v === 'string' ? v : 'add');
 }
 function buildBlend(b) {
     return {
@@ -438,7 +444,7 @@ export function createTexture(width, height, formatStr, sampleCount, extraUsage 
         console.error('[webgpu] device 未就绪');
         return 0;
     }
-    const fmt = formatStr || 'rgba8unorm';
+    const fmt = (formatStr || 'rgba8unorm');
     const comp = isCompressedFormat(fmt);
     // 压缩纹理不能做渲染目标（无 RENDER_ATTACHMENT），也不可多重采样（sampleCount 强制 1）；
     // usage 只需 TEXTURE_BINDING | COPY_DST（上传 + 采样）。
@@ -479,7 +485,7 @@ export function uploadTexture(id, data, x, y, width, height, formatStr) {
         // WebGPU 硬规定：多行 writeTexture 的 bytesPerRow 必须 256 字节对齐，否则整次写入静默失败。
         const bytesPerRow = Math.ceil(rowBytes / 256) * 256;
         if (bytesPerRow === rowBytes) {
-            device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, bytes, { offset: 0, bytesPerRow, rowsPerImage: hb }, { width: w, height: h, depthOrArrayLayers: 1 });
+            device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, asGpuBytes(bytes), { offset: 0, bytesPerRow, rowsPerImage: hb }, { width: w, height: h, depthOrArrayLayers: 1 });
         }
         else {
             // 行字节需 256 对齐：补一帧带 padding 的中间缓冲（逐行拷贝），再整张写入。
@@ -487,7 +493,7 @@ export function uploadTexture(id, data, x, y, width, height, formatStr) {
             for (let r = 0; r < hb; r++) {
                 padded.set(bytes.subarray(r * rowBytes, (r + 1) * rowBytes), r * bytesPerRow);
             }
-            device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, padded, { offset: 0, bytesPerRow, rowsPerImage: hb }, { width: w, height: h, depthOrArrayLayers: 1 });
+            device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, asGpuBytes(padded), { offset: 0, bytesPerRow, rowsPerImage: hb }, { width: w, height: h, depthOrArrayLayers: 1 });
         }
         return;
     }
@@ -499,11 +505,11 @@ export function uploadTexture(id, data, x, y, width, height, formatStr) {
     // 字体图集的字形细胞宽度仅几十像素（bytesPerRow 远小于 256），直接写会整块丢失 → 文字全透明（黑屏）。
     // 故非对齐的多行情况改逐行写入：单行 writeTexture 不受 256 限制，origin.y 逐行推进即可精确填进子区域。
     if (h <= 1 || bytesPerRow % 256 === 0) {
-        device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, bytes, { offset: 0, bytesPerRow, rowsPerImage: h }, { width: w, height: h, depthOrArrayLayers: 1 });
+        device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, asGpuBytes(bytes), { offset: 0, bytesPerRow, rowsPerImage: h }, { width: w, height: h, depthOrArrayLayers: 1 });
         return;
     }
     for (let r = 0; r < h; r++) {
-        device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: (y + r) | 0, z: 0 } }, bytes.subarray(r * bytesPerRow, (r + 1) * bytesPerRow), { offset: 0, bytesPerRow, rowsPerImage: 1 }, { width: w, height: 1, depthOrArrayLayers: 1 });
+        device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: (y + r) | 0, z: 0 } }, asGpuBytes(bytes.subarray(r * bytesPerRow, (r + 1) * bytesPerRow)), { offset: 0, bytesPerRow, rowsPerImage: 1 }, { width: w, height: 1, depthOrArrayLayers: 1 });
     }
 }
 export function destroyTexture(id) {
@@ -567,7 +573,7 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
     // 于是"切去离屏再切回画布继续画"时用 loadOp:'load' 取不到先前画的东西 ——
     // 表现就是切换前画的内容凭空消失（传奇那种一帧内来回切很多次的用法会整屏发黑）。
     // 换成自己的缓冲后，load / store 完全由我们掌控，跨通道续画才可靠。
-    let view;
+    let view = null;
     let resolved = null;
     if (toCanvas) {
         if (!screenTexture) {
@@ -584,9 +590,9 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
         }
     }
     else {
-        view = webgpuTextureHandles.get(colorTarget)?.createView();
+        view = webgpuTextureHandles.get(colorTarget)?.createView() ?? null;
         if (resolveTarget !== 0)
-            resolved = webgpuTextureHandles.get(resolveTarget)?.createView();
+            resolved = webgpuTextureHandles.get(resolveTarget)?.createView() ?? null;
     }
     if (!view) {
         console.error('[webgpu] beginFrame: 颜色目标句柄无效: ' + colorTarget);
@@ -609,7 +615,7 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
     const passDesc = { colorAttachments: [colorAttachment] };
     let depthView = null;
     if (depthTarget !== 0)
-        depthView = webgpuTextureHandles.get(depthTarget)?.createView();
+        depthView = webgpuTextureHandles.get(depthTarget)?.createView() ?? null;
     else if (depthClear >= 0 && depthTexture)
         depthView = depthTexture.createView();
     if (depthView) {
