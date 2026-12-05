@@ -7,10 +7,14 @@
     /// 运行期可以改并重新生效的参数（呈现参数等）在 <see cref="EngineRuntimeSetting"/>。
     /// </para>
     /// </summary>
-    public sealed record class EngineInitSetting
+    public readonly struct EngineInitSetting
     {
-        /// <summary>默认启动设置：WebGL 2.0 后端、画布 "#game"、不开抗锯齿。构造 Game 不传设置时直接用它。</summary>
-        public static readonly EngineInitSetting Default = new();
+        public static EngineInitSetting Default => new();
+
+        public EngineInitSetting()
+        {
+
+        }
 
         /// <summary>
         /// 渲染后端。<see cref="GraphicsBackendKind.WebGPU"/> 的设备异步创建（requestAdapter / requestDevice），
