@@ -77,7 +77,7 @@ namespace KFramework.MonoGame
             _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
             _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
 
-            BindConfigVAO();
+            CreateVAOLayout();
         }
 
         /// <summary>
@@ -95,11 +95,12 @@ namespace KFramework.MonoGame
         /// ARRAY_BUFFER 本身是全局绑定、不属于 VAO，但为了让上面的捕获正确，仍在 VAO 绑定之后再绑它。
         /// </para>
         /// </summary>
-        private void BindConfigVAO()
+        private void CreateVAOLayout()
         {
             // 先建 VAO 并绑定：接下来的 ELEMENT_ARRAY_BUFFER 绑定与属性配置才会记进它自己。
             _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
-            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
+            //绑定使用 VAO 布局
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray); 
 
             // 顶点缓冲：分配 MaxBatchSize 个四边形的容量。
             _jsHandle_vertexBuffer = JSBind_WEBGL20.CreateBuffer();
