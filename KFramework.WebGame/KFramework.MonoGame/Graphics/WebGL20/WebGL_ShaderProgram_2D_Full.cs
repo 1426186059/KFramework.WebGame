@@ -134,11 +134,30 @@ namespace KFramework.MonoGame
             {
                 throw new ArgumentNullException(nameof(vertices));
             }
+            if (start < 0 || end > vertices.Length || start > end)
+            {
+                throw new ArgumentOutOfRangeException(nameof(start),
+                    $"顶点区间 [{start}, {end}) 越出数组范围 [0, {vertices.Length})。");
+            }
 
             int vRun = end - start;
             if (vRun <= 0)
             {
                 return;
+            }
+
+            // 索引缓冲建的是 MaxBatchSize 个四边形（每个 4 顶点 / 6 索引）的绝对下标，
+            // 且 DrawElements 的索引起移按 (start / 4) 算，所以 start、vRun 都必须按 4 顶点对齐。
+            if (start % 4 != 0 || vRun % 4 != 0)
+            {
+                throw new ArgumentException(
+                    $"顶点区间 [{start}, {end}) 必须按 4 顶点（一个四边形）对齐，实际 start={start}, vRun={vRun}。",
+                    nameof(start));
+            }
+            if (end > MaxVertices)
+            {
+                throw new InvalidOperationException(
+                    $"本批顶点数 {end} 超出容量 {MaxVertices}（MaxBatchSize={GraphicsDevice.MaxBatchSize} 个四边形）。");
             }
 
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
