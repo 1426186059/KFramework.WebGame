@@ -5,9 +5,8 @@ namespace KFramework.MonoGame
     /// <summary>
     /// 图形呈现参数（照 MonoGame 的 Microsoft.Xna.Framework.Graphics.PresentationParameters）。
     /// <para>
-    /// 与 MonoGame 的差异只有一处：去掉了 iOS / Android 的条件编译分支
-    ///（默认宽高照上游取自 <see cref="GraphicsDeviceManager.DefaultBackBufferWidth"/> /
-    /// <see cref="GraphicsDeviceManager.DefaultBackBufferHeight"/>，800×480）。
+    /// Web 端后备缓冲宽高不在此处配置：真实尺寸始终来自画布，由 <see cref="GraphicsDevice.SyncCanvasSize"/> 同步。
+    /// 构造函数里的 1×1 只是占位值，避免画布尚未同步时出现 0 尺寸。
     /// </para>
     /// </summary>
     public class PresentationParameters
@@ -20,10 +19,9 @@ namespace KFramework.MonoGame
 
         private DepthFormat depthStencilFormat;
         private SurfaceFormat backBufferFormat;
-        private int backBufferHeight = GraphicsDeviceManager.DefaultBackBufferHeight;
-        private int backBufferWidth = GraphicsDeviceManager.DefaultBackBufferWidth;
+        private int backBufferHeight = 1;
+        private int backBufferWidth = 1;
         private IntPtr deviceWindowHandle;
-        private int multiSampleCount;
         private bool isFullScreen;
         private bool hardwareModeSwitch = true;
 
@@ -94,13 +92,6 @@ namespace KFramework.MonoGame
             set { hardwareModeSwitch = value; }
         }
 
-        /// <summary>后备缓冲的多重采样数量（本后端一律按 0 处理，未移植 MSAA resolve）。</summary>
-        public int MultiSampleCount
-        {
-            get { return multiSampleCount; }
-            set { multiSampleCount = value; }
-        }
-
         /// <summary>呈现间隔。</summary>
         public PresentInterval PresentationInterval { get; set; }
 
@@ -121,11 +112,10 @@ namespace KFramework.MonoGame
         public void Clear()
         {
             backBufferFormat = SurfaceFormat.Color;
-            backBufferWidth = GraphicsDeviceManager.DefaultBackBufferWidth;
-            backBufferHeight = GraphicsDeviceManager.DefaultBackBufferHeight;
+            backBufferWidth = 1;
+            backBufferHeight = 1;
             deviceWindowHandle = IntPtr.Zero;
             depthStencilFormat = DepthFormat.None;
-            multiSampleCount = 0;
             PresentationInterval = PresentInterval.Default;
             DisplayOrientation = DisplayOrientation.Default;
         }
@@ -141,7 +131,6 @@ namespace KFramework.MonoGame
             clone.depthStencilFormat = this.depthStencilFormat;
             clone.IsFullScreen = this.IsFullScreen;
             clone.HardwareModeSwitch = this.HardwareModeSwitch;
-            clone.multiSampleCount = this.multiSampleCount;
             clone.PresentationInterval = this.PresentationInterval;
             clone.DisplayOrientation = this.DisplayOrientation;
             clone.RenderTargetUsage = this.RenderTargetUsage;

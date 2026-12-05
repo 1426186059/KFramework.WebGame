@@ -12,7 +12,7 @@ namespace KFramework.Game.Template
     {
         private Texture2D _white = null!;
 
-        public GameTemplateGame() : base(GraphicsBackendKind.WebGL20, "#game", antialias: false)
+        public GameTemplateGame() : base(GraphicsBackendKind.WebGL20, "#game")
         {
             // 每帧绘制前清屏色。
             ClearColor = new Color(12, 14, 24);

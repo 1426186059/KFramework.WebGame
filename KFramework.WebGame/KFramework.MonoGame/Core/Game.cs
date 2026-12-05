@@ -8,7 +8,7 @@ namespace KFramework.MonoGame
     /// </summary>
     public abstract class Game : IDisposable
     {
-        public static Game Current { get; private set; }
+        public static Game? Current { get; private set; }
         /// <summary>单帧最大推进时间，防止切后台回来时一次性模拟过多（大 dt 截断，避免穿模 / 螺旋死亡）。</summary>
         private const double MaxElapsedSeconds = 0.333;
 
@@ -48,11 +48,20 @@ namespace KFramework.MonoGame
 
         public GameWindow Window { get; private set; }
 
-        /// <summary>
-        /// 与本游戏关联的图形设备管理器（照 MonoGame 的 <c>Game.graphicsDeviceManager</c>）。
-        /// 由 <see cref="GraphicsDeviceManager"/> 的构造函数注册；未使用管理器时为 null。
-        /// </summary>
-        internal GraphicsDeviceManager? graphicsDeviceManager;
+        /// <summary>内部默认图形设置；上层通过 ApplyGraphicsSettings 传入自己的实例覆盖，不直接暴露本字段。</summary>
+        private readonly GraphicsDeviceSetting _defaultGraphicsSettings = new();
+
+        /// <summary>创建了 <see cref="GraphicsDevice"/> 后触发。</summary>
+        public event EventHandler<EventArgs>? DeviceCreated;
+
+        /// <summary><see cref="GraphicsDevice"/> 被释放时触发。</summary>
+        public event EventHandler<EventArgs>? DeviceDisposing;
+
+        /// <summary>创建 / 应用图形设置前触发，允许用户改写呈现参数。</summary>
+        public event EventHandler<PreparingDeviceSettingsEventArgs>? PreparingDeviceSettings;
+
+        private bool _deviceCreatedRaised;
+        private GraphicsDeviceSetting? _pendingGraphicsSettings;
 
         public GameComponentCollection Components { get; }
 
@@ -84,11 +93,7 @@ namespace KFramework.MonoGame
         /// WebGL 2.0 / Canvas2D 则同步创建。
         /// </param>
         /// <param name="canvasSelector">画布选择器或 DOM id（页面里没有时引擎自动建一块全屏画布）。</param>
-        /// <param name="antialias">
-        /// 是否启用 MSAA。上下文创建后不可改，只能在构造时决定
-        /// （等价于 MonoGame 里「设备创建前」设置 <c>PreferMultiSampling</c>）。
-        /// </param>
-        protected Game(GraphicsBackendKind backend, string canvasSelector = "#game", bool antialias = false)
+        protected Game(GraphicsBackendKind backend, string canvasSelector = "#game")
         {
             if (Current != null)
             {
@@ -97,31 +102,109 @@ namespace KFramework.MonoGame
 
             Current = this;
             HTML_Canvas.Current = new HTML_Canvas(canvasSelector);
-            _antialias = antialias;
             _backendKind = backend;
             Components = new GameComponentCollection();
         }
 
-        private readonly bool _antialias;
         private GraphicsBackendKind _backendKind = GraphicsBackendKind.WebGL20;
 
         /// <summary>
         /// 异步创建设备并搭建窗口（照 MonoGame 的 DoInitialize：Run 进入 Initialize 之前建好设备）。
         /// WebGPU 走 <see cref="GraphicsDevice.CreateAsync(GraphicsBackendKind, bool, bool)"/>（不支持时回落 WebGL 2.0），
         /// WebGL 2.0 / Canvas2D 走同步构造（它们的初始化本来就是同步的）。
+        /// <para>
+        /// 画布抗锯齿开关（<see cref="GraphicsDeviceSetting.Antialias"/>）从上层登记的设置读取 ——
+        /// 上层在构造函数里 new 完设置就立刻 <see cref="GraphicsDeviceSetting.Apply"/>，那时设备还没建好，
+        /// 设置先存在 <see cref="_pendingGraphicsSettings"/>；这里创建上下文时正好取到。
+        /// </para>
         /// </summary>
         private async Task CreateDeviceAsync()
         {
+            GraphicsDeviceSetting settings = _pendingGraphicsSettings ?? _defaultGraphicsSettings;
             GraphicsDevice = _backendKind switch
             {
-                GraphicsBackendKind.WebGPU => await GraphicsDevice.CreateAsync(_antialias, preferWebGpu: true),
-                GraphicsBackendKind.Canvas2D => new GraphicsDevice(_antialias, GraphicsBackendKind.Canvas2D),
-                _ => new GraphicsDevice(_antialias),
+                GraphicsBackendKind.WebGPU => await GraphicsDevice.CreateAsync(settings.Antialias, preferWebGpu: true),
+                GraphicsBackendKind.Canvas2D => new GraphicsDevice(settings.Antialias, GraphicsBackendKind.Canvas2D),
+                _ => new GraphicsDevice(settings.Antialias),
             };
             Window = new GameWindow(GraphicsDevice);
 
             // 唯一的那把批：在设备就绪处建立，于是 Initialize / LoadContent 里就能直接取用。
             SpriteBatch = new SpriteBatch(GraphicsDevice);
+
+            // 上层在构造函数里 new 完设置就调用 ApplyGraphicsSettings，此时设备还没建好；
+            // 这里设备终于就绪，立即把登记下来的设置真正应用到设备。
+            ApplyGraphicsSettingsCore(settings);
+        }
+
+        /// <summary>
+        /// 登记并应用上层传入的 <paramref name="settings"/>。
+        /// 设备尚未创建时只登记，等设备就绪后由 <see cref="CreateDeviceAsync"/> 立即应用。
+        /// 可重复调用；<see cref="DeviceCreated"/> 只触发一次。
+        /// </summary>
+        public void ApplyGraphicsSettings(GraphicsDeviceSetting settings)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (settings is null)
+                throw new ArgumentNullException(nameof(settings));
+
+            _pendingGraphicsSettings = settings;
+            if (GraphicsDevice is null)
+                return;
+
+            ApplyGraphicsSettingsCore(settings);
+        }
+
+        private void ApplyGraphicsSettingsCore(GraphicsDeviceSetting settings)
+        {
+            PresentationParameters presentationParameters = settings.PresentationParameters
+                ?? throw new InvalidOperationException("GraphicsDeviceSetting.PresentationParameters 不能为 null。");
+
+            // Web 的后备缓冲尺寸完全由画布决定，不接受上层"期望分辨率"覆盖。
+            int width;
+            int height;
+            if (Window is not null)
+            {
+                width = Math.Max(Window.Width, Window.Height);
+                height = Math.Min(Window.Width, Window.Height);
+            }
+            else
+            {
+                width = 1;
+                height = 1;
+            }
+            presentationParameters.BackBufferWidth = Math.Max(1, width);
+            presentationParameters.BackBufferHeight = Math.Max(1, height);
+
+            presentationParameters.IsFullScreen = false;
+            presentationParameters.HardwareModeSwitch = false;
+
+            if (PreparingDeviceSettings is not null)
+            {
+                PreparingDeviceSettings(this, new PreparingDeviceSettingsEventArgs(settings));
+                presentationParameters = settings.PresentationParameters
+                    ?? throw new InvalidOperationException("PreparingDeviceSettings 不能把 PresentationParameters 设为 null。");
+            }
+
+            ApplyPresentationParameters(presentationParameters);
+            JSBind_GameUpdate.SetFrameInterval(presentationParameters.PresentationInterval.ToFramesPerPresent());
+
+            if (!_deviceCreatedRaised)
+            {
+                _deviceCreatedRaised = true;
+                EventHelpers.Raise(this, DeviceCreated, EventArgs.Empty);
+            }
+        }
+
+        private void ApplyPresentationParameters(PresentationParameters source)
+        {
+            PresentationParameters presentationParameters = GraphicsDevice.PresentationParameters;
+            presentationParameters.BackBufferFormat = source.BackBufferFormat;
+            presentationParameters.DepthStencilFormat = source.DepthStencilFormat;
+            presentationParameters.IsFullScreen = source.IsFullScreen;
+            presentationParameters.HardwareModeSwitch = source.HardwareModeSwitch;
+            presentationParameters.PresentationInterval = source.PresentationInterval;
+            presentationParameters.DisplayOrientation = source.DisplayOrientation;
         }
 
         /// <summary>收到画布尺寸事件：应用新尺寸，变了才通知 Window（与原先每帧同步的行为一致）。</summary>
@@ -150,10 +233,6 @@ namespace KFramework.MonoGame
                     // 设备创建（含 WebGPU 的异步取设备）在 Game 内部完成，不再由外部先建好再注入。
                     if (GraphicsDevice == null)
                         await CreateDeviceAsync();
-
-                    if (graphicsDeviceManager != null)
-                        ((IGraphicsDeviceManager)graphicsDeviceManager).CreateDevice();
-
 
                     JSBind_GameUpdate.Current = this;
                     Input_GameFrameData.WindowSizeChanged += OnWindowSizeChanged;
@@ -212,7 +291,7 @@ namespace KFramework.MonoGame
             {
                 // 画布尺寸【不再每帧查】：原先这里每帧调 SyncCanvasSize()（内含一次跨界获取），
                 // 现在由 input_window_event 在尺寸真变化时上报，经 Input_GameFrameData.CanvasResized
-                // 事件回调到 OnCanvasResized 应用。初始化与手动改尺寸时仍会同步一次，见 GraphicsDeviceManager。
+                // 事件回调到 OnCanvasResized 应用。初始化与手动改尺寸时仍会同步一次，见 GraphicsDeviceSetting。
 
                 double elapsed = _lastTimestamp < 0 ? 0d : (timestampMs - _lastTimestamp) / 1000d;
                 _lastTimestamp = timestampMs;
@@ -288,8 +367,7 @@ namespace KFramework.MonoGame
             Input_GameFrameData.WindowFocusChanged -= OnWindowFocusChanged;
 
             UnloadContent();
-            graphicsDeviceManager?.Dispose();
-            graphicsDeviceManager = null;
+            EventHelpers.Raise(this, DeviceDisposing, EventArgs.Empty);
             GraphicsDevice?.Dispose();
             GC.SuppressFinalize(this);
         }

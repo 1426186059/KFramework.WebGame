@@ -17,7 +17,7 @@ namespace KFramework.Test.Canvas2D
     /// </summary>
     public sealed class Canvas2DTestGame : Game
     {
-        public Canvas2DTestGame() : base(GraphicsBackendKind.Canvas2D, "#game", antialias: false)
+        public Canvas2DTestGame() : base(GraphicsBackendKind.Canvas2D, "#game")
         {
             ClearColor = new Color(10, 12, 20);
             IsFixedTimeStep = false;

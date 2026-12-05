@@ -13,23 +13,21 @@ namespace KFramework.Test.WebGL20
     /// </summary>
     public sealed class WebGl20TestGame : Game
     {
-        /// <summary>WebGL2 上下文是否开 MSAA（只能在创建上下文时决定）。</summary>
+        /// <summary>WebGL2 画布是否开抗锯齿（只能在创建上下文时决定）。</summary>
         private const bool Antialias = true;
 
-        private readonly GraphicsDeviceManager _graphics;
-
-        public WebGl20TestGame() : base(GraphicsBackendKind.WebGL20, "#game", antialias: Antialias)
+        public WebGl20TestGame() : base(GraphicsBackendKind.WebGL20, "#game")
         {
             ClearColor = new Color(10, 12, 20);
             IsFixedTimeStep = false;
 
-            _graphics = new GraphicsDeviceManager(this)
+            var _graphics = new GraphicsDeviceSetting
             {
+                Antialias = Antialias,
                 PreferredBackBufferFormat = SurfaceFormat.Color,
                 PreferredDepthStencilFormat = DepthFormat.Depth24,
-                PreferMultiSampling = Antialias,
-                GraphicsProfile = GraphicsProfile.Reach,
             };
+            _graphics.Apply();
 
             // 组件式接入 MonoGameExtend：输入、KTime、场景树、KTween / KTimer 等全由它每帧驱动。
             // 键盘绑到画布：页面里有输入框时不会误收游戏键（画布会自行聚焦并在 pointerdown 时重新聚焦）。
@@ -38,7 +36,6 @@ namespace KFramework.Test.WebGL20
 
         protected override void Initialize()
         {
-            _graphics.ApplyChanges();
             base.Initialize();
         }
 

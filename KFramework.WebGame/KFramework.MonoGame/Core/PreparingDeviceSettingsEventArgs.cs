@@ -1,22 +1,20 @@
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// <see cref="GraphicsDeviceManager.PreparingDeviceSettings"/> 事件的参数（照 MonoGame 的 Microsoft.Xna.Framework.PreparingDeviceSettingsEventArgs）。
+    /// <see cref="Game.PreparingDeviceSettings"/> 事件的参数。
     /// </summary>
     public class PreparingDeviceSettingsEventArgs : EventArgs
     {
         /// <summary>
         /// 创建事件实例。
         /// </summary>
-        /// <param name="graphicsDeviceInformation">创建设备所用的默认设置。</param>
-        public PreparingDeviceSettingsEventArgs(GraphicsDeviceInformation graphicsDeviceInformation)
+        /// <param name="graphicsDeviceSetting">当前图形设置（可在事件里改写）。</param>
+        public PreparingDeviceSettingsEventArgs(GraphicsDeviceSetting graphicsDeviceSetting)
         {
-            GraphicsDeviceInformation = graphicsDeviceInformation;
+            GraphicsDeviceSetting = graphicsDeviceSetting;
         }
 
-        /// <summary>
-        /// 将用于创建设备的默认设置（可在事件里改写）。
-        /// </summary>
-        public GraphicsDeviceInformation GraphicsDeviceInformation { get; }
+        /// <summary>当前图形设置（可在事件里改写其 <see cref="GraphicsDeviceSetting.PresentationParameters"/>）。</summary>
+        public GraphicsDeviceSetting GraphicsDeviceSetting { get; }
     }
 }
