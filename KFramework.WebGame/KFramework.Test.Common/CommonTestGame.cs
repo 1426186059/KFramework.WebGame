@@ -14,29 +14,25 @@ namespace KFramework.Test.Common
     public sealed class CommonTestGame : Game
     {
         /// <summary>
-        /// WebGL2 画布是否开抗锯齿（对应 <see cref="GraphicsDeviceSetting.Antialias"/>）。
+        /// WebGL2 画布是否开抗锯齿（对应 <see cref="EngineInitSetting.Antialias"/>）。
         /// 它只能在创建上下文时决定，运行时改不了 ——
         /// 想对比抗锯齿开 / 关，改这里的值重新运行即可。
         /// </summary>
         private const bool Antialias = true;
 
-        /// <summary>
-        /// 图形设备管理器（MonoGame 的标准用法：每个 Game 在构造函数里创建一个并持有它）。
-        /// </summary>
-        public GraphicsDeviceSetting Graphics { get; }
-
-        public CommonTestGame() : base(GraphicsBackendKind.WebGL20, "#game")
+        private static readonly EngineInitSetting InitSetting = new EngineInitSetting
         {
-            ClearColor = new Color(10, 12, 20);
-            IsFixedTimeStep = false;
+            Backend = GraphicsBackendKind.WebGL20,
+            CanvasSelector = "#game",
+            Antialias = Antialias,
+        };
 
-            Graphics = new GraphicsDeviceSetting
-            {
-                Antialias = Antialias,
-                PreferredBackBufferFormat = SurfaceFormat.Color,
-                PreferredDepthStencilFormat = DepthFormat.Depth24,
-            };
-            Graphics.Apply();
+        public CommonTestGame() : base(InitSetting)
+        {
+            EngineRuntimeSetting.ClearColor = new Color(10, 12, 20);
+            EngineRuntimeSetting.IsFixedTimeStep = false;
+            EngineRuntimeSetting.PreferredBackBufferFormat = SurfaceFormat.Color;
+            EngineRuntimeSetting.PreferredDepthStencilFormat = DepthFormat.Depth24;
 
             // 设备就绪回调：MonoGame 里通常在这里做与设备绑定的初始化（例如重建 RenderTarget、恢复纹理）。
             DeviceCreated += static (sender, _) =>
@@ -48,7 +44,7 @@ namespace KFramework.Test.Common
             // 创建设备前的最后一次改参数机会（例如按设备能力调整 PresentInterval / 后备缓冲格式）。
             PreparingDeviceSettings += static (_, args) =>
             {
-                args.GraphicsDeviceSetting.PresentationParameters.RenderTargetUsage = RenderTargetUsage.DiscardContents;
+                args.RuntimeSetting.PresentationParameters.RenderTargetUsage = RenderTargetUsage.DiscardContents;
             };
 
             // 组件式接入 MonoGameExtend：输入（自动激活键鼠/触摸）、KTime、场景树、

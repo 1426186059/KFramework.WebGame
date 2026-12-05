@@ -13,7 +13,7 @@ namespace WebGame.Mir2.MonoGame.Client
     /// </summary>
     public sealed class MirGame : Game
     {
-        public MirGame() : base(GraphicsBackendKind.WebGL20, "#game", antialias: false)
+        public MirGame() : base(GraphicsBackendKind.WebGL20, "#game")
         {
             IsFixedTimeStep = false;
             Components.Add(new KEngineComponent(this));

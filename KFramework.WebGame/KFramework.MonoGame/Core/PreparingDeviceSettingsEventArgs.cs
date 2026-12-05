@@ -8,13 +8,13 @@ namespace KFramework.MonoGame
         /// <summary>
         /// 创建事件实例。
         /// </summary>
-        /// <param name="graphicsDeviceSetting">当前图形设置（可在事件里改写）。</param>
-        public PreparingDeviceSettingsEventArgs(GraphicsDeviceSetting graphicsDeviceSetting)
+        /// <param name="runtimeSetting">当前运行期设置（可在事件里改写）。</param>
+        public PreparingDeviceSettingsEventArgs(EngineRuntimeSetting runtimeSetting)
         {
-            GraphicsDeviceSetting = graphicsDeviceSetting;
+            RuntimeSetting = runtimeSetting;
         }
 
-        /// <summary>当前图形设置（可在事件里改写其 <see cref="GraphicsDeviceSetting.PresentationParameters"/>）。</summary>
-        public GraphicsDeviceSetting GraphicsDeviceSetting { get; }
+        /// <summary>当前运行期设置（可在事件里改写其 <see cref="EngineRuntimeSetting.PresentationParameters"/>）。</summary>
+        public EngineRuntimeSetting RuntimeSetting { get; }
     }
 }

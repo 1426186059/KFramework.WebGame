@@ -17,27 +17,22 @@ namespace KFramework.Test.WebGPU
     /// </summary>
     public sealed class WebGpuTestGame : Game
     {
-        /// <summary>
-        /// 图形设备设置：<see cref="GraphicsDeviceSetting.Apply"/> 把本设置登记给 Game，
-        /// 设备创建后由 Game 按其中的呈现参数配置画布。构造完立刻 Apply，不放到 Initialize。
-        /// </summary>
-        private readonly GraphicsDeviceSetting _graphics;
-
-        public WebGpuTestGame() : base(GraphicsBackendKind.WebGPU, "#game")
+        // Antialias 是【画布】的抗锯齿开关，属于启动期设置，只能在建上下文时定死。
+        // 当前用 false：WebGPU 下画布一旦开抗锯齿（带多重采样 + 解析目标），切回画布时用 load 续画就保不住内容
+        // （"测试来回切"会丢掉切换前画的东西）。这是验证该问题的临时设置。
+        private static readonly EngineInitSetting InitSetting = new EngineInitSetting
         {
-            ClearColor = new Color(10, 12, 20);
-            IsFixedTimeStep = false;
+            Backend = GraphicsBackendKind.WebGPU,
+            CanvasSelector = "#game",
+            Antialias = false,
+        };
 
-            // Antialias 是【画布】的抗锯齿开关（离屏 RT 的多重采样由各自 MultiSampleCount 决定，与此无关）。
-            // 当前用 false：WebGPU 下画布一旦开抗锯齿（带多重采样 + 解析目标），切回画布时用 load 续画就保不住内容
-            // （"测试来回切"会丢掉切换前画的东西）。这是验证该问题的临时设置。
-            _graphics = new GraphicsDeviceSetting
-            {
-                Antialias = false,
-                PreferredBackBufferFormat = SurfaceFormat.Color,
-                PreferredDepthStencilFormat = DepthFormat.Depth24,
-            };
-            _graphics.Apply();
+        public WebGpuTestGame() : base(InitSetting)
+        {
+            EngineRuntimeSetting.ClearColor = new Color(10, 12, 20);
+            EngineRuntimeSetting.IsFixedTimeStep = false;
+            EngineRuntimeSetting.PreferredBackBufferFormat = SurfaceFormat.Color;
+            EngineRuntimeSetting.PreferredDepthStencilFormat = DepthFormat.Depth24;
 
             // 组件式接入 MonoGameExtend：输入、KTime、场景树、KTween / KTimer 等全由它每帧驱动，
             // 本类不再重写 Draw 转发。键盘保持默认的 window 全局捕获（而非画布）：画布监听要求画布处于焦点，

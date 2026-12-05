@@ -9,9 +9,16 @@ namespace KFramework.Editor
     /// </summary>
     public sealed class EditorGame : Game
     {
-        public EditorGame() : base(GraphicsBackendKind.WebGL20)
+        private static readonly EngineInitSetting InitSetting = new EngineInitSetting
         {
-            ClearColor = new Color(20, 22, 30);
+            Backend = GraphicsBackendKind.WebGL20,
+            CanvasSelector = "#game",
+        };
+
+        public EditorGame() : base(InitSetting)
+        {
+            EngineRuntimeSetting.ClearColor = new Color(20, 22, 30);
+
             Components.Add(new KEngineComponent(this));   // 接入引擎（输入/时间/场景树）
         }
 

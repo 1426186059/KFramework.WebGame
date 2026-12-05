@@ -17,10 +17,16 @@ namespace KFramework.Test.Canvas2D
     /// </summary>
     public sealed class Canvas2DTestGame : Game
     {
-        public Canvas2DTestGame() : base(GraphicsBackendKind.Canvas2D, "#game")
+        private static readonly EngineInitSetting InitSetting = new EngineInitSetting
         {
-            ClearColor = new Color(10, 12, 20);
-            IsFixedTimeStep = false;
+            Backend = GraphicsBackendKind.Canvas2D,
+            CanvasSelector = "#game",
+        };
+
+        public Canvas2DTestGame() : base(InitSetting)
+        {
+            EngineRuntimeSetting.ClearColor = new Color(10, 12, 20);
+            EngineRuntimeSetting.IsFixedTimeStep = false;
 
             // 组件式接入 MonoGameExtend：输入、KTime、场景树、KTween / KTimer 等全由它每帧驱动。
             // 键盘绑到画布：页面里有输入框时不会误收游戏键（画布会自行聚焦并在 pointerdown 时重新聚焦）。

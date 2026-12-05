@@ -3,7 +3,7 @@ using System;
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// 固定步长累加器 —— 用来替代 MonoGame 已废弃的 <see cref="Game.IsFixedTimeStep"/> 固定步进逻辑。
+    /// 固定步长累加器 —— 用来替代 <see cref="EngineRuntimeSetting.IsFixedTimeStep"/> 的固定步进逻辑。
     /// 引擎主循环现在走可变 dt（由 requestAnimationFrame 锁帧），需要稳定的定步长（物理、网络同步等）
     /// 时，由各个模块自行持有一个 <see cref="FixedUpdteFunc"/> 实例，在 Update 里每帧调用 <see cref="Update"/>。
     /// 它把可变帧率的渲染节奏解耦成恒定间隔的逻辑步进：回调收到的 dt 永远是 <see cref="FixedDeltaTime"/>，

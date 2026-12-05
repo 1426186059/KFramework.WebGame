@@ -10,13 +10,18 @@ namespace KFramework.Game.Template
     /// </summary>
     public sealed class GameTemplateGame : KFramework.MonoGame.Game
     {
+        private static readonly EngineInitSetting InitSetting = new EngineInitSetting
+        {
+            Backend = GraphicsBackendKind.WebGL20,
+            CanvasSelector = "#game",
+        };
+
         private Texture2D _white = null!;
 
-        public GameTemplateGame() : base(GraphicsBackendKind.WebGL20, "#game")
+        public GameTemplateGame() : base(InitSetting)
         {
-            // 每帧绘制前清屏色。
-            ClearColor = new Color(12, 14, 24);
-            IsFixedTimeStep = false;
+            EngineRuntimeSetting.ClearColor = new Color(12, 14, 24);
+            EngineRuntimeSetting.IsFixedTimeStep = false;
         }
 
         protected override Task LoadContentAsync()

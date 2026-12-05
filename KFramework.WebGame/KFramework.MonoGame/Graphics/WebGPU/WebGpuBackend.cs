@@ -220,7 +220,7 @@ namespace KFramework.MonoGame
             _hasTransform = true;
         }
 
-        /// <summary>收帧：结束渲染通道并提交命令缓冲。GraphicsDeviceSetting.EndDraw 会调用它。</summary>
+        /// <summary>收帧：结束渲染通道并提交命令缓冲。GraphicsDevice.EndFrame 会调用它。</summary>
         public void EndFrame()
         {
             if (!_frameActive) return;

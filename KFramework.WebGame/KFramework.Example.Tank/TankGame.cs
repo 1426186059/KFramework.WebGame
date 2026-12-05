@@ -11,7 +11,13 @@ namespace KFramework.Example.Tank
     /// </summary>
     public sealed class TankGame : Game
     {
-        public TankGame() : base(GraphicsBackendKind.WebGL20)
+        private static readonly EngineInitSetting InitSetting = new EngineInitSetting
+        {
+            Backend = GraphicsBackendKind.WebGL20,
+            CanvasSelector = "#game",
+        };
+
+        public TankGame() : base(InitSetting)
         {
             // 挂上即接管：KInputMgr（并自动激活键鼠/触摸）→ KTime → 场景树 → 树上所有系统（KTween / KTimer / UI）。
             // 组件在首次真正运行时才初始化，因此这里写在构造函数里是安全的（那时设备还没建）。

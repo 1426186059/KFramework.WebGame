@@ -8,10 +8,16 @@ namespace KFramework.Example.Mario
     /// </summary>
     public sealed class MarioGame : Game
     {
-        public MarioGame() : base(GraphicsBackendKind.WebGL20)
+        private static readonly EngineInitSetting InitSetting = new EngineInitSetting
         {
-            // 原来的 Draw 里额外 Clear(CornflowerBlue)；引擎每帧已按 ClearColor 清屏，等价改成这里设置。
-            ClearColor = Color.CornflowerBlue;
+            Backend = GraphicsBackendKind.WebGL20,
+            CanvasSelector = "#game",
+        };
+
+        public MarioGame() : base(InitSetting)
+        {
+            // 原来的 Draw 里额外 Clear(CornflowerBlue)；引擎每帧已按 ClearColor 清屏。
+            EngineRuntimeSetting.ClearColor = Color.CornflowerBlue;
 
             Components.Add(new KEngineComponent(this));
         }

@@ -48,9 +48,6 @@ namespace KFramework.MonoGame
 
         public GameWindow Window { get; private set; }
 
-        /// <summary>内部默认图形设置；上层通过 ApplyGraphicsSettings 传入自己的实例覆盖，不直接暴露本字段。</summary>
-        private readonly GraphicsDeviceSetting _defaultGraphicsSettings = new();
-
         /// <summary>创建了 <see cref="GraphicsDevice"/> 后触发。</summary>
         public event EventHandler<EventArgs>? DeviceCreated;
 
@@ -61,48 +58,34 @@ namespace KFramework.MonoGame
         public event EventHandler<PreparingDeviceSettingsEventArgs>? PreparingDeviceSettings;
 
         private bool _deviceCreatedRaised;
-        private GraphicsDeviceSetting? _pendingGraphicsSettings;
+
+        /// <summary>启动期设置（后端 / 画布 / 抗锯齿）：构造时定下，之后只读。</summary>
+        public EngineInitSetting EngineInitSetting { get;}
+
+        /// <summary>
+        /// 运行期设置（呈现参数 / 清屏色 / 时间步等）：Game 持有唯一实例，游戏中可直接改它的属性，
+        /// 每帧的 TickFrame 读的就是它，改动立即生效。
+        /// </summary>
+        public EngineRuntimeSetting EngineRuntimeSetting { get; protected set; } = new();
 
         public GameComponentCollection Components { get; }
 
         /// <summary>
-        /// 是否使用固定时间步长（经典 MonoGame 行为）。
-        /// <list type="bullet">
-        /// <item><description>true：主循环按 <see cref="TargetElapsedTime"/> 恒定间隔跑 Update，攒够一个间隔跑一次（可一帧多次），
-        /// 不足一个间隔则跳过本帧渲染——Draw 被压到固定率，渲染与逻辑天然同频，因此无需渲染插值。</description></item>
-        /// <item><description>false（本引擎默认，推荐用于 Web）：每渲染帧跑一次 Update，dt 用两次 rAF 的真实间隔（可变 dt）。
-        /// 需要“稳定步长的物理”时在 Update 里用 <see cref="FixedUpdteFunc"/> 自行固定步进，
-        /// 并可用其 <see cref="FixedUpdteFunc.InterpolationAlpha"/> 做渲染插值消除高刷屏抖动。</description></item>
-        /// </list>
-        /// 注：本引擎默认 false，与 MonoGame 默认 true 不同——Web 上更推荐“可变 dt + FixedUpdteFunc”的组合。
-        /// </summary>
-        public bool IsFixedTimeStep { get; set; } = true;
-
-        /// <summary>固定步长模式下单次 Update 的间隔（默认 1/60 秒）。仅当 <see cref="IsFixedTimeStep"/> 为 true 时生效。</summary>
-        public TimeSpan TargetElapsedTime { get; set; } = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60);
-
-        /// <summary>每帧绘制前的清屏色。</summary>
-        public Color ClearColor { get; set; } = new Color(12, 14, 24);
-
-        /// <summary>
         /// 创建游戏宿主（设备不在构造里建，照 MonoGame 在 Run 进入 Initialize 之前建）。
+        /// 后端 / 画布 / 抗锯齿这类"建上下文时定死、之后改不了"的参数由 <paramref name="initSetting"/> 一次给全；
+        /// 不传则用 <see cref="EngineInitSetting.Default"/>。
         /// </summary>
-        /// <param name="backend">
-        /// 渲染后端。<see cref="GraphicsBackendKind.WebGPU"/> 的设备是<b>异步</b>创建的
-        /// （requestAdapter / requestDevice），必须由 <see cref="RunAsync"/> 在进入 Initialize 之前 await；
-        /// WebGL 2.0 / Canvas2D 则同步创建。
-        /// </param>
-        /// <param name="canvasSelector">画布选择器或 DOM id（页面里没有时引擎自动建一块全屏画布）。</param>
-        protected Game(GraphicsBackendKind backend, string canvasSelector = "#game")
+        protected Game(EngineInitSetting? initSetting = null)
         {
             if (Current != null)
             {
                 throw new InvalidOperationException("Game.Current 已存在，不能重复创建 Game 实例。");
             }
 
+            EngineInitSetting = initSetting ?? global::KFramework.MonoGame.EngineInitSetting.Default;
             Current = this;
-            HTML_Canvas.Current = new HTML_Canvas(canvasSelector);
-            _backendKind = backend;
+            HTML_Canvas.Current = new HTML_Canvas(EngineInitSetting.CanvasSelector);
+            _backendKind = EngineInitSetting.Backend;
             Components = new GameComponentCollection();
         }
 
@@ -113,52 +96,45 @@ namespace KFramework.MonoGame
         /// WebGPU 走 <see cref="GraphicsDevice.CreateAsync(GraphicsBackendKind, bool, bool)"/>（不支持时回落 WebGL 2.0），
         /// WebGL 2.0 / Canvas2D 走同步构造（它们的初始化本来就是同步的）。
         /// <para>
-        /// 画布抗锯齿开关（<see cref="GraphicsDeviceSetting.Antialias"/>）从上层登记的设置读取 ——
-        /// 上层在构造函数里 new 完设置就立刻 <see cref="GraphicsDeviceSetting.Apply"/>，那时设备还没建好，
-        /// 设置先存在 <see cref="_pendingGraphicsSettings"/>；这里创建上下文时正好取到。
+        /// 画布抗锯齿开关来自启动期不可变的 <see cref="EngineInitSetting.Antialias"/>：它只能在建上下文时定死；
+        /// 运行期可变的呈现参数由 <see cref="EngineRuntimeSetting"/> 持有，这里建完设备立即应用一次。
         /// </para>
         /// </summary>
         private async Task CreateDeviceAsync()
         {
-            GraphicsDeviceSetting settings = _pendingGraphicsSettings ?? _defaultGraphicsSettings;
+            bool antialias = EngineInitSetting.Antialias;
             GraphicsDevice = _backendKind switch
             {
-                GraphicsBackendKind.WebGPU => await GraphicsDevice.CreateAsync(settings.Antialias, preferWebGpu: true),
-                GraphicsBackendKind.Canvas2D => new GraphicsDevice(settings.Antialias, GraphicsBackendKind.Canvas2D),
-                _ => new GraphicsDevice(settings.Antialias),
+                GraphicsBackendKind.WebGPU => await GraphicsDevice.CreateAsync(antialias, preferWebGpu: true),
+                GraphicsBackendKind.Canvas2D => new GraphicsDevice(antialias, GraphicsBackendKind.Canvas2D),
+                _ => new GraphicsDevice(antialias),
             };
             Window = new GameWindow(GraphicsDevice);
 
             // 唯一的那把批：在设备就绪处建立，于是 Initialize / LoadContent 里就能直接取用。
             SpriteBatch = new SpriteBatch(GraphicsDevice);
 
-            // 上层在构造函数里 new 完设置就调用 ApplyGraphicsSettings，此时设备还没建好；
-            // 这里设备终于就绪，立即把登记下来的设置真正应用到设备。
-            ApplyGraphicsSettingsCore(settings);
+            ApplyGraphicsSettingsCore();
         }
 
         /// <summary>
-        /// 登记并应用上层传入的 <paramref name="settings"/>。
-        /// 设备尚未创建时只登记，等设备就绪后由 <see cref="CreateDeviceAsync"/> 立即应用。
+        /// 把 <see cref="EngineRuntimeSetting"/> 当前值重新应用到设备。
+        /// 改了呈现参数（格式 / 深度 / 限帧等）后调它生效；设备尚未建好时调用会直接返回，建完设备会自动应用一次。
         /// 可重复调用；<see cref="DeviceCreated"/> 只触发一次。
         /// </summary>
-        public void ApplyGraphicsSettings(GraphicsDeviceSetting settings)
+        public void ApplyGraphicsSettings()
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            if (settings is null)
-                throw new ArgumentNullException(nameof(settings));
-
-            _pendingGraphicsSettings = settings;
             if (GraphicsDevice is null)
                 return;
 
-            ApplyGraphicsSettingsCore(settings);
+            ApplyGraphicsSettingsCore();
         }
 
-        private void ApplyGraphicsSettingsCore(GraphicsDeviceSetting settings)
+        private void ApplyGraphicsSettingsCore()
         {
-            PresentationParameters presentationParameters = settings.PresentationParameters
-                ?? throw new InvalidOperationException("GraphicsDeviceSetting.PresentationParameters 不能为 null。");
+            PresentationParameters presentationParameters = EngineRuntimeSetting.PresentationParameters
+                ?? throw new InvalidOperationException("EngineRuntimeSetting.PresentationParameters 不能为 null。");
 
             // Web 的后备缓冲尺寸完全由画布决定，不接受上层"期望分辨率"覆盖。
             int width;
@@ -181,8 +157,8 @@ namespace KFramework.MonoGame
 
             if (PreparingDeviceSettings is not null)
             {
-                PreparingDeviceSettings(this, new PreparingDeviceSettingsEventArgs(settings));
-                presentationParameters = settings.PresentationParameters
+                PreparingDeviceSettings(this, new PreparingDeviceSettingsEventArgs(EngineRuntimeSetting));
+                presentationParameters = EngineRuntimeSetting.PresentationParameters
                     ?? throw new InvalidOperationException("PreparingDeviceSettings 不能把 PresentationParameters 设为 null。");
             }
 
@@ -291,16 +267,17 @@ namespace KFramework.MonoGame
             {
                 // 画布尺寸【不再每帧查】：原先这里每帧调 SyncCanvasSize()（内含一次跨界获取），
                 // 现在由 input_window_event 在尺寸真变化时上报，经 Input_GameFrameData.CanvasResized
-                // 事件回调到 OnCanvasResized 应用。初始化与手动改尺寸时仍会同步一次，见 GraphicsDeviceSetting。
+                // 事件回调到 OnCanvasResized 应用。初始化与手动改尺寸时仍会同步一次，见 EngineRuntimeSetting。
 
                 double elapsed = _lastTimestamp < 0 ? 0d : (timestampMs - _lastTimestamp) / 1000d;
                 _lastTimestamp = timestampMs;
                 if (elapsed < 0d) elapsed = 0d;
 
-                double target = TargetElapsedTime.TotalSeconds;
+                EngineRuntimeSetting runtime = EngineRuntimeSetting;
+                double target = runtime.TargetElapsedTime.TotalSeconds;
                 if (target <= 0d) target = 1d / 60d;
 
-                if (IsFixedTimeStep)
+                if (runtime.IsFixedTimeStep)
                 {
                     // 经典 MonoGame 固定步长：累加真实间隔，攒够一个 target 就跑一次 Update（可一帧多次）。
                     _accumulator += elapsed;
@@ -324,7 +301,7 @@ namespace KFramework.MonoGame
                     if (steps == 0) return;
 
                     var drawElapsed = TimeSpan.FromSeconds(target * steps);
-                    GraphicsDevice.Clear(ClearColor);
+                    GraphicsDevice.Clear(runtime.ClearColor);
                     var drawTime = new GameTime(_totalGameTime, drawElapsed);
                     Components.Draw(drawTime);
                     Draw(drawTime);
@@ -341,7 +318,7 @@ namespace KFramework.MonoGame
                     Update(frameTime);
                     Input.LateUpdate();
 
-                    GraphicsDevice.Clear(ClearColor);
+                    GraphicsDevice.Clear(runtime.ClearColor);
                     Components.Draw(frameTime);
                     Draw(frameTime);
 
