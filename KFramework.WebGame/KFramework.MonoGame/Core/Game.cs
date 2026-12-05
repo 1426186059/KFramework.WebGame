@@ -65,11 +65,10 @@ namespace KFramework.MonoGame
             {
                 try
                 {
-                    // 照 MonoGame 的 DoInitialize：进入用户 Initialize 之前先建好设备并让管理器接管，
-                    // 这样用户在 Initialize / LoadContent 里就能拿到 GraphicsDevice 与已应用的呈现参数。
-                    // 设备创建（含 WebGPU 的异步取设备）在 Game 内部完成，不再由外部先建好再注入。
                     if (GraphicsDevice == null)
+                    {
                         await CreateDeviceAsync();
+                    }
 
                     JSBind_GameUpdate.Current = this;
                     Input_GameFrameData.WindowSizeChanged += OnWindowSizeChanged;
