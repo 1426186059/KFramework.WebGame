@@ -20,14 +20,15 @@ namespace KFramework.MonoGame
             int stride,
             int offset)
         {
-            int _jsHandle_location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
-            if (_jsHandle_location <= 0)
+            //这里返回的不是 js handle 而是 数字 int
+            int _location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
+            if (_location < 0)
             {
                 return;
             }
 
-            JSBind_WEBGL20.EnableVertexAttribArray(_jsHandle_location);
-            JSBind_WEBGL20.VertexAttribPointer(_jsHandle_location, size, type, normalized, stride, offset);
+            JSBind_WEBGL20.EnableVertexAttribArray(_location);
+            JSBind_WEBGL20.VertexAttribPointer(_location, size, type, normalized, stride, offset);
         }
     }
 }
