@@ -61,12 +61,5 @@ namespace KFramework.MonoGame
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 URP 批量绘制。");
         }
-
-        public virtual void Dispose()
-        {
-            if(isDisposed) return;
-            isDisposed = true;
-            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
-        }
     }
 }

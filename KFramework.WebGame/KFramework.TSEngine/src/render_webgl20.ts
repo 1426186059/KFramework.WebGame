@@ -324,6 +324,11 @@ export function createVertexArray(): number {
     const vao = gpu().createVertexArray();
     return vao ? webglVaoHandles.create(vao) : 0;
 }
+export function deleteVertexArray(vao: number): void {
+    const v = webglVaoHandles.get(vao);
+    if (v) gpu().deleteVertexArray(v);
+    webglVaoHandles.delete(vao);
+}
 export function bindVertexArray(vao: number): void { gpu().bindVertexArray(webglVaoHandles.get(vao)); }
 export function enableVertexAttribArray(index: number): void { gpu().enableVertexAttribArray(index); }
 export function vertexAttribPointer(

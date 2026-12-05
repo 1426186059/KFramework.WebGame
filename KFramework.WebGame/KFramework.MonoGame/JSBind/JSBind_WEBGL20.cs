@@ -331,6 +331,10 @@ namespace KFramework.MonoGame
         [JSImport("createVertexArray", "render_webgl20")]
         public static partial int CreateVertexArray();
 
+        /// <summary>删除 VAO（连同 handle map 里的映射一起清理）。</summary>
+        [JSImport("deleteVertexArray", "render_webgl20")]
+        public static partial void DeleteVertexArray(int vao);
+
         /// <summary>绑定 VAO（一次保存所有顶点状态）。</summary>
         [JSImport("bindVertexArray", "render_webgl20")]
         public static partial void BindVertexArray(int vao);

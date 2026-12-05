@@ -25,5 +25,12 @@ namespace KFramework.MonoGame
         {
 
         }
+
+        public virtual void Dispose()
+        {
+            if (isDisposed) return;
+            isDisposed = true;
+            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
+        }
     }
 }

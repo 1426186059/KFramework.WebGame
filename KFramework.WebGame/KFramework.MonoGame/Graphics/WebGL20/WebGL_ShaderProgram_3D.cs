@@ -113,6 +113,7 @@ namespace KFramework.MonoGame
         {
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_vertexBuffer);
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
+            JSBind_WEBGL20.DeleteVertexArray(_jsHandle_vertexArray);
             base.Dispose();
         }
     }

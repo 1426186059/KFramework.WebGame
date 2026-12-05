@@ -350,6 +350,7 @@ void main()
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_perDrawBuffer);
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_materialBuffer);
+            JSBind_WEBGL20.DeleteVertexArray(_jsHandle_vertexArray);
             JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
         }
     }
