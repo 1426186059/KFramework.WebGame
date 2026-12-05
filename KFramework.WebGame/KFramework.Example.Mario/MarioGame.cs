@@ -18,6 +18,7 @@ namespace KFramework.Example.Mario
         {
             // 原来的 Draw 里额外 Clear(CornflowerBlue)；引擎每帧已按 ClearColor 清屏。
             EngineRuntimeSetting.ClearColor = Color.CornflowerBlue;
+            EngineRuntimeSetting.Apply();
 
             Components.Add(new KEngineComponent(this));
         }
