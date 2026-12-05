@@ -11,15 +11,9 @@ namespace KFramework.MonoGame
     {
         private WebGL_ShaderProgram_2D_Default _default2D = null!;
 
-        // —— 3D 网格绘制路径（与 2D 精灵批次完全隔离，自带 MVP 顶点着色器 + 深度缓冲）——
+        // —— 3D 网格绘制路径（与 2D 精灵批次完全隔离；VAO / 缓冲 / 属性由 Shader 自己持有）——
         private WebGL_ShaderProgram_3D _mesh3D = null!;
-        private int _jsHandle_meshVertexBuffer;
-        private int _jsHandle_meshIndexBuffer;
-        private int _jsHandle_meshVertexArray;
         private readonly byte[] _meshMatrixBuffer = new byte[16 * sizeof(float)];
-
-        private const int MeshVertexBufferCapacity = 64 * 1024 * VertexPositionColorTexture.SizeInBytes;
-        private const int MeshIndexBufferCapacity = 128 * 1024 * sizeof(ushort);
 
         /// <summary>
         /// 创建并链接一个 GLSL program：编译顶点/片元 → 附加 → 链接 → 校验 → 释放中间 shader。
@@ -133,14 +127,6 @@ namespace KFramework.MonoGame
         }
 
 
-        private void Bind3DMeshAttributes()
-        {
-            int stride = VertexPositionColorTexture.SizeInBytes;
-            BindVertexAttribute(_mesh3D.ProgramHandle, "aPosition", 4, JSBind_WEBGL20.FLOAT, false, stride, 0);
-            BindVertexAttribute(_mesh3D.ProgramHandle, "aColor", 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16);
-            BindVertexAttribute(_mesh3D.ProgramHandle, "aTexCoord", 2, JSBind_WEBGL20.FLOAT, false, stride, 20);
-        }
-
         /// <summary>
         /// 硬件深度缓冲下的 3D 网格绘制：上传顶点（position + 逐顶点 color + uv）与索引，
         /// 按 <paramref name="mvp"/> 投影并启用深度测试。与 2D 精灵批次完全隔离（独立程序 / 缓冲 / VAO）。
@@ -149,10 +135,10 @@ namespace KFramework.MonoGame
         public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
         {
             if (vertices == null || vertices.Length == 0 || indices == null || indices.Length == 0) return;
-            if (vertices.Length * VertexPositionColorTexture.SizeInBytes > MeshVertexBufferCapacity)
-                throw new InvalidOperationException($"[webgl20] 3D 顶点超出容量（上限 {MeshVertexBufferCapacity / VertexPositionColorTexture.SizeInBytes} 个）。");
-            if (indices.Length > MeshIndexBufferCapacity / sizeof(ushort))
-                throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {MeshIndexBufferCapacity / sizeof(ushort)} 个）。");
+            if (vertices.Length * VertexPositionColorTexture.SizeInBytes > WebGL_ShaderProgram_3D.MeshVertexBufferCapacity)
+                throw new InvalidOperationException($"[webgl20] 3D 顶点超出容量（上限 {WebGL_ShaderProgram_3D.MeshVertexBufferCapacity / VertexPositionColorTexture.SizeInBytes} 个）。");
+            if (indices.Length > WebGL_ShaderProgram_3D.MeshIndexBufferCapacity / sizeof(ushort))
+                throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {WebGL_ShaderProgram_3D.MeshIndexBufferCapacity / sizeof(ushort)} 个）。");
 
             JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
@@ -165,10 +151,10 @@ namespace KFramework.MonoGame
             if (_mesh3D._jsHandle_textureLocation != 0)
                 JSBind_WEBGL20.Uniform1i(_mesh3D._jsHandle_textureLocation, 0);
 
-            JSBind_WEBGL20.BindVertexArray(_jsHandle_meshVertexArray);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_meshVertexBuffer);
+            JSBind_WEBGL20.BindVertexArray(_mesh3D.VertexArrayHandle);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _mesh3D.VertexBufferHandle);
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(vertices.AsSpan()));
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_meshIndexBuffer);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _mesh3D.IndexBufferHandle);
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
             JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, indices.Length, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
         }

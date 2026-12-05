@@ -77,10 +77,11 @@ void main()
     fragColor = texture(_MainTex, vTexCoord) * vColor;
 }";
 
-        private readonly int _jsHandle_vertexArray;
-        private readonly int _jsHandle_quadBuffer;
-        private readonly int _jsHandle_indexBuffer;
-        private readonly int _jsHandle_instanceBuffer;
+        // 在 CreateVAOLayout() 里赋值（非构造函数体），所以不能 readonly。
+        private int _jsHandle_vertexArray;
+        private int _jsHandle_quadBuffer;
+        private int _jsHandle_indexBuffer;
+        private int _jsHandle_instanceBuffer;
 
         private readonly int _jsHandle_projectionLocation;
         private readonly int _jsHandle_textureLocation;
@@ -98,6 +99,20 @@ void main()
             _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
             _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
 
+            CreateVAOLayout();
+        }
+
+        /// <summary>
+        /// 创建并配置本程序自己的 VAO 布局：单位四边形顶点缓冲、索引缓冲、逐实例缓冲，
+        /// 以及逐顶点属性（aQuadPos / aQuadUv，divisor=0）与逐实例属性（divisor=1）。
+        /// <para>
+        /// 顺序约束（与 <see cref="WebGL_ShaderProgram_2D_Full.CreateVAOLayout"/> 相同）：
+        /// 1. 先 CreateVertexArray + BindVertexArray，ELEMENT_ARRAY_BUFFER 与属性配置才会记进自己的 VAO（不是默认 VAO）。
+        /// 2. vertexAttribPointer（BindVertexAttribute）必须在 ARRAY_BUFFER 绑定之后，才会捕获到正确的缓冲。
+        /// </para>
+        /// </summary>
+        protected override void CreateVAOLayout()
+        {
             _jsHandle_quadBuffer = JSBind_WEBGL20.CreateBuffer();
             _jsHandle_indexBuffer = JSBind_WEBGL20.CreateBuffer();
             _jsHandle_instanceBuffer = JSBind_WEBGL20.CreateBuffer();

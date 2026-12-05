@@ -100,11 +100,12 @@ void main()
     fragColor = texture(_MainTex, vTexCoord) * vColor * uColorScale;
 }";
 
-        private readonly int _jsHandle_vertexArray;
-        private readonly int _jsHandle_quadBuffer;
-        private readonly int _jsHandle_indexBuffer;
-        private readonly int _jsHandle_perDrawBuffer;
-        private readonly int _jsHandle_materialBuffer;
+        // 在 CreateVAOLayout() 里赋值（非构造函数体），所以不能 readonly。
+        private int _jsHandle_vertexArray;
+        private int _jsHandle_quadBuffer;
+        private int _jsHandle_indexBuffer;
+        private int _jsHandle_perDrawBuffer;
+        private int _jsHandle_materialBuffer;
 
         private readonly int _jsHandle_projectionLocation;
         private readonly int _jsHandle_textureLocation;
@@ -152,6 +153,24 @@ void main()
             _materialSize = AlignUp(MaterialBlockBytes, alignment);
             _staging = new byte[Capacity * _stride];
 
+            CreateVAOLayout();
+
+            // 打一条诊断日志：UBO 的绑定点与对齐要求（出问题时这是第一手线索）。
+            PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={perDrawBlock}@{PerDrawBindingPoint} " +
+                          $"perMaterial={perMaterialBlock}@{PerMaterialBindingPoint} | " +
+                          $"offsetAlignment={alignment} → 每条记录占位 {_stride} 字节（数据 {UrpDrawData.SizeInBytes} 字节）| capacity={Capacity}");
+        }
+
+        /// <summary>
+        /// 创建并配置本程序自己的 VAO 布局：单位四边形顶点缓冲、索引缓冲、逐物体/逐材质 UBO，以及 aQuadPos / aQuadUv 属性。
+        /// <para>
+        /// 顺序约束（与 <see cref="WebGL_ShaderProgram_2D_Full.CreateVAOLayout"/> 相同）：
+        /// 1. 先 CreateVertexArray + BindVertexArray，ELEMENT_ARRAY_BUFFER 与属性配置才会记进自己的 VAO（不是默认 VAO）。
+        /// 2. vertexAttribPointer（BindVertexAttribute）必须在 ARRAY_BUFFER 绑定之后，才会捕获到正确的 quadBuffer。
+        /// </para>
+        /// </summary>
+        protected override void CreateVAOLayout()
+        {
             // ---- 缓冲：单位四边形（静态）、索引（静态）、逐物体常量（动态）、逐材质常量（很小）----
             _jsHandle_quadBuffer = JSBind_WEBGL20.CreateBuffer();
             _jsHandle_indexBuffer = JSBind_WEBGL20.CreateBuffer();
@@ -159,7 +178,6 @@ void main()
             _jsHandle_materialBuffer = JSBind_WEBGL20.CreateBuffer();
 
             _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
-
             JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
 
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_quadBuffer);
@@ -179,11 +197,6 @@ void main()
 
             // 收尾：解绑 VAO，避免污染其它绘制。
             JSBind_WEBGL20.BindVertexArray(0);
-
-            // 打一条诊断日志：UBO 的绑定点与对齐要求（出问题时这是第一手线索）。
-            PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={perDrawBlock}@{PerDrawBindingPoint} " +
-                          $"perMaterial={perMaterialBlock}@{PerMaterialBindingPoint} | " +
-                          $"offsetAlignment={alignment} → 每条记录占位 {_stride} 字节（数据 {UrpDrawData.SizeInBytes} 字节）| capacity={Capacity}");
         }
 
         private static int AlignUp(int value, int alignment)

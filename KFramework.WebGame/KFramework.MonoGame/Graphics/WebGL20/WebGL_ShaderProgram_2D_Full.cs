@@ -95,7 +95,7 @@ namespace KFramework.MonoGame
         /// ARRAY_BUFFER 本身是全局绑定、不属于 VAO，但为了让上面的捕获正确，仍在 VAO 绑定之后再绑它。
         /// </para>
         /// </summary>
-        private void CreateVAOLayout()
+        protected override void CreateVAOLayout()
         {
             // 先建 VAO 并绑定：接下来的 ELEMENT_ARRAY_BUFFER 绑定与属性配置才会记进它自己。
             _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
