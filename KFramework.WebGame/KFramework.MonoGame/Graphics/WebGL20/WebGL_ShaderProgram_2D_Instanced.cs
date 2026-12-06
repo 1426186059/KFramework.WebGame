@@ -145,26 +145,6 @@ void main()
             JSBind_WEBGL20.BindVertexArray(0);
         }
 
-        /// <summary>
-        /// 绑定 <c>mat4</c> 属性：GLSL 的矩阵属性占 4 个【连续】槽位（一列一个 vec4），
-        /// <c>GetAttribLocation</c> 返回的是第 0 列的槽位，故四列都要各自配指针与实例步长。
-        /// </summary>
-        private void BindMatrixAttribute(string name, int stride, int offset, int divisor)
-        {
-            int location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
-            if (location < 0) return;
-
-            for (int column = 0; column < 4; column++)
-            {
-                int slot = location + column;
-                int columnOffset = offset + column * 4 * sizeof(float);
-
-                JSBind_WEBGL20.EnableVertexAttribArray(slot);
-                JSBind_WEBGL20.VertexAttribPointer(slot, 4, JSBind_WEBGL20.FLOAT, false, stride, columnOffset);
-                JSBind_WEBGL20.VertexAttribDivisor(slot, divisor);
-            }
-        }
-
         /// <summary>单位四边形：4 个顶点（位置 0~1 + UV 0~1），顺序与索引配合。</summary>
         private static byte[] BuildUnitQuad()
         {
