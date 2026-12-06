@@ -134,10 +134,16 @@ namespace KFramework.MonoGame
 
             JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, start * VertexPositionColorTexture.SizeInBytes,
+            JSBind_WEBGL20.BufferSubData(
+                JSBind_WEBGL20.ARRAY_BUFFER, 
+                start * VertexPositionColorTexture.SizeInBytes,
                 System.Runtime.InteropServices.MemoryMarshal.AsBytes(vertices.AsSpan(start, vRun)));
-            JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, vRun / 4 * 6,
-                JSBind_WEBGL20.UNSIGNED_SHORT, (start / 4) * 6 * 2);
+
+            JSBind_WEBGL20.DrawElements(
+                JSBind_WEBGL20.TRIANGLES, 
+                vRun / 4 * 6,
+                JSBind_WEBGL20.UNSIGNED_SHORT, 
+                (start / 4) * 6 * 2);
         }
 
         private static byte[] BuildQuadIndices(int batchSize)

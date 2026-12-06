@@ -12,6 +12,11 @@ namespace KFramework.MonoGame
     /// </summary>
     internal abstract partial class WebGLShaderProgramBase
     {
+        protected static int AlignUp(int value, int alignment)
+        {
+            return alignment <= 1 ? value : (value + alignment - 1) / alignment * alignment;
+        }
+
         protected void BindVertexAttribute(
             string name,
             int size,

@@ -186,8 +186,8 @@ void main()
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildQuadIndices(), JSBind_WEBGL20.STATIC_DRAW);
 
-            BindVertexAttribute("aQuadPos", 2, QuadVertexBytes, 0);
-            BindVertexAttribute("aQuadUv", 2, QuadVertexBytes, 8);
+            BindVertexAttribute("aQuadPos", 2, JSBind_WEBGL20.FLOAT, false, QuadVertexBytes, 0);
+            BindVertexAttribute("aQuadUv", 2, JSBind_WEBGL20.FLOAT, false, QuadVertexBytes, 8);
 
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, Capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
@@ -197,23 +197,6 @@ void main()
 
             // 收尾：解绑 VAO，避免污染其它绘制。
             JSBind_WEBGL20.BindVertexArray(0);
-        }
-
-        private static int AlignUp(int value, int alignment)
-            => alignment <= 1 ? value : (value + alignment - 1) / alignment * alignment;
-
-        /// <summary>
-        /// 按名字取属性槽位并配置指针（着色器里没用到就跳过）。
-        /// 本类在构造时自己 CreateVertexArray()，配的是自己 VAO 里的 aQuadPos / aQuadUv，
-        /// 不复用 WebGl20Backend 的共享精灵 VAO；槽位按名字查出来，不依赖声明顺序。
-        /// </summary>
-        private void BindVertexAttribute(string name, int size, int stride, int offset)
-        {
-            int location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
-            if (location < 0) return;
-
-            JSBind_WEBGL20.EnableVertexAttribArray(location);
-            JSBind_WEBGL20.VertexAttribPointer(location, size, JSBind_WEBGL20.FLOAT, false, stride, offset);
         }
 
         /// <summary>单位四边形：4 个顶点（位置 0~1 + UV 0~1）。</summary>

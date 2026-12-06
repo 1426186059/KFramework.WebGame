@@ -38,18 +38,24 @@ namespace KFramework.MonoGame
         /// <summary>轴对齐（无旋转）：位置即 (x, y)，尺寸 (w, h)。</summary>
         public void Set(float x, float y, float w, float h, Color color, Vector2 texCoordTL, Vector2 texCoordBR, float depth)
         {
+            //方式 B：顶点按行（或列）依次排：
+
+            //左上角
             vertexTL.Position = new Vector4(x, y, 0f, 1f);
             vertexTL.Color = color;
             vertexTL.TexCoord = texCoordTL;
 
+            //右上角
             vertexTR.Position = new Vector4(x + w, y, 0f, 1f);
             vertexTR.Color = color;
             vertexTR.TexCoord = new Vector2(texCoordBR.X, texCoordTL.Y);
 
+            //左下角
             vertexBL.Position = new Vector4(x, y + h, 0f, 1f);
             vertexBL.Color = color;
             vertexBL.TexCoord = new Vector2(texCoordTL.X, texCoordBR.Y);
 
+            //右下角
             vertexBR.Position = new Vector4(x + w, y + h, 0f, 1f);
             vertexBR.Color = color;
             vertexBR.TexCoord = texCoordBR;
