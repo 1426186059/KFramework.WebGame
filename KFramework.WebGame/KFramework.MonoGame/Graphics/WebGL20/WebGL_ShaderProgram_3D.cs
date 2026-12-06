@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
@@ -44,22 +46,13 @@ namespace KFramework.MonoGame
             }
             """;
 
-        /// <summary>3D 网格顶点 / 索引缓冲容量，供后端上传前校验。</summary>
-        internal const int MeshVertexBufferCapacity = 64 * 1024 * VertexPositionColorTexture.SizeInBytes;
-        internal const int MeshIndexBufferCapacity = 128 * 1024 * sizeof(ushort);
+        /// <summary>3D 网格顶点 / 索引缓冲容量，上传前校验用。</summary>
+        private const int MeshVertexBufferCapacity = 64 * 1024 * VertexPositionColorTexture.SizeInBytes;
+        private const int MeshIndexBufferCapacity = 128 * 1024 * sizeof(ushort);
 
-        // 供后端 DrawPrimitives3D 绑定 / 上传用（后端不再另建 3D 缓冲）。
-        internal int VertexArrayHandle => _jsHandle_vertexArray;
-        internal int VertexBufferHandle => _jsHandle_vertexBuffer;
-        internal int IndexBufferHandle => _jsHandle_indexBuffer;
-
-        internal int ProgramHandle => _jsHandle_program;
-
-        internal readonly int _jsHandle_mvpLocation;
-        internal readonly int _jsHandle_textureLocation;
-        internal readonly int PositionLocation;
-        internal readonly int ColorLocation;
-        internal readonly int TexCoordLocation;
+        private readonly int _jsHandle_mvpLocation;
+        private readonly int _jsHandle_textureLocation;
+        private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
         // 在 CreateVAOLayout() 里赋值（非构造函数体），所以不能 readonly。
         private int _jsHandle_vertexArray;
@@ -71,9 +64,6 @@ namespace KFramework.MonoGame
         {
             _jsHandle_mvpLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uMVP");
             _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
-            PositionLocation = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, "aPosition");
-            ColorLocation = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, "aColor");
-            TexCoordLocation = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, "aTexCoord");
 
             CreateVAOLayout();
         }
@@ -107,6 +97,55 @@ namespace KFramework.MonoGame
 
             // 收尾：解绑 VAO，避免污染其它绘制。
             JSBind_WEBGL20.BindVertexArray(0);
+        }
+
+        /// <summary>
+        /// 硬件深度缓冲下的 3D 网格绘制：上传顶点（position + 逐顶点 color + uv）与索引，
+        /// 按 <paramref name="mvp"/> 投影并启用深度测试。与 2D 精灵批次完全隔离（独立程序 / 缓冲 / VAO）。
+        /// 绘制前上层必须已把 <c>DepthStencilState</c> 设为启用深度（如 <c>DepthStencilState.Default</c>）。
+        /// </summary>
+        internal void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
+        {
+            if (vertices == null || vertices.Length == 0 || indices == null || indices.Length == 0) return;
+            if (vertices.Length * VertexPositionColorTexture.SizeInBytes > MeshVertexBufferCapacity)
+                throw new InvalidOperationException($"[webgl20] 3D 顶点超出容量（上限 {MeshVertexBufferCapacity / VertexPositionColorTexture.SizeInBytes} 个）。");
+            if (indices.Length > MeshIndexBufferCapacity / sizeof(ushort))
+                throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {MeshIndexBufferCapacity / sizeof(ushort)} 个）。");
+
+            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
+            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
+            JSBind_WEBGL20.UseProgram(_jsHandle_program);
+            if (_jsHandle_mvpLocation != 0)
+            {
+                WriteMeshMatrix(mvp, _matrixBuffer);
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_mvpLocation, 0, _matrixBuffer);
+            }
+            if (_jsHandle_textureLocation != 0)
+                JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
+
+            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);
+            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(vertices.AsSpan()));
+            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
+            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
+            JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, indices.Length, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
+        }
+
+        private static void WriteMeshMatrix(in Matrix4x4 value, Span<byte> destination)
+        {
+            WriteSingle(destination, 0, value.M11); WriteSingle(destination, 1, value.M12);
+            WriteSingle(destination, 2, value.M13); WriteSingle(destination, 3, value.M14);
+            WriteSingle(destination, 4, value.M21); WriteSingle(destination, 5, value.M22);
+            WriteSingle(destination, 6, value.M23); WriteSingle(destination, 7, value.M24);
+            WriteSingle(destination, 8, value.M31); WriteSingle(destination, 9, value.M32);
+            WriteSingle(destination, 10, value.M33); WriteSingle(destination, 11, value.M34);
+            WriteSingle(destination, 12, value.M41); WriteSingle(destination, 13, value.M42);
+            WriteSingle(destination, 14, value.M43); WriteSingle(destination, 15, value.M44);
+        }
+
+        private static void WriteSingle(Span<byte> destination, int index, float value)
+        {
+            BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
         }
 
         public override void Dispose()

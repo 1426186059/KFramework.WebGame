@@ -1,6 +1,4 @@
-using System.Buffers.Binary;
 using System.Numerics;
-using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
@@ -13,7 +11,6 @@ namespace KFramework.MonoGame
 
         // —— 3D 网格绘制路径（与 2D 精灵批次完全隔离；VAO / 缓冲 / 属性由 Shader 自己持有）——
         private WebGL_ShaderProgram_3D _mesh3D = null!;
-        private readonly byte[] _meshMatrixBuffer = new byte[16 * sizeof(float)];
 
         /// <summary>
         /// 创建并链接一个 GLSL program：编译顶点/片元 → 附加 → 链接 → 校验 → 释放中间 shader。
@@ -114,54 +111,8 @@ namespace KFramework.MonoGame
             return new WebGL_ShaderProgram_2D_Instanced(fragmentSource, capacity);
         }
 
-        /// <summary>
-        /// 硬件深度缓冲下的 3D 网格绘制：上传顶点（position + 逐顶点 color + uv）与索引，
-        /// 按 <paramref name="mvp"/> 投影并启用深度测试。与 2D 精灵批次完全隔离（独立程序 / 缓冲 / VAO）。
-        /// 绘制前上层必须已把 <c>DepthStencilState</c> 设为启用深度（如 <c>DepthStencilState.Default</c>）。
-        /// </summary>
+        /// <summary>3D 网格绘制转发给 3D Shader：绘制实现与自有缓冲都在 Shader 内部。</summary>
         public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
-        {
-            if (vertices == null || vertices.Length == 0 || indices == null || indices.Length == 0) return;
-            if (vertices.Length * VertexPositionColorTexture.SizeInBytes > WebGL_ShaderProgram_3D.MeshVertexBufferCapacity)
-                throw new InvalidOperationException($"[webgl20] 3D 顶点超出容量（上限 {WebGL_ShaderProgram_3D.MeshVertexBufferCapacity / VertexPositionColorTexture.SizeInBytes} 个）。");
-            if (indices.Length > WebGL_ShaderProgram_3D.MeshIndexBufferCapacity / sizeof(ushort))
-                throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {WebGL_ShaderProgram_3D.MeshIndexBufferCapacity / sizeof(ushort)} 个）。");
-
-            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
-            JSBind_WEBGL20.UseProgram(_mesh3D.ProgramHandle);
-            if (_mesh3D._jsHandle_mvpLocation != 0)
-            {
-                WriteMeshMatrix(mvp, _meshMatrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_mesh3D._jsHandle_mvpLocation, 0, _meshMatrixBuffer);
-            }
-            if (_mesh3D._jsHandle_textureLocation != 0)
-                JSBind_WEBGL20.Uniform1i(_mesh3D._jsHandle_textureLocation, 0);
-
-            JSBind_WEBGL20.BindVertexArray(_mesh3D.VertexArrayHandle);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _mesh3D.VertexBufferHandle);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(vertices.AsSpan()));
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _mesh3D.IndexBufferHandle);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
-            JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, indices.Length, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
-        }
-
-
-        private static void WriteMeshMatrix(in Matrix4x4 value, Span<byte> destination)
-        {
-            WriteSingle(destination, 0, value.M11); WriteSingle(destination, 1, value.M12);
-            WriteSingle(destination, 2, value.M13); WriteSingle(destination, 3, value.M14);
-            WriteSingle(destination, 4, value.M21); WriteSingle(destination, 5, value.M22);
-            WriteSingle(destination, 6, value.M23); WriteSingle(destination, 7, value.M24);
-            WriteSingle(destination, 8, value.M31); WriteSingle(destination, 9, value.M32);
-            WriteSingle(destination, 10, value.M33); WriteSingle(destination, 11, value.M34);
-            WriteSingle(destination, 12, value.M41); WriteSingle(destination, 13, value.M42);
-            WriteSingle(destination, 14, value.M43); WriteSingle(destination, 15, value.M44);
-        }
-
-        private static void WriteSingle(Span<byte> destination, int index, float value)
-        {
-            BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
-        }
+            => _mesh3D.DrawPrimitives3D(vertices, indices, mvp, texture);
     }
 }
