@@ -4,7 +4,7 @@
     /// 浏览器窗口层（<c>&lt;window&gt;</c> / <c>&lt;document&gt;</c>）的对象封装，与 TS 层 <c>html_window.ts</c> 的 <c>window</c> 模块一一对应。
     /// 页面标题、地址栏参数、环境查询、外链打开、HTML 页面尺寸都走这里，底层转发到 <see cref="JSBind_HTML_Window"/>。
     /// </summary>
-    public class HTML_Window
+    public static class HTML_Window
     {
         /// <summary>设备像素比（window.devicePixelRatio）。由 <see cref="HTML_Canvas.SyncJSInfo"/> 回写，供画布尺寸换算使用。</summary>
         public static float DevicePixelRatio = 1.0f;
