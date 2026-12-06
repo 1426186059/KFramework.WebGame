@@ -146,21 +146,6 @@ void main()
         }
 
         /// <summary>
-        /// 按名字取属性槽位并配置指针 + 实例步长（着色器里没用到就跳过）。
-        /// 本类在构造时自己 CreateVertexArray()，配的是自己 VAO 里的顶点 / 逐实例属性，
-        /// 不复用 WebGl20Backend 的共享精灵 VAO；槽位按名字查出来，不依赖声明顺序。
-        /// </summary>
-        private void BindVertexAttribute(string name, int size, int type, bool normalized, int stride, int offset, int divisor)
-        {
-            int location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
-            if (location < 0) return;
-
-            JSBind_WEBGL20.EnableVertexAttribArray(location);
-            JSBind_WEBGL20.VertexAttribPointer(location, size, type, normalized, stride, offset);
-            JSBind_WEBGL20.VertexAttribDivisor(location, divisor);
-        }
-
-        /// <summary>
         /// 绑定 <c>mat4</c> 属性：GLSL 的矩阵属性占 4 个【连续】槽位（一列一个 vec4），
         /// <c>GetAttribLocation</c> 返回的是第 0 列的槽位，故四列都要各自配指针与实例步长。
         /// </summary>
