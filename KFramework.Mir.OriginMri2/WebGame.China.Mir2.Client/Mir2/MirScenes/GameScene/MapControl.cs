@@ -1002,7 +1002,7 @@ public sealed partial class MapControl : MirControl
                 float oldOpacity = DXManager.Opacity;
                 if (cover)
                 {
-                    DXManager.SetOpacity(0.4F);
+                    DXManager.SetOpacity(0.7F);
                 }
                 cell?.DrawObjects();
                 if (cover)
