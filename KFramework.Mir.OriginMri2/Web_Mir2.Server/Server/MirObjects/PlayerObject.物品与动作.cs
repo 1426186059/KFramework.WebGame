@@ -1182,6 +1182,7 @@ namespace Server.MirObjects
 
             // 4) 整体下发整理后的背包（含空槽），客户端替换数组并刷新界面
             global::Web_Mir2.Shared.Protocol.sc_RefreshInventory inventoryPacket = new global::Web_Mir2.Shared.Protocol.sc_RefreshInventory();
+            inventoryPacket.InventoryLength = array.Length;
             ProtoConv.FillUserItemSlots(inventoryPacket.Inventory, array);
             Enqueue(inventoryPacket);
         }

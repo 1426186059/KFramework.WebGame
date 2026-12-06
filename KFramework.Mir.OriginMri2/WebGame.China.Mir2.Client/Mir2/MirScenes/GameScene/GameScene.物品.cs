@@ -74,7 +74,7 @@ namespace Client.MirScenes
         {
             if (p.Inventory == null) return;
 
-            User.Inventory = ProtoConv.UserItemArray(p.Inventory);
+            User.Inventory = ProtoConv.UserItemArray(p.Inventory, p.InventoryLength);
             for (int i = 0; i < User.Inventory.Length; i++)
                 if (User.Inventory[i] != null) Bind(User.Inventory[i]);
 

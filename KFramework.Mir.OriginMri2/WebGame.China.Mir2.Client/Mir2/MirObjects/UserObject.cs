@@ -90,7 +90,7 @@ namespace Client.MirObjects
             Level = (ushort)(info.Level);
 
             // 纯线上：本地玩家也必须从 Equipment 反推并设置 origin 分层模型号，否则 _originModel=0 会跳过整个 origin 绘制分支（整人黑屏）。
-            SetUserOriginModels(ProtoConv.UserItemArray(info.Equipment));
+            SetUserOriginModels(ProtoConv.UserItemArray(info.Equipment, info.EquipmentLength));
 
             CurrentLocation = (info.Location).ToDrawingPoint();
             MapLocation = (info.Location).ToDrawingPoint();
@@ -108,9 +108,9 @@ namespace Client.MirObjects
 
             LevelEffects = (LevelEffects)(info.LevelEffects);
 
-            Inventory = ProtoConv.UserItemArray(info.Inventory);
-            Equipment = ProtoConv.UserItemArray(info.Equipment);
-            QuestInventory = ProtoConv.UserItemArray(info.QuestInventory);
+            Inventory = ProtoConv.UserItemArray(info.Inventory, info.InventoryLength);
+            Equipment = ProtoConv.UserItemArray(info.Equipment, info.EquipmentLength);
+            QuestInventory = ProtoConv.UserItemArray(info.QuestInventory, info.QuestInventoryLength);
 
             HasExpandedStorage = info.HasExpandedStorage;
             HasStoragePassword = info.HasStoragePassword;
@@ -141,8 +141,8 @@ namespace Client.MirObjects
 
         public void SetSlots(global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh p)
         {
-            Inventory = ProtoConv.UserItemArray(p.Inventory);
-            Equipment = ProtoConv.UserItemArray(p.Equipment);
+            Inventory = ProtoConv.UserItemArray(p.Inventory, p.InventoryLength);
+            Equipment = ProtoConv.UserItemArray(p.Equipment, p.EquipmentLength);
 
             BindAllItems();
             SetUserOriginModels(Equipment);   // 装备变化后刷新 origin 分层模型号（与 Load 保持一致）

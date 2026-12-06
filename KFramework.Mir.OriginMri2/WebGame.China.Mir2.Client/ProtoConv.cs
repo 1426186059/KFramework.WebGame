@@ -10,10 +10,16 @@ public static class ProtoConv
     public static PPoint PPoint(int x, int y) => new PPoint { X = x, Y = y };
     public static KFramework.MonoGame.Point DrawingPoint(PPoint p) => new KFramework.MonoGame.Point(p.X, p.Y);
 
-    /// <summary>protobuf PUserItemSlot 列表 -> UserItem[]（按 Slot 号还原）。</summary>
-    public static UserItem[] UserItemArray(System.Collections.Generic.IEnumerable<Web_Mir2.Shared.Protocol.PUserItemSlot> slots)
+    /// <summary>
+    /// protobuf PUserItemSlot 列表 -> UserItem[]（按 Slot 号还原）。
+    /// <paramref name="declaredLength"/> 是服务端下发的原始数组长度：repeated 只放非空槽位，
+    /// 若尾部槽位全空（如玩家没穿武器，Weapon=0 也是空），按"最大 Slot+1"算出的长度会短于真实数组，
+    /// 访问 Equipment[(int)EquipmentSlot.Weapon] 就 IndexOutOfRange。故长度以声明值为准，
+    /// 同时兼容大于声明值的 Slot（防止服务端漏发 Length）。
+    /// </summary>
+    public static UserItem[] UserItemArray(System.Collections.Generic.IEnumerable<Web_Mir2.Shared.Protocol.PUserItemSlot> slots, int declaredLength = 0)
     {
-        int length = 0;
+        int length = declaredLength > 0 ? declaredLength : 0;
         foreach (var s in slots)
         {
             if (s.Slot + 1 > length)

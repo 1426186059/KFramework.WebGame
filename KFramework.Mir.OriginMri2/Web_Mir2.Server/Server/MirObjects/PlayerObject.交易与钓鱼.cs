@@ -258,6 +258,7 @@ namespace Server.MirObjects
             }
 
             global::Web_Mir2.Shared.Protocol.sc_TradeItem tradePacket = new global::Web_Mir2.Shared.Protocol.sc_TradeItem();
+            tradePacket.TradeItemsLength = Info.Trade.Length;
             ProtoConv.FillUserItemSlots(tradePacket.TradeItems, Info.Trade);
             TradePartner.Enqueue(tradePacket);
         }

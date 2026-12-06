@@ -4277,6 +4277,8 @@ namespace Server.MirObjects
                             }
 
                             global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh packet = new global::Web_Mir2.Shared.Protocol.sc_UserSlotsRefresh();
+                            packet.InventoryLength = player.Info.Inventory.Length;
+                            packet.EquipmentLength = player.Info.Equipment.Length;
                             ProtoConv.FillUserItemSlots(packet.Inventory, player.Info.Inventory);
                             ProtoConv.FillUserItemSlots(packet.Equipment, player.Info.Equipment);
                             player.Enqueue(packet);

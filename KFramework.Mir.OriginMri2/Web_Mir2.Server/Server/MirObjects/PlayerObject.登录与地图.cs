@@ -653,6 +653,9 @@ namespace Server.MirObjects
             for (int i = 0; i < Info.Magics.Count; i++)
                 packet.Magics.Add(ProtoBridge.ToProtoClientMagic(Info.Magics[i].CreateClientMagic()));
 
+            packet.InventoryLength = Info.Inventory.Length;
+            packet.EquipmentLength = Info.Equipment.Length;
+            packet.QuestInventoryLength = Info.QuestInventory.Length;
             ProtoConv.FillUserItemSlots(packet.Inventory, Info.Inventory);
             ProtoConv.FillUserItemSlots(packet.Equipment, Info.Equipment);
             ProtoConv.FillUserItemSlots(packet.QuestInventory, Info.QuestInventory);

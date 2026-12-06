@@ -414,6 +414,7 @@ namespace Server.MirObjects
             }
 
             global::Web_Mir2.Shared.Protocol.sc_UserStorage storagePacket = new global::Web_Mir2.Shared.Protocol.sc_UserStorage();
+            storagePacket.StorageLength = Account.Storage.Length;
             ProtoConv.FillUserItemSlots(storagePacket.Storage, Account.Storage);
             Enqueue(storagePacket);
         }

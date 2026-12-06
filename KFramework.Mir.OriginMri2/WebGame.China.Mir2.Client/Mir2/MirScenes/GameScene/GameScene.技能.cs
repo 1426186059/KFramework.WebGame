@@ -441,12 +441,7 @@ namespace Client.MirScenes
 
         private void UserStorage(global::Web_Mir2.Shared.Protocol.sc_UserStorage p)
         {
-            if (Storage.Length != p.Storage.Count)
-            {
-                Array.Resize(ref Storage, p.Storage.Count);
-            }
-
-            Storage = ProtoConv.UserItemArray(p.Storage);
+            Storage = ProtoConv.UserItemArray(p.Storage, p.StorageLength);
 
             for (int i = 0; i < Storage.Length; i++)
             {

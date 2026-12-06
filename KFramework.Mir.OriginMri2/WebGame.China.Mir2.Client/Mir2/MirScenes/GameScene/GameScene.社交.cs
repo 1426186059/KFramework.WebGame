@@ -553,7 +553,7 @@ namespace Client.MirScenes
         }
         private void TradeItem(global::Web_Mir2.Shared.Protocol.sc_TradeItem p)
         {
-            GuestTradeDialog.GuestItems = ProtoConv.UserItemArray(p.TradeItems);
+            GuestTradeDialog.GuestItems = ProtoConv.UserItemArray(p.TradeItems, p.TradeItemsLength);
             TradeDialog.ChangeLockState(false);
             TradeDialog.RefreshInterface();
         }
