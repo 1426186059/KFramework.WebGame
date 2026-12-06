@@ -995,14 +995,10 @@ public sealed partial class MapControl : MirControl
             }
         }
 
+        // 本地玩家已在上面 M2CellInfo.DrawObjects() 里作为 cell 对象正常绘制过一次。
+        // 以前这里再以 0.4 透明度重画一遍（残留自"旧 .Lib 分层 vs origin"双路径时代），
+        // 现在 User.Draw 只走 origin，这第二次绘制就是叠在身上的半透明重影/暗影，已移除。
         DXManager.FlushSprite();
-        float oldOpacity = DXManager.Opacity;
-        DXManager.SetOpacity(0.4F);
-
-        // 纯线上：本地玩家同样走 origin（User.Draw 已只绘制 origin 模型），不再用旧 .Lib 分层绘制。
-        MapObject.User.Draw();
-
-        DXManager.SetOpacity(oldOpacity);
 
         if (Settings.HighlightTarget)
         {
