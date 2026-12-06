@@ -38,3 +38,139 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
 用自己 VAO 的程序（URP / Instanced）则相反：它们在各自构造函数里 CreateVertexArray，
 按属性名 GetAttribLocation 查出槽位再 EnableVertexAttribArray / VertexAttribPointer 配置，
 槽位是按名字查出来的，不依赖声明顺序，所以没有上面那个同序契约问题。
+
+【URP（SRP Batcher）与 GPU 实例化的差别】
+
+一句话：两者都把"逐精灵展开顶点"从 CPU 侧拿掉、共用同一份静态单位四边形；
+核心区别在于逐物体数据送到 GPU 的通道不同——实例化走顶点属性（divisor=1），URP 走 UBO（bindBufferRange）。
+
+1. DrawCall
+  - GPU 实例化：一次 drawElementsInstanced 画 N 个实例，DrawCall = 1 / 缓冲容量（最少）。
+  - URP：每个物体仍是一次 drawElements，DrawCall = 物体数（不减少）。
+    它省的是"换物体"的 CPU 成本：从"设一堆 uniform + 可能切程序"压到只剩一次 bindBufferRange。
+
+2. 几何（两者相同，区别于 SpriteBatch）
+  - 都是同一份静态单位四边形（4 顶点，pos + uv 共 16 字节/顶点）+ 6 个索引（0,1,2 / 1,3,2）。
+  - SpriteBatch 是 CPU 合批：每精灵 4 顶点 × 28 字节在 CPU 侧展开，按纹理分批，每帧重传整批顶点。
+
+3. 逐物体数据通道（核心差别）
+  - GPU 实例化：ARRAY_BUFFER + vertexAttribDivisor=1，每个实例推进一条 GpuInstance（84 字节）：
+      aObjectToWorld  mat4   占 4 个连续属性槽（每行一个 vec4），等价 Unity 的 unity_ObjectToWorld
+      aTint           UNSIGNED_BYTE×4，归一化
+      aUvRect         FLOAT×4（xy 起点 / zw 尺寸）
+    一次 BufferSubData 上传整批实例数据，再 DrawElementsInstanced(count)。
+  - URP：UNIFORM_BUFFER（UnityPerDraw 块），每条 UrpDrawData 96 字节，
+    按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（常见 256）向上对齐摆位到 i × _stride；
+    先在暂存里逐条搬到位、整段一次 BufferSubData 上传，绘制时每个物体只
+    BindBufferRange(UNIFORM_BUFFER, 绑定点 0, perDrawBuffer, i × _stride, _stride) 换一段偏移。
+    材质常量走另一块常驻 UBO（UnityPerMaterial，绑定点 1），材质不变就一个字节都不重传。
+
+4. 灵活性与限制
+  - GPU 实例化：字段固定（矩阵 / 颜色 / UV 矩形），受顶点属性槽数量与格式限制；
+    不提供逐实例属性槽——一次 draw 只有一份 uniform，装不下任意逐物体属性。
+  - URP：数据走 UBO，不受顶点属性格式限制，矩阵 / 整型 / 更多分量都能放；
+    代价是自定义片元着色器必须声明 UnityPerMaterial 常量块，
+    且用 ShaderPropertyBlock 的物体会被踢出 SRP Batcher（同一 shader 变体连续绘制才不切程序）。
+
+5. 纹理
+  - GPU 实例化：一次 draw 只能一张纹理（同一图集页可以，跨页要分多次 Begin）。
+  - URP：纹理走 Draw 而不是 Begin，每条记录可带自己的纹理；连续同纹理会拼成一段，避免重复绑定。
+
+6. GLSL varying 契约（两者都必须与 Default / Custom 一致）
+  - vTexCoord / vColor / flat int vInstanceID 三个接口声明必须逐字相同，否则同一份片元源码换路就编不过。
+  - 实例化用内置 gl_InstanceID（真实例号）；URP 是逐个 drawElements，gl_InstanceID 恒为 0。
+
+7. 选型
+  - 大量同图集、逐物体只有固定几种数据、追求 DrawCall 最少 → GpuInstanceBatch（实例化）。
+  - 需要逐笔换纹理、逐物体任意属性或矩阵/整型、shader 变体多 → UrpBatch（SRP Batcher）。
+  - 两条路互补；若只想按纹理合批且不在意每帧传顶点，用 SpriteBatch（CPU 合批）。
+
+【参考 Unity：三条路还能优化什么】
+
+下面按"三条路共通 → 各路专属 → 更大层面"排。每条都对照 Unity 的现成机制，并说明在本引擎里对应改哪里。
+
+========== 一、三条路共通 ==========
+
+1. 图集化（Unity Sprite Atlas）——收益最大的一条
+  现状：三条路的提交都按"连续同一张纹理"切段（SpriteBatch.FlushBatch 的分段键是纹理+属性块，
+       GpuInstanceBatch.FlushQueued / UrpBatch.FlushQueued 的分段键是纹理），段数 ≈ 纹理切换次数，
+       SpriteBatch 每段一次 drawElements、实例化每段一次 drawElementsInstanced、URP 每段 N 次 drawElements。
+  Unity：Sprite Atlas 把几百张小图打进一张大图，所有精灵共享同一纹理，UV 指向各自子区域 → 段数降到 1。
+  本引擎：GpuInstance / UrpDrawData 已经有 UvRect（图集切图就是干这个的），缺的是把散图打进图集的工具链 +
+        SpriteBatch 的 ComputeUv 产出 atlas UV。一旦全图集化，三条路的 DrawCall 都塌到接近 1。
+  注意：URP 即使同纹理仍是每物体一次 draw，图集化只省纹理绑定、不省它的 DrawCall。
+
+2. Texture2DArray（Unity 的 Texture2DArray + 每层一个 slice）
+  图集化解决不了"尺寸不同 / 需要 repeat wrap"的纹理。WebGL2 有 sampler2DArray：
+  把 N 张同尺寸纹理堆成一层层的 array，shader 用 texture(uArray, vec3(uv, layer))。
+  本引擎要给三条路的逐物体数据各加一个 layer 字段（GpuInstance / UrpDrawData / SpriteBatchItem），
+  并把分段键从"纹理引用"换成"同一个 Texture2DArray"——这样跨图也能合到一段。
+
+3. 视锥剔除（Unity Frustum Culling）
+  现状：三条路都把 Begin~End 之间所有 Draw 全量提交，屏幕外的精灵照样展开顶点/上传/画。
+  本引擎：三个 Draw 里就能拿到 targetRectangle（世界坐标），在入队前用相机可见矩形快速丢弃屏幕外项；
+  代价极小（一次矩形相交），对大地图/大量 UI 收益直接。Unity 的 Occlusion Culling 需要深度预通道，
+  2D 场景性价比低，只做视锥即可。
+
+4. 缓冲上传：orphaning 与持久化映射（Unity 的 Dynamic VBO 更新策略）
+  现状：SpriteBatch 每段 BufferSubData 整段顶点、实例化每段一次、URP 每批一次 UBO 整段上传。
+  WebGL2 没有 mapBufferRange，但可以用 orphaning：上传前先 BufferDataSize(同大小, DYNAMIC_DRAW) 让驱动
+  丢弃旧存储，再 BufferSubData —— 避免 GPU 还在读上一帧缓冲时驱动阻塞。适合每帧全量重写的大缓冲
+  （SpriteBatch 顶点、实例缓冲）；URP 的 UBO 也如法炮制。
+  另：把 BufferSubData 的 Span 转成 ByteCache 复用缓冲（TS 侧已有），确保 C# 侧不产生临时数组。
+
+========== 二、各路专属 ==========
+
+5. SpriteBatch：静态顶点缓存（Unity Static Batching）
+  现状：每帧 FlushBatch 都重新把 SpriteBatchItem 展开成 4 顶点（112 字节/精灵）并整段重传。
+  优化：地图瓦片 / 静态 UI 这类不变的内容，首次展开后把顶点留在 GPU 缓冲里，后续帧只画不传；
+       加一层"顶点缓存 key（纹理+区块）→ VBO 句柄"，内容变了才重传。Unity 的 Static Batching 就是这个思路。
+
+6. SpriteBatch：顶点格式压缩
+  现状：VertexPositionColorTexture 每顶点 28 字节（pos 8 + color 4 + uv 8，含对齐填充）。
+  优化：2D 里 pos/uv 可用 half float（各 4 字节），颜色 4 字节 → 12 字节/顶点，带宽降一半以上；
+       WebGL2 支持 HALF_FLOAT 顶点属性。代价是 C# 侧要多一次 float→half 转换。
+
+7. GpuInstanceBatch：矩阵压缩
+  现状：GpuInstance 84 字节里 mat4 独占 64 字节，而 2D 仿射只有 6 个非平凡分量
+       （CreateObjectToWorld 里 M11/M12/M21/M22/M41/M42，其余是 0/0/1/0/0/1 常量）。
+  优化：把 mat4 换成 vec4(offset.xy, scale.xy) + float rotation（7 float = 28 字节），顶点着色器现算 2D 仿射；
+       每实例从 84 字节降到 ~44 字节，同样缓冲容量能画更多实例。Unity 的 Sprite Renderer 走的就是
+       "逐实例只传必要参数、矩阵在 shader 里拼"的路子。当前保留 mat4 的好处是调用方语义与 SpriteBatch 一致，
+       改动要同时更新 GpuInstance.CreateObjectToWorld 和顶点源码的 aObjectToWorld 计算。
+
+8. GpuInstanceBatch：一次 draw 画完整批（Unity GPU Driven / Texture Array）
+  现状：按纹理切段 + 按容量分块，每段每块一次 drawElementsInstanced。
+  优化：配合第 2 条的 Texture2DArray，把 layer 塞进实例属性，整批所有实例一次 draw 画完 → DrawCall = 1。
+       WebGL2 没有 gl_DrawID / indirect draw（那是 WebGL2 扩展 WEBGL_multi_draw 或 WebGPU 的能力），
+       所以"不同纹理一次画完"只能靠 array texture 这一条路。
+
+9. UrpBatch：对齐浪费
+  现状：UrpDrawData 96 字节，但 bindBufferRange 要求偏移按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（常见 256）对齐，
+       每条实际占 256 字节 —— 浪费 160 字节/物体， Capacity=256 的缓冲只有 96KB 有效数据。
+  优化：Unity 的 SRP Batcher 也受 std140 / 对齐约束，但它用更大的记录把浪费摊薄。
+       本引擎可以把多条不相关字段打包进一条 256 字节记录（如把 uvRect/tint 扩成 mat4 的闲置列），
+       或改用 samplerBuffer / 纹理当 UBO（WebGL2 可用 texture buffer 模拟）避开 UBO 对齐。
+       注意：任何改动都要同步 std140 布局与 C# 的 BinaryPrimitives 写入偏移。
+
+10. UrpBatch：bindBufferRange 次数
+  现状：每个物体一次 bindBufferRange + drawElements。Unity 的 SRP Batcher 把"同一 shader 变体 + 同一材质"
+       的物体在 CPU 侧排到一起，靠大 UBO 的连续偏移切换，bindBufferRange 本身就是最省的换物体成本。
+  优化：排序列加上 shader 变体 / 材质 key（现在 SortKeyFor 只有纹理和 layerDepth），让同变体连续，
+       减少 program 切换；同纹理连续已做（第 269-271 行的分段），可再合并"同材质不同纹理"的情况。
+
+========== 三、更大层面 ==========
+
+11. 自动选路（Unity 的 SRP Batcher / GPU Instancing 自动切换）
+  Unity 按材质勾选项自动决定走 SRP Batcher 还是 GPU Instancing。本引擎三条路 API 形态已经一致
+  （Begin/Draw/End 参数逐项对应），可以在 GraphicsDevice 层加一个门面：按
+  「纹理种类数、逐物体数据是否固定、是否需要 ShaderPropertyBlock」自动选 SpriteBatch / GpuInstanceBatch / UrpBatch，
+  调用方不用改代码。
+
+12. WebGPU 路径（终极形态）
+  WebGL2 的这些优化（indirect draw、compute culling、storage buffer 免对齐、multi-draw）在 WebGPU 里都是原生能力。
+  本引擎 KFramework.TSEngine 已有 render_webgpu.ts 与 WebGL2 双后端，长期看把批处理迁到 WebGPU 能一次性拿到
+  "GPU 驱动剔除 + 一次 indirect draw + storage buffer 任意布局"三件，且不需要上面第 2/8/9 条的绕路方案。
+
+优先级建议：1（图集化）> 3（视锥剔除）> 7（矩阵压缩）> 5（静态顶点缓存）> 2/8（Texture2DArray）> 其余。
+前四条都是纯 CPU 侧改动、风险低、收益立竿见影；2/8 要动 shader 与数据结构，建议图集化做不下去时再上。
