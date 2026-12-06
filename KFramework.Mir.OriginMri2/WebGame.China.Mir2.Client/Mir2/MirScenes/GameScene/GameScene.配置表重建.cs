@@ -4,23 +4,10 @@ namespace Client.MirScenes
     // RunItem 全部按需从本地 ExcelConfig/*.json 的 Table 懒创建，不再启动时全量灌入缓存。
     public sealed partial class GameScene
     {
-        private static readonly Dictionary<int, ClientQuestInfoRunItem> _questRunItems = new Dictionary<int, ClientQuestInfoRunItem>();
         private static readonly Dictionary<int, ClientMonsterInfoRunItem> _monsterRunItems = new Dictionary<int, ClientMonsterInfoRunItem>();
         private static readonly Dictionary<int, ClientNPCInfoRunItem> _npcRunItems = new Dictionary<int, ClientNPCInfoRunItem>();
 
-        /// <summary>按任务 ID 取 RunItem，首次访问时从本地表创建并缓存。</summary>
-        public static ClientQuestInfoRunItem GetQuestInfo(int index)
-        {
-            if (index <= 0) return null;
-            if (_questRunItems.TryGetValue(index, out ClientQuestInfoRunItem item)) return item;
-            item = BuildQuestInfo(index);
-            _questRunItems[index] = item;
-            if (item != null)
-            {
-                QuestInfoList.Add(item);
-            }
-            return item;
-        }
+        /// <summary>任务 RunItem 统一走 UserQuestModel.GetQuestInfo（直接查 ExcelTableMgr）。</summary>
 
         /// <summary>按怪物 ID 取 RunItem，首次访问时从本地表创建并缓存。</summary>
         public static ClientMonsterInfoRunItem GetMonsterInfo(int index)
@@ -48,33 +35,6 @@ namespace Client.MirScenes
                 NPCInfoList.Add(item);
             }
             return item;
-        }
-
-        /// <summary>按任务配置 ID 重建 ClientQuestInfoRunItem（仅静态数据；NPC ObjectID 由客户端按 Index 反查）。</summary>
-        private static ClientQuestInfoRunItem BuildQuestInfo(int index)
-        {
-            if (!ExcelTableMgr.TryGetQuest(index, out QuestInfoTable q)) return null;
-
-            string[] rewardParts = (q.reward ?? string.Empty).Split('#', 2);
-            // 静态字段全部只读转发 Info（见 ClientQuestInfoRunItem），这里只填派生字段与运行期初值。
-            var result = new ClientQuestInfoRunItem(q)
-            {
-                StartNpcName = q.fnpcName ?? string.Empty,
-                Description = SplitLines(q.tip3),
-                TaskDescription = SplitLines(string.IsNullOrEmpty(q.goalinfo) ? q.completeinfo : q.goalinfo),
-                ReturnDescription = SplitLines(q.completeinfo),
-                CompletionDescription = SplitLines(rewardParts.Length > 0 ? rewardParts[0] : string.Empty),
-                PlayerTaskTalk = SplitLines(rewardParts.Length > 1 ? rewardParts[1] : string.Empty),
-            };
-
-            foreach (var originReward in q.OriginRewards ?? new List<OriginBoxRewardTable>())
-            {
-                if (originReward == null || originReward.ItemId == 4 || originReward.ItemId == 1 || originReward.ItemId == 499) continue;
-                if (!ExcelTableMgr.TryGetItem(originReward.ItemId, out ItemInfoTable item) || item == null) continue;
-                ushort count = (ushort)(originReward.Count > 65535 ? 65535 : (originReward.Count < 1 ? 1 : originReward.Count));
-                result.RewardsFixedItem.Add(new QuestItemReward { Item = item, Count = count });
-            }
-            return result;
         }
 
         /// <summary>按怪物配置 ID 重建 ClientMonsterInfoRunItem。</summary>
@@ -119,22 +79,6 @@ namespace Client.MirScenes
             {
                 Icon = n.BigMapIcon,
             };
-        }
-
-        private static List<string> SplitLines(string text)
-        {
-            var result = new List<string>();
-            if (string.IsNullOrEmpty(text)) return result;
-            string[] lines = text.Split('\n');
-            foreach (string line in lines)
-            {
-                string s = line.TrimEnd('\r');
-                if (!string.IsNullOrEmpty(s))
-                {
-                    result.Add(s);
-                }
-            }
-            return result;
         }
     }
 }

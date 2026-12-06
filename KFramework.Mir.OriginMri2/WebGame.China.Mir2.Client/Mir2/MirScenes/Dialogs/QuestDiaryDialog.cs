@@ -1,13 +1,14 @@
 using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
+using Web_Mir2.Shared.Protocol;
 
 namespace Client.MirScenes.Dialogs
 {
 
     public sealed class QuestDiaryDialog : MirImageControl
     {
-        public List<ClientQuestProgress> Quests = new List<ClientQuestProgress>();
+        public List<PClientQuestProgress> Quests = new List<PClientQuestProgress>();
         public List<QuestGroupQuestItem> TaskGroups = new List<QuestGroupQuestItem>();
 
         public List<string> ExpandedGroups = new List<string>();
@@ -69,17 +70,21 @@ namespace Client.MirScenes.Dialogs
         {
             ClearLog();
 
-            Quests = GameScene.User.CurrentQuests;
+            Quests = GameScene.User.CurrentQuests.ToList();
 
             _takenQuestsLabel.Text = LanguageMgr.Get("TakenQuestsList", Quests.Count, Globals.MaxConcurrentQuests);
 
-            var groupedQuests = Quests.GroupBy(d => d.QuestInfo.Group).ToList();
+            var groupedQuests = Quests
+                .Select(q => new { Quest = q, Info = UserQuestModel.GetQuestInfo(q) })
+                .Where(x => x.Info != null)
+                .GroupBy(x => x.Info.Group)
+                .ToList();
 
             int nextY = 40;
 
             foreach (var group in groupedQuests)
             {
-                List<ClientQuestProgress> singleGroup = @group.ToList();
+                List<PClientQuestProgress> singleGroup = @group.Select(x => x.Quest).ToList();
 
                 bool expanded = ExpandedGroups.Count <= 0 || ExpandedGroups.Contains(@group.Key);
 

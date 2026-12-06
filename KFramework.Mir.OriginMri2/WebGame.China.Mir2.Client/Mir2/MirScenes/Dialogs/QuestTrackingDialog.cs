@@ -4,6 +4,8 @@ using KFramework.MonoGameExtend;
 using Client.MirNetwork;
 using Client.MirGraphics;
 using KFramework.MonoGame;
+using WebGame.Mir2.MonoGame.Client;
+using Web_Mir2.Shared.Protocol;
 
 namespace Client.MirScenes.Dialogs
 {
@@ -32,7 +34,7 @@ namespace Client.MirScenes.Dialogs
 
         private sealed class DisplayEntry
         {
-            public ClientQuestProgress Quest;
+            public PClientQuestProgress Quest;
             public bool IsOffered;
         }
 
@@ -81,7 +83,7 @@ namespace Client.MirScenes.Dialogs
             private readonly MirLabel _findLabel;
             private readonly MirLabel[] _taskLabels = new MirLabel[MaxTaskLines];
             private readonly QuestTaskTarget[] _targets = new QuestTaskTarget[MaxTaskLines];
-            private ClientQuestProgress _quest;
+            private PClientQuestProgress _quest;
             private bool _isOffered;
 
             public MirAnimatedAtlasControl Effect { get; }
@@ -223,8 +225,10 @@ namespace Client.MirScenes.Dialogs
                 _quest = entry.Quest;
                 _isOffered = entry.IsOffered;
 
+                ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(entry.Quest);
+                if (info == null) return;
                 // 原始传奇渲染：getTaskTypeName(type) 前缀 + 任务名（textstyle 28/29）。
-                SetLabel(_nameLabel, QuestTypeLabel.Decorate(entry.Quest.QuestInfo.Type, entry.Quest.QuestInfo.Name), 10, 10, CommonColor.OriginalQuestTitle, true);
+                SetLabel(_nameLabel, QuestTypeLabel.Decorate(info.Type, info.Name), 10, 10, CommonColor.OriginalQuestTitle, true);
                 // 对齐原始传奇 addTaskEffect：r.x = e[t].x - 14, r.y = e[t].y - 13, scaleX=.75, scaleY=.8。
                 Effect.Location = new Point(-14, -13);
                 Effect.Visible = showEffect;
@@ -233,9 +237,9 @@ namespace Client.MirScenes.Dialogs
 
                 if (entry.IsOffered)
                 {
-                    string npcName = !string.IsNullOrEmpty(entry.Quest.QuestInfo.StartNpcName)
-                        ? entry.Quest.QuestInfo.StartNpcName
-                        : entry.Quest.QuestInfo.Name;
+                    string npcName = !string.IsNullOrEmpty(info.StartNpcName)
+                        ? info.StartNpcName
+                        : info.Name;
                     // 富文本：白色"找到 " + 亮绿色带下划线 NPC 名。
                     SetLabel(_findLabel, "找到 <color=" + CommonColor.LimeGreenHex + "><u>" + npcName + "</u></color>", 10, 30, CommonColor.White, true);
                     for (int i = 0; i < MaxTaskLines; i++)
@@ -253,7 +257,7 @@ namespace Client.MirScenes.Dialogs
                     string text = taskText ?? string.Empty;
                     int lineY = 30 + 15 * line;
                     QuestTaskTarget target = (entry.Quest.Targets != null && line < entry.Quest.Targets.Count)
-                        ? entry.Quest.Targets[line] : null;
+                        ? ProtoBridge.FromProtoQuestTaskTarget(entry.Quest.Targets[line]) : null;
                     _targets[line] = target;
                     line++;
 
@@ -462,7 +466,7 @@ namespace Client.MirScenes.Dialogs
 
         public void DisplayQuests()
         {
-            var questsToTrack = new List<ClientQuestProgress>();
+            var questsToTrack = new List<PClientQuestProgress>();
             questsToTrack.AddRange(from quest in MapObject.User.CurrentQuests
                                    from id in TrackedQuestsIds.Where(id => quest.Id == id)
                                    select quest);
@@ -472,21 +476,23 @@ namespace Client.MirScenes.Dialogs
 
             for (int i = 0; i < questsToTrack.Count; i++)
             {
-                ClientQuestProgress quest = questsToTrack[i];
-                if (quest.QuestInfo == null) continue;
+                PClientQuestProgress quest = questsToTrack[i];
+                ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(quest);
+                if (info == null) continue;
 
-                int slot = SlotOf(quest.QuestInfo);
+                int slot = SlotOf(info);
                 if (!assigned.ContainsKey(slot))
                     assigned[slot] = new DisplayEntry { Quest = quest, IsOffered = false };
 
                 if (i >= 5) break;
             }
 
-            foreach (ClientQuestProgress offered in MapObject.User.OfferedQuests)
+            foreach (PClientQuestProgress offered in MapObject.User.OfferedQuests)
             {
-                if (offered.QuestInfo == null) continue;
+                ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(offered);
+                if (info == null) continue;
 
-                int slot = SlotOf(offered.QuestInfo);
+                int slot = SlotOf(info);
                 if (!assigned.ContainsKey(slot))
                     assigned[slot] = new DisplayEntry { Quest = offered, IsOffered = true };
             }
@@ -500,7 +506,7 @@ namespace Client.MirScenes.Dialogs
         }
 
         // 跟踪列表完全由服务器下发（接取任务时自动记录），客户端只维护显示。
-        public void AddQuest(ClientQuestProgress quest)
+        public void AddQuest(PClientQuestProgress quest)
         {
             if (TrackedQuestsIds.Any(d => d == quest.Id) || TrackedQuestsIds.Count >= MaxTrackedQuests)
                 return;
@@ -509,7 +515,7 @@ namespace Client.MirScenes.Dialogs
             DisplayQuests();
         }
 
-        public void RemoveQuest(ClientQuestProgress quest)
+        public void RemoveQuest(PClientQuestProgress quest)
         {
             if (!TrackedQuestsIds.Remove(quest.Id)) return;
             DisplayQuests();

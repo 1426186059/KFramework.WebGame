@@ -167,7 +167,7 @@ message PClientQuestInfo {
 
 message PClientQuestProgress {
   int32 Id = 1;
-  PClientQuestInfo QuestInfoTable = 2;
+  int32 QuestIndex = 2; // 任务表 ID（本地 QuestInfo.json 的 Index），客户端据此查表；原 QuestInfoTable 字段号复用。
   repeated string TaskList = 3;
   bool Taken = 4;
   bool Completed = 5;

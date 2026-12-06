@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Client.MirObjects;
 using KFramework.MonoGame;
+using Web_Mir2.Shared.Protocol;
 
 /// <summary>
 /// 后台预载所有任务（待接取 + 进行中）目标传送地点的地图瓦片。
@@ -57,7 +58,7 @@ public static class QuestMapTilePrefetcher
         }
 
         // 快照，避免遍历时网络包正在增删任务列表
-        List<ClientQuestProgress> quests = new List<ClientQuestProgress>();
+        List<PClientQuestProgress> quests = new List<PClientQuestProgress>();
         quests.AddRange(MapObject.User.CurrentQuests.ToArray());
         quests.AddRange(MapObject.User.OfferedQuests.ToArray());
         if (quests.Count == 0)
@@ -69,7 +70,7 @@ public static class QuestMapTilePrefetcher
 
         for (int q = 0; q < quests.Count; q++)
         {
-            ClientQuestProgress quest = quests[q];
+            PClientQuestProgress quest = quests[q];
             if (quest == null || quest.Targets == null)
             {
                 continue;
@@ -77,7 +78,7 @@ public static class QuestMapTilePrefetcher
 
             for (int i = 0; i < quest.Targets.Count; i++)
             {
-                QuestTaskTarget target = quest.Targets[i];
+                QuestTaskTarget target = ProtoBridge.FromProtoQuestTaskTarget(quest.Targets[i]);
                 if (target == null || target.MapIndex <= 0)
                 {
                     continue;

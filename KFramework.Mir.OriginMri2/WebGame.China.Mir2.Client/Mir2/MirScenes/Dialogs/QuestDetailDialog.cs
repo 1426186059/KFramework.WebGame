@@ -2,6 +2,7 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
+using Web_Mir2.Shared.Protocol;
 namespace Client.MirScenes.Dialogs
 {
 
@@ -9,7 +10,7 @@ namespace Client.MirScenes.Dialogs
     {
         private readonly MirButton _pauseButton;
 
-        public ClientQuestProgress Quest;
+        public PClientQuestProgress Quest;
         public QuestMessage Message;
         public QuestRewards Reward;
 
@@ -128,7 +129,7 @@ namespace Client.MirScenes.Dialogs
 
         }
 
-        public void DisplayQuestDetails(ClientQuestProgress quest)
+        public void DisplayQuestDetails(PClientQuestProgress quest)
         {
             if (quest == null) return;
 

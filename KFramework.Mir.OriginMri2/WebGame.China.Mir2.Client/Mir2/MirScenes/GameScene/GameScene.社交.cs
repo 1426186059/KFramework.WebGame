@@ -1014,11 +1014,6 @@ namespace Client.MirScenes
             return info;
         }
 
-        public static void BindQuest(ClientQuestProgress quest)
-        {
-            quest.QuestInfo = GetQuestInfo(quest.Id);
-        }
-
         public Color GradeNameColor(ItemGrade grade)
         {
             switch (grade)

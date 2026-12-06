@@ -2,6 +2,7 @@ using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirScenes;
 using WebGame.Mir2.MonoGame.Client;
+using Web_Mir2.Shared.Protocol;
 namespace Client.MirObjects
 {
     public partial class NPCObject : MapObject
@@ -83,7 +84,7 @@ namespace Client.MirObjects
             // 服务端下发的 StartNpcObjectID 会选错实例，导致当前地图的 NPC 匹配不到任何任务。
             // 服务端已在 global::Web_Mir2.Shared.Protocol.sc_ObjectNPC.QuestIDs 下发该 NPC 绑定的任务 Index 列表，按 Index 查才可靠。
             Quests = info.QuestIDs
-                .Select(qid => GameScene.GetQuestInfo(qid))
+                .Select(qid => UserQuestModel.GetQuestInfo(qid))
                 .Where(c => c != null)
                 .ToList();
 
@@ -497,12 +498,12 @@ namespace Client.MirObjects
 
         public void UpdateBestQuestIcon()
         {
-            ClientQuestProgress quests = GetAvailableQuests(true).FirstOrDefault();
+            PClientQuestProgress quests = GetAvailableQuests(true).FirstOrDefault();
             QuestIcon bestIcon = QuestIcon.None;
 
             if (quests != null)
             {
-                bestIcon = quests.Icon;
+                bestIcon = UserQuestModel.GetQuestIcon(quests);
             }
 
             QuestIcon = bestIcon;
@@ -511,9 +512,14 @@ namespace Client.MirObjects
             // 才显示循环特效 499（JS: TaskData.mainTaskUpate → npc.setTask(true) → addEntityEffect(499)）。
             // 可接(NotAccepted)、进行中(Accepted) 都不显示。
             bool hasFinishQuest = User.CurrentQuests.Any(q =>
-                q != null && q.Taken && q.Completed &&
-                !User.CompletedQuests.Contains(q.Id) &&
-                q.QuestInfo != null && q.QuestInfo.FinishNpcObjectID == ObjectID);
+            {
+                if (q == null || !q.Taken || !q.Completed || User.CompletedQuests.Contains(q.Id))
+                {
+                    return false;
+                }
+                ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(q);
+                return info != null && info.FinishNpcObjectID == ObjectID;
+            });
             SetTaskEffect(hasFinishQuest);
         }
 
@@ -565,26 +571,32 @@ namespace Client.MirObjects
             GameScene.Scene.MapControl.TextureValid = false;
         }
 
-        public List<ClientQuestProgress> GetAvailableQuests(bool returnFirst = false)
+        public List<PClientQuestProgress> GetAvailableQuests(bool returnFirst = false)
         {
-            List<ClientQuestProgress> quests = new List<ClientQuestProgress>();
+            List<PClientQuestProgress> quests = new List<PClientQuestProgress>();
 
-            foreach (ClientQuestProgress q in User.CurrentQuests.Where(q => q.QuestInfo != null && !User.CompletedQuests.Contains(q.QuestInfo.Index)))
+            foreach (PClientQuestProgress q in User.CurrentQuests)
             {
+                ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(q);
+                if (info == null || User.CompletedQuests.Contains(info.Index))
+                {
+                    continue;
+                }
+
                 // 原始传奇 NPC 同一个策划表会在多张地图摆放多个实例，ObjectID 随登录地图变化。
                 // 必须优先按策划表 Index 绑定，否则已完成待交任务会在这里漏掉，面板显示“继续”，点不出奖励。
-                bool isFinishNpc = q.QuestInfo.FinishNpcIndex > 0 && ConfigIndex > 0
-                    ? q.QuestInfo.FinishNpcIndex == ConfigIndex
-                    : q.QuestInfo.FinishNpcObjectID == ObjectID;
-                bool isStartNpc = q.QuestInfo.StartNpcIndex > 0 && ConfigIndex > 0
-                    ? q.QuestInfo.StartNpcIndex == ConfigIndex
-                    : q.QuestInfo.StartNpcObjectID == ObjectID;
+                bool isFinishNpc = info.FinishNpcIndex > 0 && ConfigIndex > 0
+                    ? info.FinishNpcIndex == ConfigIndex
+                    : info.FinishNpcObjectID == ObjectID;
+                bool isStartNpc = info.StartNpcIndex > 0 && ConfigIndex > 0
+                    ? info.StartNpcIndex == ConfigIndex
+                    : info.StartNpcObjectID == ObjectID;
 
                 if (isFinishNpc)
                 {
                     quests.Add(q);
                 }
-                else if (isStartNpc && q.QuestInfo.SameFinishNPC)
+                else if (isStartNpc && info.SameFinishNPC)
                 {
                     quests.Add(q);
 
@@ -592,17 +604,26 @@ namespace Client.MirObjects
                 }
             }
 
-            foreach (ClientQuestProgress quest in (
-                from q in Quests
-                where !quests.Exists(p => p.QuestInfo.Index == q.Index)
-                where CanAccept(q)
-                where !User.CompletedQuests.Contains(q.Index)
-                select q).Select(
-                q => User.CurrentQuests.Exists(p => p.QuestInfo.Index == q.Index) ?
-                    new ClientQuestProgress { QuestInfo = q, Taken = true, Completed = false } :
-                    new ClientQuestProgress { QuestInfo = q }))
+            foreach (ClientQuestInfoRunItem q in Quests)
             {
-                quests.Add(quest);
+                if (q == null || !CanAccept(q) || User.CompletedQuests.Contains(q.Index))
+                {
+                    continue;
+                }
+                if (quests.Exists(p => UserQuestModel.GetQuestInfo(p)?.Index == q.Index))
+                {
+                    continue;
+                }
+
+                // 待接取任务：由本地表构造协议对象，Id/QuestIndex 都用表 Index，供后续接取/查表用。
+                var progress = new PClientQuestProgress
+                {
+                    Id = q.Index,
+                    QuestIndex = q.Index,
+                    Taken = User.CurrentQuests.Contains(q.Index),
+                    Completed = false
+                };
+                quests.Add(progress);
 
                 if (returnFirst) return quests;
             }

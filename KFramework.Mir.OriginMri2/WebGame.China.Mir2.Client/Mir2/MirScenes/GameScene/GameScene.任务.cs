@@ -7,100 +7,59 @@ namespace Client.MirScenes
     {
         private void ChangeQuest(global::Web_Mir2.Shared.Protocol.sc_ChangeQuest p)
         {
+            // 网络包里的 PClientQuestProgress 直接存进 UserQuestModel，QuestInfo 一律经 UserQuestModel.GetQuestInfo 按 QuestIndex 查本地表。
+            var quest = p.Quest;
             switch (p.QuestState)
             {
                 case (int)QuestState.Add:
-                    if (!User.CurrentQuests.Any(q => q.Id == p.Quest.Id))
-                    {
-                        User.CurrentQuests.Add(ProtoBridge.FromProtoClientQuestProgress(p.Quest));
-                    }
+                    User.CurrentQuests.Add(quest);
                     // 后台预载所有任务（待接取 + 进行中）的目标地点地图瓦片。
                     QuestMapTilePrefetcher.PreLoadAll();
 
-                    foreach (ClientQuestProgress quest in User.CurrentQuests)
-                    {
-                        BindQuest(quest);
-                    }
                     // TrackQuest 由服务器根据角色存档下发，客户端不再本地判断/保存。
                     if (p.TrackQuest)
                     {
-                        GameScene.Scene.QuestTrackingDialog.AddQuest(ProtoBridge.FromProtoClientQuestProgress(p.Quest));
+                        GameScene.Scene.QuestTrackingDialog.AddQuest(quest);
                     }
 
                     if (p.AutoGuide)
                     {
-                        // 服务端改为只下发任务配置 ID，StartNpcObjectID 不再随包下发；
-                        // 用本地表重建的 StartNpcIndex 在当前地图反查 NPC 摆放实例。
-                        AutoGuideToQuestNPC(ProtoBridge.FromProtoClientQuestProgress(p.Quest).QuestInfo.StartNpcIndex);
+                        ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(quest);
+                        if (info != null)
+                        {
+                            AutoGuideToQuestNPC(info.StartNpcIndex);
+                        }
                     }
 
                     // 任务面板刷新：对齐原始传奇 TaskState —— 接取后若任务立刻完成(Finish)则保持面板
                     // 原地刷成“领取奖励”，若仍进行中(Accepted)则关闭面板回到 NPC 普通对话。
-                    Scene.QuestListDialog.OnQuestStateChanged(ProtoBridge.FromProtoClientQuestProgress(p.Quest), (QuestState)(p.QuestState));
+                    Scene.QuestListDialog.OnQuestStateChanged(quest, (QuestState)(p.QuestState));
 
                     break;
                 case (int)QuestState.Update:
-                    for (int i = 0; i < User.CurrentQuests.Count; i++)
-                    {
-                        if (User.CurrentQuests[i].Id != p.Quest.Id)
-                        {
-                            continue;
-                        }
-
-                        User.CurrentQuests[i] = ProtoBridge.FromProtoClientQuestProgress(p.Quest);
-                    }
-
-                    foreach (ClientQuestProgress quest in User.CurrentQuests)
-                    {
-                        BindQuest(quest);
-                    }
+                    User.CurrentQuests.Add(quest);
 
                     // 532 买物品任务完成后服务端只发 Update（不Remove），
                     // 必须通知任务面板原地刷新成“领取奖励”，否则面板停在“继续”无法领奖。
-                    Scene.QuestListDialog.OnQuestStateChanged(ProtoBridge.FromProtoClientQuestProgress(p.Quest), (QuestState)(p.QuestState));
+                    Scene.QuestListDialog.OnQuestStateChanged(quest, (QuestState)(p.QuestState));
 
                     break;
                 case (int)QuestState.Remove:
-
-                    for (int i = User.CurrentQuests.Count - 1; i >= 0; i--)
-                    {
-                        if (User.CurrentQuests[i].Id != p.Quest.Id) continue;
-
-                        User.CurrentQuests.RemoveAt(i);
-                    }
-
-                    for (int i = User.OfferedQuests.Count - 1; i >= 0; i--)
-                    {
-                        if (User.OfferedQuests[i].Id != p.Quest.Id) continue;
-
-                        User.OfferedQuests.RemoveAt(i);
-                    }
+                    User.CurrentQuests.Remove(quest.Id);
+                    User.OfferedQuests.Remove(quest.Id);
 
                     // 服务器已移除该任务，客户端不再回发跟踪取消包。
-                    GameScene.Scene.QuestTrackingDialog.RemoveQuest(ProtoBridge.FromProtoClientQuestProgress(p.Quest));
-
-                    // 领奖结单的特效不在这里播：完成信号走 QuestState.CompletedList（原 global::Web_Mir2.Shared.Protocol.sc_CompleteQuest），
-                    // 那里对比新旧完成列表，只对本次新增完成的任务播特效。Remove 只是任务移除通知。
+                    GameScene.Scene.QuestTrackingDialog.RemoveQuest(quest);
 
                     // 领奖后服务端只发 Remove，不会再发 Add/Offered 通知面板关闭；
                     // 必须显式通知任务面板，否则面板会停在已领奖任务上不关闭。
-                    Scene.QuestListDialog.OnQuestStateChanged(ProtoBridge.FromProtoClientQuestProgress(p.Quest), (QuestState)(p.QuestState));
+                    Scene.QuestListDialog.OnQuestStateChanged(quest, (QuestState)(p.QuestState));
 
                     break;
 
                 case (int)QuestState.Offered:
                 {
-                    // 服务端在 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest 中已按发放 NPC 解析好 StartNpcName；
-                    // BindQuest 会用本地 QuestInfoList 覆盖 QuestInfo，若本地条目缺 StartNpcName 则保留服务端下发的值。
-                    string serverStartNpc = ProtoBridge.FromProtoClientQuestProgress(p.Quest).QuestInfo != null ? ProtoBridge.FromProtoClientQuestProgress(p.Quest).QuestInfo.StartNpcName : string.Empty;
-                    BindQuest(ProtoBridge.FromProtoClientQuestProgress(p.Quest));
-                    if (string.IsNullOrEmpty(ProtoBridge.FromProtoClientQuestProgress(p.Quest).QuestInfo?.StartNpcName) && !string.IsNullOrEmpty(serverStartNpc))
-                        ProtoBridge.FromProtoClientQuestProgress(p.Quest).QuestInfo.StartNpcName = serverStartNpc;
-
-                    if (!User.OfferedQuests.Any(q => q.Id == p.Quest.Id))
-                    {
-                        User.OfferedQuests.Add(ProtoBridge.FromProtoClientQuestProgress(p.Quest));
-                    }
+                    User.OfferedQuests.Add(quest);
                     // 后台预载所有任务（待接取 + 进行中）的目标地点地图瓦片。
                     QuestMapTilePrefetcher.PreLoadAll();
 

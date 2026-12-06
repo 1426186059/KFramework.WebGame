@@ -366,88 +366,12 @@ public static class ProtoBridge
 #endif
 
 #if MIR2_SERVER
-    public static Web_Mir2.Shared.Protocol.PClientQuestInfo ToProtoClientQuestInfo(ClientQuestInfo src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientQuestInfo();
-        m.Index = src.Index;
-        m.StartNpcObjectID = src.StartNpcObjectID;
-        m.Name = src.Name;
-        m.Group = src.Group;
-        m.Description.AddRange(src.Description.Select(x => x).ToList());
-        m.TaskDescription.AddRange(src.TaskDescription.Select(x => x).ToList());
-        m.ReturnDescription.AddRange(src.ReturnDescription.Select(x => x).ToList());
-        m.CompletionDescription.AddRange(src.CompletionDescription.Select(x => x).ToList());
-        m.PlayerTaskTalk.AddRange(src.PlayerTaskTalk.Select(x => x).ToList());
-        m.StartNpcName = src.StartNpcName;
-        m.MinLevelNeeded = src.MinLevelNeeded;
-        m.MaxLevelNeeded = src.MaxLevelNeeded;
-        m.QuestNeeded = src.QuestNeeded;
-        m.ClassNeeded = ((int)src.ClassNeeded);
-        m.Type = ((int)src.Type);
-        m.TimeLimitInSeconds = src.TimeLimitInSeconds;
-        m.RewardGold = src.RewardGold;
-        m.RewardExp = src.RewardExp;
-        m.RewardCredit = src.RewardCredit;
-        m.RewardsFixedItem.AddRange(src.RewardsFixedItem.Select(x => ProtoBridge.ToProtoQuestItemReward(x)).ToList());
-        m.RewardsSelectItem.AddRange(src.RewardsSelectItem.Select(x => ProtoBridge.ToProtoQuestItemReward(x)).ToList());
-        m.FinishNpcObjectID = src.FinishNpcObjectID;
-        m.StartNpcIndex = src.StartNpcIndex;
-        m.FinishNpcIndex = src.FinishNpcIndex;
-        return m;
-    }
-    public static ClientQuestInfo FromProtoClientQuestInfo(Web_Mir2.Shared.Protocol.PClientQuestInfo m)
-    {
-        if (m == null) return null;
-        var d = new ClientQuestInfo();
-        d.Index = m.Index;
-        d.StartNpcObjectID = m.StartNpcObjectID;
-        d.Name = m.Name;
-        d.Group = m.Group;
-        d.Description = m.Description.Select(x => x).ToList();
-        d.TaskDescription = m.TaskDescription.Select(x => x).ToList();
-        d.ReturnDescription = m.ReturnDescription.Select(x => x).ToList();
-        d.CompletionDescription = m.CompletionDescription.Select(x => x).ToList();
-        d.PlayerTaskTalk = m.PlayerTaskTalk.Select(x => x).ToList();
-        d.StartNpcName = m.StartNpcName;
-        d.MinLevelNeeded = m.MinLevelNeeded;
-        d.MaxLevelNeeded = m.MaxLevelNeeded;
-        d.QuestNeeded = m.QuestNeeded;
-        d.ClassNeeded = ((RequiredClass)m.ClassNeeded);
-        d.Type = ((QuestType)m.Type);
-        d.TimeLimitInSeconds = m.TimeLimitInSeconds;
-        d.RewardGold = m.RewardGold;
-        d.RewardExp = m.RewardExp;
-        d.RewardCredit = m.RewardCredit;
-        d.RewardsFixedItem = m.RewardsFixedItem.Select(x => ProtoBridge.FromProtoQuestItemReward(x)).ToList();
-        d.RewardsSelectItem = m.RewardsSelectItem.Select(x => ProtoBridge.FromProtoQuestItemReward(x)).ToList();
-        d.FinishNpcObjectID = m.FinishNpcObjectID;
-        d.StartNpcIndex = m.StartNpcIndex;
-        d.FinishNpcIndex = m.FinishNpcIndex;
-        return d;
-    }
-#endif
-
-#if MIR2_CLIENT
-    public static Web_Mir2.Shared.Protocol.PClientQuestInfo ToProtoClientQuestInfoRunItem(ClientQuestInfoRunItem src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientQuestInfo();
-        return m;
-    }
-    public static ClientQuestInfoRunItem FromProtoClientQuestInfoRunItem(Web_Mir2.Shared.Protocol.PClientQuestInfo m)
-    {
-        return null; // client builds RunItem from local table via GameScene.GetXxxInfo
-    }
-#endif
-
-#if MIR2_CLIENT
     public static Web_Mir2.Shared.Protocol.PClientQuestProgress ToProtoClientQuestProgress(ClientQuestProgress src)
     {
         if (src == null) return null;
         var m = new Web_Mir2.Shared.Protocol.PClientQuestProgress();
         m.Id = src.Id;
-        m.QuestInfoTable = ProtoBridge.ToProtoClientQuestInfoRunItem(src.QuestInfo);
+        m.QuestIndex = src.QuestInfoTable != null ? src.QuestInfoTable.Index : src.Id;
         m.TaskList.AddRange(src.TaskList.Select(x => x).ToList());
         m.Taken = src.Taken;
         m.Completed = src.Completed;
@@ -455,49 +379,6 @@ public static class ProtoBridge
         m.Targets.AddRange(src.Targets.Select(x => ProtoBridge.ToProtoQuestTaskTarget(x)).ToList());
         m.TaskCompletedCount = src.TaskCompletedCount;
         return m;
-    }
-    public static ClientQuestProgress FromProtoClientQuestProgress(Web_Mir2.Shared.Protocol.PClientQuestProgress m)
-    {
-        if (m == null) return null;
-        var d = new ClientQuestProgress();
-        d.Id = m.Id;
-        d.QuestInfo = ProtoBridge.FromProtoClientQuestInfoRunItem(m.QuestInfoTable);
-        d.TaskList = m.TaskList.Select(x => x).ToList();
-        d.Taken = m.Taken;
-        d.Completed = m.Completed;
-        d.New = m.New;
-        d.Targets = m.Targets.Select(x => ProtoBridge.FromProtoQuestTaskTarget(x)).ToList();
-        d.TaskCompletedCount = m.TaskCompletedCount;
-        return d;
-    }
-#else
-    public static Web_Mir2.Shared.Protocol.PClientQuestProgress ToProtoClientQuestProgress(ClientQuestProgress src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientQuestProgress();
-        m.Id = src.Id;
-        m.QuestInfoTable = ProtoBridge.ToProtoClientQuestInfo(src.QuestInfoTable);
-        m.TaskList.AddRange(src.TaskList.Select(x => x).ToList());
-        m.Taken = src.Taken;
-        m.Completed = src.Completed;
-        m.New = src.New;
-        m.Targets.AddRange(src.Targets.Select(x => ProtoBridge.ToProtoQuestTaskTarget(x)).ToList());
-        m.TaskCompletedCount = src.TaskCompletedCount;
-        return m;
-    }
-    public static ClientQuestProgress FromProtoClientQuestProgress(Web_Mir2.Shared.Protocol.PClientQuestProgress m)
-    {
-        if (m == null) return null;
-        var d = new ClientQuestProgress();
-        d.Id = m.Id;
-        d.QuestInfoTable = ProtoBridge.FromProtoClientQuestInfo(m.QuestInfoTable);
-        d.TaskList = m.TaskList.Select(x => x).ToList();
-        d.Taken = m.Taken;
-        d.Completed = m.Completed;
-        d.New = m.New;
-        d.Targets = m.Targets.Select(x => ProtoBridge.FromProtoQuestTaskTarget(x)).ToList();
-        d.TaskCompletedCount = m.TaskCompletedCount;
-        return d;
     }
 #endif
 

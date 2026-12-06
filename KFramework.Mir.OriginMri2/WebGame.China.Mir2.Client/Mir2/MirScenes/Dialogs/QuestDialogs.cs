@@ -6,6 +6,7 @@ using Client.MirSounds;
 using KFramework.MonoGameExtend;
 using MirEngine;
 using System.Text.RegularExpressions;
+using Web_Mir2.Shared.Protocol;
 namespace Client.MirScenes.Dialogs
 {
     public sealed class QuestListDialog : MirImageControl
@@ -13,11 +14,11 @@ namespace Client.MirScenes.Dialogs
         private MirLabel _npcNameLabel, _descLabel, _PlayerTaskTalk;
         private List<MirLabel> _descSegments = new List<MirLabel>(); // 描述渲染出的彩色/链接覆盖层（含每行底色标签），刷新时整体释放
 
-        public List<ClientQuestProgress> Quests = new List<ClientQuestProgress>();
+        public List<PClientQuestProgress> Quests = new List<PClientQuestProgress>();
 
         public int SelectedIndex = 0;
 
-        public ClientQuestProgress SelectedQuest;
+        public PClientQuestProgress SelectedQuest;
         public QuestMessage Message;
         public QuestRewards Reward;
 
@@ -89,17 +90,18 @@ namespace Client.MirScenes.Dialogs
             };
             _PlayerTaskTalk.Click += (o, e) =>
             {
-                if (SelectedQuest == null || SelectedQuest.QuestInfo == null) return;
+                ClientQuestInfoRunItem selectedInfo = UserQuestModel.GetQuestInfo(SelectedQuest);
+                if (selectedInfo == null) return;
 
                 if (!SelectedQuest.Taken)
                 {
                     // 尚未接取：在 NPC 旁点击“接取任务”。面板保持打开，等服务器
                     // global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Add/Update) 回来后 ChangeQuest 内原地 DisplayInfo() 刷新按钮文字。
-                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Accept, QuestIndex = SelectedQuest.QuestInfo.Index });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Accept, QuestIndex = selectedInfo.Index });
                 }
                 else if (SelectedQuest.Completed)
                 {
-                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Finish, QuestIndex = SelectedQuest.QuestInfo.Index });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Finish, QuestIndex = selectedInfo.Index });
                     // 特效统一由服务端领奖结单包 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Remove, Completed=true) 触发（GameScene.ChangeQuest），
                     // 这里不重复播放，否则纯对话任务服务端直接结单时会播两遍。
                     // 领奖后任务从 CurrentQuests 移除，服务器 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Remove) 回来后
@@ -196,7 +198,7 @@ namespace Client.MirScenes.Dialogs
         ///     “任务完成了面板却不关”；
         ///   - 其它状态（Update/完成列表）：正常刷新。
         /// </summary>
-        public void OnQuestStateChanged(ClientQuestProgress quest, QuestState state)
+        public void OnQuestStateChanged(PClientQuestProgress quest, QuestState state)
         {
             if (!Visible) return;
 
@@ -265,7 +267,7 @@ namespace Client.MirScenes.Dialogs
             if (StartIndex < 0) StartIndex = 0;
 
             // 优先显示「当前任务」（已接取），否则显示可接取的悬赏任务（如从“寻找NPC”打开面板时尚未领取）
-            ClientQuestProgress current = Quests.FirstOrDefault(q => q.Taken) ?? Quests.FirstOrDefault(q => !q.Taken);
+            PClientQuestProgress current = Quests.FirstOrDefault(q => q.Taken) ?? Quests.FirstOrDefault(q => !q.Taken);
             if (current == null) return;
 
             for (int i = 0; i < Rows.Length; i++)
@@ -351,10 +353,11 @@ namespace Client.MirScenes.Dialogs
 
             if (SelectedQuest == null) return;
 
+            ClientQuestInfoRunItem selectedInfo = UserQuestModel.GetQuestInfo(SelectedQuest);
             if (!SelectedQuest.Taken)
             {
                 // 尚未接取：按钮文本取玩家任务台词（PlayerTaskTalk），无台词则回退“接取任务”
-                var talk = SelectedQuest.QuestInfo.PlayerTaskTalk;
+                var talk = selectedInfo != null ? selectedInfo.PlayerTaskTalk : null;
                 _PlayerTaskTalk.Text = (talk != null && talk.Count > 0 && !string.IsNullOrWhiteSpace(talk[0])) ? talk[0] : "接取任务";
             }
             else if (SelectedQuest.Completed)
@@ -388,7 +391,8 @@ namespace Client.MirScenes.Dialogs
             // 任务描述始终用 Description（原版 description/tip 正文）。
             // CompletionDescription 是 reward 前半段的奖励文本，只在下方奖励区（QuestRewards）显示，
             // 绝不能覆盖任务描述——否则比奇老兵处会把"任务奖励：440经验值..."当成任务说明。
-            RenderDescription(SelectedQuest.QuestInfo.Description);
+            ClientQuestInfoRunItem selectedInfo = UserQuestModel.GetQuestInfo(SelectedQuest);
+            RenderDescription(selectedInfo != null ? selectedInfo.Description : null);
         }
 
         // 渲染任务描述：解析内联颜色/链接标签（{文字/颜色}、[ITEM:idx|名] 等，与 NPC 对话同一套格式）。
@@ -485,7 +489,7 @@ namespace Client.MirScenes.Dialogs
     //Sub controls
     public sealed class QuestRow : MirControl
     {
-        public ClientQuestProgress Quest;
+        public PClientQuestProgress Quest;
         public MirLabel NameLabel, RequirementLabel;
         public MirImageControl IconImage;
 
@@ -537,13 +541,16 @@ namespace Client.MirScenes.Dialogs
         {
             if (Quest == null) return;
 
-            int iconTypeOffset = (int)Quest.Icon > 3 ? 15 : 0;
+            QuestIcon icon = UserQuestModel.GetQuestIcon(Quest);
+            int iconTypeOffset = (int)icon > 3 ? 15 : 0;
 
-            IconImage.Index = 961 + (int)Quest.Icon + iconTypeOffset;
+            IconImage.Index = 961 + (int)icon + iconTypeOffset;
             IconImage.Visible = true;
 
-            NameLabel.Text = QuestTypeLabel.Decorate(Quest.QuestInfo.Type, Quest.QuestInfo.Name);
-            RequirementLabel.Text = Quest.QuestInfo.MinLevelNeeded > 0 ? "Lv " + Quest.QuestInfo.MinLevelNeeded : "";
+            ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(Quest);
+            if (info == null) return;
+            NameLabel.Text = QuestTypeLabel.Decorate(info.Type, info.Name);
+            RequirementLabel.Text = info.MinLevelNeeded > 0 ? "Lv " + info.MinLevelNeeded : "";
         }
 
         protected override void Dispose(bool disposing)
@@ -560,7 +567,8 @@ namespace Client.MirScenes.Dialogs
     }
     public sealed class QuestMessage : MirControl
     {
-        public ClientQuestProgress Quest;
+        public PClientQuestProgress Quest;
+        private ClientQuestInfoRunItem QuestInfo { get { return UserQuestModel.GetQuestInfo(Quest); } }
         public MirButton ScrollUpButton, ScrollDownButton, PositionBar;
 
         private static readonly Regex C = new Regex(@"{(.*?/.*?)}");
@@ -697,17 +705,19 @@ namespace Client.MirScenes.Dialogs
             PositionBar.Location = new Point(x, y);
         }
 
-        public void UpdateQuest(ClientQuestProgress quest)
+        public void UpdateQuest(PClientQuestProgress quest)
         {
             Quest = quest;
 
             CurrentLines.Clear();
 
+            if (QuestInfo == null) return;
+
             //add quest title at the beginning
-            CurrentLines.Insert(0, QuestTypeLabel.Decorate(Quest.QuestInfo.Type, Quest.QuestInfo.Name));
+            CurrentLines.Insert(0, QuestTypeLabel.Decorate(QuestInfo.Type, QuestInfo.Name));
 
             // 任务行描述始终用 Description；奖励文本（CompletionDescription）只在奖励区显示，不覆盖描述。
-            foreach (var line in Quest.QuestInfo.Description)
+            foreach (var line in QuestInfo.Description)
             {
                 CurrentLines.Add(line);
             }
@@ -719,33 +729,35 @@ namespace Client.MirScenes.Dialogs
 
         private void AdjustDescription()
         {
-            if (Quest.QuestInfo.TaskDescription.Count > 0)
+            if (QuestInfo == null) return;
+
+            if (QuestInfo.TaskDescription.Count > 0)
             {
                 CurrentLines.Add(" ");
                 CurrentLines.Add(TaskTitle);
-                foreach (string task in Quest.QuestInfo.TaskDescription)
+                foreach (string task in QuestInfo.TaskDescription)
                 {
                     CurrentLines.Add(task);
                 }
             }
 
-            if (Quest.QuestInfo.ReturnDescription.Count > 0)
+            if (QuestInfo.ReturnDescription.Count > 0)
             {
                 CurrentLines.Add(" ");
 
                 CurrentLines.Add(ReturnTitle);
 
-                foreach (string questgiver in Quest.QuestInfo.ReturnDescription)
+                foreach (string questgiver in QuestInfo.ReturnDescription)
                 {
                     CurrentLines.Add(questgiver);
                 }
             }
 
-            if (Quest.QuestInfo.TimeLimitInSeconds > 0)
+            if (QuestInfo.TimeLimitInSeconds > 0)
             {
                 CurrentLines.Add(" ");
                 CurrentLines.Add(TimeLimitTitle);
-                CurrentLines.Add(Functions.PrintTimeSpanFromSeconds(Quest.QuestInfo.TimeLimitInSeconds, true));
+                CurrentLines.Add(Functions.PrintTimeSpanFromSeconds(QuestInfo.TimeLimitInSeconds, true));
             }
 
             if (Quest.Taken && Quest.TaskList.Count > 0 && DisplayProgress)
@@ -944,18 +956,18 @@ namespace Client.MirScenes.Dialogs
     }
     public sealed class QuestRewards : MirControl
     {
-        public ClientQuestProgress Quest;
+        public PClientQuestProgress Quest;
 
         private readonly List<MirLabel> _labels = new List<MirLabel>();
 
-        public void UpdateRewards(ClientQuestProgress quest)
+        public void UpdateRewards(PClientQuestProgress quest)
         {
             Quest = quest;
             ClearLabels();
 
             if (Quest == null) return;
 
-            ClientQuestInfoRunItem info = Quest.QuestInfo;
+            ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(Quest);
             if (info == null) return;
 
             // 对齐原始传奇：reward 字符串按 '#' 拆前后两段，各占一行——
@@ -1239,7 +1251,7 @@ namespace Client.MirScenes.Dialogs
     public sealed class QuestGroupQuestItem : MirControl
     {
         public string Group = string.Empty;
-        public List<ClientQuestProgress> Quests = new List<ClientQuestProgress>();
+        public List<PClientQuestProgress> Quests = new List<PClientQuestProgress>();
 
         public bool Expanded = true;
         public int SizeY = 15;
@@ -1262,7 +1274,7 @@ namespace Client.MirScenes.Dialogs
                 SelectedQuestChanged.Invoke(ob, EventArgs.Empty);
         }
 
-        public QuestGroupQuestItem(string group, List<ClientQuestProgress> quests, bool expanded)
+        public QuestGroupQuestItem(string group, List<PClientQuestProgress> quests, bool expanded)
         {
             Group = group;
             Quests = quests;
@@ -1370,7 +1382,7 @@ namespace Client.MirScenes.Dialogs
         private MirLabel _questLabel, _stateLabel;
         private readonly MirImageControl _selectedImage;
 
-        public ClientQuestProgress Quest;
+        public PClientQuestProgress Quest;
 
         public bool Selected;
 
@@ -1381,16 +1393,19 @@ namespace Client.MirScenes.Dialogs
                 SelectedQuestChanged.Invoke(this, EventArgs.Empty);
         }
 
-        public QuestSingleQuestItem(ClientQuestProgress quest)
+        public QuestSingleQuestItem(PClientQuestProgress quest)
         {
             Quest = quest;
             Size = new Size(250, 15);
 
-            string name = QuestTypeLabel.Decorate(Quest.QuestInfo.Type, Quest.QuestInfo.Name);
-            string level = string.Format("Lv{0}", Quest.QuestInfo.MinLevelNeeded);
+            ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(Quest);
+
+            string name = info != null ? QuestTypeLabel.Decorate(info.Type, info.Name) : string.Empty;
+            int minLevel = info != null ? info.MinLevelNeeded : 0;
+            string level = string.Format("Lv{0}", minLevel);
             string state = quest.Completed ? LanguageMgr.Get("Complete"): LanguageMgr.Get("InProgress");
 
-            bool lowLevelQuest = (MapObject.User.Level - quest.QuestInfo.MinLevelNeeded) > 10;
+            bool lowLevelQuest = (MapObject.User.Level - minLevel) > 10;
 
             BeforeDraw += QuestTaskSingleItem_BeforeDraw;
 
