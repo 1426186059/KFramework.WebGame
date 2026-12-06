@@ -186,9 +186,16 @@ void main()
             // 所以同一个 draw 里每个实例都能取纹理的不同子区域、各有自己的变换。
             JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_instanceBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0,
+            
+            JSBind_WEBGL20.BufferSubData(
+                JSBind_WEBGL20.ARRAY_BUFFER, 0,
                 MemoryMarshal.AsBytes(instances.Slice(0, count)));
-            JSBind_WEBGL20.DrawElementsInstanced(JSBind_WEBGL20.TRIANGLES, 6, JSBind_WEBGL20.UNSIGNED_SHORT, 0, count);
+            JSBind_WEBGL20.DrawElementsInstanced(
+                JSBind_WEBGL20.TRIANGLES, 
+                6, 
+                JSBind_WEBGL20.UNSIGNED_SHORT, 
+                0, 
+                count);
         }
 
         /// <summary>矩阵写法与 WebGL_ShaderProgram_2D_Default 一致（行主序直写 = GLSL 期望的列主序）。</summary>

@@ -254,9 +254,18 @@ void main()
             for (int i = 0; i < count; i++)
             {
                 // 【核心】换物体 = 只改这一次绑定：不上传数据、不设 uniform、不切程序。
-                JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, PerDrawBindingPoint,
-                                               _jsHandle_perDrawBuffer, i * _stride, _stride);
-                JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, 6, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
+                JSBind_WEBGL20.BindBufferRange(
+                    JSBind_WEBGL20.UNIFORM_BUFFER, 
+                    PerDrawBindingPoint,
+                    _jsHandle_perDrawBuffer, 
+                    i * _stride, 
+                    _stride);
+
+                JSBind_WEBGL20.DrawElements(
+                    JSBind_WEBGL20.TRIANGLES, 
+                    6, 
+                    JSBind_WEBGL20.UNSIGNED_SHORT,
+                    0);
             }
 
             return count;
