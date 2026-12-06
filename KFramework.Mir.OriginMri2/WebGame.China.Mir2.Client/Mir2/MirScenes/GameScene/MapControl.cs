@@ -793,10 +793,14 @@ public sealed partial class MapControl : MirControl
         float drawW = fs.Width * sc, drawH = fs.Height * sc;
         var drawRect = new RectangleF((fs.Width - drawW) / 2f, (fs.Height - drawH) / 2f, drawW, drawH);
 
+        // ControlTexture 是清成 BackColour(不透明)后合成的完整画面，alpha 恒为 1。
+        // 上屏必须整像素覆盖(Opaque)：若走 NonPremultiplied，会按像素 alpha 再乘一次，
+        // 导致画进 RT 的半透明角色(如 cover 遮挡 0.4)被二次混合成 0.16 几乎看不见。
         DXManager.Draw(tex,
             new Rectangle(0, 0, tex.Width, tex.Height),
             drawRect,
-            CommonColor.White);
+            CommonColor.White,
+            KFramework.MonoGame.BlendState.Opaque);
         DXManager.RenderTransform = savedTransform;
 
         if (MapObject.User.Dead) DXManager.SetGrayscale(false);
@@ -825,7 +829,7 @@ public sealed partial class MapControl : MirControl
         var floorT0 = DateTime.Now;   // 采样：单次地板烘焙耗时
         Surface oldSurface = DXManager.CurrentSurface;
         DXManager.SetSurface(DXManager.FloorSurface);
-        DXManager.Device.Clear(ClearFlags.Target, CommonColor.Empty, 0, 0);
+        DXManager.Device.Clear(ClearFlags.Target, CommonColor.Black, 0, 0);
 
         int pending = 0;
         if (MapImg > 0 && TileCols > 0 && TileRows > 0)
@@ -991,7 +995,20 @@ public sealed partial class MapControl : MirControl
             {
                 if (x < 0) continue;
                 if (x >= Width) break;
-                M2CellInfo[x, y].DrawObjects();
+
+                CellInfo cell = M2CellInfo[x, y];
+                // cover(bit2)：角色站到遮挡格（树/屋顶等前层）时整人半透明，让前层瓦片透出来。
+                bool cover = cell != null && cell.IsCover;
+                float oldOpacity = DXManager.Opacity;
+                if (cover)
+                {
+                    DXManager.SetOpacity(0.4F);
+                }
+                cell?.DrawObjects();
+                if (cover)
+                {
+                    DXManager.SetOpacity(oldOpacity);
+                }
             }
         }
 
