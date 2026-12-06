@@ -170,12 +170,12 @@ namespace Client.MirGraphics
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uOpacity;
 out vec4 fragColor;
 void main()
 {
-    vec4 c = texture(uTexture, vTexCoord) * vColor;
+    vec4 c = texture(_MainTex, vTexCoord) * vColor;
     float g = dot(c.rgb, vec3(0.299, 0.587, 0.114));
     fragColor = vec4(g, g, g, c.a * uOpacity);
 }";
@@ -184,13 +184,13 @@ void main()
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform vec4 uTint;
 uniform float uOpacity;
 out vec4 fragColor;
 void main()
 {
-    vec4 c = texture(uTexture, vTexCoord) * vColor;
+    vec4 c = texture(_MainTex, vTexCoord) * vColor;
     vec3 tinted = c.rgb * uTint.rgb;
     c.rgb = mix(c.rgb, tinted, clamp(uTint.a, 0.0, 1.0));
     fragColor = vec4(c.rgb, c.a * uOpacity);
@@ -200,12 +200,12 @@ void main()
 precision highp float;
 in vec2 vTexCoord;
 in vec4 vColor;
-uniform sampler2D uTexture;
+uniform sampler2D _MainTex;
 uniform float uOpacity;
 out vec4 fragColor;
 void main()
 {
-    vec4 c = texture(uTexture, vTexCoord) * vColor;
+    vec4 c = texture(_MainTex, vTexCoord) * vColor;
     fragColor = vec4(c.rgb, c.a * uOpacity);
 }";
             // 用 Shader 类登记并编译一次（构造即编译，共享 Program）。Defaults 写完整默认 uniform，
