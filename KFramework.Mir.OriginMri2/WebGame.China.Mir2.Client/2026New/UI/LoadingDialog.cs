@@ -135,10 +135,9 @@ namespace Client.MirControls
                 {
                     string sheet = UiSheetKeys[i];
                     _status = "预加载界面资源 (" + (i + 1) + "/" + _total + ")…";
-                    // y_homeUI-sheet 被主界面 mMainUI（PixelDetect=true）用于逐像素命中，必须以 readable 预加载，
-                    // 保证进游戏后共享到的是带 CPU 副本的那份；其它图集无需命中检测，用默认非可读。
-                    bool readable = sheet == "y_homeUI-sheet";
-                    await Mir2AtlasLibrary.GetSheetAsync(sheet, _cts.Token, EResLoadPriority.UI, readable: readable);
+                    // readable 由图集名命中列表统一决定（MirTextureSettings.AtlasHitTestSheetKeywords），
+                    // 与预加载先后顺序无关，这里只管加载。
+                    await Mir2AtlasLibrary.GetSheetAsync(sheet, _cts.Token, EResLoadPriority.UI);
                     _loaded = i + 1;
                 }
 

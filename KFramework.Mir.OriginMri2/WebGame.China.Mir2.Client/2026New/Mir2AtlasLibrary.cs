@@ -162,11 +162,12 @@ public static class Mir2AtlasLibrary
         var (key, _) = ResolveName(nameOrKey);
         if (_sheets.TryGetValue(key, out var existing))
             return Task.FromResult(existing);
-        return _sheetTasks.GetOrAdd(key, k => LoadSheetCoreAsync(k, priority, readable));
+        // 传原始 nameOrKey 供 readable 列表匹配（key 可能是哈希路径，不含图集名）。
+        return _sheetTasks.GetOrAdd(key, k => LoadSheetCoreAsync(k, priority, readable, nameOrKey));
     }
 
     // 实际加载（被 GetOrAdd 合并调用，保证同一 key 同时只下载一次）。
-    private static async Task<Mir2AtlasSheet> LoadSheetCoreAsync(string key, EResLoadPriority priority = EResLoadPriority.Background, bool readable = false)
+    private static async Task<Mir2AtlasSheet> LoadSheetCoreAsync(string key, EResLoadPriority priority = EResLoadPriority.Background, bool readable = false, string sourceName = null)
     {
         try
         {
@@ -191,9 +192,12 @@ public static class Mir2AtlasLibrary
             if (string.IsNullOrEmpty(pngFile)) pngFile = Path.GetFileNameWithoutExtension(key) + ".png";
             var pngKey = SheetPngKey(key, pngFile);
             var pngPath = Mir2OriginResource.ResolveManifestAssetPath(pngKey);
-            // readable 由上层调用方声明（MirImageControl.PixelDetect）；开了才保留 CPU 副本供 GetData 读 alpha。
+            // readable 由「图集名命中列表」决定（资源加载无固定先后，不靠上层预热顺序）：
+            // 名字在需命中列表里就保留 CPU 副本供 GetData 读 alpha；上层显式要 readable 也算。
+            bool needReadable = readable
+                || MirTextureSettings.ShouldUseReadable(MirTextureReadableUsage.AtlasHitTest, sourceName ?? key);
             var texture = await Mir2OriginResource.GetTextureAsync(pngPath, priority, CancellationToken.None,
-                readable: readable);
+                readable: needReadable);
             if (texture == null)
             {
                 KFramework.MonoGame.PrintTool.LogError(

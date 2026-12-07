@@ -491,6 +491,17 @@ namespace Client.MirControls
                         py += (int)(FrameDrawOffset.Y * offsetScaleY);
                     }
 
+                    // PixelDetect 开启就必须逐像素检测：贴图不可读（无 CPU 副本）直接抛异常，
+                    // 不静默退回包围盒——否则命中检测失效却没有任何日志，表现为"点击区域不对"。
+                    var hitTexture = AtlasSheet.Texture;
+                    if (hitTexture == null || !hitTexture.IsReadable)
+                    {
+                        throw new InvalidOperationException(
+                            $"[MirImageControl] PixelDetect 已开启但图集贴图不可读，无法逐像素命中。" +
+                            $"AtlasNameKey={_atlasNameKey}，AtlasFrame={AtlasFrame}。" +
+                            $"请把该图集名加入 MirTextureSettings.AtlasHitTestSheetKeywords，使加载时保留 CPU 像素副本。");
+                    }
+
                     int localX = offsetScaleX > 0 ? (int)((p.X - px) / offsetScaleX) : 0;
                     int localY = offsetScaleY > 0 ? (int)((p.Y - py) / offsetScaleY) : 0;
                     // DXManager.Draw 的翻转在采样阶段生效，映射回源像素要取反。
