@@ -33,6 +33,14 @@ namespace KFramework.MonoGame
         public bool PreferHalfPixelOffset { get; set; }
 
         /// <summary>
+        /// 全局预乘 alpha 开关（WebGL 上传纹理时 GPU 把 RGB×alpha，pixelStorei UNPACK_PREMULTIPLY_ALPHA_WEBGL）。
+        /// <para>预乘是全局约定，不逐纹理设置：开启时所有纹理、顶点色、清屏色统一预乘，
+        /// 配套混合须用 <see cref="BlendState.AlphaBlend"/>（源因子 One）；
+        /// 引擎默认 false，保持原非预乘行为。</para>
+        /// </summary>
+        public bool PremultiplyAlpha { get; set; }
+
+        /// <summary>
         /// 期望的呈现间隔 —— 也就是「限帧」。
         /// 浏览器强制 VSync，这里不是垂直同步开关，只是按 rAF 隔帧绘制。
         /// </summary>

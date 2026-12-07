@@ -343,6 +343,14 @@ namespace KFramework.MonoGame
             float w = source.Width * scale.X;
             float h = source.Height * scale.Y;
 
+            // 预乘 alpha：与纹理上传（WebGl20Backend）同为全局开关 EngineRuntimeSetting.PremultiplyAlpha。
+            // 预乘混合（AlphaBlend，源因子 One）要求顶点色的 rgb 也乘上它的 alpha，
+            // 否则半透明顶点色（淡出/灰度 tint）下 rgb 相对 alpha 偏亮、漏底（等价白鹭 premultiplyTint）。
+            if (Game.Current?.EngineRuntimeSetting.PremultiplyAlpha == true)
+            {
+                color = color.PremultiplyTint();
+            }
+
             // 照 MonoGame：origin 先乘以 scale，再参与定位。
             origin = origin * scale;
             if (rotation == 0f)

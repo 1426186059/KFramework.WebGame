@@ -365,6 +365,15 @@ namespace KFramework.MonoGame
 
         public void Clear(Color color)
         {
+            // 预乘工作流下，gl.clearColor 直接写 RGBA（不经过像素传输的 UNPACK_PREMULTIPLY_ALPHA），
+            // 必须在此把 rgb 乘 alpha。否则「RGB 白 + alpha=0」的背景色（CommonColor.Transparent）
+            // 清进 MirLabel.ControlTexture 后，上屏 AlphaBlend（源因子 One）会把 RGB=1 直接加上去，
+            // 形成文字后面的白色矩形。不透明色 premultiply 后不变，兼容所有既有 Clear 调用。
+            if (Game.Current?.EngineRuntimeSetting.PremultiplyAlpha == true)
+            {
+                color = color.PremultiplyTint();
+            }
+
             // 只累加清屏次数：整个统计快照在帧末（EndFrame）重置，照 MonoGame 在 Present 里重置。
             // 绝不能在这里 new GraphicsMetrics() —— 一帧内可能清多次屏（离屏 RT 逐块清 + 切回画布再清），
             // 那会把本帧已累积的 sprite / draw / primitive 计数全部抹掉，度量退化成"最后一次 Clear 之后"。
@@ -837,6 +846,10 @@ namespace KFramework.MonoGame
         /// <summary>创建一张空的 RGBA8 纹理（便捷重载）。</summary>
         public Texture2D CreateTexture(int width, int height)
             => CreateTexture(width, height, new byte[width * height * 4], TextureImportSetting.Default);
+
+        /// <summary>创建一张空的 RGBA8 纹理并指定逐贴图导入设置（便捷重载，避免调用方多传 byte[]）。</summary>
+        public Texture2D CreateTexture(int width, int height, TextureImportSetting importSetting)
+            => CreateTexture(width, height, new byte[width * height * 4], importSetting);
 
         /// <summary>
         /// 创建纹理：格式、过滤、寻址、mipmap、可读写、颜色空间全由逐贴图 <see cref="TextureImportSetting"/> 决定

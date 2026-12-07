@@ -32,6 +32,21 @@ namespace KFramework.MonoGame
 
         }
         
+        /// <summary>
+        /// 把 rgb 乘以 alpha（预乘 tint，等价白鹭 WebGLUtils.premultiplyTint）。alpha 通道保持不变。
+        /// 用于预乘 alpha 模式下，顶点色的 alpha 也必须体现在 rgb 上，否则 AlphaBlend（源因子 One）下会漏底偏亮。
+        /// 整数舍入 (c*a + 128) >> 8。
+        /// </summary>
+        public Color PremultiplyTint()
+        {
+            int a = A;
+            return new Color(
+                (byte)((R * a + 128) >> 8),
+                (byte)((G * a + 128) >> 8),
+                (byte)((B * a + 128) >> 8),
+                (byte)a);
+        }
+
         public static Color FromArgb(uint argb)
         {
             return new((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb, (byte)(argb >> 24));

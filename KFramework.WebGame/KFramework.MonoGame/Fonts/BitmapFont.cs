@@ -31,6 +31,7 @@ namespace KFramework.MonoGame
 
         private readonly BmFontData _data;
         private readonly Texture2D[] _pages;
+        private readonly TextureImportSetting _atlasImportSetting;
         private readonly Dictionary<char, Glyph> _glyphs = new();
 
         /// <summary>字体名（.fnt 的 info face）。</summary>
@@ -60,19 +61,20 @@ namespace KFramework.MonoGame
         public char? DefaultCharacter { get; set; }
 
         /// <summary>用已解析的 .fnt 数据 + 单张图集页构造（BMFont 只有一个 page 的常见情形）。</summary>
-        public BitmapFont(BmFontData data, Texture2D page)
-            : this(data, new[] { page })
+        public BitmapFont(BmFontData data, Texture2D page, TextureImportSetting atlasImportSetting = null)
+            : this(data, new[] { page }, atlasImportSetting)
         {
         }
 
         /// <summary>用已解析的 .fnt 数据 + 多张图集页构造（按 page id 顺序）。</summary>
-        public BitmapFont(BmFontData data, IReadOnlyList<Texture2D> pages)
+        public BitmapFont(BmFontData data, IReadOnlyList<Texture2D> pages, TextureImportSetting atlasImportSetting = null)
         {
             ArgumentNullException.ThrowIfNull(data);
             ArgumentNullException.ThrowIfNull(pages);
             if (pages.Count == 0) throw new ArgumentException("至少需要提供一张图集页纹理。", nameof(pages));
 
             _data = data;
+            _atlasImportSetting = atlasImportSetting ?? TextureImportSetting.Default;
             _pages = new Texture2D[pages.Count];
             for (int i = 0; i < pages.Count; i++)
                 _pages[i] = pages[i] ?? throw new ArgumentNullException(nameof(pages), $"图集页 {i} 为空。");
@@ -80,19 +82,20 @@ namespace KFramework.MonoGame
 
 
         /// <summary>从 .fnt 文本 + 单张图集页构造（图集页纹理由调用方自行加载）。</summary>
-        public static BitmapFont FromFnt(string fntText, Texture2D page)
-            => new(BmFontData.Parse(fntText), page);
+        public static BitmapFont FromFnt(string fntText, Texture2D page, TextureImportSetting atlasImportSetting = null)
+            => new(BmFontData.Parse(fntText), page, atlasImportSetting);
 
         /// <summary>从 .fnt 文本 + 多张图集页构造。</summary>
-        public static BitmapFont FromFnt(string fntText, IReadOnlyList<Texture2D> pages)
-            => new(BmFontData.Parse(fntText), pages);
+        public static BitmapFont FromFnt(string fntText, IReadOnlyList<Texture2D> pages, TextureImportSetting atlasImportSetting = null)
+            => new(BmFontData.Parse(fntText), pages, atlasImportSetting);
 
         /// <summary>
         /// 从已加载的 AssetBundle 取 .fnt 描述与图集页纹理构造美术字。
         /// 图集页按 .fnt 里的 <c>page file</c> 解析：先按「.fnt 同目录 + 文件名」精确取，
         /// 取不到再退化为按文件名关键字匹配（部分工具会在 file 里写绝对路径）。
         /// </summary>
-        public static BitmapFont FromBundle(AssetBundle bundle, string fntPath, bool strict = true)
+        public static BitmapFont FromBundle(AssetBundle bundle, string fntPath, bool strict = true,
+                                            TextureImportSetting atlasImportSetting = null)
         {
             ArgumentNullException.ThrowIfNull(bundle);
             ArgumentException.ThrowIfNullOrWhiteSpace(fntPath);
@@ -103,15 +106,15 @@ namespace KFramework.MonoGame
             foreach (string pageFile in data.PageFiles)
             {
                 string pagePath = ResolvePagePath(fntPath, pageFile);
-                if (!bundle.TryLoadTexture(pagePath, out Texture2D? tex, strict)
-                    && !bundle.TryLoadTexture(pageFile, out tex, false))
+                if (!bundle.TryLoadTexture(pagePath, out Texture2D? tex, strict, atlasImportSetting)
+                    && !bundle.TryLoadTexture(pageFile, out tex, false, atlasImportSetting))
                 {
                     throw new KeyNotFoundException($"位图字体“{fntPath}”的图集页未找到：{pagePath}");
                 }
                 pages.Add(tex!);
             }
 
-            return new BitmapFont(data, pages);
+            return new BitmapFont(data, pages, atlasImportSetting);
         }
 
         /// <summary>.fnt 里的 page file 通常只写文件名，据此拼出与 .fnt 同目录的包内路径。</summary>

@@ -85,6 +85,7 @@ namespace MirEngine
                 family.IndexOf("monospace", StringComparison.OrdinalIgnoreCase) < 0)
                 family += ", sans-serif";
 
+            // 预乘由 EngineRuntimeSetting.PremultiplyAlpha 全局控制，字形图集用默认导入设置即可。
             SpriteFont sf = new SpriteFont(font.GetPixelSize(), family, font.Bold);
             _cache[key] = sf;
             return sf;

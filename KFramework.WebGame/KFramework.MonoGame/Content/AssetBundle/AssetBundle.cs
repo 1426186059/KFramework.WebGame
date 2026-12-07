@@ -198,10 +198,11 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>同步尝试取一张纹理；找不到返回 false。
-        /// <paramref name="strict"/> 为 true 时按精确路径匹配；为 false 时按关键字（Path 包含）匹配首个纹理。</summary>
-        public bool TryLoadTexture(string name, out Texture2D? tex, bool strict = true)
+        /// <paramref name="strict"/> 为 true 时按精确路径匹配；为 false 时按关键字（Path 包含）匹配首个纹理。
+        /// <paramref name="importSetting"/> 传给 <see cref="LoadTexture"/> 的逐贴图设置。</summary>
+        public bool TryLoadTexture(string name, out Texture2D? tex, bool strict = true, TextureImportSetting importSetting = null)
         {
-            try { tex = LoadTexture(name, strict); return true; }
+            try { tex = LoadTexture(name, strict, importSetting); return true; }
             catch (KeyNotFoundException) { tex = null; return false; }
         }
 

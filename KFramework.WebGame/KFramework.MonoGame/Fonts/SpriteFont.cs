@@ -36,6 +36,7 @@ namespace KFramework.MonoGame
 
                 private readonly string _fontCss;
         private readonly float _letterSpacing;
+        private readonly TextureImportSetting _atlasImportSetting;
         private readonly Dictionary<char, Glyph> _glyphs = new();
 
         /// <summary>字形图集页表：第 0 页在构造时建好，之后一页满就追加一页；字形用 <see cref="Glyph.AtlasIndex"/> 指回来。</summary>
@@ -81,8 +82,9 @@ namespace KFramework.MonoGame
         public float LineSpacing => LineHeight;
 
         /// <summary>用系统字体（浏览器已可用的 family）构造；<paramref name="bold"/> 为 true 时按粗体光栅化。</summary>
-        public SpriteFont(float size = 20f, string family = "system-ui, sans-serif", bool bold = false)
-            : this(size, family, bold ? FontStyle.Bold : FontStyle.Regular)
+        public SpriteFont(float size = 20f, string family = "system-ui, sans-serif", bool bold = false,
+                          TextureImportSetting atlasImportSetting = null)
+            : this(size, family, bold ? FontStyle.Bold : FontStyle.Regular, atlasImportSetting: atlasImportSetting)
         {
         }
 
@@ -91,7 +93,8 @@ namespace KFramework.MonoGame
         /// <paramref name="weight"/> 为 0 时字重由 <paramref name="style"/> 决定；非 0 时按 1~1000 精确指定（如 600 半粗）。
         /// </summary>
         public SpriteFont(float size, string family, FontStyle style,
-                          int weight = 0, FontStretch stretch = FontStretch.Normal, float letterSpacing = 0f)
+                          int weight = 0, FontStretch stretch = FontStretch.Normal, float letterSpacing = 0f,
+                          TextureImportSetting atlasImportSetting = null)
         {            Size = size;
             Family = family;
             Style = style;
@@ -99,8 +102,9 @@ namespace KFramework.MonoGame
             Stretch = stretch;
             LetterSpacing = letterSpacing;
             _letterSpacing = letterSpacing;
+            _atlasImportSetting = atlasImportSetting ?? TextureImportSetting.Default;
             _fontCss = FontCss.Build(size, family, style, weight, stretch);
-            _atlases.Add(Game.Current.GraphicsDevice.CreateTexture(AtlasSize, AtlasSize));
+            _atlases.Add(Game.Current.GraphicsDevice.CreateTexture(AtlasSize, AtlasSize, _atlasImportSetting));
 
             Span<short> metrics = stackalloc short[4];
             JSBind_Text.Measure("Hg", _fontCss, _letterSpacing, metrics);
@@ -132,11 +136,12 @@ namespace KFramework.MonoGame
             FontStyle style = FontStyle.Regular, 
             int weight = 0,
             FontStretch stretch = FontStretch.Normal, 
-            float letterSpacing = 0f)
+            float letterSpacing = 0f,
+            TextureImportSetting atlasImportSetting = null)
         {
             bool ok = await RegisterFontAsync(family, bytes).ConfigureAwait(false);
             if (!ok) throw new InvalidOperationException($"自定义字体注册失败（字节不是合法字体或格式不支持）：{family}");
-            return new SpriteFont(size, family, style, weight, stretch, letterSpacing);
+            return new SpriteFont(size, family, style, weight, stretch, letterSpacing, atlasImportSetting);
         }
 
         /// <summary>注册自定义字体（URL）并直接产出可绘制的 <see cref="SpriteFont"/>；注册失败抛 <see cref="InvalidOperationException"/>。</summary>
@@ -147,11 +152,12 @@ namespace KFramework.MonoGame
             FontStyle style = FontStyle.Regular, 
             int weight = 0,
             FontStretch stretch = FontStretch.Normal, 
-            float letterSpacing = 0f)
+            float letterSpacing = 0f,
+            TextureImportSetting atlasImportSetting = null)
         {
             bool ok = await RegisterFontAsync(family, url).ConfigureAwait(false);
             if (!ok) throw new InvalidOperationException($"自定义字体加载失败（URL 不可达或格式不支持）：{url}");
-            return new SpriteFont(size, family, style, weight, stretch, letterSpacing);
+            return new SpriteFont(size, family, style, weight, stretch, letterSpacing, atlasImportSetting);
         }
 
 
@@ -289,7 +295,7 @@ namespace KFramework.MonoGame
         {
             if (_atlases.Count >= MaxAtlasPages) return false;
 
-            _atlases.Add(Game.Current.GraphicsDevice.CreateTexture(AtlasSize, AtlasSize));
+            _atlases.Add(Game.Current.GraphicsDevice.CreateTexture(AtlasSize, AtlasSize, _atlasImportSetting));
             PrintTool.Log($"[SpriteFont] {Family} 字号 {Size}：第 {_atlases.Count - 1} 页已满，新建第 {_atlases.Count} 页（{AtlasSize}²）");
             return true;
         }
