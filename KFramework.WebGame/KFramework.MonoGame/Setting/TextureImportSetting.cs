@@ -65,7 +65,8 @@ namespace KFramework.MonoGame
     /// 单张纹理的导入/采样设置（逐贴图，后端无关），字段对齐 Unity TextureImporter。
     /// <para>
     /// 已接入渲染的字段：<see cref="Format"/>、<see cref="Readable"/>、<see cref="Mipmap"/>、
-    /// <see cref="Sampler"/>、<see cref="ColorSpace"/>。
+    /// <see cref="Sampler"/>、<see cref="ColorSpace"/>、<see cref="UnpackAlignment"/>（WebGL 上传行对齐）、
+    /// <see cref="PremultiplyAlpha"/>（WebGL 上传 GPU 预乘 alpha）。
     /// 其余字段按 Unity 选项先补齐，供构建期/后续后端扩展使用，当前不改变运行时行为。
     /// </para>
     /// <para>为 record：可用 <c>setting with { Format = ... }</c> 派生变体（如 AssetBundle 运行时转码出的压缩格式）。</para>
@@ -91,6 +92,22 @@ namespace KFramework.MonoGame
 
         /// <summary>颜色空间（等价 Unity sRGB Texture：Gamma=勾选 sRGB / Linear=线性光）。</summary>
         public ColorSpace ColorSpace { get; init; } = ColorSpace.Gamma;
+
+        /// <summary>
+        /// WebGL 上传像素时的行对齐（gl.pixelStorei(UNPACK_ALIGNMENT, value)）。
+        /// 合法值 1/2/4/8；默认 1（兼容任意行宽的 RGBA 数据，与引擎既有写死行为一致）。
+        /// 仅 WebGL 后端读取；WebGPU 后端忽略。
+        /// </summary>
+        public int UnpackAlignment { get; init; } = 1;
+
+        /// <summary>
+        /// WebGL 上传时是否让 GPU 把 RGB 预乘 alpha（gl.pixelStorei(UNPACK_PREMULTIPLY_ALPHA_WEBGL, bool)）。
+        /// 默认 false：CPU 侧给非预乘 RGBA（PNG 解码结果），与引擎当前行为一致。
+        /// <para>对齐原始传奇白鹭引擎时设为 true（白鹭 WebSysImpl.ts 硬编码 pixelStorei(..., 1)），
+        /// 但注意启用后渲染混合须配套用 <see cref="BlendState.AlphaBlend"/>（预乘混合），否则会二次乘 alpha 导致偏暗。</para>
+        /// 仅 WebGL 后端读取；WebGPU 后端忽略。
+        /// </summary>
+        public bool PremultiplyAlpha { get; init; }
 
         // ===== 以下对齐 Unity TextureImporter：仅记录，暂不接入渲染 =====
 

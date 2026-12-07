@@ -317,7 +317,9 @@ namespace KFramework.MonoGame
             int levelHeight = Math.Max(texture.Height >> level, 1);
 
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
-            JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_ALIGNMENT, 1);
+            JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_ALIGNMENT, texture.ImportSetting.UnpackAlignment);
+            // UNPACK_PREMULTIPLY_ALPHA 是全局状态：每次上传都显式写入本纹理的值，避免上一张纹理的设置泄漏。
+            JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_PREMULTIPLY_ALPHA, texture.ImportSetting.PremultiplyAlpha ? 1 : 0);
 
             if (texture.Format.IsCompressed())
             {
@@ -351,7 +353,8 @@ namespace KFramework.MonoGame
             int levelHeight = Math.Max(texture.Height >> level, 1);
 
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
-            JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_ALIGNMENT, 1);
+            JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_ALIGNMENT, texture.ImportSetting.UnpackAlignment);
+            JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_PREMULTIPLY_ALPHA, texture.ImportSetting.PremultiplyAlpha ? 1 : 0);
 
             if (texture.Format.IsCompressed())
             {
