@@ -277,8 +277,8 @@ public static class Mir2OriginResource
         return Manifest?.ResolvePath(key, LocalMirrorUsesKeyPath) ?? key;
     }
 
-    public static Task<Texture2D> GetManifestAssetTextureAsync(string key, EResLoadPriority priority = EResLoadPriority.UI, CancellationToken ct = default)
+    public static Task<Texture2D> GetManifestAssetTextureAsync(string key, EResLoadPriority priority = EResLoadPriority.UI, CancellationToken ct = default, bool readable = false)
     {
-        return GetTextureAsync(ResolveManifestAssetPath(key), priority, ct: ct);
+        return GetTextureAsync(ResolveManifestAssetPath(key), priority, ct: ct, readable: readable);
     }
 }
