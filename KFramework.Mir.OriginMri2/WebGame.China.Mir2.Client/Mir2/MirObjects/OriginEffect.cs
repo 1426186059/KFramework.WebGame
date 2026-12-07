@@ -39,6 +39,19 @@ namespace Client.MirObjects
             InitEffect(effectId, scale, direction, front, pos, xOffset, yOffset);
         }
 
+        /// <summary>
+        /// 地图场景特效（0config.stageeffect）：无 owner + 格坐标 source，无限循环，画在实体之下（layer3）。
+        /// 原版 JS：SceneEffectManager.addEffect(eid, null, x*格宽, y*格高, 3, -1, ...)。
+        /// </summary>
+        public OriginEffect(int effectId, Point source, long starttime = 0, float scale = 1f,
+                            int xOffset = 0, int yOffset = 0, int direction = -1)
+            : base(null, 0, 1, 0, source, starttime)
+        {
+            InitEffect(effectId, scale, direction, 0, 0, xOffset, yOffset);   // pos=0 → DrawBehind=true（layer3）
+            Repeat = true;      // 原版 loop=-1：永久循环
+            RepeatUntil = 0;
+        }
+
         private void InitEffect(int effectId, float scale, int direction, int front, int pos, int xOffset, int yOffset)
         {
             // 原始 JS addEffect(..., layer, ...)：layer = 1==pos ? 5 : 3。

@@ -14,5 +14,6 @@ namespace Web_Mir2.Shared
         [JsonPropertyName("global")] public Dictionary<string, OriginGlobalTable> global { get; set; } = new(); // 全局配置表（id → 值）
         [JsonPropertyName("map")] public Dictionary<string, OriginMapTable> map { get; set; } = new(); // 地图表（991）：任务目标地图名 / 地图像素尺寸（Mir2QuestConverter、MapInfoEditor）
         [JsonPropertyName("attribute_score")] public Dictionary<string, OriginAttributeScoreTable> attribute_score { get; set; } = new(); // 属性名表（150）：物品 col40 属性串解析（Mir2ItemConverter）
+        [JsonPropertyName("stageeffect")] public Dictionary<string, OriginStageEffectTable> stageeffect { get; set; } = new(); // 地图场景特效表（1104）：灯光/光柱等按地图 id 布置，客户端 MapControl 加载
     }
 }

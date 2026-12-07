@@ -6,6 +6,29 @@ using Web_Mir2.Shared;
 // 调用方法按功能拆分；集合定义在主文件 ExcelTableMgr.cs。
 public static partial class ExcelTableMgr
 {
+    private static Dictionary<int, List<OriginStageEffectTable>> _stageEffectsByMap;
+
+    /// <summary>取某张地图的全部场景特效（0config.stageeffect，按 stageid 分组缓存）。</summary>
+    public static IReadOnlyList<OriginStageEffectTable> GetStageEffects(int mapId)
+    {
+        if (_config0?.stageeffect == null) return System.Array.Empty<OriginStageEffectTable>();
+        if (_stageEffectsByMap == null)
+        {
+            var grouped = new Dictionary<int, List<OriginStageEffectTable>>();
+            foreach (var kv in _config0.stageeffect)
+            {
+                var s = kv.Value;
+                if (s == null || s.stageid <= 0) continue;
+                if (!grouped.TryGetValue(s.stageid, out var list))
+                    grouped[s.stageid] = list = new List<OriginStageEffectTable>();
+                list.Add(s);
+            }
+            _stageEffectsByMap = grouped;
+        }
+        return _stageEffectsByMap.TryGetValue(mapId, out var result)
+            ? result : System.Array.Empty<OriginStageEffectTable>();
+    }
+
     public static bool TryGetEffect(int effectId, [NotNullWhen(true)] out EffectTable? effect)
     {
         effect = null;

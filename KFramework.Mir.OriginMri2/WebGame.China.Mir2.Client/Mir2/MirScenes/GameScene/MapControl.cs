@@ -549,8 +549,24 @@ public sealed partial class MapControl : MirControl
         try
         {
             string mapStem = Path.GetFileNameWithoutExtension(fileName);
-            int mapBgmId = int.TryParse(mapStem, out int mid) ? SoundManager.GetOriginMapBgm(mid) : 0;
+            int mapId = int.TryParse(mapStem, out int mid) ? mid : 0;
+            int mapBgmId = mapId > 0 ? SoundManager.GetOriginMapBgm(mapId) : 0;
             SoundManager.PlayOriginMusic(mapBgmId, true);
+
+            // 原始传奇 0config.stageeffect：按地图 id 布置的场景特效（灯光/光柱等），
+            // 对齐原版 JS initstageEffect()：layer3（实体之下）、loop=-1（永久循环）。
+            if (mapId > 0)
+            {
+                foreach (var se in ExcelTableMgr.GetStageEffects(mapId))
+                {
+                    if (se == null || se.eid <= 0) continue;
+                    float scale = se.scale > 0 ? se.scale / 100f : 1f;
+                    // 原版 offsetX/offsetY 以像素为单位；x/y 是格坐标，Draw() 内会乘 CellWidth/Height。
+                    var eff = new Client.MirObjects.OriginEffect(se.eid, new Point(se.x, se.y),
+                        scale: scale, xOffset: se.offsetX, yOffset: -se.offsetY);
+                    Effects.Add(eff);
+                }
+            }
         }
         catch (Exception)
         {
