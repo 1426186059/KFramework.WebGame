@@ -38,7 +38,7 @@ public static class IndependentShadowTexture
                     rgba[i + 3] = (byte)Math.Clamp(a * 255f, 0f, 255f);
                 }
             }
-            _texture = DXManager.GDevice.CreateTexture(W, H, rgba);
+            _texture = DXManager.GDevice.CreateTexture(W, H, rgba, MirTextureSettings.Default);
             return _texture;
         }
     }

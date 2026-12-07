@@ -199,7 +199,9 @@ namespace Client.MirControls
             var (sheetKey, frame) = Mir2AtlasLibrary.ResolveName(key);
             try
             {
-                var sheet = await Mir2AtlasLibrary.GetSheetAsync(sheetKey, CancellationToken.None, EResLoadPriority.UI);
+                // 开了逐像素命中检测（PixelDetect）才要求图集保留 CPU 副本（readable），供 IsPixelOpaque 读 alpha。
+                var sheet = await Mir2AtlasLibrary.GetSheetAsync(sheetKey, CancellationToken.None, EResLoadPriority.UI,
+                    readable: PixelDetect);
                 if (ct.IsCancellationRequested) return;
 
                 if (ct.IsCancellationRequested) return;

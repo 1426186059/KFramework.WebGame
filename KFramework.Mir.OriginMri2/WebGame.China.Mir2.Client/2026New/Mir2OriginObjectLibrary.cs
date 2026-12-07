@@ -394,9 +394,10 @@ public static class Mir2OriginObjectLibrary
             pngPath = ModelFramePath(model, action, direction, "png");
             jsonPath = ModelFramePath(model, action, direction, "json");
 
-            // 以可读方式加载：OriginShadowRemover 需要在 CPU 侧读回像素、清零烘焙阴影点后再重传。
-            // （不传 readable 时纹理无 CPU 副本，GetData 会抛 InvalidOperationException。）
-            tex = await Mir2OriginResource.GetTextureAsync(pngPath, priority, CancellationToken.None, readable: true);
+            // 仅当阴影方案需要清除烘焙阴影点时才以可读方式加载（OriginShadowRemover 要 GetData 读回像素）；
+            // Normal 档不读像素，无需 CPU 副本。判断统一在 MirTextureSettings.ShouldUseReadable。
+            tex = await Mir2OriginResource.GetTextureAsync(pngPath, priority, CancellationToken.None,
+                readable: MirTextureSettings.ShouldUseReadable(MirTextureReadableUsage.ModelFrame));
             if (tex == null)
             {
                 if (!_loggedMissing.ContainsKey(key))

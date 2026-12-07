@@ -74,7 +74,7 @@ public sealed partial class MapControl : MirControl
                 }
             }
         }
-        return DXManager.GDevice.CreateTexture(size, size, rgba);
+        return DXManager.GDevice.CreateTexture(size, size, rgba, MirTextureSettings.Default);
     }
 
     /// <summary>在指定对象脚底绘制脚底选中环动画（不随 HighlightTarget 开关，选中即显示）。

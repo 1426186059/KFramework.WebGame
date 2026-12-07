@@ -65,7 +65,7 @@ namespace Client.MirGraphics
                 byte[] d = new byte[s * s * 4];
                 for (int i = 0; i < s * s; i++) { d[i * 4] = 255; d[i * 4 + 1] = 255; d[i * 4 + 2] = 255; d[i * 4 + 3] = 255; }
                 RadarTexture = new SlimDX.Direct3D9.Texture(Device, s, s, 1, Usage.None, Format.A8R8G8B8, Pool.Managed);
-                RadarTexture.PlainTexture = GDevice.CreateTexture(s, s, d);
+                RadarTexture.PlainTexture = GDevice.CreateTexture(s, s, d, MirTextureSettings.Default);
             }
             if (PoisonDotBackground == null)
             {
@@ -73,7 +73,7 @@ namespace Client.MirGraphics
                 byte[] d = new byte[s * s * 4];
                 for (int i = 0; i < s * s; i++) { d[i * 4] = 0; d[i * 4 + 1] = 0; d[i * 4 + 2] = 0; d[i * 4 + 3] = 255; }
                 PoisonDotBackground = new SlimDX.Direct3D9.Texture(Device, s, s, 1, Usage.None, Format.A8R8G8B8, Pool.Managed);
-                PoisonDotBackground.PlainTexture = GDevice.CreateTexture(s, s, d);
+                PoisonDotBackground.PlainTexture = GDevice.CreateTexture(s, s, d, MirTextureSettings.Default);
             }
         }
 
@@ -425,7 +425,7 @@ void main()
                 if (_whitePixel == null)
                 {
                     byte[] rgba = { 255, 255, 255, 255 };
-                    _whitePixel = GDevice.CreateTexture(1, 1, rgba);
+                    _whitePixel = GDevice.CreateTexture(1, 1, rgba, MirTextureSettings.Default);
                 }
                 return _whitePixel;
             }

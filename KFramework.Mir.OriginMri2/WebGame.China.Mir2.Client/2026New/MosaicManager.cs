@@ -30,7 +30,7 @@ public static class MosaicManager
                         if (a) { rgba[i] = ObjLight; rgba[i + 1] = ObjLight; rgba[i + 2] = ObjLight; rgba[i + 3] = 255; }
                         else { rgba[i] = ObjDark; rgba[i + 1] = ObjDark; rgba[i + 2] = ObjDark; rgba[i + 3] = 255; }
                     }
-                _mosaicImage = new MImage { Width = (short)s, Height = (short)s, Image = DXManager.GDevice.CreateTexture(s, s, rgba), TextureValid = true };
+                _mosaicImage = new MImage { Width = (short)s, Height = (short)s, Image = DXManager.GDevice.CreateTexture(s, s, rgba, MirTextureSettings.Default), TextureValid = true };
             }
             return _mosaicImage;
         }
@@ -57,7 +57,7 @@ public static class MosaicManager
                 rgba[i + 2] = light ? FloorLightB : FloorDarkB;
                 rgba[i + 3] = 255;
             }
-        t = DXManager.GDevice.CreateTexture(w, h, rgba);
+        t = DXManager.GDevice.CreateTexture(w, h, rgba, MirTextureSettings.Default);
         _floorMosaics[key] = t;
         return t;
     }

@@ -154,16 +154,19 @@ public static class Mir2AtlasLibrary
     // 大家都 await 同一个 Task<Mir2AtlasSheet>，避免重复 HTTP 拉取（见 _sheetTasks）。
     // 注意：共享任务不使用调用方的 ct —— 一个控件取消不应连累其他共享同一图集的控件；
     // 各控件的「取消是否应用结果」在其自身层（见 MirImageControl.LoadAtlasAsync）处理。
-    public static Task<Mir2AtlasSheet> GetSheetAsync(string nameOrKey, CancellationToken ct = default, EResLoadPriority priority = EResLoadPriority.Background)
+    /// <summary>取图集。<paramref name="readable"/> 由上层调用方（如 MirImageControl.PixelDetect）声明：
+    /// 需要逐像素命中检测时传 true，纹理保留 CPU 副本供 GetData 读 alpha；否则 false 省内存。
+    /// 图集按 key 全局共享缓存，一份纹理的 readable 由首次加载决定。</summary>
+    public static Task<Mir2AtlasSheet> GetSheetAsync(string nameOrKey, CancellationToken ct = default, EResLoadPriority priority = EResLoadPriority.Background, bool readable = false)
     {
         var (key, _) = ResolveName(nameOrKey);
         if (_sheets.TryGetValue(key, out var existing))
             return Task.FromResult(existing);
-        return _sheetTasks.GetOrAdd(key, k => LoadSheetCoreAsync(k, priority));
+        return _sheetTasks.GetOrAdd(key, k => LoadSheetCoreAsync(k, priority, readable));
     }
 
     // 实际加载（被 GetOrAdd 合并调用，保证同一 key 同时只下载一次）。
-    private static async Task<Mir2AtlasSheet> LoadSheetCoreAsync(string key, EResLoadPriority priority = EResLoadPriority.Background)
+    private static async Task<Mir2AtlasSheet> LoadSheetCoreAsync(string key, EResLoadPriority priority = EResLoadPriority.Background, bool readable = false)
     {
         try
         {
@@ -188,8 +191,9 @@ public static class Mir2AtlasLibrary
             if (string.IsNullOrEmpty(pngFile)) pngFile = Path.GetFileNameWithoutExtension(key) + ".png";
             var pngKey = SheetPngKey(key, pngFile);
             var pngPath = Mir2OriginResource.ResolveManifestAssetPath(pngKey);
-            // readable=true：图集页保留 CPU 像素副本，供 MirImageControl 的 alpha 命中检测（透明像素不触发点击）。
-            var texture = await Mir2OriginResource.GetTextureAsync(pngPath, priority, CancellationToken.None, readable: true);
+            // readable 由上层调用方声明（MirImageControl.PixelDetect）；开了才保留 CPU 副本供 GetData 读 alpha。
+            var texture = await Mir2OriginResource.GetTextureAsync(pngPath, priority, CancellationToken.None,
+                readable: readable);
             if (texture == null)
             {
                 KFramework.MonoGame.PrintTool.LogError(
@@ -235,7 +239,8 @@ public static class Mir2AtlasLibrary
         var text = await Mir2OriginResource.GetTextAsync(jsonRelativePath, ct: ct);
         if (string.IsNullOrEmpty(text)) return null;
         var sheet = Mir2AtlasSheet.Parse(text);
-        var texture = await Mir2OriginResource.GetTextureAsync(pngRelativePath, ct: ct, readable: true);
+        // 直链图集（技能 CD 特效等）不做逐像素命中检测，无需 CPU 副本。
+        var texture = await Mir2OriginResource.GetTextureAsync(pngRelativePath, ct: ct);
         sheet.Build(texture);
         //PrintTool.Log($"[Mir2Atlas] 已加载直链图集 {jsonRelativePath}：{sheet.Frames.Count} 帧");
         return sheet;
