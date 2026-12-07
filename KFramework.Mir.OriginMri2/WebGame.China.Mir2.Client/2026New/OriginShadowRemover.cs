@@ -38,16 +38,16 @@ public enum OriginShadowMode
 ///
 /// 三档：Normal 保留原样；None 清掉自带点阵、不画阴影；Custom（默认）清掉自带点阵 + 由
 /// Mir2OriginObjectLibrary.DrawCustomShadow 按原版 ShadowMatrix 画一份半透明阴影
-/// （玩家/怪物/NPC 都有）。另：Custom 档下鸡（model 4160，写死）额外画一层
-/// IndependentShadowTexture 独立椭圆阴影，形成"椭圆 + 自定义"两层叠加（对齐原版观感）；
+/// （玩家/怪物/NPC 都有）。另：鸡（model 4160，写死）额外画一层 IndependentShadowTexture
+/// 独立椭圆阴影，形成"椭圆 + 自定义"两层叠加（对齐原版观感，与枚举档位无关）；
 /// 角色/NPC/其它怪物仍只有自定义阴影一层。改档需重新进图/重启：图集有缓存，ShouldRemove 是加载时判断。
 /// </summary>
 public static class OriginShadowRemover
 {
     /// <summary>阴影方案开关。默认 Custom（自定义阴影），改档需重新进图/重启（图集有缓存）。</summary>
-    public static OriginShadowMode Mode = OriginShadowMode.Custom;
+    public static OriginShadowMode Mode = OriginShadowMode.Normal;
 
-    /// <summary>鸡的 model 号，写死判断：Custom 档下鸡额外画一层独立椭圆阴影。</summary>
+    /// <summary>鸡的 model 号，写死判断：鸡额外画一层独立椭圆阴影（与枚举档位无关）。</summary>
     public const int ChickenModel = 4160;
 
     private const byte ShadowR = 16;
@@ -61,12 +61,12 @@ public static class OriginShadowRemover
     public static bool ShouldDrawCustom => Mode == OriginShadowMode.Custom;
 
     /// <summary>
-    /// Custom 档下该对象是否额外画独立椭圆阴影（写死：只有鸡 model 4160）。
+    /// 该对象是否画独立椭圆阴影（写死：只有鸡 model 4160，与阴影枚举档位无关）。
     /// 鸡是"独立椭圆 + 自定义"两层叠加；角色/NPC/其它怪物只有自定义阴影一层。
     /// </summary>
     public static bool ShouldDrawChickenEllipse(Mir2ObjectKind kind, int model)
     {
-        return Mode == OriginShadowMode.Custom && kind == Mir2ObjectKind.Monster && model == ChickenModel;
+        return kind == Mir2ObjectKind.Monster && model == ChickenModel;
     }
 
     /// <summary>

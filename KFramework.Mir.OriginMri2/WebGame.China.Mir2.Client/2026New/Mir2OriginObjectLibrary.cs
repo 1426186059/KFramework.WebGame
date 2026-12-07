@@ -106,8 +106,9 @@ public static class Mir2OriginObjectLibrary
         new(StringComparer.OrdinalIgnoreCase);
 
     // 自定义阴影（原版 ShadowMatrix）的常量与颜色：只算一次，避免每角色每帧 Math.Tan / new Color。
-    private static readonly float ShadowShear = (float)Math.Tan(-20.0 / 180.0 * Math.PI); // ≈ -0.364
+    private static readonly float ShadowShear = (float)Math.Tan(-30.0 / 180.0 * Math.PI); // 原 -20°≈-0.364，加大倾斜到 -30°≈-0.577
     private const float ShadowSquashY = 0.66f;   // 原版0.5偏扁，调高到0.66保留斜切感但不至于压成一条
+    private const float ShadowWidthScale = 1.3f;  // 水平放大：身体帧原宽投影偏窄，放大到 130% 让阴影更宽
     private static readonly KFramework.MonoGame.Color CustomShadowColour =
         new KFramework.MonoGame.Color(0f, 0f, 0f, 0.6f);
 
@@ -769,13 +770,15 @@ public static class Mir2OriginObjectLibrary
 
         // 绕脚底(screenX,screenY)做斜切+压扁：先把原点平移到脚底，再施加矩阵，再平移回来。
         // 行向量合成 translate(-foot) * shearMatrix * translate(foot)。
+        float m11 = ShadowWidthScale;
         float m21 = shear;
         float m22 = squashY;
-        float tx = screenX - (screenX * 1f + screenY * m21);
+        // 绕脚底缩放：tx 用 m11（原写死 1f），否则水平收窄后阴影会相对脚底右移。
+        float tx = screenX - (screenX * m11 + screenY * m21);
         float ty = screenY - (screenX * 0f + screenY * m22);
         var shadowTransform = new Matrix4x4
         {
-            M11 = 1f, M12 = 0f, M21 = m21, M22 = m22, M33 = 1f, M44 = 1f,
+            M11 = m11, M12 = 0f, M21 = m21, M22 = m22, M33 = 1f, M44 = 1f,
             M41 = tx, M42 = ty
         };
 
