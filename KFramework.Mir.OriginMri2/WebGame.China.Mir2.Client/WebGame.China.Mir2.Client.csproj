@@ -11,8 +11,7 @@
          该警告会为每个使用点刷屏，属预期行为，统一抑制。 -->
     <NoWarn>$(NoWarn);CS0436</NoWarn>
 	<RunAotCompilation>true</RunAotCompilation>
-	<!-- 协议源码与服务端共用一份，平台差异由该常量在 Packet.cs 内分流 -->
-	<DefineConstants>$(DefineConstants);MIR2_CLIENT</DefineConstants>
+	<!-- ProtoBridge 已拆成本工程独立文件，不再需要 MIR2_CLIENT 条件编译常量 -->
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -23,7 +22,7 @@
 	<ProjectReference Include="..\Web_Mir2.Shared\Web_Mir2.Shared.csproj" />
 	<Compile Remove="2026New\ExcelConfig_OriginMir2\**\*.cs;2026New\ExcelTable\Config\DamageTable.cs" />
 	<Compile Remove="Shared\Enums.cs;Shared\ClientPackets.cs;Shared\ServerPackets.cs;Shared\Packet.cs" />
-    <Compile Include="..\Web_Mir2.Shared\Protocol\ProtoBridge.cs" Link="Protocol\ProtoBridge.cs" />
+	<!-- ProtoBridge.cs 为本工程本地文件（Protocol\ProtoBridge.cs），由 SDK 自动包含；不再链接 Shared 的那份 -->
 	</ItemGroup>
 
 
