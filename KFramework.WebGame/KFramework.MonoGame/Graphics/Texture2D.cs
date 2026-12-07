@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+using System;
 
 namespace KFramework.MonoGame
 {
@@ -105,68 +105,7 @@ namespace KFramework.MonoGame
         public bool IsReadable => ImportSetting.Readable;
 
 
-        /// <summary>把数据复制到指定 mip 层级、数组切片与区域（照 MonoGame）。</summary>
-        public void SetData<T>(int level, int arraySlice, Rectangle? rect, T[] data, int startIndex, int elementCount) where T : struct
-        {
-            Rectangle checkedRect;
-            ValidateParams(level, arraySlice, rect, data, startIndex, elementCount, out checkedRect);
-            PlatformSetData(level, arraySlice, checkedRect, data, startIndex, elementCount);
-        }
-
-        /// <summary>把数据复制到指定 mip 层级与区域（照 MonoGame）。</summary>
-        public void SetData<T>(int level, Rectangle? rect, T[] data, int startIndex, int elementCount) where T : struct
-        {
-            Rectangle checkedRect;
-            ValidateParams(level, 0, rect, data, startIndex, elementCount, out checkedRect);
-            if (rect.HasValue)
-                PlatformSetData(level, 0, checkedRect, data, startIndex, elementCount);
-            else
-                PlatformSetData(level, data, startIndex, elementCount);
-        }
-
-        /// <summary>把整层数据复制到纹理（照 MonoGame）。</summary>
-        public void SetData<T>(T[] data, int startIndex, int elementCount) where T : struct
-        {
-            Rectangle checkedRect;
-            ValidateParams(0, 0, null, data, startIndex, elementCount, out checkedRect);
-            PlatformSetData(0, data, startIndex, elementCount);
-        }
-
-        /// <summary>把整层数据复制到纹理（照 MonoGame）。</summary>
-        public void SetData<T>(T[] data) where T : struct
-        {
-            Rectangle checkedRect;
-            ValidateParams(0, 0, null, data, 0, data.Length, out checkedRect);
-            PlatformSetData(0, data, 0, data.Length);
-        }
-
-
-
-        /// <summary>把纹理数据读入数组（照 MonoGame）。本框架在 SetData 上传时保留一份 CPU 副本（等价于 Unity 的 Read/Write Enabled），
-        /// GetData 据此同步读回，与后端无关（WebGL / WebGPU 通用），无需昂贵的 GPU readPixels 读回；
-        /// 若从未通过 SetData 上传过数据则无副本，调用会抛 InvalidOperationException。</summary>
-        public void GetData<T>(int level, int arraySlice, Rectangle? rect, T[] data, int startIndex, int elementCount) where T : struct
-        {
-            Rectangle checkedRect;
-            ValidateParams(level, arraySlice, rect, data, startIndex, elementCount, out checkedRect);
-            PlatformGetData(level, arraySlice, checkedRect, data, startIndex, elementCount);
-        }
-
-        /// <summary>把纹理数据读入数组（照 MonoGame）。</summary>
-        public void GetData<T>(int level, Rectangle? rect, T[] data, int startIndex, int elementCount) where T : struct
-            => GetData(level, 0, rect, data, startIndex, elementCount);
-
-        /// <summary>把纹理数据读入数组（照 MonoGame）。</summary>
-        public void GetData<T>(T[] data, int startIndex, int elementCount) where T : struct
-            => GetData(0, null, data, startIndex, elementCount);
-
-        /// <summary>把纹理数据读入数组（照 MonoGame）。</summary>
-        public void GetData<T>(T[] data) where T : struct
-        {
-            if (data == null) throw new ArgumentNullException(nameof(data));
-            GetData(0, null, data, 0, data.Length);
-        }
-
+        // 泛型 SetData<T> / GetData<T> 及其平台实现见 Texture2D.数据.cs。
 
         /// <summary>
         /// 通用取像素（异步）：当纹理本身不可读（压缩格式，或未开启 <c>readable</c>）时，用「渲染目标中转」绕开限制——
@@ -238,52 +177,6 @@ namespace KFramework.MonoGame
             int levels = 1;
             while ((width | height) >> levels != 0) levels++;
             return levels;
-        }
-
-        private void ValidateParams<T>(int level, int arraySlice, Rectangle? rect, T[] data,
-            int startIndex, int elementCount, out Rectangle checkedRect) where T : struct
-        {
-            if (data == null) throw new ArgumentNullException(nameof(data));
-            if (startIndex < 0 || startIndex >= data.Length)
-                throw new ArgumentException("startIndex 必须 >= 0 且小于 data.Length。", nameof(startIndex));
-            if (data.Length < startIndex + elementCount)
-                throw new ArgumentException("data 数组太小。", nameof(data));
-            CommonValidations<T>(level, arraySlice, rect, elementCount, out checkedRect);
-        }
-
-        private void CommonValidations<T>(int level, int arraySlice, Rectangle? rect,
-             int elementCount, out Rectangle checkedRect) where T : struct
-        {
-            var textureBounds = new Rectangle(0, 0, Math.Max(width >> level, 1), Math.Max(height >> level, 1));
-            checkedRect = rect ?? textureBounds;
-            if (level < 0 || level >= LevelCount) throw new ArgumentException("level 必须小于纹理的 mip 层级数。", nameof(level));
-            if (arraySlice > 0) throw new ArgumentException("当前 WebGL 后端不支持纹理数组。", nameof(arraySlice));
-            if (arraySlice < 0 || arraySlice >= ArraySize) throw new ArgumentException("arraySlice 必须 >= 0 且小于 ArraySize。", nameof(arraySlice));
-            if (!textureBounds.Contains(checkedRect) || checkedRect.Width <= 0 || checkedRect.Height <= 0)
-                throw new ArgumentException("Rectangle 必须在纹理范围内。", nameof(rect));
-
-            int tSize = Marshal.SizeOf<T>();
-            int fSize = Format.GetSize();
-            if (tSize > fSize || fSize % tSize != 0)
-                throw new ArgumentException("类型 T 的大小与该纹理格式不兼容。", nameof(T));
-
-            int dataByteSize = Format.IsCompressed()
-                ? SurfaceFormatInfo.GetExpectedCompressedBytes(Format, checkedRect.Width, checkedRect.Height)
-                : checkedRect.Width * checkedRect.Height * fSize;
-
-            if (dataByteSize <= 0)
-                throw new InvalidOperationException("无法计算该纹理格式的预期字节数。");
-            if (elementCount * tSize != dataByteSize)
-                throw new ArgumentException(
-                    $"elementCount 大小不正确：elementCount * sizeof(T) = {elementCount * tSize}，但数据应为 {dataByteSize} 字节。",
-                    nameof(elementCount));
-        }
-
-        /// <summary>把任意 blittable 结构体数组按字节 reinterpret 为 byte[]，供 WebGL 上传（照 MonoGame 的 data.ToBytes）。</summary>
-        private static byte[] ToByteArray<T>(T[] data, int startIndex, int elementCount) where T : struct
-        {
-            ReadOnlySpan<T> slice = new ReadOnlySpan<T>(data, startIndex, elementCount);
-            return MemoryMarshal.AsBytes(slice).ToArray();
         }
 
         protected override void Dispose(bool disposing)

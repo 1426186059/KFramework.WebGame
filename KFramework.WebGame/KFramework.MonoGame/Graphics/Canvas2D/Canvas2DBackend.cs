@@ -240,7 +240,7 @@ namespace KFramework.MonoGame
                 : JSBind_Canvas2D.CreateTexture(width, height);
         }
 
-        public void SetTextureData(Texture2D texture, int level, byte[] bytes)
+        public void SetTextureData(Texture2D texture, int level, Span<byte> bytes)
         {
             if (level != 0)
                 throw new NotSupportedException($"渲染后端「{Name}」只支持 0 级纹理上传（收到 level={level}）。");
@@ -248,7 +248,7 @@ namespace KFramework.MonoGame
             JSBind_Canvas2D.UploadTexture(texture._jsHandle_texture, level, bytes);
         }
 
-        public void SetTextureData(Texture2D texture, int level, Rectangle rect, byte[] bytes)
+        public void SetTextureData(Texture2D texture, int level, Rectangle rect, Span<byte> bytes)
         {
             if (level != 0)
                 throw new NotSupportedException($"渲染后端「{Name}」只支持 0 级纹理上传（收到 level={level}）。");

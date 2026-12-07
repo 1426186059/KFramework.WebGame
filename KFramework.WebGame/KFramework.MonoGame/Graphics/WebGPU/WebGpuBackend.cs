@@ -600,7 +600,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>整张上传（origin 为 0,0）。</summary>
-        public void SetTextureData(Texture2D texture, int level, byte[] bytes)
+        public void SetTextureData(Texture2D texture, int level, Span<byte> bytes)
             => JSBind_WebGPU.UploadTexture(RequireTexture(texture), bytes,
                 0, 0, texture.Width, texture.Height, SurfaceFormatToWebGpu(texture.Format));
 
@@ -608,7 +608,7 @@ namespace KFramework.MonoGame
         /// 区域上传。WebGPU 的 queue.writeTexture 原生支持写入原点，故子区域直接走 origin 即可
         /// —— SpriteFont 的字形图集正是靠它逐块填充的，这里是 2D 文本渲染的必经路径。
         /// </summary>
-        public void SetTextureData(Texture2D texture, int level, Rectangle rect, byte[] bytes)
+        public void SetTextureData(Texture2D texture, int level, Rectangle rect, Span<byte> bytes)
             => JSBind_WebGPU.UploadTexture(RequireTexture(texture), bytes,
                 rect.X, rect.Y, rect.Width, rect.Height, SurfaceFormatToWebGpu(texture.Format));
 

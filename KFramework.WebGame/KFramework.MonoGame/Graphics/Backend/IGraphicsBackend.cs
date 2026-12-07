@@ -153,8 +153,8 @@ namespace KFramework.MonoGame
         // ============ 纹理资源（由 Texture2D 的平台层调用） ============
 
         void CreateTexture(Texture2D texture, int width, int height, bool mipmap, SurfaceFormat format, Texture2D.SurfaceType type);
-        void SetTextureData(Texture2D texture, int level, byte[] bytes);
-        void SetTextureData(Texture2D texture, int level, Rectangle rect, byte[] bytes);
+        void SetTextureData(Texture2D texture, int level, Span<byte> bytes);
+        void SetTextureData(Texture2D texture, int level, Rectangle rect, Span<byte> bytes);
         void DeleteTexture(Texture2D texture);
 
         // ============ 渲染目标平台层 ============

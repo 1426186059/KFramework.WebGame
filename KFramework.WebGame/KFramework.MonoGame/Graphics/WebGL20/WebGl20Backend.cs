@@ -311,7 +311,7 @@ namespace KFramework.MonoGame
 
         }
 
-        public void SetTextureData(Texture2D texture, int level, byte[] bytes)
+        public void SetTextureData(Texture2D texture, int level, Span<byte> bytes)
         {
             int levelWidth = Math.Max(texture.Width >> level, 1);
             int levelHeight = Math.Max(texture.Height >> level, 1);
@@ -331,7 +331,7 @@ namespace KFramework.MonoGame
                     levelWidth, 
                     levelHeight, 
                     0, 
-                    bytes.AsSpan());
+                    bytes);
             }
             else
             {
@@ -344,11 +344,11 @@ namespace KFramework.MonoGame
                     0, 
                     JSBind_WEBGL20.RGBA, 
                     JSBind_WEBGL20.UNSIGNED_BYTE, 
-                    bytes.AsSpan());
+                    bytes);
             }
         }
 
-        public void SetTextureData(Texture2D texture, int level, Rectangle rect, byte[] bytes)
+        public void SetTextureData(Texture2D texture, int level, Rectangle rect, Span<byte> bytes)
         {
             int levelWidth = Math.Max(texture.Width >> level, 1);
             int levelHeight = Math.Max(texture.Height >> level, 1);
@@ -362,12 +362,12 @@ namespace KFramework.MonoGame
             {
                 if (rect.X != 0 || rect.Y != 0 || rect.Width != levelWidth || rect.Height != levelHeight)
                     throw new InvalidOperationException("压缩纹理为不可变 GPU 数据，不支持 SetData 局部更新；如需更新请整张重建。");
-                JSBind_WEBGL20.CompressedTexImage2D(JSBind_WEBGL20.TEXTURE_2D, level, SurfaceFormatGL.ToInternalFormat(texture.Format), levelWidth, levelHeight, 0, bytes.AsSpan());
+                JSBind_WEBGL20.CompressedTexImage2D(JSBind_WEBGL20.TEXTURE_2D, level, SurfaceFormatGL.ToInternalFormat(texture.Format), levelWidth, levelHeight, 0, bytes);
             }
             else if (rect.X == 0 && rect.Y == 0 && rect.Width == levelWidth && rect.Height == levelHeight)
-                JSBind_WEBGL20.TexImage2D(JSBind_WEBGL20.TEXTURE_2D, level, JSBind_WEBGL20.RGBA8, levelWidth, levelHeight, 0, JSBind_WEBGL20.RGBA, JSBind_WEBGL20.UNSIGNED_BYTE, bytes.AsSpan());
+                JSBind_WEBGL20.TexImage2D(JSBind_WEBGL20.TEXTURE_2D, level, JSBind_WEBGL20.RGBA8, levelWidth, levelHeight, 0, JSBind_WEBGL20.RGBA, JSBind_WEBGL20.UNSIGNED_BYTE, bytes);
             else
-                JSBind_WEBGL20.TexSubImage2D(JSBind_WEBGL20.TEXTURE_2D, level, rect.X, rect.Y, rect.Width, rect.Height, JSBind_WEBGL20.RGBA, JSBind_WEBGL20.UNSIGNED_BYTE, bytes.AsSpan());
+                JSBind_WEBGL20.TexSubImage2D(JSBind_WEBGL20.TEXTURE_2D, level, rect.X, rect.Y, rect.Width, rect.Height, JSBind_WEBGL20.RGBA, JSBind_WEBGL20.UNSIGNED_BYTE, bytes);
         }
 
         public void DeleteTexture(Texture2D texture)

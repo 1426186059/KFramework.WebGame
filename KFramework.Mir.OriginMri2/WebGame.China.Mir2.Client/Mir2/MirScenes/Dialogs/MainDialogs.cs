@@ -3,6 +3,7 @@ using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirSounds;
+using KFramework.MonoGameExtend;   // Mir2AtlasLibrary / EResLoadPriority
 using WebGame.Mir2.MonoGame.Client;
 namespace Client.MirScenes.Dialogs
 {
@@ -125,11 +126,12 @@ namespace Client.MirScenes.Dialogs
 
             var mMainUI = new MirImageControl
             {
+                // 必须先于 AtlasNameKey：图集加载在 key 赋值时启动，PixelDetect 决定 readable（CPU 副本供像素命中读 alpha）。
+                PixelDetect = true,
                 AtlasNameKey = "y_homeUI-sheet",
                 AtlasFrame = "bg_zhukuang_1_tx",
                 Location = new Point(0, 0),
                 Parent = this,
-                PixelDetect = true,
             };
 
             InventoryButton = CreateMainButton(
