@@ -4034,8 +4034,8 @@ namespace Client.MirObjects
                 if (OriginShadowRemover.ShouldDrawCustom && !Dead)
                     Mir2OriginObjectLibrary.DrawCustomShadow(Mir2ObjectKind.Monster, _originModel, action, dir, FrameIndex,
                         DrawLocation.X, DrawLocation.Y, effects: fx);
-                // 独立椭圆阴影图（Independent 档）：共用纹理、零切批；尸体不画。
-                if (OriginShadowRemover.ShouldDrawIndependent && !Dead)
+                // 鸡（model 4160，写死）在 Custom 档额外画独立椭圆阴影：与上面的自定义阴影形成两层叠加；尸体不画。
+                if (OriginShadowRemover.ShouldDrawChickenEllipse(Mir2ObjectKind.Monster, _originModel) && !Dead)
                     IndependentShadowTexture.Draw(DrawLocation.X, DrawLocation.Y);
                 if (Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Monster, _originModel, action, dir,
                                                          FrameIndex, DrawLocation.X, DrawLocation.Y, drawColour, fx))

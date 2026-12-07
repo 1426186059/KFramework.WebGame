@@ -350,9 +350,6 @@ namespace Client.MirObjects
                 if (OriginShadowRemover.ShouldDrawCustom)
                     Mir2OriginObjectLibrary.DrawCustomShadow(Mir2ObjectKind.NPC, _originModel, action, dir, FrameIndex,
                         DrawLocation.X, DrawLocation.Y, scale: Scale);
-                // 独立椭圆阴影图（Independent 档）：共用纹理、零切批。
-                if (OriginShadowRemover.ShouldDrawIndependent)
-                    IndependentShadowTexture.Draw(DrawLocation.X, DrawLocation.Y, Scale);
                 drawnByCdn = Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.NPC, _originModel, action, dir,
                                                                    FrameIndex, DrawLocation.X, DrawLocation.Y, DrawColour, scale: Scale);
                 // 回退：当前动作帧未就绪时改画已就绪的待机帧，保证 NPC 始终可见（仍走 origin，非 .Lib）。

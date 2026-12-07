@@ -1,20 +1,18 @@
 using KFramework.MonoGame;
 
-/// <summary>角色阴影方案：控制"是否清除模型自带烘焙阴影点"以及"是否绘制独立半透明阴影"。</summary>
+/// <summary>阴影方案：控制"是否清除模型自带烘焙阴影点"以及"是否绘制自定义阴影"。</summary>
 public enum OriginShadowMode
 {
-    /// <summary>正常角色阴影：保留模型图集里自带的烘焙阴影点阵（原版行为，可能有忽黑忽淡问题）。</summary>
+    /// <summary>正常阴影：保留模型图集里自带的烘焙阴影点阵（原版行为，可能有忽黑忽淡问题）。</summary>
     Normal,
-    /// <summary>不显示角色阴影：清掉自带阴影点，也不画独立阴影，角色脚下完全干净。</summary>
+    /// <summary>不显示阴影：清掉自带阴影点，也不画自定义阴影，脚下完全干净。</summary>
     None,
-    /// <summary>显示自定义阴影：清掉自带阴影点，另画一份半透明阴影（不受动作帧/地板底色影响）。</summary>
-    Custom,
-    /// <summary>独立阴影图：清掉自带阴影点，用一张共用的径向渐变椭圆阴影贴图画在脚底（对齐原版 shadow.png，可与普通精灵合批、性能最好）。</summary>
-    Independent
+    /// <summary>自定义阴影（默认）：清掉自带阴影点，另画一份半透明阴影（不受动作帧/地板底色影响）。</summary>
+    Custom
 }
 
 /// <summary>
-/// 角色阴影处理器：三档开关 + 去掉原始传奇模型图集里"烘焙阴影点阵"。
+/// 阴影处理器：三档开关 + 去掉原始传奇模型图集里"烘焙阴影点阵"。
 ///
 /// ===== 问题根因（实测确认，非猜测）=====
 /// 1) 原始传奇的玩家身体模型图集（如 9001，CDN: model/9001/9001010.png 等）里，帧的脚部
@@ -23,7 +21,7 @@ public enum OriginShadowMode
 /// 2) 这块阴影点数随【动作帧】剧烈变化——同方向 站1105点 / 走1651 / 跑1919 / 攻2104 / 死2731，
 ///    因为每个动作图集含多帧（站4/走6/跑6/攻6/死8），每帧各带一块阴影贴在图集不同位置。
 ///    走动/转身切换帧时，阴影覆盖量跟着变 → 忽黑忽淡。
-/// 3) 叠的【地板底色】也影响观感：浅棕土地(214,184,116)上黑点对比强看着正常；樱花树影
+/// 3) 叠的【地板底下】也影响观感：浅棕土地(214,184,116)上黑点对比强看着正常；樱花树影
 ///    等深色地板(约30,26,24)与黑点(16,8,8)亮度接近，阴影被淹没看着"特别淡"；中等深色底
 ///    对比最强看着"特别黑"。这是贴图本身决定的，不是引擎重复绘制、不是 cover、不是昼夜灯光。
 ///
@@ -38,14 +36,19 @@ public enum OriginShadowMode
 /// 角色轮廓/描边是 (29,24,24)/(53,49,41) 等其它深色，不会误伤；且只出现在身体模型图集，
 /// 头发/武器/衣服图集没有。纹理以 readable:true 加载（否则 GetData 无 CPU 副本会抛异常）。
 ///
-/// 三档：Normal 保留原样；None 清掉自带点阵、不画阴影；Custom 清掉自带点阵 + 由
+/// 三档：Normal 保留原样；None 清掉自带点阵、不画阴影；Custom（默认）清掉自带点阵 + 由
 /// Mir2OriginObjectLibrary.DrawCustomShadow 按原版 ShadowMatrix 画一份半透明阴影
-/// （玩家/怪物/NPC 都有）。改档需重新进图/重启：图集有缓存，ShouldRemove 是加载时判断。
+/// （玩家/怪物/NPC 都有）。另：Custom 档下鸡（model 4160，写死）额外画一层
+/// IndependentShadowTexture 独立椭圆阴影，形成"椭圆 + 自定义"两层叠加（对齐原版观感）；
+/// 角色/NPC/其它怪物仍只有自定义阴影一层。改档需重新进图/重启：图集有缓存，ShouldRemove 是加载时判断。
 /// </summary>
 public static class OriginShadowRemover
 {
-    /// <summary>阴影方案开关。默认 Independent（独立椭圆阴影图；性能最好、对齐原版 shadow.png），改档需重新进图/重启（图集有缓存）。</summary>
-    public static OriginShadowMode Mode = OriginShadowMode.Independent;
+    /// <summary>阴影方案开关。默认 Custom（自定义阴影），改档需重新进图/重启（图集有缓存）。</summary>
+    public static OriginShadowMode Mode = OriginShadowMode.Custom;
+
+    /// <summary>鸡的 model 号，写死判断：Custom 档下鸡额外画一层独立椭圆阴影。</summary>
+    public const int ChickenModel = 4160;
 
     private const byte ShadowR = 16;
     private const byte ShadowG = 8;
@@ -57,8 +60,14 @@ public static class OriginShadowRemover
     /// <summary>是否绘制自定义阴影（仅 Custom 档：身体帧染黑+斜切矩阵）。</summary>
     public static bool ShouldDrawCustom => Mode == OriginShadowMode.Custom;
 
-    /// <summary>是否绘制独立椭圆阴影图（仅 Independent 档：共用纹理、零切批）。</summary>
-    public static bool ShouldDrawIndependent => Mode == OriginShadowMode.Independent;
+    /// <summary>
+    /// Custom 档下该对象是否额外画独立椭圆阴影（写死：只有鸡 model 4160）。
+    /// 鸡是"独立椭圆 + 自定义"两层叠加；角色/NPC/其它怪物只有自定义阴影一层。
+    /// </summary>
+    public static bool ShouldDrawChickenEllipse(Mir2ObjectKind kind, int model)
+    {
+        return Mode == OriginShadowMode.Custom && kind == Mir2ObjectKind.Monster && model == ChickenModel;
+    }
 
     /// <summary>
     /// 把纹理里所有 RGB(16,8,8) 的像素 alpha 清零。
