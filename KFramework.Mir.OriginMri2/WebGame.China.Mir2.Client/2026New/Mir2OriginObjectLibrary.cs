@@ -107,7 +107,7 @@ public static class Mir2OriginObjectLibrary
 
     // 自定义阴影（原版 ShadowMatrix）的常量与颜色：只算一次，避免每角色每帧 Math.Tan / new Color。
     private static readonly float ShadowShear = (float)Math.Tan(-20.0 / 180.0 * Math.PI); // ≈ -0.364
-    private const float ShadowSquashY = 0.5f;
+    private const float ShadowSquashY = 0.66f;   // 原版0.5偏扁，调高到0.66保留斜切感但不至于压成一条
     private static readonly KFramework.MonoGame.Color CustomShadowColour =
         new KFramework.MonoGame.Color(0f, 0f, 0f, 0.6f);
 
