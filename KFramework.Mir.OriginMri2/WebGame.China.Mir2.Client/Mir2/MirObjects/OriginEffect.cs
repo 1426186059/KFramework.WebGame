@@ -47,12 +47,13 @@ namespace Client.MirObjects
                             int xOffset = 0, int yOffset = 0, int direction = -1)
             : base(null, 0, 1, 0, source, starttime)
         {
-            InitEffect(effectId, scale, direction, 0, 0, xOffset, yOffset);   // pos=0 → DrawBehind=true（layer3）
+            InitEffect(effectId, scale, direction, 0, 0, xOffset, yOffset, true);   // pos=0 → DrawBehind=true（layer3）
             Repeat = true;      // 原版 loop=-1：永久循环
             RepeatUntil = 0;
         }
 
-        private void InitEffect(int effectId, float scale, int direction, int front, int pos, int xOffset, int yOffset)
+        private void InitEffect(int effectId, float scale, int direction, int front, int pos, int xOffset, int yOffset,
+                                bool useModelIntval = false)
         {
             // 原始 JS addEffect(..., layer, ...)：layer = 1==pos ? 5 : 3。
             // layer3 在实体之下（被遮挡），layer5 在实体之上。
@@ -70,7 +71,10 @@ namespace Client.MirObjects
             _action = effect.action > 0 ? effect.action : 1;
             // 原始 JS NormalEffect.start：totaldir<=1 用配置 dir，否则用传入的施法方向（无偏移/取反）。
             _direction = effect.totaldir <= 1 ? effect.dir : (direction >= 0 ? direction : effect.dir);
-            _intval = effect.intval > 0 ? effect.intval : 50;
+            // 场景特效（stageeffect）：原版 JS clip.interval = modelInfo.intval，必须用 modelInfo；
+            // 技能特效保持原逻辑用 effect.intval（避免改变现有技能节奏）。
+            _intval = useModelIntval && ExcelTableMgr.TryGetModelInfo(_model, _action, out var modelInfo) && modelInfo.intval > 0
+                ? modelInfo.intval : (effect.intval > 0 ? effect.intval : 50);
             _addBlend = effect.blendmode == "add";
             _scale = scale > 0 ? scale : 1f;
 

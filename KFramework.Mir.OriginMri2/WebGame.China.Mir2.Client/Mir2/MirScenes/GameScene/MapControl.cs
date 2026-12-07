@@ -557,13 +557,16 @@ public sealed partial class MapControl : MirControl
             // 对齐原版 JS initstageEffect()：layer3（实体之下）、loop=-1（永久循环）。
             if (mapId > 0)
             {
+                // 场景特效锚点修正：原版特效 drawAnchored 用的枢轴与我们的 modelInfo stand 略有差异，
+                // 实测灯塔灯光整体偏右约 12px，统一左移 12px 对齐（负=左）。
+                const int StageEffectOffsetX = -12;
                 foreach (var se in ExcelTableMgr.GetStageEffects(mapId))
                 {
                     if (se == null || se.eid <= 0) continue;
                     float scale = se.scale > 0 ? se.scale / 100f : 1f;
                     // 原版 offsetX/offsetY 以像素为单位；x/y 是格坐标，Draw() 内会乘 CellWidth/Height。
                     var eff = new Client.MirObjects.OriginEffect(se.eid, new Point(se.x, se.y),
-                        scale: scale, xOffset: se.offsetX, yOffset: -se.offsetY);
+                        scale: scale, xOffset: se.offsetX + StageEffectOffsetX, yOffset: -se.offsetY);
                     Effects.Add(eff);
                 }
             }
