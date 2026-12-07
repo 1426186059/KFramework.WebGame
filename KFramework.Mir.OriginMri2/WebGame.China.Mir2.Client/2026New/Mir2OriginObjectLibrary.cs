@@ -105,6 +105,12 @@ public static class Mir2OriginObjectLibrary
     private static readonly ConcurrentDictionary<string, byte> _loggedMissing =
         new(StringComparer.OrdinalIgnoreCase);
 
+    // 自定义阴影（原版 ShadowMatrix）的常量与颜色：只算一次，避免每角色每帧 Math.Tan / new Color。
+    private static readonly float ShadowShear = (float)Math.Tan(-20.0 / 180.0 * Math.PI); // ≈ -0.364
+    private const float ShadowSquashY = 0.5f;
+    private static readonly KFramework.MonoGame.Color CustomShadowColour =
+        new KFramework.MonoGame.Color(0f, 0f, 0f, 0.6f);
+
     // 枢轴/帧间隔/方向数/动作清单等模型元数据现已统一由 ModelInfoTable 从 2config.modelInfo 加载，
     // 见 ModelInfoTable.cs。本类仅做转发，不再持有这些字典、也不再内嵌 modelInfo_stand.json。
 
@@ -387,7 +393,9 @@ public static class Mir2OriginObjectLibrary
             pngPath = ModelFramePath(model, action, direction, "png");
             jsonPath = ModelFramePath(model, action, direction, "json");
 
-            tex = await Mir2OriginResource.GetTextureAsync(pngPath, priority, CancellationToken.None);
+            // 以可读方式加载：OriginShadowRemover 需要在 CPU 侧读回像素、清零烘焙阴影点后再重传。
+            // （不传 readable 时纹理无 CPU 副本，GetData 会抛 InvalidOperationException。）
+            tex = await Mir2OriginResource.GetTextureAsync(pngPath, priority, CancellationToken.None, readable: true);
             if (tex == null)
             {
                 if (!_loggedMissing.ContainsKey(key))
@@ -410,6 +418,9 @@ public static class Mir2OriginObjectLibrary
                 json = $"{{\"file\":\"f.png\",\"frames\":{{\"0\":{{\"x\":0,\"y\":0,\"w\":{tex.Width},\"h\":{tex.Height}," +
                        $"\"sourceW\":{tex.Width},\"sourceH\":{tex.Height}}}}}}}";
             }
+
+            // 可选：清掉玩家身体模型图集里烘焙的抖动阴影点阵（RGB(16,8,8)），避免深色地板上忽黑忽淡。
+            OriginShadowRemover.Remove(tex, key);
 
             var sheet = Mir2AtlasSheet.Parse(json);
             sheet.Build(tex);
@@ -701,6 +712,85 @@ public static class Mir2OriginObjectLibrary
         {
             DXManager.Draw(sprite.Texture, src, new RectangleF(dx, dy, Math.Max(1f, dw), Math.Max(1f, dh)),
                            colour ?? CommonColor.White, blendState, drawEffects);
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// 自定义半透明阴影：取身体帧纹理，染黑半透明、压扁贴在脚底，替代模型自带的不透明烘焙点阵。
+    /// 半透明连续值不受动作帧点数变化/地板底色影响，各处表现一致（对齐原版 Shadow 对象）。
+    /// 仅在 OriginShadowMode.Custom 档由角色绘制调用；资源未就绪返回 false。
+    /// </summary>
+    public static bool DrawCustomShadow(Mir2ObjectKind kind, int model, int action, int direction, int frameIndex,
+                                        int screenX, int screenY, int? standX = null, int? standY = null,
+                                        SpriteEffects effects = SpriteEffects.None, float scale = 1f)
+    {
+        int loadDir = direction;
+        bool flip = (effects & SpriteEffects.FlipHorizontally) != 0;
+        if (flip)
+        {
+            int rawDir = 8 - direction;
+            var key8 = CacheKey(kind, model, action, rawDir);
+            bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
+                        && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
+            if (has8 || !IsMissing(key8)) { loadDir = rawDir; flip = false; }
+        }
+        var key = CacheKey(kind, model, action, loadDir);
+        if (IsMissing(key)) return false;
+        if (!_sheets.TryGetValue(key, out var st) || st == null || !st.IsCompletedSuccessfully) { Request(kind, model, action, loadDir, EResLoadPriority.Visible); return false; }
+        var sheet = st.Result;
+        if (sheet == null || sheet.Frames == null || sheet.Frames.Count == 0) return false;
+        if (!sheet.TryGetFrameName(frameIndex, out var frameName)) return false;
+        if (!sheet.Frames.TryGetValue(frameName, out var sprite) || sprite == null) return false;
+
+        float ox = 0, oy = 0;
+        if (sheet.Anchors != null && sheet.Anchors.TryGetValue(frameName, out var a)) { ox = a.X; oy = a.Y; }
+        var src = sprite.SourceRectangle;
+        int cx, cy;
+        if (standX.HasValue && standY.HasValue) { cx = standX.Value; cy = standY.Value; }
+        else if (!TryGetStand(model, action, out cx, out cy))
+        {
+            cx = sheet.SourceW > 0 ? sheet.SourceW / 2 : src.Width / 2;
+            cy = sheet.SourceH > 0 ? sheet.SourceH / 2 : src.Height / 2;
+        }
+
+        // 严格对齐原版 Shadow 对象（main10.25341.1.min.js 的 Shadow.init / setType）：
+        //   身体帧原尺寸 + ShadowMatrix(斜率 tan(-20°)、垂直压扁 0.5) + shader 染黑 alpha=0.6。
+        //   原版没写死任何"阴影宽高"，尺寸就是身体帧本身，全靠这个斜切矩阵压到地面。
+        // 用 RenderTransform 施加斜切（行向量：x'=M11*x+M21*y, y'=M12*x+M22*y）；画完立即恢复。
+        float shear = ShadowShear;
+        float squashY = ShadowSquashY;
+
+        float dw = src.Width * scale;
+        float dh = src.Height * scale;
+        float dx = screenX + (ox - cx) * scale;
+        if (flip) dx = 2 * screenX - dx - dw;
+        float dy = screenY + (oy - cy) * scale;
+
+        // 绕脚底(screenX,screenY)做斜切+压扁：先把原点平移到脚底，再施加矩阵，再平移回来。
+        // 行向量合成 translate(-foot) * shearMatrix * translate(foot)。
+        float m21 = shear;
+        float m22 = squashY;
+        float tx = screenX - (screenX * 1f + screenY * m21);
+        float ty = screenY - (screenX * 0f + screenY * m22);
+        var shadowTransform = new Matrix4x4
+        {
+            M11 = 1f, M12 = 0f, M21 = m21, M22 = m22, M33 = 1f, M44 = 1f,
+            M41 = tx, M42 = ty
+        };
+
+        // 不手动 FlushSprite：BeginSprite 会按 RenderTransform 差异自动切批（见 DXManager.BeginSprite 的
+        // _batchTransform 比较），设/恢复 transform 后下一次 Draw 自动切回，省掉每角色两次强制收批。
+        var savedTransform = DXManager.RenderTransform;
+        try
+        {
+            DXManager.RenderTransform = shadowTransform;
+            DXManager.Draw(sprite.Texture, src, new RectangleF(dx, dy, Math.Max(1f, dw), Math.Max(1f, dh)),
+                           CustomShadowColour, KFramework.MonoGame.BlendState.NonPremultiplied, flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None);
+        }
+        finally
+        {
+            DXManager.RenderTransform = savedTransform;
         }
         return true;
     }

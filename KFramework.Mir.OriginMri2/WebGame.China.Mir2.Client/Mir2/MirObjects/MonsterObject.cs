@@ -4030,6 +4030,10 @@ namespace Client.MirObjects
                 }
 
                 Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _originModel, action, dir, EResLoadPriority.Visible);
+                // 自定义阴影（Custom 档）：怪物半透明贴地阴影，在身体层之前画；尸体不画。
+                if (OriginShadowRemover.ShouldDrawCustom && !Dead)
+                    Mir2OriginObjectLibrary.DrawCustomShadow(Mir2ObjectKind.Monster, _originModel, action, dir, FrameIndex,
+                        DrawLocation.X, DrawLocation.Y, effects: fx);
                 if (Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Monster, _originModel, action, dir,
                                                          FrameIndex, DrawLocation.X, DrawLocation.Y, drawColour, fx))
                 {

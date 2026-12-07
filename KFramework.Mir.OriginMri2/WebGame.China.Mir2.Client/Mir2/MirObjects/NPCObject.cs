@@ -346,6 +346,10 @@ namespace Client.MirObjects
             if (_originModel > 0)
             {
                 Mir2OriginObjectLibrary.Request(Mir2ObjectKind.NPC, _originModel, action, dir, EResLoadPriority.Visible);
+                // 自定义阴影（Custom 档）：NPC 半透明贴地阴影，在身体层之前画。
+                if (OriginShadowRemover.ShouldDrawCustom)
+                    Mir2OriginObjectLibrary.DrawCustomShadow(Mir2ObjectKind.NPC, _originModel, action, dir, FrameIndex,
+                        DrawLocation.X, DrawLocation.Y, scale: Scale);
                 drawnByCdn = Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.NPC, _originModel, action, dir,
                                                                    FrameIndex, DrawLocation.X, DrawLocation.Y, DrawColour, scale: Scale);
                 // 回退：当前动作帧未就绪时改画已就绪的待机帧，保证 NPC 始终可见（仍走 origin，非 .Lib）。

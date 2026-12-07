@@ -159,6 +159,10 @@ namespace Client.MirObjects
                 {
                     Mir2OriginObjectLibrary.TryGetStand(9001, action, out charSx, out charSy);
                 }
+                // 自定义阴影（Custom 档）：身体帧染黑半透明压扁贴脚底，在角色各层之前画，位于身下。
+                if (OriginShadowRemover.ShouldDrawCustom)
+                    Mir2OriginObjectLibrary.DrawCustomShadow(Mir2ObjectKind.Player, bodyModel, action, dir, FrameIndex,
+                        drawLocation.X, drawLocation.Y, charSx, charSy, fx);
                 DrawLayer(bodyModel, charSx, charSy);              // Body 衣服（身体，含装扮覆盖）——命中框也据此计算
                 // 原始传奇 UIModelUtil.setFirstPlayerModel：无斗笠/头盔时 Head 层回落到头发
                 // （男 9498 / 女 9499）。女裸身 9002 少了头发就会被误看成男裸模。
