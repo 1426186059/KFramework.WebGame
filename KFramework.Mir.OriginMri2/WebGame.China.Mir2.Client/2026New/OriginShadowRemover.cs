@@ -8,7 +8,9 @@ public enum OriginShadowMode
     /// <summary>不显示角色阴影：清掉自带阴影点，也不画独立阴影，角色脚下完全干净。</summary>
     None,
     /// <summary>显示自定义阴影：清掉自带阴影点，另画一份半透明阴影（不受动作帧/地板底色影响）。</summary>
-    Custom
+    Custom,
+    /// <summary>独立阴影图：清掉自带阴影点，用一张共用的径向渐变椭圆阴影贴图画在脚底（对齐原版 shadow.png，可与普通精灵合批、性能最好）。</summary>
+    Independent
 }
 
 /// <summary>
@@ -42,8 +44,8 @@ public enum OriginShadowMode
 /// </summary>
 public static class OriginShadowRemover
 {
-    /// <summary>阴影方案开关。默认 Custom（自定义半透明阴影），改档需重新进图/重启（图集有缓存）。</summary>
-    public static OriginShadowMode Mode = OriginShadowMode.Custom;
+    /// <summary>阴影方案开关。默认 Independent（独立椭圆阴影图；性能最好、对齐原版 shadow.png），改档需重新进图/重启（图集有缓存）。</summary>
+    public static OriginShadowMode Mode = OriginShadowMode.Independent;
 
     private const byte ShadowR = 16;
     private const byte ShadowG = 8;
@@ -52,8 +54,11 @@ public static class OriginShadowRemover
     /// <summary>是否需要清掉自带阴影点（Normal 档保留原样）。</summary>
     public static bool ShouldRemove => Mode != OriginShadowMode.Normal;
 
-    /// <summary>是否绘制独立自定义阴影（仅 Custom 档）。</summary>
+    /// <summary>是否绘制自定义阴影（仅 Custom 档：身体帧染黑+斜切矩阵）。</summary>
     public static bool ShouldDrawCustom => Mode == OriginShadowMode.Custom;
+
+    /// <summary>是否绘制独立椭圆阴影图（仅 Independent 档：共用纹理、零切批）。</summary>
+    public static bool ShouldDrawIndependent => Mode == OriginShadowMode.Independent;
 
     /// <summary>
     /// 把纹理里所有 RGB(16,8,8) 的像素 alpha 清零。

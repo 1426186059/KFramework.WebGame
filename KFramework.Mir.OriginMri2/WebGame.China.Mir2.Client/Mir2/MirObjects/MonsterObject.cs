@@ -4034,6 +4034,9 @@ namespace Client.MirObjects
                 if (OriginShadowRemover.ShouldDrawCustom && !Dead)
                     Mir2OriginObjectLibrary.DrawCustomShadow(Mir2ObjectKind.Monster, _originModel, action, dir, FrameIndex,
                         DrawLocation.X, DrawLocation.Y, effects: fx);
+                // 独立椭圆阴影图（Independent 档）：共用纹理、零切批；尸体不画。
+                if (OriginShadowRemover.ShouldDrawIndependent && !Dead)
+                    IndependentShadowTexture.Draw(DrawLocation.X, DrawLocation.Y);
                 if (Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Monster, _originModel, action, dir,
                                                          FrameIndex, DrawLocation.X, DrawLocation.Y, drawColour, fx))
                 {
