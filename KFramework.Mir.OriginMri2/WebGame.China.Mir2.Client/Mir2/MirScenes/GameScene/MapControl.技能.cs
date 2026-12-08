@@ -121,11 +121,6 @@ public sealed partial class MapControl
             actor.LastUsedSpellTime = 0;
         }
 
-        if (magic.Spell == Spell.野蛮冲撞)
-        {
-            GameScene.DashDebug($"UseMagic 进入 冷却剩余={magic.CastTime + magic.Delay - CMain.Time}ms MP={actor.MP}/{magic.BaseCost} 目标={actor.NextMagicLocation}");
-        }
-
         // 野蛮冲撞是位移技能：绕过全局 SpellTime/公共CD，否则跑动中按下去只会被本地静默吞掉。
         // 技能自身冷却仍由下面的 CastTime+Delay 和服务端 CD 控制。
         if (magic.Spell != Spell.野蛮冲撞 && CMain.Time < GameScene.SpellTime)
@@ -143,11 +138,6 @@ public sealed partial class MapControl
 
         if ((CMain.Time <= magic.CastTime + magic.Delay))
         {
-            if (magic.Spell == Spell.野蛮冲撞)
-            {
-                GameScene.DashDebug($"UseMagic 被自身冷却挡住 剩余={magic.CastTime + magic.Delay - CMain.Time}ms");
-            }
-
             if (CMain.Time >= OutputDelay)
             {
                 OutputDelay = CMain.Time + 1000;

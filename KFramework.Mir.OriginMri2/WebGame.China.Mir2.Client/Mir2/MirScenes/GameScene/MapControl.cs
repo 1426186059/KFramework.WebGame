@@ -1324,13 +1324,11 @@ public sealed partial class MapControl : MirControl
         // 否则下一帧 CheckInput 会把 Spell 换成 Running，表现为跑动中按技能没反应。
         if (IsDashCollisionPending())
         {
-            GameScene.DashDebug("CheckInput保留已排队的野蛮冲撞，跳过本帧移动输入");
             return;
         }
 
         if (CMain.Time < InputDelay)
         {
-            GameScene.DashDebug($"CheckInput被InputDelay挡住 剩余={InputDelay - CMain.Time}ms");
             return;
         }
 

@@ -33,17 +33,8 @@ namespace Client.MirScenes
         public static long CommonCDEnd;
         public static bool InCommonCD => CMain.Time < CommonCDEnd;
 
-        // 野蛮冲撞后 2 秒诊断窗口：只在 DEBUG 下记录位置校正/输入锁时序，定位偶发卡顿。
+        // 野蛮冲撞后 2 秒输入保护窗口：避免终点包与位置校正包竞争时误加 400ms 移动延迟。
         public static long DashDebugUntil;
-        public static long DashDebugNextLog;
-        public static void DashDebug(string text)
-        {
-#if DEBUG
-            if (CMain.Time > DashDebugUntil || CMain.Time < DashDebugNextLog) return;
-            DashDebugNextLog = CMain.Time + 100;
-            PrintTool.Log("[野蛮冲撞诊断] " + text);
-#endif
-        }
 
         public MapControl MapControl;
         public MainDialog MainDialog;

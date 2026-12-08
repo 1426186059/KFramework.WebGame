@@ -800,7 +800,6 @@ namespace Client.MirScenes
             // 位置却被同步到终点 = 瞬移。
             MapControl.NextAction = 0;
             GameScene.DashDebugUntil = CMain.Time + 2000;
-            GameScene.DashDebug($"UserDash 终点={p.Location} 起点={User.DashStartLocation} 队列={User.ActionFeed.Count}");
 
             // 必须清掉冲撞前/起手期间残留的 Walking/Running：那些动作的 Location 是按冲撞前
             // CurrentLocation 预测的，DashL 播完后被消费会把玩家写回旧格，下一次走路就与服务端
@@ -823,7 +822,6 @@ namespace Client.MirScenes
         {
             MapControl.NextAction = 0;
             GameScene.DashDebugUntil = CMain.Time + 2000;
-            GameScene.DashDebug($"UserDashFail 位置={p.Location}");
             User.QueuedAction = null;
             User.ActionFeed.Clear();
             User.ActionFeed.Add(new QueuedAction { Action = MirAction.DashFail, Direction = (MirDirection)(p.Direction), Location = (p.Location ).ToDrawingPoint()});
@@ -1124,7 +1122,6 @@ namespace Client.MirScenes
             if (magic.Spell == Spell.野蛮冲撞)
             {
                 GameScene.DashDebugUntil = CMain.Time + 2000;
-                GameScene.DashDebug($"UseSpell 按键触发 key={key} 移动目标={MapControl.MapLocation} 鼠标方向={MapControl.MouseDirection()}");
             }
 
             int cost;

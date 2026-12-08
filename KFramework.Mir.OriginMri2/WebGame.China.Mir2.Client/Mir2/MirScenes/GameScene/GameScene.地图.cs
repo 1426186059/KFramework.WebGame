@@ -105,8 +105,6 @@ namespace Client.MirScenes
                 }
             }
 
-            GameScene.DashDebug($"UserLocation 本地={User.CurrentLocation} 服务端={p.Location} 动作={User.CurrentAction} dashPending={dashPending} 本地朝向={User.Direction} 服务端朝向={p.Direction}");
-
             // 服务端每一刀普攻都会回一个同位置/同朝向的 UserLocation。原版客户端在这里直接清
             // NextAction；否则 Attack1 设的 2500ms 移动锁会把下一刀也挡住，表现为普攻一顿一顿。
             // 只在攻击动作的同位置回包上清，不影响走路/跑步自己的移动节奏锁。

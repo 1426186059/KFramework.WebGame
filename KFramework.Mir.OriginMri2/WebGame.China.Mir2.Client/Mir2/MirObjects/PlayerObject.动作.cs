@@ -35,13 +35,7 @@ namespace Client.MirObjects
             bool spellFinishing = CurrentAction == MirAction.Spell && Frame != null && FrameIndex >= Frame.Count - 1;
             if (User == this && !GameScene.Observing && !spellAction && !spellFinishing && CMain.Time < MapControl.NextAction)
             {
-                GameScene.DashDebug($"SetAction被NextAction挡住 动作={NextAction?.Action} 剩余={MapControl.NextAction - CMain.Time}ms Queued={User.QueuedAction?.Action}");
                 return;
-            }
-
-            if (spellAction && CMain.Time < MapControl.NextAction)
-            {
-                GameScene.DashDebug($"技能动作绕过NextAction锁 动作={NextAction?.Action} 剩余={MapControl.NextAction - CMain.Time}ms");
             }
 
             MirAction previousAction = CurrentAction;
