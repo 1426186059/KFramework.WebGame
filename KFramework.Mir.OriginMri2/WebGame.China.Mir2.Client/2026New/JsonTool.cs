@@ -42,10 +42,9 @@ using System.Text.Json.Serialization;
 [JsonSerializable(typeof(List<MonsterInfoTable>), TypeInfoPropertyName = "MonsterInfoList")]
 [JsonSerializable(typeof(Stats))]
 [JsonSerializable(typeof(SortedDictionary<Stat, int>))]
-// 行会配置表：GuildBase 的 creationCosts 直接嵌在基础表里，itemName 为空表示金币。
+// 行会配置表：GuildBase 的 creationCosts 是 Dictionary<int,int>（物品索引 -> 数量，1 = 金币）。
 [JsonSerializable(typeof(GuildBaseTable))]
-[JsonSerializable(typeof(GuildBaseTable.CreationCost))]
-[JsonSerializable(typeof(List<GuildBaseTable.CreationCost>))]
+[JsonSerializable(typeof(Dictionary<int, int>))]
 [JsonSerializable(typeof(GuildLevelTable))]
 [JsonSerializable(typeof(List<GuildLevelTable>), TypeInfoPropertyName = "GuildLevelTableList")]
 [JsonSerializable(typeof(GuildBuffTable))]

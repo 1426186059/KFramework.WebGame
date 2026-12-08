@@ -6,14 +6,8 @@
   "warCost": 30000,
   "newbieGuildBuffEnabled": true,
   "newbieGuildExpBuff": 5,
-  "creationCosts": [
-    {
-      "itemName": "",
-      "amount": 1000000
-    },
-    {
-      "itemName": "沃玛号角",
-      "amount": 1
-    }
-  ]
+  "creationCosts": {
+    "1": 1000000,
+    "8118": 1
+  }
 }

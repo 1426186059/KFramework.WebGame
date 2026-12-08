@@ -13,15 +13,8 @@ namespace Web_Mir2.Shared
         [JsonPropertyName("warCost")] public uint WarCost { get; set; }
         [JsonPropertyName("newbieGuildBuffEnabled")] public bool NewbieGuildBuffEnabled { get; set; }
         [JsonPropertyName("newbieGuildExpBuff")] public int NewbieGuildExpBuff { get; set; }
-        // 创建公会所需的多个物品条件，例如沃玛号角 + 100 万金币（itemName 为空表示金币）。
-        [JsonPropertyName("creationCosts")] public List<CreationCost> CreationCosts { get; set; } = new List<CreationCost>();
-
-        // 创建公会消耗项：itemName 为空表示金币，否则为物品名。
-        public sealed class CreationCost
-        {
-            [JsonPropertyName("itemName")] public string ItemName { get; set; } = "";
-            [JsonPropertyName("amount")] public uint Amount { get; set; }
-        }
+        // 创建公会消耗：key = 物品索引（1 = 金币，8118 = 沃玛号角），value = 数量。
+        [JsonPropertyName("creationCosts")] public Dictionary<int, int> CreationCosts { get; set; } = new Dictionary<int, int>();
     }
 
     // 行会等级表：下标即行会等级，从 ExcelConfig/GuildLevel.json 读取。

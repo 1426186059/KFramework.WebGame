@@ -1076,6 +1076,7 @@ namespace Server.MirObjects
 
     public class GuildItemVolume
     {
+        public int ItemIndex; // 配置表用的物品索引，1 = 金币。
         public ItemInfoRunItem Item;
         public string ItemName;
         public uint Amount;

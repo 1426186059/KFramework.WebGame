@@ -347,6 +347,7 @@ namespace Server
         public static float Guild_ExpRate = 0.01f;
         public static uint Guild_WarCost = 3000;
         public static long Guild_WarTime = 180;
+        public const int GoldItemIndex = 1; // 创建公会消耗字典里用 1 表示金币。
 
         public static List<GuildItemVolume> Guild_CreationCostList = new List<GuildItemVolume>();
         public static List<long> Guild_ExperienceList = new List<long>();
@@ -1265,7 +1266,7 @@ namespace Server
                 Guild_CreationCostList.Clear();
                 foreach (var cost in baseTable.CreationCosts)
                 {
-                    Guild_CreationCostList.Add(new GuildItemVolume { ItemName = cost.ItemName, Amount = cost.Amount });
+                    Guild_CreationCostList.Add(new GuildItemVolume { ItemIndex = cost.Key, Amount = (uint)cost.Value });
                 }
 
                 Guild_ExperienceList.Clear();
@@ -1297,8 +1298,8 @@ namespace Server
             if (LoadGuildSettingsFromJson()) return;
             if (!File.Exists(Path.Combine(ConfigPath, "GuildSettings.ini")))
             {
-                Guild_CreationCostList.Add(new GuildItemVolume(){Amount = 1000000});
-                Guild_CreationCostList.Add(new GuildItemVolume(){ItemName = "沃玛号角",Amount = 1});
+                Guild_CreationCostList.Add(new GuildItemVolume(){ItemIndex = GoldItemIndex, Amount = 1000000});
+                Guild_CreationCostList.Add(new GuildItemVolume(){ItemIndex = 8118, Amount = 1});
                 return;
             }
             InIReader reader = new InIReader(Path.Combine(ConfigPath, "GuildSettings.ini"));
@@ -1375,14 +1376,34 @@ namespace Server
         {
             for (int i = 0; i < Guild_CreationCostList.Count; i++)
             {
-                if (Guild_CreationCostList[i].ItemName != "")
+                GuildItemVolume cost = Guild_CreationCostList[i];
+                cost.Item = null;
+                if (cost.ItemIndex == GoldItemIndex)
+                {
+                    // 金币走 Info.Gold，不进背包物品校验。
+                    cost.ItemName = "";
+                    continue;
+                }
+                if (cost.ItemIndex <= 0)
+                {
+                    // GuildSettings.ini 旧格式按物品名配置，兼容一次后补上索引。
+                    if (string.IsNullOrEmpty(cost.ItemName)) continue;
                     for (int j = 0; j < ItemList.Count; j++)
                     {
-                        if (String.Compare(ItemList[j].Name.Replace(" ", ""), Guild_CreationCostList[i].ItemName, StringComparison.OrdinalIgnoreCase) != 0) continue;
-                        Guild_CreationCostList[i].Item = ItemList[j];
+                        if (String.Compare(ItemList[j].Name.Replace(" ", ""), cost.ItemName, StringComparison.OrdinalIgnoreCase) != 0) continue;
+                        cost.Item = ItemList[j];
+                        cost.ItemIndex = cost.Item.Index;
                         break;
                     }
-                  
+                    continue;
+                }
+                for (int j = 0; j < ItemList.Count; j++)
+                {
+                    if (ItemList[j].Index != cost.ItemIndex) continue;
+                    cost.Item = ItemList[j];
+                    cost.ItemName = cost.Item.Name;
+                    break;
+                }
             }
         }
 

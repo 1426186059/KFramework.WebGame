@@ -245,11 +245,13 @@ namespace Server
             {
                 Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].Item = null;
                 Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].ItemName = "";
+                Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].ItemIndex = 0;
             }
             else
             {
                 Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].Item = (ItemInfoRunItem)GuildItemNamecomboBox.SelectedItem;
                 Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].ItemName = Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].Item.Name;
+                Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].ItemIndex = Settings.Guild_CreationCostList[GuildCreateListcomboBox.SelectedIndex].Item.Index;
             }
             UpdateGuildInterface();
             GuildsChanged = true;
