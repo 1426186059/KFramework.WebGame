@@ -82,116 +82,6 @@ public class UserItem
         }
     }
 
-    /// <summary>
-    /// 历史存档兼容构造：按老 Mir2 二进制格式读。客户端主路径是网络收包，这个仅为 Shared/Data 里
-    /// 仍保留的 Mail/Auction/Recipe/GuildStorage 存档构造编译通过，字段经属性代理写入底层 proto。
-    /// </summary>
-    public UserItem(BinaryReader reader, int version = int.MaxValue, int customVersion = int.MaxValue)
-    {
-        Proto = new Web_Mir2.Shared.Protocol.PUserItem();
-        UniqueID = reader.ReadUInt64();
-        ItemIndex = reader.ReadInt32();
-        CurrentDura = reader.ReadUInt16();
-        MaxDura = reader.ReadUInt16();
-        Count = version <= 84 ? (ushort)reader.ReadUInt32() : reader.ReadUInt16();
-
-        AddedStats = new Stats();
-        if (version <= 84)
-        {
-            AddedStats[Stat.MaxAC] = reader.ReadByte();
-            AddedStats[Stat.MaxMAC] = reader.ReadByte();
-            AddedStats[Stat.MaxDC] = reader.ReadByte();
-            AddedStats[Stat.MaxMC] = reader.ReadByte();
-            AddedStats[Stat.MaxSC] = reader.ReadByte();
-            AddedStats[Stat.Accuracy] = reader.ReadByte();
-            AddedStats[Stat.Agility] = reader.ReadByte();
-            AddedStats[Stat.HP] = reader.ReadByte();
-            AddedStats[Stat.MP] = reader.ReadByte();
-            AddedStats[Stat.AttackSpeed] = reader.ReadSByte();
-            AddedStats[Stat.Luck] = reader.ReadSByte();
-        }
-
-        SoulBoundId = reader.ReadInt32();
-        byte bools = reader.ReadByte();
-        Identified = (bools & 0x01) == 0x01;
-        Cursed = (bools & 0x02) == 0x02;
-
-        if (version <= 84)
-        {
-            AddedStats[Stat.Strong] = reader.ReadByte();
-            AddedStats[Stat.MagicResist] = reader.ReadByte();
-            AddedStats[Stat.PoisonResist] = reader.ReadByte();
-            AddedStats[Stat.HealthRecovery] = reader.ReadByte();
-            AddedStats[Stat.SpellRecovery] = reader.ReadByte();
-            AddedStats[Stat.PoisonRecovery] = reader.ReadByte();
-            AddedStats[Stat.CriticalRate] = reader.ReadByte();
-            AddedStats[Stat.CriticalDamage] = reader.ReadByte();
-            AddedStats[Stat.Freezing] = reader.ReadByte();
-            AddedStats[Stat.PoisonAttack] = reader.ReadByte();
-        }
-
-        int count = reader.ReadInt32();
-        Slots = new UserItem[count];
-        for (int i = 0; i < count; i++)
-        {
-            if (reader.ReadBoolean()) continue;
-            Slots[i] = new UserItem(reader, version, customVersion);
-        }
-
-        GemCount = version <= 84 ? (ushort)reader.ReadUInt32() : reader.ReadUInt16();
-        if (version > 84) AddedStats = new Stats(reader, version, customVersion);
-        Awake = new Awake(reader);
-        RefinedValue = (RefinedValue)reader.ReadByte();
-        RefineAdded = reader.ReadByte();
-        if (version > 85) RefineSuccessChance = reader.ReadInt32();
-        WeddingRing = reader.ReadInt32();
-        if (version < 65) return;
-        if (reader.ReadBoolean()) ExpireInfo = new ExpireInfo(reader, version, customVersion);
-        if (version < 76) return;
-        if (reader.ReadBoolean()) RentalInformation = new RentalInformation(reader, version, customVersion);
-        if (version < 83) return;
-        IsShopItem = reader.ReadBoolean();
-        if (version < 92) return;
-        if (reader.ReadBoolean()) SealedInfo = new SealedInfo(reader, version, customVersion);
-        if (version > 107) GMMade = reader.ReadBoolean();
-    }
-
-    /// <summary>历史存档兼容：按老 Mir2 二进制格式写。</summary>
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(UniqueID);
-        writer.Write(ItemIndex);
-        writer.Write(CurrentDura);
-        writer.Write(MaxDura);
-        writer.Write(Count);
-        writer.Write(SoulBoundId);
-        byte bools = 0;
-        if (Identified) bools |= 0x01;
-        if (Cursed) bools |= 0x02;
-        writer.Write(bools);
-        writer.Write(Slots.Length);
-        foreach (var slot in Slots)
-        {
-            writer.Write(slot == null);
-            if (slot != null) slot.Save(writer);
-        }
-        writer.Write(GemCount);
-        AddedStats.Save(writer);
-        Awake.Save(writer);
-        writer.Write((byte)RefinedValue);
-        writer.Write(RefineAdded);
-        writer.Write(RefineSuccessChance);
-        writer.Write(WeddingRing);
-        writer.Write(ExpireInfo != null);
-        ExpireInfo?.Save(writer);
-        writer.Write(RentalInformation != null);
-        RentalInformation?.Save(writer);
-        writer.Write(IsShopItem);
-        writer.Write(SealedInfo != null);
-        SealedInfo?.Save(writer);
-        writer.Write(GMMade);
-    }
-
     /// <summary>本地新建（配方材料预览等）：造一个空 proto，标量走属性写入。</summary>
     public UserItem(ItemInfoTable info)
     {
@@ -849,14 +739,15 @@ public class ItemSets
             }
         }
     }
+
     public byte Count;
     public bool SetComplete
     {
         get
         {
             return Count >= Amount;
+        }
     }
-}
 }
 
 public class ChatItem
@@ -865,29 +756,6 @@ public class ChatItem
     public string Title;
     public MirGridType Grid;
 
-    public string RegexInternalName
-    {
-        get { return $"<{Title.Replace("(", "\\(").Replace(")", "\\)")}>"; }
-    }
-
-    public string InternalName
-    {
-        get { return $"<{Title}/{UniqueID}>"; }
-    }
-
     public ChatItem() { }
-
-    public ChatItem(BinaryReader reader)
-    {
-        UniqueID = reader.ReadUInt64();
-        Title = reader.ReadString();
-        Grid = (MirGridType)reader.ReadByte();
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(UniqueID);
-        writer.Write(Title);
-        writer.Write((byte)Grid);
-    }
 }
+

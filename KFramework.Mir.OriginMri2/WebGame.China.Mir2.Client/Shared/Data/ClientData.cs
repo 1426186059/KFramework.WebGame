@@ -1,8 +1,5 @@
 public class ClientMagic
 {
-    // 只保留玩家运行态：技能身份、等级/快捷键/熟练度、施法时间、服务端拼好的增强提示。
-    // 其余静态字段全部从本地 2config/5config 读取。
-    // 协议字段代理到底层 PClientMagic（收包零复制）；查表缓存字段保持本地。
     public readonly Web_Mir2.Shared.Protocol.PClientMagic Proto;
 
     public Spell Spell { get => (Spell)Proto.Spell; set => Proto.Spell = (int)value; }

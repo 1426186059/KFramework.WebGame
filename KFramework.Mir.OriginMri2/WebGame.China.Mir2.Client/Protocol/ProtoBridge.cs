@@ -8,16 +8,6 @@ public static class ProtoBridge
         return d;
     }
     
-    public static Web_Mir2.Shared.Protocol.PChatItem ToProtoChatItem(ChatItem src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PChatItem();
-        m.UniqueID = src.UniqueID;
-        m.Title = src.Title;
-        m.Grid = ((int)src.Grid);
-        return m;
-    }
-    
     public static ClientAuction FromProtoClientAuction(Web_Mir2.Shared.Protocol.PClientAuction m)
     {
         if (m == null) return null;
@@ -48,6 +38,7 @@ public static class ProtoBridge
         m.Filter = ProtoBridge.ToProtoIntelligentCreatureItemFilter(src.Filter);
         return m;
     }
+
     public static ClientIntelligentCreature FromProtoClientIntelligentCreature(Web_Mir2.Shared.Protocol.PClientIntelligentCreature m)
     {
         if (m == null) return null;
@@ -276,9 +267,15 @@ public static class ProtoBridge
 
     public static void CopyChatItem(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PChatItem> dest, System.Collections.Generic.IEnumerable<ChatItem> src)
     {
-        if (dest == null || src == null) return;
         dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoChatItem(item));
+        foreach (var item in src)
+        {
+            var m = new Web_Mir2.Shared.Protocol.PChatItem();
+            m.UniqueID = item.UniqueID;
+            m.Title = item.Title;
+            m.Grid = (int)item.Grid;
+            dest.Add(m);
+        }
     }
 
 
