@@ -1,0 +1,19 @@
+{
+  "minimumLevel": 22,
+  "expRate": 0.01,
+  "pointPerLevel": 1,
+  "warTime": 180,
+  "warCost": 30000,
+  "newbieGuildBuffEnabled": true,
+  "newbieGuildExpBuff": 5,
+  "creationCosts": [
+    {
+      "itemName": "",
+      "amount": 1000000
+    },
+    {
+      "itemName": "沃玛号角",
+      "amount": 1
+    }
+  ]
+}

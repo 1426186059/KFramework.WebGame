@@ -22,8 +22,26 @@ namespace Client.MirScenes.Dialogs
         public MirImageControl BuffPage, StatusPage, StatusPageBase;
 
         public GuildBuffButton[] Buffs;
-        private bool RequestedList = false;
-        public List<GuildBuffInfo> GuildBuffInfos = new List<GuildBuffInfo>();
+        private readonly List<GuildBuffInfo> _guildBuffInfos = new List<GuildBuffInfo>();
+        private bool _guildBuffInfosLoaded;
+        // 公会 Buff 静态配置直接来自本地 GuildBuff.json，不再由服务器下发。
+        public List<GuildBuffInfo> GuildBuffInfos
+        {
+            get
+            {
+                if (!_guildBuffInfosLoaded)
+                {
+                    var buffs = ExcelTableMgr.AllGuildBuffs;
+                    if (buffs != null)
+                    {
+                        _guildBuffInfos.Clear();
+                        _guildBuffInfos.AddRange(buffs);
+                        _guildBuffInfosLoaded = true;
+                    }
+                }
+                return _guildBuffInfos;
+            }
+        }
         public List<GuildBuff> EnabledBuffs = new List<GuildBuff>();
         public int StartIndex = 0;
         private long LastRequest = 0;
@@ -1082,25 +1100,8 @@ namespace Client.MirScenes.Dialogs
 
         public GuildBuffInfo FindGuildBuffInfo(int Index)
         {
-            if (!RequestedList)
-            {
-                RequestGuildBuffList();
-            }
-            for (int i = 0; i < GuildBuffInfos.Count; i++)
-            {
-                if (GuildBuffInfos[i].Id == Index)
-                    return GuildBuffInfos[i];
-            }
-            return null;
-        }
-
-        public void RequestGuildBuffList()
-        {
-            if (!RequestedList)
-            {
-                RequestedList = true;
-                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildBuffUpdate { Action = 0 });
-            }
+            GuildBuffInfo buff;
+            return ExcelTableMgr.TryGetGuildBuff(Index, out buff) ? buff : null;
         }
 
         public void UpdateActiveStats()

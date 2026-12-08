@@ -674,11 +674,7 @@ namespace Server.MirObjects
             if (id < 0) return;
             switch (type)
             {
-                case 0://request info list
-                    if (RequestedGuildBuffInfo) return;
-                    global::Web_Mir2.Shared.Protocol.sc_GuildBuffList buffInfoPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList();
-                    ProtoBatch.CopyGuildBuffInfo(buffInfoPacket.GuildBuffs, Settings.Guild_BuffList);
-                    Enqueue(buffInfoPacket);
+                case 0://配置已改由客户端本地 GuildBuff.json 提供，不再下发
                     break;
                 case 1://buy the buff
                     if (!MyGuildRank.Options.HasFlag(GuildRankOptions.CanActivateBuff))

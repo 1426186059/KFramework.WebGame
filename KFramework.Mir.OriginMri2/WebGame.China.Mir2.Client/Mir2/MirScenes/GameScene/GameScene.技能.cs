@@ -615,8 +615,7 @@ namespace Client.MirScenes
 
         private void AddBuff(global::Web_Mir2.Shared.Protocol.sc_AddBuff p)
         {
-            ClientBuff buff = ProtoBridge.FromProtoClientBuff(p.Buff);
-
+            ClientBuff buff = new ClientBuff(p.Buff);
             if (!buff.Paused)
             {
                 buff.ExpireTime += CMain.Time;

@@ -601,7 +601,7 @@ namespace Client.MirScenes
             if (item == null) return;
 
             item.AddedStats.Clear();
-            item.AddedStats.Add(ProtoBridge.FromProtoStats(p.Item.AddedStats));
+            item.AddedStats.Add(p.Item.AddedStats);
 
             item.MaxDura = (ushort)(p.Item.MaxDura);
             item.RefineAdded = (byte)(p.Item.RefineAdded);

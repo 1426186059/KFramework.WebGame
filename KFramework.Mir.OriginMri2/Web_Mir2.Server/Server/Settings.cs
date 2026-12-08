@@ -1240,12 +1240,65 @@ namespace Server
             }
         }
 
+        private static bool LoadGuildSettingsFromJson()
+        {
+            try
+            {
+                string basePath = Path.Combine(ExcelConfigPath, "GuildBase.json");
+                string levelPath = Path.Combine(ExcelConfigPath, "GuildLevel.json");
+                string buffPath = Path.Combine(ExcelConfigPath, "GuildBuff.json");
+                if (!File.Exists(basePath) || !File.Exists(levelPath) || !File.Exists(buffPath)) return false;
+
+                var baseTable = System.Text.Json.JsonSerializer.Deserialize<Web_Mir2.Shared.GuildBaseTable>(File.ReadAllText(basePath));
+                var levels = System.Text.Json.JsonSerializer.Deserialize<List<Web_Mir2.Shared.GuildLevelTable>>(File.ReadAllText(levelPath)) ?? new List<Web_Mir2.Shared.GuildLevelTable>();
+                var buffs = System.Text.Json.JsonSerializer.Deserialize<List<Web_Mir2.Shared.GuildBuffTable>>(File.ReadAllText(buffPath)) ?? new List<Web_Mir2.Shared.GuildBuffTable>();
+                if (baseTable == null) return false;
+
+                Guild_RequiredLevel = baseTable.MinimumLevel;
+                Guild_ExpRate = baseTable.ExpRate;
+                Guild_PointPerLevel = baseTable.PointPerLevel;
+                Guild_WarTime = baseTable.WarTime;
+                Guild_WarCost = baseTable.WarCost;
+                NewbieGuildBuffEnabled = baseTable.NewbieGuildBuffEnabled;
+                NewbieGuildExpBuff = baseTable.NewbieGuildExpBuff;
+
+                Guild_CreationCostList.Clear();
+                foreach (var cost in baseTable.CreationCosts)
+                {
+                    Guild_CreationCostList.Add(new GuildItemVolume { ItemName = cost.ItemName, Amount = cost.Amount });
+                }
+
+                Guild_ExperienceList.Clear();
+                Guild_MembercapList.Clear();
+                foreach (var row in levels)
+                {
+                    while (Guild_ExperienceList.Count <= row.Level) Guild_ExperienceList.Add(0);
+                    while (Guild_MembercapList.Count <= row.Level) Guild_MembercapList.Add(0);
+                    Guild_ExperienceList[row.Level] = row.Experience;
+                    Guild_MembercapList[row.Level] = row.MemberCap;
+                }
+
+                Guild_BuffList.Clear();
+                foreach (var table in buffs)
+                {
+                    GuildBuffInfo info = GuildBuffInfo.FromTable(table);
+                    if (info != null) Guild_BuffList.Add(info);
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MessageQueue.Enqueue(ex);
+                return false;
+            }
+        }
         public static void LoadGuildSettings()
         {
+            if (LoadGuildSettingsFromJson()) return;
             if (!File.Exists(Path.Combine(ConfigPath, "GuildSettings.ini")))
             {
                 Guild_CreationCostList.Add(new GuildItemVolume(){Amount = 1000000});
-                Guild_CreationCostList.Add(new GuildItemVolume(){ItemName = "沃玛角",Amount = 1});
+                Guild_CreationCostList.Add(new GuildItemVolume(){ItemName = "沃玛号角",Amount = 1});
                 return;
             }
             InIReader reader = new InIReader(Path.Combine(ConfigPath, "GuildSettings.ini"));

@@ -42,6 +42,14 @@ using System.Text.Json.Serialization;
 [JsonSerializable(typeof(List<MonsterInfoTable>), TypeInfoPropertyName = "MonsterInfoList")]
 [JsonSerializable(typeof(Stats))]
 [JsonSerializable(typeof(SortedDictionary<Stat, int>))]
+// 行会配置表：GuildBase 的 creationCosts 直接嵌在基础表里，itemName 为空表示金币。
+[JsonSerializable(typeof(GuildBaseTable))]
+[JsonSerializable(typeof(GuildBaseTable.CreationCost))]
+[JsonSerializable(typeof(List<GuildBaseTable.CreationCost>))]
+[JsonSerializable(typeof(GuildLevelTable))]
+[JsonSerializable(typeof(List<GuildLevelTable>), TypeInfoPropertyName = "GuildLevelTableList")]
+[JsonSerializable(typeof(GuildBuffTable))]
+[JsonSerializable(typeof(List<GuildBuffTable>), TypeInfoPropertyName = "GuildBuffTableList")]
 // 任务表 / NPC 表：服务端改为只下发配置 ID，客户端从本地 JSON 重建 ClientQuestInfoRunItem / ClientNPCInfoRunItem。
 [JsonSerializable(typeof(QuestInfoTable))]
 [JsonSerializable(typeof(List<QuestInfoTable>), TypeInfoPropertyName = "QuestInfoTableList")]

@@ -480,14 +480,7 @@ namespace Client.MirScenes
 
         private void GuildBuffList(global::Web_Mir2.Shared.Protocol.sc_GuildBuffList p)
         {
-            //getting the list of all guildbuffs on server?
-            if (p.GuildBuffs.Count > 0)
-                GuildDialog.GuildBuffInfos.Clear();
-            for (int i = 0; i < p.GuildBuffs.Count; i++)
-            {
-                GuildDialog.GuildBuffInfos.Add(ProtoBridge.FromProtoGuildBuffInfo(p.GuildBuffs[i]));
-            }
-            //getting the list of all active/removedbuffs?
+            // Buff 静态配置由客户端本地 GuildBuff.json 提供，此包只处理运行时激活/移除状态。
             for (int i = 0; i < p.ActiveBuffs.Count; i++)
             {
                 //if (p.ActiveBuffs[i].ActiveTimeRemaining > 0)

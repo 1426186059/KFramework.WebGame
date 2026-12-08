@@ -187,11 +187,6 @@ namespace Server.MirObjects
 
             Enqueue(new global::Web_Mir2.Shared.Protocol.sc_DefaultNPC { ObjectID = Envir.DefaultNPC.LoadedObjectID });
 
-            global::Web_Mir2.Shared.Protocol.sc_GuildBuffList buffInfoPacket = new global::Web_Mir2.Shared.Protocol.sc_GuildBuffList();
-            ProtoBatch.CopyGuildBuffInfo(buffInfoPacket.GuildBuffs, Settings.Guild_BuffList);
-            Enqueue(buffInfoPacket);
-            RequestedGuildBuffInfo = true;
-
             if (Info.Thrusting) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.刺杀剑术), CanUse = true });
             if (Info.HalfMoon) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.半月弯刀), CanUse = true });
             if (Info.CrossHalfMoon) Enqueue(new global::Web_Mir2.Shared.Protocol.sc_SpellToggle { ObjectID = ObjectID, Spell = (int)(Spell.无), CanUse = true });

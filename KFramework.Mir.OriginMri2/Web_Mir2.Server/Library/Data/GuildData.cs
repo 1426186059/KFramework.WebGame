@@ -150,6 +150,40 @@ public class GuildBuffInfo
         Stats[Stat.GoldDropRatePercent] = reader.ReadByte("Buff-" + i.ToString(), "BuffGoldRate", 0);
     }
 
+    public static GuildBuffInfo FromTable(Web_Mir2.Shared.GuildBuffTable table)
+    {
+        if (table == null) return null;
+
+        var info = new GuildBuffInfo
+        {
+            Id = table.Id,
+            Icon = table.Icon,
+            Name = table.Name,
+            LevelRequirement = table.LevelRequirement,
+            PointsRequirement = table.PointsRequirement,
+            TimeLimit = table.TimeLimit,
+            ActivationCost = table.ActivationCost,
+        };
+        info.Stats[Stat.MaxAC] = table.BuffAc;
+        info.Stats[Stat.MaxMAC] = table.BuffMac;
+        info.Stats[Stat.MaxDC] = table.BuffDc;
+        info.Stats[Stat.MaxMC] = table.BuffMc;
+        info.Stats[Stat.MaxSC] = table.BuffSc;
+        info.Stats[Stat.HP] = table.BuffMaxHp;
+        info.Stats[Stat.MP] = table.BuffMaxMp;
+        info.Stats[Stat.MineRatePercent] = table.BuffMineRate;
+        info.Stats[Stat.GemRatePercent] = table.BuffGemRate;
+        info.Stats[Stat.FishRatePercent] = table.BuffFishRate;
+        info.Stats[Stat.ExpRatePercent] = table.BuffExpRate;
+        info.Stats[Stat.CraftRatePercent] = table.BuffCraftRate;
+        info.Stats[Stat.SkillGainMultiplier] = table.BuffSkillRate;
+        info.Stats[Stat.HealthRecovery] = table.BuffHpRegen;
+        info.Stats[Stat.SpellRecovery] = table.BuffMpRegen;
+        info.Stats[Stat.AttackBonus] = table.BuffAttack;
+        info.Stats[Stat.ItemDropRatePercent] = table.BuffDropRate;
+        info.Stats[Stat.GoldDropRatePercent] = table.BuffGoldRate;
+        return info;
+    }
     public void Save(InIReader reader, int i)
     {
         reader.Write("Buff-" + i.ToString(), "Id", Id);

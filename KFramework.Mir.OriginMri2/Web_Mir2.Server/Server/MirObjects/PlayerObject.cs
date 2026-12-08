@@ -120,7 +120,6 @@ namespace Server.MirObjects
         public bool GuildNoticeChanged = true; //set to false first time client requests notice list, set to true each time someone in guild edits notice
         public bool GuildMembersChanged = true;//same as above but for members
         public bool GuildCanRequestItems = true;
-        public bool RequestedGuildBuffInfo = false;
 
         public bool AllowGroup
         {

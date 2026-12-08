@@ -41,8 +41,8 @@ public class UserItem
     public byte ShopCurrencyType { get => (byte)Proto.ShopCurrencyType; set => Proto.ShopCurrencyType = value; } // 商店价格币种：0=金币/1=元宝/2=传奇币
     public uint ShopPrice { get => Proto.ShopPrice; set => Proto.ShopPrice = value; } // 商店最终价格
 
-    public Awake Awake; // 觉醒数据
-    public Stats AddedStats; // 追加属性
+    public Awake Awake = null; // 觉醒数据
+    public readonly Stats AddedStats= new Stats(); // 追加属性
 
     public bool GMMade { get; set; } // GM 制造标记
 
@@ -69,13 +69,17 @@ public class UserItem
         {
             Slots[i] = Proto.Slots[i] == null ? null : new UserItem(Proto.Slots[i]);
         }
+
         ExpireInfo = ProtoBridge.FromProtoExpireInfo(Proto.ExpireInfo);
         RentalInformation = ProtoBridge.FromProtoRentalInformation(Proto.RentalInformation);
         SealedInfo = ProtoBridge.FromProtoSealedInfo(Proto.SealedInfo);
         Awake = ProtoBridge.FromProtoAwake(Proto.Awake) ?? new Awake();
-        AddedStats = ProtoBridge.FromProtoStats(Proto.AddedStats) ?? new Stats();
-        // Info 是查表字段（proto 不传），按 ItemIndex 查本地表；否则 AddItem/Bind 读 Info 会崩。
-        if (ExcelTableMgr.TryGetItem(ItemIndex, out var infoTable)) Info = infoTable;
+        AddedStats = Stats.FromProto(Proto.AddedStats);
+
+        if (ExcelTableMgr.TryGetItem(ItemIndex, out var infoTable))
+        {
+            Info = infoTable;
+        }
     }
 
     /// <summary>
@@ -201,27 +205,6 @@ public class UserItem
         Slots = new UserItem[0];
 
         SetSlotSize();
-    }
-
-    /// <summary>把本地可能改过的引用类型字段同步回 proto，发包时调用（标量已是代理，无需同步）。</summary>
-    public Web_Mir2.Shared.Protocol.PUserItem ToProto()
-    {
-        Proto.Slots.Clear();
-        foreach (var slot in Slots)
-        {
-            Proto.Slots.Add(slot?.ToProto());
-        }
-        Proto.ExpireInfo = ProtoBridge.ToProtoExpireInfo(ExpireInfo);
-        Proto.RentalInformation = ProtoBridge.ToProtoRentalInformation(RentalInformation);
-        Proto.SealedInfo = ProtoBridge.ToProtoSealedInfo(SealedInfo);
-        Proto.Awake = ProtoBridge.ToProtoAwake(Awake);
-        Proto.AddedStats = ProtoBridge.ToProtoStats(AddedStats);
-        return Proto;
-    }
-
-    public int GetTotal(Stat type)
-    {
-        return AddedStats[type] + Info.Stats[type];
     }
 
     public uint Price()

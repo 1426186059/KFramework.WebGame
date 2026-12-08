@@ -9,6 +9,10 @@ public static partial class ExcelTableMgr
     public static Dictionary<int, MonsterInfoTable> _monstersByImage;
     private static Dictionary<int, QuestInfoTable> _questsByIndex;
     private static Dictionary<int, NPCInfoTable> _npcsByIndex;
+    private static Dictionary<int, GuildBuffInfo> _guildBuffsByIndex;
+    public static GuildBaseTable GuildBase { get; private set; }
+    public static IReadOnlyList<GuildLevelTable> GuildLevels { get; private set; }
+    public static IReadOnlyCollection<GuildBuffInfo> AllGuildBuffs { get { return _guildBuffsByIndex?.Values; } }
 
 
     // ── 原始传奇 预加载的 config 分片 ──
@@ -107,6 +111,55 @@ public static partial class ExcelTableMgr
         }
     }
 
+    private static async System.Threading.Tasks.Task LoadGuildTablesAsync(System.Threading.CancellationToken ct)
+    {
+        try
+        {
+            byte[] baseBytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/GuildBase.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            if (baseBytes != null && baseBytes.Length > 0)
+            {
+                string json = System.Text.Encoding.UTF8.GetString(baseBytes).TrimStart('\uFEFF');
+                GuildBase = JsonTool.FromJson<GuildBaseTable>(json, AppJsonContext.Default.GuildBaseTable);
+            }
+
+            byte[] levelBytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/GuildLevel.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            if (levelBytes != null && levelBytes.Length > 0)
+            {
+                string json = System.Text.Encoding.UTF8.GetString(levelBytes).TrimStart('\uFEFF');
+                var list = JsonTool.FromJson<List<GuildLevelTable>>(json, AppJsonContext.Default.GuildLevelTableList);
+                GuildLevels = list == null ? new List<GuildLevelTable>() : list.OrderBy(x => x.Level).ToList();
+            }
+
+            byte[] buffBytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/GuildBuff.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            if (buffBytes != null && buffBytes.Length > 0)
+            {
+                string json = System.Text.Encoding.UTF8.GetString(buffBytes).TrimStart('\uFEFF');
+                var list = JsonTool.FromJson<List<GuildBuffTable>>(json, AppJsonContext.Default.GuildBuffTableList);
+                var byIndex = new Dictionary<int, GuildBuffInfo>();
+                if (list != null)
+                {
+                    foreach (var table in list)
+                    {
+                        if (table == null || byIndex.ContainsKey(table.Id)) continue;
+                        GuildBuffInfo info = GuildBuffInfo.FromTable(table);
+                        if (info != null) byIndex[table.Id] = info;
+                    }
+                }
+                _guildBuffsByIndex = byIndex;
+                PrintTool.Log($"[ExcelTableMgr] GuildBuff 加载完成 {byIndex.Count} 项");
+            }
+        }
+        catch (System.Exception ex)
+        {
+            PrintTool.LogError($"[ExcelTableMgr] 公会配置表加载失败：{ex}");
+        }
+    }
+
+    public static bool TryGetGuildBuff(int id, out GuildBuffInfo buff)
+    {
+        buff = null;
+        return _guildBuffsByIndex != null && _guildBuffsByIndex.TryGetValue(id, out buff) && buff != null;
+    }
     public static bool TryGetQuest(int index, out QuestInfoTable quest)
     {
         quest = null;
@@ -222,6 +275,7 @@ public static partial class ExcelTableMgr
             await LoadMonstersAsync(ct).ConfigureAwait(false);
             // 4) 任务表 / NPC 表：服务端改为只下发配置 ID，客户端必须本地加载后按 ID 重建。
             await LoadQuestsAndNPCsAsync(ct).ConfigureAwait(false);
+            await LoadGuildTablesAsync(ct).ConfigureAwait(false);
         }
         catch (Exception ex)
         {

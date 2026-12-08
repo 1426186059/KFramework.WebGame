@@ -1,0 +1,112 @@
+[
+  {
+    "level": 0,
+    "experience": 45000,
+    "memberCap": 5
+  },
+  {
+    "level": 1,
+    "experience": 700000,
+    "memberCap": 5
+  },
+  {
+    "level": 2,
+    "experience": 950000,
+    "memberCap": 6
+  },
+  {
+    "level": 3,
+    "experience": 1200000,
+    "memberCap": 7
+  },
+  {
+    "level": 4,
+    "experience": 1450000,
+    "memberCap": 9
+  },
+  {
+    "level": 5,
+    "experience": 1700000,
+    "memberCap": 11
+  },
+  {
+    "level": 6,
+    "experience": 1950000,
+    "memberCap": 12
+  },
+  {
+    "level": 7,
+    "experience": 2200000,
+    "memberCap": 13
+  },
+  {
+    "level": 8,
+    "experience": 2450000,
+    "memberCap": 14
+  },
+  {
+    "level": 9,
+    "experience": 2700000,
+    "memberCap": 15
+  },
+  {
+    "level": 10,
+    "experience": 3200000,
+    "memberCap": 16
+  },
+  {
+    "level": 11,
+    "experience": 4700000,
+    "memberCap": 17
+  },
+  {
+    "level": 12,
+    "experience": 6200000,
+    "memberCap": 18
+  },
+  {
+    "level": 13,
+    "experience": 7700000,
+    "memberCap": 19
+  },
+  {
+    "level": 14,
+    "experience": 9200000,
+    "memberCap": 20
+  },
+  {
+    "level": 15,
+    "experience": 12000000,
+    "memberCap": 20
+  },
+  {
+    "level": 16,
+    "experience": 17000000,
+    "memberCap": 20
+  },
+  {
+    "level": 17,
+    "experience": 22000000,
+    "memberCap": 20
+  },
+  {
+    "level": 18,
+    "experience": 27000000,
+    "memberCap": 20
+  },
+  {
+    "level": 19,
+    "experience": 32000000,
+    "memberCap": 20
+  },
+  {
+    "level": 20,
+    "experience": 37000000,
+    "memberCap": 20
+  },
+  {
+    "level": 21,
+    "experience": 999999999999999999,
+    "memberCap": 1000
+  }
+]
