@@ -64,6 +64,16 @@ namespace Web_Mir2.Shared
             return new Stats();
         }
 
+        public static Stats FromConfig(Dictionary<int, int> stats)
+        {
+            return new Stats().Add(stats);
+        }
+
+        public static Stats FromProto(PStats stats)
+        {
+            return Stats.New().Add(stats);
+        }
+
         public Stats Add(Stats stats)
         {
             foreach (KeyValuePair<Stat, int> pair in stats.Values)
@@ -83,11 +93,6 @@ namespace Web_Mir2.Shared
             return this;
         }
 
-        public static Stats FromConfig(Dictionary<int, int> stats)
-        {
-            return new Stats().Add(stats);
-        }
-
         public Stats Add(PStats stats)
         {
             foreach (KeyValuePair<int, int> pair in stats.Values)
@@ -95,11 +100,6 @@ namespace Web_Mir2.Shared
                 this[(Stat)pair.Key] += pair.Value;
             }
             return this;
-        }
-
-        public static Stats FromProto(PStats stats)
-        {
-            return Stats.New().Add(stats);
         }
 
         public void Save(BinaryWriter writer)

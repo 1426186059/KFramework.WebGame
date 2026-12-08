@@ -1,6 +1,3 @@
-using MirEngine;
-using Web_Mir2.Shared;
-
 public class ClientMagic
 {
     // 只保留玩家运行态：技能身份、等级/快捷键/熟练度、施法时间、服务端拼好的增强提示。
@@ -146,30 +143,6 @@ public class ClientMagic
         Proto = proto ?? new Web_Mir2.Shared.Protocol.PClientMagic();
     }
 
-    public ClientMagic(BinaryReader reader) : this()
-    {
-        Spell = (Spell)reader.ReadInt32();
-        Level = reader.ReadByte();
-        MaxLevel = reader.ReadByte();
-        Key = reader.ReadByte();
-        Experience = reader.ReadUInt16();
-        Delay = reader.ReadInt64();
-        CastTime = reader.ReadInt64();
-        TipStats = reader.ReadString();
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write((int)Spell);
-        writer.Write(Level);
-        writer.Write(MaxLevel);
-        writer.Write(Key);
-        writer.Write(Experience);
-        writer.Write(Delay);
-        writer.Write(CastTime);
-        writer.Write(TipStats ?? string.Empty);
-    }
-
     public Web_Mir2.Shared.Protocol.PClientMagic ToProto() => Proto;
 
     // 升级门槛直接读本地 2config.skills_condition，不再走协议下发。
@@ -234,46 +207,6 @@ public class ClientRecipeInfo
     public List<UserItem> Ingredients = new List<UserItem>();
 
     public ClientRecipeInfo() { }
-
-
-    public ClientRecipeInfo(BinaryReader reader)
-    {
-        Gold = reader.ReadUInt32();
-        Chance = reader.ReadByte();
-
-        Item = new UserItem(reader);
-
-        int count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-        {
-            Tools.Add(new UserItem(reader));
-        }
-
-        count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-        {
-            Ingredients.Add(new UserItem(reader));
-        }
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Gold);
-        writer.Write(Chance);
-        Item.Save(writer);
-
-        writer.Write(Tools.Count);
-        foreach (var tool in Tools)
-        {
-            tool.Save(writer);
-        }
-
-        writer.Write(Ingredients.Count);
-        foreach (var ingredient in Ingredients)
-        {
-            ingredient.Save(writer);
-        }
-    }
 }
 
 public class ClientMail
@@ -289,44 +222,6 @@ public class ClientMail
     public List<UserItem> Items = new List<UserItem>();
 
     public ClientMail() { }
-
-    public ClientMail(BinaryReader reader)
-    {
-        MailID = reader.ReadUInt64();
-        SenderName = reader.ReadString();
-        Message = reader.ReadString();
-        Opened = reader.ReadBoolean();
-        Locked = reader.ReadBoolean();
-        CanReply = reader.ReadBoolean();
-        Collected = reader.ReadBoolean();
-
-        DateSent = DateTime.FromBinary(reader.ReadInt64());
-
-        Gold = reader.ReadUInt32();
-        int count = reader.ReadInt32();
-
-        for (int i = 0; i < count; i++)
-            Items.Add(new UserItem(reader));
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(MailID);
-        writer.Write(SenderName);
-        writer.Write(Message);
-        writer.Write(Opened);
-        writer.Write(Locked);
-        writer.Write(CanReply);
-        writer.Write(Collected);
-
-        writer.Write(DateSent.ToBinary());
-
-        writer.Write(Gold);
-        writer.Write(Items.Count);
-
-        for (int i = 0; i < Items.Count; i++)
-            Items[i].Save(writer);
-    }
 }
 
 public class ClientAuction
@@ -339,25 +234,6 @@ public class ClientAuction
     public MarketItemType ItemType;
 
     public ClientAuction() { }
-
-    public ClientAuction(BinaryReader reader)
-    {
-        AuctionID = reader.ReadUInt64();
-        Item = new UserItem(reader);
-        Seller = reader.ReadString();
-        Price = reader.ReadUInt32();
-        ConsignmentDate = DateTime.FromBinary(reader.ReadInt64());
-        ItemType = (MarketItemType)reader.ReadByte();
-    }
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(AuctionID);
-        Item.Save(writer);
-        writer.Write(Seller);
-        writer.Write(Price);
-        writer.Write(ConsignmentDate.ToBinary());
-        writer.Write((byte)ItemType);
-    }
 }
 
 public class ClientMovementInfo
@@ -368,23 +244,6 @@ public class ClientMovementInfo
     public int Icon;
 
     public ClientMovementInfo() { }
-
-    public ClientMovementInfo(BinaryReader reader)
-    {
-        Destination = reader.ReadInt32();
-        Title = reader.ReadString();
-        Location = new Point(reader.ReadInt32(), reader.ReadInt32());
-        Icon = reader.ReadInt32();
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Destination);
-        writer.Write(Title);
-        writer.Write(Location.X);
-        writer.Write(Location.Y);
-        writer.Write(Icon);
-    }
 }
 
 // 与服务端 NPCInfoRunItem 同构：静态配置只读转发 NPCInfoTable，运行期数据（ObjectID/Icon）自有。
@@ -415,53 +274,6 @@ public class ClientNPCInfoRunItem
         }
         Info = info;
     }
-
-    public ClientNPCInfoRunItem(BinaryReader reader)
-    {
-        // 二进制只用来取 NPC Index 和运行期字段；静态配置一律按 Index 查本地表，绝不手动 new Table。
-        int index = reader.ReadInt32();
-        reader.ReadString(); // FileName（配置表数据，忽略）
-        reader.ReadString(); // Name
-        reader.ReadInt32();  // MapIndex
-        reader.ReadInt32();  // Location.X
-        reader.ReadInt32();  // Location.Y
-        reader.ReadUInt16(); // Image
-        reader.ReadUInt16(); // Rate
-        reader.ReadBoolean();// ShowOnBigMap
-        reader.ReadInt32();  // BigMapIcon
-
-        ObjectID = reader.ReadUInt32();
-        Icon = reader.ReadInt32();
-        reader.ReadBoolean(); // CanTeleportTo（配置表数据，忽略）
-
-        if (!ExcelTableMgr.TryGetNPC(index, out NPCInfoTable info))
-        {
-            throw new System.InvalidOperationException($"本地 NPCInfo.json 缺少 NPC 配置 ID={index}，无法构造 ClientNPCInfoRunItem。");
-        }
-        Info = info;
-
-        if (Icon == 0 && BigMapIcon != 0)
-        {
-            Icon = BigMapIcon;
-        }
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Index);
-        writer.Write(FileName ?? string.Empty);
-        writer.Write(Name ?? string.Empty);
-        writer.Write(MapIndex);
-        writer.Write(Location.X);
-        writer.Write(Location.Y);
-        writer.Write(Image);
-        writer.Write(Rate);
-        writer.Write(ShowOnBigMap);
-        writer.Write(BigMapIcon);
-        writer.Write(ObjectID);
-        writer.Write(Icon);
-        writer.Write(CanTeleportTo);
-    }
 }
 
 public class ClientMapInfo
@@ -472,36 +284,8 @@ public class ClientMapInfo
     public string Title;
     public List<ClientMovementInfo> Movements = new List<ClientMovementInfo>();
     public List<ClientNPCInfoRunItem> NPCs = new List<ClientNPCInfoRunItem>();
-
     public ClientMapInfo() { }
 
-    public ClientMapInfo(BinaryReader reader)
-    {
-        Title = reader.ReadString();
-        Width = reader.ReadInt32();
-        Height = reader.ReadInt32();
-        BigMap = reader.ReadInt32();
-        var count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-            Movements.Add(new ClientMovementInfo(reader));
-        count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-            NPCs.Add(new ClientNPCInfoRunItem(reader));
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Title);
-        writer.Write(Width);
-        writer.Write(Height);
-        writer.Write(BigMap);
-        writer.Write(Movements.Count);
-        for (int i = 0; i < Movements.Count; i++)
-            Movements[i].Save(writer);
-        writer.Write(NPCs.Count);
-        for (int i = 0; i < NPCs.Count; i++)
-            NPCs[i].Save(writer);
-    }
 }
 
 // 与服务端 QuestInfoRunItem 同构：静态配置只读转发 QuestInfoTable，
@@ -627,26 +411,6 @@ public class QuestTaskTarget
     public uint MonsterIndex;   // 怪物类目标：怪物索引，传送时用于定位活体怪物落在旁边
 
     public QuestTaskTarget() { }
-    public QuestTaskTarget(BinaryReader reader) { Read(reader); }
-
-    public void Read(BinaryReader reader)
-    {
-        Type = (QuestTargetType)reader.ReadByte();
-        Name = reader.ReadString();
-        MapIndex = reader.ReadUInt32();
-        X = reader.ReadInt32();
-        Y = reader.ReadInt32();
-        MonsterIndex = reader.ReadUInt32();
-    }
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write((byte)Type);
-        writer.Write(Name);
-        writer.Write(MapIndex);
-        writer.Write(X);
-        writer.Write(Y);
-        writer.Write(MonsterIndex);
-    }
 }
 
 public class ClientBuff // 客户端 Buff 运行态数据

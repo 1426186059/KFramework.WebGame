@@ -6,39 +6,6 @@
     public GuildRankOptions Options = (GuildRankOptions)0;
 
     public GuildRank() { }
-
-    public GuildRank(BinaryReader reader, bool offline = false)
-    {
-        Name = reader.ReadString();
-        Options = (GuildRankOptions)reader.ReadByte();
-
-        if (!offline)
-        {
-            Index = reader.ReadInt32();
-        }
-
-        int Membercount = reader.ReadInt32();
-        for (int j = 0; j < Membercount; j++)
-        {
-            Members.Add(new GuildMember(reader, offline));
-        }
-    }
-    public void Save(BinaryWriter writer, bool save = false)
-    {
-        writer.Write(Name);
-        writer.Write((byte)Options);
-        if (!save)
-        {
-            writer.Write(Index);
-        }
-
-        writer.Write(Members.Count);
-
-        for (int j = 0; j < Members.Count; j++)
-        {
-            Members[j].Save(writer);
-        }
-    }
 }
 
 public class GuildStorageItem
@@ -46,17 +13,6 @@ public class GuildStorageItem
     public UserItem Item;
     public long UserId = 0;
     public GuildStorageItem() { }
-
-    public GuildStorageItem(BinaryReader reader)
-    {
-        Item = new UserItem(reader);
-        UserId = reader.ReadInt64();
-    }
-    public void Save(BinaryWriter writer)
-    {
-        Item.Save(writer);
-        writer.Write(UserId);
-    }
 }
 
 public class GuildMember
@@ -69,24 +25,6 @@ public class GuildMember
     public bool Online;
 
     public GuildMember() { }
-
-    public GuildMember(BinaryReader reader, bool offline = false)
-    {
-        Name = reader.ReadString();
-        Id = reader.ReadInt32();
-        LastLogin = DateTime.FromBinary(reader.ReadInt64());
-        hasvoted = reader.ReadBoolean();
-        Online = reader.ReadBoolean();
-        Online = offline ? false : Online;
-    }
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Name);
-        writer.Write(Id);
-        writer.Write(LastLogin.ToBinary());
-        writer.Write(hasvoted);
-        writer.Write(Online);
-    }
 }
 
 public class GuildBuffInfo
@@ -104,19 +42,6 @@ public class GuildBuffInfo
     public GuildBuffInfo() 
     {
         Stats = new Stats();
-    }
-
-    public GuildBuffInfo(BinaryReader reader)
-    {
-        Id = reader.ReadInt32();
-        Icon = reader.ReadInt32();
-        Name = reader.ReadString();
-        LevelRequirement = reader.ReadByte();
-        PointsRequirement = reader.ReadByte();
-        TimeLimit = reader.ReadInt32();
-        ActivationCost = reader.ReadInt32();
-
-        Stats = new Stats(reader);
     }
 
     public static GuildBuffInfo FromTable(Web_Mir2.Shared.GuildBuffTable table)
@@ -202,28 +127,4 @@ public class GuildBuff
         if (ExcelTableMgr.TryGetGuildBuff(Id, out info)) Info = info;
     }
 
-    public GuildBuff(BinaryReader reader)
-    {
-        Id = reader.ReadInt32();
-        Active = reader.ReadBoolean();
-        ActiveTimeRemaining = reader.ReadInt32();
-    }
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Id);
-        writer.Write(Active);
-        writer.Write(ActiveTimeRemaining);
-    }
-}
-
-//outdated but cant delete it or old db's wont load
-public class GuildBuffOld
-{
-    public GuildBuffOld() { }
-
-    public GuildBuffOld(BinaryReader reader)
-    {
-        reader.ReadByte();
-        reader.ReadInt64();
-    }
 }
