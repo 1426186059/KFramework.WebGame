@@ -32,7 +32,7 @@ namespace WebGame.Mir2.MonoGame.Client
             // 引擎全局设置：createImageBitmap 跳过浏览器色彩空间转换（更接近原始传奇 Egret 的解码表现）。
             // 必须在加载任何纹理之前下发到 TS 全局。
             JSEngineSetting.ImageDecode = JSEngineSetting.ImageDecodeMethod.ImgElement;
-            JSEngineSetting.ImageBitmapOptionsFlags = JSEngineSetting.BitmapDecodeFlags.ColorSpaceNone;
+            //JSEngineSetting.ImageBitmapOptionsFlags = JSEngineSetting.BitmapDecodeFlags.ColorSpaceNone;
             JSEngineSetting.Apply();
         }
 
