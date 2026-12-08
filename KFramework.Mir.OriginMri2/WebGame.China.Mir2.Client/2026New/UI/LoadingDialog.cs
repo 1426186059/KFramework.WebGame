@@ -1,7 +1,4 @@
-using Client.MirGraphics;
-using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
-using GraphicsDevice = KFramework.MonoGame.GraphicsDevice;
 namespace Client.MirControls
 {
     /// <summary>

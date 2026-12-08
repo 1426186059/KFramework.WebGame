@@ -5,11 +5,10 @@ namespace Client
 {
     class Settings
     {
-        // 浏览器端 WASM 堆上限仅 2GB：原桌面端 600000(10分钟) 的纹理超时过长，会导致已绘制图像的
-        // 原始像素字节(Data)与 WebGL 纹理几乎不释放、持续累积直至撑破堆。改为 10000(10秒)：
-        // 离开屏幕 10 秒的图像即释放像素字节与纹理，内存峰值可控在 2GB 内。
-        //public const long CleanDelay = 10000;
-        public const long CleanDelay = 600000;
+        // 浏览器端 WASM 堆上限仅 2GB：离屏 UI 纹理（ControlTexture）闲置超时后由 DXManager.Clean() 每秒回收。
+        // 超时过长会让隐藏 UI 的像素字节与 WebGL 纹理长期不释放、持续累积撑破堆。
+        // 取 60000(1分钟)：兼顾频繁开关面板的重建开销与内存峰值，隐藏 1 分钟即回收。
+        public const long CleanDelay = 60000;
 
         public static int ScreenWidth
         {
