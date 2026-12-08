@@ -202,9 +202,20 @@ namespace Client.MirScenes.Dialogs
         /// </summary>
         public static int PowerOf(UserItem item)
         {
-            if (item == null || item.Info == null) return 0;
-            Stats s = new Stats(item.Info.Stats ?? new Stats());
-            if (item.AddedStats != null) s.Add(item.AddedStats);
+            if (item == null || item.Info == null)
+            {
+                return 0;
+            }
+
+            Stats s = new Stats();
+            if (item.Info.Stats != null)
+            {
+                s.Add(item.Info.Stats);
+            }
+            if (item.AddedStats != null)
+            {
+                s.Add(item.AddedStats);
+            }
 
             int dc = s[Stat.MinDC] + s[Stat.MaxDC];
             int mc = s[Stat.MinMC] + s[Stat.MaxMC];

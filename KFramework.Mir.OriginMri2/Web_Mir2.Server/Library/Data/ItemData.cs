@@ -418,7 +418,7 @@ public class UserItem
             Identified = Identified,
             Cursed = Cursed,
             Slots = Slots,
-            AddedStats = new Stats(AddedStats),
+            AddedStats = Stats.New(AddedStats),
             Awake = Awake,
 
             RefineAdded = RefineAdded,
@@ -430,7 +430,6 @@ public class UserItem
             IsShopItem = IsShopItem,
             GMMade = GMMade
         };
-
         return item;
     }
 

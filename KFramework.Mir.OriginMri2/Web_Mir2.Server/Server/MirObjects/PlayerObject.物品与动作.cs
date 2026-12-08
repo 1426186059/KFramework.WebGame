@@ -2004,7 +2004,7 @@ namespace Server.MirObjects
 
                                     var time = item.Info.Durability;
 
-                                    AddBuff(BuffType.WonderDrug, this, time * Settings.Minute, new Stats(item.AddedStats));
+                                    AddBuff(BuffType.WonderDrug, this, time * Settings.Minute, Stats.New(item.AddedStats));
                                 }
                                 break;
                             case 27://FortuneCookies

@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-
 namespace Web_Mir2.Shared
 {
     // 配置表 DTO 共用的属性集合：静态数据本身，不含服务端 Envir/存档逻辑。
@@ -40,14 +36,6 @@ namespace Web_Mir2.Shared
         {
         }
 
-        public Stats(Stats stats)
-        {
-            foreach (KeyValuePair<Stat, int> pair in stats.Values)
-            {
-                this[pair.Key] += pair.Value;
-            }
-        }
-
         public Stats(BinaryReader reader, int version = int.MaxValue, int customVersion = int.MaxValue)
         {
             int count = reader.ReadInt32();
@@ -58,13 +46,24 @@ namespace Web_Mir2.Shared
             }
         }
 
-        public void Add(Stats stats)
+        public static Stats New(Stats stats = null)
+        {
+            if (stats != null)
+            {
+                return new Stats().Add(stats);
+            }
+            return new Stats();
+        }
+
+        public Stats Add(Stats stats)
         {
             foreach (KeyValuePair<Stat, int> pair in stats.Values)
             {
                 this[pair.Key] += pair.Value;
             }
+            return this;
         }
+
 
         public void Save(BinaryWriter writer)
         {

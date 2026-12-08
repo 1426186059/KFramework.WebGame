@@ -392,26 +392,6 @@ public class UserItem
             return (ushort)Info.Image;
         }
     }
-
-    public UserItem Clone()
-    {
-        // proto 拷贝构造一次性深拷贝全部标量字段，比旧版逐个赋值更完整（含 RefinedValue/ShopPrice 等）。
-        Web_Mir2.Shared.Protocol.PUserItem copy = new Web_Mir2.Shared.Protocol.PUserItem(ToProto());
-        UserItem item = new UserItem(copy)
-        {
-            Info = Info,
-            GemCount = GemCount,
-            Slots = Slots,
-            AddedStats = new Stats(AddedStats),
-            Awake = Awake,
-            ExpireInfo = ExpireInfo,
-            RentalInformation = RentalInformation,
-            SealedInfo = SealedInfo,
-            GMMade = GMMade
-        };
-        return item;
-    }
-
 }
 
 public class ExpireInfo

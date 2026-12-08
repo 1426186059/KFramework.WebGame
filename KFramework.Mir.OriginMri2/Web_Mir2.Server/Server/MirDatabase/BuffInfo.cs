@@ -254,7 +254,7 @@ namespace Server.MirDatabase
 
         public ClientBuff ToClientBuff()
         {
-            return new ClientBuff
+            var mBuf = new ClientBuff
             {
                 Type = Type,
                 Caster = Caster?.Name ?? "",
@@ -263,9 +263,10 @@ namespace Server.MirDatabase
                 Infinite = StackType == BuffStackType.Infinite,
                 Paused = Paused,
                 ExpireTime = ExpireTime,
-                Stats = new Stats(Stats),
+                Stats = Stats.New().Add(Stats),
                 Values = Values
             };
+            return mBuf;
         }
     }
 }
