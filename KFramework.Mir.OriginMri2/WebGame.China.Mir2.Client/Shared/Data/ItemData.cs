@@ -1,41 +1,58 @@
 public class UserItem
 {
-    public ulong UniqueID;
-    public int ItemIndex;
+    /// <summary>
+    /// 底层 proto 对象：网络收包时直接持有它，标量字段用属性代理读写，彻底干掉 FromProto/ToProto 的逐字段复制。
+    /// 引用类型（Slots / AddedStats / Awake / ExpireInfo / RentalInformation / SealedInfo）因类型不同仍需转换一次。
+    /// </summary>
+    public readonly Web_Mir2.Shared.Protocol.PUserItem Proto;
 
+    public ulong UniqueID { get => Proto.UniqueID; set => Proto.UniqueID = value; }
+    public int ItemIndex { get => Proto.ItemIndex; set => Proto.ItemIndex = value; }
+
+    /// <summary>客户端本地查表得到的物品配置（proto 不传，按 ItemIndex 查表）。</summary>
     public ItemInfoTable Info;
-    public ushort CurrentDura, MaxDura;
-    public ushort Count = 1,
-        GemCount = 0;
 
-    public RefinedValue RefinedValue = RefinedValue.None;
-    public byte RefineAdded = 0;
-    public int RefineSuccessChance = 0;
+    public ushort CurrentDura { get => (ushort)Proto.CurrentDura; set => Proto.CurrentDura = value; }
+    public ushort MaxDura { get => (ushort)Proto.MaxDura; set => Proto.MaxDura = value; }
+    public ushort Count { get => (ushort)Proto.Count; set => Proto.Count = value; }
 
-    public bool DuraChanged;
-    public int SoulBoundId = -1;
-    public bool Identified = false;
-    public bool Cursed = false;
+    /// <summary>宝石数量：proto 无此字段，客户端本地用。</summary>
+    public ushort GemCount = 0;
 
-    public int WeddingRing = -1;
+    public RefinedValue RefinedValue { get => (RefinedValue)Proto.RefinedValue; set => Proto.RefinedValue = (int)value; }
+    public byte RefineAdded { get => (byte)Proto.RefineAdded; set => Proto.RefineAdded = value; }
+    public int RefineSuccessChance { get => Proto.RefineSuccessChance; set => Proto.RefineSuccessChance = value; }
 
-    public UserItem[] Slots = new UserItem[0];
+    public bool DuraChanged { get => Proto.DuraChanged; set => Proto.DuraChanged = value; }
+    public int SoulBoundId { get => Proto.SoulBoundId; set => Proto.SoulBoundId = value; }
+    public bool Identified { get => Proto.Identified; set => Proto.Identified = value; }
+    public bool Cursed { get => Proto.Cursed; set => Proto.Cursed = value; }
 
-    public DateTime BuybackExpiryDate;
+    public int WeddingRing { get => Proto.WeddingRing; set => Proto.WeddingRing = value; }
+
+    public UserItem[] Slots;
+
+    public DateTime BuybackExpiryDate
+    {
+        get => DateTime.FromBinary(Proto.BuybackExpiryDate);
+        set => Proto.BuybackExpiryDate = value.ToBinary();
+    }
 
     public ExpireInfo ExpireInfo;
     public RentalInformation RentalInformation;
     public SealedInfo SealedInfo;
 
-    public bool IsShopItem;
+    public bool IsShopItem { get => Proto.IsShopItem; set => Proto.IsShopItem = value; }
 
     // 原始传奇商店价格（NPCGoods 包下发）：0=金币/1=元宝/2=传奇币
-    public byte ShopCurrencyType;
-    public uint ShopPrice;
+    public byte ShopCurrencyType { get => (byte)Proto.ShopCurrencyType; set => Proto.ShopCurrencyType = value; }
+    public uint ShopPrice { get => Proto.ShopPrice; set => Proto.ShopPrice = value; }
 
-    public Awake Awake = new Awake();
-
+    public Awake Awake;
     public Stats AddedStats;
+
+    /// <summary>GM 制造标记：proto 无此字段，客户端本地用。</summary>
+    public bool GMMade { get; set; }
 
     public bool IsAdded
     {
@@ -48,57 +65,60 @@ public class UserItem
         get { return Count > 1 ? string.Format("{0} ({1})", Info.FriendlyName, Count) : Info.FriendlyName; }
     }
 
-    public bool GMMade { get; set; }
-
-    public UserItem(ItemInfoTable info)
+    /// <summary>
+    /// 从网络下发的 proto 直接包装：标量字段零拷贝（属性代理到 p），引用类型转换一次。
+    /// 这是客户端收包的主构造路径，替代旧的逐字段复制 + GetUninitializedObject。
+    /// </summary>
+    public UserItem(Web_Mir2.Shared.Protocol.PUserItem p)
     {
-        SoulBoundId = -1;
-        ItemIndex = info.Index;
-        Info = info;
-        AddedStats = new Stats();
-        
-        SetSlotSize();
+        Proto = p ?? new Web_Mir2.Shared.Protocol.PUserItem();
+        Slots = new UserItem[Proto.Slots.Count];
+        for (int i = 0; i < Proto.Slots.Count; i++)
+        {
+            Slots[i] = Proto.Slots[i] == null ? null : new UserItem(Proto.Slots[i]);
+        }
+        ExpireInfo = ProtoBridge.FromProtoExpireInfo(Proto.ExpireInfo);
+        RentalInformation = ProtoBridge.FromProtoRentalInformation(Proto.RentalInformation);
+        SealedInfo = ProtoBridge.FromProtoSealedInfo(Proto.SealedInfo);
+        Awake = ProtoBridge.FromProtoAwake(Proto.Awake) ?? new Awake();
+        AddedStats = ProtoBridge.FromProtoStats(Proto.AddedStats) ?? new Stats();
+        // Info 是查表字段（proto 不传），按 ItemIndex 查本地表；否则 AddItem/Bind 读 Info 会崩。
+        if (ExcelTableMgr.TryGetItem(ItemIndex, out var infoTable)) Info = infoTable;
     }
+
+    /// <summary>
+    /// 历史存档兼容构造：按老 Mir2 二进制格式读。客户端主路径是网络收包，这个仅为 Shared/Data 里
+    /// 仍保留的 Mail/Auction/Recipe/GuildStorage 存档构造编译通过，字段经属性代理写入底层 proto。
+    /// </summary>
     public UserItem(BinaryReader reader, int version = int.MaxValue, int customVersion = int.MaxValue)
     {
+        Proto = new Web_Mir2.Shared.Protocol.PUserItem();
         UniqueID = reader.ReadUInt64();
         ItemIndex = reader.ReadInt32();
-
         CurrentDura = reader.ReadUInt16();
         MaxDura = reader.ReadUInt16();
+        Count = version <= 84 ? (ushort)reader.ReadUInt32() : reader.ReadUInt16();
 
+        AddedStats = new Stats();
         if (version <= 84)
         {
-            Count = (ushort)reader.ReadUInt32();
-        }
-        else
-        {
-            Count = reader.ReadUInt16();
-        }
-
-        if (version <= 84)
-        {
-            AddedStats = new Stats();
-
             AddedStats[Stat.MaxAC] = reader.ReadByte();
             AddedStats[Stat.MaxMAC] = reader.ReadByte();
             AddedStats[Stat.MaxDC] = reader.ReadByte();
             AddedStats[Stat.MaxMC] = reader.ReadByte();
             AddedStats[Stat.MaxSC] = reader.ReadByte();
-
             AddedStats[Stat.Accuracy] = reader.ReadByte();
             AddedStats[Stat.Agility] = reader.ReadByte();
             AddedStats[Stat.HP] = reader.ReadByte();
             AddedStats[Stat.MP] = reader.ReadByte();
-
             AddedStats[Stat.AttackSpeed] = reader.ReadSByte();
             AddedStats[Stat.Luck] = reader.ReadSByte();
         }
 
         SoulBoundId = reader.ReadInt32();
-        byte Bools = reader.ReadByte();
-        Identified = (Bools & 0x01) == 0x01;
-        Cursed = (Bools & 0x02) == 0x02;
+        byte bools = reader.ReadByte();
+        Identified = (bools & 0x01) == 0x01;
+        Cursed = (bools & 0x02) == 0x02;
 
         if (version <= 84)
         {
@@ -115,121 +135,96 @@ public class UserItem
         }
 
         int count = reader.ReadInt32();
-
-        SetSlotSize(count);
-
+        Slots = new UserItem[count];
         for (int i = 0; i < count; i++)
         {
             if (reader.ReadBoolean()) continue;
-            UserItem item = new UserItem(reader, version, customVersion);
-            Slots[i] = item;
+            Slots[i] = new UserItem(reader, version, customVersion);
         }
 
-        if (version <= 84)
-        {
-            GemCount = (ushort)reader.ReadUInt32();
-        }
-        else
-        {
-            GemCount = reader.ReadUInt16();
-        }
-
-        if (version > 84)
-        {
-            AddedStats = new Stats(reader, version, customVersion);
-        }
-
+        GemCount = version <= 84 ? (ushort)reader.ReadUInt32() : reader.ReadUInt16();
+        if (version > 84) AddedStats = new Stats(reader, version, customVersion);
         Awake = new Awake(reader);
-
         RefinedValue = (RefinedValue)reader.ReadByte();
         RefineAdded = reader.ReadByte();
-
-        if (version > 85)
-        {
-            RefineSuccessChance = reader.ReadInt32();
-        }
-
+        if (version > 85) RefineSuccessChance = reader.ReadInt32();
         WeddingRing = reader.ReadInt32();
-
         if (version < 65) return;
-
-        if (reader.ReadBoolean())
-        {
-            ExpireInfo = new ExpireInfo(reader, version, customVersion);
-        }
-
-        if (version < 76)
-            return;
-
-        if (reader.ReadBoolean())
-            RentalInformation = new RentalInformation(reader, version, customVersion);
-
+        if (reader.ReadBoolean()) ExpireInfo = new ExpireInfo(reader, version, customVersion);
+        if (version < 76) return;
+        if (reader.ReadBoolean()) RentalInformation = new RentalInformation(reader, version, customVersion);
         if (version < 83) return;
-
         IsShopItem = reader.ReadBoolean();
-
         if (version < 92) return;
-
-        if (reader.ReadBoolean())
-        {
-            SealedInfo = new SealedInfo(reader, version, customVersion);
-        }
-
-        if (version > 107)
-        {
-            GMMade = reader.ReadBoolean();
-        }
+        if (reader.ReadBoolean()) SealedInfo = new SealedInfo(reader, version, customVersion);
+        if (version > 107) GMMade = reader.ReadBoolean();
     }
 
+    /// <summary>历史存档兼容：按老 Mir2 二进制格式写。</summary>
     public void Save(BinaryWriter writer)
     {
         writer.Write(UniqueID);
         writer.Write(ItemIndex);
-
         writer.Write(CurrentDura);
         writer.Write(MaxDura);
-
         writer.Write(Count);
-
         writer.Write(SoulBoundId);
-        byte Bools = 0;
-        if (Identified) Bools |= 0x01;
-        if (Cursed) Bools |= 0x02;
-        writer.Write(Bools);
-
+        byte bools = 0;
+        if (Identified) bools |= 0x01;
+        if (Cursed) bools |= 0x02;
+        writer.Write(bools);
         writer.Write(Slots.Length);
-        for (int i = 0; i < Slots.Length; i++)
+        foreach (var slot in Slots)
         {
-            writer.Write(Slots[i] == null);
-            if (Slots[i] == null) continue;
-
-            Slots[i].Save(writer);
+            writer.Write(slot == null);
+            if (slot != null) slot.Save(writer);
         }
-
         writer.Write(GemCount);
-
-
         AddedStats.Save(writer);
         Awake.Save(writer);
-
         writer.Write((byte)RefinedValue);
         writer.Write(RefineAdded);
         writer.Write(RefineSuccessChance);
-
         writer.Write(WeddingRing);
-
         writer.Write(ExpireInfo != null);
         ExpireInfo?.Save(writer);
-
         writer.Write(RentalInformation != null);
         RentalInformation?.Save(writer);
-
         writer.Write(IsShopItem);
-
         writer.Write(SealedInfo != null);
         SealedInfo?.Save(writer);
-
         writer.Write(GMMade);
+    }
+
+    /// <summary>本地新建（配方材料预览等）：造一个空 proto，标量走属性写入。</summary>
+    public UserItem(ItemInfoTable info)
+    {
+        Proto = new Web_Mir2.Shared.Protocol.PUserItem();
+        SoulBoundId = -1;
+        ItemIndex = info.Index;
+        Info = info;
+        Count = 1;
+        AddedStats = new Stats();
+        Awake = new Awake();
+        Slots = new UserItem[0];
+
+        SetSlotSize();
+    }
+
+    /// <summary>把本地可能改过的引用类型字段同步回 proto，发包时调用（标量已是代理，无需同步）。</summary>
+    public Web_Mir2.Shared.Protocol.PUserItem ToProto()
+    {
+        Proto.Slots.Clear();
+        foreach (var slot in Slots)
+        {
+            Proto.Slots.Add(slot?.ToProto());
+        }
+        Proto.ExpireInfo = ProtoBridge.ToProtoExpireInfo(ExpireInfo);
+        Proto.RentalInformation = ProtoBridge.ToProtoRentalInformation(RentalInformation);
+        Proto.SealedInfo = ProtoBridge.ToProtoSealedInfo(SealedInfo);
+        Proto.Awake = ProtoBridge.ToProtoAwake(Awake);
+        Proto.AddedStats = ProtoBridge.ToProtoStats(AddedStats);
+        return Proto;
     }
 
     public int GetTotal(Stat type)
@@ -400,31 +395,20 @@ public class UserItem
 
     public UserItem Clone()
     {
-        UserItem item = new UserItem(Info)
+        // proto 拷贝构造一次性深拷贝全部标量字段，比旧版逐个赋值更完整（含 RefinedValue/ShopPrice 等）。
+        Web_Mir2.Shared.Protocol.PUserItem copy = new Web_Mir2.Shared.Protocol.PUserItem(ToProto());
+        UserItem item = new UserItem(copy)
         {
-            UniqueID = UniqueID,
-            CurrentDura = CurrentDura,
-            MaxDura = MaxDura,
-            Count = Count,
+            Info = Info,
             GemCount = GemCount,
-            DuraChanged = DuraChanged,
-            SoulBoundId = SoulBoundId,
-            Identified = Identified,
-            Cursed = Cursed,
             Slots = Slots,
             AddedStats = new Stats(AddedStats),
             Awake = Awake,
-
-            RefineAdded = RefineAdded,
-
             ExpireInfo = ExpireInfo,
             RentalInformation = RentalInformation,
             SealedInfo = SealedInfo,
-
-            IsShopItem = IsShopItem,
             GMMade = GMMade
         };
-
         return item;
     }
 

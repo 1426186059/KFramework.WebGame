@@ -605,69 +605,15 @@ public static class ProtoBridge
 
     public static Web_Mir2.Shared.Protocol.PUserItem ToProtoUserItem(UserItem src)
     {
+        // UserItem 内部直接持有 proto，标量字段是代理属性；这里只需把引用类型同步回去。
         if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PUserItem();
-        m.UniqueID = src.UniqueID;
-        m.ItemIndex = src.ItemIndex;
-        m.CurrentDura = ((int)src.CurrentDura);
-        m.MaxDura = ((int)src.MaxDura);
-        m.Count = ((int)src.Count);
-        m.RefinedValue = ((int)src.RefinedValue);
-        m.RefineAdded = ((int)src.RefineAdded);
-        m.RefineSuccessChance = src.RefineSuccessChance;
-        m.DuraChanged = src.DuraChanged;
-        m.SoulBoundId = src.SoulBoundId;
-        m.Identified = src.Identified;
-        m.Cursed = src.Cursed;
-        m.WeddingRing = src.WeddingRing;
-        m.Slots.Clear();
-        foreach (var slotItem in src.Slots)
-        {
-            m.Slots.Add(ProtoBridge.ToProtoUserItem(slotItem));
-        }
-        m.BuybackExpiryDate = src.BuybackExpiryDate.ToBinary();
-        m.ExpireInfo = ProtoBridge.ToProtoExpireInfo(src.ExpireInfo);
-        m.RentalInformation = ProtoBridge.ToProtoRentalInformation(src.RentalInformation);
-        m.SealedInfo = ProtoBridge.ToProtoSealedInfo(src.SealedInfo);
-        m.IsShopItem = src.IsShopItem;
-        m.ShopCurrencyType = ((int)src.ShopCurrencyType);
-        m.ShopPrice = src.ShopPrice;
-        m.Awake = ProtoBridge.ToProtoAwake(src.Awake);
-        m.AddedStats = ProtoBridge.ToProtoStats(src.AddedStats);
-        return m;
+        return src.ToProto();
     }
     public static UserItem FromProtoUserItem(Web_Mir2.Shared.Protocol.PUserItem m)
     {
+        // 零逐字段复制：包装构造直接持有 m（标量代理），引用类型转换与 Info 查表在 UserItem 构造里完成。
         if (m == null) return null;
-        var d = (UserItem)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(UserItem));
-        d.UniqueID = m.UniqueID;
-        d.ItemIndex = m.ItemIndex;
-        d.CurrentDura = ((ushort)m.CurrentDura);
-        d.MaxDura = ((ushort)m.MaxDura);
-        d.Count = ((ushort)m.Count);
-        d.RefinedValue = ((RefinedValue)m.RefinedValue);
-        d.RefineAdded = ((byte)m.RefineAdded);
-        d.RefineSuccessChance = m.RefineSuccessChance;
-        d.DuraChanged = m.DuraChanged;
-        d.SoulBoundId = m.SoulBoundId;
-        d.Identified = m.Identified;
-        d.Cursed = m.Cursed;
-        d.WeddingRing = m.WeddingRing;
-        d.Slots = m.Slots.Select(x => ProtoBridge.FromProtoUserItem(x)).ToArray();
-        d.BuybackExpiryDate = DateTime.FromBinary(m.BuybackExpiryDate);
-        d.ExpireInfo = ProtoBridge.FromProtoExpireInfo(m.ExpireInfo);
-        d.RentalInformation = ProtoBridge.FromProtoRentalInformation(m.RentalInformation);
-        d.SealedInfo = ProtoBridge.FromProtoSealedInfo(m.SealedInfo);
-        d.IsShopItem = m.IsShopItem;
-        d.ShopCurrencyType = ((byte)m.ShopCurrencyType);
-        d.ShopPrice = m.ShopPrice;
-        d.Awake = ProtoBridge.FromProtoAwake(m.Awake);
-        d.AddedStats = ProtoBridge.FromProtoStats(m.AddedStats);
-        // 客户端 UserItem.Info 是查表字段（ItemInfoTable），GetUninitializedObject 不会填充。
-        // 历史上 Info 是计算属性自动查表；proto 迁移后必须在这里主动按 ItemIndex 查表，
-        // 否则所有 FromProtoUserItem 生成的 UserItem.Info 都是 null（AddItem/Bind 后读取崩）。
-        if (ExcelTableMgr.TryGetItem(d.ItemIndex, out var infoTable)) d.Info = infoTable;
-        return d;
+        return new UserItem(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PWorldMapIcon ToProtoWorldMapIcon(WorldMapIcon src)
