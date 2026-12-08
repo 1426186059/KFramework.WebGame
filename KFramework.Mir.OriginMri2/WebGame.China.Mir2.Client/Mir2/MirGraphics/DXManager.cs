@@ -1,10 +1,9 @@
 using Client.MirControls;
 using KFramework.MonoGame;
-using SlimDX.Direct3D9;
 using WebGame.Mir2.MonoGame.Client;
 namespace Client.MirGraphics
 {
-    class DXManager
+    public partial class DXManager
     {
         public static List<MirControl> ControlList = new List<MirControl>();
         public static float Opacity = 1F;
@@ -13,14 +12,14 @@ namespace Client.MirGraphics
         public static float BlendingRate;
         public static BlendMode BlendingMode;
 
-        public static SlimDX.Direct3D9.Line Line = new SlimDX.Direct3D9.Line();
-        public static SlimDX.Direct3D9.Device Device = new SlimDX.Direct3D9.Device();
-        public static SlimDX.Direct3D9.Surface CurrentSurface;
+        public static LineShim Line = new LineShim();
+        public static DeviceShim Device = new DeviceShim();
+        public static Surface CurrentSurface;
         public static bool GrayScale;
-        public static SlimDX.Direct3D9.Texture RadarTexture;
-        public static SlimDX.Direct3D9.Texture PoisonDotBackground;
-        public static SlimDX.Direct3D9.Texture FloorTexture;
-        public static SlimDX.Direct3D9.Surface FloorSurface;
+        public static Texture RadarTexture;
+        public static Texture PoisonDotBackground;
+        public static Texture FloorTexture;
+        public static Surface FloorSurface;
 
 
         public static Size FullScreenSize
@@ -64,7 +63,7 @@ namespace Client.MirGraphics
                 int s = 4;
                 byte[] d = new byte[s * s * 4];
                 for (int i = 0; i < s * s; i++) { d[i * 4] = 255; d[i * 4 + 1] = 255; d[i * 4 + 2] = 255; d[i * 4 + 3] = 255; }
-                RadarTexture = new SlimDX.Direct3D9.Texture(Device, s, s, 1, Usage.None, Format.A8R8G8B8, Pool.Managed);
+                RadarTexture = new Texture(Device, s, s, 1, Usage.None, Format.A8R8G8B8, Pool.Managed);
                 RadarTexture.PlainTexture = GDevice.CreateTexture(s, s, d, MirTextureSettings.Default);
             }
             if (PoisonDotBackground == null)
@@ -72,7 +71,7 @@ namespace Client.MirGraphics
                 int s = 6;
                 byte[] d = new byte[s * s * 4];
                 for (int i = 0; i < s * s; i++) { d[i * 4] = 0; d[i * 4 + 1] = 0; d[i * 4 + 2] = 0; d[i * 4 + 3] = 255; }
-                PoisonDotBackground = new SlimDX.Direct3D9.Texture(Device, s, s, 1, Usage.None, Format.A8R8G8B8, Pool.Managed);
+                PoisonDotBackground = new Texture(Device, s, s, 1, Usage.None, Format.A8R8G8B8, Pool.Managed);
                 PoisonDotBackground.PlainTexture = GDevice.CreateTexture(s, s, d, MirTextureSettings.Default);
             }
         }
@@ -414,19 +413,19 @@ void main()
             Draw(texture, sourceRect, position, color.WithAlpha((byte)(opacity * 255)));
         }
 
-        public static void Draw(SlimDX.Direct3D9.Texture texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, MirBlend? blend = null)
+        public static void Draw(Texture texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, MirBlend? blend = null)
         {
             if (texture?.RenderTarget != null) { Draw(texture.RenderTarget, sourceRect, position, color, blend); return; }
             if (texture?.PlainTexture != null) { Draw(texture.PlainTexture, sourceRect, position, color, blend); return; }
         }
 
-        public static void Draw(SlimDX.Direct3D9.Texture texture, Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, MirBlend? blend = null)
+        public static void Draw(Texture texture, Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, MirBlend? blend = null)
         {
             if (texture?.RenderTarget != null) { Draw(texture.RenderTarget, sourceRect, destRect, color, blend); return; }
             if (texture?.PlainTexture != null) { Draw(texture.PlainTexture, sourceRect, destRect, color, blend); return; }
         }
 
-        public static void DrawOpaque(SlimDX.Direct3D9.Texture texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, float opacity)
+        public static void DrawOpaque(Texture texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, float opacity)
         {
             Draw(texture, sourceRect, position, color.WithAlpha((byte)(opacity * 255)));
         }
@@ -472,7 +471,7 @@ void main()
             }
         }
 
-        public static void SetSurface(SlimDX.Direct3D9.Surface surface)
+        public static void SetSurface(Surface surface)
         {
             if (ReferenceEquals(CurrentSurface?.Owner, surface?.Owner)) return;
             FlushSprite();
@@ -539,16 +538,16 @@ void main()
             try { SetSurface(null); } catch { }
         }
 
-        public static SlimDX.Direct3D9.Texture CreateRenderTarget(int w, int h)
+        public static Texture CreateRenderTarget(int w, int h)
         {
-            return new SlimDX.Direct3D9.Texture(DXManager.Device, w, h, 1, Usage.RenderTarget, Format.A8R8G8B8, Pool.Default);
+            return new Texture(DXManager.Device, w, h, 1, Usage.RenderTarget, Format.A8R8G8B8, Pool.Default);
         }
 
-        public static void ClearControlTexture(SlimDX.Direct3D9.Texture tex, Color backColour)
+        public static void ClearControlTexture(Texture tex, Color backColour)
         {
             if (tex?.RenderTarget == null) return;
             var saved = CurrentSurface;
-            SetSurface(new SlimDX.Direct3D9.Surface(tex));
+            SetSurface(new Surface(tex));
             GDevice?.Clear(backColour);
             SetSurface(saved);
         }

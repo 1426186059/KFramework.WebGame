@@ -7,7 +7,6 @@ using Client.MirScenes;
 using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using KFramework.MonoGameExtend;
-using SlimDX.Direct3D9;
 using WebGame.Mir2.MonoGame.Client;
 using Effect = Client.MirObjects.Effect;
 
@@ -707,14 +706,14 @@ public sealed partial class MapControl : MirControl
         if (ControlTexture == null || ControlTexture.Disposed)
         {
             DXManager.ControlList.Add(this);
-            ControlTexture = new Texture(DXManager.Device, rtW, rtH, 1, Usage.RenderTarget, Format.A8R8G8B8, Pool.Default);
+            ControlTexture = new DXManager.Texture(DXManager.Device, rtW, rtH, 1, DXManager.Usage.RenderTarget, DXManager.Format.A8R8G8B8, DXManager.Pool.Default);
             TextureSize = new Size(rtW, rtH);
         }
 
-        Surface oldSurface = DXManager.CurrentSurface;
-        Surface surface = ControlTexture.GetSurfaceLevel(0);
+        DXManager.Surface oldSurface = DXManager.CurrentSurface;
+        DXManager.Surface surface = ControlTexture.GetSurfaceLevel(0);
         DXManager.SetSurface(surface);
-        DXManager.Device.Clear(ClearFlags.Target, BackColour, 0, 0);
+        DXManager.Device.Clear(DXManager.ClearFlags.Target, BackColour, 0, 0);
 
         // 内容按全屏(窗口原生分辨率) 1:1 烘焙（不缩放）。世界层为单位变换，DrawControl 直接 1:1 合成。
         var savedRenderTransform = DXManager.RenderTransform;
@@ -836,7 +835,7 @@ public sealed partial class MapControl : MirControl
             DXManager.FloorTexture.Width != fw || 
             DXManager.FloorTexture.Height != fh)
         {
-            DXManager.FloorTexture = new Texture(DXManager.Device, fw, fh, 1, Usage.RenderTarget, Format.A8R8G8B8, Pool.Default);
+            DXManager.FloorTexture = new DXManager.Texture(DXManager.Device, fw, fh, 1, DXManager.Usage.RenderTarget, DXManager.Format.A8R8G8B8, DXManager.Pool.Default);
             DXManager.FloorSurface = DXManager.FloorTexture.GetSurfaceLevel(0);
         }
 
@@ -847,9 +846,9 @@ public sealed partial class MapControl : MirControl
         }
 
         var floorT0 = DateTime.Now;   // 采样：单次地板烘焙耗时
-        Surface oldSurface = DXManager.CurrentSurface;
+        DXManager.Surface oldSurface = DXManager.CurrentSurface;
         DXManager.SetSurface(DXManager.FloorSurface);
-        DXManager.Device.Clear(ClearFlags.Target, CommonColor.Black, 0, 0);
+        DXManager.Device.Clear(DXManager.ClearFlags.Target, CommonColor.Black, 0, 0);
 
         int pending = 0;
         if (MapImg > 0 && TileCols > 0 && TileRows > 0)

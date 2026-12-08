@@ -328,7 +328,7 @@ namespace WebGame.Mir2.MonoGame.Client
                 // 原版在这里先判 DXManager.DeviceLost（D3D 设备丢失 → AttemptReset 后 return）。
                 // WebGL 无「设备丢失」概念，本移植的 DXManager 也无该成员，故略去。
 
-                DXManager.Device.Clear(SlimDX.Direct3D9.ClearFlags.Target, CommonColor.Black, 0, 0);
+                DXManager.Device.Clear(DXManager.ClearFlags.Target, CommonColor.Black, 0, 0);
                 DXManager.Device.BeginScene();
                 DXManager.BeginSprite(MirBlend.Normal);
                 DXManager.SetSurface(null);                          // 原版 DXManager.SetSurface(DXManager.MainSurface)

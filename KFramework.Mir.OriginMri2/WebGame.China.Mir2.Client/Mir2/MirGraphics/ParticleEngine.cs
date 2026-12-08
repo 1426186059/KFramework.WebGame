@@ -1,5 +1,4 @@
 using Client.MirGraphics.Particles;
-using SlimDX;
 using WebGame.Mir2.MonoGame.Client;
 
 namespace Client.MirGraphics

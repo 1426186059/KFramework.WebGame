@@ -296,7 +296,7 @@ namespace Client.MirControls
             // 下面最多 5 次 DrawText（4 次描边 + 1 次前景）共用一次 Begin/End → 合成 1 次 draw call；
             // 若让 TextRenderer 每次自己开收批，就是 5 段。
             var savedSurface = DXManager.CurrentSurface;
-            DXManager.SetSurface(new SlimDX.Direct3D9.Surface(ControlTexture));
+            DXManager.SetSurface(new DXManager.Surface(ControlTexture));
             DXManager.GDevice.Clear(back);
             try
             {

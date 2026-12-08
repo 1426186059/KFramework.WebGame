@@ -1,6 +1,5 @@
 using Client.MirGraphics;
 using Client.MirSounds;
-using SlimDX.Direct3D9;
 using WebGame.Mir2.MonoGame.Client;
 
 namespace Client.MirControls
@@ -128,7 +127,7 @@ namespace Client.MirControls
         }
 
         public long CleanTime;
-        protected Texture ControlTexture;
+        protected DXManager.Texture ControlTexture;
         protected internal bool TextureValid;
         private bool _drawControlTexture;
         protected Size TextureSize;

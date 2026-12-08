@@ -321,7 +321,7 @@ namespace Client.MirControls
             if (TextBox.UseSystemPasswordChar) drawComp = new string('●', drawComp.Length);
             {
                 var saved = DXManager.CurrentSurface;
-                DXManager.SetSurface(new SlimDX.Direct3D9.Surface(ControlTexture));
+                DXManager.SetSurface(new DXManager.Surface(ControlTexture));
                 DXManager.GDevice.Clear(back);
                 try
                 {

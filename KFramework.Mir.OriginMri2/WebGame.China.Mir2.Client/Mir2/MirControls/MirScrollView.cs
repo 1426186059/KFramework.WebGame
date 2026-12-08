@@ -1,5 +1,4 @@
 using Client.MirGraphics;
-using SlimDX.Direct3D9;
 using WebGame.Mir2.MonoGame.Client; // CMain.MPoint（与 DisplayLocation 同一坐标系）
 
 namespace Client.MirControls
@@ -257,12 +256,12 @@ namespace Client.MirControls
             if (_content == null || ControlTexture == null || ControlTexture.Disposed) return;
 
             var savedTransform = DXManager.RenderTransform;
-            Surface savedSurface = DXManager.CurrentSurface;
+            DXManager.Surface savedSurface = DXManager.CurrentSurface;
             try
             {
                 // 把"本控件左上角"平移到 RT 原点：RT 之外的子控件被裁掉（天然裁剪溢出）
                 DXManager.RenderTransform = KFramework.MonoGame.Matrix4x4.CreateScaleTranslation(1, 1, -DisplayLocation.X, -DisplayLocation.Y);
-                DXManager.SetSurface(new Surface(ControlTexture));
+                DXManager.SetSurface(new DXManager.Surface(ControlTexture));
                 _content.Draw();   // 递归把内容（含子控件）画进 RT
             }
             finally

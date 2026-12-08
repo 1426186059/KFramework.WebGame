@@ -1,7 +1,6 @@
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirScenes;
-using SlimDX.Direct3D9;
 using Web_Mir2.Shared.Protocol;
 using WebGame.Mir2.MonoGame.Client;
 namespace Client.MirControls
@@ -61,14 +60,14 @@ namespace Client.MirControls
             if (ControlTexture == null || ControlTexture.Disposed)
             {
                 DXManager.ControlList.Add(this);
-                ControlTexture = new Texture(DXManager.Device, Size.Width, Size.Height, 1, Usage.RenderTarget, Format.A8R8G8B8, Pool.Default);
+                ControlTexture = new DXManager.Texture(DXManager.Device, Size.Width, Size.Height, 1, DXManager.Usage.RenderTarget, DXManager.Format.A8R8G8B8, DXManager.Pool.Default);
                 TextureSize = Size;
             }
-            Surface oldSurface = DXManager.CurrentSurface;
-            Surface surface = ControlTexture.GetSurfaceLevel(0);
+            DXManager.Surface oldSurface = DXManager.CurrentSurface;
+            DXManager.Surface surface = ControlTexture.GetSurfaceLevel(0);
             DXManager.SetSurface(surface);
 
-            DXManager.Device.Clear(ClearFlags.Target, BackColour, 0, 0);
+            DXManager.Device.Clear(DXManager.ClearFlags.Target, BackColour, 0, 0);
 
             BeforeDrawControl();
             DrawChildControls();

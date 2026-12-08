@@ -1,5 +1,4 @@
 using System;
-using SlimDX;
 using Client.MirSounds;
 
 namespace Client.MirControls

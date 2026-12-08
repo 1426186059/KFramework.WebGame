@@ -1,5 +1,4 @@
 using System;
-using SlimDX;
 
 namespace Client.MirControls
 {
