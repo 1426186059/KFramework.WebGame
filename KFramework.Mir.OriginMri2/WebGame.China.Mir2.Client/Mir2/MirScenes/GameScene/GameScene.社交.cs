@@ -485,10 +485,11 @@ namespace Client.MirScenes
             {
                 //if (p.ActiveBuffs[i].ActiveTimeRemaining > 0)
                 //    p.ActiveBuffs[i].ActiveTimeRemaining = Convert.ToInt32(CMain.Time / 1000) + (p.ActiveBuffs[i].ActiveTimeRemaining * 60);
-                if (UpdateGuildBuff(ProtoBridge.FromProtoGuildBuff(p.ActiveBuffs[i]), p.Remove == 1)) continue;
+                var activeBuff = new GuildBuff(p.ActiveBuffs[i]);
+                if (UpdateGuildBuff(activeBuff, p.Remove == 1)) continue;
                 if (!(p.Remove == 1))
                 {
-                    GuildDialog.EnabledBuffs.Add(ProtoBridge.FromProtoGuildBuff(p.ActiveBuffs[i]));
+                    GuildDialog.EnabledBuffs.Add(activeBuff);
                     //CreateGuildBuff(p.ActiveBuffs[i]);
                 }
             }

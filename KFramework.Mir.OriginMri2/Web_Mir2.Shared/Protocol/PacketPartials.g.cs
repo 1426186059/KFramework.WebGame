@@ -1225,7 +1225,6 @@ namespace Web_Mir2.Shared.Protocol
     {
         public override short Index => (short)global::ServerPacketIds.GuildBuffList;
         public System.Collections.Generic.IEnumerable<PGuildBuff> ActiveBuffsWritable { set { ActiveBuffs.Clear(); ActiveBuffs.AddRange(value); } }
-        public System.Collections.Generic.IEnumerable<PGuildBuffInfo> GuildBuffsWritable { set { GuildBuffs.Clear(); GuildBuffs.AddRange(value); } }
     }
 
     public sealed partial class sc_LoverUpdate : global::Packet

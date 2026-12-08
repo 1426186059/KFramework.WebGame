@@ -262,6 +262,15 @@ public class GuildBuff
 
     public GuildBuff() { }
 
+    public GuildBuff(Web_Mir2.Shared.Protocol.PGuildBuff m)
+    {
+        if (m == null) return;
+        Id = m.Id;
+        Active = m.Active;
+        ActiveTimeRemaining = m.ActiveTimeRemaining;
+        // Info 由服务端配置加载链路填充，不从协议恢复。
+    }
+
     public GuildBuff(BinaryReader reader)
     {
         Id = reader.ReadInt32();

@@ -1,18 +1,5 @@
 public static class ProtoBridge
 {
-    public static Stats FromProtoStats(Web_Mir2.Shared.Protocol.PStats m)
-    {
-        if (m == null) return null;
-        return Stats.FromProto(m);
-    }
-
-    public static Web_Mir2.Shared.Protocol.PAwake ToProtoAwake(Awake src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PAwake();
-        m.Type = ((int)src.Type);
-        return m;
-    }
     public static Awake FromProtoAwake(Web_Mir2.Shared.Protocol.PAwake m)
     {
         if (m == null) return null;
@@ -20,8 +7,7 @@ public static class ProtoBridge
         d.Type = ((AwakeType)m.Type);
         return d;
     }
-
-
+    
     public static Web_Mir2.Shared.Protocol.PChatItem ToProtoChatItem(ChatItem src)
     {
         if (src == null) return null;
@@ -142,53 +128,12 @@ public static class ProtoBridge
         d.Ingredients = m.Ingredients.Select(x => ProtoBridge.FromProtoUserItem(x)).ToList();
         return d;
     }
-
-    public static Web_Mir2.Shared.Protocol.PExpireInfo ToProtoExpireInfo(ExpireInfo src)
-    {
-        return src?.ToProto();
-    }
+    
     public static ExpireInfo FromProtoExpireInfo(Web_Mir2.Shared.Protocol.PExpireInfo m)
     {
         return m == null ? null : new ExpireInfo(m);
     }
     
-    public static GuildBuff FromProtoGuildBuff(Web_Mir2.Shared.Protocol.PGuildBuff m)
-    {
-        if (m == null) return null;
-        var d = new GuildBuff();
-        d.Id = m.Id;
-        d.Info = ProtoBridge.FromProtoGuildBuffInfo(m.Info);
-        d.Active = m.Active;
-        d.ActiveTimeRemaining = m.ActiveTimeRemaining;
-        return d;
-    }
-    
-    public static GuildBuffInfo FromProtoGuildBuffInfo(Web_Mir2.Shared.Protocol.PGuildBuffInfo m)
-    {
-        if (m == null) return null;
-        var d = new GuildBuffInfo();
-        d.Id = m.Id;
-        d.Icon = m.Icon;
-        d.Name = m.Name;
-        d.LevelRequirement = ((byte)m.LevelRequirement);
-        d.PointsRequirement = ((byte)m.PointsRequirement);
-        d.TimeLimit = m.TimeLimit;
-        d.ActivationCost = m.ActivationCost;
-        d.Stats.Add(m.Stats);
-        return d;
-    }
-
-    public static Web_Mir2.Shared.Protocol.PGuildMember ToProtoGuildMember(GuildMember src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PGuildMember();
-        m.Name = src.Name;
-        m.Id = src.Id;
-        m.LastLogin = src.LastLogin.ToBinary();
-        m.Hasvoted = src.hasvoted;
-        m.Online = src.Online;
-        return m;
-    }
     public static GuildMember FromProtoGuildMember(Web_Mir2.Shared.Protocol.PGuildMember m)
     {
         if (m == null) return null;
@@ -312,19 +257,11 @@ public static class ProtoBridge
         return d;
     }
 
-    public static Web_Mir2.Shared.Protocol.PRentalInformation ToProtoRentalInformation(RentalInformation src)
-    {
-        return src?.ToProto();
-    }
     public static RentalInformation FromProtoRentalInformation(Web_Mir2.Shared.Protocol.PRentalInformation m)
     {
         return m == null ? null : new RentalInformation(m);
     }
 
-    public static Web_Mir2.Shared.Protocol.PSealedInfo ToProtoSealedInfo(SealedInfo src)
-    {
-        return src?.ToProto();
-    }
     public static SealedInfo FromProtoSealedInfo(Web_Mir2.Shared.Protocol.PSealedInfo m)
     {
         return m == null ? null : new SealedInfo(m);
@@ -337,11 +274,6 @@ public static class ProtoBridge
         return new UserItem(m);
     }
 
-}
-
-// ===== 批量原地 Copy：Clear + foreach Add，替代 Select 迭代器（降 GC）=====
-public static class ProtoBatch
-{
     public static void CopyChatItem(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PChatItem> dest, System.Collections.Generic.IEnumerable<ChatItem> src)
     {
         if (dest == null || src == null) return;

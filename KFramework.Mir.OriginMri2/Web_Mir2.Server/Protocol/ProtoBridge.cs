@@ -370,56 +370,16 @@ public static class ProtoBridge
         return d;
     }
 
+    // 只传运行时状态；GuildBuffInfo 是静态配置，客户端从 GuildBuff.json 读取。
     public static Web_Mir2.Shared.Protocol.PGuildBuff ToProtoGuildBuff(GuildBuff src)
     {
         if (src == null) return null;
         var m = new Web_Mir2.Shared.Protocol.PGuildBuff();
         m.Id = src.Id;
-        m.Info = ProtoBridge.ToProtoGuildBuffInfo(src.Info);
         m.Active = src.Active;
         m.ActiveTimeRemaining = src.ActiveTimeRemaining;
         return m;
     }
-    public static GuildBuff FromProtoGuildBuff(Web_Mir2.Shared.Protocol.PGuildBuff m)
-    {
-        if (m == null) return null;
-        var d = new GuildBuff();
-        d.Id = m.Id;
-        d.Info = ProtoBridge.FromProtoGuildBuffInfo(m.Info);
-        d.Active = m.Active;
-        d.ActiveTimeRemaining = m.ActiveTimeRemaining;
-        return d;
-    }
-
-    public static Web_Mir2.Shared.Protocol.PGuildBuffInfo ToProtoGuildBuffInfo(GuildBuffInfo src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PGuildBuffInfo();
-        m.Id = src.Id;
-        m.Icon = src.Icon;
-        m.Name = src.Name;
-        m.LevelRequirement = ((int)src.LevelRequirement);
-        m.PointsRequirement = ((int)src.PointsRequirement);
-        m.TimeLimit = src.TimeLimit;
-        m.ActivationCost = src.ActivationCost;
-        m.Stats = ProtoBridge.ToProtoStats(src.Stats);
-        return m;
-    }
-    public static GuildBuffInfo FromProtoGuildBuffInfo(Web_Mir2.Shared.Protocol.PGuildBuffInfo m)
-    {
-        if (m == null) return null;
-        var d = new GuildBuffInfo();
-        d.Id = m.Id;
-        d.Icon = m.Icon;
-        d.Name = m.Name;
-        d.LevelRequirement = ((byte)m.LevelRequirement);
-        d.PointsRequirement = ((byte)m.PointsRequirement);
-        d.TimeLimit = m.TimeLimit;
-        d.ActivationCost = m.ActivationCost;
-        d.Stats = ProtoBridge.FromProtoStats(m.Stats);
-        return d;
-    }
-
     public static Web_Mir2.Shared.Protocol.PGuildMember ToProtoGuildMember(GuildMember src)
     {
         if (src == null) return null;
@@ -797,13 +757,6 @@ public static class ProtoBatch
         if (dest == null || src == null) return;
         dest.Clear();
         foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildBuff(item));
-    }
-
-    public static void CopyGuildBuffInfo(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildBuffInfo> dest, System.Collections.Generic.IEnumerable<GuildBuffInfo> src)
-    {
-        if (dest == null || src == null) return;
-        dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildBuffInfo(item));
     }
 
 

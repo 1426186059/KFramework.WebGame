@@ -189,6 +189,17 @@ public class GuildBuff
 
     public GuildBuff() { }
 
+    public GuildBuff(Web_Mir2.Shared.Protocol.PGuildBuff m)
+    {
+        if (m == null) return;
+        Id = m.Id;
+        Active = m.Active;
+        ActiveTimeRemaining = m.ActiveTimeRemaining;
+        // 静态配置从本地 GuildBuff.json 取，协议只带 Id 和运行时状态。
+        GuildBuffInfo info;
+        if (ExcelTableMgr.TryGetGuildBuff(Id, out info)) Info = info;
+    }
+
     public GuildBuff(BinaryReader reader)
     {
         Id = reader.ReadInt32();

@@ -1347,7 +1347,8 @@ message sc_FriendUpdate {
 message sc_GuildBuffList {
   int32 Remove = 1;
   repeated PGuildBuff ActiveBuffs = 2;
-  repeated PGuildBuffInfo GuildBuffs = 3;
+  reserved 3;          // 原 GuildBuffs 静态配置，客户端直接读 GuildBuff.json。
+  reserved "GuildBuffs";
 }
 
 message sc_LoverUpdate {

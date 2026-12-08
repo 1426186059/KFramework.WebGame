@@ -190,20 +190,10 @@ message PExpireInfo {
 
 message PGuildBuff {
   int32 Id = 1;
-  PGuildBuffInfo Info = 2;
+  reserved 2;          // 原 Info：静态配置改由客户端 GuildBuff.json 读取。
+  reserved "Info";
   bool Active = 3;
   int32 ActiveTimeRemaining = 4;
-}
-
-message PGuildBuffInfo {
-  int32 Id = 1;
-  int32 Icon = 2;
-  string Name = 3;
-  int32 LevelRequirement = 4;
-  int32 PointsRequirement = 5;
-  int32 TimeLimit = 6;
-  int32 ActivationCost = 7;
-  PStats Stats = 8;
 }
 
 message PGuildMember {

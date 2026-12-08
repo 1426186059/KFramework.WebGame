@@ -265,7 +265,7 @@ namespace Client.MirScenes.Dialogs
                     Type = (int)(type),
                     PrivateChatTargetId = targetId,
                 };
-                ProtoBatch.CopyChatItem(chatPacket.LinkedItems, LinkedItems);
+                ProtoBridge.CopyChatItem(chatPacket.LinkedItems, LinkedItems);
                 Network.Enqueue(chatPacket);
             }
 
