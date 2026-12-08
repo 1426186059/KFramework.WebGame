@@ -17,7 +17,7 @@ public enum MirTextureReadableUsage
 /// 传奇客户端所有纹理导入设置（TextureImportSetting）的统一入口。
 /// 游戏代码一律从这里取预设，不直接引用引擎 TextureImportSetting.Default / ReadableTexture 等，
 /// 便于集中调整采样 / 可读 / 寻址等约定。
-/// <para>alpha 预乘是全局约定（见 EngineRuntimeSetting.PremultiplyAlpha），不在逐贴图设置里体现。</para>
+/// <para>alpha 预乘是全局约定（见 EngineInitSetting.PremultiplyAlpha），不在逐贴图设置里体现。</para>
 /// </summary>
 public static class MirTextureSettings
 {

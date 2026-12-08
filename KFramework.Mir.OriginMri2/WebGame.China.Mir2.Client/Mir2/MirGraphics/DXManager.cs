@@ -309,7 +309,7 @@ void main()
         {
             MirBlend.Normal => KFramework.MonoGame.BlendState.AlphaBlend,
             // 预乘下 Additive(SrcAlpha,One) 会二次乘 alpha 导致发光偏暗 → 用 AdditiveFull(One,One)。
-            MirBlend.Additive => Game.Current?.EngineRuntimeSetting.PremultiplyAlpha == true
+            MirBlend.Additive => Game.Current?.EngineInitSetting.PremultiplyAlpha == true
                 ? KFramework.MonoGame.BlendState.AdditiveFull : KFramework.MonoGame.BlendState.Additive,
             MirBlend.Multiply => KFramework.MonoGame.BlendState.Multiply,
             MirBlend.AlphaBlend => KFramework.MonoGame.BlendState.AlphaBlend,

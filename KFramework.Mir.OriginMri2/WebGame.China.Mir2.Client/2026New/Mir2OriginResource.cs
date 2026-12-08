@@ -116,7 +116,7 @@ public static class Mir2OriginResource
         string key = readable ? path + "#R" : path;
         var entry = _texCache.GetOrAdd(key, k => new TexEntry
         {
-            // 预乘由 EngineRuntimeSetting.PremultiplyAlpha 全局控制，这里只决定保留不保留 CPU 副本。
+            // 预乘由 EngineInitSetting.PremultiplyAlpha 全局控制，这里只决定保留不保留 CPU 副本。
             Task = _content.LoadTexture2DAsync(path, Cache, (int)priority,
                 readable ? MirTextureSettings.Readable : MirTextureSettings.Default),
             LastAccess = Environment.TickCount64,

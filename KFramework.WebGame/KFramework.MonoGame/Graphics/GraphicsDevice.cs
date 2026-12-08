@@ -369,7 +369,7 @@ namespace KFramework.MonoGame
             // 必须在此把 rgb 乘 alpha。否则「RGB 白 + alpha=0」的背景色（CommonColor.Transparent）
             // 清进 MirLabel.ControlTexture 后，上屏 AlphaBlend（源因子 One）会把 RGB=1 直接加上去，
             // 形成文字后面的白色矩形。不透明色 premultiply 后不变，兼容所有既有 Clear 调用。
-            if (Game.Current?.EngineRuntimeSetting.PremultiplyAlpha == true)
+            if (Game.Current?.EngineInitSetting.PremultiplyAlpha == true)
             {
                 color = color.PremultiplyTint();
             }

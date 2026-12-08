@@ -67,7 +67,7 @@ namespace KFramework.MonoGame
     /// 已接入渲染的字段：<see cref="Format"/>、<see cref="Readable"/>、<see cref="Mipmap"/>、
     /// <see cref="Sampler"/>、<see cref="ColorSpace"/>、<see cref="UnpackAlignment"/>（WebGL 上传行对齐）。
     /// 其余字段按 Unity 选项先补齐，供构建期/后续后端扩展使用，当前不改变运行时行为。
-    /// <para>alpha 预乘是全局约定（见 EngineRuntimeSetting.PremultiplyAlpha），不逐贴图设置。</para>
+    /// <para>alpha 预乘是全局约定（见 EngineInitSetting.PremultiplyAlpha），不逐贴图设置。</para>
     /// </para>
     /// <para>为 record：可用 <c>setting with { Format = ... }</c> 派生变体（如 AssetBundle 运行时转码出的压缩格式）。</para>
     /// </summary>

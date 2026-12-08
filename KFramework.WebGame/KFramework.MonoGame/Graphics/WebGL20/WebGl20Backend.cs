@@ -323,7 +323,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
             JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_ALIGNMENT, texture.ImportSetting.UnpackAlignment);
             // UNPACK_PREMULTIPLY_ALPHA 是全局状态：每次上传都按全局开关显式写入，避免状态泄漏。
-            bool premultiply = Game.Current?.EngineRuntimeSetting.PremultiplyAlpha == true;
+            bool premultiply = Game.Current?.EngineInitSetting.PremultiplyAlpha == true;
             JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_PREMULTIPLY_ALPHA, premultiply ? 1 : 0);
 
             if (texture.Format.IsCompressed())
@@ -359,7 +359,7 @@ namespace KFramework.MonoGame
 
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
             JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_ALIGNMENT, texture.ImportSetting.UnpackAlignment);
-            bool premultiply = Game.Current?.EngineRuntimeSetting.PremultiplyAlpha == true;
+            bool premultiply = Game.Current?.EngineInitSetting.PremultiplyAlpha == true;
             JSBind_WEBGL20.PixelStorei(JSBind_WEBGL20.UNPACK_PREMULTIPLY_ALPHA, premultiply ? 1 : 0);
 
             if (texture.Format.IsCompressed())

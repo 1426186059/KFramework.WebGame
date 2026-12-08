@@ -17,6 +17,9 @@ namespace WebGame.Mir2.MonoGame.Client
         {
             Backend = GraphicsBackendKind.WebGL20,
             CanvasSelector = "#game",
+            // 全局预乘 alpha：对齐原始传奇白鹭（WebGL 上传时 RGB×alpha，混合用 AlphaBlend/AdditiveFull）。
+            // 所有纹理统一预乘，顶点色由 SpriteBatch 自动 premultiplyTint，MirBlend 自动配套混合。
+            PremultiplyAlpha = true,
             WebGL = new() { Antialias = false },
         };
 
@@ -24,9 +27,6 @@ namespace WebGame.Mir2.MonoGame.Client
         {
             // 非固定步长：每帧都渲染（Mir2 自绘，避免跳帧）。
             EngineRuntimeSetting.IsFixedTimeStep = false;
-            // 全局预乘 alpha：对齐原始传奇白鹭（WebGL 上传时 RGB×alpha，混合用 AlphaBlend/AdditiveFull）。
-            // 所有纹理统一预乘，顶点色由 SpriteBatch 自动 premultiplyTint，MirBlend 自动配套混合。
-            EngineRuntimeSetting.PremultiplyAlpha = true;
             Components.Add(new KEngineComponent(this));
 
             // 引擎全局设置：createImageBitmap 跳过浏览器色彩空间转换（更接近原始传奇 Egret 的解码表现）。

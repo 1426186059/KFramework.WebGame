@@ -26,6 +26,13 @@
         /// <summary>画布选择器或 DOM id（页面里没有时引擎自动建一块全屏画布）。</summary>
         public string CanvasSelector { get; init; } = "#game";
 
+        /// <summary>
+        /// 全局预乘 alpha：纹理上传（GPU 把 RGB×alpha）、顶点色（SpriteBatch premultiplyTint）、
+        /// 清屏色（GraphicsDevice.Clear）统一按预乘处理，配套混合用 AlphaBlend（源因子 One）。
+        /// 这是全局约定（不逐纹理设置），建上下文前定死、运行期不变；引擎默认 false（非预乘行为）。
+        /// </summary>
+        public bool PremultiplyAlpha { get; init; } = false;
+
         /// <summary>WebGL 2.0 后端专用上下文设置（getContext 的属性）。仅 Backend=WebGL20 时生效。</summary>
         public EngineInitSetting.WebGLSetting WebGL { get; init; } = new();
 
