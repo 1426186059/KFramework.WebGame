@@ -260,7 +260,6 @@ public static class ProtoBridge
     
     public static UserItem FromProtoUserItem(Web_Mir2.Shared.Protocol.PUserItem m)
     {
-        // 零逐字段复制：包装构造直接持有 m（标量代理），引用类型转换与 Info 查表在 UserItem 构造里完成。
         if (m == null) return null;
         return new UserItem(m);
     }

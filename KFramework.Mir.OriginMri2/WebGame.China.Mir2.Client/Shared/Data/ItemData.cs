@@ -490,25 +490,6 @@ public class Awake
 
     public Awake() { }
 
-    public Awake(BinaryReader reader)
-    {
-        Type = (AwakeType)reader.ReadByte();
-        int count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-        {
-            listAwake.Add(reader.ReadByte());
-        }
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write((byte)Type);
-        writer.Write(listAwake.Count);
-        foreach (byte value in listAwake)
-        {
-            writer.Write(value);
-        }
-    }
     public bool IsMaxLevel() { return listAwake.Count == Awake.MaxAwakeLevel; }
 
     public int GetAwakeLevel() { return listAwake.Count; }

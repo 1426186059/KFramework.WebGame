@@ -1,5 +1,4 @@
-﻿// 与服务端 MonsterInfoRunItem 同构：静态配置只读转发 MonsterInfoTable。
-// GameName（正则派生）与 Stats（tooltip 11 项子集）语义与 Table 不同，保留为自有字段。
+﻿
 public class ClientMonsterInfoRunItem
 {
     public MonsterInfoTable Info { get; private set; }
