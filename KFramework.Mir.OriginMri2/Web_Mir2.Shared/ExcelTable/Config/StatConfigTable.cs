@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Web_Mir2.Shared
 {
-    // 属性信息表：字段照原始传奇 0config.attribute_score，数据用咱们的 Stat 枚举。
+    // 属性信息表：字段照原始传奇 0config.attribute_score，键为属性数值 ID（运行期枚举定义在客户端/服务端本地）。
     public sealed class StatConfigTable
     {
         [JsonPropertyName("id")] public int Id { get; set; }

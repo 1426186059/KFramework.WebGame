@@ -2,119 +2,6 @@ namespace Web_Mir2.Shared
 {
 using System.Text.RegularExpressions;
 
-public enum Stat : byte // 属性键；数值为存档与网络协议字节 ID，勿改或复用
-{
-    MinAC = 0, // 物理防御下限
-
-    MaxAC = 1, // 物理防御上限
-
-    MinMAC = 2, // 魔法防御下限
-
-    MaxMAC = 3, // 魔法防御上限
-
-    MinDC = 4, // 物理攻击下限（战士攻击）
-
-    MaxDC = 5, // 物理攻击上限
-
-    MinMC = 6, // 魔法攻击下限（法师魔法）
-
-    MaxMC = 7, // 魔法攻击上限
-
-    MinSC = 8, // 道术下限（道士道术）
-
-    MaxSC = 9, // 道术上限
-
-    Accuracy = 10, // 准确：提高命中率
-
-    Agility = 11, // 敏捷：提高闪避率
-
-    HP = 12, // 生命值上限
-
-    MP = 13, // 魔法值上限
-
-    AttackSpeed = 14, // 攻击速度
-
-    Luck = 15, // 幸运：提高发挥攻击上限的几率
-
-    Reflect = 19, // 伤害反弹：受击时把部分伤害返还攻击者
-
-    Strong = 20, // 强壮：额外增加造成的伤害
-
-    Holy = 21, // 神圣：对不死系怪物伤害加成
-
-    Freezing = 22, // 冰冻：攻击附带冰冻效果
-
-    PoisonAttack = 23, // 中毒攻击：攻击附带中毒效果
-
-    MagicResist = 30, // 魔法躲避：按比例躲避魔法攻击
-
-    PoisonResist = 31, // 中毒抗性：降低中毒伤害
-
-    HealthRecovery = 32, // 生命恢复：每次恢复跳动的回血量
-
-    SpellRecovery = 33, // 魔法恢复：每次恢复跳动的回蓝量
-
-    PoisonRecovery = 34, // 中毒恢复：每次恢复跳动的解毒量
-
-    CriticalRate = 35, // 暴击几率（百分比）
-
-    CriticalDamage = 36, // 暴击伤害：暴击时的伤害加成倍数
-
-    MaxACRatePercent = 40, // 防御加成百分比：按 MaxAC 的百分比追加物理防御
-
-    MaxMACRatePercent = 41, // 魔防加成百分比：按 MaxMAC 的百分比追加魔法防御
-
-    MaxDCRatePercent = 42, // 攻击加成百分比：按 MaxDC 的百分比追加物理攻击
-
-    MaxMCRatePercent = 43, // 法术加成百分比：按 MaxMC 的百分比追加魔法攻击
-
-    MaxSCRatePercent = 44, // 道术加成百分比：按 MaxSC 的百分比追加道术
-
-    AttackSpeedRatePercent = 45, // 攻速加成百分比
-
-    HPRatePercent = 46, // 生命加成百分比：按 HP 的百分比追加生命上限
-
-    MPRatePercent = 47, // 魔法加成百分比：按 MP 的百分比追加魔法上限
-
-    HPDrainRatePercent = 48, // 生命汲取百分比：造成伤害时按比例回血
-
-    ExpRatePercent = 100, // 经验倍率百分比：打怪获得经验的加成
-
-    ItemDropRatePercent = 101, // 物品爆率百分比：装备掉落概率的加成
-
-    GoldDropRatePercent = 102, // 金币爆率百分比：金币掉落量的加成
-
-    MineRatePercent = 103, // 挖矿倍率百分比：挖矿产出几率的加成
-
-    GemRatePercent = 104, // 宝石倍率百分比：宝石产出几率的加成
-
-    FishRatePercent = 105, // 钓鱼倍率百分比：钓鱼产出几率的加成
-
-    CraftRatePercent = 106, // 合成倍率百分比：合成成功率的加成
-
-    SkillGainMultiplier = 107, // 技能领悟百分比：技能熟练度获取速度的加成
-
-    AttackBonus = 108, // 攻击附加值：在攻击上下限之外固定追加的伤害
-
-    LoverExpRatePercent = 120, // 情侣经验加成百分比：组队情侣双方的经验加成
-
-    MentorDamageRatePercent = 121, // 师徒伤害加成百分比：师徒关系带来的伤害加成
-
-    MentorExpRatePercent = 123, // 师徒经验加成百分比：师徒关系带来的经验加成
-
-    DamageReductionPercent = 124, // 伤害减免百分比：按比例降低受到的伤害
-
-    EnergyShieldPercent = 125, // 能量护盾触发几率百分比：受击时触发回血护盾的概率
-
-    EnergyShieldHPGain = 126, // 能量护盾触发时的回血量
-
-    ManaPenaltyPercent = 127, // 法力惩罚百分比：施法耗蓝的额外增加比例
-
-    TeleportManaPenaltyPercent = 128, // 传送法力惩罚百分比：使用传送技能时额外的耗蓝增加比例
-
-    Unknown = 255 // 未知属性：协议 / 存档兼容保留的占位值
-}
-
 public sealed class ItemInfoTable
 {
     private static readonly int[] FishingRodShapes = new int[] { 49, 50 };
@@ -220,23 +107,23 @@ public sealed class ItemInfoTable
         if (version <= 84)
         {
             Stats = new Dictionary<int, int>();
-            Stats[(int)Stat.MinAC] = reader.ReadByte();
-            Stats[(int)Stat.MaxAC] = reader.ReadByte();
-            Stats[(int)Stat.MinMAC] = reader.ReadByte();
-            Stats[(int)Stat.MaxMAC] = reader.ReadByte();
-            Stats[(int)Stat.MinDC] = reader.ReadByte();
-            Stats[(int)Stat.MaxDC] = reader.ReadByte();
-            Stats[(int)Stat.MinMC] = reader.ReadByte();
-            Stats[(int)Stat.MaxMC] = reader.ReadByte();
-            Stats[(int)Stat.MinSC] = reader.ReadByte();
-            Stats[(int)Stat.MaxSC] = reader.ReadByte();
-            Stats[(int)Stat.HP] = reader.ReadUInt16();
-            Stats[(int)Stat.MP] = reader.ReadUInt16();
-            Stats[(int)Stat.Accuracy] = reader.ReadByte();
-            Stats[(int)Stat.Agility] = reader.ReadByte();
+            Stats[0] = reader.ReadByte();
+            Stats[1] = reader.ReadByte();
+            Stats[2] = reader.ReadByte();
+            Stats[3] = reader.ReadByte();
+            Stats[4] = reader.ReadByte();
+            Stats[5] = reader.ReadByte();
+            Stats[6] = reader.ReadByte();
+            Stats[7] = reader.ReadByte();
+            Stats[8] = reader.ReadByte();
+            Stats[9] = reader.ReadByte();
+            Stats[12] = reader.ReadUInt16();
+            Stats[13] = reader.ReadUInt16();
+            Stats[10] = reader.ReadByte();
+            Stats[11] = reader.ReadByte();
 
-            Stats[(int)Stat.Luck] = reader.ReadSByte();
-            Stats[(int)Stat.AttackSpeed] = reader.ReadSByte();
+            Stats[15] = reader.ReadSByte();
+            Stats[14] = reader.ReadSByte();
         }
 
         StartItem = reader.ReadBoolean();
@@ -249,16 +136,16 @@ public sealed class ItemInfoTable
 
         if (version <= 84)
         {
-            Stats[(int)Stat.Strong] = reader.ReadByte();
-            Stats[(int)Stat.MagicResist] = reader.ReadByte();
-            Stats[(int)Stat.PoisonResist] = reader.ReadByte();
-            Stats[(int)Stat.HealthRecovery] = reader.ReadByte();
-            Stats[(int)Stat.SpellRecovery] = reader.ReadByte();
-            Stats[(int)Stat.PoisonRecovery] = reader.ReadByte();
-            Stats[(int)Stat.HPRatePercent] = reader.ReadByte();
-            Stats[(int)Stat.MPRatePercent] = reader.ReadByte();
-            Stats[(int)Stat.CriticalRate] = reader.ReadByte();
-            Stats[(int)Stat.CriticalDamage] = reader.ReadByte();
+            Stats[20] = reader.ReadByte();
+            Stats[30] = reader.ReadByte();
+            Stats[31] = reader.ReadByte();
+            Stats[32] = reader.ReadByte();
+            Stats[33] = reader.ReadByte();
+            Stats[34] = reader.ReadByte();
+            Stats[46] = reader.ReadByte();
+            Stats[47] = reader.ReadByte();
+            Stats[35] = reader.ReadByte();
+            Stats[36] = reader.ReadByte();
         }
 
 
@@ -276,19 +163,19 @@ public sealed class ItemInfoTable
 
         if (version <= 84)
         {
-            Stats[(int)Stat.MaxACRatePercent] = reader.ReadByte();
-            Stats[(int)Stat.MaxMACRatePercent] = reader.ReadByte();
-            Stats[(int)Stat.Holy] = reader.ReadByte();
-            Stats[(int)Stat.Freezing] = reader.ReadByte();
-            Stats[(int)Stat.PoisonAttack] = reader.ReadByte();
+            Stats[40] = reader.ReadByte();
+            Stats[41] = reader.ReadByte();
+            Stats[21] = reader.ReadByte();
+            Stats[22] = reader.ReadByte();
+            Stats[23] = reader.ReadByte();
         }
 
         Bind = (BindMode)reader.ReadInt16();
 
         if (version <= 84)
         {
-            Stats[(int)Stat.Reflect] = reader.ReadByte();
-            Stats[(int)Stat.HPDrainRatePercent] = reader.ReadByte();
+            Stats[19] = reader.ReadByte();
+            Stats[48] = reader.ReadByte();
         }
 
         Unique = (SpecialItemMode)reader.ReadInt16();
