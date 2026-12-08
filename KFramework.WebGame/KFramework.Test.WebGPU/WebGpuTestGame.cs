@@ -17,14 +17,14 @@ namespace KFramework.Test.WebGPU
     /// </summary>
     public sealed class WebGpuTestGame : Game
     {
-        // Antialias 是【画布】的抗锯齿开关，属于启动期设置，只能在建上下文时定死。
-        // 当前用 false：WebGPU 下画布一旦开抗锯齿（带多重采样 + 解析目标），切回画布时用 load 续画就保不住内容
+        // Multisampling 是【画布】的 MSAA 采样数，属于启动期设置，只能在建上下文时定死。
+        // 当前用 1（不开）：WebGPU 下画布一旦开多重采样（带解析目标），切回画布时用 load 续画就保不住内容
         // （"测试来回切"会丢掉切换前画的东西）。这是验证该问题的临时设置。
         private static readonly EngineInitSetting InitSetting = new EngineInitSetting
         {
             Backend = GraphicsBackendKind.WebGPU,
             CanvasSelector = "#game",
-            WebGPU = new() { Multisampling = false },
+            WebGPU = new() { Multisampling = 1 },
         };
 
         public WebGpuTestGame() : base(InitSetting)

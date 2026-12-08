@@ -106,7 +106,7 @@ namespace KFramework.MonoGame
         {
             bool antialias = EngineInitSetting.Backend switch
             {
-                GraphicsBackendKind.WebGPU => EngineInitSetting.WebGPU.Multisampling,
+                GraphicsBackendKind.WebGPU => EngineInitSetting.WebGPU.Multisampling > 1,
                 GraphicsBackendKind.Canvas2D => EngineInitSetting.Canvas2D.Antialias,
                 _ => EngineInitSetting.WebGL.Antialias,
             };

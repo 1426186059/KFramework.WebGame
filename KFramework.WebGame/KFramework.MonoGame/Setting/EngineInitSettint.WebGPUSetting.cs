@@ -14,11 +14,11 @@
             public WebGPUSetting() { }
 
             /// <summary>
-            /// 画布多重采样（MSAA）：WebGPU 的 context.configure 没有 antialias 项（交换链恒为单采样），
-            /// 这里决定是否按多重采样纹理 + resolveTarget 解析配置画布（见 render_webgpu.ts），只能在建上下文时定死。
-            /// 离屏 RenderTarget 的多重采样由 <see cref="RenderTarget2D.MultiSampleCount"/> 单独控制，与本开关无关。
+            /// 画布多重采样数（MSAA sampleCount）：WebGPU 的 context.configure 没有 antialias 项（交换链恒为单采样），
+            /// 这里指定画布按几重采样纹理 + resolveTarget 解析配置（1=不开，4=4x MSAA，见 render_webgpu.ts），只能在建上下文时定死。
+            /// 实际值会被钳制到设备支持的上限（MAX_SAMPLES）。离屏 RenderTarget 的采样数由 <see cref="RenderTarget2D.MultiSampleCount"/> 单独控制。
             /// </summary>
-            public bool Multisampling { get; init; } = false;
+            public int Multisampling { get; init; } = 1;
 
             /// <summary>
             /// 画布 alpha 合成模式：<c>"premultiplied"</c>（默认，与引擎预乘 alpha 约定一致）或 <c>"opaque"</c>。

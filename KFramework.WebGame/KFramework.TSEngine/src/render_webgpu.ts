@@ -82,7 +82,7 @@ function asGpuBytes(v: Uint8Array): GPUAllowSharedBufferSource {
  * 参数对应 C# WebGPUContextSetting：画布格式 / alphaMode / adapter 选项全部在 init 时定死。
  */
 export async function init(
-    antialias: boolean,
+    requestedSampleCount: number,
     alphaMode: string,
     canvasFormat: string,
     powerPreference: string,
@@ -95,8 +95,8 @@ export async function init(
         return false;
     }
     canvas = element;
-    antialiasEnabled = !!antialias;
-    sampleCount = antialiasEnabled ? 4 : 1;
+    sampleCount = Math.max(1, requestedSampleCount | 0);
+    antialiasEnabled = sampleCount > 1;
     // C# WebGPUContextSetting 下发的配置；alphaMode 做白名单校验，非法值回落默认避免 configure 抛错。
     canvasAlphaMode = (alphaMode === 'opaque' || alphaMode === 'premultiplied')
         ? alphaMode as GPUCanvasAlphaMode : 'premultiplied';
@@ -226,9 +226,10 @@ export function resize(width: number, height: number): void {
 
 // ---------- 纯状态 / 查询 ----------
 
+/** 便捷开关：开=4x MSAA、关=1x；要指定其它采样数请走 init 的 requestedSampleCount。 */
 export function setAntialias(enabled: boolean): void {
-    antialiasEnabled = !!enabled;
-    sampleCount = antialiasEnabled ? 4 : 1;
+    sampleCount = enabled ? 4 : 1;
+    antialiasEnabled = sampleCount > 1;
 }
 export function getAntialias(): boolean { return antialiasEnabled; }
 export function getCanvasElement(): HTMLCanvasElement | null { return canvas; }

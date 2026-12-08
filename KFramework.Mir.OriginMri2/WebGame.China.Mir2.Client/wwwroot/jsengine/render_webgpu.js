@@ -67,15 +67,15 @@ function asGpuBytes(v) {
  * 成功返回 true；浏览器不支持 / 取设备失败返回 false 并在控制台报错。
  * 参数对应 C# WebGPUContextSetting：画布格式 / alphaMode / adapter 选项全部在 init 时定死。
  */
-export async function init(antialias, alphaMode, canvasFormat, powerPreference, forceFallbackAdapter, enableTextureCompressionFeatures) {
+export async function init(requestedSampleCount, alphaMode, canvasFormat, powerPreference, forceFallbackAdapter, enableTextureCompressionFeatures) {
     const element = getCanvas();
     if (!element) {
         console.error('[webgpu] 无法创建或找到画布');
         return false;
     }
     canvas = element;
-    antialiasEnabled = !!antialias;
-    sampleCount = antialiasEnabled ? 4 : 1;
+    sampleCount = Math.max(1, requestedSampleCount | 0);
+    antialiasEnabled = sampleCount > 1;
     // C# WebGPUContextSetting 下发的配置；alphaMode 做白名单校验，非法值回落默认避免 configure 抛错。
     canvasAlphaMode = (alphaMode === 'opaque' || alphaMode === 'premultiplied')
         ? alphaMode : 'premultiplied';
@@ -217,9 +217,10 @@ export function resize(width, height) {
     ensureAttachments();
 }
 // ---------- 纯状态 / 查询 ----------
+/** 便捷开关：开=4x MSAA、关=1x；要指定其它采样数请走 init 的 requestedSampleCount。 */
 export function setAntialias(enabled) {
-    antialiasEnabled = !!enabled;
-    sampleCount = antialiasEnabled ? 4 : 1;
+    sampleCount = enabled ? 4 : 1;
+    antialiasEnabled = sampleCount > 1;
 }
 export function getAntialias() { return antialiasEnabled; }
 export function getCanvasElement() { return canvas; }

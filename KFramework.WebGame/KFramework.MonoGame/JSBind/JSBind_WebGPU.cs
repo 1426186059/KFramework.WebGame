@@ -48,9 +48,10 @@ namespace KFramework.MonoGame
         /// <summary>
         /// 初始化 WebGPU：异步 requestAdapter → requestDevice → configure 画布上下文（单画布模型，无需传 id）。返回是否成功。
         /// 参数对应 <see cref="EngineInitSetting.WebGPUSetting"/>；全部在 init 时定死，建完改不了。
+        /// <paramref name="sampleCount"/> 为画布 MSAA 采样数（1=不开，4=4x），TS 侧钳到设备上限。
         /// </summary>
         [JSImport("init", "render_webgpu")]
-        public static partial Task<bool> Init(bool antialias, string alphaMode, string canvasFormat,
+        public static partial Task<bool> Init(int sampleCount, string alphaMode, string canvasFormat,
                                               string powerPreference, bool forceFallbackAdapter,
                                               bool enableTextureCompressionFeatures);
 

@@ -106,8 +106,9 @@ namespace KFramework.MonoGame
         public async Task InitializeAsync(bool antialias)
         {
             var setting = Game.Current?.EngineInitSetting.WebGPU ?? new EngineInitSetting.WebGPUSetting();
+            int sampleCount = Math.Max(1, setting.Multisampling);
             bool ok = await JSBind_WebGPU.Init(
-                antialias,
+                sampleCount,
                 setting.AlphaMode ?? "premultiplied",
                 setting.CanvasFormat ?? "rgba8unorm",
                 setting.PowerPreference ?? "high-performance",
@@ -123,8 +124,8 @@ namespace KFramework.MonoGame
             // 与 TS 保持一致；GetPreferredFormat 仅作调试对照，不再作为画布格式来源。
             _canvasFormat = setting.CanvasFormat ?? "rgba8unorm";
             _targetFormat = _canvasFormat;
-            // 画布 MSAA 采样数由 render_webgpu.ts 按 antialias 决定（4 或 1），这里保持一致。
-            _canvasSampleCount = antialias ? 4 : 1;
+            // 画布 MSAA 采样数来自 WebGPUSetting.Multisampling（TS 侧会钳到设备上限），这里保持一致。
+            _canvasSampleCount = sampleCount;
             _targetSampleCount = _canvasSampleCount;
 
             _jsHandle_shaderModule = JSBind_WebGPU.CreateShaderModule(WgslSource);
