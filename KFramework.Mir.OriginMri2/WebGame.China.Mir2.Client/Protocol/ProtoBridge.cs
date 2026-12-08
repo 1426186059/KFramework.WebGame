@@ -82,33 +82,11 @@ public static class ProtoBridge
 
     public static Web_Mir2.Shared.Protocol.PClientBuff ToProtoClientBuff(ClientBuff src)
     {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientBuff();
-        m.Type = ((int)src.Type);
-        m.Caster = src.Caster;
-        m.Visible = src.Visible;
-        m.ObjectID = src.ObjectID;
-        m.ExpireTime = src.ExpireTime;
-        m.Infinite = src.Infinite;
-        m.Stats = ProtoBridge.ToProtoStats(src.Stats);
-        m.Paused = src.Paused;
-        m.Values.AddRange(src.Values.Select(x => x).ToList());
-        return m;
+        return src?.ToProto();
     }
     public static ClientBuff FromProtoClientBuff(Web_Mir2.Shared.Protocol.PClientBuff m)
     {
-        if (m == null) return null;
-        var d = new ClientBuff();
-        d.Type = ((BuffType)m.Type);
-        d.Caster = m.Caster;
-        d.Visible = m.Visible;
-        d.ObjectID = m.ObjectID;
-        d.ExpireTime = m.ExpireTime;
-        d.Infinite = m.Infinite;
-        d.Stats = ProtoBridge.FromProtoStats(m.Stats);
-        d.Paused = m.Paused;
-        d.Values = m.Values.Select(x => x).ToArray();
-        return d;
+        return m == null ? null : new ClientBuff(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PClientIntelligentCreature ToProtoClientIntelligentCreature(ClientIntelligentCreature src)
@@ -148,31 +126,11 @@ public static class ProtoBridge
 
     public static Web_Mir2.Shared.Protocol.PClientMagic ToProtoClientMagic(ClientMagic src)
     {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientMagic();
-        m.Spell = ((int)src.Spell);
-        m.Level = ((int)src.Level);
-        m.MaxLevel = ((int)src.MaxLevel);
-        m.Key = ((int)src.Key);
-        m.Experience = ((int)src.Experience);
-        m.CastTime = src.CastTime;
-        m.Delay = src.Delay;
-        m.TipStats = src.TipStats;
-        return m;
+        return src?.ToProto();
     }
     public static ClientMagic FromProtoClientMagic(Web_Mir2.Shared.Protocol.PClientMagic m)
     {
-        if (m == null) return null;
-        var d = new ClientMagic();
-        d.Spell = ((Spell)m.Spell);
-        d.Level = ((byte)m.Level);
-        d.MaxLevel = ((byte)m.MaxLevel);
-        d.Key = ((byte)m.Key);
-        d.Experience = ((ushort)m.Experience);
-        d.CastTime = m.CastTime;
-        d.Delay = m.Delay;
-        d.TipStats = m.TipStats;
-        return d;
+        return m == null ? null : new ClientMagic(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PClientMail ToProtoClientMail(ClientMail src)
@@ -292,17 +250,11 @@ public static class ProtoBridge
 
     public static Web_Mir2.Shared.Protocol.PExpireInfo ToProtoExpireInfo(ExpireInfo src)
     {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PExpireInfo();
-        m.ExpiryDate = src.ExpiryDate.ToBinary();
-        return m;
+        return src?.ToProto();
     }
     public static ExpireInfo FromProtoExpireInfo(Web_Mir2.Shared.Protocol.PExpireInfo m)
     {
-        if (m == null) return null;
-        var d = new ExpireInfo();
-        d.ExpiryDate = DateTime.FromBinary(m.ExpiryDate);
-        return d;
+        return m == null ? null : new ExpireInfo(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PGuildBuff ToProtoGuildBuff(GuildBuff src)
@@ -472,21 +424,11 @@ public static class ProtoBridge
 
     public static Web_Mir2.Shared.Protocol.PNotice ToProtoNotice(Notice src)
     {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PNotice();
-        m.Title = src.Title;
-        m.Message = src.Message;
-        m.LastUpdate = src.LastUpdate.ToBinary();
-        return m;
+        return src?.ToProto();
     }
     public static Notice FromProtoNotice(Web_Mir2.Shared.Protocol.PNotice m)
     {
-        if (m == null) return null;
-        var d = new Notice();
-        d.Title = m.Title;
-        d.Message = m.Message;
-        d.LastUpdate = DateTime.FromBinary(m.LastUpdate);
-        return d;
+        return m == null ? null : new Notice(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PPacketGameShopItem ToProtoPacketGameShopItem(PacketGameShopItem src)
@@ -567,40 +509,20 @@ public static class ProtoBridge
 
     public static Web_Mir2.Shared.Protocol.PRentalInformation ToProtoRentalInformation(RentalInformation src)
     {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PRentalInformation();
-        m.OwnerName = src.OwnerName;
-        m.BindingFlags = ((int)src.BindingFlags);
-        m.ExpiryDate = src.ExpiryDate.ToBinary();
-        m.RentalLocked = src.RentalLocked;
-        return m;
+        return src?.ToProto();
     }
     public static RentalInformation FromProtoRentalInformation(Web_Mir2.Shared.Protocol.PRentalInformation m)
     {
-        if (m == null) return null;
-        var d = new RentalInformation();
-        d.OwnerName = m.OwnerName;
-        d.BindingFlags = ((BindMode)m.BindingFlags);
-        d.ExpiryDate = DateTime.FromBinary(m.ExpiryDate);
-        d.RentalLocked = m.RentalLocked;
-        return d;
+        return m == null ? null : new RentalInformation(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PSealedInfo ToProtoSealedInfo(SealedInfo src)
     {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PSealedInfo();
-        m.ExpiryDate = src.ExpiryDate.ToBinary();
-        m.NextSealDate = src.NextSealDate.ToBinary();
-        return m;
+        return src?.ToProto();
     }
     public static SealedInfo FromProtoSealedInfo(Web_Mir2.Shared.Protocol.PSealedInfo m)
     {
-        if (m == null) return null;
-        var d = new SealedInfo();
-        d.ExpiryDate = DateTime.FromBinary(m.ExpiryDate);
-        d.NextSealDate = DateTime.FromBinary(m.NextSealDate);
-        return d;
+        return m == null ? null : new SealedInfo(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PUserItem ToProtoUserItem(UserItem src)

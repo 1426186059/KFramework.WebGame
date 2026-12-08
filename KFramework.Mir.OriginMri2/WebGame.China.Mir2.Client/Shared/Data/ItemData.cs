@@ -416,11 +416,24 @@ public class UserItem
 
 public class ExpireInfo
 {
-    public DateTime ExpiryDate;
+    /// <summary>底层 proto：标量字段代理到它，收包零复制。</summary>
+    public readonly Web_Mir2.Shared.Protocol.PExpireInfo Proto;
 
-    public ExpireInfo() { }
+    public DateTime ExpiryDate
+    {
+        get => DateTime.FromBinary(Proto.ExpiryDate);
+        set => Proto.ExpiryDate = value.ToBinary();
+    }
+
+    public ExpireInfo() : this(new Web_Mir2.Shared.Protocol.PExpireInfo()) { }
+
+    public ExpireInfo(Web_Mir2.Shared.Protocol.PExpireInfo proto)
+    {
+        Proto = proto ?? new Web_Mir2.Shared.Protocol.PExpireInfo();
+    }
 
     public ExpireInfo(BinaryReader reader, int version = int.MaxValue, int Customversion = int.MaxValue)
+        : this()
     {
         ExpiryDate = DateTime.FromBinary(reader.ReadInt64());
     }
@@ -429,19 +442,38 @@ public class ExpireInfo
     {
         writer.Write(ExpiryDate.ToBinary());
     }
+
+    public Web_Mir2.Shared.Protocol.PExpireInfo ToProto() => Proto;
 }
 
 public class SealedInfo
 {
-    public DateTime ExpiryDate;
-    public DateTime NextSealDate;
+    /// <summary>底层 proto：标量字段代理到它，收包零复制。</summary>
+    public readonly Web_Mir2.Shared.Protocol.PSealedInfo Proto;
 
-    public SealedInfo() { }
+    public DateTime ExpiryDate
+    {
+        get => DateTime.FromBinary(Proto.ExpiryDate);
+        set => Proto.ExpiryDate = value.ToBinary();
+    }
+
+    public DateTime NextSealDate
+    {
+        get => DateTime.FromBinary(Proto.NextSealDate);
+        set => Proto.NextSealDate = value.ToBinary();
+    }
+
+    public SealedInfo() : this(new Web_Mir2.Shared.Protocol.PSealedInfo()) { }
+
+    public SealedInfo(Web_Mir2.Shared.Protocol.PSealedInfo proto)
+    {
+        Proto = proto ?? new Web_Mir2.Shared.Protocol.PSealedInfo();
+    }
 
     public SealedInfo(BinaryReader reader, int version = int.MaxValue, int Customversion = int.MaxValue)
+        : this()
     {
         ExpiryDate = DateTime.FromBinary(reader.ReadInt64());
-
         if (version > 92)
         {
             NextSealDate = DateTime.FromBinary(reader.ReadInt64());
@@ -453,18 +485,33 @@ public class SealedInfo
         writer.Write(ExpiryDate.ToBinary());
         writer.Write(NextSealDate.ToBinary());
     }
+
+    public Web_Mir2.Shared.Protocol.PSealedInfo ToProto() => Proto;
 }
 
 public class RentalInformation
 {
-    public string OwnerName;
-    public BindMode BindingFlags = BindMode.None;
-    public DateTime ExpiryDate;
-    public bool RentalLocked;
+    /// <summary>底层 proto：标量字段代理到它，收包零复制。</summary>
+    public readonly Web_Mir2.Shared.Protocol.PRentalInformation Proto;
 
-    public RentalInformation() { }
+    public string OwnerName { get => Proto.OwnerName; set => Proto.OwnerName = value; }
+    public BindMode BindingFlags { get => (BindMode)Proto.BindingFlags; set => Proto.BindingFlags = (int)value; }
+    public DateTime ExpiryDate
+    {
+        get => DateTime.FromBinary(Proto.ExpiryDate);
+        set => Proto.ExpiryDate = value.ToBinary();
+    }
+    public bool RentalLocked { get => Proto.RentalLocked; set => Proto.RentalLocked = value; }
+
+    public RentalInformation() : this(new Web_Mir2.Shared.Protocol.PRentalInformation()) { }
+
+    public RentalInformation(Web_Mir2.Shared.Protocol.PRentalInformation proto)
+    {
+        Proto = proto ?? new Web_Mir2.Shared.Protocol.PRentalInformation();
+    }
 
     public RentalInformation(BinaryReader reader, int version = int.MaxValue, int CustomVersion = int.MaxValue)
+        : this()
     {
         OwnerName = reader.ReadString();
         BindingFlags = (BindMode)reader.ReadInt16();
@@ -479,6 +526,8 @@ public class RentalInformation
         writer.Write(ExpiryDate.ToBinary());
         writer.Write(RentalLocked);
     }
+
+    public Web_Mir2.Shared.Protocol.PRentalInformation ToProto() => Proto;
 }
 
 public class GameShopItem

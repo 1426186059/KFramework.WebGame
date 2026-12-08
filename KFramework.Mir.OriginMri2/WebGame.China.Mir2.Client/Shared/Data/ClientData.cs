@@ -5,11 +5,17 @@ public class ClientMagic
 {
     // 只保留玩家运行态：技能身份、等级/快捷键/熟练度、施法时间、服务端拼好的增强提示。
     // 其余静态字段全部从本地 2config/5config 读取。
-    public Spell Spell;
-    public byte Level, MaxLevel, Key;
-    public ushort Experience;
-    public long CastTime, Delay;
-    public string TipStats = "";
+    // 协议字段代理到底层 PClientMagic（收包零复制）；查表缓存字段保持本地。
+    public readonly Web_Mir2.Shared.Protocol.PClientMagic Proto;
+
+    public Spell Spell { get => (Spell)Proto.Spell; set => Proto.Spell = (int)value; }
+    public byte Level { get => (byte)Proto.Level; set => Proto.Level = value; }
+    public byte MaxLevel { get => (byte)Proto.MaxLevel; set => Proto.MaxLevel = value; }
+    public byte Key { get => (byte)Proto.Key; set => Proto.Key = value; }
+    public ushort Experience { get => (ushort)Proto.Experience; set => Proto.Experience = value; }
+    public long CastTime { get => Proto.CastTime; set => Proto.CastTime = value; }
+    public long Delay { get => Proto.Delay; set => Proto.Delay = value; }
+    public string TipStats { get => Proto.TipStats; set => Proto.TipStats = value; }
 
     private static readonly int[] EmptyEffectIds = new int[0];
 
@@ -133,9 +139,14 @@ public class ClientMagic
         }
     }
 
-    public ClientMagic() { }
+    public ClientMagic() : this(new Web_Mir2.Shared.Protocol.PClientMagic()) { }
 
-    public ClientMagic(BinaryReader reader)
+    public ClientMagic(Web_Mir2.Shared.Protocol.PClientMagic proto)
+    {
+        Proto = proto ?? new Web_Mir2.Shared.Protocol.PClientMagic();
+    }
+
+    public ClientMagic(BinaryReader reader) : this()
     {
         Spell = (Spell)reader.ReadInt32();
         Level = reader.ReadByte();
@@ -158,6 +169,8 @@ public class ClientMagic
         writer.Write(CastTime);
         writer.Write(TipStats ?? string.Empty);
     }
+
+    public Web_Mir2.Shared.Protocol.PClientMagic ToProto() => Proto;
 
     // 升级门槛直接读本地 2config.skills_condition，不再走协议下发。
     public byte GetLevelRequirement(int level)
@@ -638,23 +651,31 @@ public class QuestTaskTarget
 
 public class ClientBuff
 {
-    public BuffType Type;
-    public string Caster;
-    public bool Visible;
-    public uint ObjectID;
-    public long ExpireTime;
-    public bool Infinite;
-    public Stats Stats;
-    public bool Paused;
+    /// <summary>底层 proto：标量字段代理到它，收包零复制。Stats/Values 类型不同，保留本地字段。</summary>
+    public readonly Web_Mir2.Shared.Protocol.PClientBuff Proto;
 
+    public BuffType Type { get => (BuffType)Proto.Type; set => Proto.Type = (int)value; }
+    public string Caster { get => Proto.Caster; set => Proto.Caster = value; }
+    public bool Visible { get => Proto.Visible; set => Proto.Visible = value; }
+    public uint ObjectID { get => Proto.ObjectID; set => Proto.ObjectID = value; }
+    public long ExpireTime { get => Proto.ExpireTime; set => Proto.ExpireTime = value; }
+    public bool Infinite { get => Proto.Infinite; set => Proto.Infinite = value; }
+    public bool Paused { get => Proto.Paused; set => Proto.Paused = value; }
+
+    public Stats Stats;
     public int[] Values;
 
-    public ClientBuff()
+    public ClientBuff() : this(new Web_Mir2.Shared.Protocol.PClientBuff()) { }
+
+    public ClientBuff(Web_Mir2.Shared.Protocol.PClientBuff proto)
     {
-        Stats = new Stats();
+        Proto = proto ?? new Web_Mir2.Shared.Protocol.PClientBuff();
+        Stats = ProtoBridge.FromProtoStats(Proto.Stats) ?? new Stats();
+        Values = new int[Proto.Values.Count];
+        for (int i = 0; i < Proto.Values.Count; i++) Values[i] = Proto.Values[i];
     }
 
-    public ClientBuff(BinaryReader reader)
+    public ClientBuff(BinaryReader reader) : this()
     {
         Caster = null;
 
@@ -668,13 +689,19 @@ public class ClientBuff
         Stats = new Stats(reader);
 
         int count = reader.ReadInt32();
-
         Values = new int[count];
-
         for (int i = 0; i < count; i++)
         {
             Values[i] = reader.ReadInt32();
         }
+    }
+
+    public Web_Mir2.Shared.Protocol.PClientBuff ToProto()
+    {
+        Proto.Stats = ProtoBridge.ToProtoStats(Stats);
+        Proto.Values.Clear();
+        foreach (var v in Values) Proto.Values.Add(v);
+        return Proto;
     }
 
     public void Save(BinaryWriter writer)
