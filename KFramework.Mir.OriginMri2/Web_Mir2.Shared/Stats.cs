@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text.Json.Serialization;
 using Web_Mir2.Shared.Protocol;
 
 namespace Web_Mir2.Shared
@@ -10,7 +5,6 @@ namespace Web_Mir2.Shared
     // 运行期属性集合：本实现由客户端工程本地编译，配置表只用 int 字典，不引用本类型。
     public sealed class Stats : IEquatable<Stats>
     {
-        [JsonIgnore]
         public PStats ProtoPStats;
         public SortedDictionary<Stat, int> Values { get; set; } = new SortedDictionary<Stat, int>();
 
