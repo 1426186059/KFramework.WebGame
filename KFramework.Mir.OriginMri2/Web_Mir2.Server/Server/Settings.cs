@@ -353,6 +353,11 @@ namespace Server
         public static List<long> Guild_ExperienceList = new List<long>();
         public static List<int> Guild_MembercapList = new List<int>();
         public static List<GuildBuffInfo> Guild_BuffList = new List<GuildBuffInfo>();
+        public static Dictionary<int, Web_Mir2.Shared.StatConfigTable> StatConfigs = new Dictionary<int, Web_Mir2.Shared.StatConfigTable>();
+        public static bool TryGetStatConfig(Stat stat, out Web_Mir2.Shared.StatConfigTable info)
+        {
+            return StatConfigs.TryGetValue((int)stat, out info) && info != null;
+        }
         public static long GroupInviteDelay { get; internal set; } = 2000;
         public static long TradeDelay { get; internal set; } = 2000;
 
@@ -628,6 +633,7 @@ namespace Server
             LoadRandomItemStats();
             LoadMines();
             LoadGuildSettings();
+            LoadStatConfigs();
 			LoadAwakeAttribute();
             LoadFishing();
             LoadMail();
@@ -1238,6 +1244,23 @@ namespace Server
                     reader.Write("Mine" + i.ToString(), "D" + j.ToString() + "-BonusChance", Drop.BonusChance);
                     reader.Write("Mine" + i.ToString(), "D" + j.ToString() + "-MaxBonusDura", Drop.MaxBonusDura);
                 }
+            }
+        }
+
+        private static void LoadStatConfigs()
+        {
+            StatConfigs.Clear();
+            string path = Path.Combine(ExcelConfigPath, "StatConfigTable.json");
+            if (!File.Exists(path)) return;
+            try
+            {
+                StatConfigs = Shared.Helpers.JsonTool.FromJson<Dictionary<int, Web_Mir2.Shared.StatConfigTable>>(
+                    File.ReadAllText(path), Shared.Helpers.AppJsonContext.Default.StatConfigDictionary)
+                    ?? new Dictionary<int, Web_Mir2.Shared.StatConfigTable>();
+            }
+            catch (Exception ex)
+            {
+                MessageQueue.Enqueue(ex);
             }
         }
 

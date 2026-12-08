@@ -21,6 +21,7 @@ namespace Shared.Helpers
     [JsonSerializable(typeof(OriginMir2Config4))]
     [JsonSerializable(typeof(OriginMir2Config5))]
     [JsonSerializable(typeof(Dictionary<string, string>), TypeInfoPropertyName = "LanguageTextDictionary")]
+    [JsonSerializable(typeof(Dictionary<int, StatConfigTable>), TypeInfoPropertyName = "StatConfigDictionary")]
     internal sealed partial class AppJsonContext : JsonSerializerContext
     {
         // Json 源产生器

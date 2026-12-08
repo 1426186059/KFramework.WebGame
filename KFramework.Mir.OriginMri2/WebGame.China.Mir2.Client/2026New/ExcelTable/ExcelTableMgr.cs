@@ -13,6 +13,7 @@ public static partial class ExcelTableMgr
     public static GuildBaseTable GuildBase { get; private set; }
     public static IReadOnlyList<GuildLevelTable> GuildLevels { get; private set; }
     public static IReadOnlyCollection<GuildBuffInfo> AllGuildBuffs { get { return _guildBuffsByIndex?.Values; } }
+    public static Dictionary<int, StatConfigTable> StatConfigs { get; private set; }
 
 
     // ── 原始传奇 预加载的 config 分片 ──
@@ -155,6 +156,28 @@ public static partial class ExcelTableMgr
         }
     }
 
+    private static async System.Threading.Tasks.Task LoadStatConfigsAsync(System.Threading.CancellationToken ct)
+    {
+        try
+        {
+            byte[] bytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/StatConfigTable.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            if (bytes == null || bytes.Length == 0) return;
+            string json = System.Text.Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF');
+            StatConfigs = JsonTool.FromJson<Dictionary<int, StatConfigTable>>(json, AppJsonContext.Default.StatConfigDictionary);
+            PrintTool.Log($"[ExcelTableMgr] StatConfigTable 加载完成 {StatConfigs?.Count ?? 0} 项");
+        }
+        catch (System.Exception ex)
+        {
+            PrintTool.LogError($"[ExcelTableMgr] StatConfigTable 加载失败：{ex}");
+        }
+    }
+
+    public static bool TryGetStatConfig(Stat stat, out StatConfigTable info)
+    {
+        info = null;
+        return StatConfigs != null && StatConfigs.TryGetValue((int)stat, out info) && info != null;
+    }
+
     public static bool TryGetGuildBuff(int id, out GuildBuffInfo buff)
     {
         buff = null;
@@ -276,6 +299,7 @@ public static partial class ExcelTableMgr
             // 4) 任务表 / NPC 表：服务端改为只下发配置 ID，客户端必须本地加载后按 ID 重建。
             await LoadQuestsAndNPCsAsync(ct).ConfigureAwait(false);
             await LoadGuildTablesAsync(ct).ConfigureAwait(false);
+            await LoadStatConfigsAsync(ct).ConfigureAwait(false);
         }
         catch (Exception ex)
         {

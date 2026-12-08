@@ -165,10 +165,12 @@ public class GuildBuffInfo
         foreach (var val in Stats.Values)
         {
             var c = val.Value < 0 ? "Decreases" : "Increases";
+            StatConfigTable config;
+            bool hasConfig = ExcelTableMgr.TryGetStatConfig(val.Key, out config);
+            string name = hasConfig && !string.IsNullOrEmpty(config.Description) ? config.Description : val.Key.ToString();
+            bool percent = val.Key.ToString().Contains("Percent") || (hasConfig && config.Name != null && config.Name.Contains("Percent"));
 
-            var txt = $"{c} {val.Key} by: {val.Value}{(val.Key.ToString().Contains("Percent") ? "%" : "")}.\n";
-
-            text += txt;
+            text += $"{c} {name} by: {val.Value}{(percent ? "%" : "")}.\n";
         }
 
         return text;

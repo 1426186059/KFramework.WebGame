@@ -49,6 +49,9 @@ using System.Text.Json.Serialization;
 [JsonSerializable(typeof(List<GuildLevelTable>), TypeInfoPropertyName = "GuildLevelTableList")]
 [JsonSerializable(typeof(GuildBuffTable))]
 [JsonSerializable(typeof(List<GuildBuffTable>), TypeInfoPropertyName = "GuildBuffTableList")]
+// 属性信息表：字段照原始传奇 attribute_score，id 用咱们的 Stat 数值。
+[JsonSerializable(typeof(StatConfigTable))]
+[JsonSerializable(typeof(Dictionary<int, StatConfigTable>), TypeInfoPropertyName = "StatConfigDictionary")]
 // 任务表 / NPC 表：服务端改为只下发配置 ID，客户端从本地 JSON 重建 ClientQuestInfoRunItem / ClientNPCInfoRunItem。
 [JsonSerializable(typeof(QuestInfoTable))]
 [JsonSerializable(typeof(List<QuestInfoTable>), TypeInfoPropertyName = "QuestInfoTableList")]
