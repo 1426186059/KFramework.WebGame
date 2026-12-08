@@ -20,7 +20,7 @@ namespace KFramework.MonoGame
         {
             // 照 MonoGame：MSAA / 画布上下文属性都在创建上下文之前设置，建完就改不了。
             JSBind_WEBGL20.SetAntialias(antialias);
-            var canvas = Game.Current?.EngineInitSetting.WebGL ?? new WebGLSetting();
+            var canvas = Game.Current?.EngineInitSetting.WebGL ?? new EngineInitSetting.WebGLSetting();
             JSBind_WEBGL20.SetCanvasContext(canvas.Alpha, canvas.PremultipliedAlpha, canvas.PreserveDrawingBuffer,
                                             canvas.Depth, canvas.Stencil,
                                             canvas.PowerPreference ?? "high-performance", canvas.Desynchronized);

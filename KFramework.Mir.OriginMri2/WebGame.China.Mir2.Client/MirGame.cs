@@ -17,7 +17,7 @@ namespace WebGame.Mir2.MonoGame.Client
         {
             Backend = GraphicsBackendKind.WebGL20,
             CanvasSelector = "#game",
-            Antialias = false,
+            WebGL = new() { Antialias = false },
         };
 
         public MirGame() : base(InitSetting)

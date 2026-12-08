@@ -21,6 +21,7 @@ namespace KFramework.Test.Canvas2D
         {
             Backend = GraphicsBackendKind.Canvas2D,
             CanvasSelector = "#game",
+            Canvas2D = new() { Antialias = false },
         };
 
         public Canvas2DTestGame() : base(InitSetting)

@@ -105,7 +105,7 @@ namespace KFramework.MonoGame
 
         public async Task InitializeAsync(bool antialias)
         {
-            var setting = Game.Current?.EngineInitSetting.WebGPU ?? new WebGPUSetting();
+            var setting = Game.Current?.EngineInitSetting.WebGPU ?? new EngineInitSetting.WebGPUSetting();
             bool ok = await JSBind_WebGPU.Init(
                 antialias,
                 setting.AlphaMode ?? "premultiplied",
@@ -119,7 +119,7 @@ namespace KFramework.MonoGame
             MaxTextureSize = JSBind_WebGPU.GetParameterInt(JSBind_WebGPU.MAX_TEXTURE_SIZE);
             Renderer = JSBind_WebGPU.GetParameterString(JSBind_WebGPU.RENDERER);
 
-            // 画布格式由 WebGPUSetting.CanvasFormat 决定（TS init 已用它 configure），
+            // 画布格式由 EngineInitSetting.WebGPUSetting.CanvasFormat 决定（TS init 已用它 configure），
             // 与 TS 保持一致；GetPreferredFormat 仅作调试对照，不再作为画布格式来源。
             _canvasFormat = setting.CanvasFormat ?? "rgba8unorm";
             _targetFormat = _canvasFormat;

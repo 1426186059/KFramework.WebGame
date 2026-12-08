@@ -97,13 +97,19 @@ namespace KFramework.MonoGame
         /// WebGPU 走 <see cref="GraphicsDevice.CreateAsync(GraphicsBackendKind, bool, bool)"/>（不支持时回落 WebGL 2.0），
         /// WebGL 2.0 / Canvas2D 走同步构造（它们的初始化本来就是同步的）。
         /// <para>
-        /// 画布抗锯齿开关来自启动期不可变的 <see cref="EngineInitSetting.Antialias"/>：它只能在建上下文时定死；
+        /// 画布抗锯齿开关来自后端专属的启动期设置（<see cref="EngineInitSetting.WebGLSetting.Antialias"/> /
+        /// <see cref="EngineInitSetting.WebGPUSetting.Multisampling"/>）：它只能在建上下文时定死；
         /// 运行期可变的呈现参数由 <see cref="EngineRuntimeSetting"/> 持有，这里建完设备立即应用一次。
         /// </para>
         /// </summary>
         private async Task CreateDeviceAsync()
         {
-            bool antialias = EngineInitSetting.Antialias;
+            bool antialias = EngineInitSetting.Backend switch
+            {
+                GraphicsBackendKind.WebGPU => EngineInitSetting.WebGPU.Multisampling,
+                GraphicsBackendKind.Canvas2D => EngineInitSetting.Canvas2D.Antialias,
+                _ => EngineInitSetting.WebGL.Antialias,
+            };
             GraphicsDevice = EngineInitSetting.Backend switch
             {
                 GraphicsBackendKind.WebGPU => await GraphicsDevice.CreateAsync(antialias, preferWebGpu: true),

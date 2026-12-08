@@ -17,7 +17,7 @@ namespace KFramework.Test.WebGL20
         {
             Backend = GraphicsBackendKind.WebGL20,
             CanvasSelector = "#game",
-            Antialias = true,
+            WebGL = new() { Antialias = true },
         };
 
         public WebGl20TestGame() : base(InitSetting)

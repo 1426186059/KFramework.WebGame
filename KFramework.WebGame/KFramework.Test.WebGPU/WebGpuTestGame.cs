@@ -24,7 +24,7 @@ namespace KFramework.Test.WebGPU
         {
             Backend = GraphicsBackendKind.WebGPU,
             CanvasSelector = "#game",
-            Antialias = false,
+            WebGPU = new() { Multisampling = false },
         };
 
         public WebGpuTestGame() : base(InitSetting)

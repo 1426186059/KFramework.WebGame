@@ -14,6 +14,13 @@
             public WebGLSetting() { }
 
             /// <summary>
+            /// 画布抗锯齿：对应 getContext('webgl2', { antialias }) 的 antialias 属性，只能在建上下文时定死，运行时改不了。
+            /// 具体用 MSAA / SSAA 由浏览器 / 驱动决定；离屏 RenderTarget 的多重采样是另一回事，
+            /// 由 <see cref="RenderTarget2D.MultiSampleCount"/> 单独控制，与本开关无关。
+            /// </summary>
+            public bool Antialias { get; init; } = false;
+
+            /// <summary>
             /// 画布是否带 alpha 通道。false：canvas 背景恒不透明，浏览器直接覆盖页面（无 alpha 混合）。
             /// 偏亮 / 漏底排查时可试 true 配合 <see cref="PremultipliedAlpha"/>。
             /// </summary>

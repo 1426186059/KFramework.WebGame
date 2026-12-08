@@ -14,7 +14,7 @@ namespace KFramework.Test.Common
     public sealed class CommonTestGame : Game
     {
         /// <summary>
-        /// WebGL2 画布是否开抗锯齿（对应 <see cref="EngineInitSetting.Antialias"/>）。
+        /// WebGL2 画布是否开抗锯齿（对应 <see cref="EngineInitSetting.WebGLSetting.Antialias"/>）。
         /// 它只能在创建上下文时决定，运行时改不了 ——
         /// 想对比抗锯齿开 / 关，改这里的值重新运行即可。
         /// </summary>
@@ -24,7 +24,7 @@ namespace KFramework.Test.Common
         {
             Backend = GraphicsBackendKind.WebGL20,
             CanvasSelector = "#game",
-            Antialias = Antialias,
+            WebGL = new() { Antialias = Antialias },
         };
 
         public CommonTestGame() : base(InitSetting)
