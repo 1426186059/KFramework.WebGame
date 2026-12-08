@@ -1,6 +1,3 @@
-using System.Threading.Tasks;
-using MirEngine;
-
 public class InIReader
 {
     private readonly List<string> _contents;

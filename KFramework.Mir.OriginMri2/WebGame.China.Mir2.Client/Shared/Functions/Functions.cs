@@ -1,6 +1,3 @@
-using MirEngine;
-using System.IO.Compression;
-
 public static class Functions
 {
     public static bool CompareBytes(byte[] a, byte[] b)
@@ -457,36 +454,4 @@ public static class Functions
 
         return _tempChunks;
     }
-
-    static readonly MemoryStream mGzipInputStream = new MemoryStream();
-    static readonly MemoryStream mGzipOutStream = new MemoryStream();
-
-    public static ReadOnlySpan<byte> CompressBytes(ReadOnlySpan<byte> raw)
-    {
-        mGzipInputStream.SetLength(0);
-        mGzipInputStream.Position = 0;
-        using (var mGzipStream = new GZipStream(mGzipInputStream, CompressionMode.Compress, true))
-        {
-            mGzipStream.Write(raw);
-            return mGzipInputStream.GetBuffer().AsSpan(0, (int)mGzipInputStream.Length);
-        }
-    }
-
-    public static ReadOnlySpan<byte> DecompressBytes(ReadOnlySpan<byte> gzip)
-    {
-        mGzipInputStream.SetLength(0);
-        mGzipInputStream.Seek(0, SeekOrigin.Begin);
-        mGzipInputStream.Write(gzip);
-        mGzipInputStream.Flush();
-        mGzipInputStream.Seek(0, SeekOrigin.Begin);
-
-        mGzipOutStream.SetLength(0);
-        mGzipOutStream.Seek(0, SeekOrigin.Begin);
-        using (var mGzipStream = new GZipStream(mGzipInputStream, CompressionMode.Decompress, true))
-        {
-            mGzipStream.CopyTo(mGzipOutStream);
-            return mGzipOutStream.GetBuffer().AsSpan(0, (int)mGzipOutStream.Length);
-        }
-    }
-
 }
