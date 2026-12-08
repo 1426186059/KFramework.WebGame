@@ -231,8 +231,10 @@ namespace KFramework.MonoGame
                 int oldSize = _batchItemList.Length;
                 int newSize = (oldSize + oldSize / 2 + 63) & (~63);
                 Array.Resize(ref _batchItemList, newSize);
-                for (int i = oldSize; i < newSize; i++) _batchItemList[i] = new SpriteBatchItem();
-
+                for (int i = oldSize; i < newSize; i++)
+                {
+                    _batchItemList[i] = new SpriteBatchItem();
+                }
                 EnsureVertexArrayCapacity(Math.Min(newSize, GraphicsDevice.MaxBatchSize));
             }
             return _batchItemList[_batchItemCount++];
