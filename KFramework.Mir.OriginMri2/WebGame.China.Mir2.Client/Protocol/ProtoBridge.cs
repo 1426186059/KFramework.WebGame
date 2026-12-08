@@ -1,21 +1,9 @@
-// auto-generated proto bridge; do not edit by hand.
-using System.Linq;
-using Web_Mir2.Shared;
 public static class ProtoBridge
 {
-    public static uint ColorToUInt(Color c) { return unchecked((uint)c.PackedValue); }
-    public static Color ColorFromUInt(uint v) { return Color.FromArgb(v); }
-    public static Web_Mir2.Shared.Protocol.PStats ToProtoStats(Stats src)
-    {
-        if (src == null) return null;
-        var m = src.ProtoPStats ?? new Web_Mir2.Shared.Protocol.PStats();
-        foreach (var kv in src.Values) m.Values.Add((int)kv.Key, kv.Value);
-        return m;
-    }
     public static Stats FromProtoStats(Web_Mir2.Shared.Protocol.PStats m)
     {
         if (m == null) return null;
-        return new Stats().FromProto(m);
+        return Stats.FromProto(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PAwake ToProtoAwake(Awake src)
@@ -43,28 +31,7 @@ public static class ProtoBridge
         m.Grid = ((int)src.Grid);
         return m;
     }
-    public static ChatItem FromProtoChatItem(Web_Mir2.Shared.Protocol.PChatItem m)
-    {
-        if (m == null) return null;
-        var d = new ChatItem();
-        d.UniqueID = m.UniqueID;
-        d.Title = m.Title;
-        d.Grid = ((MirGridType)m.Grid);
-        return d;
-    }
-
-    public static Web_Mir2.Shared.Protocol.PClientAuction ToProtoClientAuction(ClientAuction src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientAuction();
-        m.AuctionID = src.AuctionID;
-        m.Item = ProtoBridge.ToProtoUserItem(src.Item);
-        m.Seller = src.Seller;
-        m.Price = src.Price;
-        m.ConsignmentDate = src.ConsignmentDate.ToBinary();
-        m.ItemType = ((int)src.ItemType);
-        return m;
-    }
+    
     public static ClientAuction FromProtoClientAuction(Web_Mir2.Shared.Protocol.PClientAuction m)
     {
         if (m == null) return null;
@@ -76,11 +43,6 @@ public static class ProtoBridge
         d.ConsignmentDate = DateTime.FromBinary(m.ConsignmentDate);
         d.ItemType = ((MarketItemType)m.ItemType);
         return d;
-    }
-
-    public static ClientBuff FromProtoClientBuff(Web_Mir2.Shared.Protocol.PClientBuff m)
-    {
-        return m == null ? null : new ClientBuff(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PClientIntelligentCreature ToProtoClientIntelligentCreature(ClientIntelligentCreature src)
@@ -117,32 +79,12 @@ public static class ProtoBridge
         d.Filter = ProtoBridge.FromProtoIntelligentCreatureItemFilter(m.Filter);
         return d;
     }
-
-    public static Web_Mir2.Shared.Protocol.PClientMagic ToProtoClientMagic(ClientMagic src)
-    {
-        return src?.ToProto();
-    }
+    
     public static ClientMagic FromProtoClientMagic(Web_Mir2.Shared.Protocol.PClientMagic m)
     {
         return m == null ? null : new ClientMagic(m);
     }
 
-    public static Web_Mir2.Shared.Protocol.PClientMail ToProtoClientMail(ClientMail src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientMail();
-        m.MailID = src.MailID;
-        m.SenderName = src.SenderName;
-        m.Message = src.Message;
-        m.Opened = src.Opened;
-        m.Locked = src.Locked;
-        m.CanReply = src.CanReply;
-        m.Collected = src.Collected;
-        m.DateSent = src.DateSent.ToBinary();
-        m.Gold = src.Gold;
-        m.Items.AddRange(src.Items.Select(x => ProtoBridge.ToProtoUserItem(x)).ToList());
-        return m;
-    }
     public static ClientMail FromProtoClientMail(Web_Mir2.Shared.Protocol.PClientMail m)
     {
         if (m == null) return null;
@@ -160,18 +102,6 @@ public static class ProtoBridge
         return d;
     }
 
-    public static Web_Mir2.Shared.Protocol.PClientMapInfo ToProtoClientMapInfo(ClientMapInfo src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientMapInfo();
-        m.Width = src.Width;
-        m.Height = src.Height;
-        m.BigMap = src.BigMap;
-        m.Title = src.Title;
-        m.Movements.AddRange(src.Movements.Select(x => ProtoBridge.ToProtoClientMovementInfo(x)).ToList());
-        m.NPCs.AddRange(src.NPCs.Select(x => ProtoBridge.ToProtoClientNPCInfoRunItem(x)).ToList());
-        return m;
-    }
     public static ClientMapInfo FromProtoClientMapInfo(Web_Mir2.Shared.Protocol.PClientMapInfo m)
     {
         if (m == null) return null;
@@ -184,17 +114,7 @@ public static class ProtoBridge
         d.NPCs = m.NPCs.Select(x => ProtoBridge.FromProtoClientNPCInfoRunItem(x)).ToList();
         return d;
     }
-
-    public static Web_Mir2.Shared.Protocol.PClientMovementInfo ToProtoClientMovementInfo(ClientMovementInfo src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientMovementInfo();
-        m.Destination = src.Destination;
-        m.Title = src.Title;
-        m.Location = new Web_Mir2.Shared.Protocol.Point { X = src.Location.X, Y = src.Location.Y };
-        m.Icon = src.Icon;
-        return m;
-    }
+    
     public static ClientMovementInfo FromProtoClientMovementInfo(Web_Mir2.Shared.Protocol.PClientMovementInfo m)
     {
         if (m == null) return null;
@@ -206,30 +126,11 @@ public static class ProtoBridge
         return d;
     }
 
-
-    public static Web_Mir2.Shared.Protocol.PClientNPCInfo ToProtoClientNPCInfoRunItem(ClientNPCInfoRunItem src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientNPCInfo();
-        return m;
-    }
     public static ClientNPCInfoRunItem FromProtoClientNPCInfoRunItem(Web_Mir2.Shared.Protocol.PClientNPCInfo m)
     {
         return null; // client builds RunItem from local table via GameScene.GetXxxInfo
     }
-
-
-    public static Web_Mir2.Shared.Protocol.PClientRecipeInfo ToProtoClientRecipeInfo(ClientRecipeInfo src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientRecipeInfo();
-        m.Gold = src.Gold;
-        m.Chance = ((int)src.Chance);
-        m.Item = ProtoBridge.ToProtoUserItem(src.Item);
-        m.Tools.AddRange(src.Tools.Select(x => ProtoBridge.ToProtoUserItem(x)).ToList());
-        m.Ingredients.AddRange(src.Ingredients.Select(x => ProtoBridge.ToProtoUserItem(x)).ToList());
-        return m;
-    }
+    
     public static ClientRecipeInfo FromProtoClientRecipeInfo(Web_Mir2.Shared.Protocol.PClientRecipeInfo m)
     {
         if (m == null) return null;
@@ -250,17 +151,7 @@ public static class ProtoBridge
     {
         return m == null ? null : new ExpireInfo(m);
     }
-
-    public static Web_Mir2.Shared.Protocol.PGuildBuff ToProtoGuildBuff(GuildBuff src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PGuildBuff();
-        m.Id = src.Id;
-        m.Info = ProtoBridge.ToProtoGuildBuffInfo(src.Info);
-        m.Active = src.Active;
-        m.ActiveTimeRemaining = src.ActiveTimeRemaining;
-        return m;
-    }
+    
     public static GuildBuff FromProtoGuildBuff(Web_Mir2.Shared.Protocol.PGuildBuff m)
     {
         if (m == null) return null;
@@ -271,21 +162,7 @@ public static class ProtoBridge
         d.ActiveTimeRemaining = m.ActiveTimeRemaining;
         return d;
     }
-
-    public static Web_Mir2.Shared.Protocol.PGuildBuffInfo ToProtoGuildBuffInfo(GuildBuffInfo src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PGuildBuffInfo();
-        m.Id = src.Id;
-        m.Icon = src.Icon;
-        m.Name = src.Name;
-        m.LevelRequirement = ((int)src.LevelRequirement);
-        m.PointsRequirement = ((int)src.PointsRequirement);
-        m.TimeLimit = src.TimeLimit;
-        m.ActivationCost = src.ActivationCost;
-        m.Stats = ProtoBridge.ToProtoStats(src.Stats);
-        return m;
-    }
+    
     public static GuildBuffInfo FromProtoGuildBuffInfo(Web_Mir2.Shared.Protocol.PGuildBuffInfo m)
     {
         if (m == null) return null;
@@ -297,7 +174,7 @@ public static class ProtoBridge
         d.PointsRequirement = ((byte)m.PointsRequirement);
         d.TimeLimit = m.TimeLimit;
         d.ActivationCost = m.ActivationCost;
-        d.Stats = ProtoBridge.FromProtoStats(m.Stats);
+        d.Stats.Add(m.Stats);
         return d;
     }
 
@@ -323,17 +200,7 @@ public static class ProtoBridge
         d.Online = m.Online;
         return d;
     }
-
-    public static Web_Mir2.Shared.Protocol.PGuildRank ToProtoGuildRank(GuildRank src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PGuildRank();
-        m.Members.AddRange(src.Members.Select(x => ProtoBridge.ToProtoGuildMember(x)).ToList());
-        m.Name = src.Name;
-        m.Index = src.Index;
-        m.Options = ((int)src.Options);
-        return m;
-    }
+    
     public static GuildRank FromProtoGuildRank(Web_Mir2.Shared.Protocol.PGuildRank m)
     {
         if (m == null) return null;
@@ -343,15 +210,6 @@ public static class ProtoBridge
         d.Index = m.Index;
         d.Options = ((GuildRankOptions)m.Options);
         return d;
-    }
-
-    public static Web_Mir2.Shared.Protocol.PGuildStorageItem ToProtoGuildStorageItem(GuildStorageItem src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PGuildStorageItem();
-        m.Item = ProtoBridge.ToProtoUserItem(src.Item);
-        m.UserId = src.UserId;
-        return m;
     }
 
     public static Web_Mir2.Shared.Protocol.PIntelligentCreatureItemFilter ToProtoIntelligentCreatureItemFilter(IntelligentCreatureItemFilter src)
@@ -415,22 +273,12 @@ public static class ProtoBridge
         d.CanProduceBlackStone = m.CanProduceBlackStone;
         return d;
     }
-
-    public static Web_Mir2.Shared.Protocol.PNotice ToProtoNotice(Notice src)
-    {
-        return src?.ToProto();
-    }
+    
     public static Notice FromProtoNotice(Web_Mir2.Shared.Protocol.PNotice m)
     {
         return m == null ? null : new Notice(m);
     }
-
-    public static Web_Mir2.Shared.Protocol.PPacketGameShopItem ToProtoPacketGameShopItem(PacketGameShopItem src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PPacketGameShopItem();
-        return m;
-    }
+    
     public static PacketGameShopItem FromProtoPacketGameShopItem(Web_Mir2.Shared.Protocol.PPacketGameShopItem m)
     {
         if (m == null) return null;
@@ -438,31 +286,6 @@ public static class ProtoBridge
         return d;
     }
 
-    public static Web_Mir2.Shared.Protocol.PQuestItemReward ToProtoQuestItemReward(QuestItemReward src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PQuestItemReward();
-        return m;
-    }
-    public static QuestItemReward FromProtoQuestItemReward(Web_Mir2.Shared.Protocol.PQuestItemReward m)
-    {
-        if (m == null) return null;
-        var d = new QuestItemReward();
-        return d;
-    }
-
-    public static Web_Mir2.Shared.Protocol.PQuestTaskTarget ToProtoQuestTaskTarget(QuestTaskTarget src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PQuestTaskTarget();
-        m.Type = ((int)src.Type);
-        m.Name = src.Name;
-        m.MapIndex = src.MapIndex;
-        m.X = src.X;
-        m.Y = src.Y;
-        m.MonsterIndex = src.MonsterIndex;
-        return m;
-    }
     public static QuestTaskTarget FromProtoQuestTaskTarget(Web_Mir2.Shared.Protocol.PQuestTaskTarget m)
     {
         if (m == null) return null;
@@ -475,19 +298,7 @@ public static class ProtoBridge
         d.MonsterIndex = m.MonsterIndex;
         return d;
     }
-
-    public static Web_Mir2.Shared.Protocol.PRankCharacterInfo ToProtoRankCharacterInfo(RankCharacterInfo src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PRankCharacterInfo();
-        m.PlayerId = src.PlayerId;
-        m.Name = src.Name;
-        m.Class = ((int)src.Class);
-        m.Level = src.level;
-        m.Experience = src.Experience;
-        m.LastUpdated = src.LastUpdated.ToBinary();
-        return m;
-    }
+    
     public static RankCharacterInfo FromProtoRankCharacterInfo(Web_Mir2.Shared.Protocol.PRankCharacterInfo m)
     {
         if (m == null) return null;
@@ -518,13 +329,7 @@ public static class ProtoBridge
     {
         return m == null ? null : new SealedInfo(m);
     }
-
-    public static Web_Mir2.Shared.Protocol.PUserItem ToProtoUserItem(UserItem src)
-    {
-        // UserItem 内部直接持有 proto，标量字段是代理属性；这里只需把引用类型同步回去。
-        if (src == null) return null;
-        return src.ToProto();
-    }
+    
     public static UserItem FromProtoUserItem(Web_Mir2.Shared.Protocol.PUserItem m)
     {
         // 零逐字段复制：包装构造直接持有 m（标量代理），引用类型转换与 Info 查表在 UserItem 构造里完成。
@@ -532,111 +337,17 @@ public static class ProtoBridge
         return new UserItem(m);
     }
 
-    public static Web_Mir2.Shared.Protocol.PWorldMapIcon ToProtoWorldMapIcon(WorldMapIcon src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PWorldMapIcon();
-        m.ImageIndex = src.ImageIndex;
-        m.Title = src.Title;
-        m.MapIndex = src.MapIndex;
-        return m;
-    }
-    public static WorldMapIcon FromProtoWorldMapIcon(Web_Mir2.Shared.Protocol.PWorldMapIcon m)
-    {
-        if (m == null) return null;
-        var d = new WorldMapIcon();
-        d.ImageIndex = m.ImageIndex;
-        d.Title = m.Title;
-        d.MapIndex = m.MapIndex;
-        return d;
-    }
-
-    public static Web_Mir2.Shared.Protocol.PWorldMapSetup ToProtoWorldMapSetup(WorldMapSetup src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PWorldMapSetup();
-        m.Enabled = src.Enabled;
-        m.Icons.AddRange(src.Icons.Select(x => ProtoBridge.ToProtoWorldMapIcon(x)).ToList());
-        return m;
-    }
-
 }
+
 // ===== 批量原地 Copy：Clear + foreach Add，替代 Select 迭代器（降 GC）=====
 public static class ProtoBatch
 {
-
     public static void CopyChatItem(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PChatItem> dest, System.Collections.Generic.IEnumerable<ChatItem> src)
     {
         if (dest == null || src == null) return;
         dest.Clear();
         foreach (var item in src) dest.Add(ProtoBridge.ToProtoChatItem(item));
     }
-
-    public static void CopyClientAuction(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientAuction> dest, System.Collections.Generic.IEnumerable<ClientAuction> src)
-    {
-        if (dest == null || src == null) return;
-        dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientAuction(item));
-    }
-
-
-
-
-    public static void CopyClientMail(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PClientMail> dest, System.Collections.Generic.IEnumerable<ClientMail> src)
-    {
-        if (dest == null || src == null) return;
-        dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoClientMail(item));
-    }
-
-
-
-
-
-    public static void CopyGuildBuff(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildBuff> dest, System.Collections.Generic.IEnumerable<GuildBuff> src)
-    {
-        if (dest == null || src == null) return;
-        dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildBuff(item));
-    }
-
-    public static void CopyGuildBuffInfo(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildBuffInfo> dest, System.Collections.Generic.IEnumerable<GuildBuffInfo> src)
-    {
-        if (dest == null || src == null) return;
-        dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildBuffInfo(item));
-    }
-
-
-    public static void CopyGuildRank(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildRank> dest, System.Collections.Generic.IEnumerable<GuildRank> src)
-    {
-        if (dest == null || src == null) return;
-        dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildRank(item));
-    }
-
-    public static void CopyGuildStorageItem(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PGuildStorageItem> dest, System.Collections.Generic.IEnumerable<GuildStorageItem> src)
-    {
-        if (dest == null || src == null) return;
-        dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoGuildStorageItem(item));
-    }
-
-
-
-
-
-
-
-
-
-    public static void CopyUserItem(Google.Protobuf.Collections.RepeatedField<Web_Mir2.Shared.Protocol.PUserItem> dest, System.Collections.Generic.IEnumerable<UserItem> src)
-    {
-        if (dest == null || src == null) return;
-        dest.Clear();
-        foreach (var item in src) dest.Add(ProtoBridge.ToProtoUserItem(item));
-    }
-
 
 
 }

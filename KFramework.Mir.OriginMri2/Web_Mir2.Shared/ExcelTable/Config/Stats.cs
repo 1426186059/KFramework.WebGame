@@ -69,16 +69,18 @@ namespace Web_Mir2.Shared
             return this;
         }
 
-        public Stats FromProto(PStats stats)
+        public Stats Add(PStats stats)
         {
-            this.ProtoPStats = stats;
-            this.Values.Clear();
             foreach (KeyValuePair<int, int> pair in stats.Values)
             {
                 this[(Stat)pair.Key] += pair.Value;
             }
-
             return this;
+        }
+
+        public static Stats FromProto(PStats stats)
+        {
+            return Stats.New().Add(stats);
         }
 
         public void Save(BinaryWriter writer)
