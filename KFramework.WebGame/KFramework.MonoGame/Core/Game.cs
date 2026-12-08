@@ -52,6 +52,9 @@ namespace KFramework.MonoGame
             Current = this;
 
             EngineInitSetting = initSetting ?? global::KFramework.MonoGame.EngineInitSetting.Default;
+            // JS 引擎设置（纹理解码方案 / 解码选项）必须早于任何纹理加载写进 TS 全局：
+            // 纹理解码模块从 TS 全局读设置，不逐次透传参数。
+            EngineInitSetting.JSEngine.Apply();
             _ = new HTML_Canvas(EngineInitSetting.CanvasSelector);
             Components = new GameComponentCollection();
         }

@@ -21,6 +21,15 @@ namespace WebGame.Mir2.MonoGame.Client
             // 所有纹理统一预乘，顶点色由 SpriteBatch 自动 premultiplyTint，MirBlend 自动配套混合。
             PremultiplyAlpha = true,
             WebGL = new() { Antialias = false },
+            // 引擎全局设置：createImageBitmap 跳过浏览器色彩空间转换（更接近原始传奇 Egret 的解码表现）。
+            // 由 Game 构造时自动下发到 TS 全局（早于任何纹理加载），此处不用再手动 Apply。
+            JSEngine = new()
+            {
+                ImageDecode = EngineInitSetting.JSEngineSetting.ImageDecodeMethod.CreateImageBitmap,
+                ImageBitmapOptionsFlags =
+                    EngineInitSetting.JSEngineSetting.BitmapDecodeFlags.ColorSpaceNone |
+                    EngineInitSetting.JSEngineSetting.BitmapDecodeFlags.Premultiply,
+            },
         };
 
         public MirGame() : base(InitSetting)
@@ -28,14 +37,6 @@ namespace WebGame.Mir2.MonoGame.Client
             // 非固定步长：每帧都渲染（Mir2 自绘，避免跳帧）。
             EngineRuntimeSetting.IsFixedTimeStep = false;
             Components.Add(new KEngineComponent(this));
-
-            // 引擎全局设置：createImageBitmap 跳过浏览器色彩空间转换（更接近原始传奇 Egret 的解码表现）。
-            // 必须在加载任何纹理之前下发到 TS 全局。
-            JSEngineSetting.ImageDecode = JSEngineSetting.ImageDecodeMethod.CreateImageBitmap;
-            JSEngineSetting.ImageBitmapOptionsFlags = 
-                JSEngineSetting.BitmapDecodeFlags.ColorSpaceNone |
-                 JSEngineSetting.BitmapDecodeFlags.Premultiply;
-            JSEngineSetting.Apply();
         }
 
         protected override void Initialize()

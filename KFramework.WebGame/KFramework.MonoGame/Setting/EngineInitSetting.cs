@@ -41,5 +41,11 @@
 
         /// <summary>Canvas2D 后端专用上下文设置（仅 Antialias，且 TS 侧无实际开关）。仅 Backend=Canvas2D 时生效。</summary>
         public EngineInitSetting.Canvas2DSetting Canvas2D { get; init; } = new();
+
+        /// <summary>
+        /// JS 引擎（浏览器侧）设置：纹理解码方案与解码选项。
+        /// 构造 <see cref="Game"/> 时自动下发一次（必须早于任何纹理加载），之后运行期切换需自行再 Apply。
+        /// </summary>
+        public EngineInitSetting.JSEngineSetting JSEngine { get; init; } = new();
     }
 }

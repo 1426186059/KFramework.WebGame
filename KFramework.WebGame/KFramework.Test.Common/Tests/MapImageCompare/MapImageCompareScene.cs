@@ -24,18 +24,18 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
         private const float CellW = 528f;
         private const float CellH = 312f;   // 图 256 + 标签两行 + 间距
 
-        private static readonly (string Name, JSEngineSetting.BitmapDecodeFlags Flags)[] DecodeModes =
+        private static readonly (string Name, EngineInitSetting.JSEngineSetting.BitmapDecodeFlags Flags)[] DecodeModes =
         {
-            ("default", JSEngineSetting.BitmapDecodeFlags.None),
-            ("colorSpace=none", JSEngineSetting.BitmapDecodeFlags.ColorSpaceNone),
-            ("premultiply=none", JSEngineSetting.BitmapDecodeFlags.PremultiplyNone),
-            ("premultiply", JSEngineSetting.BitmapDecodeFlags.Premultiply),
+            ("default", EngineInitSetting.JSEngineSetting.BitmapDecodeFlags.None),
+            ("colorSpace=none", EngineInitSetting.JSEngineSetting.BitmapDecodeFlags.ColorSpaceNone),
+            ("premultiply=none", EngineInitSetting.JSEngineSetting.BitmapDecodeFlags.PremultiplyNone),
+            ("premultiply", EngineInitSetting.JSEngineSetting.BitmapDecodeFlags.Premultiply),
         };
 
-        private static readonly (string Name, JSEngineSetting.ImageDecodeMethod Method)[] DecodeSchemes =
+        private static readonly (string Name, EngineInitSetting.JSEngineSetting.ImageDecodeMethod Method)[] DecodeSchemes =
         {
-            ("createImageBitmap", JSEngineSetting.ImageDecodeMethod.CreateImageBitmap),
-            ("img标签", JSEngineSetting.ImageDecodeMethod.ImgElement),
+            ("createImageBitmap", EngineInitSetting.JSEngineSetting.ImageDecodeMethod.CreateImageBitmap),
+            ("img标签", EngineInitSetting.JSEngineSetting.ImageDecodeMethod.ImgElement),
         };
 
         private static readonly (string Name, BlendState Blend)[] BlendModes =
@@ -170,8 +170,8 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
 
         private async Task RunAsync()
         {
-            var origFlags = JSEngineSetting.ImageBitmapOptionsFlags;
-            var origMethod = JSEngineSetting.ImageDecode;
+            // 起始设置取自启动期设置（Game 构造时已下发过一次），跑完恢复成它。
+            var orig = KSceneMgr.Game.EngineInitSetting.JSEngine;
             try
             {
                 int index = 0;
@@ -179,9 +179,11 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
                 {
                     foreach (var mode in DecodeModes)
                     {
-                        JSEngineSetting.ImageDecode = scheme.Method;
-                        JSEngineSetting.ImageBitmapOptionsFlags = mode.Flags;
-                        JSEngineSetting.Apply();
+                        new EngineInitSetting.JSEngineSetting
+                        {
+                            ImageDecode = scheme.Method,
+                            ImageBitmapOptionsFlags = mode.Flags,
+                        }.Apply();
 
                         try
                         {
@@ -203,9 +205,7 @@ namespace KFramework.Test.Common.Tests.MapImageCompare
             }
             finally
             {
-                JSEngineSetting.ImageBitmapOptionsFlags = origFlags;
-                JSEngineSetting.ImageDecode = origMethod;
-                JSEngineSetting.Apply();
+                orig.Apply();
             }
         }
 

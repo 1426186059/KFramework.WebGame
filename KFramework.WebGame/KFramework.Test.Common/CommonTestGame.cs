@@ -46,9 +46,6 @@ namespace KFramework.Test.Common
 
         protected override async Task LoadContentAsync()
         {
-            // 启动时把引擎全局设置（如 createImageBitmap 选项）一次性写入 TS 侧。
-            JSEngineSetting.Apply();
-
             // 测试界面用程序化生成的系统字体，不依赖任何字体资源
             KDefaultRes.DefaultSpriteFont = new SpriteFont(20f);
 
