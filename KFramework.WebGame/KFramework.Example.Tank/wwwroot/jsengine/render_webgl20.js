@@ -47,6 +47,21 @@ function gpu() {
 export function setAntialias(enabled) {
     contextAttributes.antialias = !!enabled;
 }
+/**
+ * 设置画布上下文属性（alpha / premultipliedAlpha / preserveDrawingBuffer / depth / stencil /
+ * powerPreference / desynchronized）。必须在 initContext 之前调用 —— getContext 之后这些属性不可改。
+ * 对应 C# WebGLContextSetting，由 WebGl20Backend.InitializeAsync 下发；默认参数即引擎历史写死值。
+ */
+export function setCanvasContext(alpha, premultipliedAlpha, preserveDrawingBuffer, depth, stencil, powerPreference, desynchronized) {
+    contextAttributes.alpha = !!alpha;
+    contextAttributes.premultipliedAlpha = !!premultipliedAlpha;
+    contextAttributes.preserveDrawingBuffer = !!preserveDrawingBuffer;
+    contextAttributes.depth = !!depth;
+    contextAttributes.stencil = !!stencil;
+    // WebGLContextAttributes.powerPreference 类型为 WebGLPowerPreference 联合类型；空串回落到默认。
+    contextAttributes.powerPreference = (powerPreference || 'default');
+    contextAttributes.desynchronized = !!desynchronized;
+}
 /** 当前是否启用 MSAA。 */
 export function getAntialias() {
     return !!contextAttributes.antialias;
@@ -292,6 +307,12 @@ export function deleteBuffer(buffer) {
 export function createVertexArray() {
     const vao = gpu().createVertexArray();
     return vao ? webglVaoHandles.create(vao) : 0;
+}
+export function deleteVertexArray(vao) {
+    const v = webglVaoHandles.get(vao);
+    if (v)
+        gpu().deleteVertexArray(v);
+    webglVaoHandles.delete(vao);
 }
 export function bindVertexArray(vao) { gpu().bindVertexArray(webglVaoHandles.get(vao)); }
 export function enableVertexAttribArray(index) { gpu().enableVertexAttribArray(index); }

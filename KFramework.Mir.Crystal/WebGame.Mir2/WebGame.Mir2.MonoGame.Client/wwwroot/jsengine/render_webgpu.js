@@ -16,12 +16,14 @@
 // 重要：.NET 侧 Span<T> 在 JS 侧是 MemoryView（不是 TypedArray），必须经 ByteCache 转换后才能交给 WebGPU。
 import { getCanvas } from './html_canvas.js';
 import { ByteCache } from './custom_data_byte_cache.js';
+import { webgpuShaderHandles, webgpuPipelineHandles, webgpuBufferHandles, webgpuTextureHandles, webgpuSamplerHandles, webgpuBindGroupHandles, } from './js_handle.js';
 // ---- 全局 WebGPU 状态 ----
-let device = null; // GPUDevice
-let adapter = null; // GPUAdapter
-let context = null; // GPUCanvasContext
+let device = null;
+let adapter = null;
+let context = null;
 let canvas = null;
-let format = 'bgra8unorm'; // 画布首选格式（GPUTextureFormat）
+let format = 'bgra8unorm';
+let canvasAlphaMode = 'premultiplied';
 let antialiasEnabled = false;
 let sampleCount = 1;
 // 深度 / 多重采样 / 屏幕缓冲附件（随画布尺寸变化，由 ensureAttachments 维护）
@@ -30,15 +32,6 @@ let msaaTexture = null;
 let screenTexture = null;
 // 当前通道是不是"画向画布"的（endFrame 时据此决定要不要拷回画布纹理）
 let passIsCanvas = false;
-// ---- GPU 对象句柄表（整数 id → GPU 对象）----
-const shaders = new Map();
-const pipelines = new Map();
-const buffers = new Map();
-const textures = new Map();
-const samplers = new Map();
-const bindGroups = new Map();
-let nextId = 1;
-function allocId() { return nextId++; }
 // ---- 复用的字节缓冲（见 custom_data_byte_cache.ts）----
 // .NET 的 MemoryView 没有 .buffer，只能 copyTo / slice 出副本交给 WebGPU：拷贝免不掉，
 // 但"每次调用都 new Uint8Array"的分配可以免。按用途分开 —— 两者量级差太远，不该共用。
@@ -63,12 +56,18 @@ function parseJson(s) {
         return null;
     }
 }
+// @webgpu/types 要求 GPUAllowSharedBufferSource（底层必须是 ArrayBuffer），
+// 而 .NET MemoryView 拷出来的 Uint8Array 泛型是 ArrayBufferLike。运行时两者等价，这里显式收窄。
+function asGpuBytes(v) {
+    return v;
+}
 // ---------- 初始化 ----------
 /**
  * 异步初始化 WebGPU：requestAdapter → requestDevice → 配置画布上下文。
  * 成功返回 true；浏览器不支持 / 取设备失败返回 false 并在控制台报错。
+ * 参数对应 C# WebGPUContextSetting：画布格式 / alphaMode / adapter 选项全部在 init 时定死。
  */
-export async function init(antialias) {
+export async function init(antialias, alphaMode, canvasFormat, powerPreference, forceFallbackAdapter, enableTextureCompressionFeatures) {
     const element = getCanvas();
     if (!element) {
         console.error('[webgpu] 无法创建或找到画布');
@@ -77,23 +76,35 @@ export async function init(antialias) {
     canvas = element;
     antialiasEnabled = !!antialias;
     sampleCount = antialiasEnabled ? 4 : 1;
+    // C# WebGPUContextSetting 下发的配置；alphaMode 做白名单校验，非法值回落默认避免 configure 抛错。
+    canvasAlphaMode = (alphaMode === 'opaque' || alphaMode === 'premultiplied')
+        ? alphaMode : 'premultiplied';
+    const requestedFormat = (canvasFormat || 'rgba8unorm');
     if (!('gpu' in navigator)) {
         console.error('[webgpu] 当前浏览器不支持 WebGPU（navigator.gpu 不存在）');
         return false;
     }
     try {
-        adapter = await navigator.gpu.requestAdapter();
+        const adapterOptions = {};
+        if (powerPreference === 'high-performance' || powerPreference === 'low-power') {
+            adapterOptions.powerPreference = powerPreference;
+        }
+        adapterOptions.forceFallbackAdapter = !!forceFallbackAdapter;
+        adapter = await navigator.gpu.requestAdapter(adapterOptions);
         if (!adapter) {
             console.error('[webgpu] requestAdapter 返回 null');
             return false;
         }
         // 按需启用压缩纹理特性：仅当 adapter 支持时才请求（否则 requestDevice 会抛错），
         // 启用后 device.features 才含这些特性，Ktx2TranscodeSelector 才能在 WebGPU 下选压缩格式。
+        // enableTextureCompressionFeatures=false 时走空列表：KTX2 会用 RGBA8 回退路径。
         const FEATURES = ['texture-compression-bc', 'texture-compression-etc2', 'texture-compression-astc'];
         const requiredFeatures = [];
-        for (const f of FEATURES) {
-            if (adapter.features.has(f))
-                requiredFeatures.push(f);
+        if (enableTextureCompressionFeatures) {
+            for (const f of FEATURES) {
+                if (adapter.features.has(f))
+                    requiredFeatures.push(f);
+            }
         }
         device = await adapter.requestDevice({ requiredFeatures });
         if (!device) {
@@ -110,11 +121,10 @@ export async function init(antialias) {
             console.error('[webgpu] getContext("webgpu") 返回 null');
             return false;
         }
-        // 画布格式【不用】getPreferredCanvasFormat()（多数平台是 bgra8unorm），固定用 rgba8unorm：
-        // 实测 bgra8unorm 的画布/屏幕缓冲在"切走再切回、用 loadOp:'load' 续画"时保不住内容
-        //（同样的顺序画在 rgba8unorm 的离屏上就正常 —— 见测试页「实际(离屏) vs 实际(画布)」）。
-        // 统一成 rgba8unorm 后，屏幕缓冲与所有离屏 RT 同格式，拷回画布的 copyTextureToTexture 也仍然合法。
-        format = 'rgba8unorm';
+        // 画布格式由 C# WebGPUContextSetting.CanvasFormat 指定，默认 rgba8unorm：
+        // 原实现固定 rgba8unorm，是因为实测 bgra8unorm 的画布/屏幕缓冲在"切走再切回、用 loadOp:'load' 续画"
+        // 时保不住内容（同样的顺序画在 rgba8unorm 离屏上就正常）。改格式须保证管线 colorFormat 一致。
+        format = requestedFormat;
         configureContext();
         return true;
     }
@@ -133,7 +143,7 @@ function configureContext() {
     context.configure({
         device,
         format,
-        alphaMode: 'premultiplied',
+        alphaMode: canvasAlphaMode,
         usage: 0x10 | 0x02, // RENDER_ATTACHMENT | COPY_DST
     });
     ensureAttachments();
@@ -244,6 +254,7 @@ export function getParameterInt(pname) {
     const lim = adapter?.limits;
     if (pname === 0x0D33)
         return lim?.maxTextureDimension2D ?? 0; // MAX_TEXTURE_SIZE
+    // @webgpu/types 0.1.74 的 GPUSupportedLimits 未声明 maxSampleCount，但浏览器运行时仍提供。
     if (pname === 0x8D57)
         return lim?.maxSampleCount ?? 0; // MAX_SAMPLES
     return 0;
@@ -262,23 +273,21 @@ export function createBuffer(size, usage) {
         console.error('[webgpu] device 未就绪');
         return 0;
     }
-    const id = allocId();
-    buffers.set(id, device.createBuffer({ size: Math.max(0, size | 0), usage: usage | 0 }));
-    return id;
+    return webgpuBufferHandles.create(device.createBuffer({ size: Math.max(0, size | 0), usage: usage | 0 }));
 }
 /** 上传字节到缓冲（queue.writeBuffer）。data 可为 TypedArray 或 .NET MemoryView。 */
 export function writeBuffer(id, offset, data) {
-    const buf = buffers.get(id);
+    const buf = webgpuBufferHandles.get(id);
     const bytes = _cacheBuffer.copyFrom(data);
     if (!buf || !bytes || !device)
         return;
-    device.queue.writeBuffer(buf, offset | 0, bytes);
+    device.queue.writeBuffer(buf, offset | 0, asGpuBytes(bytes));
 }
 export function destroyBuffer(id) {
-    const buf = buffers.get(id);
+    const buf = webgpuBufferHandles.get(id);
     if (buf) {
         buf.destroy?.();
-        buffers.delete(id);
+        webgpuBufferHandles.delete(id);
     }
 }
 // ---------- 着色器（WGSL）----------
@@ -288,7 +297,6 @@ export function createShaderModule(code) {
         console.error('[webgpu] device 未就绪');
         return 0;
     }
-    const id = allocId();
     const mod = device.createShaderModule({ code });
     mod.getCompilationInfo?.().then((info) => {
         for (const m of (info?.messages ?? [])) {
@@ -296,20 +304,19 @@ export function createShaderModule(code) {
                 console.error('[webgpu] shader 编译错误 L' + m.lineNum + ': ' + m.message);
         }
     });
-    shaders.set(id, mod);
-    return id;
+    return webgpuShaderHandles.create(mod);
 }
 export function destroyShaderModule(id) {
-    shaders.delete(id);
+    webgpuShaderHandles.delete(id);
 }
 // ---------- 管线 ----------
 // 混合因子 / 混合运算：C# 侧的中立枚举（Blend）已由 WebGpuBackend 映射为
 // WebGPU 原生字符串，这里只做非法值的兜底（混合状态不带 GL 常量，无需再兼容数字）。
 function blendFactor(v) {
-    return typeof v === 'string' ? v : 'one';
+    return (typeof v === 'string' ? v : 'one');
 }
 function blendOp(v) {
-    return typeof v === 'string' ? v : 'add';
+    return (typeof v === 'string' ? v : 'add');
 }
 function buildBlend(b) {
     return {
@@ -348,8 +355,8 @@ export function createPipeline(descriptorJson) {
         console.error('[webgpu] device 未就绪');
         return 0;
     }
-    const vs = shaders.get(desc?.vertexShader);
-    const fs = shaders.get(desc?.fragmentShader);
+    const vs = webgpuShaderHandles.get(desc?.vertexShader);
+    const fs = webgpuShaderHandles.get(desc?.fragmentShader);
     if (!vs || !fs) {
         console.error('[webgpu] createPipeline: 着色器缺失');
         return 0;
@@ -386,17 +393,15 @@ export function createPipeline(descriptorJson) {
             depthCompare: desc.depthStencil.depthCompare ?? 'less',
         };
     }
-    const id = allocId();
     try {
-        pipelines.set(id, device.createRenderPipeline(pipelineDesc));
+        return webgpuPipelineHandles.create(device.createRenderPipeline(pipelineDesc));
     }
     catch (e) {
         console.error('[webgpu] createRenderPipeline 失败:', e);
         return 0;
     }
-    return id;
 }
-export function destroyPipeline(id) { pipelines.delete(id); }
+export function destroyPipeline(id) { webgpuPipelineHandles.delete(id); }
 // ---------- 绑定组 ----------
 /**
  * 用管线（layout:'auto' 推导的绑定组布局）创建 GPUBindGroup。
@@ -407,7 +412,7 @@ export function destroyPipeline(id) { pipelines.delete(id); }
  */
 export function createBindGroup(pipelineId, groupIndex, entriesJson) {
     const entries = parseJson(entriesJson);
-    const pipe = pipelines.get(pipelineId);
+    const pipe = webgpuPipelineHandles.get(pipelineId);
     if (!pipe || !device) {
         console.error('[webgpu] createBindGroup: pipeline 缺失');
         return 0;
@@ -422,26 +427,24 @@ export function createBindGroup(pipelineId, groupIndex, entriesJson) {
     }
     const gpuEntries = (entries ?? []).map((e) => {
         if (e.type === 'texture') {
-            const tex = textures.get(e.id);
+            const tex = webgpuTextureHandles.get(e.id);
             return { binding: e.binding | 0, resource: tex?.createView() };
         }
         if (e.type === 'sampler') {
-            return { binding: e.binding | 0, resource: samplers.get(e.id) };
+            return { binding: e.binding | 0, resource: webgpuSamplerHandles.get(e.id) };
         }
-        const buf = buffers.get(e.id);
+        const buf = webgpuBufferHandles.get(e.id);
         return { binding: e.binding | 0, resource: { buffer: buf, offset: e.offset ?? 0, size: e.size ?? buf?.size } };
     });
-    const id = allocId();
     try {
-        bindGroups.set(id, device.createBindGroup({ layout, entries: gpuEntries }));
+        return webgpuBindGroupHandles.create(device.createBindGroup({ layout, entries: gpuEntries }));
     }
     catch (e) {
         console.error('[webgpu] createBindGroup 失败:', e);
         return 0;
     }
-    return id;
 }
-export function destroyBindGroup(id) { bindGroups.delete(id); }
+export function destroyBindGroup(id) { webgpuBindGroupHandles.delete(id); }
 // ---------- 纹理 / 采样器 ----------
 /** 创建空 GPUTexture（默认 usage 含 TEXTURE_BINDING | RENDER_ATTACHMENT | COPY_DST）。 */
 /**
@@ -454,7 +457,7 @@ export function createTexture(width, height, formatStr, sampleCount, extraUsage 
         console.error('[webgpu] device 未就绪');
         return 0;
     }
-    const fmt = formatStr || 'rgba8unorm';
+    const fmt = (formatStr || 'rgba8unorm');
     const comp = isCompressedFormat(fmt);
     // 压缩纹理不能做渲染目标（无 RENDER_ATTACHMENT），也不可多重采样（sampleCount 强制 1）；
     // usage 只需 TEXTURE_BINDING | COPY_DST（上传 + 采样）。
@@ -464,14 +467,12 @@ export function createTexture(width, height, formatStr, sampleCount, extraUsage 
         : (samples > 1
             ? 0x10 // RENDER_ATTACHMENT（多重采样附件）
             : (0x04 | 0x10 | 0x02 | (extraUsage & 0x01))); // TEXTURE_BINDING | RENDER_ATTACHMENT | COPY_DST | COPY_SRC
-    const id = allocId();
-    textures.set(id, device.createTexture({
+    return webgpuTextureHandles.create(device.createTexture({
         size: [width | 0, height | 0],
         sampleCount: samples,
         format: fmt,
         usage,
     }));
-    return id;
 }
 /** 上传 RGBA8 像素到纹理（queue.writeTexture，按 rgba8unorm 假设 bytesPerRow = width*4）。 */
 /**
@@ -480,7 +481,7 @@ export function createTexture(width, height, formatStr, sampleCount, extraUsage 
  * 数据只含本块的 w×h×4 字节，故 bytesPerRow 按块宽计算，配合 origin 即可精确写进子区域。
  */
 export function uploadTexture(id, data, x, y, width, height, formatStr) {
-    const tex = textures.get(id);
+    const tex = webgpuTextureHandles.get(id);
     const bytes = _cacheTexels.copyFrom(data);
     if (!tex || !bytes || !device)
         return;
@@ -497,7 +498,7 @@ export function uploadTexture(id, data, x, y, width, height, formatStr) {
         // WebGPU 硬规定：多行 writeTexture 的 bytesPerRow 必须 256 字节对齐，否则整次写入静默失败。
         const bytesPerRow = Math.ceil(rowBytes / 256) * 256;
         if (bytesPerRow === rowBytes) {
-            device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, bytes, { offset: 0, bytesPerRow, rowsPerImage: hb }, { width: w, height: h, depthOrArrayLayers: 1 });
+            device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, asGpuBytes(bytes), { offset: 0, bytesPerRow, rowsPerImage: hb }, { width: w, height: h, depthOrArrayLayers: 1 });
         }
         else {
             // 行字节需 256 对齐：补一帧带 padding 的中间缓冲（逐行拷贝），再整张写入。
@@ -505,7 +506,7 @@ export function uploadTexture(id, data, x, y, width, height, formatStr) {
             for (let r = 0; r < hb; r++) {
                 padded.set(bytes.subarray(r * rowBytes, (r + 1) * rowBytes), r * bytesPerRow);
             }
-            device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, padded, { offset: 0, bytesPerRow, rowsPerImage: hb }, { width: w, height: h, depthOrArrayLayers: 1 });
+            device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, asGpuBytes(padded), { offset: 0, bytesPerRow, rowsPerImage: hb }, { width: w, height: h, depthOrArrayLayers: 1 });
         }
         return;
     }
@@ -517,18 +518,18 @@ export function uploadTexture(id, data, x, y, width, height, formatStr) {
     // 字体图集的字形细胞宽度仅几十像素（bytesPerRow 远小于 256），直接写会整块丢失 → 文字全透明（黑屏）。
     // 故非对齐的多行情况改逐行写入：单行 writeTexture 不受 256 限制，origin.y 逐行推进即可精确填进子区域。
     if (h <= 1 || bytesPerRow % 256 === 0) {
-        device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, bytes, { offset: 0, bytesPerRow, rowsPerImage: h }, { width: w, height: h, depthOrArrayLayers: 1 });
+        device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: y | 0, z: 0 } }, asGpuBytes(bytes), { offset: 0, bytesPerRow, rowsPerImage: h }, { width: w, height: h, depthOrArrayLayers: 1 });
         return;
     }
     for (let r = 0; r < h; r++) {
-        device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: (y + r) | 0, z: 0 } }, bytes.subarray(r * bytesPerRow, (r + 1) * bytesPerRow), { offset: 0, bytesPerRow, rowsPerImage: 1 }, { width: w, height: 1, depthOrArrayLayers: 1 });
+        device.queue.writeTexture({ texture: tex, mipLevel: 0, origin: { x: x | 0, y: (y + r) | 0, z: 0 } }, asGpuBytes(bytes.subarray(r * bytesPerRow, (r + 1) * bytesPerRow)), { offset: 0, bytesPerRow, rowsPerImage: 1 }, { width: w, height: 1, depthOrArrayLayers: 1 });
     }
 }
 export function destroyTexture(id) {
-    const t = textures.get(id);
+    const t = webgpuTextureHandles.get(id);
     if (t) {
         t.destroy?.();
-        textures.delete(id);
+        webgpuTextureHandles.delete(id);
     }
 }
 /** 创建 GPUSampler。descriptor: { magFilter?, minFilter?, addressU?, addressV?, mipmapFilter? }。 */
@@ -545,11 +546,9 @@ export function createSampler(descriptorJson) {
         addressModeV: desc?.addressV ?? 'clamp-to-edge',
         mipmapFilter: desc?.mipmapFilter ?? 'nearest',
     };
-    const id = allocId();
-    samplers.set(id, device.createSampler(d));
-    return id;
+    return webgpuSamplerHandles.create(device.createSampler(d));
 }
-export function destroySampler(id) { samplers.delete(id); }
+export function destroySampler(id) { webgpuSamplerHandles.delete(id); }
 // ---------- 帧绘制（即时模式外壳）----------
 /**
  * 开帧：建立命令编码器并 begin 一个渲染通道到画布。
@@ -587,7 +586,7 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
     // 于是"切去离屏再切回画布继续画"时用 loadOp:'load' 取不到先前画的东西 ——
     // 表现就是切换前画的内容凭空消失（传奇那种一帧内来回切很多次的用法会整屏发黑）。
     // 换成自己的缓冲后，load / store 完全由我们掌控，跨通道续画才可靠。
-    let view;
+    let view = null;
     let resolved = null;
     if (toCanvas) {
         if (!screenTexture) {
@@ -604,9 +603,9 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
         }
     }
     else {
-        view = textures.get(colorTarget)?.createView();
+        view = webgpuTextureHandles.get(colorTarget)?.createView() ?? null;
         if (resolveTarget !== 0)
-            resolved = textures.get(resolveTarget)?.createView();
+            resolved = webgpuTextureHandles.get(resolveTarget)?.createView() ?? null;
     }
     if (!view) {
         console.error('[webgpu] beginFrame: 颜色目标句柄无效: ' + colorTarget);
@@ -629,7 +628,7 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
     const passDesc = { colorAttachments: [colorAttachment] };
     let depthView = null;
     if (depthTarget !== 0)
-        depthView = textures.get(depthTarget)?.createView();
+        depthView = webgpuTextureHandles.get(depthTarget)?.createView() ?? null;
     else if (depthClear >= 0 && depthTexture)
         depthView = depthTexture.createView();
     if (depthView) {
@@ -645,23 +644,23 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
     curPipeline = null;
 }
 export function setPipeline(id) {
-    curPipeline = pipelines.get(id) ?? null;
+    curPipeline = webgpuPipelineHandles.get(id) ?? null;
     if (curPipeline && pass)
         pass.setPipeline(curPipeline);
 }
 export function setVertexBuffer(slot, id) {
-    const buf = buffers.get(id);
+    const buf = webgpuBufferHandles.get(id);
     if (buf && pass)
         pass.setVertexBuffer(slot | 0, buf);
 }
 export function setIndexBuffer(id, type) {
-    const buf = buffers.get(id);
+    const buf = webgpuBufferHandles.get(id);
     if (!buf || !pass)
         return;
     pass.setIndexBuffer(buf, type === 'uint32' ? 'uint32' : 'uint16');
 }
 export function setBindGroup(group, id) {
-    const bg = bindGroups.get(id);
+    const bg = webgpuBindGroupHandles.get(id);
     if (bg && pass)
         pass.setBindGroup(group | 0, bg);
 }
@@ -707,7 +706,7 @@ let pendingReadback = null;
 export async function readPixels(textureId, x, y, w, h) {
     if (!device)
         return;
-    const tex = textures.get(textureId);
+    const tex = webgpuTextureHandles.get(textureId);
     if (!tex)
         return;
     const wi = w | 0, hi = h | 0;

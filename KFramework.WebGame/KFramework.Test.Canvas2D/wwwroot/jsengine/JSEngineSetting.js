@@ -16,6 +16,7 @@ let _imageDecodeMethod = 0;
 export function setSettings(flags, method) {
     _bitmapDecodeFlags = flags;
     _imageDecodeMethod = method;
+    console.log(`JSEngineSetting: bitmapDecodeFlags=${_bitmapDecodeFlags}, imageDecodeMethod=${_imageDecodeMethod}`);
 }
 export function getBitmapDecodeFlags() {
     return _bitmapDecodeFlags;

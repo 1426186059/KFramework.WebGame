@@ -23,6 +23,7 @@ let adapter = null;
 let context = null;
 let canvas = null;
 let format = 'bgra8unorm';
+let canvasAlphaMode = 'premultiplied';
 let antialiasEnabled = false;
 let sampleCount = 1;
 // 深度 / 多重采样 / 屏幕缓冲附件（随画布尺寸变化，由 ensureAttachments 维护）
@@ -64,8 +65,9 @@ function asGpuBytes(v) {
 /**
  * 异步初始化 WebGPU：requestAdapter → requestDevice → 配置画布上下文。
  * 成功返回 true；浏览器不支持 / 取设备失败返回 false 并在控制台报错。
+ * 参数对应 C# WebGPUContextSetting：画布格式 / alphaMode / adapter 选项全部在 init 时定死。
  */
-export async function init(antialias) {
+export async function init(antialias, alphaMode, canvasFormat, powerPreference, forceFallbackAdapter, enableTextureCompressionFeatures) {
     const element = getCanvas();
     if (!element) {
         console.error('[webgpu] 无法创建或找到画布');
@@ -74,23 +76,35 @@ export async function init(antialias) {
     canvas = element;
     antialiasEnabled = !!antialias;
     sampleCount = antialiasEnabled ? 4 : 1;
+    // C# WebGPUContextSetting 下发的配置；alphaMode 做白名单校验，非法值回落默认避免 configure 抛错。
+    canvasAlphaMode = (alphaMode === 'opaque' || alphaMode === 'premultiplied')
+        ? alphaMode : 'premultiplied';
+    const requestedFormat = (canvasFormat || 'rgba8unorm');
     if (!('gpu' in navigator)) {
         console.error('[webgpu] 当前浏览器不支持 WebGPU（navigator.gpu 不存在）');
         return false;
     }
     try {
-        adapter = await navigator.gpu.requestAdapter();
+        const adapterOptions = {};
+        if (powerPreference === 'high-performance' || powerPreference === 'low-power') {
+            adapterOptions.powerPreference = powerPreference;
+        }
+        adapterOptions.forceFallbackAdapter = !!forceFallbackAdapter;
+        adapter = await navigator.gpu.requestAdapter(adapterOptions);
         if (!adapter) {
             console.error('[webgpu] requestAdapter 返回 null');
             return false;
         }
         // 按需启用压缩纹理特性：仅当 adapter 支持时才请求（否则 requestDevice 会抛错），
         // 启用后 device.features 才含这些特性，Ktx2TranscodeSelector 才能在 WebGPU 下选压缩格式。
+        // enableTextureCompressionFeatures=false 时走空列表：KTX2 会用 RGBA8 回退路径。
         const FEATURES = ['texture-compression-bc', 'texture-compression-etc2', 'texture-compression-astc'];
         const requiredFeatures = [];
-        for (const f of FEATURES) {
-            if (adapter.features.has(f))
-                requiredFeatures.push(f);
+        if (enableTextureCompressionFeatures) {
+            for (const f of FEATURES) {
+                if (adapter.features.has(f))
+                    requiredFeatures.push(f);
+            }
         }
         device = await adapter.requestDevice({ requiredFeatures });
         if (!device) {
@@ -107,11 +121,10 @@ export async function init(antialias) {
             console.error('[webgpu] getContext("webgpu") 返回 null');
             return false;
         }
-        // 画布格式【不用】getPreferredCanvasFormat()（多数平台是 bgra8unorm），固定用 rgba8unorm：
-        // 实测 bgra8unorm 的画布/屏幕缓冲在"切走再切回、用 loadOp:'load' 续画"时保不住内容
-        //（同样的顺序画在 rgba8unorm 的离屏上就正常 —— 见测试页「实际(离屏) vs 实际(画布)」）。
-        // 统一成 rgba8unorm 后，屏幕缓冲与所有离屏 RT 同格式，拷回画布的 copyTextureToTexture 也仍然合法。
-        format = 'rgba8unorm';
+        // 画布格式由 C# WebGPUContextSetting.CanvasFormat 指定，默认 rgba8unorm：
+        // 原实现固定 rgba8unorm，是因为实测 bgra8unorm 的画布/屏幕缓冲在"切走再切回、用 loadOp:'load' 续画"
+        // 时保不住内容（同样的顺序画在 rgba8unorm 离屏上就正常）。改格式须保证管线 colorFormat 一致。
+        format = requestedFormat;
         configureContext();
         return true;
     }
@@ -130,7 +143,7 @@ function configureContext() {
     context.configure({
         device,
         format,
-        alphaMode: 'premultiplied',
+        alphaMode: canvasAlphaMode,
         usage: 0x10 | 0x02, // RENDER_ATTACHMENT | COPY_DST
     });
     ensureAttachments();

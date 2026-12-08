@@ -18,8 +18,12 @@ namespace KFramework.MonoGame
 
         public Task InitializeAsync(bool antialias)
         {
-            // 照 MonoGame：MSAA 属性在上下文创建之前设置
+            // 照 MonoGame：MSAA / 画布上下文属性都在创建上下文之前设置，建完就改不了。
             JSBind_WEBGL20.SetAntialias(antialias);
+            var canvas = Game.Current?.EngineInitSetting.WebGL ?? new WebGLSetting();
+            JSBind_WEBGL20.SetCanvasContext(canvas.Alpha, canvas.PremultipliedAlpha, canvas.PreserveDrawingBuffer,
+                                            canvas.Depth, canvas.Stencil,
+                                            canvas.PowerPreference ?? "high-performance", canvas.Desynchronized);
 
             if (!JSBind_WEBGL20.InitContext())
                 throw new InvalidOperationException("无法创建 WebGL 2.0 上下文，请使用支持 WebGL2 的浏览器。");

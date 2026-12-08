@@ -7,8 +7,9 @@
     /// 运行期可以改并重新生效的参数（呈现参数等）在 <see cref="EngineRuntimeSetting"/>。
     /// </para>
     /// </summary>
-    public readonly struct EngineInitSetting
+    public readonly partial struct EngineInitSetting
     {
+
         public static EngineInitSetting Default => new();
 
         public EngineInitSetting()
@@ -31,5 +32,11 @@
         /// 离屏 RenderTarget 的多重采样是另一回事，由 <see cref="RenderTarget2D.MultiSampleCount"/> 单独控制，与本开关无关。
         /// </summary>
         public bool Antialias { get; init; } = false;
+
+        /// <summary>WebGL 2.0 后端专用上下文设置（getContext 的属性）。仅 Backend=WebGL20 时生效。</summary>
+        public EngineInitSetting.WebGLSetting WebGL { get; init; } = new();
+
+        /// <summary>WebGPU 后端专用上下文设置（context.configure / adapter 选项）。仅 Backend=WebGPU 时生效。</summary>
+        public EngineInitSetting.WebGPUSetting WebGPU { get; init; } = new();
     }
 }

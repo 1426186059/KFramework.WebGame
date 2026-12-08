@@ -105,14 +105,23 @@ namespace KFramework.MonoGame
 
         public async Task InitializeAsync(bool antialias)
         {
-            bool ok = await JSBind_WebGPU.Init(antialias).ConfigureAwait(false);
+            var setting = Game.Current?.EngineInitSetting.WebGPU ?? new WebGPUSetting();
+            bool ok = await JSBind_WebGPU.Init(
+                antialias,
+                setting.AlphaMode ?? "premultiplied",
+                setting.CanvasFormat ?? "rgba8unorm",
+                setting.PowerPreference ?? "high-performance",
+                setting.ForceFallbackAdapter,
+                setting.EnableTextureCompressionFeatures).ConfigureAwait(false);
             if (!ok)
                 throw new InvalidOperationException("无法创建 WebGPU 上下文，请使用支持 WebGPU 的浏览器。");
 
             MaxTextureSize = JSBind_WebGPU.GetParameterInt(JSBind_WebGPU.MAX_TEXTURE_SIZE);
             Renderer = JSBind_WebGPU.GetParameterString(JSBind_WebGPU.RENDERER);
 
-            _canvasFormat = JSBind_WebGPU.GetPreferredFormat();
+            // 画布格式由 WebGPUSetting.CanvasFormat 决定（TS init 已用它 configure），
+            // 与 TS 保持一致；GetPreferredFormat 仅作调试对照，不再作为画布格式来源。
+            _canvasFormat = setting.CanvasFormat ?? "rgba8unorm";
             _targetFormat = _canvasFormat;
             // 画布 MSAA 采样数由 render_webgpu.ts 按 antialias 决定（4 或 1），这里保持一致。
             _canvasSampleCount = antialias ? 4 : 1;

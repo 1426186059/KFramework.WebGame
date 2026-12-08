@@ -180,6 +180,14 @@ namespace KFramework.MonoGame
         [JSImport("setAntialias", "render_webgl20")]
         public static partial void SetAntialias(bool enabled);
 
+        /// <summary>
+        /// 设置画布上下文属性（alpha / premultipliedAlpha / preserveDrawingBuffer / powerPreference / desynchronized）。
+        /// 必须在 <see cref="InitContext"/> 之前调用 —— getContext 之后这些属性不可改。
+        /// </summary>
+        [JSImport("setCanvasContext", "render_webgl20")]
+        public static partial void SetCanvasContext(bool alpha, bool premultipliedAlpha, bool preserveDrawingBuffer,
+                                                    bool depth, bool stencil, string powerPreference, bool desynchronized);
+
         /// <summary>当前是否启用 MSAA。</summary>
         [JSImport("getAntialias", "render_webgl20")]
         public static partial bool GetAntialias();
