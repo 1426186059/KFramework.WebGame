@@ -820,7 +820,7 @@ public sealed partial class MapControl : MirControl
             new Rectangle(0, 0, tex.Width, tex.Height),
             drawRect,
             CommonColor.White,
-            KFramework.MonoGame.BlendState.Opaque);
+            MirBlend.Opaque);
         DXManager.RenderTransform = savedTransform;
 
         if (MapObject.User.Dead) DXManager.SetGrayscale(false);

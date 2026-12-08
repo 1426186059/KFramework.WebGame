@@ -2167,7 +2167,7 @@ namespace Client.MirControls
             var src = sprite.SourceRectangle;
             // 按格子尺寸拉伸（与原 equip_grid 60×60 底图同尺寸），画在 DisplayLocation 作为物品背景。
             var dst = new KFramework.MonoGame.Rectangle(DisplayLocation.X, DisplayLocation.Y, Size.Width, Size.Height);
-            DXManager.Draw(sprite.Texture, src, dst, CommonColor.White, MirBlend.Normal.ToBlendState());
+            DXManager.Draw(sprite.Texture, src, dst, CommonColor.White, MirBlend.Normal);
         }
 
         // 物品图标统一走 Mir2OriginObjectLibrary：ItemInfoTable.Image 是原始传奇 1config.item 的 col19

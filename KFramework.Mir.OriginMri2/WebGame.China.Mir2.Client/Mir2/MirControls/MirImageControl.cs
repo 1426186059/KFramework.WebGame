@@ -264,7 +264,7 @@ namespace Client.MirControls
                 int py = DisplayLocation.Y - (int)(_pivot.Y * drawSize.Height);
                 var srcRect = new KFramework.MonoGame.Rectangle(0, 0, Texture.Width, Texture.Height);
                 var dstRect = new KFramework.MonoGame.Rectangle(px, py, drawSize.Width, drawSize.Height);
-                var drawBlend = (Blending ? MirBlend.Additive : MirBlend.Normal).ToBlendState();
+                var drawBlend = Blending ? MirBlend.Additive : MirBlend.Normal;
                 if (Material != null)
                 {
                     DXManager.DrawWithMaterial(Texture, srcRect, dstRect, drawColor, Material, FlipEffects);
@@ -334,9 +334,9 @@ namespace Client.MirControls
                 }
 
                 // 混合状态对齐原版 Crystal：用【控件自身的 Blending 属性】决定，而非全局 DXManager.Blending。
-                var imgBlend = (Blending
+                var imgBlend = Blending
                     ? MirBlend.Additive
-                    : MirBlend.Normal).ToBlendState();
+                    : MirBlend.Normal;
 
                 // 九宫格：拆 9 块绘制，保留四角/四边厚度，仅中间随 Size 拉伸。
                 int bordersAtlas = BorderLeft + BorderTop + BorderRight + BorderBottom;
@@ -407,7 +407,7 @@ namespace Client.MirControls
             var srcRect = new KFramework.MonoGame.Rectangle(0, 0, tex.Width, tex.Height);
             var dstRect = new KFramework.MonoGame.Rectangle(px, py, drawSize.Width, drawSize.Height);
             Color drawColor = CommonColor.White;
-            DXManager.Draw(tex, srcRect, dstRect, drawColor, MirBlend.Normal.ToBlendState(), FlipEffects);
+            DXManager.Draw(tex, srcRect, dstRect, drawColor, MirBlend.Normal, FlipEffects);
         }
 
         // 按 FillAmount / FillOrigin 把整图源/目标矩形裁剪为可见部分（不拉伸图像，仅按比例显隐）。

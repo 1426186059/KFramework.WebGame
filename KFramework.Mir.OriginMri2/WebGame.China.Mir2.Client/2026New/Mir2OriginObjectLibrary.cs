@@ -701,7 +701,7 @@ public static class Mir2OriginObjectLibrary
         if (flip)
             dx = 2 * screenX - dx - dw;
         float dy = screenY + (oy - cy) * scale;
-        var blendState = (blend ?? MirBlend.Normal).ToBlendState();
+        var blendState = blend ?? MirBlend.Normal;
         if (rotation != 0f)
         {
             // 带旋转时让 dst 落在锚点(screenX,screenY)，origin 为帧内枢轴相对裁剪帧左上角的位置，
@@ -790,7 +790,7 @@ public static class Mir2OriginObjectLibrary
         {
             DXManager.RenderTransform = shadowTransform;
             DXManager.Draw(sprite.Texture, src, new RectangleF(dx, dy, Math.Max(1f, dw), Math.Max(1f, dh)),
-                           CustomShadowColour, KFramework.MonoGame.BlendState.NonPremultiplied, flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None);
+                           CustomShadowColour, MirBlend.Normal, flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None);
         }
         finally
         {
@@ -813,7 +813,7 @@ public static class Mir2OriginObjectLibrary
 
         var src = sprite.SourceRectangle;
         DXManager.Draw(sprite.Texture, src, new Rectangle(x, y, src.Width, src.Height),
-                       colour ?? CommonColor.White, MirBlend.Normal.ToBlendState(), effects);
+                       colour ?? CommonColor.White, MirBlend.Normal, effects);
         return true;
     }
 
@@ -837,7 +837,7 @@ public static class Mir2OriginObjectLibrary
         int h = Math.Max(1, (int)Math.Round(src.Height * scale));
         var dst = new Rectangle(x + (boxW - w) / 2, y + (boxH - h) / 2, w, h);
         DXManager.Draw(sprite.Texture, src, dst, colour ?? CommonColor.White,
-                       MirBlend.Normal.ToBlendState(), SpriteEffects.None);
+                       MirBlend.Normal, SpriteEffects.None);
         return true;
     }
 

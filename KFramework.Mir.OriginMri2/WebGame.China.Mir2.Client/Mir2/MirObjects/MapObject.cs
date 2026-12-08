@@ -653,7 +653,7 @@ namespace Client.MirObjects
             int barY = DrawLocation.Y - BloodYOffset + 1;         // JS: y = -_bloodY + 1
 
             DXManager.Draw(bg.Texture, bg.SourceRectangle,
-                           new Rectangle(barX, barY, barW, barH), CommonColor.White, MirBlend.Normal.ToBlendState());
+                           new Rectangle(barX, barY, barW, barH), CommonColor.White, MirBlend.Normal);
 
             // 玩家自己的血量走 global::Web_Mir2.Shared.Protocol.sc_HealthChanged，只更新 HP、不写 MaxHP 字段（那是 global::Web_Mir2.Shared.Protocol.sc_ObjectHealth 给怪物用的），
             // 所以玩家 MaxHP 恒为 0 → PercentHealth 恒为 0，血条永远空。玩家最大血取 Stats[Stat.HP]。
@@ -669,7 +669,7 @@ namespace Client.MirObjects
                 Rectangle fillSrc = new Rectangle(fill.SourceRectangle.X, fill.SourceRectangle.Y,
                                                   Math.Min(fillW, fill.SourceRectangle.Width), fill.SourceRectangle.Height);
                 DXManager.Draw(fill.Texture, fillSrc,
-                               new Rectangle(barX, barY, fillW, barH), CommonColor.White, MirBlend.Normal.ToBlendState());
+                               new Rectangle(barX, barY, fillW, barH), CommonColor.White, MirBlend.Normal);
             }
 
             // 数值 Label 在血条上方再抬高 10px

@@ -57,6 +57,6 @@ public static class IndependentShadowTexture
         // 椭圆中心对齐脚底：原来 +h*0.15 下压，放大到 h=56 后偏移 ~8px 显得偏下，去掉下压
         var dst = new RectangleF(screenX - w / 2f, screenY - h / 2f, w, h);
         DXManager.Draw(tex, new Rectangle(0, 0, W, H), dst, CommonColor.White,
-                       KFramework.MonoGame.BlendState.NonPremultiplied);
+                       MirBlend.Normal);
     }
 }

@@ -293,7 +293,7 @@ void main()
 
         public static void BeginSprite(MirBlend blend, KFramework.MonoGame.Matrix4x4? transform = null)
         { 
-             BeginSprite(GetMaterial(blend.ToBlendState()), transform);
+             BeginSprite(GetMaterial(ToBlendState(blend)), transform);
         }
 
         public static void EndSprite()
@@ -305,76 +305,90 @@ void main()
 
         public static void FlushSprite() => EndSprite();
 
-        private static KFramework.MonoGame.BlendState ResolveBlend(KFramework.MonoGame.BlendState? blendState)
-            => blendState ?? (Blending ? MirBlend.Additive : MirBlend.Normal).ToBlendState();
+        /// <summary>MirBlend → 引擎 BlendState 的唯一转换处；上层只传 MirBlend，不再自己转换。</summary>
+        private static KFramework.MonoGame.BlendState ToBlendState(MirBlend blend) => blend switch
+        {
+            MirBlend.Normal => KFramework.MonoGame.BlendState.AlphaBlend,
+            // 预乘下 Additive(SrcAlpha,One) 会二次乘 alpha 导致发光偏暗 → 用 AdditiveFull(One,One)。
+            MirBlend.Additive => Game.Current?.EngineRuntimeSetting.PremultiplyAlpha == true
+                ? KFramework.MonoGame.BlendState.AdditiveFull : KFramework.MonoGame.BlendState.Additive,
+            MirBlend.Multiply => KFramework.MonoGame.BlendState.Multiply,
+            MirBlend.AlphaBlend => KFramework.MonoGame.BlendState.AlphaBlend,
+            MirBlend.Opaque => KFramework.MonoGame.BlendState.Opaque,
+            _ => KFramework.MonoGame.BlendState.AlphaBlend,
+        };
 
-        public static void Draw(Texture2D texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null)
+        /// <summary>未显式指定混合时按全局 Blending 取 Additive / Normal。</summary>
+        private static KFramework.MonoGame.BlendState ResolveBlend(MirBlend? blend)
+            => ToBlendState(blend ?? (Blending ? MirBlend.Additive : MirBlend.Normal));
+
+        public static void Draw(Texture2D texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, MirBlend? blend = null)
         {
             if (texture == null) return;
             Rectangle src = sourceRect ?? new Rectangle(0, 0, texture.Width, texture.Height);
             KFramework.MonoGame.Vector3 pos = position ?? KFramework.MonoGame.Vector3.Zero;
-            BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
+            BeginSprite(GetMaterial(ResolveBlend(blend)), RenderTransform);
             Batch.Draw(texture,
                 new KFramework.MonoGame.Rectangle((int)pos.X, (int)pos.Y, src.Width, src.Height),
                 src, color);
         }
 
-        public static void Draw(Texture2D texture, Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null)
+        public static void Draw(Texture2D texture, Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, MirBlend? blend = null)
         {
             if (texture == null) return;
-            BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
+            BeginSprite(GetMaterial(ResolveBlend(blend)), RenderTransform);
             // 目标矩形按浮点传递，保留亚像素定位，消除缩放精灵的逐帧取整抖动。
             Batch.Draw(texture, destRect, sourceRect, color);
         }
 
-        public static void Draw(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, KFramework.MonoGame.Rectangle destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null)
+        public static void Draw(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, KFramework.MonoGame.Rectangle destRect, KFramework.MonoGame.Color color, MirBlend? blend = null)
         {
             if (texture == null) return;
-            BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
+            BeginSprite(GetMaterial(ResolveBlend(blend)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color);
         }
 
-        public static void Draw(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, KFramework.MonoGame.Rectangle destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState, KFramework.MonoGame.SpriteEffects effects)
+        public static void Draw(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, KFramework.MonoGame.Rectangle destRect, KFramework.MonoGame.Color color, MirBlend? blend, KFramework.MonoGame.SpriteEffects effects)
         {
             if (texture == null) return;
-            BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
+            BeginSprite(GetMaterial(ResolveBlend(blend)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color, 0f, KFramework.MonoGame.Vector2.Zero, (KFramework.MonoGame.Vector2?)null, effects, 0f);
         }
 
         /// <summary>带旋转的绘制：原始传奇飞行子弹(dir=4 精灵 + rotation 朝向目标)用。</summary>
         public static void Draw(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, RectangleF destRect,
-                                KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState,
+                                KFramework.MonoGame.Color color, MirBlend? blend,
                                 float rotation, KFramework.MonoGame.Vector2 origin)
         {
             if (texture == null) return;
-            BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
+            BeginSprite(GetMaterial(ResolveBlend(blend)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color, rotation, origin,
                        (KFramework.MonoGame.Vector2?)null, KFramework.MonoGame.SpriteEffects.None, 0f);
         }
 
         /// <summary>浮点目标矩形版（含翻转）：用于缩放精灵的亚像素定位，避免整型取整导致的逐帧抖动。</summary>
-        public static void Draw(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState, KFramework.MonoGame.SpriteEffects effects)
+        public static void Draw(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, MirBlend? blend, KFramework.MonoGame.SpriteEffects effects)
         {
             if (texture == null) return;
-            BeginSprite(GetMaterial(ResolveBlend(blendState)), RenderTransform);
+            BeginSprite(GetMaterial(ResolveBlend(blend)), RenderTransform);
             Batch.Draw(texture, destRect,
                 sourceRect, color, 0f, KFramework.MonoGame.Vector2.Zero, (KFramework.MonoGame.Vector2?)null, effects, 0f);
         }
 
         /// <summary>用 UISampler（见该变量）绘制纹理，仅供放大的 UI 小图（角色立绘）平滑显示。
         /// 用独立材质实例，BeginSprite 自动切批，不影响全局 Point 的文字/精灵绘制。</summary>
-        public static void DrawWithUISampler(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, KFramework.MonoGame.Rectangle destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null, KFramework.MonoGame.SpriteEffects effects = KFramework.MonoGame.SpriteEffects.None)
+        public static void DrawWithUISampler(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, KFramework.MonoGame.Rectangle destRect, KFramework.MonoGame.Color color, MirBlend? blend = null, KFramework.MonoGame.SpriteEffects effects = KFramework.MonoGame.SpriteEffects.None)
         {
             if (texture == null) return;
-            BeginSprite(GetUIMaterial(ResolveBlend(blendState)), RenderTransform);
+            BeginSprite(GetUIMaterial(ResolveBlend(blend)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color, 0f, KFramework.MonoGame.Vector2.Zero, (KFramework.MonoGame.Vector2?)null, effects, 0f);
         }
 
         /// <summary>用 MapSampler（Linear）绘制地图瓦片；独立材质，BeginSprite 自动切批，不影响文字/精灵/UI 的 Point 采样。</summary>
-        public static void DrawWithMapSampler(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null)
+        public static void DrawWithMapSampler(Texture2D texture, KFramework.MonoGame.Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, MirBlend? blend = null)
         {
             if (texture == null) return;
-            BeginSprite(GetMapMaterial(ResolveBlend(blendState)), RenderTransform);
+            BeginSprite(GetMapMaterial(ResolveBlend(blend)), RenderTransform);
             Batch.Draw(texture, destRect, sourceRect, color);
         }
 
@@ -400,16 +414,16 @@ void main()
             Draw(texture, sourceRect, position, color.WithAlpha((byte)(opacity * 255)));
         }
 
-        public static void Draw(SlimDX.Direct3D9.Texture texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null)
+        public static void Draw(SlimDX.Direct3D9.Texture texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, MirBlend? blend = null)
         {
-            if (texture?.RenderTarget != null) { Draw(texture.RenderTarget, sourceRect, position, color, blendState); return; }
-            if (texture?.PlainTexture != null) { Draw(texture.PlainTexture, sourceRect, position, color, blendState); return; }
+            if (texture?.RenderTarget != null) { Draw(texture.RenderTarget, sourceRect, position, color, blend); return; }
+            if (texture?.PlainTexture != null) { Draw(texture.PlainTexture, sourceRect, position, color, blend); return; }
         }
 
-        public static void Draw(SlimDX.Direct3D9.Texture texture, Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, KFramework.MonoGame.BlendState? blendState = null)
+        public static void Draw(SlimDX.Direct3D9.Texture texture, Rectangle sourceRect, RectangleF destRect, KFramework.MonoGame.Color color, MirBlend? blend = null)
         {
-            if (texture?.RenderTarget != null) { Draw(texture.RenderTarget, sourceRect, destRect, color, blendState); return; }
-            if (texture?.PlainTexture != null) { Draw(texture.PlainTexture, sourceRect, destRect, color, blendState); return; }
+            if (texture?.RenderTarget != null) { Draw(texture.RenderTarget, sourceRect, destRect, color, blend); return; }
+            if (texture?.PlainTexture != null) { Draw(texture.PlainTexture, sourceRect, destRect, color, blend); return; }
         }
 
         public static void DrawOpaque(SlimDX.Direct3D9.Texture texture, Rectangle? sourceRect, KFramework.MonoGame.Vector3? position, KFramework.MonoGame.Color color, float opacity)
@@ -547,7 +561,7 @@ void main()
                 new Rectangle(0, 0, texture.Width, texture.Height),
                 new RectangleF(0, 0, texture.Width, texture.Height),
                 CommonColor.White,
-                MirBlend.Normal.ToBlendState());
+                MirBlend.Normal);
         }
 
         public static void Clean()

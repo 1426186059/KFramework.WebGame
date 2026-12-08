@@ -385,7 +385,7 @@ namespace Client.MirObjects
             Mir2AtlasLibrary.TryGetFrameAnchor("BloodFont_json", key, out var anchor);
             DXManager.Draw(glyph.Texture, glyph.SourceRectangle,
                 new RectangleF(x + anchor.X * scale, y + anchor.Y * scale, w, h),
-                tint, MirBlend.Normal.ToBlendState());
+                tint, MirBlend.Normal);
         }
 
         private void DrawFallback(int x, int y, int alpha)
