@@ -7,23 +7,30 @@ namespace KFramework.MonoGame
         public ShaderEffect? Effect;
 
         /// <summary>混合状态（照 MonoGame 的 BlendState，对应 Unity Shader 的 Blend 命令）。</summary>
-        public BlendState Blend = BlendState.DefaultBlend;
+        public BlendState Blend;
 
         /// <summary>深度模板状态（对应 Unity 的 ZTest / ZWrite）。</summary>
-        public DepthStencilState DepthStencil = DepthStencilState.None;
+        public DepthStencilState DepthStencil;
 
         /// <summary>光栅化状态（对应 Unity 的 Cull 命令）。</summary>
-        public RasterizerState Rasterizer = RasterizerState.CullNone;
+        public RasterizerState Rasterizer;
 
         //通用纹理采样状态（对应 Unity Texture2D 的 FilterMode / WrapMode / SamplerState）。
         //如果Texture2D纹理本身有 采样状态，会代替本字段。
-        public SamplerState Sampler = SamplerState.Point;
+        public SamplerState Sampler;
+
+
+
+        public Material() 
+        {
+            Reset();
+        }
 
         /// <summary>恢复成一个「默认精灵材质」（渲染状态回默认 + 效果置空）。</summary>
         public void Reset()
         {
             Effect = null;
-            Blend = BlendState.NonPremultiplied;
+            Blend = BlendState.DefaultBlend;
             DepthStencil = DepthStencilState.None;
             Rasterizer = RasterizerState.CullNone;
             Sampler = SamplerState.Point;

@@ -96,7 +96,7 @@ public sealed class MonsterInfoTable
     public bool HasDieScript { get; set; }
 
     [JsonPropertyName("Stats")]
-    public Stats Stats { get; set; } = new Stats();
+    public Dictionary<int, int> Stats { get; set; } = new Dictionary<int, int>();
 }
 
 /// <summary>MonsterInfo.DropSettings 的单条（对应服务端 MonsterInfo.MonsterDropSetting）。</summary>

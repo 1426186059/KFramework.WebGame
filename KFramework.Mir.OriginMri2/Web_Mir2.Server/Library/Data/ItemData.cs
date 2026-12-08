@@ -236,7 +236,7 @@ public class UserItem
 
     public int GetTotal(Stat type)
     {
-        return AddedStats[type] + Info.Stats[type];
+        return AddedStats[type] + Info.Stats[(int)type];
     }
 
     public uint Price()

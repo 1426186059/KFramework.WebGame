@@ -357,8 +357,8 @@ namespace Client.MirScenes
             }
 
 
-            minValue = realItem.Stats[Stat.MinDC];
-            maxValue = realItem.Stats[Stat.MaxDC];
+            minValue = realItem.Stats[(int)Stat.MinDC];
+            maxValue = realItem.Stats[(int)Stat.MaxDC];
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.MaxDC] : 0;
 
             if (minValue > 0 || maxValue > 0 || addValue > 0)
@@ -384,8 +384,8 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.MinMC];
-            maxValue = realItem.Stats[Stat.MaxMC];
+            minValue = realItem.Stats[(int)Stat.MinMC];
+            maxValue = realItem.Stats[(int)Stat.MaxMC];
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.MaxMC] : 0;
 
             if (minValue > 0 || maxValue > 0 || addValue > 0)
@@ -411,8 +411,8 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.MinSC];
-            maxValue = realItem.Stats[Stat.MaxSC];
+            minValue = realItem.Stats[(int)Stat.MinSC];
+            maxValue = realItem.Stats[(int)Stat.MaxSC];
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.MaxSC] : 0;
 
             if (minValue > 0 || maxValue > 0 || addValue > 0)
@@ -439,7 +439,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.Luck];
+            minValue = realItem.Stats[(int)Stat.Luck];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.Luck] : 0;
 
@@ -479,7 +479,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.Accuracy];
+            minValue = realItem.Stats[(int)Stat.Accuracy];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.Accuracy] : 0;
 
@@ -507,7 +507,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.Holy];
+            minValue = realItem.Stats[(int)Stat.Holy];
             maxValue = 0;
             addValue = 0;
 
@@ -531,7 +531,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.AttackSpeed];
+            minValue = realItem.Stats[(int)Stat.AttackSpeed];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.AttackSpeed] : 0;
 
@@ -569,7 +569,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.Freezing];
+            minValue = realItem.Stats[(int)Stat.Freezing];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.Freezing] : 0;
 
@@ -599,7 +599,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.PoisonAttack];
+            minValue = realItem.Stats[(int)Stat.PoisonAttack];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.PoisonAttack] : 0;
 
@@ -630,7 +630,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.CriticalRate];
+            minValue = realItem.Stats[(int)Stat.CriticalRate];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.CriticalRate] : 0;
 
@@ -660,7 +660,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.CriticalDamage];
+            minValue = realItem.Stats[(int)Stat.CriticalDamage];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.CriticalDamage] : 0;
 
@@ -684,7 +684,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.Reflect];
+            minValue = realItem.Stats[(int)Stat.Reflect];
             maxValue = 0;
             addValue = 0;
 
@@ -707,7 +707,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.HPDrainRatePercent];
+            minValue = realItem.Stats[(int)Stat.HPDrainRatePercent];
             maxValue = 0;
             addValue = 0;
 
@@ -730,7 +730,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.ExpRatePercent];
+            minValue = realItem.Stats[(int)Stat.ExpRatePercent];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.ExpRatePercent] : 0;
 
@@ -759,7 +759,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.ItemDropRatePercent];
+            minValue = realItem.Stats[(int)Stat.ItemDropRatePercent];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.ItemDropRatePercent] : 0;
 
@@ -788,7 +788,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.GoldDropRatePercent];
+            minValue = realItem.Stats[(int)Stat.GoldDropRatePercent];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.GoldDropRatePercent] : 0;
 
@@ -879,8 +879,8 @@ namespace Client.MirScenes
 
             string text = "";
 
-            minValue = realItem.Stats[Stat.MinAC];
-            maxValue = realItem.Stats[Stat.MaxAC];
+            minValue = realItem.Stats[(int)Stat.MinAC];
+            maxValue = realItem.Stats[(int)Stat.MaxAC];
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.MaxAC] : 0;
 
             if (minValue > 0 || maxValue > 0 || addValue > 0)
@@ -925,8 +925,8 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.MinMAC];
-            maxValue = realItem.Stats[Stat.MaxMAC];
+            minValue = realItem.Stats[(int)Stat.MinMAC];
+            maxValue = realItem.Stats[(int)Stat.MaxMAC];
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.MaxMAC] : 0;
 
             if (minValue > 0 || maxValue > 0 || addValue > 0)
@@ -960,7 +960,7 @@ namespace Client.MirScenes
 
             if (HoverItem.Info.Type != ItemType.MonsterSpawn)
             {
-                minValue = realItem.Stats[Stat.HP];
+                minValue = realItem.Stats[(int)Stat.HP];
                 maxValue = 0;
                 addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.HP] : 0;
 
@@ -985,7 +985,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.MP];
+            minValue = realItem.Stats[(int)Stat.MP];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.MP] : 0;
 
@@ -1009,7 +1009,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.HPRatePercent];
+            minValue = realItem.Stats[(int)Stat.HPRatePercent];
             maxValue = 0;
             addValue = 0;
 
@@ -1032,7 +1032,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.MPRatePercent];
+            minValue = realItem.Stats[(int)Stat.MPRatePercent];
             maxValue = 0;
             addValue = 0;
 
@@ -1055,7 +1055,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.MaxACRatePercent];
+            minValue = realItem.Stats[(int)Stat.MaxACRatePercent];
             maxValue = 0;
             addValue = 0;
 
@@ -1078,7 +1078,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.MaxMACRatePercent];
+            minValue = realItem.Stats[(int)Stat.MaxMACRatePercent];
             maxValue = 0;
             addValue = 0;
 
@@ -1101,7 +1101,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.HealthRecovery];
+            minValue = realItem.Stats[(int)Stat.HealthRecovery];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.HealthRecovery] : 0;
 
@@ -1124,7 +1124,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.SpellRecovery];
+            minValue = realItem.Stats[(int)Stat.SpellRecovery];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.SpellRecovery] : 0;
 
@@ -1148,7 +1148,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.PoisonRecovery];
+            minValue = realItem.Stats[(int)Stat.PoisonRecovery];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.PoisonRecovery] : 0;
 
@@ -1172,7 +1172,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.Agility];
+            minValue = realItem.Stats[(int)Stat.Agility];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.Agility] : 0;
 
@@ -1200,7 +1200,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.Strong];
+            minValue = realItem.Stats[(int)Stat.Strong];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.Strong] : 0;
 
@@ -1224,7 +1224,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.PoisonResist];
+            minValue = realItem.Stats[(int)Stat.PoisonResist];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.PoisonResist] : 0;
 
@@ -1251,7 +1251,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.MagicResist];
+            minValue = realItem.Stats[(int)Stat.MagicResist];
             maxValue = 0;
             addValue = (!hideAdded && (!HoverItem.Info.NeedIdentify || HoverItem.Identified)) ? addedStats[Stat.MagicResist] : 0;
 
@@ -1279,7 +1279,7 @@ namespace Client.MirScenes
 
 
 
-            minValue = realItem.Stats[Stat.MaxDCRatePercent];
+            minValue = realItem.Stats[(int)Stat.MaxDCRatePercent];
             maxValue = 0;
             addValue = 0;
 
@@ -1301,7 +1301,7 @@ namespace Client.MirScenes
             }
 
 
-            minValue = realItem.Stats[Stat.MaxMCRatePercent];
+            minValue = realItem.Stats[(int)Stat.MaxMCRatePercent];
             maxValue = 0;
             addValue = 0;
 
@@ -1323,7 +1323,7 @@ namespace Client.MirScenes
             }
 
 
-            minValue = realItem.Stats[Stat.MaxSCRatePercent];
+            minValue = realItem.Stats[(int)Stat.MaxSCRatePercent];
             maxValue = 0;
             addValue = 0;
 
@@ -1345,7 +1345,7 @@ namespace Client.MirScenes
             }
 
 
-            minValue = realItem.Stats[Stat.DamageReductionPercent];
+            minValue = realItem.Stats[(int)Stat.DamageReductionPercent];
             maxValue = 0;
             addValue = 0;
 

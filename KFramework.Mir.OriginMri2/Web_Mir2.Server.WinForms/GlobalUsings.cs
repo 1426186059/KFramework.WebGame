@@ -1,4 +1,4 @@
 // 运行时配置表使用 Server.MirDatabase.*RunItem；静态配置 DTO 仅在需要的文件中显式 using Web_Mir2.Shared。
-// Stat/Stats 已在共享工程统一定义（服务端原 Library/Data/Stat.cs 重复定义已删除）。
+// Stats/StatFormula 来自服务端工程本地实现；Stat 仍由共享工程提供。
 global using Stat = Web_Mir2.Shared.Stat;
 global using StatFormula = Web_Mir2.Shared.StatFormula;

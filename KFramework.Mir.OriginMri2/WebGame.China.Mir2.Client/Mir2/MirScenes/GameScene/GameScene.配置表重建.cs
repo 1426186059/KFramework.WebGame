@@ -48,7 +48,7 @@ namespace Client.MirScenes
 
                 // 与服务端 MonsterInfoRunItem.ClientInformation 等价：
                 // GameName 用正则去掉名字里的数字和 '-'；Stats 只保留 tooltip 需要的 11 项子集。
-                Stats source = m.Stats ?? new Stats();
+                Stats source = Stats.FromConfig(m.Stats);
                 var tooltipStats = new Stats();
                 tooltipStats[Stat.HP] = source[Stat.HP];
                 tooltipStats[Stat.MinAC] = source[Stat.MinAC];

@@ -44,12 +44,7 @@ public class ItemInfoOut
     public int RandomStatsId;
     public string ToolTip = "";
     public int Slots;
-    public StatsOut Stats = new();
-}
-
-public class StatsOut
-{
-    public Dictionary<string, int> Values = new();
+    public Dictionary<int, int> Stats = new();
 }
 
 public static class Program
@@ -360,8 +355,8 @@ public static class Program
                 // Stats <- col40 属性串（客户端 JS: getTipsAttr(o[40],...,o[52],...)）
                 if (withStats)
                 {
-                    outItem.Stats.Values = BuildStats(item, career, out bool split, out int dropped);
-                    if (outItem.Stats.Values.Count > 0) attrItems++;
+                    outItem.Stats = BuildStats(item, career, out bool split, out int dropped);
+                    if (outItem.Stats.Count > 0) attrItems++;
                     if (split) attrSplitItems++;
                     attrsDropped += dropped;
                 }
@@ -434,7 +429,7 @@ public static class Program
                 else if (v is int i) { if (i != 0) filled++; }
                 else if (v is long l) { if (l != 0) filled++; }
                 else if (v is bool b) { if (b) filled++; }
-                else if (v is StatsOut so) { if (so.Values.Count > 0) filled++; }
+                else if (v is Dictionary<int, int> so) { if (so.Count > 0) filled++; }
             }
             Console.WriteLine($"  {fi.Name,-20} {filled,6} / {list.Count}");
         }
@@ -459,9 +454,20 @@ public static class Program
         ["28"] = "Luck", ["11"] = "AttackSpeed", ["43"] = "Holy",
     };
 
-    static Dictionary<string, int> BuildStats(JsonElement item, int career, out bool careerSplit, out int dropped)
+    // Stat 枚举成员名 -> 数值（与 Web_Mir2.Shared.Stat 保持一致）。
+    private static readonly Dictionary<string, int> StatIds = new(StringComparer.Ordinal)
     {
-        var s = new Dictionary<string, int>();
+        ["HP"] = 12, ["MP"] = 13,
+        ["MinAC"] = 0, ["MaxAC"] = 1, ["MinMAC"] = 2, ["MaxMAC"] = 3,
+        ["MinDC"] = 4, ["MaxDC"] = 5, ["MinMC"] = 6, ["MaxMC"] = 7,
+        ["MinSC"] = 8, ["MaxSC"] = 9,
+        ["Accuracy"] = 10, ["Agility"] = 11, ["AttackSpeed"] = 14, ["Luck"] = 15,
+        ["Strong"] = 20, ["Holy"] = 21,
+    };
+
+    static Dictionary<int, int> BuildStats(JsonElement item, int career, out bool careerSplit, out int dropped)
+    {
+        var s = new Dictionary<int, int>();
         careerSplit = false;
         dropped = 0;
 
@@ -486,7 +492,7 @@ public static class Program
             if (kv.Length < 2) continue;
             if (!AttrIdToStat.TryGetValue(kv[0].Trim(), out string? stat)) { dropped++; continue; }
             if (!long.TryParse(kv[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long v) || v == 0) continue;
-            s[stat] = (int)Math.Clamp(v, int.MinValue, int.MaxValue);
+            s[StatIds[stat]] = (int)Math.Clamp(v, int.MinValue, int.MaxValue);
         }
         return s;
     }

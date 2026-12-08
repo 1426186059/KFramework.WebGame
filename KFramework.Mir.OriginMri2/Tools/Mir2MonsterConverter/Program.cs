@@ -25,12 +25,7 @@ public sealed class MonsterInfoOut
     public bool IsBoss = false;
     public bool HasSpawnScript = false;
     public bool HasDieScript = false;
-    public StatsOut Stats = new();
-}
-
-public sealed class StatsOut
-{
-    public Dictionary<string, int> Values = new();
+    public Dictionary<int, int> Stats = new();
 }
 
 // 与服务器 MonsterDropSetting 同形态；可选字段用默认值时不写出，保持配置表可读
@@ -65,6 +60,17 @@ public static class Program
         ["96"] = "Accuracy", ["97"] = "Agility", ["9"] = "Agility",
         ["11"] = "AttackSpeed", ["28"] = "Luck",
         ["36"] = "MP", ["43"] = "Holy",
+    };
+
+    // Stat 枚举成员名 -> 数值（与 Web_Mir2.Shared.Stat 保持一致）。
+    private static readonly Dictionary<string, int> StatIds = new(StringComparer.Ordinal)
+    {
+        ["HP"] = 12, ["MP"] = 13,
+        ["MinAC"] = 0, ["MaxAC"] = 1, ["MinMAC"] = 2, ["MaxMAC"] = 3,
+        ["MinDC"] = 4, ["MaxDC"] = 5, ["MinMC"] = 6, ["MaxMC"] = 7,
+        ["MinSC"] = 8, ["MaxSC"] = 9,
+        ["Accuracy"] = 10, ["Agility"] = 11, ["AttackSpeed"] = 14, ["Luck"] = 15,
+        ["HealthRecovery"] = 32, ["SpellRecovery"] = 33, ["Holy"] = 21,
     };
 
     public static int Main(string[] args)
@@ -147,7 +153,7 @@ public static class Program
             if (level < 0) level = 0;
             outM.Level = (ushort)level;
 
-            outM.Stats.Values = BuildStats(m, ref hpClamped, ref attrsDropped);
+            outM.Stats = BuildStats(m, ref hpClamped, ref attrsDropped);
 
             string bossDrop = GetStr(m, "bossDrop").Trim();
             string gather = GetStr(m, "gather").Trim();
@@ -379,9 +385,9 @@ public static class Program
         return (ids, total, zero, missing);
     }
 
-    static Dictionary<string, int> BuildStats(JsonElement m, ref int hpClamped, ref int dropped)
+    static Dictionary<int, int> BuildStats(JsonElement m, ref int hpClamped, ref int dropped)
     {
-        var s = new Dictionary<string, int>();
+        var s = new Dictionary<int, int>();
         string raw = GetStr(m, "attribute");
         if (string.IsNullOrWhiteSpace(raw)) return s;
 
@@ -395,7 +401,7 @@ public static class Program
             if (v == 0) continue;
             if (v > int.MaxValue) { if (stat == "HP") hpClamped++; v = int.MaxValue; }
             if (v < int.MinValue) v = int.MinValue;
-            s[stat] = (int)v;
+            s[StatIds[stat]] = (int)v;
         }
         return s;
     }

@@ -317,11 +317,11 @@ namespace Server.MirObjects
                     continue;
                 }
 
-                if ((ingredient.Info.Stats[Stat.MaxDC] > 0) || (ingredient.Info.Stats[Stat.MaxMC] > 0) || (ingredient.Info.Stats[Stat.MaxSC] > 0))
+                if ((ingredient.Info.Stats[(int)Stat.MaxDC] > 0) || (ingredient.Info.Stats[(int)Stat.MaxMC] > 0) || (ingredient.Info.Stats[(int)Stat.MaxSC] > 0))
                 {
-                    totalDC += (short)(ingredient.Info.Stats[Stat.MinDC] + ingredient.Info.Stats[Stat.MaxDC] + ingredient.AddedStats[Stat.MaxDC]);
-                    totalMC += (short)(ingredient.Info.Stats[Stat.MinMC] + ingredient.Info.Stats[Stat.MaxMC] + ingredient.AddedStats[Stat.MaxMC]);
-                    totalSC += (short)(ingredient.Info.Stats[Stat.MinSC] + ingredient.Info.Stats[Stat.MaxSC] + ingredient.AddedStats[Stat.MaxSC]);
+                    totalDC += (short)(ingredient.Info.Stats[(int)Stat.MinDC] + ingredient.Info.Stats[(int)Stat.MaxDC] + ingredient.AddedStats[Stat.MaxDC]);
+                    totalMC += (short)(ingredient.Info.Stats[(int)Stat.MinMC] + ingredient.Info.Stats[(int)Stat.MaxMC] + ingredient.AddedStats[Stat.MaxMC]);
+                    totalSC += (short)(ingredient.Info.Stats[(int)Stat.MinSC] + ingredient.Info.Stats[(int)Stat.MaxSC] + ingredient.AddedStats[Stat.MaxSC]);
                     requiredLevel += ingredient.Info.RequiredAmount;
                     if (Math.Floor(ingredient.MaxDura / 1000M) == Math.Floor(ingredient.Info.Durability / 1000M)) durability++;
                     if (Math.Floor(ingredient.CurrentDura / 1000M) == Math.Floor(ingredient.MaxDura / 1000M)) currentDura++;

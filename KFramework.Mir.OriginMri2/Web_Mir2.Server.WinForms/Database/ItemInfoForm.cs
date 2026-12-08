@@ -226,51 +226,51 @@ namespace Server
             LightTextBox.Text = (info.Light % 15).ToString();
             LightIntensitytextBox.Text = (info.Light / 15).ToString();
 
-            MinACTextBox.Text = info.Stats[Stat.MinAC].ToString();
-            MaxACTextBox.Text = info.Stats[Stat.MaxAC].ToString();
-            MinMACTextBox.Text = info.Stats[Stat.MinMAC].ToString();
-            MaxMACTextBox.Text = info.Stats[Stat.MaxMAC].ToString();
-            MinDCTextBox.Text = info.Stats[Stat.MinDC].ToString();
-            MaxDCTextBox.Text = info.Stats[Stat.MaxDC].ToString();
-            MinMCTextBox.Text = info.Stats[Stat.MinMC].ToString();
-            MaxMCTextBox.Text = info.Stats[Stat.MaxMC].ToString();
-            MinSCTextBox.Text = info.Stats[Stat.MinSC].ToString();
-            MaxSCTextBox.Text = info.Stats[Stat.MaxSC].ToString();
-            HPTextBox.Text = info.Stats[Stat.HP].ToString();
-            MPTextBox.Text = info.Stats[Stat.MP].ToString();
-            AccuracyTextBox.Text = info.Stats[Stat.Accuracy].ToString();
-            AgilityTextBox.Text = info.Stats[Stat.Agility].ToString();
-            ASpeedTextBox.Text = info.Stats[Stat.AttackSpeed].ToString();
-            LuckTextBox.Text = info.Stats[Stat.Luck].ToString();
+            MinACTextBox.Text = info.Stats[(int)Stat.MinAC].ToString();
+            MaxACTextBox.Text = info.Stats[(int)Stat.MaxAC].ToString();
+            MinMACTextBox.Text = info.Stats[(int)Stat.MinMAC].ToString();
+            MaxMACTextBox.Text = info.Stats[(int)Stat.MaxMAC].ToString();
+            MinDCTextBox.Text = info.Stats[(int)Stat.MinDC].ToString();
+            MaxDCTextBox.Text = info.Stats[(int)Stat.MaxDC].ToString();
+            MinMCTextBox.Text = info.Stats[(int)Stat.MinMC].ToString();
+            MaxMCTextBox.Text = info.Stats[(int)Stat.MaxMC].ToString();
+            MinSCTextBox.Text = info.Stats[(int)Stat.MinSC].ToString();
+            MaxSCTextBox.Text = info.Stats[(int)Stat.MaxSC].ToString();
+            HPTextBox.Text = info.Stats[(int)Stat.HP].ToString();
+            MPTextBox.Text = info.Stats[(int)Stat.MP].ToString();
+            AccuracyTextBox.Text = info.Stats[(int)Stat.Accuracy].ToString();
+            AgilityTextBox.Text = info.Stats[(int)Stat.Agility].ToString();
+            ASpeedTextBox.Text = info.Stats[(int)Stat.AttackSpeed].ToString();
+            LuckTextBox.Text = info.Stats[(int)Stat.Luck].ToString();
 
             StartItemCheckBox.Checked = info.StartItem;
             EffectTextBox.Text = info.Effect.ToString();
             SlotsTextBox.Text = info.Slots.ToString();
 
-            PoisonRecoverytextBox.Text = info.Stats[Stat.PoisonRecovery].ToString();
-            SpellRecoverytextBox.Text = info.Stats[Stat.SpellRecovery].ToString();
-            MagicResisttextBox.Text = info.Stats[Stat.MagicResist].ToString();
-            HealthRecoveryTextbox.Text = info.Stats[Stat.HealthRecovery].ToString();
-            StrongTextbox.Text = info.Stats[Stat.Strong].ToString();
-            MacRateTextbox.Text = info.Stats[Stat.MaxMACRatePercent].ToString();
-            ACRateTextbox.Text = info.Stats[Stat.MaxACRatePercent].ToString();
-            PoisonResisttextBox.Text = info.Stats[Stat.PoisonResist].ToString();
-            PoisonAttacktextbox.Text = info.Stats[Stat.PoisonAttack].ToString();
-            Freezingtextbox.Text = info.Stats[Stat.Freezing].ToString();
-            Holytextbox.Text = info.Stats[Stat.Holy].ToString();
-            HPratetextbox.Text = info.Stats[Stat.HPRatePercent].ToString();
-            MPratetextbox.Text = info.Stats[Stat.MPRatePercent].ToString();
-            HpDrainRatetextBox.Text = info.Stats[Stat.HPDrainRatePercent].ToString();
-            CriticalRatetextBox.Text = info.Stats[Stat.CriticalRate].ToString();
-            CriticalDamagetextBox.Text = info.Stats[Stat.CriticalDamage].ToString();
-            ReflecttextBox.Text = info.Stats[Stat.Reflect].ToString();
-            MaxDCRatetextBox.Text = info.Stats[Stat.MaxDCRatePercent].ToString();
-            MaxSCRatetextBox.Text = info.Stats[Stat.MaxSCRatePercent].ToString();
-            MaxMCRatetextBox.Text = info.Stats[Stat.MaxMCRatePercent].ToString();
-            DamageReductiontextBox.Text = info.Stats[Stat.DamageReductionPercent].ToString();
-            ExpRatetextBox.Text = info.Stats[Stat.ExpRatePercent].ToString();
-            DropRatetextBox.Text = info.Stats[Stat.ItemDropRatePercent].ToString();
-            GoldRatetextBox.Text = info.Stats[Stat.GoldDropRatePercent].ToString();
+            PoisonRecoverytextBox.Text = info.Stats[(int)Stat.PoisonRecovery].ToString();
+            SpellRecoverytextBox.Text = info.Stats[(int)Stat.SpellRecovery].ToString();
+            MagicResisttextBox.Text = info.Stats[(int)Stat.MagicResist].ToString();
+            HealthRecoveryTextbox.Text = info.Stats[(int)Stat.HealthRecovery].ToString();
+            StrongTextbox.Text = info.Stats[(int)Stat.Strong].ToString();
+            MacRateTextbox.Text = info.Stats[(int)Stat.MaxMACRatePercent].ToString();
+            ACRateTextbox.Text = info.Stats[(int)Stat.MaxACRatePercent].ToString();
+            PoisonResisttextBox.Text = info.Stats[(int)Stat.PoisonResist].ToString();
+            PoisonAttacktextbox.Text = info.Stats[(int)Stat.PoisonAttack].ToString();
+            Freezingtextbox.Text = info.Stats[(int)Stat.Freezing].ToString();
+            Holytextbox.Text = info.Stats[(int)Stat.Holy].ToString();
+            HPratetextbox.Text = info.Stats[(int)Stat.HPRatePercent].ToString();
+            MPratetextbox.Text = info.Stats[(int)Stat.MPRatePercent].ToString();
+            HpDrainRatetextBox.Text = info.Stats[(int)Stat.HPDrainRatePercent].ToString();
+            CriticalRatetextBox.Text = info.Stats[(int)Stat.CriticalRate].ToString();
+            CriticalDamagetextBox.Text = info.Stats[(int)Stat.CriticalDamage].ToString();
+            ReflecttextBox.Text = info.Stats[(int)Stat.Reflect].ToString();
+            MaxDCRatetextBox.Text = info.Stats[(int)Stat.MaxDCRatePercent].ToString();
+            MaxSCRatetextBox.Text = info.Stats[(int)Stat.MaxSCRatePercent].ToString();
+            MaxMCRatetextBox.Text = info.Stats[(int)Stat.MaxMCRatePercent].ToString();
+            DamageReductiontextBox.Text = info.Stats[(int)Stat.DamageReductionPercent].ToString();
+            ExpRatetextBox.Text = info.Stats[(int)Stat.ExpRatePercent].ToString();
+            DropRatetextBox.Text = info.Stats[(int)Stat.ItemDropRatePercent].ToString();
+            GoldRatetextBox.Text = info.Stats[(int)Stat.GoldDropRatePercent].ToString();
 
 
 
@@ -338,51 +338,51 @@ namespace Server
                 if (LightTextBox.Text != (info.Light % 15).ToString()) LightTextBox.Text = string.Empty;
                 if (LightIntensitytextBox.Text != (info.Light / 15).ToString()) LightIntensitytextBox.Text = string.Empty;
 
-                if (MinACTextBox.Text != info.Stats[Stat.MinAC].ToString()) MinACTextBox.Text = string.Empty;
-                if (MaxACTextBox.Text != info.Stats[Stat.MaxAC].ToString()) MaxACTextBox.Text = string.Empty;
-                if (MinMACTextBox.Text != info.Stats[Stat.MinMAC].ToString()) MinMACTextBox.Text = string.Empty;
-                if (MaxMACTextBox.Text != info.Stats[Stat.MaxMAC].ToString()) MaxMACTextBox.Text = string.Empty;
-                if (MinDCTextBox.Text != info.Stats[Stat.MinDC].ToString()) MinDCTextBox.Text = string.Empty;
-                if (MaxDCTextBox.Text != info.Stats[Stat.MaxDC].ToString()) MaxDCTextBox.Text = string.Empty;
-                if (MinMCTextBox.Text != info.Stats[Stat.MinMC].ToString()) MinMCTextBox.Text = string.Empty;
-                if (MaxMCTextBox.Text != info.Stats[Stat.MaxMC].ToString()) MaxMCTextBox.Text = string.Empty;
-                if (MinSCTextBox.Text != info.Stats[Stat.MinSC].ToString()) MinSCTextBox.Text = string.Empty;
-                if (MaxSCTextBox.Text != info.Stats[Stat.MaxSC].ToString()) MaxSCTextBox.Text = string.Empty;
-                if (HPTextBox.Text != info.Stats[Stat.HP].ToString()) HPTextBox.Text = string.Empty;
-                if (MPTextBox.Text != info.Stats[Stat.MP].ToString()) MPTextBox.Text = string.Empty;
-                if (AccuracyTextBox.Text != info.Stats[Stat.Accuracy].ToString()) AccuracyTextBox.Text = string.Empty;
-                if (AgilityTextBox.Text != info.Stats[Stat.Agility].ToString()) AgilityTextBox.Text = string.Empty;
-                if (ASpeedTextBox.Text != info.Stats[Stat.AttackSpeed].ToString()) ASpeedTextBox.Text = string.Empty;
-                if (LuckTextBox.Text != info.Stats[Stat.Luck].ToString()) LuckTextBox.Text = string.Empty;
+                if (MinACTextBox.Text != info.Stats[(int)Stat.MinAC].ToString()) MinACTextBox.Text = string.Empty;
+                if (MaxACTextBox.Text != info.Stats[(int)Stat.MaxAC].ToString()) MaxACTextBox.Text = string.Empty;
+                if (MinMACTextBox.Text != info.Stats[(int)Stat.MinMAC].ToString()) MinMACTextBox.Text = string.Empty;
+                if (MaxMACTextBox.Text != info.Stats[(int)Stat.MaxMAC].ToString()) MaxMACTextBox.Text = string.Empty;
+                if (MinDCTextBox.Text != info.Stats[(int)Stat.MinDC].ToString()) MinDCTextBox.Text = string.Empty;
+                if (MaxDCTextBox.Text != info.Stats[(int)Stat.MaxDC].ToString()) MaxDCTextBox.Text = string.Empty;
+                if (MinMCTextBox.Text != info.Stats[(int)Stat.MinMC].ToString()) MinMCTextBox.Text = string.Empty;
+                if (MaxMCTextBox.Text != info.Stats[(int)Stat.MaxMC].ToString()) MaxMCTextBox.Text = string.Empty;
+                if (MinSCTextBox.Text != info.Stats[(int)Stat.MinSC].ToString()) MinSCTextBox.Text = string.Empty;
+                if (MaxSCTextBox.Text != info.Stats[(int)Stat.MaxSC].ToString()) MaxSCTextBox.Text = string.Empty;
+                if (HPTextBox.Text != info.Stats[(int)Stat.HP].ToString()) HPTextBox.Text = string.Empty;
+                if (MPTextBox.Text != info.Stats[(int)Stat.MP].ToString()) MPTextBox.Text = string.Empty;
+                if (AccuracyTextBox.Text != info.Stats[(int)Stat.Accuracy].ToString()) AccuracyTextBox.Text = string.Empty;
+                if (AgilityTextBox.Text != info.Stats[(int)Stat.Agility].ToString()) AgilityTextBox.Text = string.Empty;
+                if (ASpeedTextBox.Text != info.Stats[(int)Stat.AttackSpeed].ToString()) ASpeedTextBox.Text = string.Empty;
+                if (LuckTextBox.Text != info.Stats[(int)Stat.Luck].ToString()) LuckTextBox.Text = string.Empty;
 
                 if (StartItemCheckBox.Checked != info.StartItem) StartItemCheckBox.CheckState = CheckState.Indeterminate;
                 if (EffectTextBox.Text != info.Effect.ToString()) EffectTextBox.Text = string.Empty;
                 if (SlotsTextBox.Text != info.Slots.ToString()) SlotsTextBox.Text = string.Empty;
 
-                if (PoisonRecoverytextBox.Text != info.Stats[Stat.PoisonRecovery].ToString()) PoisonRecoverytextBox.Text = string.Empty;
-                if (SpellRecoverytextBox.Text != info.Stats[Stat.SpellRecovery].ToString()) SpellRecoverytextBox.Text = string.Empty;
-                if (MagicResisttextBox.Text != info.Stats[Stat.MagicResist].ToString()) MagicResisttextBox.Text = string.Empty;
-                if (HealthRecoveryTextbox.Text != info.Stats[Stat.HealthRecovery].ToString()) HealthRecoveryTextbox.Text = string.Empty;
-                if (StrongTextbox.Text != info.Stats[Stat.Strong].ToString()) StrongTextbox.Text = string.Empty;
-                if (MacRateTextbox.Text != info.Stats[Stat.MaxMACRatePercent].ToString()) MacRateTextbox.Text = string.Empty;
-                if (ACRateTextbox.Text != info.Stats[Stat.MaxACRatePercent].ToString()) ACRateTextbox.Text = string.Empty;
-                if (PoisonResisttextBox.Text != info.Stats[Stat.PoisonResist].ToString()) PoisonResisttextBox.Text = string.Empty;
-                if (PoisonAttacktextbox.Text != info.Stats[Stat.PoisonAttack].ToString()) PoisonAttacktextbox.Text = string.Empty;
-                if (Freezingtextbox.Text != info.Stats[Stat.Freezing].ToString()) Freezingtextbox.Text = string.Empty;
-                if (Holytextbox.Text != info.Stats[Stat.Holy].ToString()) Holytextbox.Text = string.Empty;
-                if (HPratetextbox.Text != info.Stats[Stat.HPRatePercent].ToString()) HPratetextbox.Text = string.Empty;
-                if (MPratetextbox.Text != info.Stats[Stat.MPRatePercent].ToString()) MPratetextbox.Text = string.Empty;
-                if (HpDrainRatetextBox.Text != info.Stats[Stat.HPDrainRatePercent].ToString()) HpDrainRatetextBox.Text = string.Empty;
-                if (CriticalRatetextBox.Text != info.Stats[Stat.CriticalRate].ToString()) CriticalRatetextBox.Text = string.Empty;
-                if (CriticalDamagetextBox.Text != info.Stats[Stat.CriticalDamage].ToString()) CriticalDamagetextBox.Text = string.Empty;
-                if (ReflecttextBox.Text != info.Stats[Stat.Reflect].ToString()) ReflecttextBox.Text = string.Empty;
-                if (MaxDCRatetextBox.Text != info.Stats[Stat.MaxDCRatePercent].ToString()) MaxDCRatetextBox.Text = string.Empty;
-                if (MaxSCRatetextBox.Text != info.Stats[Stat.MaxSCRatePercent].ToString()) MaxSCRatetextBox.Text = string.Empty;
-                if (MaxMCRatetextBox.Text != info.Stats[Stat.MaxMCRatePercent].ToString()) MaxMCRatetextBox.Text = string.Empty;
-                if (DamageReductiontextBox.Text != info.Stats[Stat.DamageReductionPercent].ToString()) DamageReductiontextBox.Text = string.Empty;
-                if (ExpRatetextBox.Text != info.Stats[Stat.ExpRatePercent].ToString()) ExpRatetextBox.Text = string.Empty;
-                if (DropRatetextBox.Text != info.Stats[Stat.ItemDropRatePercent].ToString()) DropRatetextBox.Text = string.Empty;
-                if (GoldRatetextBox.Text != info.Stats[Stat.GoldDropRatePercent].ToString()) GoldRatetextBox.Text = string.Empty;
+                if (PoisonRecoverytextBox.Text != info.Stats[(int)Stat.PoisonRecovery].ToString()) PoisonRecoverytextBox.Text = string.Empty;
+                if (SpellRecoverytextBox.Text != info.Stats[(int)Stat.SpellRecovery].ToString()) SpellRecoverytextBox.Text = string.Empty;
+                if (MagicResisttextBox.Text != info.Stats[(int)Stat.MagicResist].ToString()) MagicResisttextBox.Text = string.Empty;
+                if (HealthRecoveryTextbox.Text != info.Stats[(int)Stat.HealthRecovery].ToString()) HealthRecoveryTextbox.Text = string.Empty;
+                if (StrongTextbox.Text != info.Stats[(int)Stat.Strong].ToString()) StrongTextbox.Text = string.Empty;
+                if (MacRateTextbox.Text != info.Stats[(int)Stat.MaxMACRatePercent].ToString()) MacRateTextbox.Text = string.Empty;
+                if (ACRateTextbox.Text != info.Stats[(int)Stat.MaxACRatePercent].ToString()) ACRateTextbox.Text = string.Empty;
+                if (PoisonResisttextBox.Text != info.Stats[(int)Stat.PoisonResist].ToString()) PoisonResisttextBox.Text = string.Empty;
+                if (PoisonAttacktextbox.Text != info.Stats[(int)Stat.PoisonAttack].ToString()) PoisonAttacktextbox.Text = string.Empty;
+                if (Freezingtextbox.Text != info.Stats[(int)Stat.Freezing].ToString()) Freezingtextbox.Text = string.Empty;
+                if (Holytextbox.Text != info.Stats[(int)Stat.Holy].ToString()) Holytextbox.Text = string.Empty;
+                if (HPratetextbox.Text != info.Stats[(int)Stat.HPRatePercent].ToString()) HPratetextbox.Text = string.Empty;
+                if (MPratetextbox.Text != info.Stats[(int)Stat.MPRatePercent].ToString()) MPratetextbox.Text = string.Empty;
+                if (HpDrainRatetextBox.Text != info.Stats[(int)Stat.HPDrainRatePercent].ToString()) HpDrainRatetextBox.Text = string.Empty;
+                if (CriticalRatetextBox.Text != info.Stats[(int)Stat.CriticalRate].ToString()) CriticalRatetextBox.Text = string.Empty;
+                if (CriticalDamagetextBox.Text != info.Stats[(int)Stat.CriticalDamage].ToString()) CriticalDamagetextBox.Text = string.Empty;
+                if (ReflecttextBox.Text != info.Stats[(int)Stat.Reflect].ToString()) ReflecttextBox.Text = string.Empty;
+                if (MaxDCRatetextBox.Text != info.Stats[(int)Stat.MaxDCRatePercent].ToString()) MaxDCRatetextBox.Text = string.Empty;
+                if (MaxSCRatetextBox.Text != info.Stats[(int)Stat.MaxSCRatePercent].ToString()) MaxSCRatetextBox.Text = string.Empty;
+                if (MaxMCRatetextBox.Text != info.Stats[(int)Stat.MaxMCRatePercent].ToString()) MaxMCRatetextBox.Text = string.Empty;
+                if (DamageReductiontextBox.Text != info.Stats[(int)Stat.DamageReductionPercent].ToString()) DamageReductiontextBox.Text = string.Empty;
+                if (ExpRatetextBox.Text != info.Stats[(int)Stat.ExpRatePercent].ToString()) ExpRatetextBox.Text = string.Empty;
+                if (DropRatetextBox.Text != info.Stats[(int)Stat.ItemDropRatePercent].ToString()) DropRatetextBox.Text = string.Empty;
+                if (GoldRatetextBox.Text != info.Stats[(int)Stat.GoldDropRatePercent].ToString()) GoldRatetextBox.Text = string.Empty;
                 if (LevelBasedcheckbox.Checked != info.LevelBased) LevelBasedcheckbox.CheckState = CheckState.Indeterminate;
                 if (ClassBasedcheckbox.Checked != info.ClassBased) ClassBasedcheckbox.CheckState = CheckState.Indeterminate;
                 if (Bind_dontstorecheckbox.Checked != info.Bind.HasFlag(BindMode.DontStore)) Bind_dontstorecheckbox.CheckState = CheckState.Indeterminate;
@@ -670,7 +670,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MinAC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MinAC] = temp;
         }
         private void MaxACTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -687,7 +687,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxAC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxAC] = temp;
         }
         private void MinMACTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -704,7 +704,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MinMAC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MinMAC] = temp;
         }
         private void MaxMACTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -722,7 +722,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxMAC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxMAC] = temp;
         }
         private void MinDCTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -740,7 +740,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MinDC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MinDC] = temp;
         }
         private void MaxDCTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -758,7 +758,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxDC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxDC] = temp;
         }
         private void MinMCTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -776,7 +776,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MinMC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MinMC] = temp;
         }
         private void MaxMCTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -794,7 +794,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxMC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxMC] = temp;
         }
         private void MinSCTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -812,7 +812,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MinSC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MinSC] = temp;
         }
         private void MaxSCTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -830,7 +830,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxSC] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxSC] = temp;
         }
         private void HPTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -847,7 +847,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.HP] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.HP] = temp;
         }
         private void MPTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -865,7 +865,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MP] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MP] = temp;
         }
         private void AccuracyTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -883,7 +883,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.Accuracy] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.Accuracy] = temp;
         }
         private void AgilityTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -901,7 +901,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.Agility] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.Agility] = temp;
         }
         private void ASpeedTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -919,7 +919,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.AttackSpeed] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.AttackSpeed] = temp;
         }
         private void LuckTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -937,7 +937,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.Luck] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.Luck] = temp;
         }
         private void EffectTextBox_TextChanged(object sender, EventArgs e)
         {
@@ -1070,7 +1070,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxACRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxACRatePercent] = temp;
         }
 
         private void MacRateTextbox_TextChanged(object sender, EventArgs e)
@@ -1088,7 +1088,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxMACRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxMACRatePercent] = temp;
         }
 
         private void MagicResisttextBox_TextChanged(object sender, EventArgs e)
@@ -1106,7 +1106,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MagicResist] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MagicResist] = temp;
         }
 
         private void PoisonResisttextBox_TextChanged(object sender, EventArgs e)
@@ -1124,7 +1124,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.PoisonResist] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.PoisonResist] = temp;
         }
 
         private void HealthRecoveryTextbox_TextChanged(object sender, EventArgs e)
@@ -1142,7 +1142,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.HealthRecovery] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.HealthRecovery] = temp;
         }
 
         private void SpellRecoverytextBox_TextChanged(object sender, EventArgs e)
@@ -1160,7 +1160,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.SpellRecovery] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.SpellRecovery] = temp;
         }
 
         private void PoisonRecoverytextBox_TextChanged(object sender, EventArgs e)
@@ -1178,7 +1178,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.PoisonRecovery] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.PoisonRecovery] = temp;
         }
 
         private void HporMpRatetextbox_TextChanged(object sender, EventArgs e)
@@ -1196,7 +1196,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.HPRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.HPRatePercent] = temp;
         }
 
         private void Holytextbox_TextChanged(object sender, EventArgs e)
@@ -1214,7 +1214,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.Holy] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.Holy] = temp;
         }
 
         private void Freezingtextbox_TextChanged(object sender, EventArgs e)
@@ -1232,7 +1232,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.Freezing] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.Freezing] = temp;
         }
 
         private void PoisonAttacktextbox_TextChanged(object sender, EventArgs e)
@@ -1250,7 +1250,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.PoisonAttack] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.PoisonAttack] = temp;
         }
 
         private void ClassBasedcheckbox_CheckedChanged(object sender, EventArgs e)
@@ -1372,7 +1372,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MPRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MPRatePercent] = temp;
         }
 
         private void HpDrainRatetextBox_TextChanged(object sender, EventArgs e)
@@ -1390,7 +1390,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.HPDrainRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.HPDrainRatePercent] = temp;
         }
 
 
@@ -1497,7 +1497,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.Strong] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.Strong] = temp;
         }
 
         private void CriticalRatetextBox_TextChanged(object sender, EventArgs e)
@@ -1515,7 +1515,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.CriticalRate] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.CriticalRate] = temp;
         }
 
         private void CriticalDamagetextBox_TextChanged(object sender, EventArgs e)
@@ -1533,7 +1533,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.CriticalDamage] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.CriticalDamage] = temp;
         }
 
         private void ReflecttextBox_TextChanged(object sender, EventArgs e)
@@ -1551,7 +1551,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.Reflect] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.Reflect] = temp;
         }
 
         private void MaxDCRatetextBox_TextChanged(object sender, EventArgs e)
@@ -1569,7 +1569,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxDCRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxDCRatePercent] = temp;
         }
 
         private void MaxSCRatetextBox_TextChanged(object sender, EventArgs e)
@@ -1587,7 +1587,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxSCRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxSCRatePercent] = temp;
         }
 
         private void MaxMCRatetextBox_TextChanged(object sender, EventArgs e)
@@ -1605,7 +1605,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.MaxMCRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.MaxMCRatePercent] = temp;
         }
 
         private void DamageReductiontextBox_TextChanged(object sender, EventArgs e)
@@ -1623,7 +1623,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.DamageReductionPercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.DamageReductionPercent] = temp;
         }
 
         private void ExpRatetextBox_TextChanged(object sender, EventArgs e)
@@ -1641,7 +1641,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.ExpRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.ExpRatePercent] = temp;
         }
 
         private void GoldRatetextBox_TextChanged(object sender, EventArgs e)
@@ -1659,7 +1659,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.GoldDropRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.GoldDropRatePercent] = temp;
         }
 
         private void DropRatetextBox_TextChanged(object sender, EventArgs e)
@@ -1677,7 +1677,7 @@ namespace Server
 
 
             for (int i = 0; i < _selectedItemInfos.Count; i++)
-                _selectedItemInfos[i].Stats[Stat.ItemDropRatePercent] = temp;
+                _selectedItemInfos[i].Stats[(int)Stat.ItemDropRatePercent] = temp;
         }
 
         private void Bind_DontSpecialRepaircheckBox_CheckedChanged(object sender, EventArgs e)

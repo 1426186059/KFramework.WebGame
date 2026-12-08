@@ -1651,12 +1651,12 @@ namespace Server.MirObjects
                     switch (item.Info.Shape)
                     {
                         case 0: //NormalPotion
-                            PotHealthAmount = (ushort)Math.Min(ushort.MaxValue, PotHealthAmount + item.Info.Stats[Stat.HP]);
-                            PotManaAmount = (ushort)Math.Min(ushort.MaxValue, PotManaAmount + item.Info.Stats[Stat.MP]);
+                            PotHealthAmount = (ushort)Math.Min(ushort.MaxValue, PotHealthAmount + item.Info.Stats[(int)Stat.HP]);
+                            PotManaAmount = (ushort)Math.Min(ushort.MaxValue, PotManaAmount + item.Info.Stats[(int)Stat.MP]);
                             break;
                         case 1: //SunPotion
-                            ChangeHP(item.Info.Stats[Stat.HP]);
-                            ChangeMP(item.Info.Stats[Stat.MP]);
+                            ChangeHP(item.Info.Stats[(int)Stat.HP]);
+                            ChangeMP(item.Info.Stats[(int)Stat.MP]);
                             break;
                         case 2: //MysteryWater
                             if (UnlockCurse)
@@ -2060,7 +2060,7 @@ namespace Server.MirObjects
                     break;
                 case ItemType.MonsterSpawn:
 
-                    var monsterID = item.Info.Stats[Stat.HP];
+                    var monsterID = item.Info.Stats[(int)Stat.HP];
                     var spawnAsPet = item.Info.Shape == 1;
                     var conquestOnly = item.Info.Shape == 2;
 
@@ -2614,14 +2614,14 @@ namespace Server.MirObjects
                         return;
                     }
 
-                    if ((tempTo.GemCount >= tempFrom.Info.Stats[Stat.CriticalDamage]) || (GetCurrentStatCount(tempFrom, tempTo) >= tempFrom.Info.Stats[Stat.HPDrainRatePercent]))
+                    if ((tempTo.GemCount >= tempFrom.Info.Stats[(int)Stat.CriticalDamage]) || (GetCurrentStatCount(tempFrom, tempTo) >= tempFrom.Info.Stats[(int)Stat.HPDrainRatePercent]))
                     {
                         ReceiveChat(LanguageMgr.Get("ItemMaxAddedStats"), ChatType.System);
                         Enqueue(p);
                         return;
                     }
 
-                    int successchance = tempFrom.Info.Stats[Stat.Reflect];
+                    int successchance = tempFrom.Info.Stats[(int)Stat.Reflect];
 
                     // Gem is only affected by the stat applied.
                     // Drop rate per gem won't work if gems add more than 1 stat, i.e. DC + 2 per gem.
@@ -2732,7 +2732,7 @@ namespace Server.MirObjects
                         successchance *= (int)tempTo.GemCount;
                     }
 
-                    successchance = successchance >= tempFrom.Info.Stats[Stat.CriticalRate] ? 0 : (tempFrom.Info.Stats[Stat.CriticalRate] - successchance) + Stats[Stat.GemRatePercent];
+                    successchance = successchance >= tempFrom.Info.Stats[(int)Stat.CriticalRate] ? 0 : (tempFrom.Info.Stats[(int)Stat.CriticalRate] - successchance) + Stats[Stat.GemRatePercent];
 
                     //check if combine will succeed
                     bool succeeded = Envir.Random.Next(100) < successchance;

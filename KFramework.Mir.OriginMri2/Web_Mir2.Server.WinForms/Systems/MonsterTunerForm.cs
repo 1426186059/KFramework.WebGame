@@ -27,23 +27,23 @@ namespace Server.MirForms.Systems
             if (monster == null) return;
 
             MonsterNameTextBox.Text = monster.Name;
-            HPTextBox.Text = monster.Stats[Stat.HP].ToString();
+            HPTextBox.Text = monster.Stats[(int)Stat.HP].ToString();
             EffectTextBox.Text = monster.Effect.ToString();
             LevelTextBox.Text = monster.Level.ToString();
             ViewRangeTextBox.Text = monster.ViewRange.ToString();
             CoolEyeTextBox.Text = monster.CoolEye.ToString();
-            MinACTextBox.Text = monster.Stats[Stat.MinAC].ToString();
-            MaxACTextBox.Text = monster.Stats[Stat.MaxAC].ToString();
-            MinMACTextBox.Text = monster.Stats[Stat.MinMAC].ToString();
-            MaxMACTextBox.Text = monster.Stats[Stat.MaxMAC].ToString();
-            MinDCTextBox.Text = monster.Stats[Stat.MinDC].ToString();
-            MaxDCTextBox.Text = monster.Stats[Stat.MaxDC].ToString();
-            MinMCTextBox.Text = monster.Stats[Stat.MinMC].ToString();
-            MaxMCTextBox.Text = monster.Stats[Stat.MaxMC].ToString();
-            MinSCTextBox.Text = monster.Stats[Stat.MinSC].ToString();
-            MaxSCTextBox.Text = monster.Stats[Stat.MaxSC].ToString();
-            AccuracyTextBox.Text = monster.Stats[Stat.Accuracy].ToString();
-            AgilityTextBox.Text = monster.Stats[Stat.Agility].ToString();
+            MinACTextBox.Text = monster.Stats[(int)Stat.MinAC].ToString();
+            MaxACTextBox.Text = monster.Stats[(int)Stat.MaxAC].ToString();
+            MinMACTextBox.Text = monster.Stats[(int)Stat.MinMAC].ToString();
+            MaxMACTextBox.Text = monster.Stats[(int)Stat.MaxMAC].ToString();
+            MinDCTextBox.Text = monster.Stats[(int)Stat.MinDC].ToString();
+            MaxDCTextBox.Text = monster.Stats[(int)Stat.MaxDC].ToString();
+            MinMCTextBox.Text = monster.Stats[(int)Stat.MinMC].ToString();
+            MaxMCTextBox.Text = monster.Stats[(int)Stat.MaxMC].ToString();
+            MinSCTextBox.Text = monster.Stats[(int)Stat.MinSC].ToString();
+            MaxSCTextBox.Text = monster.Stats[(int)Stat.MaxSC].ToString();
+            AccuracyTextBox.Text = monster.Stats[(int)Stat.Accuracy].ToString();
+            AgilityTextBox.Text = monster.Stats[(int)Stat.Agility].ToString();
             ASpeedTextBox.Text = monster.AttackSpeed.ToString();
             MSpeedTextBox.Text = monster.MoveSpeed.ToString();
         }
@@ -56,23 +56,23 @@ namespace Server.MirForms.Systems
 
             try
             {
-                monster.Stats[Stat.HP] = int.Parse(HPTextBox.Text);
+                monster.Stats[(int)Stat.HP] = int.Parse(HPTextBox.Text);
                 monster.Info.Effect = byte.Parse(EffectTextBox.Text);
                 monster.Info.Level = ushort.Parse(LevelTextBox.Text);
                 monster.Info.ViewRange = byte.Parse(ViewRangeTextBox.Text);
                 monster.Info.CoolEye = byte.Parse(CoolEyeTextBox.Text);
-                monster.Stats[Stat.MinAC] = ushort.Parse(MinACTextBox.Text);
-                monster.Stats[Stat.MaxAC] = ushort.Parse(MaxACTextBox.Text);
-                monster.Stats[Stat.MinMAC] = ushort.Parse(MinMACTextBox.Text);
-                monster.Stats[Stat.MaxMAC] = ushort.Parse(MaxMACTextBox.Text);
-                monster.Stats[Stat.MinDC] = ushort.Parse(MinDCTextBox.Text);
-                monster.Stats[Stat.MaxDC] = ushort.Parse(MaxDCTextBox.Text);
-                monster.Stats[Stat.MinMC] = ushort.Parse(MinMCTextBox.Text);
-                monster.Stats[Stat.MaxMC] = ushort.Parse(MaxMCTextBox.Text);
-                monster.Stats[Stat.MinSC] = ushort.Parse(MinSCTextBox.Text);
-                monster.Stats[Stat.MaxSC] = ushort.Parse(MaxSCTextBox.Text);
-                monster.Stats[Stat.Accuracy] = byte.Parse(AccuracyTextBox.Text);
-                monster.Stats[Stat.Agility] = byte.Parse(AgilityTextBox.Text);
+                monster.Stats[(int)Stat.MinAC] = ushort.Parse(MinACTextBox.Text);
+                monster.Stats[(int)Stat.MaxAC] = ushort.Parse(MaxACTextBox.Text);
+                monster.Stats[(int)Stat.MinMAC] = ushort.Parse(MinMACTextBox.Text);
+                monster.Stats[(int)Stat.MaxMAC] = ushort.Parse(MaxMACTextBox.Text);
+                monster.Stats[(int)Stat.MinDC] = ushort.Parse(MinDCTextBox.Text);
+                monster.Stats[(int)Stat.MaxDC] = ushort.Parse(MaxDCTextBox.Text);
+                monster.Stats[(int)Stat.MinMC] = ushort.Parse(MinMCTextBox.Text);
+                monster.Stats[(int)Stat.MaxMC] = ushort.Parse(MaxMCTextBox.Text);
+                monster.Stats[(int)Stat.MinSC] = ushort.Parse(MinSCTextBox.Text);
+                monster.Stats[(int)Stat.MaxSC] = ushort.Parse(MaxSCTextBox.Text);
+                monster.Stats[(int)Stat.Accuracy] = byte.Parse(AccuracyTextBox.Text);
+                monster.Stats[(int)Stat.Agility] = byte.Parse(AgilityTextBox.Text);
                 monster.Info.AttackSpeed = ushort.Parse(ASpeedTextBox.Text);
                 monster.Info.MoveSpeed = ushort.Parse(MSpeedTextBox.Text);
             }

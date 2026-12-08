@@ -267,7 +267,7 @@ namespace Server.Database
                 {
                     if (stat == Stat.Unknown) continue;
 
-                    row["Stat" + stat.ToString()] = item.Stats[stat];
+                    row["Stat" + stat.ToString()] = item.Stats[(int)stat];
                 }
 
                 foreach (BindMode bind in BindEnums)
@@ -391,7 +391,7 @@ namespace Server.Database
 
                         Stat enumStat = (Stat)Enum.Parse(typeof(Stat), stat);
 
-                        item.Stats[enumStat] = (int)row.Cells[col.Name].Value;
+                        item.Stats[(int)enumStat] = (int)row.Cells[col.Name].Value;
                     }
                     else if (col.Name.StartsWith("Bind"))
                     {

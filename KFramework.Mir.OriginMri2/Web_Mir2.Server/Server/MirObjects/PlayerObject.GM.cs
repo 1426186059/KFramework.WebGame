@@ -1629,7 +1629,7 @@ namespace Server.MirObjects
                                     ReceiveChat(LanguageMgr.Get("MonsterInfoTitle"), ChatType.System);
                                     ReceiveChat(LanguageMgr.Get("MonsterInfo1", monOb.Info.Index, monOb.Name), ChatType.System);
                                     ReceiveChat(LanguageMgr.Get("MonsterInfo2", monOb.Level, monOb.CurrentLocation.X, monOb.CurrentLocation.Y, monOb.Direction), ChatType.System);
-                                    ReceiveChat(LanguageMgr.Get("MonsterInfo3", monOb.Info.Stats[Stat.HP], monOb.Stats[Stat.MinDC], monOb.Stats[Stat.MaxDC]), ChatType.System);
+                                    ReceiveChat(LanguageMgr.Get("MonsterInfo3", monOb.Info.Stats[(int)Stat.HP], monOb.Stats[Stat.MinDC], monOb.Stats[Stat.MaxDC]), ChatType.System);
                                     break;
                                 case ObjectType.Merchant:
                                     NPCObject npcOb = (NPCObject)ob;

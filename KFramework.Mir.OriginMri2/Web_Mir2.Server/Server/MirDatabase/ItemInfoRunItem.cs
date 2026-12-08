@@ -149,7 +149,7 @@ public class ItemInfoRunItem
         get { return Info.Slots; }
     }
 
-    public Stats Stats
+    public Dictionary<int, int> Stats
     {
         get { return Info.Stats; }
     }
@@ -181,7 +181,7 @@ public class ItemInfoRunItem
 
     public ItemInfoRunItem()
     {
-        Info.Stats = new Stats();
+        Info.Stats = new Dictionary<int, int>();
     }
 
     public ItemInfoRunItem(BinaryReader reader, int version = int.MaxValue, int customVersion = int.MaxValue)
@@ -208,24 +208,24 @@ public class ItemInfoRunItem
 
         if (version <= 84)
         {
-            Info.Stats = new Stats();
-            Stats[Stat.MinAC] = reader.ReadByte();
-            Stats[Stat.MaxAC] = reader.ReadByte();
-            Stats[Stat.MinMAC] = reader.ReadByte();
-            Stats[Stat.MaxMAC] = reader.ReadByte();
-            Stats[Stat.MinDC] = reader.ReadByte();
-            Stats[Stat.MaxDC] = reader.ReadByte();
-            Stats[Stat.MinMC] = reader.ReadByte();
-            Stats[Stat.MaxMC] = reader.ReadByte();
-            Stats[Stat.MinSC] = reader.ReadByte();
-            Stats[Stat.MaxSC] = reader.ReadByte();
-            Stats[Stat.HP] = reader.ReadUInt16();
-            Stats[Stat.MP] = reader.ReadUInt16();
-            Stats[Stat.Accuracy] = reader.ReadByte();
-            Stats[Stat.Agility] = reader.ReadByte();
+            Info.Stats = new Dictionary<int, int>();
+            Stats[(int)Stat.MinAC] = reader.ReadByte();
+            Stats[(int)Stat.MaxAC] = reader.ReadByte();
+            Stats[(int)Stat.MinMAC] = reader.ReadByte();
+            Stats[(int)Stat.MaxMAC] = reader.ReadByte();
+            Stats[(int)Stat.MinDC] = reader.ReadByte();
+            Stats[(int)Stat.MaxDC] = reader.ReadByte();
+            Stats[(int)Stat.MinMC] = reader.ReadByte();
+            Stats[(int)Stat.MaxMC] = reader.ReadByte();
+            Stats[(int)Stat.MinSC] = reader.ReadByte();
+            Stats[(int)Stat.MaxSC] = reader.ReadByte();
+            Stats[(int)Stat.HP] = reader.ReadUInt16();
+            Stats[(int)Stat.MP] = reader.ReadUInt16();
+            Stats[(int)Stat.Accuracy] = reader.ReadByte();
+            Stats[(int)Stat.Agility] = reader.ReadByte();
 
-            Stats[Stat.Luck] = reader.ReadSByte();
-            Stats[Stat.AttackSpeed] = reader.ReadSByte();
+            Stats[(int)Stat.Luck] = reader.ReadSByte();
+            Stats[(int)Stat.AttackSpeed] = reader.ReadSByte();
         }
 
         Info.StartItem = reader.ReadBoolean();
@@ -238,16 +238,16 @@ public class ItemInfoRunItem
 
         if (version <= 84)
         {
-            Stats[Stat.Strong] = reader.ReadByte();
-            Stats[Stat.MagicResist] = reader.ReadByte();
-            Stats[Stat.PoisonResist] = reader.ReadByte();
-            Stats[Stat.HealthRecovery] = reader.ReadByte();
-            Stats[Stat.SpellRecovery] = reader.ReadByte();
-            Stats[Stat.PoisonRecovery] = reader.ReadByte();
-            Stats[Stat.HPRatePercent] = reader.ReadByte();
-            Stats[Stat.MPRatePercent] = reader.ReadByte();
-            Stats[Stat.CriticalRate] = reader.ReadByte();
-            Stats[Stat.CriticalDamage] = reader.ReadByte();
+            Stats[(int)Stat.Strong] = reader.ReadByte();
+            Stats[(int)Stat.MagicResist] = reader.ReadByte();
+            Stats[(int)Stat.PoisonResist] = reader.ReadByte();
+            Stats[(int)Stat.HealthRecovery] = reader.ReadByte();
+            Stats[(int)Stat.SpellRecovery] = reader.ReadByte();
+            Stats[(int)Stat.PoisonRecovery] = reader.ReadByte();
+            Stats[(int)Stat.HPRatePercent] = reader.ReadByte();
+            Stats[(int)Stat.MPRatePercent] = reader.ReadByte();
+            Stats[(int)Stat.CriticalRate] = reader.ReadByte();
+            Stats[(int)Stat.CriticalDamage] = reader.ReadByte();
         }
 
         byte bools = reader.ReadByte();
@@ -264,19 +264,19 @@ public class ItemInfoRunItem
 
         if (version <= 84)
         {
-            Stats[Stat.MaxACRatePercent] = reader.ReadByte();
-            Stats[Stat.MaxMACRatePercent] = reader.ReadByte();
-            Stats[Stat.Holy] = reader.ReadByte();
-            Stats[Stat.Freezing] = reader.ReadByte();
-            Stats[Stat.PoisonAttack] = reader.ReadByte();
+            Stats[(int)Stat.MaxACRatePercent] = reader.ReadByte();
+            Stats[(int)Stat.MaxMACRatePercent] = reader.ReadByte();
+            Stats[(int)Stat.Holy] = reader.ReadByte();
+            Stats[(int)Stat.Freezing] = reader.ReadByte();
+            Stats[(int)Stat.PoisonAttack] = reader.ReadByte();
         }
 
         Info.Bind = (BindMode)reader.ReadInt16();
 
         if (version <= 84)
         {
-            Stats[Stat.Reflect] = reader.ReadByte();
-            Stats[Stat.HPDrainRatePercent] = reader.ReadByte();
+            Stats[(int)Stat.Reflect] = reader.ReadByte();
+            Stats[(int)Stat.HPDrainRatePercent] = reader.ReadByte();
         }
 
         Info.Unique = (SpecialItemMode)reader.ReadInt16();
@@ -293,7 +293,12 @@ public class ItemInfoRunItem
 
         if (version > 84)
         {
-            Info.Stats = new Stats(reader, version, customVersion);
+            Info.Stats = new Dictionary<int, int>();
+            int statCount = reader.ReadInt32();
+            for (int i = 0; i < statCount; i++)
+            {
+                Info.Stats[reader.ReadByte()] = reader.ReadInt32();
+            }
         }
 
         bool isTooltip = reader.ReadBoolean();
@@ -353,7 +358,12 @@ public class ItemInfoRunItem
         writer.Write(CanAwakening);
         writer.Write(Slots);
 
-        Stats.Save(writer);
+        writer.Write(Stats.Count);
+        foreach (var pair in Stats)
+        {
+            writer.Write((byte)pair.Key);
+            writer.Write(pair.Value);
+        }
 
         writer.Write(ToolTip != null);
         if (ToolTip != null)

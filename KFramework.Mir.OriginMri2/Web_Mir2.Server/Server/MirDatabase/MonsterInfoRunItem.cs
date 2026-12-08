@@ -130,7 +130,7 @@ namespace Server.MirDatabase
             get { return Info.HasDieScript; }
         }
 
-        public Stats Stats
+        public Dictionary<int, int> Stats
         {
             get { return Info.Stats; }
         }
@@ -157,7 +157,7 @@ namespace Server.MirDatabase
 
         public MonsterInfoRunItem()
         {
-            Info.Stats = new Stats();
+            Info.Stats = new Dictionary<int, int>();
         }
 
         public MonsterInfoRunItem(BinaryReader reader)
@@ -183,49 +183,54 @@ namespace Server.MirDatabase
 
             if (Envir.LoadVersion > 84)
             {
-                Info.Stats = new Stats(reader);
-            }
-
-            if (Envir.LoadVersion <= 84)
-            {
-                Info.Stats = new Stats();
-                Stats[Stat.HP] = (int)reader.ReadUInt32(); //Monster form prevented greater than ushort, so this should never overflow.
-            }
-
-            if (Envir.LoadVersion < 62)
-            {
-                Stats[Stat.MinAC] = reader.ReadByte();
-                Stats[Stat.MaxAC] = reader.ReadByte();
-                Stats[Stat.MinMAC] = reader.ReadByte();
-                Stats[Stat.MaxMAC] = reader.ReadByte();
-                Stats[Stat.MinDC] = reader.ReadByte();
-                Stats[Stat.MaxDC] = reader.ReadByte();
-                Stats[Stat.MinMC] = reader.ReadByte();
-                Stats[Stat.MaxMC] = reader.ReadByte();
-                Stats[Stat.MinSC] = reader.ReadByte();
-                Stats[Stat.MaxSC] = reader.ReadByte();
-            }
-            else
-            {
-                if (Envir.LoadVersion <= 84)
+                Info.Stats = new Dictionary<int, int>();
+                int statCount = reader.ReadInt32();
+                for (int i = 0; i < statCount; i++)
                 {
-                    Stats[Stat.MinAC] = reader.ReadUInt16();
-                    Stats[Stat.MaxAC] = reader.ReadUInt16();
-                    Stats[Stat.MinMAC] = reader.ReadUInt16();
-                    Stats[Stat.MaxMAC] = reader.ReadUInt16();
-                    Stats[Stat.MinDC] = reader.ReadUInt16();
-                    Stats[Stat.MaxDC] = reader.ReadUInt16();
-                    Stats[Stat.MinMC] = reader.ReadUInt16();
-                    Stats[Stat.MaxMC] = reader.ReadUInt16();
-                    Stats[Stat.MinSC] = reader.ReadUInt16();
-                    Stats[Stat.MaxSC] = reader.ReadUInt16();
+                    Info.Stats[reader.ReadByte()] = reader.ReadInt32();
                 }
             }
 
             if (Envir.LoadVersion <= 84)
             {
-                Stats[Stat.Accuracy] = reader.ReadByte();
-                Stats[Stat.Agility] = reader.ReadByte();
+                Info.Stats = new Dictionary<int, int>();
+                Stats[(int)Stat.HP] = (int)reader.ReadUInt32(); //Monster form prevented greater than ushort, so this should never overflow.
+            }
+
+            if (Envir.LoadVersion < 62)
+            {
+                Stats[(int)Stat.MinAC] = reader.ReadByte();
+                Stats[(int)Stat.MaxAC] = reader.ReadByte();
+                Stats[(int)Stat.MinMAC] = reader.ReadByte();
+                Stats[(int)Stat.MaxMAC] = reader.ReadByte();
+                Stats[(int)Stat.MinDC] = reader.ReadByte();
+                Stats[(int)Stat.MaxDC] = reader.ReadByte();
+                Stats[(int)Stat.MinMC] = reader.ReadByte();
+                Stats[(int)Stat.MaxMC] = reader.ReadByte();
+                Stats[(int)Stat.MinSC] = reader.ReadByte();
+                Stats[(int)Stat.MaxSC] = reader.ReadByte();
+            }
+            else
+            {
+                if (Envir.LoadVersion <= 84)
+                {
+                    Stats[(int)Stat.MinAC] = reader.ReadUInt16();
+                    Stats[(int)Stat.MaxAC] = reader.ReadUInt16();
+                    Stats[(int)Stat.MinMAC] = reader.ReadUInt16();
+                    Stats[(int)Stat.MaxMAC] = reader.ReadUInt16();
+                    Stats[(int)Stat.MinDC] = reader.ReadUInt16();
+                    Stats[(int)Stat.MaxDC] = reader.ReadUInt16();
+                    Stats[(int)Stat.MinMC] = reader.ReadUInt16();
+                    Stats[(int)Stat.MaxMC] = reader.ReadUInt16();
+                    Stats[(int)Stat.MinSC] = reader.ReadUInt16();
+                    Stats[(int)Stat.MaxSC] = reader.ReadUInt16();
+                }
+            }
+
+            if (Envir.LoadVersion <= 84)
+            {
+                Stats[(int)Stat.Accuracy] = reader.ReadByte();
+                Stats[(int)Stat.Agility] = reader.ReadByte();
             }
 
             Info.Light = reader.ReadByte();
@@ -265,17 +270,17 @@ namespace Server.MirDatabase
             get
             {
                 Stats tooltipStats = new Stats();
-                tooltipStats[Stat.HP] = Stats[Stat.HP];
-                tooltipStats[Stat.MinAC] = Stats[Stat.MinAC];
-                tooltipStats[Stat.MaxAC] = Stats[Stat.MaxAC];
-                tooltipStats[Stat.MinMAC] = Stats[Stat.MinMAC];
-                tooltipStats[Stat.MaxMAC] = Stats[Stat.MaxMAC];
-                tooltipStats[Stat.MinDC] = Stats[Stat.MinDC];
-                tooltipStats[Stat.MaxDC] = Stats[Stat.MaxDC];
-                tooltipStats[Stat.MinMC] = Stats[Stat.MinMC];
-                tooltipStats[Stat.MaxMC] = Stats[Stat.MaxMC];
-                tooltipStats[Stat.MinSC] = Stats[Stat.MinSC];
-                tooltipStats[Stat.MaxSC] = Stats[Stat.MaxSC];
+                tooltipStats[Stat.HP] = Stats[(int)Stat.HP];
+                tooltipStats[Stat.MinAC] = Stats[(int)Stat.MinAC];
+                tooltipStats[Stat.MaxAC] = Stats[(int)Stat.MaxAC];
+                tooltipStats[Stat.MinMAC] = Stats[(int)Stat.MinMAC];
+                tooltipStats[Stat.MaxMAC] = Stats[(int)Stat.MaxMAC];
+                tooltipStats[Stat.MinDC] = Stats[(int)Stat.MinDC];
+                tooltipStats[Stat.MaxDC] = Stats[(int)Stat.MaxDC];
+                tooltipStats[Stat.MinMC] = Stats[(int)Stat.MinMC];
+                tooltipStats[Stat.MaxMC] = Stats[(int)Stat.MaxMC];
+                tooltipStats[Stat.MinSC] = Stats[(int)Stat.MinSC];
+                tooltipStats[Stat.MaxSC] = Stats[(int)Stat.MaxSC];
 
                 return new ClientMonsterInfo
                 {
@@ -312,7 +317,12 @@ namespace Server.MirDatabase
             writer.Write(ViewRange);
             writer.Write(CoolEye);
 
-            Stats.Save(writer);
+            writer.Write(Stats.Count);
+            foreach (var pair in Stats)
+            {
+                writer.Write((byte)pair.Key);
+                writer.Write(pair.Value);
+            }
 
             writer.Write(Light);
 
