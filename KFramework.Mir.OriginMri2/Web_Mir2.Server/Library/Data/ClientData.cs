@@ -615,18 +615,18 @@ public class QuestTaskTarget
     }
 }
 
-    public class ClientBuff
+    public class ClientBuff // 客户端 Buff 运行态数据
 {
-    public BuffType Type;
-    public string Caster;
-    public bool Visible;
-    public uint ObjectID;
-    public long ExpireTime;
-    public bool Infinite;
-    public Stats Stats;
-    public bool Paused;
+    public BuffType Type; // Buff 类型
+    public string Caster; // 施法者名称
+    public bool Visible; // 是否可见
+    public uint ObjectID; // 来源对象 ID
+    public long ExpireTime; // 到期时间戳
+    public bool Infinite; // 是否永久持续
+    public Stats Stats; // Buff 属性加成
+    public bool Paused; // 是否暂停计时
 
-    public int[] Values;
+    public int[] Values; // Buff 附加参数
 
     public ClientBuff()
     {

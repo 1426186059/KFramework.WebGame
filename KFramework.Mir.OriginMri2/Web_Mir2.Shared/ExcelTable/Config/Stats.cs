@@ -71,7 +71,7 @@ namespace Web_Mir2.Shared
 
         public Stats FromProto(PStats stats)
         {
-            this.mProtoPStats = stats;
+            this.ProtoPStats = stats;
             this.Values.Clear();
             foreach (KeyValuePair<int, int> pair in stats.Values)
             {

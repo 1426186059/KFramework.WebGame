@@ -649,23 +649,26 @@ public class QuestTaskTarget
     }
 }
 
-public class ClientBuff
+public class ClientBuff // 客户端 Buff 运行态数据
 {
-    /// <summary>底层 proto：标量字段代理到它，收包零复制。Stats/Values 类型不同，保留本地字段。</summary>
-    public readonly Web_Mir2.Shared.Protocol.PClientBuff Proto;
+    private readonly Web_Mir2.Shared.Protocol.PClientBuff Proto; // 底层 proto 对象（标量字段代理）
 
-    public BuffType Type { get => (BuffType)Proto.Type; set => Proto.Type = (int)value; }
-    public string Caster { get => Proto.Caster; set => Proto.Caster = value; }
-    public bool Visible { get => Proto.Visible; set => Proto.Visible = value; }
-    public uint ObjectID { get => Proto.ObjectID; set => Proto.ObjectID = value; }
-    public long ExpireTime { get => Proto.ExpireTime; set => Proto.ExpireTime = value; }
-    public bool Infinite { get => Proto.Infinite; set => Proto.Infinite = value; }
-    public bool Paused { get => Proto.Paused; set => Proto.Paused = value; }
+    public BuffType Type { get => (BuffType)Proto.Type; set => Proto.Type = (int)value; } // Buff 类型
+    public string Caster { get => Proto.Caster; set => Proto.Caster = value; } // 施法者名称
+    public bool Visible { get => Proto.Visible; set => Proto.Visible = value; } // 是否可见
+    public uint ObjectID { get => Proto.ObjectID; set => Proto.ObjectID = value; } // 来源对象 ID
+    public long ExpireTime { get => Proto.ExpireTime; set => Proto.ExpireTime = value; } // 到期时间戳
+    public bool Infinite { get => Proto.Infinite; set => Proto.Infinite = value; } // 是否永久持续
+    public bool Paused { get => Proto.Paused; set => Proto.Paused = value; } // 是否暂停计时
 
-    public readonly Stats Stats = new Stats();
-    public int[] Values;
+    public readonly Stats Stats = new Stats(); // Buff 属性加成
+    public readonly int[] Values; // Buff 附加参数
 
-    public ClientBuff() : this(new Web_Mir2.Shared.Protocol.PClientBuff()) { }
+    public ClientBuff()
+    {
+        //现阶段,客户端只用到1个参数,所以直接写死为1,后续如果需要用到多个参数,再改成List<int>
+        Values = new int[1];
+    }
 
     public ClientBuff(Web_Mir2.Shared.Protocol.PClientBuff proto)
     {
