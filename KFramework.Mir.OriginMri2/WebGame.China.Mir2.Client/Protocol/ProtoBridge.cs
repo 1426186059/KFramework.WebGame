@@ -8,16 +8,14 @@ public static class ProtoBridge
     public static Web_Mir2.Shared.Protocol.PStats ToProtoStats(Stats src)
     {
         if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PStats();
+        var m = src.ProtoPStats ?? new Web_Mir2.Shared.Protocol.PStats();
         foreach (var kv in src.Values) m.Values.Add((int)kv.Key, kv.Value);
         return m;
     }
     public static Stats FromProtoStats(Web_Mir2.Shared.Protocol.PStats m)
     {
         if (m == null) return null;
-        var d = new Stats();
-        foreach (var kv in m.Values) d[(Web_Mir2.Shared.Stat)kv.Key] = kv.Value;
-        return d;
+        return new Stats().FromProto(m);
     }
 
     public static Web_Mir2.Shared.Protocol.PAwake ToProtoAwake(Awake src)
@@ -80,10 +78,6 @@ public static class ProtoBridge
         return d;
     }
 
-    public static Web_Mir2.Shared.Protocol.PClientBuff ToProtoClientBuff(ClientBuff src)
-    {
-        return src?.ToProto();
-    }
     public static ClientBuff FromProtoClientBuff(Web_Mir2.Shared.Protocol.PClientBuff m)
     {
         return m == null ? null : new ClientBuff(m);

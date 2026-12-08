@@ -1,8 +1,13 @@
+using System.Text.Json.Serialization;
+using Web_Mir2.Shared.Protocol;
+
 namespace Web_Mir2.Shared
 {
     // 配置表 DTO 共用的属性集合：静态数据本身，不含服务端 Envir/存档逻辑。
     public sealed class Stats : IEquatable<Stats>
     {
+        [JsonIgnore]
+        public PStats ProtoPStats;
         public SortedDictionary<Stat, int> Values { get; set; } = new SortedDictionary<Stat, int>();
 
         public int Count
@@ -64,6 +69,17 @@ namespace Web_Mir2.Shared
             return this;
         }
 
+        public Stats FromProto(PStats stats)
+        {
+            this.mProtoPStats = stats;
+            this.Values.Clear();
+            foreach (KeyValuePair<int, int> pair in stats.Values)
+            {
+                this[(Stat)pair.Key] += pair.Value;
+            }
+
+            return this;
+        }
 
         public void Save(BinaryWriter writer)
         {

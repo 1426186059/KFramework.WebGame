@@ -2,55 +2,55 @@ using Server.MirDatabase;
 
 public class UserItem
 {
-    public ulong UniqueID;
-    public int ItemIndex;
+    public ulong UniqueID; // 物品实例唯一 ID
+    public int ItemIndex; // 物品表 ID
 
-    public ItemInfoRunItem Info;
-    public ushort CurrentDura, MaxDura;
-    public ushort Count = 1,
-        GemCount = 0;
+    public ItemInfoRunItem Info; // 运行时物品配置（ItemInfoRunItem）
+    public ushort CurrentDura; // 当前持久
+    public ushort MaxDura; // 最大持久
+    public ushort Count = 1; // 堆叠数量
+    public ushort GemCount = 0; // 镶嵌宝石数量
 
-    public RefinedValue RefinedValue = RefinedValue.None;
-    public byte RefineAdded = 0;
-    public int RefineSuccessChance = 0;
+    public RefinedValue RefinedValue = RefinedValue.None; // 精炼等级/档位
+    public byte RefineAdded = 0; // 精炼追加属性
+    public int RefineSuccessChance = 0; // 精炼成功几率
 
-    public bool DuraChanged;
-    public int SoulBoundId = -1;
-    public bool Identified = false;
-    public bool Cursed = false;
+    public bool DuraChanged; // 持久是否已变化（需同步）
+    public int SoulBoundId = -1; // 灵魂绑定角色 ID（-1=未绑定）
+    public bool Identified = false; // 是否已鉴定
+    public bool Cursed = false; // 是否已诅咒
 
-    public int WeddingRing = -1;
+    public int WeddingRing = -1; // 情侣戒指配对角色 ID（-1=无）
 
-    public UserItem[] Slots = new UserItem[0];
+    public UserItem[] Slots = new UserItem[0]; // 镶嵌槽物品数组
 
-    public DateTime BuybackExpiryDate;
+    public DateTime BuybackExpiryDate; // 回购到期时间
 
-    public ExpireInfo ExpireInfo;
-    public RentalInformation RentalInformation;
-    public SealedInfo SealedInfo;
+    public ExpireInfo ExpireInfo; // 限时到期信息
+    public RentalInformation RentalInformation; // 租借信息
+    public SealedInfo SealedInfo; // 封印信息
 
-    public bool IsShopItem;
+    public bool IsShopItem; // 是否商店出售物品
 
-    // 原始传奇商店价格（内存字段，不进存档）：0=金币/1=元宝/2=传奇币；Price=最终价格
-    public byte ShopCurrencyType;
-    public uint ShopPrice;
+    public byte ShopCurrencyType; // 商店价格币种：0=金币/1=元宝/2=传奇币
+    public uint ShopPrice; // 商店最终价格
 
-    public Awake Awake = new Awake();
+    public Awake Awake = new Awake(); // 觉醒数据
 
-    public Stats AddedStats;
+    public Stats AddedStats; // 追加属性
 
-    public bool IsAdded
+    public bool IsAdded // 是否带附加属性或镶嵌槽变化
     {
         get { return AddedStats.Count > 0 || Slots.Length > Info.Slots; }
     }
 
 
-    public string FriendlyName
+    public string FriendlyName // 显示名（堆叠时含数量）
     {
         get { return Count > 1 ? string.Format("{0} ({1})", Info.FriendlyName, Count) : Info.FriendlyName; }
     }
 
-    public bool GMMade { get; set; }
+    public bool GMMade { get; set; } // GM 制造标记
 
     public UserItem(ItemInfoRunItem info)
     {
@@ -364,7 +364,7 @@ public class UserItem
         Array.Resize(ref Slots, size ?? Info.Slots);
     }
 
-    public ushort Image
+    public ushort Image // 显示图标 ID（按数量变化）
     {
         get
         {

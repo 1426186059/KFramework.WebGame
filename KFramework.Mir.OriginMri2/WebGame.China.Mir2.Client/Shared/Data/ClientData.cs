@@ -662,63 +662,21 @@ public class ClientBuff
     public bool Infinite { get => Proto.Infinite; set => Proto.Infinite = value; }
     public bool Paused { get => Proto.Paused; set => Proto.Paused = value; }
 
-    public Stats Stats;
+    public readonly Stats Stats = new Stats();
     public int[] Values;
 
     public ClientBuff() : this(new Web_Mir2.Shared.Protocol.PClientBuff()) { }
 
     public ClientBuff(Web_Mir2.Shared.Protocol.PClientBuff proto)
     {
-        Proto = proto ?? new Web_Mir2.Shared.Protocol.PClientBuff();
-        Stats = ProtoBridge.FromProtoStats(Proto.Stats) ?? new Stats();
+        PrintTool.Assert(proto != null, "ClientBuff 构造时 proto 不能为 null。");
+        Proto = proto;
+        Stats.FromProto(Proto.Stats);
         Values = new int[Proto.Values.Count];
-        for (int i = 0; i < Proto.Values.Count; i++) Values[i] = Proto.Values[i];
-    }
-
-    public ClientBuff(BinaryReader reader) : this()
-    {
-        Caster = null;
-
-        Type = (BuffType)reader.ReadInt32();
-        Visible = reader.ReadBoolean();
-        ObjectID = reader.ReadUInt32();
-        ExpireTime = reader.ReadInt64();
-        Infinite = reader.ReadBoolean();
-        Paused = reader.ReadBoolean();
-
-        Stats = new Stats(reader);
-
-        int count = reader.ReadInt32();
-        Values = new int[count];
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < Proto.Values.Count; i++)
         {
-            Values[i] = reader.ReadInt32();
+            Values[i] = Proto.Values[i];
         }
     }
 
-    public Web_Mir2.Shared.Protocol.PClientBuff ToProto()
-    {
-        Proto.Stats = ProtoBridge.ToProtoStats(Stats);
-        Proto.Values.Clear();
-        foreach (var v in Values) Proto.Values.Add(v);
-        return Proto;
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write((int)Type);
-        writer.Write(Visible);
-        writer.Write(ObjectID);
-        writer.Write(ExpireTime);
-        writer.Write(Infinite);
-        writer.Write(Paused);
-
-        Stats.Save(writer);
-
-        writer.Write(Values.Length);
-        for (int i = 0; i < Values.Length; i++)
-        {
-            writer.Write(Values[i]);
-        }
-    }
 }

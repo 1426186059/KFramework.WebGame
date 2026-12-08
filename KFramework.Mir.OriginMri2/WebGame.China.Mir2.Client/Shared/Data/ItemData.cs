@@ -1,66 +1,58 @@
 public class UserItem
 {
-    /// <summary>
-    /// 底层 proto 对象：网络收包时直接持有它，标量字段用属性代理读写，彻底干掉 FromProto/ToProto 的逐字段复制。
-    /// 引用类型（Slots / AddedStats / Awake / ExpireInfo / RentalInformation / SealedInfo）因类型不同仍需转换一次。
-    /// </summary>
-    public readonly Web_Mir2.Shared.Protocol.PUserItem Proto;
+    public readonly Web_Mir2.Shared.Protocol.PUserItem Proto; // 底层 proto 对象（标量字段代理）
 
-    public ulong UniqueID { get => Proto.UniqueID; set => Proto.UniqueID = value; }
-    public int ItemIndex { get => Proto.ItemIndex; set => Proto.ItemIndex = value; }
+    public ulong UniqueID { get => Proto.UniqueID; set => Proto.UniqueID = value; } // 物品实例唯一 ID
+    public int ItemIndex { get => Proto.ItemIndex; set => Proto.ItemIndex = value; } // 物品表 ID
 
-    /// <summary>客户端本地查表得到的物品配置（proto 不传，按 ItemIndex 查表）。</summary>
-    public ItemInfoTable Info;
+    public ItemInfoTable Info; // 本地查表物品配置（proto 不传）
 
-    public ushort CurrentDura { get => (ushort)Proto.CurrentDura; set => Proto.CurrentDura = value; }
-    public ushort MaxDura { get => (ushort)Proto.MaxDura; set => Proto.MaxDura = value; }
-    public ushort Count { get => (ushort)Proto.Count; set => Proto.Count = value; }
+    public ushort CurrentDura { get => (ushort)Proto.CurrentDura; set => Proto.CurrentDura = value; } // 当前持久
+    public ushort MaxDura { get => (ushort)Proto.MaxDura; set => Proto.MaxDura = value; } // 最大持久
+    public ushort Count { get => (ushort)Proto.Count; set => Proto.Count = value; } // 堆叠数量
 
-    /// <summary>宝石数量：proto 无此字段，客户端本地用。</summary>
-    public ushort GemCount = 0;
+    public ushort GemCount = 0; // 宝石数量（proto 不传，仅本地）
 
-    public RefinedValue RefinedValue { get => (RefinedValue)Proto.RefinedValue; set => Proto.RefinedValue = (int)value; }
-    public byte RefineAdded { get => (byte)Proto.RefineAdded; set => Proto.RefineAdded = value; }
-    public int RefineSuccessChance { get => Proto.RefineSuccessChance; set => Proto.RefineSuccessChance = value; }
+    public RefinedValue RefinedValue { get => (RefinedValue)Proto.RefinedValue; set => Proto.RefinedValue = (int)value; } // 精炼等级/档位
+    public byte RefineAdded { get => (byte)Proto.RefineAdded; set => Proto.RefineAdded = value; } // 精炼追加属性
+    public int RefineSuccessChance { get => Proto.RefineSuccessChance; set => Proto.RefineSuccessChance = value; } // 精炼成功几率
 
-    public bool DuraChanged { get => Proto.DuraChanged; set => Proto.DuraChanged = value; }
-    public int SoulBoundId { get => Proto.SoulBoundId; set => Proto.SoulBoundId = value; }
-    public bool Identified { get => Proto.Identified; set => Proto.Identified = value; }
-    public bool Cursed { get => Proto.Cursed; set => Proto.Cursed = value; }
+    public bool DuraChanged { get => Proto.DuraChanged; set => Proto.DuraChanged = value; } // 持久是否已变化（需同步）
+    public int SoulBoundId { get => Proto.SoulBoundId; set => Proto.SoulBoundId = value; } // 灵魂绑定角色 ID（-1=未绑定）
+    public bool Identified { get => Proto.Identified; set => Proto.Identified = value; } // 是否已鉴定
+    public bool Cursed { get => Proto.Cursed; set => Proto.Cursed = value; } // 是否已诅咒
 
-    public int WeddingRing { get => Proto.WeddingRing; set => Proto.WeddingRing = value; }
+    public int WeddingRing { get => Proto.WeddingRing; set => Proto.WeddingRing = value; } // 情侣戒指配对角色 ID（-1=无）
 
-    public UserItem[] Slots;
+    public UserItem[] Slots; // 镶嵌槽物品数组
 
-    public DateTime BuybackExpiryDate
+    public DateTime BuybackExpiryDate // 回购到期时间
     {
         get => DateTime.FromBinary(Proto.BuybackExpiryDate);
         set => Proto.BuybackExpiryDate = value.ToBinary();
     }
 
-    public ExpireInfo ExpireInfo;
-    public RentalInformation RentalInformation;
-    public SealedInfo SealedInfo;
+    public ExpireInfo ExpireInfo; // 限时到期信息
+    public RentalInformation RentalInformation; // 租借信息
+    public SealedInfo SealedInfo; // 封印信息
 
-    public bool IsShopItem { get => Proto.IsShopItem; set => Proto.IsShopItem = value; }
+    public bool IsShopItem { get => Proto.IsShopItem; set => Proto.IsShopItem = value; } // 是否商店出售物品
 
-    // 原始传奇商店价格（NPCGoods 包下发）：0=金币/1=元宝/2=传奇币
-    public byte ShopCurrencyType { get => (byte)Proto.ShopCurrencyType; set => Proto.ShopCurrencyType = value; }
-    public uint ShopPrice { get => Proto.ShopPrice; set => Proto.ShopPrice = value; }
+    public byte ShopCurrencyType { get => (byte)Proto.ShopCurrencyType; set => Proto.ShopCurrencyType = value; } // 商店价格币种：0=金币/1=元宝/2=传奇币
+    public uint ShopPrice { get => Proto.ShopPrice; set => Proto.ShopPrice = value; } // 商店最终价格
 
-    public Awake Awake;
-    public Stats AddedStats;
+    public Awake Awake; // 觉醒数据
+    public Stats AddedStats; // 追加属性
 
-    /// <summary>GM 制造标记：proto 无此字段，客户端本地用。</summary>
-    public bool GMMade { get; set; }
+    public bool GMMade { get; set; } // GM 制造标记
 
-    public bool IsAdded
+    public bool IsAdded // 是否带附加属性或镶嵌槽变化
     {
         get { return AddedStats.Count > 0 || Slots.Length > Info.Slots; }
     }
 
 
-    public string FriendlyName
+    public string FriendlyName // 显示名（堆叠时含数量）
     {
         get { return Count > 1 ? string.Format("{0} ({1})", Info.FriendlyName, Count) : Info.FriendlyName; }
     }
@@ -357,7 +349,7 @@ public class UserItem
         Array.Resize(ref Slots, size ?? Info.Slots);
     }
 
-    public ushort Image
+    public ushort Image // 显示图标 ID（按数量变化）
     {
         get
         {
