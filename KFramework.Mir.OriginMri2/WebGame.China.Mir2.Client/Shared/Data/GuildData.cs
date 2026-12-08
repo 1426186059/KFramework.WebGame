@@ -92,7 +92,9 @@ public class GuildBuffInfo
             var c = val.Value < 0 ? "Decreases" : "Increases";
             StatConfigTable config;
             bool hasConfig = ExcelTableMgr.TryGetStatConfig(val.Key, out config);
-            string name = hasConfig && !string.IsNullOrEmpty(config.Description) ? config.Description : val.Key.ToString();
+            string name = hasConfig && !string.IsNullOrEmpty(config.DisplayName) ? config.DisplayName
+                : hasConfig && !string.IsNullOrEmpty(config.Description) ? config.Description
+                : val.Key.ToString();
             bool percent = val.Key.ToString().Contains("Percent") || (hasConfig && config.Name != null && config.Name.Contains("Percent"));
 
             text += $"{c} {name} by: {val.Value}{(percent ? "%" : "")}.\n";

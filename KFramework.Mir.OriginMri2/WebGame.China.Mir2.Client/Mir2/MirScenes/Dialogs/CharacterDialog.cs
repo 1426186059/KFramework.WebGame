@@ -559,9 +559,8 @@ namespace Client.MirScenes.Dialogs
         }
 
 
-        /// <summary>属性行：名称取自 0config.attribute_score[id].description（上下限合并项用
-        /// CommonUtils.getSpecialAttrName 的全角空格写法），取值取自本服务端 UserObject。
-        /// 对应页游 showDetailAttr() 里 createAttr(description + "  :", value, tips, type) 的一行。</summary>
+        /// <summary>属性行：名称取自 StatConfigTable.json 的 displayName（由 0config.attribute_score 整理），
+        /// 取值取自本服务端 UserObject。对应页游 showDetailAttr() 里 createAttr 的一行。</summary>
         private sealed class AttrRow
         {
             public readonly string Name;
@@ -585,6 +584,16 @@ namespace Client.MirScenes.Dialogs
 
             void Add(string name, Func<UserObject, string> read) => rows.Add(new AttrRow(name, read));
             string Range(UserObject a, Stat min, Stat max) => a.Stats[min] + "﹣" + a.Stats[max];
+            string StatName(Stat stat)
+            {
+                if (ExcelTableMgr.TryGetStatConfig(stat, out var config))
+                {
+                    if (!string.IsNullOrEmpty(config.DisplayName)) return config.DisplayName;
+                    if (!string.IsNullOrEmpty(config.Description)) return config.Description;
+                    if (!string.IsNullOrEmpty(config.Name)) return config.Name;
+                }
+                return stat.ToString();
+            }
 
             // —— 角色资料（RolePop_ztSkin 前 6 项）——
             Add("职　　业", a => ClassName(a.Class));
@@ -595,54 +604,54 @@ namespace Client.MirScenes.Dialogs
             Add("金刚之体", a => "未解锁");
 
             // —— 基础属性（attribute_score.sorting 顺序）——
-            Add("生　　命", a => a.HP + "/" + a.Stats[Stat.HP]);
-            Add("魔法值", a => a.MP + "/" + a.Stats[Stat.MP]);
-            Add("攻　　击", a => Range(a, Stat.MinDC, Stat.MaxDC));
-            Add("防　　御", a => Range(a, Stat.MinAC, Stat.MaxAC));
-            Add("魔　　防", a => Range(a, Stat.MinMAC, Stat.MaxMAC));
-            Add("准　　确", a => "+" + a.Stats[Stat.Accuracy]);
-            Add("敏　　捷", a => "+" + a.Stats[Stat.Agility]);
-            Add("魔　　法", a => Range(a, Stat.MinMC, Stat.MaxMC));
-            Add("道　　术", a => Range(a, Stat.MinSC, Stat.MaxSC));
-            Add("魔法躲避", a => "+" + a.Stats[Stat.MagicResist]);
-            Add("暴击几率", a => a.Stats[Stat.CriticalRate] + "%");
-            Add("暴击伤害", a => a.Stats[Stat.CriticalDamage].ToString());
-            Add("攻击速度", a => a.Stats[Stat.AttackSpeed].ToString());
-            Add("幸　　运", a => a.Stats[Stat.Luck].ToString());
-            Add("神　　圣", a => "+" + a.Stats[Stat.Holy]);
-            Add("冰　　冻", a => "+" + a.Stats[Stat.Freezing]);
-            Add("中毒攻击", a => "+" + a.Stats[Stat.PoisonAttack]);
-            Add("中毒抗性", a => "+" + a.Stats[Stat.PoisonResist]);
-            Add("生命恢复", a => "+" + a.Stats[Stat.HealthRecovery]);
-            Add("魔法恢复", a => "+" + a.Stats[Stat.SpellRecovery]);
-            Add("中毒恢复", a => "+" + a.Stats[Stat.PoisonRecovery]);
-            Add("伤害反弹", a => a.Stats[Stat.Reflect].ToString());
-            Add("强　　壮", a => a.Stats[Stat.Strong].ToString());
+            Add(StatName(Stat.HP), a => a.HP + "/" + a.Stats[Stat.HP]);
+            Add(StatName(Stat.MP), a => a.MP + "/" + a.Stats[Stat.MP]);
+            Add(StatName(Stat.MinDC), a => Range(a, Stat.MinDC, Stat.MaxDC));
+            Add(StatName(Stat.MinAC), a => Range(a, Stat.MinAC, Stat.MaxAC));
+            Add(StatName(Stat.MinMAC), a => Range(a, Stat.MinMAC, Stat.MaxMAC));
+            Add(StatName(Stat.Accuracy), a => "+" + a.Stats[Stat.Accuracy]);
+            Add(StatName(Stat.Agility), a => "+" + a.Stats[Stat.Agility]);
+            Add(StatName(Stat.MinMC), a => Range(a, Stat.MinMC, Stat.MaxMC));
+            Add(StatName(Stat.MinSC), a => Range(a, Stat.MinSC, Stat.MaxSC));
+            Add(StatName(Stat.MagicResist), a => "+" + a.Stats[Stat.MagicResist]);
+            Add(StatName(Stat.CriticalRate), a => a.Stats[Stat.CriticalRate] + "%");
+            Add(StatName(Stat.CriticalDamage), a => a.Stats[Stat.CriticalDamage].ToString());
+            Add(StatName(Stat.AttackSpeed), a => a.Stats[Stat.AttackSpeed].ToString());
+            Add(StatName(Stat.Luck), a => a.Stats[Stat.Luck].ToString());
+            Add(StatName(Stat.Holy), a => "+" + a.Stats[Stat.Holy]);
+            Add(StatName(Stat.Freezing), a => "+" + a.Stats[Stat.Freezing]);
+            Add(StatName(Stat.PoisonAttack), a => "+" + a.Stats[Stat.PoisonAttack]);
+            Add(StatName(Stat.PoisonResist), a => "+" + a.Stats[Stat.PoisonResist]);
+            Add(StatName(Stat.HealthRecovery), a => "+" + a.Stats[Stat.HealthRecovery]);
+            Add(StatName(Stat.SpellRecovery), a => "+" + a.Stats[Stat.SpellRecovery]);
+            Add(StatName(Stat.PoisonRecovery), a => "+" + a.Stats[Stat.PoisonRecovery]);
+            Add(StatName(Stat.Reflect), a => a.Stats[Stat.Reflect].ToString());
+            Add(StatName(Stat.Strong), a => a.Stats[Stat.Strong].ToString());
             Add("经验进度", a => string.Format("{0:0.##%}", a.Experience / (double)a.MaxExperience));
 
             // —— 倍率/加成项：页游属性页同样会列大量加成，靠滚动查看 ——
-            Add("生命加成", a => a.Stats[Stat.HPRatePercent] + "%");
-            Add("魔法加成", a => a.Stats[Stat.MPRatePercent] + "%");
-            Add("攻击加成", a => a.Stats[Stat.MaxDCRatePercent] + "%");
-            Add("防御加成", a => a.Stats[Stat.MaxACRatePercent] + "%");
-            Add("魔防加成", a => a.Stats[Stat.MaxMACRatePercent] + "%");
-            Add("法术加成", a => a.Stats[Stat.MaxMCRatePercent] + "%");
-            Add("道术加成", a => a.Stats[Stat.MaxSCRatePercent] + "%");
-            Add("攻速加成", a => a.Stats[Stat.AttackSpeedRatePercent] + "%");
-            Add("生命汲取", a => a.Stats[Stat.HPDrainRatePercent] + "%");
-            Add("经验倍率", a => a.Stats[Stat.ExpRatePercent] + "%");
-            Add("物品爆率", a => a.Stats[Stat.ItemDropRatePercent] + "%");
-            Add("金币爆率", a => a.Stats[Stat.GoldDropRatePercent] + "%");
-            Add("挖矿倍率", a => a.Stats[Stat.MineRatePercent] + "%");
-            Add("宝石倍率", a => a.Stats[Stat.GemRatePercent] + "%");
-            Add("钓鱼倍率", a => a.Stats[Stat.FishRatePercent] + "%");
-            Add("合成倍率", a => a.Stats[Stat.CraftRatePercent] + "%");
-            Add("技能领悟", a => a.Stats[Stat.SkillGainMultiplier] + "%");
-            Add("攻击附加值", a => a.Stats[Stat.AttackBonus].ToString());
-            Add("伤害减免", a => a.Stats[Stat.DamageReductionPercent] + "%");
-            Add("护盾加成", a => a.Stats[Stat.EnergyShieldPercent] + "%");
-            Add("师徒伤害", a => a.Stats[Stat.MentorDamageRatePercent] + "%");
-            Add("法力惩罚", a => a.Stats[Stat.ManaPenaltyPercent] + "%");
+            Add(StatName(Stat.HPRatePercent), a => a.Stats[Stat.HPRatePercent] + "%");
+            Add(StatName(Stat.MPRatePercent), a => a.Stats[Stat.MPRatePercent] + "%");
+            Add(StatName(Stat.MaxDCRatePercent), a => a.Stats[Stat.MaxDCRatePercent] + "%");
+            Add(StatName(Stat.MaxACRatePercent), a => a.Stats[Stat.MaxACRatePercent] + "%");
+            Add(StatName(Stat.MaxMACRatePercent), a => a.Stats[Stat.MaxMACRatePercent] + "%");
+            Add(StatName(Stat.MaxMCRatePercent), a => a.Stats[Stat.MaxMCRatePercent] + "%");
+            Add(StatName(Stat.MaxSCRatePercent), a => a.Stats[Stat.MaxSCRatePercent] + "%");
+            Add(StatName(Stat.AttackSpeedRatePercent), a => a.Stats[Stat.AttackSpeedRatePercent] + "%");
+            Add(StatName(Stat.HPDrainRatePercent), a => a.Stats[Stat.HPDrainRatePercent] + "%");
+            Add(StatName(Stat.ExpRatePercent), a => a.Stats[Stat.ExpRatePercent] + "%");
+            Add(StatName(Stat.ItemDropRatePercent), a => a.Stats[Stat.ItemDropRatePercent] + "%");
+            Add(StatName(Stat.GoldDropRatePercent), a => a.Stats[Stat.GoldDropRatePercent] + "%");
+            Add(StatName(Stat.MineRatePercent), a => a.Stats[Stat.MineRatePercent] + "%");
+            Add(StatName(Stat.GemRatePercent), a => a.Stats[Stat.GemRatePercent] + "%");
+            Add(StatName(Stat.FishRatePercent), a => a.Stats[Stat.FishRatePercent] + "%");
+            Add(StatName(Stat.CraftRatePercent), a => a.Stats[Stat.CraftRatePercent] + "%");
+            Add(StatName(Stat.SkillGainMultiplier), a => a.Stats[Stat.SkillGainMultiplier] + "%");
+            Add(StatName(Stat.AttackBonus), a => a.Stats[Stat.AttackBonus].ToString());
+            Add(StatName(Stat.DamageReductionPercent), a => a.Stats[Stat.DamageReductionPercent] + "%");
+            Add(StatName(Stat.EnergyShieldPercent), a => a.Stats[Stat.EnergyShieldPercent] + "%");
+            Add(StatName(Stat.MentorDamageRatePercent), a => a.Stats[Stat.MentorDamageRatePercent] + "%");
+            Add(StatName(Stat.ManaPenaltyPercent), a => a.Stats[Stat.ManaPenaltyPercent] + "%");
 
             return rows.ToArray();
         }
