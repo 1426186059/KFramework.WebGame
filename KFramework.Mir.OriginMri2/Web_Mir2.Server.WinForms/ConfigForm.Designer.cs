@@ -640,7 +640,7 @@
             StartGameCheckBox.Name = "StartGameCheckBox";
             StartGameCheckBox.Size = new Size(97, 19);
             StartGameCheckBox.TabIndex = 11;
-            StartGameCheckBox.Text = "世界访问";
+            StartGameCheckBox.Text = "允许进入游戏";
             StartGameCheckBox.UseVisualStyleBackColor = true;
             // 
             // NCharacterCheckBox
