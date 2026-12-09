@@ -482,10 +482,22 @@ void main()
         public static void SetGrayscale(bool value)
         {
             GrayScale = value;
-            _colorEffect = value ? 1 : 0;
+            int colorEffect = value ? 1 : 0;
+            // 状态没变就不递增版本号：否则每个实体 Draw 末尾的“恢复原值”都会让下一笔 BeginSprite 判定
+            // 后效过期 → Batch 重新 Begin + 立即 Flush，等于每个可见实体一次切批/一次 draw call。
+            // 视野里怪物一多（如一堆鸡）帧率就断崖式下跌的根因。
+            if (_colorEffect == colorEffect) return;
+            _colorEffect = colorEffect;
             _effectVersion++;
         }
-        public static void SetOpacity(float opacity) { Opacity = opacity; _opacity = opacity; _effectVersion++; }
+        public static void SetOpacity(float opacity)
+        {
+            // 同上：只在透明度真正变化时才让当前的批失效。
+            if (_opacity == opacity && Opacity == opacity) return;
+            Opacity = opacity;
+            _opacity = opacity;
+            _effectVersion++;
+        }
         public static void SetBlend(bool value, float rate = 1F, BlendMode mode = BlendMode.NORMAL)
         {
             if (value == Blending &&

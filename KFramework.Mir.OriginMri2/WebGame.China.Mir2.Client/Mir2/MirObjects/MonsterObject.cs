@@ -53,6 +53,12 @@ namespace Client.MirObjects
         /// <summary>暴露给调试日志：本怪走 CDN 独立图集时的页游 model 号（服务器 MonsterInfo.Image）。</summary>
         public int OriginModel => _originModel;
 
+        /// <summary>
+        /// 是否要补画独立椭圆阴影（当前只有鸡 model 4160）。由 MapControl 在实体绘制之前统一画一遍：
+        /// 逐只画会与身体纹理交替，每只鸡都要切段/draw call；同纹理集中画则整层只占一段。
+        /// </summary>
+        public bool NeedsIndependentShadow => !Dead && OriginShadowRemover.ShouldDrawChickenEllipse(Mir2ObjectKind.Monster, _originModel);
+
         /// <summary>后台懒预取：把自己当前动作的各方向暖好，转身不跳帧（低优先级，空闲才下）。</summary>
         private static bool _originImageLogged;
         public byte Effect;
@@ -4038,11 +4044,8 @@ namespace Client.MirObjects
                         DrawLocation.X, DrawLocation.Y, effects: fx);
                 }
 
-                // 鸡（model 4160，写死）在 Custom 档额外画独立椭圆阴影：与上面的自定义阴影形成两层叠加；尸体不画。
-                if (OriginShadowRemover.ShouldDrawChickenEllipse(Mir2ObjectKind.Monster, _originModel) && !Dead)
-                {
-                    IndependentShadowTexture.Draw(DrawLocation.X, DrawLocation.Y);
-                }
+                // 鸡（model 4160）的独立椭圆阴影不在这里画：由 MapControl.DrawObjects 在所有实体之前
+                // 按同纹理集中绘制一遍（逐只穿插画会与身体纹理交替，每只鸡都多一次切段）。
 
                 if (Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Monster, _originModel, action, dir,
                                                          FrameIndex, DrawLocation.X, DrawLocation.Y, drawColour, fx))

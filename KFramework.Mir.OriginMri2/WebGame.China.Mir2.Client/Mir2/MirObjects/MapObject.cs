@@ -613,7 +613,11 @@ namespace Client.MirObjects
         // bloodY 默认 78（实体配置可覆盖）。填充按比例裁剪（NorMonsterBloodView: icon.width=220*pct）。
         // 图集来自 BloodFont（default.res.json subkeys：red_blood/yellow_blood/empty_blood）。
         private static int _originBloodRequested;
-        private MirLabel _bloodLabel;
+
+        // 血条数值文本按“文本内容”共享 label：同屏同血量的实体（如一群满血的鸡）共用一张已烘焙纹理，
+        // 否则每个对象各持一个 MirLabel = 各一张 RenderTarget 纹理 = 每个实体多一次切段/draw call。
+        // 与名字标签同一思路（名字按 文本+颜色 共享），这里文本本身就含 当前/最大，无需再比颜色/字体。
+        private static readonly Dictionary<string, MirLabel> _sharedBloodLabels = new Dictionary<string, MirLabel>();
 
         private static void EnsureOriginBloodSheet()
         {
@@ -717,26 +721,34 @@ namespace Client.MirObjects
 
         private void DrawBloodLabel(int centerX, int centerY)
         {
-            string text = GetHealthText(this);
+            MirLabel label = GetSharedBloodLabel(GetHealthText(this));
+            // AutoSize 在 Text 赋值时已算好宽高，直接按真实宽高居中定位。
+            label.Location = new Point(centerX - label.Size.Width / 2, centerY - label.Size.Height / 2);
+            label.Draw();
+        }
 
-            if (_bloodLabel == null)
+        /// <summary>取（或新建）该文本对应的共享血量标签。文本首次出现才烘焙一次纹理，之后同文本复用。</summary>
+        private static MirLabel GetSharedBloodLabel(string text)
+        {
+            if (_sharedBloodLabels.TryGetValue(text, out MirLabel label) && label != null && !label.IsDisposed)
             {
-                _bloodLabel = new MirLabel
-                {
-                    Font = FontConst.F9,
-                    AutoSize = true,
-                    BackColour = CommonColor.Transparent,
-                    ForeColour = CommonColor.White,
-                    OutLine = true,
-                    OutLineColour = CommonColor.Black
-                };
-                _bloodLabel.Disposing += (o, e) => _bloodLabel = null;
-                LabelList.Add(_bloodLabel);
+                return label;
             }
-            // 先给 Text，AutoSize 才会重算 Size，之后才能按真实宽高居中定位。
-            _bloodLabel.Text = text;
-            _bloodLabel.Location = new Point(centerX - _bloodLabel.Size.Width / 2, centerY - _bloodLabel.Size.Height / 2);
-            _bloodLabel.Draw();
+
+            label = new MirLabel
+            {
+                Font = FontConst.F9,
+                AutoSize = true,
+                BackColour = CommonColor.Transparent,
+                ForeColour = CommonColor.White,
+                OutLine = true,
+                OutLineColour = CommonColor.Black,
+                Text = text,
+            };
+            string key = text;
+            label.Disposing += (o, e) => _sharedBloodLabels.Remove(key);
+            _sharedBloodLabels[key] = label;
+            return label;
         }
 
         public void DrawPoison()

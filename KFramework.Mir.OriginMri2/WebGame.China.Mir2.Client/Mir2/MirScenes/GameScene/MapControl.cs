@@ -970,6 +970,10 @@ public sealed partial class MapControl : MirControl
             }
         }
 
+        // 鸡的独立椭圆阴影：在实体之前、同一纹理集中画一遍（整层只切一段）。
+        // 逐只穿插画会与身体纹理交替，30 只鸡就多出 30 次切段 + 30 个 draw call。
+        DrawIndependentShadows();
+
         // 脚底选中环属于“地面层”，必须在实体之前画：本引擎无深度缓冲、纯按提交顺序作画，
         // 若放在实体之后，环的上半部分会盖住 NPC/怪物/玩家的下半身。先画环，后画的实体自然压住它。
         // 跟随“当前选中对象”SelectionTarget，走路/施法期间回落到可攻击对象，保证边走边打时环不丢。
@@ -1043,6 +1047,32 @@ public sealed partial class MapControl : MirControl
         foreach (var ob in Objects.Values)
         {
             ob.DrawHealth();
+        }
+    }
+
+    /// <summary>
+    /// 集中绘制“独立椭圆阴影”（当前只有鸡，见 MonsterObject.NeedsIndependentShadow）。
+    /// 所有阴影同纹理连续提交 → 在同一个批里只占一段；同时保持在身体之下（先于实体绘制）。
+    /// </summary>
+    private void DrawIndependentShadows()
+    {
+        var fs = DXManager.FullScreenSize;
+        const int margin = 100;
+        foreach (var ob in Objects.Values)
+        {
+            if (!(ob is MonsterObject monster) || !monster.NeedsIndependentShadow)
+            {
+                continue;
+            }
+
+            Point p = monster.DrawLocation;
+            // 视口外的实体不画（阴影本身会被裁掉，但白送顶点和段长）。
+            if (p.X < -margin || p.Y < -margin || p.X > fs.Width + margin || p.Y > fs.Height + margin)
+            {
+                continue;
+            }
+
+            IndependentShadowTexture.Draw(p.X, p.Y);
         }
     }
 
