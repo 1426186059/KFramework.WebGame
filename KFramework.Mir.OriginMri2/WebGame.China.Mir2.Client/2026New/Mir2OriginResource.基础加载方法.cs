@@ -44,13 +44,14 @@ public static partial class Mir2OriginResource
         // 用后缀区分缓存键，避免与同一 URL 的普通（不可读）纹理串到同一份。
         string path = Norm(relativePath);
         string key = readable ? path + "#R" : path;
-        var entry = _texCache.GetOrAdd(key, k => new TexEntry
+        // 静态工厂 + 值元组 state：绘制路径每帧取同一纹理时不再 new 闭包 + 委托。
+        var entry = _texCache.GetOrAdd(key, static (k, s) => new TexEntry
         {
             // 预乘由 EngineInitSetting.PremultiplyAlpha 全局控制，这里只决定保留不保留 CPU 副本。
-            Task = LoadTextureAsync(path, priority, readable, missingKey),
+            Task = LoadTextureAsync(s.Path, s.Priority, s.Readable, s.MissingKey),
             LastAccess = Environment.TickCount64,
             RefCount = 0,
-        });
+        }, (Path: path, Priority: priority, Readable: readable, MissingKey: missingKey));
 
         Interlocked.Increment(ref entry.RefCount);
         entry.LastAccess = Environment.TickCount64;

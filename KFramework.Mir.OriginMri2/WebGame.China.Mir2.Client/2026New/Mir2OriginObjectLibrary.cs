@@ -93,6 +93,9 @@ public static class Mir2OriginObjectLibrary
     // 的 AtlasNameKey / Mir2AtlasLibrary._sheetTasks 是同一套思路。
     private static readonly ConcurrentDictionary<string, Task<Mir2AtlasSheet>> _sheets =
         new(StringComparer.OrdinalIgnoreCase);
+    // 物品图标的在途/已完成任务缓存：对齐 _sheets，避免绘制路径每帧新建 LoadItemAsync 状态机。
+    private static readonly ConcurrentDictionary<string, Task<Texture2D>> _itemTasks =
+        new(StringComparer.OrdinalIgnoreCase);
     // 缺失冷却由 Mir2OriginResource 的三个基础取数方法自动记录，上层只查询 IsMissing / 清 ClearMissing。
 
     // 自定义阴影（原版 ShadowMatrix）的常量与颜色：只算一次，避免每角色每帧 Math.Tan / new Color。
@@ -345,7 +348,8 @@ public static class Mir2OriginObjectLibrary
     public static void Request(Mir2ObjectKind kind, int id, int action = ActionStand, int direction = 0, EResLoadPriority priority = EResLoadPriority.Background)
     {
         if (id <= 0) return;
-        var key = CacheKey(kind, id, action, direction);
+        // 物品无动作/方向语义，key 统一用 0 与 GetItemTextureAsync / RecordMissing 对齐，否则缺失冷却不生效。
+        var key = CacheKey(kind, id, kind == Mir2ObjectKind.Item ? 0 : action, direction);
         if (Mir2OriginResource.IsMissing(key)) return;
 
         var device = DXManager.GDevice;
@@ -431,14 +435,15 @@ public static class Mir2OriginObjectLibrary
         }
     }
 
-    /// <summary>取得（或异步加载）一张物品图标纹理。同 iconId 并发只发一次下载。</summary>
+    /// <summary>取得（或异步加载）一张物品图标纹理。同 iconId 并发只发一次下载，结果常驻复用。</summary>
     public static Task<Texture2D> GetItemTextureAsync(int iconId,
                                                       string iconSubDir = "tool", EResLoadPriority priority = EResLoadPriority.User, CancellationToken ct = default)
     {
         var key = CacheKey(Mir2ObjectKind.Item, iconId, 0, 0);
         if (iconId <= 0 || Game.Current.GraphicsDevice == null) return Task.FromResult<Texture2D>(null);
         if (Mir2OriginResource.IsMissing(key)) return Task.FromResult<Texture2D>(null);
-        return LoadItemAsync(key, iconId, iconSubDir, priority);
+        if (_itemTasks.TryGetValue(key, out var cached) && cached != null) return cached;
+        return _itemTasks.GetOrAdd(key, k => LoadItemAsync(k, iconId, iconSubDir, priority));
     }
 
     private static async Task<Texture2D> LoadItemAsync(string key, int iconId, string iconSubDir, EResLoadPriority priority = EResLoadPriority.User)
@@ -455,11 +460,14 @@ public static class Mir2OriginObjectLibrary
                     KFramework.MonoGame.PrintTool.LogError(
                         $"[Mir2ObjectAtlas] 物品图标加载失败(404/不可达) key={key}");
                 }
+                // 失败任务不驻留，TTL 过期后由 GetItemTextureAsync 重新发起。
+                _itemTasks.TryRemove(key, out _);
             }
             return tex;
         }
         catch
         {
+            _itemTasks.TryRemove(key, out _);
             return null;
         }
     }

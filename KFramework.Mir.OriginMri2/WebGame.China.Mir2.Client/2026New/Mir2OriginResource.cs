@@ -58,7 +58,7 @@ public static partial class Mir2OriginResource
     }
 
     // 缺失冷却（IsMissing / RecordMissing / ClearMissing）见 Mir2OriginResource.Missing.cs；
-    // 三个基础取数方法（GetTextAsync / GetTextureAsync / GetDataBytesAsync）见 Mir2OriginResource.Load.cs。
+    // 三个基础取数方法（GetTextAsync / GetTextureAsync / GetDataBytesAsync）见 Mir2OriginResource.基础加载方法.cs。
 
     // ===================== 原始传奇音效 =====================
 
