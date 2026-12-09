@@ -47,11 +47,10 @@ public static partial class Mir2OriginResource
     {
         if (Missing.IsMissing(relativePath)) return NullTextureTask;
         string path = Norm(relativePath);
-        // readable=true 会保留 CPU 像素副本（供图集 alpha 命中检测），内存成本更高且 GetData 可用；
-        // 用后缀区分缓存键，避免与同一 URL 的普通（不可读）纹理串到同一份。
-        string key = readable ? path + "#R" : path;
+        // 缓存键直接用 path，与 TryGetTexture / ReleaseTexture 一致；readable 只决定首次加载是否保留
+        // CPU 副本，命中已有纹理时沿用同一份（由首次加载决定，与 Mir2AtlasLibrary 的共享策略一致）。
         // 静态工厂 + 值元组 state：绘制路径每帧取同一纹理时不再 new 闭包 + 委托。
-        var entry = _texCache.GetOrAdd(key, static (k, s) => new TexEntry
+        var entry = _texCache.GetOrAdd(path, static (k, s) => new TexEntry
         {
             // 预乘由 EngineInitSetting.PremultiplyAlpha 全局控制，这里只决定保留不保留 CPU 副本。
             Task = LoadTextureAsync(s.RelativePath, s.Priority, s.Readable),
