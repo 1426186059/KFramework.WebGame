@@ -93,17 +93,7 @@ public static class Mir2OriginObjectLibrary
     // 的 AtlasNameKey / Mir2AtlasLibrary._sheetTasks 是同一套思路。
     private static readonly ConcurrentDictionary<string, Task<Mir2AtlasSheet>> _sheets =
         new(StringComparer.OrdinalIgnoreCase);
-    // 缺失缓存：确认「加载失败」的资源 key → 失败时间戳（自愈，不再永久硬停）。
-    // 设计动机：原先是“永久黑名单”，一次瞬时失败（如连接池被 404 刷屏占满导致 action12 死亡帧超时）
-    // 就会把该动画永久拉黑、永不恢复，表现为“杀几只后死亡动画没了 / 待机切不出来”。
-    // 现改为带 TTL 的软黑名单：过期后自动重试。真缺失的资源也只每隔 MissingTtlMs 才重试一次，
-    // 不会每帧刷屏（注释里担心的“占满单域名/拖垮 CDN”靠 TTL 节流即可，无需永久屏蔽）。
-    private const long MissingTtlMs = 60_000;
-    private static readonly ConcurrentDictionary<string, long> _missing =
-        new(StringComparer.OrdinalIgnoreCase);
-    // 已打印过“加载失败”的 key，避免每帧刷日志。
-    private static readonly ConcurrentDictionary<string, byte> _loggedMissing =
-        new(StringComparer.OrdinalIgnoreCase);
+    // 缺失冷却由 Mir2OriginResource 的三个基础取数方法自动记录，上层只查询 IsMissing / 清 ClearMissing。
 
     // 自定义阴影（原版 ShadowMatrix）的常量与颜色：只算一次，避免每角色每帧 Math.Tan / new Color。
     private static readonly float ShadowShear = (float)Math.Tan(-30.0 / 180.0 * Math.PI); // 原 -20°≈-0.364，加大倾斜到 -30°≈-0.577
@@ -182,9 +172,8 @@ public static class Mir2OriginObjectLibrary
                 _versionTable = table;
                 _versionsReady = true;
                 // 版本表就绪后，清掉此前因“缺版本段而 404 被锁”的缺失标记（如 1827/1910 这类带版本目录的模型），
-                // 让它们立即用带版本段的 URL 重试；否则会被 _missing 锁 MissingTtlMs，期间一直不可见。
-                _missing.Clear();
-                _loggedMissing.Clear();
+                // 让它们立即用带版本段的 URL 重试；否则会被缺失冷却锁住 Mir2OriginResource.MissingTtlMs，期间一直不可见。
+                Mir2OriginResource.ClearMissing();
                 string v1827 = GetVersion("model/1827");
                 string v1910 = GetVersion("model/1910");
                 KFramework.MonoGame.PrintTool.LogError(
@@ -351,13 +340,13 @@ public static class Mir2OriginObjectLibrary
 
     /// <summary>
     /// 发起异步预取，不等待结果。绘制路径每帧调用本方法是安全的：命中缓存/在途任务直接返回，
-    /// 已确认 404 的资源进 _missing 不再重试（避免每帧 404 风暴）。
+    /// 已确认 404 的资源进资源层缺失冷却不再重试（避免每帧 404 风暴）。
     /// </summary>
     public static void Request(Mir2ObjectKind kind, int id, int action = ActionStand, int direction = 0, EResLoadPriority priority = EResLoadPriority.Background)
     {
         if (id <= 0) return;
         var key = CacheKey(kind, id, action, direction);
-        if (IsMissing(key)) return;
+        if (Mir2OriginResource.IsMissing(key)) return;
 
         var device = DXManager.GDevice;
         if (device == null) return;
@@ -376,7 +365,7 @@ public static class Mir2OriginObjectLibrary
             return Task.FromResult<Mir2AtlasSheet>(null);
 
         var key = CacheKey(kind, id, action, direction);
-        if (IsMissing(key)) return Task.FromResult<Mir2AtlasSheet>(null);
+        if (Mir2OriginResource.IsMissing(key)) return Task.FromResult<Mir2AtlasSheet>(null);
         if (_sheets.TryGetValue(key, out var cached) && cached != null) return cached;
 
         return _sheets.GetOrAdd(key, k => LoadSheetAsync(k, id, action, direction, priority));
@@ -397,16 +386,16 @@ public static class Mir2OriginObjectLibrary
             // 仅当阴影方案需要清除烘焙阴影点时才以可读方式加载（OriginShadowRemover 要 GetData 读回像素）；
             // Normal 档不读像素，无需 CPU 副本。判断统一在 MirTextureSettings.ShouldUseReadable。
             tex = await Mir2OriginResource.GetTextureAsync(pngPath, priority, CancellationToken.None,
-                readable: MirTextureSettings.ShouldUseReadable(MirTextureReadableUsage.ModelFrame));
+                readable: MirTextureSettings.ShouldUseReadable(MirTextureReadableUsage.ModelFrame),
+                missingKey: key);
             if (tex == null)
             {
-                if (!_loggedMissing.ContainsKey(key))
+                if (Mir2OriginResource.ShouldLogMissing(key))
                 {
-                    _loggedMissing[key] = 1;
                     KFramework.MonoGame.PrintTool.LogError(
                         $"[Mir2ObjectAtlas] 模型图集加载失败(404/不可达) key={key} url={Mir2OriginResource.ImageBaseUrl}/{pngPath}");
                 }
-                RecordFailure(key);
+                _sheets.TryRemove(key, out _);
                 return null;
             }
 
@@ -437,7 +426,7 @@ public static class Mir2OriginObjectLibrary
         {
             KFramework.MonoGame.PrintTool.LogError(
                 $"[Mir2ObjectAtlas] 图集加载失败 key={key} action={ActionName(action)} png={pngPath} jsonLen=-1 tex={tex?.Width}x{tex?.Height}\n{ex}");
-            RecordFailure(key);
+            _sheets.TryRemove(key, out _);
             return null;
         }
     }
@@ -448,7 +437,7 @@ public static class Mir2OriginObjectLibrary
     {
         var key = CacheKey(Mir2ObjectKind.Item, iconId, 0, 0);
         if (iconId <= 0 || Game.Current.GraphicsDevice == null) return Task.FromResult<Texture2D>(null);
-        if (IsMissing(key)) return Task.FromResult<Texture2D>(null);
+        if (Mir2OriginResource.IsMissing(key)) return Task.FromResult<Texture2D>(null);
         return LoadItemAsync(key, iconId, iconSubDir, priority);
     }
 
@@ -457,51 +446,29 @@ public static class Mir2OriginObjectLibrary
         try
         {
             if (!_versionsReady) await InitializeAsync(CancellationToken.None);
-            var tex = await Mir2OriginResource.GetTextureAsync(ItemIconPath(iconId, iconSubDir), priority, CancellationToken.None);
+            var tex = await Mir2OriginResource.GetTextureAsync(ItemIconPath(iconId, iconSubDir), priority,
+                CancellationToken.None, missingKey: key);
             if (tex == null)
             {
-                if (!_loggedMissing.ContainsKey(key))
+                if (Mir2OriginResource.ShouldLogMissing(key))
                 {
-                    _loggedMissing[key] = 1;
                     KFramework.MonoGame.PrintTool.LogError(
                         $"[Mir2ObjectAtlas] 物品图标加载失败(404/不可达) key={key}");
                 }
-                RecordFailure(key);
             }
             return tex;
         }
         catch
         {
-            RecordFailure(key);
             return null;
         }
-    }
-
-    /// <summary>判定某 key 是否处于「缺失冷却」中（失败未超过 TTL 才视为缺失，过期自动重试）。</summary>
-    private static bool IsMissing(string key)
-    {
-        if (_missing.TryGetValue(key, out long ts))
-            return (Environment.TickCount64 - ts) < MissingTtlMs;
-        return false;
-    }
-
-    /// <summary>记录一次「加载失败」：写入失败时间戳（带 TTL 的自愈黑名单，过期后自动重试）。
-    /// 本层不做立即重试——重试已由 浏览器原生层 / ContentManager.LoadCacheOrDownloadAsync /
-    /// BrowserResource(内置 3 次退避) / 上层 Draw 每帧重请求 全部兜底；这里只是更底层重试耗尽后
-    /// 的短时冷却，避免每帧对真缺失(真 404/不可达)资源刷屏、拖垮 CDN，同时让瞬时失败(超时/连接池占满)
-    /// 能在 TTL 后自动恢复，不再把动画永久拉黑。
-    /// 日志去重由各调用点用 _loggedMissing 控制，避免重复刷屏。</summary>
-    private static void RecordFailure(string key)
-    {
-        _missing[key] = Environment.TickCount64;
-        _sheets.TryRemove(key, out _);
     }
 
     // ===================== 预加载（对齐原始 ActionLoader 急/懒双队列）=====================
 
     /// <summary>预载某模型所有登记动作 × 所需方向（自己=急队列，出场/换装即齐，不等待绘制）。
     /// 方向数按 modelInfo.totaldir（1→仅 NONE(4)；5→0..4；其余→0..7）；模型不在内嵌表时兜底预载常见动作 0..7。
-    /// 仅发起异步请求（命中缓存/在途任务直接返回），不阻塞；缺失帧由 _missing 缓存，不会重复请求。</summary>
+    /// 仅发起异步请求（命中缓存/在途任务直接返回），不阻塞；缺失帧由资源层缺失冷却缓存，不会重复请求。</summary>
     public static void PreLoadModel(Mir2ObjectKind kind, int id, EResLoadPriority priority = EResLoadPriority.User)
     {
         if (id <= 0) return;
@@ -519,7 +486,7 @@ public static class Mir2OriginObjectLibrary
             // 兜底预载官方 11 个动作号里各模型最常见的：1站 2走 3跑 4普攻 5技能攻 10死亡。
             // 12 是早期误把"死亡=12"时留下的（JS 无语义、仅 482 模型有），保留只为兼容个别特效模型。
             // 21/23/24/25/26/27/98/99 是挖矿 / 预览 / 特效 / 单次占位专用，不能整批预载（多数模型 404），
-            // 否则会占满浏览器到 CDN 的单域名并发连接，死亡帧在死亡瞬间拉取超时会被 _missing 拉黑。
+            // 否则会占满浏览器到 CDN 的单域名并发连接，死亡帧在死亡瞬间拉取超时会被缺失冷却拉黑。
             foreach (var a in new[] { 1, 2, 3, 4, 5, 10, 12 })
                 for (int d = 0; d <= 7; d++) Request(kind, id, a, d, priority);
         }
@@ -544,17 +511,17 @@ public static class Mir2OriginObjectLibrary
         _ = GetItemTextureAsync(iconId, iconSubDir, priority: EResLoadPriority.Background);
     }
 
-    /// <summary>该资源当前是否缺失（瞬时缺失在 TTL 内 true；永久缺失永远 true；超时/未缺失 false）。</summary>
+    /// <summary>该资源当前是否处于缺失冷却（失败后 TTL 内 true，过期放行重试）；状态由资源层维护。</summary>
     public static bool IsMissing(Mir2ObjectKind kind, int id, int action = ActionStand, int direction = 0)
     {
-        return IsMissing(CacheKey(kind, id, action, direction));
+        return Mir2OriginResource.IsMissing(CacheKey(kind, id, action, direction));
     }
 
     /// <summary>该 (kind,id,action,dir) 图集是否仍在异步加载中（尚未成功、也未确认缺失）。</summary>
     public static bool IsPending(Mir2ObjectKind kind, int id, int action = ActionStand, int direction = 0)
     {
         var key = CacheKey(kind, id, action, direction);
-        if (IsMissing(key)) return false;
+        if (Mir2OriginResource.IsMissing(key)) return false;
         if (_sheets.TryGetValue(key, out var t) && t != null && !t.IsCompletedSuccessfully) return true;
         return false;
     }
@@ -571,7 +538,7 @@ public static class Mir2OriginObjectLibrary
     {
         sprite = null;
         var key = CacheKey(kind, id, action, direction);
-        if (IsMissing(key)) return false;
+        if (Mir2OriginResource.IsMissing(key)) return false;
 
         if (kind == Mir2ObjectKind.Item)
         {
@@ -641,7 +608,7 @@ public static class Mir2OriginObjectLibrary
             var key8 = CacheKey(kind, id, action, rawDir);
             bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
                         && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
-            if (has8 || !IsMissing(key8))
+            if (has8 || !Mir2OriginResource.IsMissing(key8))
             {
                 loadDir = rawDir;
                 flip = false;
@@ -652,12 +619,12 @@ public static class Mir2OriginObjectLibrary
         var key = CacheKey(kind, id, action, loadDir);
         // 约 2/3 模型没有 action=3（跑）图集：确认 404 后回落到走，否则这些角色一跑就整个不绘制。
         // 不能用内嵌 modelInfo 判断（9027 等玩家模型不在表里但 CDN 上确实有 3），只认实际加载结果。
-        if (action == ActionRun && IsMissing(key))
+        if (action == ActionRun && Mir2OriginResource.IsMissing(key))
         {
             action = ActionWalk;
             key = CacheKey(kind, id, action, loadDir);
         }
-        if (IsMissing(key)) return false;
+        if (Mir2OriginResource.IsMissing(key)) return false;
 
         if (kind == Mir2ObjectKind.Item)
             return DrawSpriteAt(kind, id, action, loadDir, frameIndex, screenX, screenY, colour, drawEffects);
@@ -735,10 +702,10 @@ public static class Mir2OriginObjectLibrary
             var key8 = CacheKey(kind, model, action, rawDir);
             bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
                         && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
-            if (has8 || !IsMissing(key8)) { loadDir = rawDir; flip = false; }
+            if (has8 || !Mir2OriginResource.IsMissing(key8)) { loadDir = rawDir; flip = false; }
         }
         var key = CacheKey(kind, model, action, loadDir);
-        if (IsMissing(key)) return false;
+        if (Mir2OriginResource.IsMissing(key)) return false;
         if (!_sheets.TryGetValue(key, out var st) || st == null || !st.IsCompletedSuccessfully) { Request(kind, model, action, loadDir, EResLoadPriority.Visible); return false; }
         var sheet = st.Result;
         if (sheet == null || sheet.Frames == null || sheet.Frames.Count == 0) return false;
@@ -861,17 +828,17 @@ public static class Mir2OriginObjectLibrary
             bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
                         && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
             if (has8) { loadDir = rawDir; flip = false; }
-            else if (!IsMissing(key8)) { loadDir = rawDir; flip = false; }
+            else if (!Mir2OriginResource.IsMissing(key8)) { loadDir = rawDir; flip = false; }
         }
 
         var key = CacheKey(kind, id, action, loadDir);
         // 与 DrawAnchored 保持一致：没有跑图集的模型回落到走。
-        if (action == ActionRun && IsMissing(key))
+        if (action == ActionRun && Mir2OriginResource.IsMissing(key))
         {
             action = ActionWalk;
             key = CacheKey(kind, id, action, loadDir);
         }
-        if (IsMissing(key)) return false;
+        if (Mir2OriginResource.IsMissing(key)) return false;
         if (!_sheets.TryGetValue(key, out var st) || st == null || !st.IsCompletedSuccessfully) return false;
         var sheet = st.Result;
         if (sheet == null || sheet.Frames == null || sheet.Frames.Count == 0) return false;

@@ -1,7 +1,7 @@
 using KFramework.MonoGame;
 using System.Collections.Concurrent;
 
-public static class Mir2OriginResource
+public static partial class Mir2OriginResource
 {
     public const string CdnBase = "https://cdn.yscq-wy.yscq.com/fugu_20201203";
     public const string ResourceVersion = "1.0.2";   // 瓦片 ?ver=
@@ -20,10 +20,6 @@ public static class Mir2OriginResource
     // 两个 URL 实际始终相等（Configure 全仓从未分开传过），合一个省一个 HttpClient 连接池。
     private static ContentManager _content = new ContentManager("", CdnBase);
     private static readonly Caching Cache = Caching.Open("Mir2Origin.Cache");
-
-    // —— 文本（string）取数：GetTextAsync 直接委托底层 LoadTextAsync（Cache 做 HTTP 级去重/驻留），
-    // 不另设 string 字典缓存——图集/配置/地图等消费方各自已缓存解析结果（_sheets/_config/_entries/...），
-    // 首次加载后不会重复取，故源 json 字符串无需在此层冗余驻留。
 
     // —— 解码后 Texture2D 的内存缓存（key = 规范化相对路径/URL）——
     // 这是原始传奇 RES.host（root+name → 解码 Texture/SpriteSheet）在我们工程里的对应层：所有远程图
@@ -61,19 +57,8 @@ public static class Mir2OriginResource
         return BrowserResource.NormalizePath(p);
     }
 
-    // ===================== 通用取文本 =====================
-    /// <summary>按相对路径取文本（UTF-8 解码）。直接委托底层 LoadTextAsync（Cache 做 HTTP 级去重/驻留），
-    /// 不另设 string 字典缓存——图集/配置/地图等消费方各自已缓存解析结果，首次加载后不会重复取。</summary>
-    public static Task<string> GetTextAsync(string relativePath, EResLoadPriority priority = EResLoadPriority.Background, CancellationToken ct = default)
-    {
-        string key = Norm(relativePath);
-        return _content.LoadTextAsync(key, Cache, (int)priority, ct);
-    }
-    /// <summary>便捷重载：直接以 ct 作为第二参数。</summary>
-    public static Task<string> GetTextAsync(string relativePath, CancellationToken ct)
-    {
-        return GetTextAsync(relativePath, EResLoadPriority.Background, ct);
-    }
+    // 缺失冷却（IsMissing / RecordMissing / ClearMissing）见 Mir2OriginResource.Missing.cs；
+    // 三个基础取数方法（GetTextAsync / GetTextureAsync / GetDataBytesAsync）见 Mir2OriginResource.Load.cs。
 
     // ===================== 原始传奇音效 =====================
 
@@ -105,42 +90,8 @@ public static class Mir2OriginResource
         }
     }
 
-    /// <summary>按相对路径取纹理（浏览器原生解码 jpg/png → RGBA Texture2D）。
-    /// 走 _texCache：同一 URL 只在首次下载+解码，之后 GetOrAdd 复用同一份，所有调用方共享；
-    /// 引用计数 +1（上层不再需要时调 ReleaseTexture）；超预算且引用归零的纹理由 TrimTextureCache 释放。</summary>
-    public static Task<Texture2D> GetTextureAsync(string relativePath, EResLoadPriority priority = EResLoadPriority.Background, CancellationToken ct = default, bool readable = false)
-    {
-        // readable=true 会保留 CPU 像素副本（供图集 alpha 命中检测），内存成本更高且 GetData 可用；
-        // 用后缀区分缓存键，避免与同一 URL 的普通（不可读）纹理串到同一份。
-        string path = Norm(relativePath);
-        string key = readable ? path + "#R" : path;
-        var entry = _texCache.GetOrAdd(key, k => new TexEntry
-        {
-            // 预乘由 EngineInitSetting.PremultiplyAlpha 全局控制，这里只决定保留不保留 CPU 副本。
-            Task = _content.LoadTexture2DAsync(path, Cache, (int)priority,
-                readable ? MirTextureSettings.Readable : MirTextureSettings.Default),
-            LastAccess = Environment.TickCount64,
-            RefCount = 0,
-        });
-
-        Interlocked.Increment(ref entry.RefCount);
-        entry.LastAccess = Environment.TickCount64;
-        TrimTextureCache();
-
-        if (ct.CanBeCanceled)
-        {
-            return AwaitWithCancellation(entry.Task, ct);
-        }
-        return entry.Task;
-    }
-
-    private static async Task<Texture2D> AwaitWithCancellation(Task<Texture2D> task, CancellationToken ct)
-    {
-        return await task.WaitAsync(ct).ConfigureAwait(false);
-    }
-
     /// <summary>同步取出已就绪的纹理（不触发下载）。供绘制路径判断「图下来了没」（物品图标等）。
-    /// 只读取 _texCache 的完成态；是否该（重新）拉取由上层（IsMissing 冷却）决定。</summary>
+    /// 只读取 _texCache 的完成态；是否该（重新）拉取由本层缺失冷却 IsMissing 决定，失败由基础取数方法自动记录。</summary>
     public static bool TryGetTexture(string relativePath, out Texture2D tex)
     {
         tex = null;
@@ -193,17 +144,6 @@ public static class Mir2OriginResource
             if (!_texCache.TryRemove(kv.Key, out var entry)) continue;
             if (entry.Task != null && entry.Task.IsCompletedSuccessfully) entry.Task.Result?.Dispose();
         }
-    }
-
-    /// <summary>逻辑地图数据等：按相对路径取字节流（数据服务器根，非图片 CDN）。</summary>
-    public static Task<byte[]> GetDataBytesAsync(string relativePath, EResLoadPriority priority = EResLoadPriority.Map, CancellationToken ct = default)
-    {
-        return _content.LoadBytesAsync(Norm(relativePath), Cache, (int)priority, ct);
-    }
-    /// <summary>便捷重载：直接以 ct 作为第二参数。</summary>
-    public static Task<byte[]> GetDataBytesAsync(string relativePath, CancellationToken ct)
-    {
-        return GetDataBytesAsync(relativePath, EResLoadPriority.Map, ct);
     }
 
     // ===================== ResUrl 映射（与线上 main.min.js 对齐）=====================
