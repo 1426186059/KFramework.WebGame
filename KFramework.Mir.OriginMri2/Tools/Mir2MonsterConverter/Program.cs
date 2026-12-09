@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -11,6 +11,11 @@ public sealed class MonsterInfoOut
 {
     public int Index;
     public string Name = "";
+
+    // 原始传奇 monster.type：1=普通怪（原版不显示名字），其余为精英/首领等。
+    // 名字颜色不搬进配置表，由客户端按 type + 名字前缀自行还原原版配色。
+    public int Type;
+
     public ushort Image;
     public byte AI, Effect, ViewRange = 7, CoolEye;
     public ushort Level;
@@ -142,6 +147,7 @@ public static class Program
             if (string.IsNullOrWhiteSpace(name)) noName++;
 
             var outM = new MonsterInfoOut { Index = id, Name = name };
+            outM.Type = (int)(GetLong(m, "type") ?? 0);
 
             long model = GetLong(m, "model") ?? 0;
             if (model > ushort.MaxValue) { imageClamped++; model = ushort.MaxValue; }
@@ -261,6 +267,8 @@ public static class Program
             w.WriteLine("【一、字段映射】");
             w.WriteLine("  Index     <- monster.id（原始传奇怪物索引体系，与旧 570 条完全不同）");
             w.WriteLine("  Name      <- monster.name");
+            w.WriteLine("  Type      <- monster.type（1=普通怪，4=精英/首领/大Boss，3=世界BOSS…）");
+            w.WriteLine("  名字颜色   client 按 type + 名字前缀自行还原原版配色，monster.color 不进配置表");
             w.WriteLine("  Image     <- monster.model（clamp 到 ushort，客户端外观体系需另行接原始资源）");
             w.WriteLine("  Level     <- monster.level");
             w.WriteLine("  IsBoss    <- 有效 monster.bossDrop 非空（已排除测试展示包）");

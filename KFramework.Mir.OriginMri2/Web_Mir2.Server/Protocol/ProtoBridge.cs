@@ -242,7 +242,6 @@ public static class ProtoBridge
         m.BigMap = src.BigMap;
         m.Title = src.Title;
         m.Movements.AddRange(src.Movements.Select(x => ProtoBridge.ToProtoClientMovementInfo(x)).ToList());
-        m.NPCs.AddRange(src.NPCs.Select(x => ProtoBridge.ToProtoClientNPCInfo(x)).ToList());
         return m;
     }
     public static ClientMapInfo FromProtoClientMapInfo(Web_Mir2.Shared.Protocol.PClientMapInfo m)
@@ -254,7 +253,6 @@ public static class ProtoBridge
         d.BigMap = m.BigMap;
         d.Title = m.Title;
         d.Movements = m.Movements.Select(x => ProtoBridge.FromProtoClientMovementInfo(x)).ToList();
-        d.NPCs = m.NPCs.Select(x => ProtoBridge.FromProtoClientNPCInfo(x)).ToList();
         return d;
     }
 
@@ -279,50 +277,12 @@ public static class ProtoBridge
         return d;
     }
 
-    public static Web_Mir2.Shared.Protocol.PClientNPCInfo ToProtoClientNPCInfo(ClientNPCInfo src)
-    {
-        if (src == null) return null;
-        var m = new Web_Mir2.Shared.Protocol.PClientNPCInfo();
-        m.ObjectID = src.ObjectID;
-        m.Icon = src.Icon;
-        m.Index = src.Index;
-        m.FileName = src.FileName;
-        m.Name = src.Name;
-        m.MapIndex = src.MapIndex;
-        m.Location = new Web_Mir2.Shared.Protocol.Point { X = src.Location.X, Y = src.Location.Y };
-        m.Rate = ((int)src.Rate);
-        m.Image = ((int)src.Image);
-        m.ShowOnBigMap = src.ShowOnBigMap;
-        m.BigMapIcon = src.BigMapIcon;
-        m.CanTeleportTo = src.CanTeleportTo;
-        return m;
-    }
-    public static ClientNPCInfo FromProtoClientNPCInfo(Web_Mir2.Shared.Protocol.PClientNPCInfo m)
-    {
-        if (m == null) return null;
-        var d = new ClientNPCInfo();
-        d.ObjectID = m.ObjectID;
-        d.Icon = m.Icon;
-        d.Index = m.Index;
-        d.FileName = m.FileName;
-        d.Name = m.Name;
-        d.MapIndex = m.MapIndex;
-        d.Location = new Point(m.Location.X, m.Location.Y);
-        d.Rate = ((ushort)m.Rate);
-        d.Image = ((ushort)m.Image);
-        d.ShowOnBigMap = m.ShowOnBigMap;
-        d.BigMapIcon = m.BigMapIcon;
-        d.CanTeleportTo = m.CanTeleportTo;
-        return d;
-    }
-
-
     public static Web_Mir2.Shared.Protocol.PClientQuestProgress ToProtoClientQuestProgress(ClientQuestProgress src)
     {
         if (src == null) return null;
         var m = new Web_Mir2.Shared.Protocol.PClientQuestProgress();
         m.Id = src.Id;
-        m.QuestIndex = src.QuestInfoTable != null ? src.QuestInfoTable.Index : src.Id;
+        m.TableID = src.QuestInfoTable != null ? src.QuestInfoTable.Index : src.Id;
         m.TaskList.AddRange(src.TaskList.Select(x => x).ToList());
         m.Taken = src.Taken;
         m.Completed = src.Completed;
@@ -549,7 +509,7 @@ public static class ProtoBridge
         m.MapIndex = src.MapIndex;
         m.X = src.X;
         m.Y = src.Y;
-        m.MonsterIndex = src.MonsterIndex;
+        m.TableID = src.MonsterIndex;
         return m;
     }
     public static QuestTaskTarget FromProtoQuestTaskTarget(Web_Mir2.Shared.Protocol.PQuestTaskTarget m)
@@ -561,7 +521,7 @@ public static class ProtoBridge
         d.MapIndex = m.MapIndex;
         d.X = m.X;
         d.Y = m.Y;
-        d.MonsterIndex = m.MonsterIndex;
+        d.MonsterIndex = m.TableID;
         return d;
     }
 
@@ -633,7 +593,7 @@ public static class ProtoBridge
         if (src == null) return null;
         var m = new Web_Mir2.Shared.Protocol.PUserItem();
         m.UniqueID = src.UniqueID;
-        m.ItemIndex = src.ItemIndex;
+        m.TableID = src.ItemIndex;
         m.CurrentDura = ((int)src.CurrentDura);
         m.MaxDura = ((int)src.MaxDura);
         m.Count = ((int)src.Count);
@@ -666,7 +626,7 @@ public static class ProtoBridge
         if (m == null) return null;
         var d = (UserItem)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(UserItem));
         d.UniqueID = m.UniqueID;
-        d.ItemIndex = m.ItemIndex;
+        d.ItemIndex = m.TableID;
         d.CurrentDura = ((ushort)m.CurrentDura);
         d.MaxDura = ((ushort)m.MaxDura);
         d.Count = ((ushort)m.Count);

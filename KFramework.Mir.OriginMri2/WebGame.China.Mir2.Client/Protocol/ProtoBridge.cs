@@ -88,7 +88,6 @@ public static class ProtoBridge
         d.BigMap = m.BigMap;
         d.Title = m.Title;
         d.Movements = m.Movements.Select(x => ProtoBridge.FromProtoClientMovementInfo(x)).ToList();
-        d.NPCs = m.NPCs.Select(x => ProtoBridge.FromProtoClientNPCInfoRunItem(x)).ToList();
         return d;
     }
     
@@ -103,11 +102,6 @@ public static class ProtoBridge
         return d;
     }
 
-    public static ClientNPCInfoRunItem FromProtoClientNPCInfoRunItem(Web_Mir2.Shared.Protocol.PClientNPCInfo m)
-    {
-        return null; // client builds RunItem from local table via GameScene.GetXxxInfo
-    }
-    
     public static ClientRecipeInfo FromProtoClientRecipeInfo(Web_Mir2.Shared.Protocol.PClientRecipeInfo m)
     {
         if (m == null) return null;
@@ -231,7 +225,7 @@ public static class ProtoBridge
         d.MapIndex = m.MapIndex;
         d.X = m.X;
         d.Y = m.Y;
-        d.MonsterIndex = m.MonsterIndex;
+        d.MonsterIndex = m.TableID;
         return d;
     }
     

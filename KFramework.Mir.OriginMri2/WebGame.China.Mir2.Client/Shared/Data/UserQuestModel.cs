@@ -73,8 +73,8 @@ public sealed class UserQuestModel : IEnumerable<PClientQuestProgress>
     /// </summary>
     public static ClientQuestInfoRunItem GetQuestInfo(PClientQuestProgress quest)
     {
-        if (quest == null || quest.QuestIndex <= 0) return null;
-        return GetQuestInfo(quest.QuestIndex);
+        if (quest == null || quest.TableID <= 0) return null;
+        return GetQuestInfo(quest.TableID);
     }
 
     /// <summary>按任务表 ID 直接查 ExcelTableMgr。</summary>

@@ -92,9 +92,8 @@ namespace Client.MirScenes
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob) && ob is NPCObject npc && ob.Race == ObjectType.Merchant)
             {
-                npc.Image = (ushort)(p.Image);
+                // 模型号是本地 NPCIcon.json 配置数据，不随包下发；这里只同步运行期染色（攻城旗帜色）。
                 npc.Colour = KFramework.MonoGame.Color.FromArgb(p.Colour);
-                npc.LoadLibrary();
             }
         }
 
@@ -319,7 +318,7 @@ namespace Client.MirScenes
             NPCTime = 0;
             for (int i = 0; i < p.List.Count; i++)
             {
-                ProtoBridge.FromProtoUserItem(p.List[i]).Info = GetItemInfo(p.List[i].ItemIndex);
+                ProtoBridge.FromProtoUserItem(p.List[i]).Info = GetItemInfo(p.List[i].TableID);
                 // 原始传奇商店价格：从包里的并行数组填入
                 if (i < p.CurrencyTypes.Count && i < p.Prices.Count)
                 {
@@ -358,7 +357,7 @@ namespace Client.MirScenes
         {
             for (int i = 0; i < p.List.Count; i++)
             {
-                ProtoBridge.FromProtoUserItem(p.List[i]).Info = GetItemInfo(p.List[i].ItemIndex);
+                ProtoBridge.FromProtoUserItem(p.List[i]).Info = GetItemInfo(p.List[i].TableID);
             }
 
             NPCRate = p.Rate;

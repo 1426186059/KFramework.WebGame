@@ -373,7 +373,6 @@ namespace Web_Mir2.Shared.Protocol
     public sealed partial class sc_ObjectItem : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.ObjectItem;
-        public int grade { get => Grade; set => Grade = value; }
     }
 
     public sealed partial class sc_ObjectGold : global::Packet

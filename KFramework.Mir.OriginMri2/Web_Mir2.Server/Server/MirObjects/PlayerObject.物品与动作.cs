@@ -3482,7 +3482,7 @@ namespace Server.MirObjects
             {
                 CheckMapInfo(npc.CurrentMap.Info);
                 p.MapIndex = npc.CurrentMap.Info.Index;
-                p.NPCIndex = npc.ObjectID;
+                p.NpcObjectID = npc.ObjectID;
                 Enqueue(p);
                 return;
             }

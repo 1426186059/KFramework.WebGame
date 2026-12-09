@@ -71,7 +71,7 @@ namespace Client.MirScenes
             }
 
             mob = new MonsterObject(p.ObjectID);
-            PrintTool.Log($"DBG:ObjectMonster-SPAWN id={p.ObjectID} p.Dead={p.Dead} p.Skel={p.Skeleton} originModel={mob.OriginModel} name={p.Name}");
+            PrintTool.Log($"DBG:ObjectMonster-SPAWN id={p.ObjectID} p.Dead={p.Dead} p.Skel={p.Skeleton} tableId={p.TableID}");
             mob.Load(p, false);
         }
 
@@ -185,13 +185,21 @@ namespace Client.MirScenes
             action.Params.Add(p.AttackerID);
 
             int weapon = -2;
-            if (MapControl.Objects.TryGetValue(p.AttackerID, out MapObject attacker) &&
-                attacker.Race == ObjectType.Player)
+            if (MapControl.Objects.TryGetValue(p.AttackerID, out MapObject attacker))
             {
-                PlayerObject player = (PlayerObject)attacker;
-                weapon = player.Weapon;
-                if (player.Class == MirClass.Assassin && weapon > -1)
-                    weapon = 1;
+                // 攻击到玩家的怪物进入交战状态：即使没被我打掉血，也要显示它的名字/血条。
+                if (attacker is MonsterObject engagedMonster)
+                {
+                    engagedMonster.AttackUserTime = CMain.Time + 10000;
+                }
+
+                if (attacker.Race == ObjectType.Player)
+                {
+                    PlayerObject player = (PlayerObject)attacker;
+                    weapon = player.Weapon;
+                    if (player.Class == MirClass.Assassin && weapon > -1)
+                        weapon = 1;
+                }
             }
             action.Params.Add(weapon);
             User.ActionFeed.Add(action);
@@ -530,8 +538,19 @@ namespace Client.MirScenes
         {
             if (p.ObjectID == User.ObjectID) return;
 
-            if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
-                ob.NameColour = KFramework.MonoGame.Color.FromArgb(p.NameColour);
+            if (!MapControl.Objects.TryGetValue(p.ObjectID, out var ob)) return;
+
+            var colour = KFramework.MonoGame.Color.FromArgb(p.NameColour);
+
+            // 怪物基础名字颜色由客户端按本地配置表 Type/前缀算（见 MonsterObject.GetNameColour），
+            // 服务端只在受击/狂暴/幻象等临时状态下发状态色，恢复后下发白名——
+            // 此时按品质重算，否则状态结束后精英/首领会被刷成白名。召唤物保留服务端宠物档颜色。
+            if (ob is MonsterObject monster && monster.MasterObjectId == 0 && colour == CommonColor.White)
+            {
+                colour = MonsterObject.GetNameColour(monster.MonsterConfig, monster.Name);
+            }
+
+            ob.NameColour = colour;
         }
 
         private void ObjectGuildNameChanged(global::Web_Mir2.Shared.Protocol.sc_ObjectGuildNameChanged p)

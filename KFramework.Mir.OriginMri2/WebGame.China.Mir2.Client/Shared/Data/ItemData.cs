@@ -3,7 +3,7 @@ public class UserItem
     public readonly Web_Mir2.Shared.Protocol.PUserItem Proto; // 底层 proto 对象（标量字段代理）
 
     public ulong UniqueID { get => Proto.UniqueID; set => Proto.UniqueID = value; } // 物品实例唯一 ID
-    public int ItemIndex { get => Proto.ItemIndex; set => Proto.ItemIndex = value; } // 物品表 ID
+    public int ItemIndex { get => Proto.TableID; set => Proto.TableID = value; } // 物品表 ID
 
     public ItemInfoTable Info; // 本地查表物品配置（proto 不传）
 

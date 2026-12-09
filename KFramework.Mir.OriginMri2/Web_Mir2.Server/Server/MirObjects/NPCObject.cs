@@ -421,16 +421,11 @@ namespace Server.MirObjects
             global::Web_Mir2.Shared.Protocol.sc_ObjectNPC packet = new global::Web_Mir2.Shared.Protocol.sc_ObjectNPC
             {
                 ObjectID = ObjectID,
-                Name = Name,
-                NameUI = Info.NameUI,
-                NameColour = (uint)NameColour.ToArgb(),
-                Image = Info.Image,
+                // 名字/NameUI/模型/缩放都是 NPCInfo.json 配置数据，客户端按 ConfigIndex 查本地表。
+                TableID = Info.Index,
                 Colour = (uint)Info.Colour.ToArgb(),
                 Location = ProtoConv.PPoint(CurrentLocation),
                 Direction = (int)Direction,
-                ConfigIndex = Info.Index,
-                // 原始页游 NPC 显示缩放：OriginSettings.ScalePercent 是百分比（如 40/90）。
-                Scale = Info.OriginSettings != null ? Info.OriginSettings.ScalePercent / 100f : 1f
             };
             packet.QuestIDs.Clear();
             foreach (var quest in Quests)
@@ -445,7 +440,7 @@ namespace Server.MirObjects
             return new global::Web_Mir2.Shared.Protocol.sc_NPCImageUpdate
             {
                 ObjectID = ObjectID,
-                Image = Info.Image,
+                // 模型号客户端按 ObjectID 反查本地 NPC 表，这里只同步运行期染色。
                 Colour = (uint)(Info.Colour.ToArgb())
             };
         }

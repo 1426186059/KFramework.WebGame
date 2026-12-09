@@ -71,11 +71,29 @@ namespace Client.MirObjects
 
         public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectNPC info)
         {
-            Name = string.IsNullOrEmpty(info.NameUI) ? info.Name : info.NameUI;
-            NameColour = KFramework.MonoGame.Color.FromArgb(info.NameColour);
+            ConfigIndex = info.TableID;
+
+            // 名字/NameUI/模型/缩放都是 NPCInfo.json 配置数据，按 ConfigIndex 查本地表，协议不再下发。
+            ExcelTableMgr.TryGetNPC(ConfigIndex, out NPCInfoTable npcConfig);
+            if (npcConfig == null)
+            {
+                Name = string.Empty;
+                Image = 0;
+                Scale = 1f;
+            }
+            else
+            {
+                Name = string.IsNullOrEmpty(npcConfig.NameUI) ? npcConfig.Name : npcConfig.NameUI;
+                Image = npcConfig.Image;
+                Scale = npcConfig.OriginSettings != null && npcConfig.OriginSettings.ScalePercent > 0
+                    ? npcConfig.OriginSettings.ScalePercent / 100f
+                    : 1f;
+            }
+
+            // 服务端 NPC 名字颜色固定为绿色（Color.Lime），属于约定而不是运行期数据，本地直接给。
+            NameColour = CommonColor.Lime;
             CurrentLocation = (info.Location).ToDrawingPoint();
             Direction = (MirDirection)(info.Direction);
-            ConfigIndex = info.ConfigIndex;
             Movement = (info.Location).ToDrawingPoint();
             MapLocation = (info.Location).ToDrawingPoint();
             GameScene.Scene.MapControl.AddObject(this);
@@ -88,13 +106,11 @@ namespace Client.MirObjects
                 .Where(c => c != null)
                 .ToList();
 
-            Image = (ushort)(info.Image);
-            Scale = info.Scale > 0 ? info.Scale : 1f; // 数据未配置缩放（ScalePercent=0）时回落默认 1；否则按 0 缩放会渲染成 1px 不可见
             Colour = KFramework.MonoGame.Color.FromArgb(info.Colour);
 
             // 换成原始传奇 NPC 表后 Image 就是页游 model 号（如 医师=1078）；旧表只有 0~185，
             // 用 1000 作阈值区分，两套表都能安全运行，CDN 资源就绪后自动生效。
-            _originModel = info.Image >= 1000 ? (int)info.Image : 0;
+            _originModel = Image >= 1000 ? (int)Image : 0;
             if (_originModel > 0)
                 Mir2OriginObjectLibrary.Request(Mir2ObjectKind.NPC, _originModel,
                                                 Mir2OriginObjectLibrary.ActionStand,
@@ -623,7 +639,7 @@ namespace Client.MirObjects
                 var progress = new PClientQuestProgress
                 {
                     Id = q.Index,
-                    QuestIndex = q.Index,
+                    TableID = q.Index,
                     Taken = User.CurrentQuests.Contains(q.Index),
                     Completed = false
                 };

@@ -161,7 +161,7 @@ namespace Client.MirScenes.Dialogs
             private void TryAcceptQuest()
             {
                 if (_quest == null || !_isOffered) return;
-                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Offered, QuestIndex = _quest.Id });
+                Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Offered, TableID = _quest.Id });
             }
 
             // 传送到指定任务目标：行内子标签点各自的 target 时调用。
@@ -174,7 +174,7 @@ namespace Client.MirScenes.Dialogs
                     MapIndex = target.MapIndex,
                     X = target.X,
                     Y = target.Y,
-                    MonsterIndex = target.MonsterIndex
+                    TableID = target.MonsterIndex
                 };
 
                 // 原始传奇跨地图寻路前弹确认："路途遥远，即将传送至XXX"。同图不打扰。

@@ -987,13 +987,6 @@ namespace Server.MirObjects
                 info.Movements.Add(cmInfo);
             }
 
-            foreach (NPCObject npc in Envir.NPCs.Where(x => x.CurrentMap == map && x.Info.ShowOnBigMap).OrderBy(x => x.Info.BigMapIcon))
-            {
-                ClientNPCInfo clientInfo = npc.Info.ClientInformation;
-                clientInfo.ObjectID = npc.ObjectID;
-                info.NPCs.Add(clientInfo);
-            }
-
             Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NewMapInfo { MapIndex = mapInfo.Index, Info = ProtoBridge.ToProtoClientMapInfo(info )});
             Connection.SentMapInfo.Add(mapInfo);
         }

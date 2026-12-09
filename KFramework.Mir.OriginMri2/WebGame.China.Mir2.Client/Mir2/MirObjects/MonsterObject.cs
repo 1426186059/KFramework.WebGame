@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirScenes;
 using Client.MirSounds;
@@ -71,6 +71,31 @@ namespace Client.MirObjects
         public uint TargetID;
         public Point TargetPoint;
 
+        /// <summary>最近一次攻击到玩家（本人收到 AttackerID 为此怪的受击包）的时间戳，用于交战判定。</summary>
+        public long AttackUserTime;
+
+        /// <summary>
+        /// 本地配置表里是否为 type != 1 的特殊怪（精英/首领/大Boss/世界Boss/宝箱/灵宠…）；
+        /// 原始传奇只有 type==1 的普通怪不显示名字。
+        /// </summary>
+        public bool IsPackSpecial => MonsterConfig != null && MonsterConfig.Type != 1;
+
+        /// <summary>
+        /// 名字自带 [xxx] 前缀的怪（[精]…/[首领]…/[世界]…），作为颜色判定之外的兜底。
+        /// </summary>
+        public bool IsNamedSpecial => !string.IsNullOrEmpty(Name) && Name[0] == '[';
+
+        /// <summary>召唤物/宠物（服务端下发 MasterObjectId），名字带“(主人名)”，和特殊怪一样常驻显示，不按交战隐藏。</summary>
+        public bool IsSummon => MasterObjectId != 0;
+
+        /// <summary>头顶信息（名字/血条/血量）是否常驻：配置表 type!=1 的特殊怪 + 召唤物。</summary>
+        public bool AlwaysShowInfo => IsSummon || IsPackSpecial || IsNamedSpecial;
+
+        /// <summary>
+        /// 是否处于“与玩家交战”状态：被玩家打到（HealthTime，服务端受击后按 Expire 保留）或主动攻击到玩家（AttackUserTime）。
+        /// </summary>
+        public bool IsEngaged => HealthTime > CMain.Time || AttackUserTime > CMain.Time;
+
         public bool Stoned;
         public byte Stage;
         public int BaseSound;
@@ -84,20 +109,163 @@ namespace Client.MirObjects
 
         public uint MasterObjectId;
 
+        /// <summary>召唤物名字里的“(主人名)”是否已补上（主人可能晚于召唤物进入视野，在 Process 里补一次）。</summary>
+        private bool _masterNameApplied;
+
         public MonsterType Rarity;
+
+        /// <summary>怪物配置表索引（服务端 sc_ObjectMonster.TableID，即 MonsterInfo.json 的 Index）。</summary>
+        public int TableID;
+
+        /// <summary>本地怪物配置行（ExcelConfig/MonsterInfo.json），按配置 ID 现查；老服务端没下发 ID 或表未加载时为空。</summary>
+        public MonsterInfoTable MonsterConfig
+        {
+            get
+            {
+                return ExcelTableMgr.TryGetMonsterByIndex(TableID, out MonsterInfoTable config) ? config : null;
+            }
+        }
+
+        // 原始传奇 4config.monster 的品质配色（按 4config 里各类怪的实际 color 归纳）：
+        // [精]/[魔]/活动怪 = 黄 0xFFA500，[首领]/[世界] = 红 0xFF0000，[皇陵]/[凶]/大Boss = 橙红 0xFF4500，
+        // [极品] = 0xD78B00，五行宝箱 = 0xF4C535。
+        private static readonly Color EliteNameColour = KFramework.MonoGame.Color.FromArgb(0xFFA500);
+        private static readonly Color LeaderNameColour = KFramework.MonoGame.Color.FromArgb(0xFF0000);
+        private static readonly Color BossNameColour = KFramework.MonoGame.Color.FromArgb(0xFF4500);
+        private static readonly Color PreciousNameColour = KFramework.MonoGame.Color.FromArgb(0xD78B00);
+        private static readonly Color TreasureNameColour = KFramework.MonoGame.Color.FromArgb(0xF4C535);
+
+        private static readonly string[] LeaderPrefixes = { "[首领]", "[世界]", "[远古]", "[禁地]", "[福利]", "[兽王]" };
+        private static readonly string[] BossPrefixes = { "[皇陵]", "[凶]", "[洪荒]", "[生肖]", "[大陆]", "[圣域]", "[镇]", "[宝藏]", "[青龙]", "[白虎]", "[朱雀]", "[玄武]" };
+        private static readonly string[] ElitePrefixes = { "[精]", "[魔]", "[魂]", "[星陨]", "[时空]", "[海]", "[节日]", "[金靴]", "[试炼]", "[魔教]", "[斗战]", "[斗茶]", "[坐骑]", "[喜]", "[怒]", "[哀]", "[惧]", "[爱]", "[恶]", "[福]" };
+        private static readonly string[] PreciousPrefixes = { "[极品]" };
+        private static readonly string[] TreasurePrefixes = { "[土]", "[火]", "[金]", "[木]", "[水]" };
+
+        private static bool HasAnyPrefix(string name, string[] prefixes)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return false;
+            }
+
+            foreach (string prefix in prefixes)
+            {
+                if (name.StartsWith(prefix, System.StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 按品质返回名字颜色。本服配置表不搬 4config.monster.color，客户端照 4config 的
+        /// type + 名字前缀自己还原原版配色：普通怪白名（只交战时显示），精英黄、首领/世界Boss 红、
+        /// 大Boss 橙红、[极品] 暗金、五行宝箱金。
+        /// </summary>
+        public static Color GetNameColour(MonsterInfoTable config, string name)
+        {
+            if (config == null)
+            {
+                return CommonColor.White;
+            }
+
+            if (HasAnyPrefix(name, LeaderPrefixes))
+            {
+                return LeaderNameColour;
+            }
+
+            if (HasAnyPrefix(name, BossPrefixes))
+            {
+                return BossNameColour;
+            }
+
+            if (HasAnyPrefix(name, ElitePrefixes))
+            {
+                return EliteNameColour;
+            }
+
+            if (HasAnyPrefix(name, PreciousPrefixes))
+            {
+                return PreciousNameColour;
+            }
+
+            if (HasAnyPrefix(name, TreasurePrefixes))
+            {
+                return TreasureNameColour;
+            }
+
+            switch (config.Type)
+            {
+                case 3:
+                    // 世界BOSS：红色
+                    return LeaderNameColour;
+                case 4:
+                    // 无前缀的精英/首领/大Boss：原版多为橙红
+                    return BossNameColour;
+                case 7:
+                    // 宝箱：金色
+                    return TreasureNameColour;
+                default:
+                    // 普通怪（type 1）白名，原版从不在头顶显示，只有交战时才显示
+                    return CommonColor.White;
+            }
+        }
 
         public MonsterObject(uint objectID) : base(objectID) { }
 
+        /// <summary>
+        /// 召唤物名字：服务端格式是 “配置名(主人名)”，配置名从本地表取，主人名按 MasterObjectId 在场景里补。
+        /// 主人可能比召唤物晚进入视野，所以 Process 里会重试一次，成功后就置位不再重复拼接。
+        /// </summary>
+        private void TryAppendMasterName()
+        {
+            if (_masterNameApplied || string.IsNullOrEmpty(Name))
+            {
+                return;
+            }
+
+            if (!MapControl.Objects.TryGetValue(MasterObjectId, out MapObject master))
+            {
+                return;
+            }
+
+            Name = $"{Name}({master.Name})";
+            _masterNameApplied = true;
+        }
+
         public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectMonster info, bool update = false)
         {
-            Name = info.Name;
-            NameColour = KFramework.MonoGame.Color.FromArgb(info.NameColour);
-            BaseImage = (Monster)(info.Image);
+            TableID = info.TableID;
+            // 名字颜色不再随 ObjectMonster 下发：非召唤物按品质算，召唤物等 sc_ObjectColourChanged 同步宠物档颜色。
+            NameColour = CommonColor.White;
 
-            // 服务器下发的 Image 是原始传奇页游 model 号（1083~65535），不是 Crystal .Lib 图集编号。
+
+            // 名字/外观模型/战斗参数都是 MonsterInfo.json 配置数据，按 TableID 查本地表，协议不再下发。
+            MonsterInfoTable monsterConfig = MonsterConfig;
+            if (monsterConfig == null)
+            {
+                Name = string.Empty;
+                BaseImage = 0;
+                _originModel = 0;
+                Effect = 0;
+                AI = 0;
+                Light = 0;
+            }
+            else
+            {
+                Name = string.IsNullOrEmpty(monsterConfig.GameName) ? monsterConfig.Name : monsterConfig.GameName;
+                BaseImage = (Monster)monsterConfig.Image;
+                _originModel = monsterConfig.Image;
+                Effect = monsterConfig.Effect;
+                AI = monsterConfig.AI;
+                Light = monsterConfig.Light;
+            }
+
+            // 配置表里的 Image 是原始传奇页游 model 号（1083~65535），不是 Crystal .Lib 图集编号。
             // 保留原值，改由 Mir2OriginObjectLibrary 按 model/动作/方向加载 CDN 独立图集；
             // 旧的 .Lib switch（含 Gates/Pets/Siege 等基于旧枚举的分支）整段跳过，避免误命中越界。
-            _originModel = (int)info.Image;
             Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _originModel,
                                             Mir2OriginObjectLibrary.ActionStand, 0, EResLoadPriority.Visible);
 
@@ -109,15 +277,9 @@ namespace Client.MirObjects
                 CMain.SaveError($"[怪物] model={_originModel} 非 .Lib 图集号，已切换到原始传奇 CDN 独立图集。");
             }
 
-            OldNameColor = NameColour;
-
             CurrentLocation = (info.Location).ToDrawingPoint();
             MapLocation = (info.Location).ToDrawingPoint();
             if (!update) GameScene.Scene.MapControl.AddObject(this);
-
-            Effect = (byte)(info.Effect);
-            AI = (byte)(info.AI);
-            Light = info.Light;
 
             Direction = (MirDirection)(info.Direction);
             Dead = info.Dead;
@@ -130,10 +292,28 @@ namespace Client.MirObjects
             MasterObjectId = info.MasterObjectId;
             Rarity = (MonsterType)(info.Rarity);
 
-            if (MasterObjectId == 0 && Rarity != MonsterType.Normal)
+            if (MasterObjectId != 0)
             {
-                Name = $"{Rarity.ToLocalizedString()}_{Name}";
+                // 召唤物：服务端名字是 “配置名(主人名)”，主人名字是运行期数据，按 MasterObjectId 本地补。
+                _masterNameApplied = false;
+                TryAppendMasterName();
             }
+            else
+            {
+                // 非召唤物：服务端按稀有度给名字加前缀（运行期数据，协议保留 Rarity）。
+                if (Rarity != MonsterType.Normal)
+                {
+                    Name = $"{Rarity.ToLocalizedString()}_{Name}";
+                }
+
+                // 名字颜色按本地配置表重算（原始传奇 4config.monster.type + 名字前缀）：普通怪白名、精英黄、
+                // 大Boss橙红、首领/世界Boss红。召唤物保留服务端下发的宠物档颜色，不覆盖。
+                if (monsterConfig != null)
+                {
+                    NameColour = GetNameColour(monsterConfig, Name);
+                }
+            }
+            OldNameColor = NameColour;
             Buffs = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(info.Buffs, e => (BuffType)e));
 
             if (Stage != info.ExtraByte)
@@ -289,6 +469,9 @@ namespace Client.MirObjects
 
         public override bool ShouldDrawHealth()
         {
+            // 普通怪默认不显示血条，只有交战（被玩家攻击 / 攻击到玩家）时才显示；精英/首领/召唤物一直显示。
+            if (AlwaysShowInfo || IsEngaged) return true;
+
             string name = string.Empty;
             if (Name.Contains("(")) name = Name.Substring(Name.IndexOf("(") + 1, Name.Length - Name.IndexOf("(") - 2);
 
@@ -302,6 +485,11 @@ namespace Client.MirObjects
         {
             bool update = CMain.Time >= NextMotion || GameScene.CanMove;
             SkipFrames = ActionFeed.Count > 1;
+
+            if (MasterObjectId != 0 && !_masterNameApplied)
+            {
+                TryAppendMasterName();
+            }
 
             ProcessFrames();
 
@@ -5372,6 +5560,10 @@ namespace Client.MirObjects
 
         public override void DrawName()
         {
+            // 普通怪默认不显示任何头顶文字，只有交战（被玩家攻击 / 攻击到玩家）时才显示；
+            // 精英/首领等名字带 [xxx] 前缀的特殊怪、召唤物一直显示。
+            if (!AlwaysShowInfo && !IsEngaged) return;
+
             if (!Name.Contains("_"))
             {
                 base.DrawName();

@@ -207,61 +207,6 @@ public class ClientMovementInfo
     }
 }
 
-public class ClientNPCInfo
-{
-    public uint ObjectID;
-    public int Icon;
-    // For NPC tooltips and linking
-    public int Index;
-    public string FileName = string.Empty;
-    public string Name = string.Empty;
-    public int MapIndex;
-    public Point Location;
-    public ushort Rate;
-    public ushort Image;
-    public bool ShowOnBigMap;
-    public int BigMapIcon;
-    public bool CanTeleportTo;
-
-    public ClientNPCInfo() { }
-
-    public ClientNPCInfo(BinaryReader reader)
-    {
-        Index = reader.ReadInt32();
-        FileName = reader.ReadString();
-        Name = reader.ReadString();
-        MapIndex = reader.ReadInt32();
-        Location = new Point(reader.ReadInt32(), reader.ReadInt32());
-        Image = reader.ReadUInt16();
-        Rate = reader.ReadUInt16();
-        ShowOnBigMap = reader.ReadBoolean();
-        BigMapIcon = reader.ReadInt32();
-        ObjectID = reader.ReadUInt32();
-        Icon = reader.ReadInt32();
-        CanTeleportTo = reader.ReadBoolean();
-
-        if (Icon == 0 && BigMapIcon != 0)
-            Icon = BigMapIcon;
-    }
-
-    public void Save(BinaryWriter writer)
-    {
-        writer.Write(Index);
-        writer.Write(FileName ?? string.Empty);
-        writer.Write(Name ?? string.Empty);
-        writer.Write(MapIndex);
-        writer.Write(Location.X);
-        writer.Write(Location.Y);
-        writer.Write(Image);
-        writer.Write(Rate);
-        writer.Write(ShowOnBigMap);
-        writer.Write(BigMapIcon);
-        writer.Write(ObjectID);
-        writer.Write(Icon);
-        writer.Write(CanTeleportTo);
-    }
-}
-
 public class ClientMapInfo
 {
     public int Width;
@@ -269,7 +214,6 @@ public class ClientMapInfo
     public int BigMap;
     public string Title;
     public List<ClientMovementInfo> Movements = new List<ClientMovementInfo>();
-    public List<ClientNPCInfo> NPCs = new List<ClientNPCInfo>();
 
     public ClientMapInfo() { }
 
@@ -282,9 +226,6 @@ public class ClientMapInfo
         var count = reader.ReadInt32();
         for (int i = 0; i < count; i++)
             Movements.Add(new ClientMovementInfo(reader));
-        count = reader.ReadInt32();
-        for (int i = 0; i < count; i++)
-            NPCs.Add(new ClientNPCInfo(reader));
     }
 
     public void Save(BinaryWriter writer)
@@ -296,9 +237,6 @@ public class ClientMapInfo
         writer.Write(Movements.Count);
         for (int i = 0; i < Movements.Count; i++)
             Movements[i].Save(writer);
-        writer.Write(NPCs.Count);
-        for (int i = 0; i < NPCs.Count; i++)
-            NPCs[i].Save(writer);
     }
 }
 

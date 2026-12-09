@@ -366,10 +366,11 @@ namespace Server.MirObjects
                 return new global::Web_Mir2.Shared.Protocol.sc_ObjectItem
                     {
                         ObjectID = ObjectID,
-                        Name = Item.Count > 1 ? string.Format("{0} ({1})", Name, Item.Count) : Name,
+                        // 名字/图标/品质都从 ItemInfo.json 查表，只传配置 ID 与堆叠数量。
+                        TableID = Item.Info.Index,
+                        Count = (uint)Item.Count,
                         NameColour = (uint)NameColour.ToArgb(),
-                        Location = ProtoConv.PPoint(CurrentLocation),
-                        Image = Item.Image
+                        Location = ProtoConv.PPoint(CurrentLocation)
                     };
 
             return new global::Web_Mir2.Shared.Protocol.sc_ObjectGold

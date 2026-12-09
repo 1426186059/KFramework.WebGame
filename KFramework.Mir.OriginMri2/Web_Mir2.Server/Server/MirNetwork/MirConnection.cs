@@ -1402,7 +1402,7 @@ namespace Server.MirNetwork
                 return;
             }
 
-            Player.TeleportToQuestTarget(p.MapIndex, p.X, p.Y, p.MonsterIndex);
+            Player.TeleportToQuestTarget(p.MapIndex, p.X, p.Y, p.TableID);
         }
 
         private void SearchMap(global::Web_Mir2.Shared.Protocol.cs_SearchMap p)
@@ -1934,7 +1934,7 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.AcceptQuest(p.QuestIndex, p.Navigate); //p.NPCIndex,
+            Player.AcceptQuest(p.QuestTableID, p.Navigate); // NPC 配置 ID 客户端已不再传
         }
 
         /// <summary>任务操作统一入口：所有客户端任务行为都通过 global::Web_Mir2.Shared.Protocol.cs_QuestCmd 进来。</summary>
@@ -1946,13 +1946,13 @@ namespace Server.MirNetwork
             {
                 case QuestCmdType.Offered:
                     // 待接任务：点击「寻找 NPC」，服务端寻路并接取。
-                    Player.AcceptQuest(p.QuestIndex, true);
+                    Player.AcceptQuest(p.TableID, true);
                     break;
                 case QuestCmdType.Accept:
-                    Player.AcceptQuest(p.QuestIndex, false);
+                    Player.AcceptQuest(p.TableID, false);
                     break;
                 case QuestCmdType.Finish:
-                    Player.FinishQuest(p.QuestIndex);
+                    Player.FinishQuest(p.TableID);
                     break;
             }
         }
@@ -1961,7 +1961,7 @@ namespace Server.MirNetwork
         {
             if (Stage != GameStage.Game) return;
 
-            Player.FinishQuest(p.QuestIndex);
+            Player.FinishQuest(p.TableID);
         }
 
         private void AcceptReincarnation()

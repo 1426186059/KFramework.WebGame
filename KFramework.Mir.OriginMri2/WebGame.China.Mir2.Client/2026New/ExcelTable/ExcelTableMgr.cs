@@ -1,4 +1,4 @@
-using KFramework.MonoGame;
+﻿using KFramework.MonoGame;
 
 public static partial class ExcelTableMgr
 {
@@ -7,6 +7,7 @@ public static partial class ExcelTableMgr
     public static Dictionary<int, ItemInfoTable> _itemsByIndex;
     public static List<MonsterInfoTable> _monsters;
     public static Dictionary<int, MonsterInfoTable> _monstersByImage;
+    public static Dictionary<int, MonsterInfoTable> _monstersByIndex;
     private static Dictionary<int, QuestInfoTable> _questsByIndex;
     private static Dictionary<int, NPCInfoTable> _npcsByIndex;
     private static Dictionary<int, GuildBuffInfo> _guildBuffsByIndex;
@@ -357,12 +358,25 @@ public static partial class ExcelTableMgr
                 System.Text.Encoding.UTF8.GetString(bytes),
                 AppJsonContext.Default.MonsterInfoList);
             var byImage = new Dictionary<int, MonsterInfoTable>(_monsters?.Count ?? 0);
+            var byIndex = new Dictionary<int, MonsterInfoTable>(_monsters?.Count ?? 0);
             if (_monsters != null)
+            {
                 foreach (var m in _monsters)
-                    if (m != null && m.Image > 0 && !byImage.ContainsKey(m.Image))
+                {
+                    if (m == null)
+                    {
+                        continue;
+                    }
+                    if (m.Image > 0 && !byImage.ContainsKey(m.Image))
+                    {
                         byImage[m.Image] = m;
+                    }
+                    byIndex[m.Index] = m;
+                }
+            }
             _monstersByImage = byImage;
-            PrintTool.Log($"[ExcelTableMgr] MonsterInfo 加载完成 {(_monsters?.Count ?? 0)} 项，Image 索引 {byImage.Count} 条");
+            _monstersByIndex = byIndex;
+            PrintTool.Log($"[ExcelTableMgr] MonsterInfo 加载完成 {(_monsters?.Count ?? 0)} 项，Image 索引 {byImage.Count} 条，Index 索引 {byIndex.Count} 条");
         }
         catch (Exception ex)
         {

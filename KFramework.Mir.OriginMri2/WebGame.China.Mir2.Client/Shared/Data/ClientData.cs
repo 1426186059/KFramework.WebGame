@@ -280,7 +280,6 @@ public class ClientMapInfo
     public int BigMap;
     public string Title;
     public List<ClientMovementInfo> Movements = new List<ClientMovementInfo>();
-    public List<ClientNPCInfoRunItem> NPCs = new List<ClientNPCInfoRunItem>();
     public ClientMapInfo() { }
 
 }

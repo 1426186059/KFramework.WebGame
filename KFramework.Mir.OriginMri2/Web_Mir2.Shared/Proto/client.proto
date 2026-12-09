@@ -5,316 +5,316 @@ import "Proto/models.proto";
 // auto-generated; do not edit by hand.
 
 message cs_ClientVersion {
-  bytes VersionHash = 1;
+  bytes VersionHash = 1; // 版本哈希
 }
 
 message cs_Disconnect {
 }
 
 message cs_KeepAlive {
-  int64 Time = 1;
+  int64 Time = 1; // 时间
 }
 
 message cs_NewAccount {
-  string AccountID = 1;
-  string Password = 2;
-  int64 BirthDate = 3;
-  string UserName = 4;
-  string SecretQuestion = 5;
-  string SecretAnswer = 6;
-  string EMailAddress = 7;
+  string AccountID = 1; // 账号 ID
+  string Password = 2; // 密码
+  int64 BirthDate = 3; // 创建日期
+  string UserName = 4; // 用户名
+  string SecretQuestion = 5; // 密保问题
+  string SecretAnswer = 6; // 密保答案
+  string EMailAddress = 7; // 邮箱地址
 }
 
 message cs_ChangePassword {
-  string AccountID = 1;
-  string CurrentPassword = 2;
-  string NewPassword = 3;
+  string AccountID = 1; // 账号 ID
+  string CurrentPassword = 2; // 当前密码
+  string NewPassword = 3; // 新密码
 }
 
 message cs_UnlockStorage {
-  string Password = 1;
+  string Password = 1; // 密码
 }
 
 message cs_SetStoragePassword {
-  string CurrentPassword = 1;
-  string NewPassword = 2;
+  string CurrentPassword = 1; // 当前密码
+  string NewPassword = 2; // 新密码
 }
 
 message cs_RemoveStoragePassword {
-  string CurrentPassword = 1;
+  string CurrentPassword = 1; // 当前密码
 }
 
 message cs_Login {
-  string AccountID = 1;
-  string Password = 2;
+  string AccountID = 1; // 账号 ID
+  string Password = 2; // 密码
 }
 
 message cs_NewCharacter {
-  string Name = 1;
-  int32 Gender = 2;
-  int32 Class = 3;
+  string Name = 1; // 名字
+  int32 Gender = 2; // 性别
+  int32 Class = 3; // 职业
 }
 
 message cs_DeleteCharacter {
-  int32 CharacterIndex = 1;
+  int32 CharacterIndex = 1; // 角色索引
 }
 
 message cs_StartGame {
-  int32 CharacterIndex = 1;
+  int32 CharacterIndex = 1; // 角色索引
 }
 
 message cs_LogOut {
 }
 
 message cs_Turn {
-  int32 Direction = 1;
+  int32 Direction = 1; // 朝向
 }
 
 message cs_Walk {
-  int32 Direction = 1;
+  int32 Direction = 1; // 朝向
 }
 
 message cs_Run {
-  int32 Direction = 1;
+  int32 Direction = 1; // 朝向
 }
 
 message cs_Chat {
-  string Message = 1;
-  repeated PChatItem LinkedItems = 2;
-  int32 Type = 3;
-  uint32 PrivateChatTargetId = 4;
+  string Message = 1; // 消息内容
+  repeated PChatItem LinkedItems = 2; // 链接物品
+  int32 Type = 3; // 类型
+  uint32 PrivateChatTargetId = 4; // 私聊目标 ID
 }
 
 message cs_GMCommand {
-  string Message = 1;
+  string Message = 1; // 消息内容
 }
 
 message cs_SortInventory {
 }
 
 message cs_MoveItem {
-  int32 Grid = 1;
-  int32 From = 2;
-  int32 To = 3;
+  int32 Grid = 1; // 格子
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message cs_StoreItem {
-  int32 From = 1;
-  int32 To = 2;
+  int32 From = 1; // 来源
+  int32 To = 2; // 目标
 }
 
 message cs_DepositRefineItem {
-  int32 From = 1;
-  int32 To = 2;
+  int32 From = 1; // 来源
+  int32 To = 2; // 目标
 }
 
 message cs_RetrieveRefineItem {
-  int32 From = 1;
-  int32 To = 2;
+  int32 From = 1; // 来源
+  int32 To = 2; // 目标
 }
 
 message cs_RefineCancel {
 }
 
 message cs_RefineItem {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message cs_CheckRefine {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message cs_ReplaceWedRing {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message cs_DepositTradeItem {
-  int32 From = 1;
-  int32 To = 2;
+  int32 From = 1; // 来源
+  int32 To = 2; // 目标
 }
 
 message cs_RetrieveTradeItem {
-  int32 From = 1;
-  int32 To = 2;
+  int32 From = 1; // 来源
+  int32 To = 2; // 目标
 }
 
 message cs_TakeBackItem {
-  int32 From = 1;
-  int32 To = 2;
+  int32 From = 1; // 来源
+  int32 To = 2; // 目标
 }
 
 message cs_MergeItem {
-  int32 GridFrom = 1;
-  uint64 IDFrom = 2;
-  uint64 IDTo = 3;
-  int32 GridTo = 4;
+  int32 GridFrom = 1; // 起始格子
+  uint64 IDFrom = 2; // 起始 ID
+  uint64 IDTo = 3; // 结束 ID
+  int32 GridTo = 4; // 目标格子
 }
 
 message cs_EquipItem {
-  int32 Grid = 1;
-  uint64 UniqueID = 2;
-  int32 To = 3;
+  int32 Grid = 1; // 格子
+  uint64 UniqueID = 2; // 唯一 ID
+  int32 To = 3; // 目标
 }
 
 message cs_RemoveItem {
-  int32 Grid = 1;
-  uint64 UniqueID = 2;
-  int32 To = 3;
+  int32 Grid = 1; // 格子
+  uint64 UniqueID = 2; // 唯一 ID
+  int32 To = 3; // 目标
 }
 
 message cs_RemoveSlotItem {
-  int32 Grid = 1;
-  int32 GridTo = 2;
-  uint64 UniqueID = 3;
-  int32 To = 4;
-  uint64 FromUniqueID = 5;
+  int32 Grid = 1; // 格子
+  int32 GridTo = 2; // 目标格子
+  uint64 UniqueID = 3; // 唯一 ID
+  int32 To = 4; // 目标
+  uint64 FromUniqueID = 5; // 来源物品唯一 ID
 }
 
 message cs_SplitItem {
-  int32 Grid = 1;
-  uint64 UniqueID = 2;
-  int32 Count = 3;
+  int32 Grid = 1; // 格子
+  uint64 UniqueID = 2; // 唯一 ID
+  int32 Count = 3; // 数量
 }
 
 message cs_UseItem {
-  uint64 UniqueID = 1;
-  int32 Grid = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Grid = 2; // 格子
 }
 
 message cs_DropItem {
-  uint64 UniqueID = 1;
-  int32 Count = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Count = 2; // 数量
 }
 
 message cs_DropGold {
-  uint32 Amount = 1;
+  uint32 Amount = 1; // 数量
 }
 
 message cs_PickUp {
 }
 
 message cs_Inspect {
-  uint32 ObjectID = 1;
-  bool Ranking = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  bool Ranking = 2; // 排行
 }
 
 message cs_Observe {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message cs_ChangeAMode {
-  int32 Mode = 1;
+  int32 Mode = 1; // 模式
 }
 
 message cs_ChangePMode {
-  int32 Mode = 1;
+  int32 Mode = 1; // 模式
 }
 
 message cs_ChangeTrade {
-  bool AllowTrade = 1;
+  bool AllowTrade = 1; // 允许交易
 }
 
 message cs_RangeAttack {
-  int32 Direction = 1;
-  Point Location = 2;
-  uint32 TargetID = 3;
-  Point TargetLocation = 4;
+  int32 Direction = 1; // 朝向
+  Point Location = 2; // 坐标
+  uint32 TargetID = 3; // 目标对象 ID
+  Point TargetLocation = 4; // 目标坐标
 }
 
 message cs_Harvest {
-  int32 Direction = 1;
+  int32 Direction = 1; // 朝向
 }
 
 message cs_CallNPC {
-  uint32 ObjectID = 1;
-  string Key = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  string Key = 2; // 键
 }
 
 message cs_BuyItem {
-  uint64 ItemIndex = 1;
-  int32 Count = 2;
-  int32 Type = 3;
+  uint64 ItemIndex = 1; // 商品唯一 ID
+  int32 Count = 2; // 数量
+  int32 Type = 3; // 类型
 }
 
 message cs_SellItem {
-  uint64 UniqueID = 1;
-  int32 Count = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Count = 2; // 数量
 }
 
 message cs_CraftItem {
-  uint64 UniqueID = 1;
-  int32 Count = 2;
-  repeated int32 Slots = 3;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Count = 2; // 数量
+  repeated int32 Slots = 3; // 槽位列表
 }
 
 message cs_RepairItem {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message cs_BuyItemBack {
-  uint64 UniqueID = 1;
-  int32 Count = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Count = 2; // 数量
 }
 
 message cs_SRepairItem {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message cs_RequestMapInfo {
-  int32 MapIndex = 1;
+  int32 MapIndex = 1; // 地图编号
 }
 
 message cs_TeleportToNPC {
-  uint32 ObjectID = 1;
+  uint32 ObjectID = 1; // 对象 ID
 }
 
 message cs_TeleportToQuestTarget {
-  uint32 MapIndex = 1;
-  int32 X = 2;
-  int32 Y = 3;
-  uint32 MonsterIndex = 4;
+  uint32 MapIndex = 1; // 地图编号
+  int32 X = 2; // X 坐标
+  int32 Y = 3; // Y 坐标
+  uint32 TableID = 4; // 怪物配置表 ID
 }
 
 message cs_SearchMap {
-  string Text = 1;
+  string Text = 1; // 文本
 }
 
 message cs_MagicKey {
-  int32 Spell = 1;
-  int32 OldKey = 2;
-  int32 Key = 3;
+  int32 Spell = 1; // 技能
+  int32 OldKey = 2; // 旧密钥
+  int32 Key = 3; // 键
 }
 
 message cs_UseSkill {
-  int32 Spell = 1;
-  int32 Direction = 2;
-  uint32 TargetID = 3;
-  Point Location = 4;
-  uint32 ObjectID = 5;
-  bool SpellTargetLock = 6;
+  int32 Spell = 1; // 技能
+  int32 Direction = 2; // 朝向
+  uint32 TargetID = 3; // 目标对象 ID
+  Point Location = 4; // 坐标
+  uint32 ObjectID = 5; // 对象 ID
+  bool SpellTargetLock = 6; // 技能锁定目标
 }
 
 message cs_SwitchGroup {
-  bool AllowGroup = 1;
+  bool AllowGroup = 1; // 允许组队
 }
 
 message cs_AddMember {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message cs_DelMember {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message cs_GroupInvite {
-  bool AcceptInvite = 1;
+  bool AcceptInvite = 1; // 接受组队邀请
 }
 
 message cs_MarriageRequest {
 }
 
 message cs_MarriageReply {
-  bool AcceptInvite = 1;
+  bool AcceptInvite = 1; // 接受组队邀请
 }
 
 message cs_ChangeMarriage {
@@ -324,15 +324,15 @@ message cs_DivorceRequest {
 }
 
 message cs_DivorceReply {
-  bool AcceptInvite = 1;
+  bool AcceptInvite = 1; // 接受组队邀请
 }
 
 message cs_AddMentor {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message cs_MentorReply {
-  bool AcceptInvite = 1;
+  bool AcceptInvite = 1; // 接受组队邀请
 }
 
 message cs_AllowMentor {
@@ -342,18 +342,18 @@ message cs_CancelMentor {
 }
 
 message cs_TradeReply {
-  bool AcceptInvite = 1;
+  bool AcceptInvite = 1; // 接受组队邀请
 }
 
 message cs_TradeRequest {
 }
 
 message cs_TradeGold {
-  uint32 Amount = 1;
+  uint32 Amount = 1; // 数量
 }
 
 message cs_TradeConfirm {
-  bool Locked = 1;
+  bool Locked = 1; // 是否锁定
 }
 
 message cs_TradeCancel {
@@ -363,137 +363,137 @@ message cs_TownRevive {
 }
 
 message cs_SpellToggle {
-  int32 Spell = 1;
-  int32 canUse = 2;
+  int32 Spell = 1; // 技能
+  int32 canUse = 2; // 可使用
 }
 
 message cs_ConsignItem {
-  uint64 UniqueID = 1;
-  uint32 Price = 2;
-  int32 Type = 3;
+  uint64 UniqueID = 1; // 唯一 ID
+  uint32 Price = 2; // 价格
+  int32 Type = 3; // 类型
 }
 
 message cs_GuildTerritoryPage {
-  int32 Page = 1;
+  int32 Page = 1; // 页
 }
 
 message cs_PurchaseGuildTerritory {
-  string Owner = 1;
+  string Owner = 1; // 所有者
 }
 
 message cs_MarketSearch {
-  string Match = 1;
-  int32 Type = 2;
-  bool Usermode = 3;
-  int32 MinShape = 4;
-  int32 MarketType = 5;
+  string Match = 1; // 匹配
+  int32 Type = 2; // 类型
+  bool Usermode = 3; // 用户模式
+  int32 MinShape = 4; // 最小外形
+  int32 MarketType = 5; // 市场类型
 }
 
 message cs_MarketRefresh {
 }
 
 message cs_MarketPage {
-  int32 Page = 1;
+  int32 Page = 1; // 页
 }
 
 message cs_MarketBuy {
-  uint64 AuctionID = 1;
-  uint32 BidPrice = 2;
+  uint64 AuctionID = 1; // 拍卖条目 ID
+  uint32 BidPrice = 2; // 竞价
 }
 
 message cs_MarketSellNow {
-  uint64 AuctionID = 1;
+  uint64 AuctionID = 1; // 拍卖条目 ID
 }
 
 message cs_MarketGetBack {
-  int32 Mode = 1;
-  uint64 AuctionID = 2;
+  int32 Mode = 1; // 模式
+  uint64 AuctionID = 2; // 拍卖条目 ID
 }
 
 message cs_RequestUserName {
-  uint32 UserID = 1;
+  uint32 UserID = 1; // 用户 ID
 }
 
 message cs_RequestChatItem {
-  uint64 ChatItemID = 1;
+  uint64 ChatItemID = 1; // 聊天物品 ID
 }
 
 message cs_EditGuildMember {
-  int32 ChangeType = 1;
-  int32 RankIndex = 2;
-  string Name = 3;
-  string RankName = 4;
+  int32 ChangeType = 1; // 变更类型
+  int32 RankIndex = 2; // 职位索引
+  string Name = 3; // 名字
+  string RankName = 4; // 职位名
 }
 
 message cs_EditGuildNotice {
-  repeated string notice = 1;
+  repeated string notice = 1; // 公告
 }
 
 message cs_GuildInvite {
-  bool AcceptInvite = 1;
+  bool AcceptInvite = 1; // 接受组队邀请
 }
 
 message cs_RequestGuildInfo {
-  int32 Type = 1;
+  int32 Type = 1; // 类型
 }
 
 message cs_GuildNameReturn {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message cs_GuildWarReturn {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message cs_GuildStorageGoldChange {
-  int32 Type = 1;
-  uint32 Amount = 2;
+  int32 Type = 1; // 类型
+  uint32 Amount = 2; // 数量
 }
 
 message cs_GuildStorageItemChange {
-  int32 Type = 1;
-  int32 From = 2;
-  int32 To = 3;
+  int32 Type = 1; // 类型
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message cs_EquipSlotItem {
-  int32 Grid = 1;
-  uint64 UniqueID = 2;
-  int32 To = 3;
-  int32 GridTo = 4;
-  uint64 ToUniqueID = 5;
+  int32 Grid = 1; // 格子
+  uint64 UniqueID = 2; // 唯一 ID
+  int32 To = 3; // 目标
+  int32 GridTo = 4; // 目标格子
+  uint64 ToUniqueID = 5; // 目标物品唯一 ID
 }
 
 message cs_FishingCast {
-  bool CastOut = 1;
+  bool CastOut = 1; // 逐出宗门
 }
 
 message cs_FishingChangeAutocast {
-  bool AutoCast = 1;
+  bool AutoCast = 1; // 自动施法
 }
 
 message cs_AcceptQuest {
-  uint32 NPCIndex = 1;
-  int32 QuestIndex = 2;
-  bool Navigate = 3;
+  uint32 NpcTableID = 1; // NPC 配置表 ID
+  int32 QuestTableID = 2; // 任务配置表 ID
+  bool Navigate = 3; // 导航
 }
 
 message cs_TrackQuest {
-  int32 QuestIndex = 1;
-  bool Track = 2;
+  int32 TableID = 1; // 任务配置表 ID
+  bool Track = 2; // 追踪
 }
 
 message cs_QuestCmd {
-  int32 Action = 1;
-  int32 QuestIndex = 2;
+  int32 Action = 1; // 动作
+  int32 TableID = 2; // 任务配置表 ID
 }
 
 message cs_FinishQuest {
-  int32 QuestIndex = 1;
+  int32 TableID = 1; // 任务配置表 ID
 }
 
 message cs_ShareQuest {
-  int32 QuestIndex = 1;
+  int32 TableID = 1; // 任务配置表 ID
 }
 
 message cs_AcceptReincarnation {
@@ -503,140 +503,140 @@ message cs_CancelReincarnation {
 }
 
 message cs_CombineItem {
-  int32 Grid = 1;
-  uint64 IDFrom = 2;
-  uint64 IDTo = 3;
+  int32 Grid = 1; // 格子
+  uint64 IDFrom = 2; // 起始 ID
+  uint64 IDTo = 3; // 结束 ID
 }
 
 message cs_AwakeningNeedMaterials {
-  uint64 UniqueID = 1;
-  int32 Type = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Type = 2; // 类型
 }
 
 message cs_AwakeningLockedItem {
-  uint64 UniqueID = 1;
-  bool Locked = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  bool Locked = 2; // 是否锁定
 }
 
 message cs_Awakening {
-  uint64 UniqueID = 1;
-  int32 Type = 2;
-  uint32 PositionIdx = 3;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Type = 2; // 类型
+  uint32 PositionIdx = 3; // 位置索引
 }
 
 message cs_DisassembleItem {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message cs_DowngradeAwakening {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message cs_ResetAddedItem {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message cs_SendMail {
-  string Name = 1;
-  string Message = 2;
-  uint32 Gold = 3;
-  repeated uint64 ItemsIdx = 4;
-  bool Stamped = 5;
+  string Name = 1; // 名字
+  string Message = 2; // 消息内容
+  uint32 Gold = 3; // 金币
+  repeated uint64 ItemsIdx = 4; // 物品索引列表
+  bool Stamped = 5; // 已盖章
 }
 
 message cs_ReadMail {
-  uint64 MailID = 1;
+  uint64 MailID = 1; // 邮件 ID
 }
 
 message cs_CollectParcel {
-  uint64 MailID = 1;
+  uint64 MailID = 1; // 邮件 ID
 }
 
 message cs_DeleteMail {
-  uint64 MailID = 1;
+  uint64 MailID = 1; // 邮件 ID
 }
 
 message cs_LockMail {
-  uint64 MailID = 1;
-  bool Lock = 2;
+  uint64 MailID = 1; // 邮件 ID
+  bool Lock = 2; // 加锁操作
 }
 
 message cs_MailLockedItem {
-  uint64 UniqueID = 1;
-  bool Locked = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  bool Locked = 2; // 是否锁定
 }
 
 message cs_MailCost {
-  uint32 Gold = 1;
-  repeated uint64 ItemsIdx = 2;
-  bool Stamped = 3;
+  uint32 Gold = 1; // 金币
+  repeated uint64 ItemsIdx = 2; // 物品索引列表
+  bool Stamped = 3; // 已盖章
 }
 
 message cs_RequestIntelligentCreatureUpdates {
-  bool Update = 1;
+  bool Update = 1; // 更新标志
 }
 
 message cs_UpdateIntelligentCreature {
-  PClientIntelligentCreature Creature = 1;
-  bool SummonMe = 2;
-  bool UnSummonMe = 3;
-  bool ReleaseMe = 4;
+  PClientIntelligentCreature Creature = 1; // 宠物
+  bool SummonMe = 2; // 召唤
+  bool UnSummonMe = 3; // 取消召唤
+  bool ReleaseMe = 4; // 解除
 }
 
 message cs_IntelligentCreaturePickup {
-  bool MouseMode = 1;
-  Point Location = 2;
+  bool MouseMode = 1; // 鼠标模式
+  Point Location = 2; // 坐标
 }
 
 message cs_AddFriend {
-  string Name = 1;
-  bool Blocked = 2;
+  string Name = 1; // 名字
+  bool Blocked = 2; // 是否屏蔽
 }
 
 message cs_RemoveFriend {
-  int32 CharacterIndex = 1;
+  int32 CharacterIndex = 1; // 角色索引
 }
 
 message cs_RefreshFriends {
 }
 
 message cs_AddMemo {
-  int32 CharacterIndex = 1;
-  string Memo = 2;
+  int32 CharacterIndex = 1; // 角色索引
+  string Memo = 2; // 备注
 }
 
 message cs_GuildBuffUpdate {
-  int32 Action = 1;
-  int32 Id = 2;
+  int32 Action = 1; // 动作
+  int32 Id = 2; // 编号
 }
 
 message cs_GameshopBuy {
-  int32 GIndex = 1;
-  int32 Quantity = 2;
-  int32 PType = 3;
+  int32 GIndex = 1; // 行会索引
+  int32 Quantity = 2; // 数量
+  int32 PType = 3; // 宠物类型
 }
 
 message cs_NPCConfirmInput {
-  uint32 NPCID = 1;
-  string PageName = 2;
-  string Value = 3;
+  uint32 NPCID = 1; // NPC 对象 ID
+  string PageName = 2; // 页名
+  string Value = 3; // 值
 }
 
 message cs_ReportIssue {
-  bytes Image = 1;
-  int32 ImageSize = 2;
-  int32 ImageChunk = 3;
-  string Message = 4;
+  bytes Image = 1; // 模型/图片编号
+  int32 ImageSize = 2; // 图片大小
+  int32 ImageChunk = 3; // 图片分块
+  string Message = 4; // 消息内容
 }
 
 message cs_GetRanking {
-  int32 RankType = 1;
-  int32 RankIndex = 2;
-  bool OnlineOnly = 3;
+  int32 RankType = 1; // 排行类型
+  int32 RankIndex = 2; // 职位索引
+  bool OnlineOnly = 3; // 仅在线
 }
 
 message cs_Opendoor {
-  int32 DoorIndex = 1;
+  int32 DoorIndex = 1; // 门索引
 }
 
 message cs_GetRentedItems {
@@ -646,21 +646,21 @@ message cs_ItemRentalRequest {
 }
 
 message cs_ItemRentalFee {
-  uint32 Amount = 1;
+  uint32 Amount = 1; // 数量
 }
 
 message cs_ItemRentalPeriod {
-  uint32 Days = 1;
+  uint32 Days = 1; // 天数
 }
 
 message cs_DepositRentalItem {
-  int32 From = 1;
-  int32 To = 2;
+  int32 From = 1; // 来源
+  int32 To = 2; // 目标
 }
 
 message cs_RetrieveRentalItem {
-  int32 From = 1;
-  int32 To = 2;
+  int32 From = 1; // 来源
+  int32 To = 2; // 目标
 }
 
 message cs_CancelItemRental {
@@ -676,6 +676,6 @@ message cs_ConfirmItemRental {
 }
 
 message cs_DeleteItem {
-  uint64 UniqueID = 1;
-  int32 Count = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Count = 2; // 数量
 }

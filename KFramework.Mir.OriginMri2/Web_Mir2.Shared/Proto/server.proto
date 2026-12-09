@@ -5,435 +5,435 @@ import "Proto/models.proto";
 // auto-generated; do not edit by hand.
 
 message sc_KeepAlive {
-  int64 Time = 1;
+  int64 Time = 1; // 时间
 }
 
 message sc_Connected {
 }
 
 message sc_ClientVersion {
-  int32 Result = 1;
+  int32 Result = 1; // 结果
 }
 
 message sc_Disconnect {
-  int32 Reason = 1;
+  int32 Reason = 1; // 原因
 }
 
 message sc_NewAccount {
-  int32 Result = 1;
+  int32 Result = 1; // 结果
 }
 
 message sc_ChangePassword {
-  int32 Result = 1;
+  int32 Result = 1; // 结果
 }
 
 message sc_ChangePasswordBanned {
-  string Reason = 1;
-  int64 ExpiryDate = 2;
+  string Reason = 1; // 原因
+  int64 ExpiryDate = 2; // 到期日期
 }
 
 message sc_StorageUnlockResult {
-  int32 Result = 1;
-  bool HasPassword = 2;
+  int32 Result = 1; // 结果
+  bool HasPassword = 2; // 已设密码
 }
 
 message sc_StoragePasswordResult {
-  int32 Result = 1;
-  bool Removing = 2;
-  bool HasPassword = 3;
-  int64 LastSetTime = 4;
+  int32 Result = 1; // 结果
+  bool Removing = 2; // 移除中
+  bool HasPassword = 3; // 已设密码
+  int64 LastSetTime = 4; // 最后设置时间
 }
 
 message sc_Login {
-  int32 Result = 1;
+  int32 Result = 1; // 结果
 }
 
 message sc_LoginBanned {
-  string Reason = 1;
-  int64 ExpiryDate = 2;
+  string Reason = 1; // 原因
+  int64 ExpiryDate = 2; // 到期日期
 }
 
 message sc_LoginSuccess {
-  repeated PSelectInfo Characters = 1;
+  repeated PSelectInfo Characters = 1; // 角色列表
 }
 
 message sc_NewCharacter {
-  int32 Result = 1;
+  int32 Result = 1; // 结果
 }
 
 message sc_NewCharacterSuccess {
-  PSelectInfo CharInfo = 1;
+  PSelectInfo CharInfo = 1; // 角色信息
 }
 
 message sc_DeleteCharacter {
-  int32 Result = 1;
+  int32 Result = 1; // 结果
 }
 
 message sc_DeleteCharacterSuccess {
-  int32 CharacterIndex = 1;
+  int32 CharacterIndex = 1; // 角色索引
 }
 
 message sc_StartGame {
-  int32 Result = 1;
-  int32 Resolution = 2;
+  int32 Result = 1; // 结果
+  int32 Resolution = 2; // 分辨率
 }
 
 message sc_StartGameBanned {
-  string Reason = 1;
-  int64 ExpiryDate = 2;
+  string Reason = 1; // 原因
+  int64 ExpiryDate = 2; // 到期日期
 }
 
 message sc_StartGameDelay {
-  int64 Milliseconds = 1;
+  int64 Milliseconds = 1; // 毫秒
 }
 
 message sc_MapInformation {
-  int32 MapIndex = 1;
-  string FileName = 2;
-  string Title = 3;
-  int32 Lights = 4;
-  int32 MapDarkLight = 5;
-  int32 WeatherParticles = 6;
-  int32 MiniMap = 7;
-  int32 BigMap = 8;
-  int32 Music = 9;
-  bool Lightning = 10;
-  bool Fire = 11;
+  int32 MapIndex = 1; // 地图编号
+  string FileName = 2; // 文件名
+  string Title = 3; // 标题
+  int32 Lights = 4; // 光照值列表
+  int32 MapDarkLight = 5; // 地图暗度
+  int32 WeatherParticles = 6; // 天气粒子
+  int32 MiniMap = 7; // 小地图
+  int32 BigMap = 8; // 大地图编号
+  int32 Music = 9; // 背景音乐
+  bool Lightning = 10; // 雷电
+  bool Fire = 11; // 火力
 }
 
 message sc_NewMapInfo {
-  int32 MapIndex = 1;
-  PClientMapInfo Info = 2;
+  int32 MapIndex = 1; // 地图编号
+  PClientMapInfo Info = 2; // 信息
 }
 
 message sc_WorldMapSetupInfo {
-  PWorldMapSetup Setup = 1;
-  int32 TeleportToNPCCost = 2;
+  PWorldMapSetup Setup = 1; // 设置
+  int32 TeleportToNPCCost = 2; // 传送到 NPC 花费
 }
 
 message sc_SearchMapResult {
-  int32 MapIndex = 1;
-  uint32 NPCIndex = 2;
+  int32 MapIndex = 1; // 地图编号
+  uint32 NpcObjectID = 2; // NPC 对象 ID
 }
 
 message sc_UserInformation {
-  uint32 ObjectID = 1;
-  uint32 RealId = 2;
-  string Name = 3;
-  string GuildName = 4;
-  string GuildRank = 5;
-  uint32 NameColour = 6;
-  int32 Class = 7;
-  int32 Gender = 8;
-  int32 Level = 9;
-  Point Location = 10;
-  int32 Direction = 11;
-  int32 Hair = 12;
-  int32 LevelEffects = 13;
-  int32 HP = 26;
-  int32 MP = 27;
-  int64 Experience = 28;
-  int64 MaxExperience = 29;
-  int32 InventoryLength = 930;
-  repeated PUserItemSlot Inventory = 30;
-  int32 EquipmentLength = 931;
-  repeated PUserItemSlot Equipment = 31;
-  int32 QuestInventoryLength = 932;
-  repeated PUserItemSlot QuestInventory = 32;
-  uint32 Gold = 33;
-  uint32 Credit = 34;
-  uint32 LegendCoin = 35;
-  uint32 SExp = 14;
-  bool HasExpandedStorage = 15;
-  bool HasStoragePassword = 16;
-  bool RequireStoragePassword = 17;
-  int64 StoragePasswordLastSet = 18;
-  int64 ExpandedStorageExpiryTime = 19;
-  repeated PClientMagic Magics = 20;
-  repeated PClientIntelligentCreature IntelligentCreatures = 21;
-  int32 SummonedCreatureType = 22;
-  bool CreatureSummoned = 23;
-  bool AllowObserve = 24;
-  bool Observer = 25;
+  uint32 ObjectID = 1; // 对象 ID
+  uint32 RealId = 2; // 真实 ID
+  string Name = 3; // 名字
+  string GuildName = 4; // 行会名
+  string GuildRank = 5; // 行会职位
+  uint32 NameColour = 6; // 名字颜色
+  int32 Class = 7; // 职业
+  int32 Gender = 8; // 性别
+  int32 Level = 9; // 等级
+  Point Location = 10; // 坐标
+  int32 Direction = 11; // 朝向
+  int32 Hair = 12; // 发型
+  int32 LevelEffects = 13; // 等级特效
+  int32 HP = 26; // 当前血量
+  int32 MP = 27; // 当前魔法
+  int64 Experience = 28; // 经验
+  int64 MaxExperience = 29; // 升级所需经验
+  int32 InventoryLength = 930; // 背包格子数量
+  repeated PUserItemSlot Inventory = 30; // 背包
+  int32 EquipmentLength = 931; // 装备槽数量
+  repeated PUserItemSlot Equipment = 31; // 装备列表
+  int32 QuestInventoryLength = 932; // 任务物品格子数量
+  repeated PUserItemSlot QuestInventory = 32; // 任务物品
+  uint32 Gold = 33; // 金币
+  uint32 Credit = 34; // 元宝
+  uint32 LegendCoin = 35; // 传奇币
+  uint32 SExp = 14; // 技能经验
+  bool HasExpandedStorage = 15; // 已扩展仓库
+  bool HasStoragePassword = 16; // 已设仓库密码
+  bool RequireStoragePassword = 17; // 需要仓库密码
+  int64 StoragePasswordLastSet = 18; // 仓库密码设置时间
+  int64 ExpandedStorageExpiryTime = 19; // 扩展仓库到期时间
+  repeated PClientMagic Magics = 20; // 技能列表
+  repeated PClientIntelligentCreature IntelligentCreatures = 21; // 灵宠列表
+  int32 SummonedCreatureType = 22; // 召唤宠物类型
+  bool CreatureSummoned = 23; // 宠物已召唤
+  bool AllowObserve = 24; // 允许观战
+  bool Observer = 25; // 观战者
 }
 
 message sc_UserSlotsRefresh {
-  int32 InventoryLength = 901;
-  repeated PUserItemSlot Inventory = 1;
+  int32 InventoryLength = 901; // 背包格子数量
+  repeated PUserItemSlot Inventory = 1; // 背包
 
-  int32 EquipmentLength = 902;
-  repeated PUserItemSlot Equipment = 2;
+  int32 EquipmentLength = 902; // 装备槽数量
+  repeated PUserItemSlot Equipment = 2; // 装备列表
 
 }
 
 message sc_UserLocation {
-  Point Location = 1;
-  int32 Direction = 2;
+  Point Location = 1; // 坐标
+  int32 Direction = 2; // 朝向
 }
 
 message sc_ObjectPlayer {
-  uint32 ObjectID = 1;
-  string Name = 2;
-  string GuildName = 3;
-  string GuildRankName = 4;
-  uint32 NameColour = 5;
-  int32 Class = 6;
-  int32 Gender = 7;
-  int32 Level = 8;
-  Point Location = 9;
-  int32 Direction = 10;
-  int32 Hair = 11;
-  int32 Light = 12;
-  int32 Poison = 13;
-  int32 Effect = 14;
-  int32 WingEffect = 15;
-  bool Extra = 16;
-  int32 MountType = 17;
-  bool RidingMount = 18;
-  bool Fishing = 19;
-  int32 TransformType = 20;
-  uint32 ElementOrbEffect = 21;
-  uint32 ElementOrbLvl = 22;
-  uint32 ElementOrbMax = 23;
-  int32 LevelEffects = 24;
-  int32 OriginArmourID = 25;
-  int32 OriginWeaponID = 26;
-  int32 OriginWingID = 27;
-  int32 OriginMountID = 28;
-  int32 OriginZhuangBanID = 29;
-  int32 OriginHuanWuID = 30;
-  int32 OriginFootID = 31;
-  int32 OriginTitleID = 32;
-  int32 OriginHuiJiID = 33;
-  int32 OriginZhenfaID = 34;
-  int32 OriginXuanGuangID = 35;
-  int32 OriginDouLiID = 36;
-  int32 OriginMianShaID = 37;
-  int32 OriginYuPeiID = 38;
-  int32 OriginXunZhangID = 39;
-  int32 OriginHuDunID = 40;
-  int32 OriginHuJianID = 41;
-  int32 OriginPiFengID = 42;
-  int32 OriginLiaoShangID = 43;
-  repeated int32 Buffs = 44;
-  int32 Weapon = 45;
-  int32 WeaponEffect = 46;
-  int32 Armour = 47;
-  bool Dead = 48;
-  int32 EquipmentLength = 949;
-  repeated PUserItemSlot Equipment = 49;
+  uint32 ObjectID = 1; // 对象 ID
+  string Name = 2; // 名字
+  string GuildName = 3; // 行会名
+  string GuildRankName = 4; // 行会职位名
+  uint32 NameColour = 5; // 名字颜色
+  int32 Class = 6; // 职业
+  int32 Gender = 7; // 性别
+  int32 Level = 8; // 等级
+  Point Location = 9; // 坐标
+  int32 Direction = 10; // 朝向
+  int32 Hair = 11; // 发型
+  int32 Light = 12; // 光照
+  int32 Poison = 13; // 中毒类型
+  int32 Effect = 14; // 特效编号
+  int32 WingEffect = 15; // 翅膀特效
+  bool Extra = 16; // 附加标志
+  int32 MountType = 17; // 坐骑类型
+  bool RidingMount = 18; // 骑乘中
+  bool Fishing = 19; // 钓鱼状态
+  int32 TransformType = 20; // 变身类型
+  uint32 ElementOrbEffect = 21; // 元素珠特效
+  uint32 ElementOrbLvl = 22; // 元素珠等级
+  uint32 ElementOrbMax = 23; // 元素珠上限
+  int32 LevelEffects = 24; // 等级特效
+  int32 OriginArmourID = 25; // 衣服外观 ID
+  int32 OriginWeaponID = 26; // 武器外观 ID
+  int32 OriginWingID = 27; // 翅膀外观 ID
+  int32 OriginMountID = 28; // 坐骑外观 ID
+  int32 OriginZhuangBanID = 29; // 装扮外观 ID
+  int32 OriginHuanWuID = 30; // 幻武外观 ID
+  int32 OriginFootID = 31; // 足部外观 ID
+  int32 OriginTitleID = 32; // 称号外观 ID
+  int32 OriginHuiJiID = 33; // 回击外观 ID
+  int32 OriginZhenfaID = 34; // 阵法外观 ID
+  int32 OriginXuanGuangID = 35; // 炫光外观 ID
+  int32 OriginDouLiID = 36; // 斗笠外观 ID
+  int32 OriginMianShaID = 37; // 面纱外观 ID
+  int32 OriginYuPeiID = 38; // 玉佩外观 ID
+  int32 OriginXunZhangID = 39; // 勋章外观 ID
+  int32 OriginHuDunID = 40; // 护盾外观 ID
+  int32 OriginHuJianID = 41; // 护肩外观 ID
+  int32 OriginPiFengID = 42; // 披风外观 ID
+  int32 OriginLiaoShangID = 43; // 疗伤石外观 ID
+  repeated int32 Buffs = 44; // Buff 列表
+  int32 Weapon = 45; // 武器外观
+  int32 WeaponEffect = 46; // 武器特效
+  int32 Armour = 47; // 衣服外观
+  bool Dead = 48; // 是否死亡
+  int32 EquipmentLength = 949; // 装备槽数量
+  repeated PUserItemSlot Equipment = 49; // 装备列表
 
-  bool Hidden = 950;
+  bool Hidden = 950; // 是否隐藏
 }
 
 message sc_ObjectRemove {
-  uint32 ObjectID = 1;
+  uint32 ObjectID = 1; // 对象 ID
 }
 
 message sc_ObjectTurn {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
 }
 
 message sc_ObjectWalk {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
 }
 
 message sc_ObjectRun {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
 }
 
 message sc_Chat {
-  string Message = 1;
-  int32 Type = 2;
+  string Message = 1; // 消息内容
+  int32 Type = 2; // 类型
 }
 
 message sc_ObjectChat {
-  uint32 ObjectID = 1;
-  string Text = 2;
-  int32 Type = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  string Text = 2; // 文本
+  int32 Type = 3; // 类型
 }
 
 message sc_RefreshInventory {
-  int32 InventoryLength = 901;
-  repeated PUserItemSlot Inventory = 1;
+  int32 InventoryLength = 901; // 背包格子数量
+  repeated PUserItemSlot Inventory = 1; // 背包
 }
 
 message sc_NewChatItem {
-  PUserItem Item = 1;
+  PUserItem Item = 1; // 物品
 }
 
 message sc_MoveItem {
-  int32 Grid = 1;
-  bool Success = 2;
-  int32 From = 3;
-  int32 To = 4;
+  int32 Grid = 1; // 格子
+  bool Success = 2; // 是否成功
+  int32 From = 3; // 来源
+  int32 To = 4; // 目标
 }
 
 message sc_EquipItem {
-  int32 Grid = 1;
-  uint64 UniqueID = 2;
-  int32 To = 3;
-  bool Success = 4;
+  int32 Grid = 1; // 格子
+  uint64 UniqueID = 2; // 唯一 ID
+  int32 To = 3; // 目标
+  bool Success = 4; // 是否成功
 }
 
 message sc_MergeItem {
-  bool Success = 1;
-  int32 GridFrom = 2;
-  uint64 IDFrom = 3;
-  uint64 IDTo = 4;
-  int32 GridTo = 5;
+  bool Success = 1; // 是否成功
+  int32 GridFrom = 2; // 起始格子
+  uint64 IDFrom = 3; // 起始 ID
+  uint64 IDTo = 4; // 结束 ID
+  int32 GridTo = 5; // 目标格子
 }
 
 message sc_RemoveItem {
-  int32 Grid = 1;
-  uint64 UniqueID = 2;
-  int32 To = 3;
-  bool Success = 4;
+  int32 Grid = 1; // 格子
+  uint64 UniqueID = 2; // 唯一 ID
+  int32 To = 3; // 目标
+  bool Success = 4; // 是否成功
 }
 
 message sc_RemoveSlotItem {
-  int32 Grid = 1;
-  int32 GridTo = 2;
-  uint64 UniqueID = 3;
-  int32 To = 4;
-  bool Success = 5;
+  int32 Grid = 1; // 格子
+  int32 GridTo = 2; // 目标格子
+  uint64 UniqueID = 3; // 唯一 ID
+  int32 To = 4; // 目标
+  bool Success = 5; // 是否成功
 }
 
 message sc_TakeBackItem {
-  bool Success = 1;
-  int32 From = 2;
-  int32 To = 3;
+  bool Success = 1; // 是否成功
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message sc_StoreItem {
-  bool Success = 1;
-  int32 From = 2;
-  int32 To = 3;
+  bool Success = 1; // 是否成功
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message sc_DepositRefineItem {
-  bool Success = 1;
-  int32 From = 2;
-  int32 To = 3;
+  bool Success = 1; // 是否成功
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message sc_RetrieveRefineItem {
-  bool Success = 1;
-  int32 From = 2;
-  int32 To = 3;
+  bool Success = 1; // 是否成功
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message sc_RefineCancel {
-  bool Unlock = 1;
+  bool Unlock = 1; // 解锁操作
 }
 
 message sc_RefineItem {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message sc_DepositTradeItem {
-  bool Success = 1;
-  int32 From = 2;
-  int32 To = 3;
+  bool Success = 1; // 是否成功
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message sc_RetrieveTradeItem {
-  bool Success = 1;
-  int32 From = 2;
-  int32 To = 3;
+  bool Success = 1; // 是否成功
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message sc_SplitItem {
-  PUserItem Item = 1;
-  int32 Grid = 2;
+  PUserItem Item = 1; // 物品
+  int32 Grid = 2; // 格子
 }
 
 message sc_SplitItem1 {
-  int32 Grid = 1;
-  uint64 UniqueID = 2;
-  int32 Count = 3;
-  bool Success = 4;
+  int32 Grid = 1; // 格子
+  uint64 UniqueID = 2; // 唯一 ID
+  int32 Count = 3; // 数量
+  bool Success = 4; // 是否成功
 }
 
 message sc_UseItem {
-  uint64 UniqueID = 1;
-  bool Success = 2;
-  int32 Grid = 3;
+  uint64 UniqueID = 1; // 唯一 ID
+  bool Success = 2; // 是否成功
+  int32 Grid = 3; // 格子
 }
 
 message sc_DropItem {
-  uint64 UniqueID = 1;
-  int32 Count = 2;
-  bool Success = 3;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Count = 2; // 数量
+  bool Success = 3; // 是否成功
 }
 
 message sc_PlayerUpdate {
-  uint32 ObjectID = 1;
-  int32 Light = 2;
-  int32 WingEffect = 3;
-  int32 Weapon = 4;
-  int32 WeaponEffect = 5;
-  int32 Armour = 6;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Light = 2; // 光照
+  int32 WingEffect = 3; // 翅膀特效
+  int32 Weapon = 4; // 武器外观
+  int32 WeaponEffect = 5; // 武器特效
+  int32 Armour = 6; // 衣服外观
 }
 
 message sc_PlayerInspect {
-  string Name = 1;
-  string GuildName = 2;
-  string GuildRank = 3;
-  repeated PUserItem Equipment = 4;
-  int32 Class = 5;
-  int32 Gender = 6;
-  int32 Hair = 7;
-  int32 Level = 8;
-  string LoverName = 9;
-  bool AllowObserve = 10;
+  string Name = 1; // 名字
+  string GuildName = 2; // 行会名
+  string GuildRank = 3; // 行会职位
+  repeated PUserItem Equipment = 4; // 装备列表
+  int32 Class = 5; // 职业
+  int32 Gender = 6; // 性别
+  int32 Hair = 7; // 发型
+  int32 Level = 8; // 等级
+  string LoverName = 9; // 伴侣名
+  bool AllowObserve = 10; // 允许观战
 }
 
 message sc_MarriageRequest {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message sc_DivorceRequest {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message sc_MentorRequest {
-  string Name = 1;
-  int32 Level = 2;
+  string Name = 1; // 名字
+  int32 Level = 2; // 等级
 }
 
 message sc_TradeRequest {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message sc_TradeAccept {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message sc_TradeGold {
-  uint32 Amount = 1;
+  uint32 Amount = 1; // 数量
 }
 
 message sc_TradeItem {
-  int32 TradeItemsLength = 901;
-  repeated PUserItemSlot TradeItems = 1;
+  int32 TradeItemsLength = 901; // 交易物品数量
+  repeated PUserItemSlot TradeItems = 1; // 交易物品
 }
 
 message sc_TradeConfirm {
 }
 
 message sc_TradeCancel {
-  bool Unlock = 1;
+  bool Unlock = 1; // 解锁操作
 }
 
 message sc_LogOutSuccess {
-  repeated PSelectInfo Characters = 1;
+  repeated PSelectInfo Characters = 1; // 角色列表
 }
 
 message sc_LogOutFailed {
@@ -443,728 +443,725 @@ message sc_ReturnToLogin {
 }
 
 message sc_TimeOfDay {
-  int32 Lights = 1;
+  int32 Lights = 1; // 光照值列表
 }
 
 message sc_ChangeAMode {
-  int32 Mode = 1;
+  int32 Mode = 1; // 模式
 }
 
 message sc_ChangePMode {
-  int32 Mode = 1;
+  int32 Mode = 1; // 模式
 }
 
 message sc_ObjectItem {
-  uint32 ObjectID = 1;
-  string Name = 2;
-  uint32 NameColour = 3;
-  Point Location = 4;
-  int32 Image = 5;
-  int32 grade = 6;
+  uint32 ObjectID = 1; // 对象 ID
+  // 物品配置表 ID（ExcelConfig/ItemInfo.json 的 Index）：名字、图标、品质都由客户端查表算。
+  int32 TableID = 2; // 物品配置表 ID
+  uint32 Count = 3; // 数量
+  Point Location = 4; // 坐标
+  // 运行期名字颜色（品质 + IsAdded 加成后的结果），不是配置表数据。
+  uint32 NameColour = 5; // 名字颜色
 }
 
 message sc_ObjectGold {
-  uint32 ObjectID = 1;
-  uint32 Gold = 2;
-  Point Location = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  uint32 Gold = 2; // 金币
+  Point Location = 3; // 坐标
 }
 
 message sc_GainedItem {
-  PUserItem Item = 1;
+  PUserItem Item = 1; // 物品
 }
 
 message sc_GainedGold {
-  uint32 Gold = 1;
+  uint32 Gold = 1; // 金币
 }
 
 message sc_LoseGold {
-  uint32 Gold = 1;
+  uint32 Gold = 1; // 金币
 }
 
 message sc_GainedCredit {
-  uint32 Credit = 1;
+  uint32 Credit = 1; // 元宝
 }
 
 message sc_LoseCredit {
-  uint32 Credit = 1;
+  uint32 Credit = 1; // 元宝
 }
 
 message sc_GainedLegendCoin {
-  uint32 LegendCoin = 1;
+  uint32 LegendCoin = 1; // 传奇币
 }
 
 message sc_LoseLegendCoin {
-  uint32 LegendCoin = 1;
+  uint32 LegendCoin = 1; // 传奇币
 }
 
 message sc_ObjectMonster {
-  uint32 ObjectID = 1;
-  string Name = 2;
-  uint32 NameColour = 3;
-  Point Location = 4;
-  int32 Image = 5;
-  int32 Direction = 6;
-  int32 Poison = 7;
-  int32 ExtraByte = 8;
-  int64 ShockTime = 9;
-  bool BindingShotCenter = 10;
-  uint32 MasterObjectId = 11;
-  int32 Rarity = 12;
-  repeated int32 Buffs = 13;
-  int32 AI = 14;
-  bool Dead = 15;
-  bool Skeleton = 16;
-  int32 Effect = 17;
-  int32 Light = 18;
-  bool Hidden = 19;
-  bool Extra = 20;
+  uint32 ObjectID = 1; // 对象 ID
+  // 配置表索引统一叫 TableID（这里是 ExcelConfig/MonsterInfo.json 的 Index），固定第 2 位紧跟 ObjectID。
+  // 不能叫 Index —— Packet 基类已有 packet 号属性 Index。
+  // Name/GameName/Image/AI/Effect/Light/Type/NameColour 等都不再下发：配置数据客户端按 TableID 查本地表，
+  // 名字颜色也由客户端按品质计算；运行期颜色变化走 sc_ObjectColourChanged。
+  int32 TableID = 2; // 配置表 ID
+  Point Location = 3; // 坐标
+  int32 Direction = 4; // 朝向
+  int32 Poison = 5; // 中毒类型
+  int32 ExtraByte = 6; // 附加字节
+  int64 ShockTime = 7; // 麻痹时间
+  bool BindingShotCenter = 8; // 束缚特效居中
+  uint32 MasterObjectId = 9; // 主人对象 ID
+  int32 Rarity = 10; // 稀有度
+  repeated int32 Buffs = 11; // Buff 列表
+  bool Dead = 12; // 是否死亡
+  bool Skeleton = 13; // 是否化为骸骨
+  bool Hidden = 14; // 是否隐藏
+  bool Extra = 15; // 附加标志
 }
 
 message sc_ObjectAttack {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
-  int32 Spell = 4;
-  int32 Level = 5;
-  int32 Type = 6;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
+  int32 Spell = 4; // 技能
+  int32 Level = 5; // 等级
+  int32 Type = 6; // 类型
 }
 
 message sc_Struck {
-  uint32 AttackerID = 1;
+  uint32 AttackerID = 1; // 攻击者对象 ID
 }
 
 message sc_ObjectStruck {
-  uint32 ObjectID = 1;
-  uint32 AttackerID = 2;
-  Point Location = 3;
-  int32 Direction = 4;
+  uint32 ObjectID = 1; // 对象 ID
+  uint32 AttackerID = 2; // 攻击者对象 ID
+  Point Location = 3; // 坐标
+  int32 Direction = 4; // 朝向
 }
 
 message sc_DamageIndicator {
-  int32 Damage = 1;
-  int32 Type = 2;
-  uint32 ObjectID = 3;
-  int32 DamageId = 4;
+  int32 Damage = 1; // 伤害
+  int32 Type = 2; // 类型
+  uint32 ObjectID = 3; // 对象 ID
+  int32 DamageId = 4; // 伤害编号
 }
 
 message sc_DuraChanged {
-  uint64 UniqueID = 1;
-  int32 CurrentDura = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 CurrentDura = 2; // 当前持久
 }
 
 message sc_HealthChanged {
-  int32 HP = 1;
-  int32 MP = 2;
+  int32 HP = 1; // 当前血量
+  int32 MP = 2; // 当前魔法
 }
 
 message sc_DeleteItem {
-  uint64 UniqueID = 1;
-  int32 Count = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Count = 2; // 数量
 }
 
 message sc_Death {
-  Point Location = 1;
-  int32 Direction = 2;
+  Point Location = 1; // 坐标
+  int32 Direction = 2; // 朝向
 }
 
 message sc_ObjectDied {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
-  int32 Type = 4;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
+  int32 Type = 4; // 类型
 }
 
 message sc_ColourChanged {
-  uint32 NameColour = 1;
+  uint32 NameColour = 1; // 名字颜色
 }
 
 message sc_ObjectColourChanged {
-  uint32 ObjectID = 1;
-  uint32 NameColour = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  uint32 NameColour = 2; // 名字颜色
 }
 
 message sc_ObjectGuildNameChanged {
-  uint32 ObjectID = 1;
-  string GuildName = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  string GuildName = 2; // 行会名
 }
 
 message sc_GainExperience {
-  uint32 Amount = 1;
-  uint32 ExtraExp = 2;
-  uint32 SExp = 3;
+  uint32 Amount = 1; // 数量
+  uint32 ExtraExp = 2; // 额外经验
+  uint32 SExp = 3; // 技能经验
 }
 
 message sc_LevelChanged {
-  int32 Level = 1;
-  int64 Experience = 2;
-  int64 MaxExperience = 3;
+  int32 Level = 1; // 等级
+  int64 Experience = 2; // 经验
+  int64 MaxExperience = 3; // 升级所需经验
 }
 
 message sc_ObjectLeveled {
-  uint32 ObjectID = 1;
+  uint32 ObjectID = 1; // 对象 ID
 }
 
 message sc_ObjectHarvest {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
 }
 
 message sc_ObjectHarvested {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
 }
 
 message sc_ObjectNPC {
-  uint32 ObjectID = 1;
-  string Name = 2;
-  string NameUI = 3;
-  uint32 NameColour = 4;
-  int32 Image = 5;
-  uint32 Colour = 6;
-  Point Location = 7;
-  int32 Direction = 8;
-  int32 ConfigIndex = 9;
-  repeated int32 QuestIDs = 10;
-  float Scale = 11;
+  uint32 ObjectID = 1; // 对象 ID
+  // NPC 配置表 ID（ExcelConfig/NPCInfo.json 的 Index）：名字/NameUI/模型/缩放由客户端查表。
+  int32 TableID = 2; // NPC 配置表 ID
+  // 运行期染色（如攻城旗帜按行会旗色覆盖），不是配置表数据。
+  uint32 Colour = 3; // 颜色
+  Point Location = 4; // 坐标
+  int32 Direction = 5; // 朝向
+  repeated int32 QuestIDs = 6; // 任务 ID 列表
 }
 
 message sc_NPCResponse {
-  repeated string Page = 1;
-  bool OpenQuestPanel = 2;
+  repeated string Page = 1; // 页
+  bool OpenQuestPanel = 2; // 打开任务面板
 }
 
 message sc_ObjectHide {
-  uint32 ObjectID = 1;
+  uint32 ObjectID = 1; // 对象 ID
 }
 
 message sc_ObjectShow {
-  uint32 ObjectID = 1;
+  uint32 ObjectID = 1; // 对象 ID
 }
 
 message sc_Poisoned {
-  int32 Poison = 1;
+  int32 Poison = 1; // 中毒类型
 }
 
 message sc_ObjectPoisoned {
-  uint32 ObjectID = 1;
-  int32 Poison = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Poison = 2; // 中毒类型
 }
 
 message sc_MapChanged {
-  int32 MapIndex = 1;
-  string FileName = 2;
-  string Title = 3;
-  int32 Lights = 4;
-  Point Location = 5;
-  int32 Direction = 6;
-  int32 MapDarkLight = 7;
-  int32 Weather = 8;
-  int32 MiniMap = 9;
-  int32 BigMap = 10;
-  int32 Music = 11;
+  int32 MapIndex = 1; // 地图编号
+  string FileName = 2; // 文件名
+  string Title = 3; // 标题
+  int32 Lights = 4; // 光照值列表
+  Point Location = 5; // 坐标
+  int32 Direction = 6; // 朝向
+  int32 MapDarkLight = 7; // 地图暗度
+  int32 Weather = 8; // 天气
+  int32 MiniMap = 9; // 小地图
+  int32 BigMap = 10; // 大地图编号
+  int32 Music = 11; // 背景音乐
 }
 
 message sc_ObjectTeleportOut {
-  uint32 ObjectID = 1;
-  int32 Type = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Type = 2; // 类型
 }
 
 message sc_ObjectTeleportIn {
-  uint32 ObjectID = 1;
-  int32 Type = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Type = 2; // 类型
 }
 
 message sc_TeleportIn {
 }
 
 message sc_NPCGoods {
-  repeated PUserItem List = 1;
-  float Rate = 2;
-  int32 Type = 3;
-  bool HideAddedStats = 4;
-  repeated int32 CurrencyTypes = 5;
-  repeated uint32 Prices = 6;
+  repeated PUserItem List = 1; // 列表
+  float Rate = 2; // 概率/费率
+  int32 Type = 3; // 类型
+  bool HideAddedStats = 4; // 隐藏追加属性
+  repeated int32 CurrencyTypes = 5; // 货币类型
+  repeated uint32 Prices = 6; // 价格列表
 }
 
 message sc_NPCSell {
 }
 
 message sc_NPCRepair {
-  float Rate = 1;
+  float Rate = 1; // 概率/费率
 }
 
 message sc_NPCSRepair {
-  float Rate = 1;
+  float Rate = 1; // 概率/费率
 }
 
 message sc_NPCRefine {
-  float Rate = 1;
-  bool Refining = 2;
+  float Rate = 1; // 概率/费率
+  bool Refining = 2; // 精炼中
 }
 
 message sc_NPCCheckRefine {
 }
 
 message sc_NPCCollectRefine {
-  bool Success = 1;
+  bool Success = 1; // 是否成功
 }
 
 message sc_NPCReplaceWedRing {
-  float Rate = 1;
+  float Rate = 1; // 概率/费率
 }
 
 message sc_NPCStorage {
 }
 
 message sc_SellItem {
-  uint64 UniqueID = 1;
-  int32 Count = 2;
-  bool Success = 3;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Count = 2; // 数量
+  bool Success = 3; // 是否成功
 }
 
 message sc_RepairItem {
-  uint64 UniqueID = 1;
+  uint64 UniqueID = 1; // 唯一 ID
 }
 
 message sc_ItemRepaired {
-  uint64 UniqueID = 1;
-  int32 MaxDura = 2;
-  int32 CurrentDura = 3;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 MaxDura = 2; // 最大持久
+  int32 CurrentDura = 3; // 当前持久
 }
 
 message sc_ItemSlotSizeChanged {
-  uint64 UniqueID = 1;
-  int32 SlotSize = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 SlotSize = 2; // 槽位数量
 }
 
 message sc_ItemSealChanged {
-  uint64 UniqueID = 1;
-  int64 ExpiryDate = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int64 ExpiryDate = 2; // 到期日期
 }
 
 message sc_NewMagic {
-  PClientMagic Magic = 1;
+  PClientMagic Magic = 1; // 技能
 }
 
 message sc_RemoveMagic {
-  int32 PlaceId = 1;
+  int32 PlaceId = 1; // 摆放 ID
 }
 
 message sc_MagicLeveled {
-  uint32 ObjectID = 1;
-  int32 Spell = 2;
-  int32 Level = 3;
-  int32 Experience = 4;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Spell = 2; // 技能
+  int32 Level = 3; // 等级
+  int32 Experience = 4; // 经验
 }
 
 message sc_Magic {
-  int32 Spell = 1;
-  uint32 TargetID = 2;
-  Point Target = 3;
-  bool Cast = 4;
-  int32 Level = 5;
-  repeated uint32 SecondaryTargetIDs = 6;
+  int32 Spell = 1; // 技能
+  uint32 TargetID = 2; // 目标对象 ID
+  Point Target = 3; // 目标
+  bool Cast = 4; // 施法者
+  int32 Level = 5; // 等级
+  repeated uint32 SecondaryTargetIDs = 6; // 次要目标 ID 列表
 }
 
 message sc_MagicDelay {
-  uint32 ObjectID = 1;
-  int32 Spell = 2;
-  int64 Delay = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Spell = 2; // 技能
+  int64 Delay = 3; // 延迟(毫秒)
 }
 
 message sc_MagicCast {
-  int32 Spell = 1;
+  int32 Spell = 1; // 技能
 }
 
 message sc_ObjectMagic {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
-  int32 Spell = 4;
-  uint32 TargetID = 5;
-  Point Target = 6;
-  bool Cast = 7;
-  int32 Level = 8;
-  bool SelfBroadcast = 9;
-  repeated uint32 SecondaryTargetIDs = 10;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
+  int32 Spell = 4; // 技能
+  uint32 TargetID = 5; // 目标对象 ID
+  Point Target = 6; // 目标
+  bool Cast = 7; // 施法者
+  int32 Level = 8; // 等级
+  bool SelfBroadcast = 9; // 自身广播
+  repeated uint32 SecondaryTargetIDs = 10; // 次要目标 ID 列表
 }
 
 message sc_ObjectEffect {
-  uint32 ObjectID = 1;
-  int32 Effect = 2;
-  uint32 EffectType = 3;
-  uint32 DelayTime = 4;
-  uint32 Time = 5;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Effect = 2; // 特效编号
+  uint32 EffectType = 3; // 特效类型
+  uint32 DelayTime = 4; // 延迟时间
+  uint32 Time = 5; // 时间
 }
 
 message sc_ObjectProjectile {
-  int32 Spell = 1;
-  uint32 Source = 2;
-  uint32 Destination = 3;
+  int32 Spell = 1; // 技能
+  uint32 Source = 2; // 来源
+  uint32 Destination = 3; // 目的地
 }
 
 message sc_RangeAttack {
-  uint32 TargetID = 1;
-  Point Target = 2;
-  int32 Spell = 3;
+  uint32 TargetID = 1; // 目标对象 ID
+  Point Target = 2; // 目标
+  int32 Spell = 3; // 技能
 }
 
 message sc_Pushed {
-  Point Location = 1;
-  int32 Direction = 2;
+  Point Location = 1; // 坐标
+  int32 Direction = 2; // 朝向
 }
 
 message sc_ObjectPushed {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
 }
 
 message sc_ObjectName {
-  uint32 ObjectID = 1;
-  string Name = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  string Name = 2; // 名字
 }
 
 message sc_UserStorage {
-  int32 StorageLength = 901;
-  repeated PUserItemSlot Storage = 1;
+  int32 StorageLength = 901; // 仓库格子数量
+  repeated PUserItemSlot Storage = 1; // 仓库
 }
 
 message sc_SwitchGroup {
-  bool AllowGroup = 1;
+  bool AllowGroup = 1; // 允许组队
 }
 
 message sc_DeleteGroup {
 }
 
 message sc_DeleteMember {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message sc_GroupInvite {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message sc_AddMember {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message sc_GroupMembersMap {
-  string PlayerName = 1;
-  string PlayerMap = 2;
+  string PlayerName = 1; // 玩家名
+  string PlayerMap = 2; // 玩家地图
 }
 
 message sc_SendMemberLocation {
-  string MemberName = 1;
-  Point MemberLocation = 2;
+  string MemberName = 1; // 成员名
+  Point MemberLocation = 2; // 成员位置
 }
 
 message sc_Revived {
 }
 
 message sc_ObjectRevived {
-  uint32 ObjectID = 1;
-  bool Effect = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  bool Effect = 2; // 特效编号
 }
 
 message sc_SpellToggle {
-  uint32 ObjectID = 1;
-  int32 Spell = 2;
-  bool CanUse = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Spell = 2; // 技能
+  bool CanUse = 3; // 可使用
 }
 
 message sc_ObjectHealth {
-  uint32 ObjectID = 1;
-  int32 Percent = 4;
-  int32 Expire = 2;
-  int32 HP = 5;
-  int32 MaxHP = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Percent = 4; // 百分比
+  int32 Expire = 2; // 过期
+  int32 HP = 5; // 当前血量
+  int32 MaxHP = 3; // 最大血量
 }
 
 message sc_ObjectMana {
-  uint32 ObjectID = 1;
-  int32 Percent = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 Percent = 2; // 百分比
 }
 
 message sc_MapEffect {
-  Point Location = 1;
-  int32 Effect = 2;
-  int32 Value = 3;
+  Point Location = 1; // 坐标
+  int32 Effect = 2; // 特效编号
+  int32 Value = 3; // 值
 }
 
 message sc_AllowObserve {
-  bool Allow = 1;
+  bool Allow = 1; // 是否允许
 }
 
 message sc_ObjectRangeAttack {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
-  uint32 TargetID = 4;
-  Point Target = 5;
-  int32 Type = 6;
-  int32 Spell = 7;
-  int32 Level = 8;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
+  uint32 TargetID = 4; // 目标对象 ID
+  Point Target = 5; // 目标
+  int32 Type = 6; // 类型
+  int32 Spell = 7; // 技能
+  int32 Level = 8; // 等级
 }
 
 message sc_AddBuff {
-  PClientBuff Buff = 1;
+  PClientBuff Buff = 1; // Buff 数据
 }
 
 message sc_RemoveBuff {
-  int32 Type = 1;
-  uint32 ObjectID = 2;
+  int32 Type = 1; // 类型
+  uint32 ObjectID = 2; // 对象 ID
 }
 
 message sc_PauseBuff {
-  int32 Type = 1;
-  uint32 ObjectID = 2;
-  bool Paused = 3;
+  int32 Type = 1; // 类型
+  uint32 ObjectID = 2; // 对象 ID
+  bool Paused = 3; // 已暂停
 }
 
 message sc_ObjectHidden {
-  uint32 ObjectID = 1;
-  bool Hidden = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  bool Hidden = 2; // 是否隐藏
 }
 
 message sc_RefreshItem {
-  PUserItem Item = 1;
+  PUserItem Item = 1; // 物品
 }
 
 message sc_ObjectSpell {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Spell = 3;
-  int32 Direction = 4;
-  bool Param = 5;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Spell = 3; // 技能
+  int32 Direction = 4; // 朝向
+  bool Param = 5; // 参数
 }
 
 message sc_UserDash {
-  Point Location = 1;
-  int32 Direction = 2;
+  Point Location = 1; // 坐标
+  int32 Direction = 2; // 朝向
 }
 
 message sc_ObjectDash {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
 }
 
 message sc_UserDashFail {
-  Point Location = 1;
-  int32 Direction = 2;
+  Point Location = 1; // 坐标
+  int32 Direction = 2; // 朝向
 }
 
 message sc_ObjectDashFail {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
 }
 
 message sc_RemoveDelayedExplosion {
-  uint32 ObjectID = 1;
+  uint32 ObjectID = 1; // 对象 ID
 }
 
 message sc_NPCConsign {
 }
 
 message sc_NPCMarket {
-  repeated PClientAuction Listings = 1;
-  int32 Pages = 2;
-  bool UserMode = 3;
+  repeated PClientAuction Listings = 1; // 寄售列表
+  int32 Pages = 2; // 页列表
+  bool UserMode = 3; // 用户模式
 }
 
 message sc_NPCMarketPage {
-  repeated PClientAuction Listings = 1;
+  repeated PClientAuction Listings = 1; // 寄售列表
 }
 
 message sc_GuildTerritoryPage {
-  repeated PClientGTMap Listings = 1;
-  int32 length = 2;
+  repeated PClientGTMap Listings = 1; // 寄售列表
+  int32 length = 2; // 长度
 }
 
 message sc_ConsignItem {
-  uint64 UniqueID = 1;
-  bool Success = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  bool Success = 2; // 是否成功
 }
 
 message sc_MarketFail {
-  int32 Reason = 1;
+  int32 Reason = 1; // 原因
 }
 
 message sc_MarketSuccess {
-  string Message = 1;
+  string Message = 1; // 消息内容
 }
 
 message sc_ObjectSitDown {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
-  bool Sitting = 4;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
+  bool Sitting = 4; // 坐下
 }
 
 message sc_InTrapRock {
-  bool Trapped = 1;
+  bool Trapped = 1; // 被困
 }
 
 message sc_BaseStatsInfo {
-  PBaseStats Stats = 1;
+  PBaseStats Stats = 1; // 属性表
 }
 
 message sc_UserName {
-  uint32 Id = 1;
-  string Name = 2;
+  uint32 Id = 1; // 编号
+  string Name = 2; // 名字
 }
 
 message sc_ChatItemStats {
-  uint64 ChatItemId = 1;
-  PUserItem Stats = 2;
+  uint64 ChatItemId = 1; // 聊天物品 ID
+  PUserItem Stats = 2; // 属性表
 }
 
 message sc_GuildNoticeChange {
-  int32 update = 1;
-  repeated string notice = 2;
+  int32 update = 1; // 更新
+  repeated string notice = 2; // 公告
 }
 
 message sc_GuildMemberChange {
-  string Name = 1;
-  int32 Status = 2;
-  int32 RankIndex = 3;
-  repeated PGuildRank Ranks = 4;
+  string Name = 1; // 名字
+  int32 Status = 2; // 状态
+  int32 RankIndex = 3; // 职位索引
+  repeated PGuildRank Ranks = 4; // 职位列表
 }
 
 message sc_GuildStatus {
-  string GuildName = 1;
-  string GuildRankName = 2;
-  int32 Level = 3;
-  int64 Experience = 4;
-  int64 MaxExperience = 5;
-  uint32 Gold = 6;
-  int32 SparePoints = 7;
-  int32 MemberCount = 8;
-  int32 MaxMembers = 9;
-  bool Voting = 10;
-  int32 ItemCount = 11;
-  int32 BuffCount = 12;
-  int32 MyOptions = 13;
-  int32 MyRankId = 14;
+  string GuildName = 1; // 行会名
+  string GuildRankName = 2; // 行会职位名
+  int32 Level = 3; // 等级
+  int64 Experience = 4; // 经验
+  int64 MaxExperience = 5; // 升级所需经验
+  uint32 Gold = 6; // 金币
+  int32 SparePoints = 7; // 剩余点数
+  int32 MemberCount = 8; // 成员数量
+  int32 MaxMembers = 9; // 最大成员数
+  bool Voting = 10; // 投票
+  int32 ItemCount = 11; // 物品数量
+  int32 BuffCount = 12; // Buff 数量
+  int32 MyOptions = 13; // 我的设置
+  int32 MyRankId = 14; // 我的排名 ID
 }
 
 message sc_GuildInvite {
-  string Name = 1;
+  string Name = 1; // 名字
 }
 
 message sc_GuildExpGain {
-  uint32 Amount = 1;
+  uint32 Amount = 1; // 数量
 }
 
 message sc_GuildNameRequest {
 }
 
 message sc_GuildStorageGoldChange {
-  uint32 Amount = 1;
-  int32 Type = 2;
-  string Name = 3;
+  uint32 Amount = 1; // 数量
+  int32 Type = 2; // 类型
+  string Name = 3; // 名字
 }
 
 message sc_GuildStorageItemChange {
-  int32 User = 1;
-  int32 Type = 2;
-  int32 To = 3;
-  int32 From = 4;
-  PGuildStorageItem Item = 5;
+  int32 User = 1; // 用户
+  int32 Type = 2; // 类型
+  int32 To = 3; // 目标
+  int32 From = 4; // 来源
+  PGuildStorageItem Item = 5; // 物品
 }
 
 message sc_GuildStorageList {
-  repeated PGuildStorageItem Items = 1;
+  repeated PGuildStorageItem Items = 1; // 物品列表
 }
 
 message sc_GuildRequestWar {
 }
 
 message sc_DefaultNPC {
-  uint32 ObjectID = 1;
+  uint32 ObjectID = 1; // 对象 ID
 }
 
 message sc_NPCUpdate {
-  uint32 NPCID = 1;
+  uint32 NPCID = 1; // NPC 对象 ID
 }
 
 message sc_NPCImageUpdate {
-  uint32 ObjectID = 1;
-  int32 Image = 2;
-  uint32 Colour = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  // NPC 模型号改为客户端按 ObjectID 反查本地 NPC 表，不再下发；只同步运行期染色。
+  uint32 Colour = 2; // 颜色
 }
 
 message sc_MountUpdate {
-  uint32 ObjectID = 1;
-  int32 MountType = 2;
-  bool RidingMount = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 MountType = 2; // 坐骑类型
+  bool RidingMount = 3; // 骑乘中
 }
 
 message sc_TransformUpdate {
-  uint32 ObjectID = 1;
-  int32 TransformType = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 TransformType = 2; // 变身类型
 }
 
 message sc_EquipSlotItem {
-  int32 Grid = 1;
-  uint64 UniqueID = 2;
-  int32 To = 3;
-  bool Success = 4;
-  int32 GridTo = 5;
+  int32 Grid = 1; // 格子
+  uint64 UniqueID = 2; // 唯一 ID
+  int32 To = 3; // 目标
+  bool Success = 4; // 是否成功
+  int32 GridTo = 5; // 目标格子
 }
 
 message sc_FishingUpdate {
-  uint32 ObjectID = 1;
-  bool Fishing = 2;
-  int32 ProgressPercent = 3;
-  int32 ChancePercent = 4;
-  Point FishingPoint = 5;
-  bool FoundFish = 6;
+  uint32 ObjectID = 1; // 对象 ID
+  bool Fishing = 2; // 钓鱼状态
+  int32 ProgressPercent = 3; // 进度百分比
+  int32 ChancePercent = 4; // 概率百分比
+  Point FishingPoint = 5; // 钓鱼点
+  bool FoundFish = 6; // 钓到鱼
 }
 
 message sc_ChangeQuest {
-  PClientQuestProgress Quest = 1;
-  int32 QuestState = 2;
-  bool TrackQuest = 3;
-  bool AutoGuide = 4;
-  repeated int32 CompletedQuests = 5;
+  PClientQuestProgress Quest = 1; // 任务
+  int32 QuestState = 2; // 任务状态
+  bool TrackQuest = 3; // 追踪任务
+  bool AutoGuide = 4; // 自动寻路
+  repeated int32 CompletedQuests = 5; // 已完成任务列表
 }
 
 message sc_TrackQuest {
-  int32 QuestIndex = 1;
-  bool Track = 2;
+  int32 TableID = 1; // 任务配置表 ID
+  bool Track = 2; // 追踪
 }
 
 message sc_CompleteQuest {
-  repeated int32 CompletedQuests = 1;
+  repeated int32 CompletedQuests = 1; // 已完成任务列表
 }
 
 message sc_ShareQuest {
-  int32 QuestIndex = 1;
-  string SharerName = 2;
+  int32 TableID = 1; // 任务配置表 ID
+  string SharerName = 2; // 共享者名
 }
 
 message sc_GainedQuestItem {
-  PUserItem Item = 1;
+  PUserItem Item = 1; // 物品
 }
 
 message sc_DeleteQuestItem {
-  uint64 UniqueID = 1;
-  int32 Count = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 Count = 2; // 数量
 }
 
 message sc_GameShopInfo {
-  PPacketGameShopItem Item = 1;
-  int32 StockLevel = 2;
+  PPacketGameShopItem Item = 1; // 物品
+  int32 StockLevel = 2; // 库存量
 }
 
 message sc_GameShopStock {
-  int32 GIndex = 1;
-  int32 StockLevel = 2;
+  int32 GIndex = 1; // 行会索引
+  int32 StockLevel = 2; // 库存量
 }
 
 message sc_CancelReincarnation {
@@ -1174,86 +1171,86 @@ message sc_RequestReincarnation {
 }
 
 message sc_UserBackStep {
-  Point Location = 1;
-  int32 Direction = 2;
+  Point Location = 1; // 坐标
+  int32 Direction = 2; // 朝向
 }
 
 message sc_ObjectBackStep {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
-  int32 Distance = 4;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
+  int32 Distance = 4; // 距离
 }
 
 message sc_UserDashAttack {
-  Point Location = 1;
-  int32 Direction = 2;
+  Point Location = 1; // 坐标
+  int32 Direction = 2; // 朝向
 }
 
 message sc_ObjectDashAttack {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Direction = 3;
-  int32 Distance = 4;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Direction = 3; // 朝向
+  int32 Distance = 4; // 距离
 }
 
 message sc_UserAttackMove {
-  Point Location = 1;
-  int32 Direction = 2;
+  Point Location = 1; // 坐标
+  int32 Direction = 2; // 朝向
 }
 
 message sc_CombineItem {
-  int32 Grid = 1;
-  bool Success = 2;
-  bool Destroy = 3;
-  uint64 IDFrom = 4;
-  uint64 IDTo = 5;
+  int32 Grid = 1; // 格子
+  bool Success = 2; // 是否成功
+  bool Destroy = 3; // 销毁
+  uint64 IDFrom = 4; // 起始 ID
+  uint64 IDTo = 5; // 结束 ID
 }
 
 message sc_ItemUpgraded {
-  PUserItem Item = 1;
+  PUserItem Item = 1; // 物品
 }
 
 message sc_SetConcentration {
-  uint32 ObjectID = 1;
-  bool Enabled = 2;
-  bool Interrupted = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  bool Enabled = 2; // 是否启用
+  bool Interrupted = 3; // 被打断
 }
 
 message sc_SetElemental {
-  uint32 ObjectID = 1;
-  bool Enabled = 2;
-  bool Casted = 3;
-  uint32 Value = 4;
-  uint32 ElementType = 5;
-  uint32 ExpLast = 6;
+  uint32 ObjectID = 1; // 对象 ID
+  bool Enabled = 2; // 是否启用
+  bool Casted = 3; // 已施法
+  uint32 Value = 4; // 值
+  uint32 ElementType = 5; // 元素类型
+  uint32 ExpLast = 6; // 上期经验
 }
 
 message sc_ObjectDeco {
-  uint32 ObjectID = 1;
-  Point Location = 2;
-  int32 Image = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  Point Location = 2; // 坐标
+  int32 Image = 3; // 模型/图片编号
 }
 
 message sc_ObjectSneaking {
-  uint32 ObjectID = 1;
-  bool SneakingActive = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  bool SneakingActive = 2; // 潜行中
 }
 
 message sc_ObjectLevelEffects {
-  uint32 ObjectID = 1;
-  int32 LevelEffects = 2;
+  uint32 ObjectID = 1; // 对象 ID
+  int32 LevelEffects = 2; // 等级特效
 }
 
 message sc_SetBindingShot {
-  uint32 ObjectID = 1;
-  bool Enabled = 2;
-  int64 Value = 3;
+  uint32 ObjectID = 1; // 对象 ID
+  bool Enabled = 2; // 是否启用
+  int64 Value = 3; // 值
 }
 
 message sc_SendOutputMessage {
-  string Message = 1;
-  int32 Type = 2;
+  string Message = 1; // 消息内容
+  int32 Type = 2; // 类型
 }
 
 message sc_NPCAwakening {
@@ -1269,166 +1266,166 @@ message sc_NPCReset {
 }
 
 message sc_AwakeningNeedMaterials {
-  bytes MaterialsCount = 1;
+  bytes MaterialsCount = 1; // 材料数量
 }
 
 message sc_AwakeningLockedItem {
-  uint64 UniqueID = 1;
-  bool Locked = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  bool Locked = 2; // 是否锁定
 }
 
 message sc_Awakening {
-  int32 result = 1;
-  int64 removeID = 2;
+  int32 result = 1; // 结果
+  int64 removeID = 2; // 要移除的 ID
 }
 
 message sc_ReceiveMail {
-  repeated PClientMail Mail = 1;
+  repeated PClientMail Mail = 1; // 邮件
 }
 
 message sc_MailLockedItem {
-  uint64 UniqueID = 1;
-  bool Locked = 2;
+  uint64 UniqueID = 1; // 唯一 ID
+  bool Locked = 2; // 是否锁定
 }
 
 message sc_MailSent {
-  sint32 Result = 1;
+  sint32 Result = 1; // 结果
 }
 
 message sc_MailSendRequest {
 }
 
 message sc_ParcelCollected {
-  sint32 Result = 1;
+  sint32 Result = 1; // 结果
 }
 
 message sc_MailCost {
-  uint32 Cost = 1;
+  uint32 Cost = 1; // 花费
 }
 
 message sc_ResizeInventory {
-  int32 Size = 1;
+  int32 Size = 1; // 大小
 }
 
 message sc_ResizeStorage {
-  int32 Size = 1;
-  bool HasExpandedStorage = 2;
-  int64 ExpiryTime = 3;
+  int32 Size = 1; // 大小
+  bool HasExpandedStorage = 2; // 已扩展仓库
+  int64 ExpiryTime = 3; // 到期时间
 }
 
 message sc_NewIntelligentCreature {
-  PClientIntelligentCreature Creature = 1;
+  PClientIntelligentCreature Creature = 1; // 宠物
 }
 
 message sc_UpdateIntelligentCreatureList {
-  repeated PClientIntelligentCreature CreatureList = 1;
-  bool CreatureSummoned = 2;
-  int32 SummonedCreatureType = 3;
-  int32 PearlCount = 4;
+  repeated PClientIntelligentCreature CreatureList = 1; // 宠物列表
+  bool CreatureSummoned = 2; // 宠物已召唤
+  int32 SummonedCreatureType = 3; // 召唤宠物类型
+  int32 PearlCount = 4; // 珍珠数量
 }
 
 message sc_IntelligentCreatureEnableRename {
 }
 
 message sc_IntelligentCreaturePickup {
-  uint32 ObjectID = 1;
+  uint32 ObjectID = 1; // 对象 ID
 }
 
 message sc_NPCPearlGoods {
-  repeated PUserItem List = 1;
-  float Rate = 2;
-  int32 Type = 3;
+  repeated PUserItem List = 1; // 列表
+  float Rate = 2; // 概率/费率
+  int32 Type = 3; // 类型
 }
 
 message sc_FriendUpdate {
-  repeated PClientFriend Friends = 1;
+  repeated PClientFriend Friends = 1; // 好友列表
 }
 
 message sc_GuildBuffList {
-  int32 Remove = 1;
-  repeated PGuildBuff ActiveBuffs = 2;
+  int32 Remove = 1; // 移除
+  repeated PGuildBuff ActiveBuffs = 2; // 生效中的 Buff 列表
   reserved 3;          // 原 GuildBuffs 静态配置，客户端直接读 GuildBuff.json。
   reserved "GuildBuffs";
 }
 
 message sc_LoverUpdate {
-  string Name = 1;
-  int64 Date = 2;
-  string MapName = 3;
-  int32 MarriedDays = 4;
+  string Name = 1; // 名字
+  int64 Date = 2; // 日期
+  string MapName = 3; // 地图名
+  int32 MarriedDays = 4; // 结婚天数
 }
 
 message sc_MentorUpdate {
-  string Name = 1;
-  int32 Level = 2;
-  bool Online = 3;
-  int64 MenteeEXP = 4;
+  string Name = 1; // 名字
+  int32 Level = 2; // 等级
+  bool Online = 3; // 在线状态
+  int64 MenteeEXP = 4; // 徒弟经验
 }
 
 message sc_NPCRequestInput {
-  uint32 NPCID = 1;
-  string PageName = 2;
+  uint32 NPCID = 1; // NPC 对象 ID
+  string PageName = 2; // 页名
 }
 
 message sc_Rankings {
-  int32 RankType = 1;
-  int32 MyRank = 2;
-  repeated PRankCharacterInfo ListingDetails = 3;
-  repeated int64 Listings = 4;
-  int32 Count = 5;
+  int32 RankType = 1; // 排行类型
+  int32 MyRank = 2; // 我的排名
+  repeated PRankCharacterInfo ListingDetails = 3; // 寄售详情
+  repeated int64 Listings = 4; // 寄售列表
+  int32 Count = 5; // 数量
 }
 
 message sc_Opendoor {
-  bool Close = 1;
-  int32 DoorIndex = 2;
+  bool Close = 1; // 关闭
+  int32 DoorIndex = 2; // 门索引
 }
 
 message sc_GetRentedItems {
-  repeated PItemRentalInformation RentedItems = 1;
+  repeated PItemRentalInformation RentedItems = 1; // 已租物品
 }
 
 message sc_ItemRentalRequest {
-  string Name = 1;
-  bool Renting = 2;
+  string Name = 1; // 名字
+  bool Renting = 2; // 租赁中
 }
 
 message sc_ItemRentalFee {
-  uint32 Amount = 1;
+  uint32 Amount = 1; // 数量
 }
 
 message sc_ItemRentalPeriod {
-  uint32 Days = 1;
+  uint32 Days = 1; // 天数
 }
 
 message sc_DepositRentalItem {
-  bool Success = 1;
-  int32 From = 2;
-  int32 To = 3;
+  bool Success = 1; // 是否成功
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message sc_RetrieveRentalItem {
-  bool Success = 1;
-  int32 From = 2;
-  int32 To = 3;
+  bool Success = 1; // 是否成功
+  int32 From = 2; // 来源
+  int32 To = 3; // 目标
 }
 
 message sc_UpdateRentalItem {
-  bool HasData = 1;
-  PUserItem LoanItem = 2;
+  bool HasData = 1; // 是否有数据
+  PUserItem LoanItem = 2; // 借出物品
 }
 
 message sc_CancelItemRental {
 }
 
 message sc_ItemRentalLock {
-  bool Success = 1;
-  bool GoldLocked = 2;
-  bool ItemLocked = 3;
+  bool Success = 1; // 是否成功
+  bool GoldLocked = 2; // 金币是否锁定
+  bool ItemLocked = 3; // 物品是否锁定
 }
 
 message sc_ItemRentalPartnerLock {
-  bool GoldLocked = 1;
-  bool ItemLocked = 2;
+  bool GoldLocked = 1; // 金币是否锁定
+  bool ItemLocked = 2; // 物品是否锁定
 }
 
 message sc_CanConfirmItemRental {
@@ -1438,42 +1435,42 @@ message sc_ConfirmItemRental {
 }
 
 message sc_NewRecipeInfo {
-  PClientRecipeInfo Info = 1;
+  PClientRecipeInfo Info = 1; // 信息
 }
 
 message sc_CraftItem {
-  bool Success = 1;
+  bool Success = 1; // 是否成功
 }
 
 message sc_OpenBrowser {
-  string Url = 1;
+  string Url = 1; // 下载地址
 }
 
 message sc_PlaySound {
-  int32 Sound = 1;
+  int32 Sound = 1; // 音效
 }
 
 message sc_SetTimer {
-  string Key = 1;
-  int32 Type = 2;
-  int32 Seconds = 3;
+  string Key = 1; // 键
+  int32 Type = 2; // 类型
+  int32 Seconds = 3; // 秒
 }
 
 message sc_ExpireTimer {
-  string Key = 1;
+  string Key = 1; // 键
 }
 
 message sc_UpdateNotice {
-  PNotice Notice = 1;
+  PNotice Notice = 1; // 公告
 }
 
 message sc_Roll {
-  int32 Type = 1;
-  string Page = 2;
-  int32 Result = 3;
-  bool AutoRoll = 4;
+  int32 Type = 1; // 类型
+  string Page = 2; // 页
+  int32 Result = 3; // 结果
+  bool AutoRoll = 4; // 自动掷点
 }
 
 message sc_SetCompass {
-  Point Location = 1;
+  Point Location = 1; // 坐标
 }

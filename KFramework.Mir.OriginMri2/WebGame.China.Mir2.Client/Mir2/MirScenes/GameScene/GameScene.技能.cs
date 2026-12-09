@@ -567,7 +567,13 @@ namespace Client.MirScenes
         {
             if (MapControl.Objects.TryGetValue(p.ObjectID, out var ob))
             {
-                ob.HealthTime = CMain.Time + p.Expire * 1000;
+                // 服务端在怪物进入视野时也会发一次满血数据（MonsterObject.SendHealth）用来初始化 HP/MaxHP，
+                // 那不是受击：只在 HP/MaxHP 真的变化（掉血/回血）时才把 HealthTime 往后推，
+                // 否则每只怪一进视野就会把名字/血条点亮 Expire 秒。
+                if (ob.MaxHP != 0 && (ob.HP != p.HP || ob.MaxHP != p.MaxHP))
+                {
+                    ob.HealthTime = CMain.Time + p.Expire * 1000;
+                }
                 ob.HP = p.HP; ob.MaxHP = p.MaxHP;
             }
         }

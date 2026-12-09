@@ -17,6 +17,13 @@ public sealed class MonsterInfoTable
     [JsonPropertyName("Name")]
     public string Name { get; set; } = "";
 
+    /// <summary>
+    /// 原始传奇 4config.monster.type：1=普通怪（原版从不显示头顶名字），4=精英/首领/大Boss，
+    /// 3=世界BOSS，8/10=灵宠/神宠，6/7=召唤物…。客户端据此决定名字颜色与常驻显示。
+    /// </summary>
+    [JsonPropertyName("Type")]
+    public int Type { get; set; }
+
     // 客户端 ClientMonsterInfo.GameName（tooltip 显示名），本地表缺省回退到 Name。
     [JsonPropertyName("GameName")]
     public string GameName { get; set; } = "";

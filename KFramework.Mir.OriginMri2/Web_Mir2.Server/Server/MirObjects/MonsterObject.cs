@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 ﻿using Server.MirDatabase;
 using Server.MirEnvir;
@@ -700,7 +700,15 @@ namespace Server.MirObjects
             CurrentMap = temp;
             CurrentLocation = location;
 
+            // AddObject 会立刻把 GetInfo 发给周围玩家；召唤物要把宠物档颜色先算好，避免先白名再变色。
+            RefreshNameColour(false);
             CurrentMap.AddObject(this);
+
+            // ObjectMonster 包不再携带名字颜色：客户端此时已创建对象，非白名（宠物档/受击等状态色）补发一帧。
+            if (NameColour != Color.White)
+            {
+                BroadcastNameColour();
+            }
 
             RefreshAll();
             SetHP(Stats[Stat.HP]);
@@ -721,9 +729,16 @@ namespace Server.MirObjects
 
             CurrentLocation = spawnPoint;
 
+            // 同上：召唤物在 AddObject 前先算好宠物档颜色。
+            RefreshNameColour(false);
             respawn.Map.AddObject(this);
 
             CurrentMap = respawn.Map;
+
+            if (NameColour != Color.White)
+            {
+                BroadcastNameColour();
+            }
 
             if (Respawn.Route.Count > 0)
                 Route.AddRange(Respawn.Route);
@@ -888,11 +903,8 @@ namespace Server.MirObjects
                         break;
                 }
             }
-            else if (MonsterType != MonsterType.Normal)
-            {
-                colour = GetRarityProfile().NameColour;
-            }
-
+            // 非召唤物的基础名字颜色由客户端按本地 MonsterInfo.json 的 Type/名字前缀计算，
+            // 服务端不再下发配置颜色，这里只下发宠物档颜色与受击/狂暴/幻象等临时状态色。
             if (Envir.Time < ShockTime)
                 colour = Color.Peru;
             else if (Envir.Time < RageTime)
@@ -900,10 +912,22 @@ namespace Server.MirObjects
             else if (Envir.Time < HallucinationTime)
                 colour = Color.MediumOrchid;
 
-            if (colour == NameColour || !send) return;
+            if (colour == NameColour) return;
 
             NameColour = colour;
 
+            if (send)
+            {
+                BroadcastNameColour();
+            }
+        }
+
+        /// <summary>
+        /// 把当前名字颜色发给周围玩家。sc_ObjectMonster 不再携带 NameColour，
+        /// 宠物档颜色/受击狂暴等状态色全靠 sc_ObjectColourChanged 同步。
+        /// </summary>
+        private void BroadcastNameColour()
+        {
             Broadcast(new global::Web_Mir2.Shared.Protocol.sc_ObjectColourChanged { ObjectID = ObjectID, NameColour = (uint)(NameColour .ToArgb())});
         }
 
@@ -2857,14 +2881,9 @@ namespace Server.MirObjects
             global::Web_Mir2.Shared.Protocol.sc_ObjectMonster monsterPacket = new global::Web_Mir2.Shared.Protocol.sc_ObjectMonster
             {
                 ObjectID = ObjectID,
-                Name = Name,
-                NameColour = (uint)(NameColour.ToArgb()),
+                TableID = Info.Index,
                 Location = ProtoConv.PPoint(CurrentLocation),
-                Image = (int)(Info.Image),
                 Direction = (int)(Direction),
-                Effect = Info.Effect,
-                AI = Info.AI,
-                Light = Info.Light,
                 Dead = Dead,
                 Skeleton = Harvested,
                 Poison = (int)(CurrentPoison),

@@ -97,11 +97,11 @@ namespace Client.MirScenes.Dialogs
                 {
                     // 尚未接取：在 NPC 旁点击“接取任务”。面板保持打开，等服务器
                     // global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Add/Update) 回来后 ChangeQuest 内原地 DisplayInfo() 刷新按钮文字。
-                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Accept, QuestIndex = selectedInfo.Index });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Accept, TableID = selectedInfo.Index });
                 }
                 else if (SelectedQuest.Completed)
                 {
-                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Finish, QuestIndex = selectedInfo.Index });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Finish, TableID = selectedInfo.Index });
                     // 特效统一由服务端领奖结单包 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Remove, Completed=true) 触发（GameScene.ChangeQuest），
                     // 这里不重复播放，否则纯对话任务服务端直接结单时会播两遍。
                     // 领奖后任务从 CurrentQuests 移除，服务器 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Remove) 回来后
@@ -208,7 +208,7 @@ namespace Client.MirScenes.Dialogs
                 {
                     // 纯对话任务兜底：若服务端没直接结单，这里补发 Finish 领奖；
                     // 特效统一由结单包 global::Web_Mir2.Shared.Protocol.sc_ChangeQuest(Remove) 触发，不在这里重复播放。
-                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Finish, QuestIndex = quest.Id });
+                    Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_QuestCmd { Action = (byte)QuestCmdType.Finish, TableID = quest.Id });
                     Hide();
                 }
                 else

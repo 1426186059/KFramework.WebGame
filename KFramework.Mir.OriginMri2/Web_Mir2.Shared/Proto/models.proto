@@ -2,258 +2,220 @@
 option csharp_namespace = "Web_Mir2.Shared.Protocol";
 
 // auto-generated; do not edit by hand.
-message Point { int32 X = 1; int32 Y = 2; }
+message Point {
+  int32 X = 1; // X 坐标
+  int32 Y = 2; // Y 坐标
+}
 
 message PAwake {
-  int32 Type = 1;
+  int32 Type = 1; // 类型
 }
 
 message PBaseStat {
-  int32 FormulaType = 1;
-  int32 Type = 2;
-  int32 Base = 3;
-  float Gain = 4;
-  float GainRate = 5;
-  int32 Max = 6;
+  int32 FormulaType = 1; // 公式类型
+  int32 Type = 2; // 类型
+  int32 Base = 3; // 基础值
+  float Gain = 4; // 获得值
+  float GainRate = 5; // 获得速率
+  int32 Max = 6; // 最大值
 }
 
 message PBaseStats {
-  int32 Job = 1;
-  repeated PBaseStat Stats = 2;
-  PStats Caps = 3;
+  int32 Job = 1; // 职业
+  repeated PBaseStat Stats = 2; // 属性表
+  PStats Caps = 3; // 上限
 }
 
 message PChatItem {
-  uint64 UniqueID = 1;
-  string Title = 2;
-  int32 Grid = 3;
+  uint64 UniqueID = 1; // 唯一 ID
+  string Title = 2; // 标题
+  int32 Grid = 3; // 格子
 }
 
 message PClientAuction {
-  uint64 AuctionID = 1;
-  PUserItem Item = 2;
-  string Seller = 3;
-  uint32 Price = 4;
-  int64 ConsignmentDate = 5;
-  int32 ItemType = 6;
+  uint64 AuctionID = 1; // 拍卖条目 ID
+  PUserItem Item = 2; // 物品
+  string Seller = 3; // 卖家
+  uint32 Price = 4; // 价格
+  int64 ConsignmentDate = 5; // 寄售日期
+  int32 ItemType = 6; // 物品类型
 }
 
 message PClientBuff {
-  int32 Type = 1;
-  string Caster = 2;
-  bool Visible = 3;
-  uint32 ObjectID = 4;
-  int64 ExpireTime = 5;
-  bool Infinite = 6;
-  PStats Stats = 7;
-  bool Paused = 8;
-  repeated int32 Values = 9;
+  int32 Type = 1; // 类型
+  string Caster = 2; // 施法者
+  bool Visible = 3; // 是否可见
+  uint32 ObjectID = 4; // 对象 ID
+  int64 ExpireTime = 5; // 过期时间
+  bool Infinite = 6; // 无限
+  PStats Stats = 7; // 属性表
+  bool Paused = 8; // 已暂停
+  repeated int32 Values = 9; // 值列表
 }
 
 message PClientFriend {
-  int32 Index = 1;
-  string Name = 2;
-  string Memo = 3;
-  bool Blocked = 4;
-  bool Online = 5;
+  int32 Index = 1; // 索引
+  string Name = 2; // 名字
+  string Memo = 3; // 备注
+  bool Blocked = 4; // 是否屏蔽
+  bool Online = 5; // 在线状态
 }
 
 message PClientGTMap {
-  int32 index = 1;
-  string Name = 2;
-  string Owner = 3;
-  string Leader = 4;
-  string Leader2 = 5;
-  int32 price = 6;
-  int32 days = 7;
-  int32 begin = 8;
+  int32 index = 1; // 索引
+  string Name = 2; // 名字
+  string Owner = 3; // 所有者
+  string Leader = 4; // 队长/首领
+  string Leader2 = 5; // 副队长
+  int32 price = 6; // 价格
+  int32 days = 7; // 天数
+  int32 begin = 8; // 开始值
 }
 
 message PClientIntelligentCreature {
-  int32 PetType = 1;
-  int32 Icon = 2;
-  string CustomName = 3;
-  int32 Fullness = 4;
-  int32 SlotIndex = 5;
-  int64 Expire = 6;
-  int64 BlackstoneTime = 7;
-  int64 MaintainFoodTime = 8;
-  int32 petMode = 9;
-  PIntelligentCreatureRules CreatureRules = 10;
-  PIntelligentCreatureItemFilter Filter = 11;
+  int32 PetType = 1; // 宠物类型
+  int32 Icon = 2; // 图标
+  string CustomName = 3; // 自定义名字
+  int32 Fullness = 4; // 饱食度
+  int32 SlotIndex = 5; // 槽位索引
+  int64 Expire = 6; // 过期
+  int64 BlackstoneTime = 7; // 黑石到期时间
+  int64 MaintainFoodTime = 8; // 维持饱食时间
+  int32 petMode = 9; // 宠物模式
+  PIntelligentCreatureRules CreatureRules = 10; // 宠物规则
+  PIntelligentCreatureItemFilter Filter = 11; // 过滤条件
 }
 
 message PClientMagic {
-  int32 Spell = 1;
-  int32 Level = 2;
-  int32 MaxLevel = 3;
-  int32 Key = 4;
-  int32 Experience = 5;
-  int64 CastTime = 6;
-  int64 Delay = 7;
-  string TipStats = 8;
+  int32 Spell = 1; // 技能
+  int32 Level = 2; // 等级
+  int32 MaxLevel = 3; // 最大等级
+  int32 Key = 4; // 键
+  int32 Experience = 5; // 经验
+  int64 CastTime = 6; // 施法时间
+  int64 Delay = 7; // 延迟(毫秒)
+  string TipStats = 8; // 提示属性
 }
 
 message PClientMail {
-  uint64 MailID = 1;
-  string SenderName = 2;
-  string Message = 3;
-  bool Opened = 4;
-  bool Locked = 5;
-  bool CanReply = 6;
-  bool Collected = 7;
-  int64 DateSent = 8;
-  uint32 Gold = 9;
-  repeated PUserItem Items = 10;
+  uint64 MailID = 1; // 邮件 ID
+  string SenderName = 2; // 发送者名字
+  string Message = 3; // 消息内容
+  bool Opened = 4; // 已打开
+  bool Locked = 5; // 是否锁定
+  bool CanReply = 6; // 可回复
+  bool Collected = 7; // 已领取
+  int64 DateSent = 8; // 发送日期
+  uint32 Gold = 9; // 金币
+  repeated PUserItem Items = 10; // 物品列表
 }
 
 message PClientMapInfo {
-  int32 Width = 1;
-  int32 Height = 2;
-  int32 BigMap = 3;
-  string Title = 4;
-  repeated PClientMovementInfo Movements = 5;
-  repeated PClientNPCInfo NPCs = 6;
+  int32 Width = 1; // 宽度
+  int32 Height = 2; // 高度
+  int32 BigMap = 3; // 大地图编号
+  string Title = 4; // 标题
+  repeated PClientMovementInfo Movements = 5; // 传送点列表
+  // 6 原为 repeated PClientNPCInfo NPCs：客户端一直丢弃（按本地 NPCInfo.json 查表），已删除。
 }
 
 message PClientMovementInfo {
-  int32 Destination = 1;
-  string Title = 2;
-  Point Location = 3;
-  int32 Icon = 4;
+  int32 Destination = 1; // 目的地
+  string Title = 2; // 标题
+  Point Location = 3; // 坐标
+  int32 Icon = 4; // 图标
 }
 
-message PClientNPCInfo {
-  uint32 ObjectID = 1;
-  int32 Icon = 2;
-  int32 Index = 3;
-  string FileName = 4;
-  string Name = 5;
-  int32 MapIndex = 6;
-  Point Location = 7;
-  int32 Rate = 8;
-  int32 Image = 9;
-  bool ShowOnBigMap = 10;
-  int32 BigMapIcon = 11;
-  bool CanTeleportTo = 12;
-}
-
-message PClientQuestInfo {
-  int32 Index = 1;
-  uint32 StartNpcObjectID = 2;
-  string Name = 3;
-  string Group = 4;
-  repeated string Description = 5;
-  repeated string TaskDescription = 6;
-  repeated string ReturnDescription = 7;
-  repeated string CompletionDescription = 8;
-  repeated string PlayerTaskTalk = 9;
-  string StartNpcName = 10;
-  int32 MinLevelNeeded = 11;
-  int32 MaxLevelNeeded = 12;
-  int32 QuestNeeded = 13;
-  int32 ClassNeeded = 14;
-  int32 Type = 15;
-  int32 TimeLimitInSeconds = 16;
-  uint32 RewardGold = 17;
-  uint32 RewardExp = 18;
-  uint32 RewardCredit = 19;
-  repeated PQuestItemReward RewardsFixedItem = 20;
-  repeated PQuestItemReward RewardsSelectItem = 21;
-  uint32 FinishNpcObjectID = 22;
-  int32 StartNpcIndex = 23;
-  int32 FinishNpcIndex = 24;
-}
 
 message PClientQuestProgress {
-  int32 Id = 1;
-  int32 QuestIndex = 2; // 任务表 ID（本地 QuestInfo.json 的 Index），客户端据此查表；原 QuestInfoTable 字段号复用。
-  repeated string TaskList = 3;
-  bool Taken = 4;
-  bool Completed = 5;
-  bool New = 6;
-  repeated PQuestTaskTarget Targets = 7;
-  int32 TaskCompletedCount = 8;
+  int32 Id = 1; // 编号
+  int32 TableID = 2; // 任务配置表 ID
+  repeated string TaskList = 3; // 任务步骤列表
+  bool Taken = 4; // 已接取
+  bool Completed = 5; // 已完成
+  bool New = 6; // 是否新
+  repeated PQuestTaskTarget Targets = 7; // 目标列表
+  int32 TaskCompletedCount = 8; // 已完成任务数
 }
 
 message PClientRecipeInfo {
-  uint32 Gold = 1;
-  int32 Chance = 2;
-  PUserItem Item = 3;
-  repeated PUserItem Tools = 4;
-  repeated PUserItem Ingredients = 5;
+  uint32 Gold = 1; // 金币
+  int32 Chance = 2; // 概率(1/N)
+  PUserItem Item = 3; // 物品
+  repeated PUserItem Tools = 4; // 工具
+  repeated PUserItem Ingredients = 5; // 材料
 }
 
 message PExpireInfo {
-  int64 ExpiryDate = 1;
+  int64 ExpiryDate = 1; // 到期日期
 }
 
 message PGuildBuff {
-  int32 Id = 1;
+  int32 Id = 1; // 编号
   reserved 2;          // 原 Info：静态配置改由客户端 GuildBuff.json 读取。
   reserved "Info";
-  bool Active = 3;
-  int32 ActiveTimeRemaining = 4;
+  bool Active = 3; // 激活状态
+  int32 ActiveTimeRemaining = 4; // 剩余生效时间(秒)
 }
 
 message PGuildMember {
-  string Name = 1;
-  int32 Id = 2;
-  int64 LastLogin = 3;
-  bool hasvoted = 4;
-  bool Online = 5;
+  string Name = 1; // 名字
+  int32 Id = 2; // 编号
+  int64 LastLogin = 3; // 最后登录
+  bool hasvoted = 4; // 已投票
+  bool Online = 5; // 在线状态
 }
 
 message PGuildRank {
-  repeated PGuildMember Members = 1;
-  string Name = 2;
-  int32 Index = 3;
-  int32 Options = 4;
+  repeated PGuildMember Members = 1; // 成员列表
+  string Name = 2; // 名字
+  int32 Index = 3; // 索引
+  int32 Options = 4; // 选项
 }
 
 message PGuildStorageItem {
-  PUserItem Item = 1;
-  int64 UserId = 2;
+  PUserItem Item = 1; // 物品
+  int64 UserId = 2; // 用户 ID
 }
 
 message PIntelligentCreatureItemFilter {
-  bool PetPickupAll = 1;
-  bool PetPickupGold = 2;
-  bool PetPickupWeapons = 3;
-  bool PetPickupArmours = 4;
-  bool PetPickupHelmets = 5;
-  bool PetPickupBoots = 6;
-  bool PetPickupBelts = 7;
-  bool PetPickupAccessories = 8;
-  bool PetPickupOthers = 9;
-  int32 PickupGrade = 10;
+  bool PetPickupAll = 1; // 拾取全部
+  bool PetPickupGold = 2; // 拾取金币
+  bool PetPickupWeapons = 3; // 拾取武器
+  bool PetPickupArmours = 4; // 拾取衣服
+  bool PetPickupHelmets = 5; // 拾取头盔
+  bool PetPickupBoots = 6; // 拾取鞋子
+  bool PetPickupBelts = 7; // 拾取腰带
+  bool PetPickupAccessories = 8; // 拾取饰品
+  bool PetPickupOthers = 9; // 拾取其它
+  int32 PickupGrade = 10; // 拾取品质
 }
 
 message PIntelligentCreatureRules {
-  int32 MinimalFullness = 1;
-  bool MousePickupEnabled = 2;
-  int32 MousePickupRange = 3;
-  bool AutoPickupEnabled = 4;
-  int32 AutoPickupRange = 5;
-  bool SemiAutoPickupEnabled = 6;
-  int32 SemiAutoPickupRange = 7;
-  bool CanProduceBlackStone = 8;
+  int32 MinimalFullness = 1; // 最低饱食度
+  bool MousePickupEnabled = 2; // 鼠标拾取开关
+  int32 MousePickupRange = 3; // 鼠标拾取范围
+  bool AutoPickupEnabled = 4; // 自动拾取开关
+  int32 AutoPickupRange = 5; // 自动拾取范围
+  bool SemiAutoPickupEnabled = 6; // 半自动拾取开关
+  int32 SemiAutoPickupRange = 7; // 半自动拾取范围
+  bool CanProduceBlackStone = 8; // 可产出黑石
 }
 
 message PItemInfoRunItem {
 }
 
 message PItemRentalInformation {
-  uint64 ItemId = 1;
-  string ItemName = 2;
-  string RentingPlayerName = 3;
-  int64 ItemReturnDate = 4;
+  uint64 ItemId = 1; // 物品 ID
+  string ItemName = 2; // 物品名
+  string RentingPlayerName = 3; // 租借玩家名
+  int64 ItemReturnDate = 4; // 物品归还日期
 }
 
 message PNotice {
-  string Title = 1;
-  string Message = 2;
-  int64 LastUpdate = 3;
+  string Title = 1; // 标题
+  string Message = 2; // 消息内容
+  int64 LastUpdate = 3; // 最后更新时间
 }
 
 message PPacketGameShopItem {
@@ -263,84 +225,86 @@ message PQuestItemReward {
 }
 
 message PQuestTaskTarget {
-  int32 Type = 1;
-  string Name = 2;
-  uint32 MapIndex = 3;
-  int32 X = 4;
-  int32 Y = 5;
-  uint32 MonsterIndex = 6;
+  int32 Type = 1; // 类型
+  string Name = 2; // 名字
+  uint32 MapIndex = 3; // 地图编号
+  int32 X = 4; // X 坐标
+  int32 Y = 5; // Y 坐标
+  uint32 TableID = 6; // 怪物配置表 ID
 }
 
 message PRankCharacterInfo {
-  int64 PlayerId = 1;
-  string Name = 2;
-  int32 Class = 3;
-  int32 level = 4;
-  int64 Experience = 5;
-  int64 LastUpdated = 6;
+  int64 PlayerId = 1; // 玩家 ID
+  string Name = 2; // 名字
+  int32 Class = 3; // 职业
+  int32 level = 4; // 等级
+  int64 Experience = 5; // 经验
+  int64 LastUpdated = 6; // 最后更新
 }
 
 message PRentalInformation {
-  string OwnerName = 1;
-  int32 BindingFlags = 2;
-  int64 ExpiryDate = 3;
-  bool RentalLocked = 4;
+  string OwnerName = 1; // 所有者名字
+  int32 BindingFlags = 2; // 绑定标志位
+  int64 ExpiryDate = 3; // 到期日期
+  bool RentalLocked = 4; // 租赁锁定
 }
 
 message PSealedInfo {
-  int64 ExpiryDate = 1;
-  int64 NextSealDate = 2;
+  int64 ExpiryDate = 1; // 到期日期
+  int64 NextSealDate = 2; // 下次封印日期
 }
 
 message PSelectInfo {
-  int32 Index = 1;
-  string Name = 2;
-  int32 Level = 3;
-  int32 Class = 4;
-  int32 Gender = 5;
-  int64 LastAccess = 6;
+  int32 Index = 1; // 索引
+  string Name = 2; // 名字
+  int32 Level = 3; // 等级
+  int32 Class = 4; // 职业
+  int32 Gender = 5; // 性别
+  int64 LastAccess = 6; // 最后访问
 }
 
-message PStats { map<int32, int32> Values = 1; }
+message PStats {
+  map<int32, int32> Values = 1; // 值列表
+}
 
 message PUserItem {
-  uint64 UniqueID = 1;
-  int32 ItemIndex = 2;
-  int32 CurrentDura = 3;
-  int32 MaxDura = 4;
-  int32 Count = 5;
-  int32 RefinedValue = 6;
-  int32 RefineAdded = 7;
-  int32 RefineSuccessChance = 8;
-  bool DuraChanged = 9;
-  int32 SoulBoundId = 10;
-  bool Identified = 11;
-  bool Cursed = 12;
-  int32 WeddingRing = 13;
-  repeated PUserItem Slots = 14;
-  int64 BuybackExpiryDate = 15;
-  PExpireInfo ExpireInfo = 16;
-  PRentalInformation RentalInformation = 17;
-  PSealedInfo SealedInfo = 18;
-  bool IsShopItem = 19;
-  int32 ShopCurrencyType = 20;
-  uint32 ShopPrice = 21;
-  PAwake Awake = 22;
-  PStats AddedStats = 23;
+  uint64 UniqueID = 1; // 唯一 ID
+  int32 TableID = 2; // 物品配置表 ID
+  int32 CurrentDura = 3; // 当前持久
+  int32 MaxDura = 4; // 最大持久
+  int32 Count = 5; // 数量
+  int32 RefinedValue = 6; // 精炼值
+  int32 RefineAdded = 7; // 精炼追加值
+  int32 RefineSuccessChance = 8; // 精炼成功率
+  bool DuraChanged = 9; // 持久变化
+  int32 SoulBoundId = 10; // 绑定 ID
+  bool Identified = 11; // 已鉴定
+  bool Cursed = 12; // 诅咒状态
+  int32 WeddingRing = 13; // 结婚戒指
+  repeated PUserItem Slots = 14; // 槽位列表
+  int64 BuybackExpiryDate = 15; // 回购到期日期
+  PExpireInfo ExpireInfo = 16; // 过期信息
+  PRentalInformation RentalInformation = 17; // 租赁信息
+  PSealedInfo SealedInfo = 18; // 封印信息
+  bool IsShopItem = 19; // 是否商店物品
+  int32 ShopCurrencyType = 20; // 商店货币类型
+  uint32 ShopPrice = 21; // 商店价格
+  PAwake Awake = 22; // 觉醒状态
+  PStats AddedStats = 23; // 追加属性
 }
 
 message PWorldMapIcon {
-  int32 ImageIndex = 1;
-  string Title = 2;
-  int32 MapIndex = 3;
+  int32 ImageIndex = 1; // 图片索引
+  string Title = 2; // 标题
+  int32 MapIndex = 3; // 地图编号
 }
 
 message PWorldMapSetup {
-  bool Enabled = 1;
-  repeated PWorldMapIcon Icons = 2;
+  bool Enabled = 1; // 是否启用
+  repeated PWorldMapIcon Icons = 2; // 图标列表
 }
 
 message PUserItemSlot {
-  int32 Slot = 1;
-  PUserItem Item = 2;
+  int32 Slot = 1; // 槽位
+  PUserItem Item = 2; // 物品
 }

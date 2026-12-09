@@ -23,7 +23,12 @@ namespace Client.MirObjects
 
         public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectItem info)
         {
-            Name = info.Name;
+            ExcelTableMgr.TryGetItem(info.TableID, out ItemInfoTable itemConfig);
+
+            // 名字/地面图标帧/品质都是 ItemInfo.json 配置数据，协议只给配置 ID、堆叠数量和运行期名字颜色。
+            int count = (int)info.Count;
+            string itemName = itemConfig == null ? string.Empty : itemConfig.FriendlyName;
+            Name = count > 1 ? $"{itemName} ({count})" : itemName;
             NameColour = KFramework.MonoGame.Color.FromArgb(info.NameColour);
 
             BodyLibrary = Libraries.FloorItems;
@@ -31,12 +36,14 @@ namespace Client.MirObjects
             CurrentLocation = (info.Location).ToDrawingPoint();
             MapLocation = (info.Location).ToDrawingPoint();
             GameScene.Scene.MapControl.AddObject(this);
-            DrawFrame = info.Image;
+
+            // 金币/毒药等图标按堆叠数量变化，走与背包一致的 UserItem.Image 规则。
+            DrawFrame = itemConfig == null ? 0 : new UserItem(itemConfig) { Count = (ushort)count }.Image;
 
             Size = BodyLibrary.GetTrueSize(DrawFrame);
 
             DrawY = CurrentLocation.Y;
-            
+
         }
         public void Load(global::Web_Mir2.Shared.Protocol.sc_ObjectGold info)
         {
