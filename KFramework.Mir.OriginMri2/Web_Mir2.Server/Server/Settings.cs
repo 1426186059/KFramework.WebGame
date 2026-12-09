@@ -105,7 +105,7 @@ namespace Server
                            AllowLogin = true,
                            AllowNewCharacter = true,
                            AllowDeleteCharacter = true,
-                           AllowStartGame = false,
+                           AllowStartGame = true,
                            AllowCreateAssassin = true,
                            AllowCreateArcher = true,
                            RequireStoragePassword = true;
