@@ -89,6 +89,9 @@ public static class Mir2OriginObjectLibrary
     private static readonly ConcurrentDictionary<int, Task<Texture2D>> _itemTasks = new();
     // 缺失/无效时复用同一个已完成任务，避免每帧 new Task。
     private static readonly Task<Texture2D> NullItemTask = Task.FromResult<Texture2D>(null);
+    private static readonly Task<Mir2AtlasSheet> NullSheetTask = Task.FromResult<Mir2AtlasSheet>(null);
+    // 物品图标绘制每帧调 TryGetSprite，按 iconId 缓存已构建的精灵，避免每帧拼路径/ToString/new KSpriteInfo。
+    private static readonly ConcurrentDictionary<int, KSpriteInfo> _itemSprites = new();
     // 资源层按 path 记缺失；本层用数值 key（物品 id / 帧 sourceId）判定，绘制路径不拼字符串。
 
     // 自定义阴影（原版 ShadowMatrix）的常量与颜色：只算一次，避免每角色每帧 Math.Tan / new Color。
@@ -374,13 +377,15 @@ public static class Mir2OriginObjectLibrary
                                                      EResLoadPriority priority = EResLoadPriority.Background, CancellationToken ct = default)
     {
         if (kind == Mir2ObjectKind.Item || id <= 0 || Game.Current.GraphicsDevice == null)
-            return Task.FromResult<Mir2AtlasSheet>(null);
+            return NullSheetTask;
 
         var key = CacheKey(id, action, direction);
-        if (_missingSheet.IsMissing(key)) return Task.FromResult<Mir2AtlasSheet>(null);
+        if (_missingSheet.IsMissing(key)) return NullSheetTask;
         if (_sheets.TryGetValue(key, out var cached) && cached != null) return cached;
 
-        return _sheets.GetOrAdd(key, k => LoadSheetAsync(k, id, action, direction, priority));
+        return _sheets.GetOrAdd(key,
+            static (k, s) => LoadSheetAsync(k, s.Id, s.Action, s.Direction, s.Priority),
+            (Id: id, Action: action, Direction: direction, Priority: priority));
     }
 
     private static async Task<Mir2AtlasSheet> LoadSheetAsync(long key, int model, int action, int direction,
@@ -560,9 +565,11 @@ public static class Mir2OriginObjectLibrary
         if (kind == Mir2ObjectKind.Item)
         {
             if (_missingItem.IsMissing(id)) return false;
+            if (_itemSprites.TryGetValue(id, out sprite) && sprite != null) return true;
             if (!Mir2OriginResource.TryGetTexture(ItemIconPath(id, "tool"), out var tex) || tex == null) return false;
             sprite = new KSpriteInfo(id.ToString(), tex, new Rectangle(0, 0, tex.Width, tex.Height),
                                      new Vector2(tex.Width, tex.Height), Vector2.Zero, false);
+            _itemSprites[id] = sprite;
             return true;
         }
 

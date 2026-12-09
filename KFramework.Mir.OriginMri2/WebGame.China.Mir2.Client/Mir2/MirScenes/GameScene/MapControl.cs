@@ -366,8 +366,7 @@ public sealed partial class MapControl : MirControl
     public int MapImg;
     public int PixelWidth, PixelHeight;
     public int TileCols, TileRows;
-    private readonly Dictionary<int, KFramework.MonoGame.Texture2D> _mapTileCache = new Dictionary<int, KFramework.MonoGame.Texture2D>();
-    private readonly HashSet<int> _mapTileLoading = new HashSet<int>();
+    // 地板瓦片缓存/在途/缺失节流统一放在 MapControl.地图瓦片.cs（partial）。
     private Point _lastUserCell = new Point(-1, -1);
     private bool _floorDirty;
     public string FileName = String.Empty;
@@ -480,8 +479,7 @@ public sealed partial class MapControl : MirControl
             // 只有真正换图才清门/瓦片缓存。同城回城卷、任务传送等“同 MapIndex 重定位”
             // 走 ResetMap(false)，必须保留已下载的瓦片，否则地图会从第 0 张重新开始刷新。
             Doors.Clear();
-            _mapTileCache.Clear();
-            _mapTileLoading.Clear();
+            ResetMapTiles();
 
             M2CellInfo = null;
             Width = 0;
@@ -535,9 +533,7 @@ public sealed partial class MapControl : MirControl
         PixelHeight = Map.PixelHeight;
         TileCols = (int)Math.Ceiling(PixelWidth / (double)TileTexWidth);
         TileRows = (int)Math.Ceiling(PixelHeight / (double)TileTexHeight);
-        _mapTileCache.Clear();
-        _mapTileLoading.Clear();
-        _tilesReady = 0;            // 采样计数随切图重置
+        ResetMapTiles();
         _floorWaitFrames = 0;
         _floorDirty = true;
         _lastUserCell = new Point(-1, -1);
@@ -879,7 +875,14 @@ public sealed partial class MapControl : MirControl
                     {
                         int index = r * TileCols + c + 1;
                         var tex = GetMapTile(index);
-                        if (tex == null) { tex = MosaicManager.GetFloorMosaic(TileTexWidth, TileTexHeight); pending++; } // 缺失瓦片用土/金马赛克占位（仿原始传奇），不再留黑/留空
+                        if (tex == null)
+                        {
+                            // 缺失瓦片用土/金马赛克占位（仿原始传奇），不再留黑/留空。
+                            tex = MosaicManager.GetFloorMosaic(TileTexWidth, TileTexHeight);
+                            // 只把仍在下载的瓦片计入 pending；已确认 404 的由地图瓦片缺失节流挡住，
+                            // 否则一张缺失瓦片会让整屏地板永久每帧重烘焙。
+                            if (!IsMapTileMissing(index)) pending++;
+                        }
 
                         int tileDrawX = c * TileTexWidth - User.Movement.X * CellWidth + OffSetX * CellWidth - OffSetX + User.OffSetMove.X;
                         int tileDrawY = r * TileTexHeight - User.Movement.Y * CellHeight + OffSetY * CellHeight + User.OffSetMove.Y;
@@ -918,38 +921,7 @@ public sealed partial class MapControl : MirControl
         }
     }
 
-    private KFramework.MonoGame.Texture2D GetMapTile(int index)
-    {
-        if (_mapTileCache.TryGetValue(index, out var t)) return t;
-        if (!_mapTileLoading.Contains(index))
-        {
-            _mapTileLoading.Add(index);
-            _ = LoadMapTileAsync(index);
-        }
-        return null;
-    }
-
-    private async Task LoadMapTileAsync(int index)
-    {
-        var tileT0 = DateTime.Now;
-        try
-        {
-            var tex = await Mir2OriginResource.GetMapTileTextureAsync(MapImg, index).ConfigureAwait(false);
-            if (tex != null) _mapTileCache[index] = tex;
-            _tilesReady++;
-        }
-        catch (Exception ex)
-        {
-            KFramework.MonoGame.PrintTool.Log("[Map] 瓦片加载失败 img=" + MapImg + " idx=" + index + " " + ex.Message);
-        }
-        finally
-        {
-            _mapTileLoading.Remove(index);
-        }
-    }
-
     // ── 以下仅为「新地图加载方式」的耗时采样，不参与任何渲染逻辑 ──
-    private int _tilesReady;              // 本次切图已就绪瓦片数
     private bool _tileGridLogged;         // 瓦片请求规模是否已打过日志
     private DateTime _floorWaitStart;     // 地板开始等待瓦片的时刻
     private int _floorWaitFrames;         // 地板重烘焙帧数
