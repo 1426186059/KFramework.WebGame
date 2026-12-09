@@ -57,7 +57,7 @@ public static partial class Mir2OriginResource
         return BrowserResource.NormalizePath(p);
     }
 
-    // 缺失冷却（IsMissing / RecordMissing / ClearMissing）见 Mir2OriginResource.Missing.cs；
+    // 缺失冷却实例见 Mir2OriginResource.Missing.cs，通用缺失节流类见 Mir2MissingThrottle.cs；
     // 三个基础取数方法（GetTextAsync / GetTextureAsync / GetDataBytesAsync）见 Mir2OriginResource.基础加载方法.cs。
 
     // ===================== 原始传奇音效 =====================
@@ -91,7 +91,7 @@ public static partial class Mir2OriginResource
     }
 
     /// <summary>同步取出已就绪的纹理（不触发下载）。供绘制路径判断「图下来了没」（物品图标等）。
-    /// 只读取 _texCache 的完成态；是否该（重新）拉取由本层缺失冷却 IsMissing 决定，失败由基础取数方法自动记录。</summary>
+    /// 只读取 _texCache 的完成态；是否该（重新）拉取由基础取数方法入口的缺失冷却决定，失败由其自动记录。</summary>
     public static bool TryGetTexture(string relativePath, out Texture2D tex)
     {
         tex = null;
