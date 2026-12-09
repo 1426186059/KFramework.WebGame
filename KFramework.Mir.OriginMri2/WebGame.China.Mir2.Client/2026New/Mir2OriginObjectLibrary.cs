@@ -1,20 +1,13 @@
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.Json;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Client.MirGraphics;              // DXManager / MirBlend
 using KFramework.MonoGame;
 using KFramework.MonoGameExtend;       // KSpriteInfo
+using System.Collections.Concurrent;
 /// <summary>需要走原始传奇 CDN 独立图集的对象类型（玩家与怪物/NPC 同一套 model 资源）。</summary>
 public enum Mir2ObjectKind
 {
     /// <summary>怪物：model/{模型号}/{sourceId}.png|json，按动作+方向分图集。</summary>
     Monster,
-    /// <summary>NPC：与怪物同一套 model 资源，独立图集、独立缓存键。</summary>
+    /// <summary>NPC：与怪物同一套 model 资源，共用同一份图集缓存（key 不含 kind）。</summary>
     NPC,
     /// <summary>物品：icon/tool/{图标号}.png，单张图即一帧，无独立 json。</summary>
     Item,
@@ -88,16 +81,15 @@ public static class Mir2OriginObjectLibrary
     private static volatile bool _versionsReady;
     private static Task _initTask;
 
-    // —— 独立图集缓存：key = "{kind}:{id}:{action}:{dir}" ——
-    // 同类资源按 key 去重在途加载（多个怪物共用同一个 model 号时只发一次 HTTP），与 MirImageControl
+    // —— 独立图集缓存：long key = 1000*id + 10*action + dir（即帧文件 sourceId）——
+    // 按 key 去重在途加载（同 model 号的怪物/NPC/玩家、同一动作方向只发一次 HTTP），与 MirImageControl
     // 的 AtlasNameKey / Mir2AtlasLibrary._sheetTasks 是同一套思路。
-    private static readonly ConcurrentDictionary<string, Task<Mir2AtlasSheet>> _sheets =
-        new(StringComparer.OrdinalIgnoreCase);
+    private static readonly ConcurrentDictionary<long, Task<Mir2AtlasSheet>> _sheets = new();
     // 物品图标的在途/已完成任务缓存：图标只由 iconId 决定，直接以 int 为 key，避免每帧拼字符串。
     private static readonly ConcurrentDictionary<int, Task<Texture2D>> _itemTasks = new();
     // 缺失/无效时复用同一个已完成任务，避免每帧 new Task。
     private static readonly Task<Texture2D> NullItemTask = Task.FromResult<Texture2D>(null);
-    // 资源层按 path 记缺失；本层按业务种类用 _missingItem / _missingSheet 判定，绘制路径不拼资源路径。
+    // 资源层按 path 记缺失；本层用数值 key（物品 id / 帧 sourceId）判定，绘制路径不拼字符串。
 
     // 自定义阴影（原版 ShadowMatrix）的常量与颜色：只算一次，避免每角色每帧 Math.Tan / new Color。
     private static readonly float ShadowShear = (float)Math.Tan(-30.0 / 180.0 * Math.PI); // 原 -20°≈-0.364，加大倾斜到 -30°≈-0.577
@@ -105,6 +97,16 @@ public static class Mir2OriginObjectLibrary
     private const float ShadowWidthScale = 1.3f;  // 水平放大：身体帧原宽投影偏窄，放大到 130% 让阴影更宽
     private static readonly KFramework.MonoGame.Color CustomShadowColour =
         new KFramework.MonoGame.Color(0f, 0f, 0f, 0.6f);
+
+
+
+
+    // ===================== 分类缺失冷却 =====================
+    // 与资源层用同一个通用缺失节流类，只是键不同：物品按 int id，模型/NPC/玩家图集按 long sourceId。
+    // 资源层按 path 判，本层按数值 key 判，绘制路径不必每帧拼字符串。
+    private static readonly Mir2MissingThrottle<int> _missingItem = new();
+    private static readonly Mir2MissingThrottle<long> _missingSheet = new();
+
 
     // 枢轴/帧间隔/方向数/动作清单等模型元数据现已统一由 ModelInfoTable 从 2config.modelInfo 加载，
     // 见 ModelInfoTable.cs。本类仅做转发，不再持有这些字典、也不再内嵌 modelInfo_stand.json。
@@ -305,10 +307,9 @@ public static class Mir2OriginObjectLibrary
     {
         long sourceId = 1000L * model + 10L * action + direction;
         string ver = GetVersion("model/" + model);
-        string rel = string.IsNullOrEmpty(ver)
-            ? $"{AssetsRoot}model/{model}/{sourceId}.{ext}"
-            : $"{AssetsRoot}{ver}/model/{model}/{sourceId}.{ext}";
-        return rel + VerQuery;
+        return string.IsNullOrEmpty(ver)
+            ? $"{AssetsRoot}model/{model}/{sourceId}.{ext}{VerQuery}"
+            : $"{AssetsRoot}{ver}/model/{model}/{sourceId}.{ext}{VerQuery}";
     }
 
     /// <summary>物品图标相对路径。iconSubDir 默认 tool（1config.item 的 col19 图标号落在此目录）。</summary>
@@ -338,16 +339,13 @@ public static class Mir2OriginObjectLibrary
         return rel + VerQuery;
     }
 
-    private static string CacheKey(Mir2ObjectKind kind, int id, int action, int direction)
+    private static long CacheKey(int id, int action, int direction)
     {
-        return $"{(int)kind}:{id}:{action}:{direction}";
+        // key 就是帧图集文件编号 sourceId，与 ModelFramePath 完全同一套公式：
+        // model/{id}/{sourceId}.png|json，动作与方向各自独立文件，值类型无字符串分配。
+        // 怪物/NPC/玩家共用同一套 model 路径，故 key 不含 kind，同号模型共享一份图集与缺失冷却。
+        return 1000L * id + 10L * action + direction;
     }
-
-    // ===================== 分类缺失冷却 =====================
-    // 与资源层用同一个通用缺失节流类，只是键不同：物品按 int id，模型/NPC/玩家图集按复合 key。
-    // 资源层按 path 判，本层按业务 key 判，绘制路径不必每帧拼资源路径字符串。
-    private static readonly Mir2MissingThrottle<int> _missingItem = new();
-    private static readonly Mir2MissingThrottle<string> _missingSheet = new(StringComparer.OrdinalIgnoreCase);
 
     // ===================== 统一加载（去重 / 缓存 / 失败缓存）=====================
 
@@ -365,7 +363,7 @@ public static class Mir2OriginObjectLibrary
         }
         else
         {
-            var key = CacheKey(kind, id, action, direction);
+            var key = CacheKey(id, action, direction);
             if (_missingSheet.IsMissing(key)) return;
             _ = GetSheetAsync(kind, id, action, direction, priority);
         }
@@ -378,14 +376,14 @@ public static class Mir2OriginObjectLibrary
         if (kind == Mir2ObjectKind.Item || id <= 0 || Game.Current.GraphicsDevice == null)
             return Task.FromResult<Mir2AtlasSheet>(null);
 
-        var key = CacheKey(kind, id, action, direction);
+        var key = CacheKey(id, action, direction);
         if (_missingSheet.IsMissing(key)) return Task.FromResult<Mir2AtlasSheet>(null);
         if (_sheets.TryGetValue(key, out var cached) && cached != null) return cached;
 
         return _sheets.GetOrAdd(key, k => LoadSheetAsync(k, id, action, direction, priority));
     }
 
-    private static async Task<Mir2AtlasSheet> LoadSheetAsync(string key, int model, int action, int direction,
+    private static async Task<Mir2AtlasSheet> LoadSheetAsync(long key, int model, int action, int direction,
                                                              EResLoadPriority priority = EResLoadPriority.Background)
     {
         string pngPath = null, jsonPath = null;
@@ -424,7 +422,7 @@ public static class Mir2OriginObjectLibrary
             }
 
             // 可选：清掉玩家身体模型图集里烘焙的抖动阴影点阵（RGB(16,8,8)），避免深色地板上忽黑忽淡。
-            OriginShadowRemover.Remove(tex, key);
+            OriginShadowRemover.Remove(tex, key.ToString());
 
             var sheet = Mir2AtlasSheet.Parse(json);
             sheet.Build(tex);
@@ -536,13 +534,13 @@ public static class Mir2OriginObjectLibrary
     public static bool IsMissing(Mir2ObjectKind kind, int id, int action = ActionStand, int direction = 0)
     {
         if (kind == Mir2ObjectKind.Item) return _missingItem.IsMissing(id);
-        return _missingSheet.IsMissing(CacheKey(kind, id, action, direction));
+        return _missingSheet.IsMissing(CacheKey(id, action, direction));
     }
 
     /// <summary>该 (kind,id,action,dir) 图集是否仍在异步加载中（尚未成功、也未确认缺失）。</summary>
     public static bool IsPending(Mir2ObjectKind kind, int id, int action = ActionStand, int direction = 0)
     {
-        var key = CacheKey(kind, id, action, direction);
+        var key = CacheKey(id, action, direction);
         if (_missingSheet.IsMissing(key)) return false;
         if (_sheets.TryGetValue(key, out var t) && t != null && !t.IsCompletedSuccessfully) return true;
         return false;
@@ -568,7 +566,7 @@ public static class Mir2OriginObjectLibrary
             return true;
         }
 
-        var key = CacheKey(kind, id, action, direction);
+        var key = CacheKey(id, action, direction);
         if (_missingSheet.IsMissing(key)) return false;
         if (!_sheets.TryGetValue(key, out var st) || st == null || !st.IsCompletedSuccessfully) return false;
         var sheet = st.Result;
@@ -586,7 +584,7 @@ public static class Mir2OriginObjectLibrary
     public static bool TryGetFrameCount(Mir2ObjectKind kind, int id, int action, int direction, out int count)
     {
         count = 0;
-        var key = CacheKey(kind, id, action, direction);
+        var key = CacheKey(id, action, direction);
         if (_sheets.TryGetValue(key, out var st) && st != null && st.IsCompletedSuccessfully
             && st.Result != null && st.Result.Frames != null)
         {
@@ -596,7 +594,7 @@ public static class Mir2OriginObjectLibrary
             return count > 0;
         }
         // 回落 dir=0（同模型各方向帧数相同）
-        key = CacheKey(kind, id, action, 0);
+        key = CacheKey(id, action, 0);
         if (_sheets.TryGetValue(key, out st) && st != null && st.IsCompletedSuccessfully
             && st.Result != null && st.Result.Frames != null)
         {
@@ -627,7 +625,7 @@ public static class Mir2OriginObjectLibrary
         if (flip)
         {
             int rawDir = 8 - direction;
-            var key8 = CacheKey(kind, id, action, rawDir);
+            var key8 = CacheKey(id, action, rawDir);
             bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
                         && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
             if (has8 || !_missingSheet.IsMissing(key8))
@@ -638,13 +636,13 @@ public static class Mir2OriginObjectLibrary
         }
         var drawEffects = flip ? effects : (effects & ~SpriteEffects.FlipHorizontally);
 
-        var key = CacheKey(kind, id, action, loadDir);
+        var key = CacheKey(id, action, loadDir);
         // 约 2/3 模型没有 action=3（跑）图集：确认 404 后回落到走，否则这些角色一跑就整个不绘制。
         // 不能用内嵌 modelInfo 判断（9027 等玩家模型不在表里但 CDN 上确实有 3），只认实际加载结果。
         if (action == ActionRun && _missingSheet.IsMissing(key))
         {
             action = ActionWalk;
-            key = CacheKey(kind, id, action, loadDir);
+            key = CacheKey(id, action, loadDir);
         }
         if (_missingSheet.IsMissing(key)) return false;
 
@@ -721,12 +719,12 @@ public static class Mir2OriginObjectLibrary
         if (flip)
         {
             int rawDir = 8 - direction;
-            var key8 = CacheKey(kind, model, action, rawDir);
+            var key8 = CacheKey(model, action, rawDir);
             bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
                         && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
             if (has8 || !_missingSheet.IsMissing(key8)) { loadDir = rawDir; flip = false; }
         }
-        var key = CacheKey(kind, model, action, loadDir);
+        var key = CacheKey(model, action, loadDir);
         if (_missingSheet.IsMissing(key)) return false;
         if (!_sheets.TryGetValue(key, out var st) || st == null || !st.IsCompletedSuccessfully) { Request(kind, model, action, loadDir, EResLoadPriority.Visible); return false; }
         var sheet = st.Result;
@@ -846,19 +844,19 @@ public static class Mir2OriginObjectLibrary
         if (flip)
         {
             int rawDir = 8 - direction;
-            var key8 = CacheKey(kind, id, action, rawDir);
+            var key8 = CacheKey(id, action, rawDir);
             bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
                         && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
             if (has8) { loadDir = rawDir; flip = false; }
             else if (!_missingSheet.IsMissing(key8)) { loadDir = rawDir; flip = false; }
         }
 
-        var key = CacheKey(kind, id, action, loadDir);
+        var key = CacheKey(id, action, loadDir);
         // 与 DrawAnchored 保持一致：没有跑图集的模型回落到走。
         if (action == ActionRun && _missingSheet.IsMissing(key))
         {
             action = ActionWalk;
-            key = CacheKey(kind, id, action, loadDir);
+            key = CacheKey(id, action, loadDir);
         }
         if (_missingSheet.IsMissing(key)) return false;
         if (!_sheets.TryGetValue(key, out var st) || st == null || !st.IsCompletedSuccessfully) return false;
