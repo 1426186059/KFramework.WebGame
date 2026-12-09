@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 
 /// <summary>
 /// 通用「缺失冷却 + 日志节流」容器（实例类，不是静态类）。
