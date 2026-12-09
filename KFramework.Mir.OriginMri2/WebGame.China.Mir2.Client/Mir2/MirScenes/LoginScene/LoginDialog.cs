@@ -152,7 +152,7 @@ namespace Client.MirScenes
 
                 RefreshLoginButton();
             }
-            public void TextBox_KeyPress(object sender, KeyPressEventArgs e)
+            public void TextBox_KeyPress(object sender, TextBoxKeyPressEventArgs e)
             {
                 if (sender == null || e.KeyCode != Keys.Enter) return;
 

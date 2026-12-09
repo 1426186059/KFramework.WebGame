@@ -111,8 +111,6 @@ namespace Client.MirScenes.Dialogs
                 Font = ChatFont,
             };
             ChatTextBox.TextBox.KeyPress += ChatTextBox_KeyPress;
-            ChatTextBox.TextBox.KeyDown += ChatTextBox_KeyDown;
-            ChatTextBox.TextBox.KeyUp += ChatTextBox_KeyUp;
 
             // 空按钮:覆盖在聊天输入框背景之上,点击聚焦并开始输入(类似按 Enter 打开聊天)
             ChatInputBtn = new MirButton
@@ -215,12 +213,12 @@ namespace Client.MirScenes.Dialogs
             ChatTextBox.TextBox.SelectionStart = ChatTextBox.Text.Length;
         }
 
-        private void ChatTextBox_KeyPress(object sender, KeyPressEventArgs e)
+        private void ChatTextBox_KeyPress(object sender, TextBoxKeyPressEventArgs e)
         {
             switch (e.KeyCode)
             {
                 case Keys.Enter:
-                    //KFramework.MonoGame.PrintTool.Log($"[Chat] ChatTextBox_KeyPress Enter Visible={ChatTextBox.Visible} Active={CMain.Instance?.ActiveControl?.GetType().Name}");
+                    //KFramework.MonoGame.PrintTool.Log($"[Chat] ChatTextBox_KeyPress Enter Visible={ChatTextBox.Visible} Active={MirTextBox.ActiveTextBox?.GetType().Name}");
                     e.Handled = true;
                     SendChatMessage();
                     break;
@@ -598,59 +596,6 @@ namespace Client.MirScenes.Dialogs
             ChatHistoryPanel.SetScrollOffset(new Point(0, Math.Max(0, Math.Min(y, maxY))));
             e.Handled = true;
         }
-        private void ChatTextBox_KeyUp(object sender, KeyEventArgs e)
-        {
-            CMain.Shift = e.Shift;
-            CMain.Alt = e.Alt;
-            CMain.Ctrl = e.Control;
-
-            switch (e.KeyCode)
-            {
-                case Keys.F1:
-                case Keys.F2:
-                case Keys.F3:
-                case Keys.F4:
-                case Keys.F5:
-                case Keys.F6:
-                case Keys.F7:
-                case Keys.F8:
-                case Keys.F9:
-                case Keys.F10:
-                case Keys.F11:
-                case Keys.F12:
-                case Keys.Tab:
-                    CMain.CMain_KeyUp(sender, e);
-                    break;
-
-            }
-        }
-        private void ChatTextBox_KeyDown(object sender, KeyEventArgs e)
-        {
-            CMain.Shift = e.Shift;
-            CMain.Alt = e.Alt;
-            CMain.Ctrl = e.Control;
-
-            switch (e.KeyCode)
-            {
-                case Keys.F1:
-                case Keys.F2:
-                case Keys.F3:
-                case Keys.F4:
-                case Keys.F5:
-                case Keys.F6:
-                case Keys.F7:
-                case Keys.F8:
-                case Keys.F9:
-                case Keys.F10:
-                case Keys.F11:
-                case Keys.F12:
-                case Keys.Tab:
-                    CMain.CMain_KeyDown(sender, e);
-                    break;
-
-            }
-        }
-
         public void ToggleChatFilter(ChatChannelFilter filter)
         {
             // 下拉选定频道:既作为聊天面板视图过滤(只看该频道),也作为发送频道(显式下发给服务端,取代文本前缀)。

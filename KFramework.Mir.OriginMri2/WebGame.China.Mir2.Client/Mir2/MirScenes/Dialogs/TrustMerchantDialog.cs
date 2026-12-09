@@ -485,8 +485,6 @@ namespace Client.MirScenes.Dialogs
                 CanLoseFocus = true,
             };
             SearchTextBox.TextBox.KeyPress += SearchTextBox_KeyPress;
-            SearchTextBox.TextBox.KeyUp += SearchTextBox_KeyUp;
-            SearchTextBox.TextBox.KeyDown += SearchTextBox_KeyDown;
 
             FindButton = new MirButton
             {
@@ -1015,7 +1013,7 @@ namespace Client.MirScenes.Dialogs
             }
         }
 
-        private void SearchTextBox_KeyPress(object sender, KeyPressEventArgs e)
+        private void SearchTextBox_KeyPress(object sender, TextBoxKeyPressEventArgs e)
         {
             if (CMain.Time < SearchTime)
             {
@@ -1034,68 +1032,13 @@ namespace Client.MirScenes.Dialogs
                         Match = SearchTextBox.Text,
                         MarketType = (int)(MarketType)
                     });
-                    CMain.Instance.ActiveControl = null;
+                    MirTextBox.ActiveTextBox = null;
                     break;
                 case Keys.Escape:
                     e.Handled = true;
                     break;
             }
         }
-        private void SearchTextBox_KeyUp(object sender, KeyEventArgs e)
-        {
-            CMain.Shift = e.Shift;
-            CMain.Alt = e.Alt;
-            CMain.Ctrl = e.Control;
-
-            switch (e.KeyCode)
-            {
-                case Keys.F1:
-                case Keys.F2:
-                case Keys.F3:
-                case Keys.F4:
-                case Keys.F5:
-                case Keys.F6:
-                case Keys.F7:
-                case Keys.F8:
-                case Keys.F9:
-                case Keys.F10:
-                case Keys.F11:
-                case Keys.F12:
-                case Keys.Tab:
-                case Keys.Escape:
-                    CMain.CMain_KeyUp(sender, e);
-                    break;
-
-            }
-        }
-        private void SearchTextBox_KeyDown(object sender, KeyEventArgs e)
-        {
-            CMain.Shift = e.Shift;
-            CMain.Alt = e.Alt;
-            CMain.Ctrl = e.Control;
-
-            switch (e.KeyCode)
-            {
-                case Keys.F1:
-                case Keys.F2:
-                case Keys.F3:
-                case Keys.F4:
-                case Keys.F5:
-                case Keys.F6:
-                case Keys.F7:
-                case Keys.F8:
-                case Keys.F9:
-                case Keys.F10:
-                case Keys.F11:
-                case Keys.F12:
-                case Keys.Tab:
-                case Keys.Escape:
-                    CMain.CMain_KeyDown(sender, e);
-                    break;
-
-            }
-        }
-
         public void TMerchantDialog(MarketPanelType type)
         {
             MarketButton.Index = 789;
@@ -1348,7 +1291,7 @@ namespace Client.MirScenes.Dialogs
             }
         }
 
-        private void MirInputBox_KeyPress(object sender, KeyPressEventArgs e)
+        private void MirInputBox_KeyPress(object sender, TextBoxKeyPressEventArgs e)
         {
             // 原版按"字符"判定：控制键 + 数字键放行，价格框只吃数字。
             Keys k = e.KeyCode;

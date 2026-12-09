@@ -3,6 +3,8 @@ using Client.MirGraphics;
 namespace MirEngine
 {
     // MirEngine.Forms 所需的最小集合（TextRenderer 已移除，文本度量统一改用 TextRenderer.MeasureText）
+    // TextBox 适配层已删除：MirTextBox 直接持有 KFramework.MonoGame.TextBox，
+    // 由 2026New/GlobalUsings.cs 的 global using TextBox 别名指向引擎实现。
 
     // 文本排版统一使用引擎的三元组（TextAnchor / HorizontalWrapMode / VerticalWrapMode），
     // 经引擎 TextStyle 传递；原先的 TextFormatFlags shim 已移除。
@@ -16,101 +18,5 @@ namespace MirEngine
     {
         public static int DoubleClickTime => 500;
         public static int MouseWheelScrollDelta => 120;
-    }
-
-    // 轻量适配层：把引擎自带的 KFramework.MonoGame.TextBox（位于 KFramework.MonoGame.TextRenderer）
-    // 暴露成本工程既有的 WinForms 风格 API（KFramework.MonoGame.Color / Font / Point / Size / Keys / 事件参数），
-    // 所有调用方（MirTextBox 及各个对话框处理器）按原签名直接使用，无需改动。
-    // 引擎侧保持自洽（只用引擎类型），类型桥接集中在本适配器内完成。
-    public class TextBox : IDisposable
-    {
-        private readonly KFramework.MonoGame.TextBox _inner = new KFramework.MonoGame.TextBox();
-
-        public string Text { get => _inner.Text; set => _inner.Text = value; }
-        public string[] Lines { get => _inner.Lines; set => _inner.Lines = value; }
-        public int MaxLength { get => _inner.MaxLength; set => _inner.MaxLength = value; }
-        public bool Multiline { get => _inner.Multiline; set => _inner.Multiline = value; }
-        public int SelectionStart { get => _inner.SelectionStart; set => _inner.SelectionStart = value; }
-        public int SelectionLength { get => _inner.SelectionLength; set => _inner.SelectionLength = value; }
-        public string CompositionString { get => _inner.CompositionString; }
-        public bool UseSystemPasswordChar { get => _inner.UseSystemPasswordChar; set => _inner.UseSystemPasswordChar = value; }
-        public bool Visible { get => _inner.Visible; set => _inner.Visible = value; }
-        public bool Enabled { get => _inner.Enabled; set => _inner.Enabled = value; }
-        public object Tag { get => _inner.Tag; set => _inner.Tag = value; }
-        public object Parent { get => _inner.Parent; set => _inner.Parent = value; }
-        public bool CanFocus { get => _inner.CanFocus; set => _inner.CanFocus = value; }
-        public bool IsDisposed => _inner.IsDisposed;
-        public bool IsFocused { get => _inner.IsFocused; set => _inner.IsFocused = value; }
-        public bool Focused { get => _inner.Focused; set => _inner.Focused = value; }
-
-        public Color BackColor
-        {
-            get => _inner.BackColor;
-            set => _inner.BackColor = value;
-        }
-
-        public Color ForeColor
-        {
-            get => _inner.ForeColor;
-            set => _inner.ForeColor = value;
-        }
-
-        public Point Location { get => _inner.Location; set => _inner.Location = value; }
-        public Size Size { get => _inner.Size; set => _inner.Size = value; }
-
-        public Font Font
-        {
-            get => (Font)_inner.Font;
-            set => _inner.Font = value;
-        }
-
-        public void Focus()
-        {
-            // 按当前视口计算逻辑→后备缓冲像素缩放（本工程恒等变换下为 1，但保留公式以兼容真实缩放部署）。
-            var vp = DXManager.GDevice.Viewport;
-            float scale = vp.Height > 0 && Client.Settings.ScreenHeight > 0
-                ? (float)vp.Height / Client.Settings.ScreenHeight
-                : 1f;
-            _inner.OverlayScale = scale;
-            if (Font != null)
-            {
-                _inner.OverlayFontCss = FontFactory.BuildCssFont(Font, scale);
-                _inner.OverlayFontPx = (float)FontFactory.GetPixelSize(Font, scale);
-            }
-            _inner.Focus();
-        }
-        public void LoseFocus() => _inner.Blur();
-        public void Dispose() => _inner.Dispose();
-
-        public int GetFirstCharIndexFromLine(int line) => _inner.GetFirstCharIndexFromLine(line);
-        public void ScrollToCaret() => _inner.ScrollToCaret();
-
-        // 双击全选 / 单击取消全选，并把光标移到点击处：转发给引擎 TextBox 自带的点击逻辑。
-        public void HandleClick(Point pt) => _inner.HandleClick(pt);
-
-        public event EventHandler TextChanged { add => _inner.TextChanged += value; remove => _inner.TextChanged -= value; }
-        public event EventHandler GotFocus { add => _inner.GotFocus += value; remove => _inner.GotFocus -= value; }
-        public event EventHandler LostFocus { add => _inner.LostFocus += value; remove => _inner.LostFocus -= value; }
-        public event EventHandler VisibleChanged { add => _inner.VisibleChanged += value; remove => _inner.VisibleChanged -= value; }
-        public event EventHandler ParentChanged { add => _inner.ParentChanged += value; remove => _inner.ParentChanged -= value; }
-
-        public event KeyPressEventHandler KeyPress;
-        public event KeyEventHandler KeyDown;
-        public event KeyEventHandler KeyUp;
-        public event MouseEventHandler MouseMove;
-        public event MouseEventHandler MouseDown;
-        public event MouseEventHandler MouseUp;
-        public event MouseEventHandler MouseWheel;
-
-        public TextBox()
-        {
-            _inner.KeyPress += (s, e) => KeyPress?.Invoke(this, new KeyPressEventArgs(e.KeyCode) { Handled = e.Handled });
-            _inner.KeyDown += (s, e) => KeyDown?.Invoke(this, new KeyEventArgs(e.KeyCode) { Handled = e.Handled, SuppressKeyPress = e.SuppressKeyPress });
-            _inner.KeyUp += (s, e) => KeyUp?.Invoke(this, new KeyEventArgs(e.KeyCode) { Handled = e.Handled, SuppressKeyPress = e.SuppressKeyPress });
-            _inner.MouseMove += (s, e) => MouseMove?.Invoke(this, new MouseEventArgs(e.Button, e.Clicks, e.X, e.Y, e.Delta));
-            _inner.MouseDown += (s, e) => MouseDown?.Invoke(this, new MouseEventArgs(e.Button, e.Clicks, e.X, e.Y, e.Delta));
-            _inner.MouseUp += (s, e) => MouseUp?.Invoke(this, new MouseEventArgs(e.Button, e.Clicks, e.X, e.Y, e.Delta));
-            _inner.MouseWheel += (s, e) => MouseWheel?.Invoke(this, new MouseEventArgs(e.Button, e.Clicks, e.X, e.Y, e.Delta));
-        }
     }
 }

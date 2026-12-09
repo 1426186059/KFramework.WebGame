@@ -194,7 +194,7 @@ namespace Client.MirControls
             }
         }
 
-        void MirInputBox_KeyPress(object sender, KeyPressEventArgs e)
+        void MirInputBox_KeyPress(object sender, TextBoxKeyPressEventArgs e)
         {
             // 原版按"字符"判定：控制键 + 数字键放行，其余一律吞掉（金额框只吃数字）。
             Keys k = e.KeyCode;

@@ -5,6 +5,11 @@ namespace Client.MirControls
 {
     public sealed class MirTextBox : MirControl
     {
+        // 当前激活的引擎 TextBox：仅作为 TextBox.ActiveTextBoxResolver 的退化兜底
+        //（引擎 _active 为 null 时仍能路由控制键/IME）。状态由 MirTextBox 自己持有，
+        // 不再挂在 CMain.Instance 上做 object 占位，避免两套焦点状态各自维护。
+        public static KFramework.MonoGame.TextBox ActiveTextBox { get; set; }
+
         // 每个文本框持有自己独立的 TextBox 实例：整合后的光标状态（TextBox.Caret 部分）即“每框一支光标”，互不串闪烁相位 / 可见性。
         private readonly KFramework.MonoGame.TextBox _caretBox = new KFramework.MonoGame.TextBox();
 
@@ -93,7 +98,7 @@ namespace Client.MirControls
             get
             {
                 if (TextBox != null && !TextBox.IsDisposed)
-                    return TextBox.Font;
+                    return (Font)TextBox.Font;
                 return null;
             }
             set
@@ -199,24 +204,23 @@ namespace Client.MirControls
 
             // 文本框隐藏（如所在对话框关闭）时，收回原生输入覆盖层与焦点（引擎 Blur 收起 IME）。
             if (!Visible)
-                TextBox.LoseFocus();
+                TextBox.Blur();
         }
         private void TextBox_VisibleChanged(object sender, EventArgs e)
         {
             DialogChanged();
 
-            if (TextBox.Visible && TextBox.CanFocus)
-                if (CMain.Instance.ActiveControl == null || CMain.Instance.ActiveControl == CMain.Instance)
-                    CMain.Instance.ActiveControl = TextBox;
+            // 框重新可见且还没有激活框时补上，供引擎 Resolver 兜底。
+            if (TextBox.Visible && TextBox.CanFocus && ActiveTextBox == null)
+            {
+                ActiveTextBox = TextBox;
+            }
 
+            // 隐藏时清掉，否则 Resolver 会持续把 Enter 转发给残留的隐藏框，
+            // 导致“第三次按 Enter 唤不醒聊天框”。
             if (!TextBox.Visible)
             {
-                // 关闭（隐藏）时把激活框交还窗体：无论 ActiveControl 之前指向什么（本框/其它文本框/其它控件），
-                // 只要不是窗体自身（CMain.Instance）就清回窗体。否则引擎 ActiveTextBoxResolver 会持续把 Enter
-                // 转发给残留的隐藏框，导致“第三次按 Enter 唤不醒聊天框”。改用类型无关判法，避免漏掉同名非 MG.TextBox。
-                var ac = CMain.Instance.ActiveControl;
-                if (ac != null && ac != CMain.Instance)
-                    CMain.Instance.ActiveControl = CMain.Instance;
+                ActiveTextBox = null;
             }
         }
         private void SetFocus(object sender, EventArgs e)
@@ -228,7 +232,7 @@ namespace Client.MirControls
 
             if (TextBox.CanFocus) TextBox.Focus();
             else if (TextBox.Visible && TextBox.Parent != null)
-                CMain.Instance.ActiveControl = TextBox;
+                ActiveTextBox = TextBox;
 
 
         }
@@ -266,7 +270,6 @@ namespace Client.MirControls
             TextBox.VisibleChanged += TextBox_VisibleChanged;
             TextBox.ParentChanged += TextBox_VisibleChanged;
             TextBox.KeyPress += TextBox_KeyPress;
-            TextBox.KeyUp += TextBoxOnKeyUp;
             TextBox.KeyPress += TextBox_NeedRedraw;
             TextBox.KeyUp += TextBox_NeedRedraw;
             TextBox.TextChanged += TextBox_NeedRedraw;
@@ -277,7 +280,7 @@ namespace Client.MirControls
             TextBox.MouseWheel += TextBox_NeedRedraw;
 
             Shown += MirTextBox_Shown;
-            TextBox.MouseMove += CMain.CMain_MouseMove;
+            TextBox.MouseMove += (s, e) => CMain.CMain_MouseMove(s, new MouseEventArgs(e.Button, e.Clicks, e.X, e.Y, e.Delta));
         }
         
         private void TextBox_NeedRedraw(object sender, EventArgs e)
@@ -312,7 +315,7 @@ namespace Client.MirControls
                 TextureSize = Size;
             }
 
-            Font font = TextBox.Font ?? FontConst.F8;
+            Font font = (Font)TextBox.Font ?? FontConst.F8;
             Color fore = TextBox.ForeColor != CommonColor.Empty ? TextBox.ForeColor : CommonColor.White;
             Color back = (TextBox.BackColor != CommonColor.Empty && TextBox.BackColor.A > 0) ? TextBox.BackColor : CommonColor.Empty;
             string drawText = TextBox.Text ?? "";
@@ -348,10 +351,20 @@ namespace Client.MirControls
         {
             base.OnMouseDown(e);
 
-            if (!Enabled || TextBox == null || TextBox.IsDisposed || !TextBox.Visible)
+            if (!Enabled || TextBox == null || TextBox.IsDisposed)
             {
                 return;
             }
+
+            // 点到本框区域就应该能输入、并显示插入光标。底层 TextBox 由于在弹窗/父容器隐藏时
+            // 会被 DialogChanged 设成 Visible=false，且父容器 Hide/Show 不会触发子框的
+            // OnVisibleChanged 来恢复，所以这里先补齐 Parent 并恢复可见，避免直接 return 导致
+            // "点输入框没光标、也打不了字"。
+            if (TextBox.Parent == null && CMain.Instance != null)
+            {
+                TextBox.Parent = CMain.Instance;
+            }
+            ApplyNativeTextBoxState();
 
             if (e.Button == MouseButtons.Left)
             {
@@ -366,31 +379,22 @@ namespace Client.MirControls
 
             if (TextBox.CanFocus)
             {
-                CMain.Instance.ActiveControl = TextBox;
+                ActiveTextBox = TextBox;
             }
 
+            // 聚焦状态变了要立刻用新的 Focused 重画纹理，否则缓存的仍是无光标那一帧。
+            TextureValid = false;
+            Redraw();
         }
 
-        void TextBox_KeyPress(object sender, KeyPressEventArgs e)
+        void TextBox_KeyPress(object sender, TextBoxKeyPressEventArgs e)
         {
-            base.OnKeyPress(e);
+            base.OnKeyPress(new KeyPressEventArgs(e.KeyCode));
 
             if (e.KeyCode == Keys.Escape)
             {
-                CMain.Instance.ActiveControl = null;
+                ActiveTextBox = null;
                 e.Handled = true;
-            }
-        }
-
-
-        private void TextBoxOnKeyUp(object sender, KeyEventArgs e)
-        {
-            switch (e.KeyCode)
-            {
-                case Keys.PrintScreen:
-                    CMain.CMain_KeyUp(sender, e);
-                    break;
-
             }
         }
 
@@ -461,7 +465,7 @@ namespace Client.MirControls
 
             if (!TextBox.IsDisposed)
             {
-                TextBox.LoseFocus();
+                TextBox.Blur();
             }
 
             if (!TextBox.IsDisposed)

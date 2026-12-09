@@ -244,7 +244,7 @@ namespace Client.MirScenes.Dialogs
             UpdateInterface();
         }
 
-        private void TextBox_KeyPress(object sender, KeyPressEventArgs e)
+        private void TextBox_KeyPress(object sender, TextBoxKeyPressEventArgs e)
         {
             if (sender == null) return;
             if (e.KeyCode != Keys.Enter) return;

@@ -97,7 +97,7 @@ namespace Client.MirControls
             CancelButton.Location = new Point(CancelButton.Center.X + 100, 120);
         }
 
-        void MirInputBox_KeyPress(object sender, KeyPressEventArgs e)
+        void MirInputBox_KeyPress(object sender, TextBoxKeyPressEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)
             {

@@ -67,7 +67,7 @@ namespace Client.MirScenes
                 };
                 KeyEnterButton.Click += (o, e) =>
                 {
-                    KeyPressEventArgs arg = new KeyPressEventArgs(Keys.Enter);
+                    TextBoxKeyPressEventArgs arg = new TextBoxKeyPressEventArgs(Keys.Enter);
 
                     _loginDialog.TextBox_KeyPress(o, arg);
                 };

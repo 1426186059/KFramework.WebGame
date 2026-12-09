@@ -1851,7 +1851,7 @@ namespace Client.MirScenes.Dialogs
                 RanksName.Enabled = false;
             }
         }
-        public void RanksName_KeyPress(object sender, KeyPressEventArgs e)
+        public void RanksName_KeyPress(object sender, TextBoxKeyPressEventArgs e)
         {
             switch (e.KeyCode)
             {

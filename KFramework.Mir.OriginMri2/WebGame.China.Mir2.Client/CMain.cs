@@ -12,7 +12,7 @@ namespace WebGame.Mir2.MonoGame.Client
 {
     // 浏览器端游戏主机：替代原 WinForms.Forms/CMain 窗体。
     // 保留 Mir2 代码引用的静态成员（Time/Now/MPoint/Random/BytesReceived/BytesSent...）
-    // 以及被 CMain.Instance 引用的"窗体"成员（Controls/ActiveControl/Close/...）。
+    // 以及被 CMain.Instance 引用的"窗体"成员（Controls/Close/...）。
     // 原 Program 入口类（Init/Frame/Step + 输入桥接）已并入本类。
     public partial class CMain
     {
@@ -46,7 +46,6 @@ namespace WebGame.Mir2.MonoGame.Client
 
         // 被 CMain.Instance 引用的"窗体"成员（交互由 DOM 桥接，这里仅占位）。
         public List<object> Controls = new List<object>();
-        public object ActiveControl;
         public string Text = "";
         public Size ClientSize = new Size(1024, 768);
         public Rectangle ClientRectangle => new Rectangle(0, 0, ClientSize.Width, ClientSize.Height);
@@ -541,7 +540,7 @@ namespace WebGame.Mir2.MonoGame.Client
             MG.Input_Mouse.Activate();
 
             KFramework.MonoGame.TextBox.ActiveTextBoxResolver =
-                () => CMain.Instance?.ActiveControl as KFramework.MonoGame.TextBox;
+                () => MirTextBox.ActiveTextBox;
         }
 
         private static void OnKeyDown(MG.Keys k) => CMain.CMain_KeyDown(null, ToKeyEventArgs(k));
