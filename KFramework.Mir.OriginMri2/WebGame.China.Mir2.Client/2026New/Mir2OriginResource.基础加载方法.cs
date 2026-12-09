@@ -39,14 +39,22 @@ public static partial class Mir2OriginResource
 
     /// <summary>按相对路径取纹理（浏览器原生解码 jpg/png → RGBA Texture2D）。
     /// 走 _texCache：同一 URL 只在首次下载+解码，之后 GetOrAdd 复用同一份，所有调用方共享；
-    /// 引用计数 +1（上层不再需要时调 ReleaseTexture）；超预算且引用归零的纹理由 TrimTextureCache 释放。
-    /// 失败按原样 relativePath 记入缺失冷却，挂在缓存里的加载任务上，同一 URL 只判定一次。</summary>
+    /// 新建条目时记 1 次缓存引用（命中复用不再累加），由 ReleaseTexture 配对释放；引用归零且超预算的纹理由 TrimTextureCache 回收。
+    /// 失败按原样 relativePath 记入缺失冷却；TTL 放行后会丢弃缓存中的失败条目并重新下载。</summary>
     public static Task<Texture2D> GetTextureAsync(string relativePath,
         EResLoadPriority priority = EResLoadPriority.Background, CancellationToken ct = default,
         bool readable = false)
     {
         if (Missing.IsMissing(relativePath)) return NullTextureTask;
         string path = Norm(relativePath);
+        // 上次加载失败的条目会一直返回同一个 null/Faulted Task，TTL 过期也不会重下。
+        // 加载工厂执行时条目尚未插入字典，故在下一次调用（条目已入字典）这里丢弃它。
+        if (_texCache.TryGetValue(path, out var stale) && stale != null && stale.Task != null
+            && stale.Task.IsCompleted
+            && (stale.Task.IsFaulted || stale.Task.IsCanceled || stale.Task.Result == null))
+        {
+            _texCache.TryRemove(path, out _);
+        }
         // 缓存键直接用 path，与 TryGetTexture / ReleaseTexture 一致；readable 只决定首次加载是否保留
         // CPU 副本，命中已有纹理时沿用同一份（由首次加载决定，与 Mir2AtlasLibrary 的共享策略一致）。
         // 静态工厂 + 值元组 state：绘制路径每帧取同一纹理时不再 new 闭包 + 委托。
@@ -55,10 +63,9 @@ public static partial class Mir2OriginResource
             // 预乘由 EngineInitSetting.PremultiplyAlpha 全局控制，这里只决定保留不保留 CPU 副本。
             Task = LoadTextureAsync(s.RelativePath, s.Priority, s.Readable),
             LastAccess = Environment.TickCount64,
-            RefCount = 0,
+            RefCount = 1,   // 缓存自身持有一次引用，由 ReleaseTexture 配对释放；命中复用不再累加
         }, (RelativePath: relativePath, Priority: priority, Readable: readable));
 
-        Interlocked.Increment(ref entry.RefCount);
         entry.LastAccess = Environment.TickCount64;
         TrimTextureCache();
 

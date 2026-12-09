@@ -25,8 +25,8 @@ public static partial class Mir2OriginResource
     // 这是原始传奇 RES.host（root+name → 解码 Texture/SpriteSheet）在我们工程里的对应层：所有远程图
     // （模型图集 / UI 图集 / 人物立绘 / 物品图标 / 地图瓦片）统一经此取解码纹理，首次下载+解码后常驻复用，
     // 不再每次 GetTextureAsync 都重新 decode + CreateTexture（之前每帧/每次取都重建，是显存与 CPU 双重浪费）。
-    // 用「引用计数 + 时间/容量 LRU」管理释放：纹理仅在 refCount==0（上层图集已淘汰）且超过 TrimAge 后
-    // 才 Dispose——这样上层 Mir2AtlasSheet 持有的同一份 Texture2D 不会被本层单方面释放而悬空。
+    // 用「引用计数 + 时间/容量 LRU」管理释放：新建条目记 1 次缓存引用，上层图集销毁时调 ReleaseTexture
+    // 配对减到 0；仅 refCount==0 且超过 TrimAge 才 Dispose，避免 Mir2AtlasSheet 仍持有的纹理被释放而悬空。
     private sealed class TexEntry
     {
         public Task<Texture2D> Task;
@@ -104,8 +104,8 @@ public static partial class Mir2OriginResource
         return false;
     }
 
-    /// <summary>上层不再需要某纹理时调用（图集从 _sheets 淘汰、物品纹理同样走本层 _texCache；场景切换释放）。refCount 归 0 后，
-    /// 该纹理在 TrimTextureCache 超时被 Dispose，真正释放显存。</summary>
+    /// <summary>上层不再需要某纹理时调用（与 GetTextureAsync 新建条目时的 1 次引用配对）。
+    /// refCount 归 0 后，该纹理在 TrimTextureCache 超时被 Dispose，真正释放显存。</summary>
     public static void ReleaseTexture(string relativePath)
     {
         string key = Norm(relativePath);
@@ -124,7 +124,7 @@ public static partial class Mir2OriginResource
     }
 
     /// <summary>纹理缓存淘汰（对齐原版 Egret 的 texture.dispose + 定时定量清理）：超容量预算且距上次扫描
-    /// ≥ TexTrimIntervalMs 时，把「refCount==0（上层图集已淘汰）且超过 TexTrimAgeMs 未再使用」的纹理 Dispose 并移除。
+    /// ≥ TexTrimIntervalMs 时，把「refCount==0（已 ReleaseTexture 配对释放）且超过 TexTrimAgeMs 未再使用」的纹理 Dispose 并移除。
     /// 只释放无人引用的纹理，上层 Mir2AtlasSheet 正在持有的不会被选中，绘制不会崩。</summary>
     private static void TrimTextureCache()
     {
