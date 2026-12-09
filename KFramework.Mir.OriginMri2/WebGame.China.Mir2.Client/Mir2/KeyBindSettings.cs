@@ -30,7 +30,6 @@ namespace Client
         Skills2,
         Creature,
         MountWindow,
-        Mount,
         Fishing,
         Skillbar,
         Mentor,
@@ -44,55 +43,17 @@ namespace Client
         Options2,
         Group,
         Belt,
-        BeltFlip,
-        Pickup,
         Belt1,
-        Belt1Alt,
         Belt2,
-        Belt2Alt,
         Belt3,
-        Belt3Alt,
         Belt4,
-        Belt4Alt,
         Belt5,
-        Belt5Alt,
-        Belt6,
-        Belt6Alt,
-        Belt7,
-        Belt7Alt,
-        Belt8,
-        Belt8Alt,
-        Logout,
-        Exit,
-        CreaturePickup,
-        CreatureAutoPickup,
         Minimap,
         Bigmap,
-        Trade,
         Rental,
-        ChangeAttackmode,
-        AttackmodePeace,
-        AttackmodeGroup,
-        AttackmodeGuild,
-        AttackmodeEnemyguild,
-        AttackmodeRedbrown,
-        AttackmodeAll,
-        ChangePetmode,
-        PetmodeBoth,
-        PetmodeMoveonly,
-        PetmodeAttackonly,
-        PetmodeNone,
-        Help,
-        Keybind,
-        Autorun,
-        Cameramode,
-        Screenshot,
-        DropView,
-        TargetDead,
         Ranking,
-        AddGroupMember,
-        TargetSpellLockOn,
-        PetmodeFocusMasterTarget
+        Help,
+        Keybind
     }
 
     public class KeyBind
@@ -195,7 +156,7 @@ namespace Client
             // 废弃占用 Q/E/R/T 的功能键。
             KeybindOptions[] abandoned =
             {
-                KeybindOptions.Quests, KeybindOptions.Creature, KeybindOptions.Skillbar, KeybindOptions.Trade, KeybindOptions.Exit
+                KeybindOptions.Quests, KeybindOptions.Creature, KeybindOptions.Skillbar
             };
             foreach (KeybindOptions function in abandoned)
             {
@@ -338,94 +299,18 @@ namespace Client
             InputKey = new KeyBind { Group = "Skillbar", Description = LanguageMgr.Get("SkillbarAltSlot")+" 8", function = KeybindOptions.Bar2Skill8, RequireAlt = 2, RequireShift = 0, RequireTilde = 0, RequireCtrl = 2, Key = Keys.F8 };
             list.Add(InputKey);
 
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("RotateBelt"), function = KeybindOptions.BeltFlip, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 1, Key = Keys.KeyZ };
-            list.Add(InputKey);
             InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlot",1), function = KeybindOptions.Belt1, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyQ };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlotAlt",1), function = KeybindOptions.Belt1Alt, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Numpad1 };
             list.Add(InputKey);
             InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlot",2), function = KeybindOptions.Belt2, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyW };
             list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlotAlt",2), function = KeybindOptions.Belt2Alt, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Numpad2 };
-            list.Add(InputKey);
             InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlot",3), function = KeybindOptions.Belt3, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyE };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlotAlt",3), function = KeybindOptions.Belt3Alt, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Numpad3 };
             list.Add(InputKey);
             InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlot",4), function = KeybindOptions.Belt4, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyR };
             list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlotAlt",4), function = KeybindOptions.Belt4Alt, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Numpad4 };
-            list.Add(InputKey);
             InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlot",5), function = KeybindOptions.Belt5, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyT };
             list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlotAlt",5), function = KeybindOptions.Belt5Alt, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Numpad5 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlot",6), function = KeybindOptions.Belt6, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Digit6 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlotAlt",6), function = KeybindOptions.Belt6Alt, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Numpad6 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlot",7), function = KeybindOptions.Belt7, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Digit7 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlotAlt",7), function = KeybindOptions.Belt7Alt, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Numpad7 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlot",8), function = KeybindOptions.Belt8, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Digit8 };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Belt", Description = LanguageMgr.Get("BeltSlotAlt",8), function = KeybindOptions.Belt8Alt, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Numpad8 };
-            list.Add(InputKey);
 
-            InputKey = new KeyBind { Group = "General", Description = LanguageMgr.Get("Logout"), function = KeybindOptions.Logout, RequireAlt = 1, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyX };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "General", Description = LanguageMgr.Get("Exit"), function = KeybindOptions.Exit, RequireAlt = 1, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "General", Description = LanguageMgr.Get("MountDismount"), function = KeybindOptions.Mount, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyM };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "General", Description = LanguageMgr.Get("PickupFloorItem"), function = KeybindOptions.Pickup, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Tab };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "General", Description = LanguageMgr.Get("CreatureItemPickup"), function = KeybindOptions.CreaturePickup, RequireAlt = 0, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyX };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "General", Description = LanguageMgr.Get("CreatureAutoPickup"), function = KeybindOptions.CreatureAutoPickup, RequireAlt = 1, RequireShift = 2, RequireTilde = 2, RequireCtrl = 0, Key = Keys.KeyA };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "General", Description = LanguageMgr.Get("RequestTrade"), function = KeybindOptions.Trade, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "General", Description = LanguageMgr.Get("RecruitGroupMember"), function = KeybindOptions.AddGroupMember, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 1, Key = Keys.KeyG };
-            list.Add(InputKey);
 
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("ToggleAttackMode"), function = KeybindOptions.ChangeAttackmode, RequireAlt = 2, RequireShift = 0, RequireTilde = 2, RequireCtrl = 1, Key = Keys.KeyH };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetAttackModePeace"), function = KeybindOptions.AttackmodePeace, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetAttackModeGroup"), function = KeybindOptions.AttackmodeGroup, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetAttackModeGuild"), function = KeybindOptions.AttackmodeGuild, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetAttackModeEnemyGuild"), function = KeybindOptions.AttackmodeEnemyguild, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetAttackModeRedBrown"), function = KeybindOptions.AttackmodeRedbrown, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetAttackModeAll"), function = KeybindOptions.AttackmodeAll, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("TogglePetMode"), function = KeybindOptions.ChangePetmode, RequireAlt = 0, RequireShift = 2, RequireTilde = 2, RequireCtrl = 1, Key = Keys.KeyA };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetPetModeBoth"), function = KeybindOptions.PetmodeBoth, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetPetModeMoveOnly"), function = KeybindOptions.PetmodeMoveonly, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetPetModeAttackOnly"), function = KeybindOptions.PetmodeAttackonly, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetPetModeNone"), function = KeybindOptions.PetmodeNone, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("SetPetModeFocusMasterTarget"), function = KeybindOptions.PetmodeFocusMasterTarget, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("ToggleAutorun"), function = KeybindOptions.Autorun, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.KeyD };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("ToggleCameraMode"), function = KeybindOptions.Cameramode, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Insert };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("TakeScreenshot"), function = KeybindOptions.Screenshot, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.PrintScreen };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Toggle", Description = LanguageMgr.Get("ToggleDropview"), function = KeybindOptions.DropView, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.Tab };
-            list.Add(InputKey);
-            InputKey = new KeyBind { Group = "Combat", Description = LanguageMgr.Get("HoldEnableTargetSpellLockOn"), function = KeybindOptions.TargetSpellLockOn, RequireAlt = 2, RequireShift = 2, RequireTilde = 2, RequireCtrl = 2, Key = Keys.None };
-            list.Add(InputKey);
         }
 
         public string GetKey(KeybindOptions Option, bool defaultKey = false)

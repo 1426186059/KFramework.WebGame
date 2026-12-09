@@ -111,6 +111,22 @@ namespace Client.MirScenes.Dialogs
                 Font = ChatFont,
             };
             ChatTextBox.TextBox.KeyPress += ChatTextBox_KeyPress;
+            // 主界面按 Enter 打开聊天输入框：框平时隐藏，未聚焦时先显示再聚焦。
+            KeyPress += (o, e) =>
+            {
+                // KeyPress 是电平持续事件（按住每帧都触发），只在按下的那一帧处理，
+                // 否则发送后框刚隐藏，会被同一按键的后续帧重新打开。
+                if (e.KeyCode != Keys.Enter || !KFramework.MonoGame.Input_KeyBoard.GetKeyDown(Keys.Enter))
+                {
+                    return;
+                }
+                if (ChatTextBox.TextBox.Focused)
+                {
+                    return;
+                }
+                StartChatInput();
+                e.Handled = true;
+            };
 
             // 空按钮:覆盖在聊天输入框背景之上,点击聚焦并开始输入(类似按 Enter 打开聊天)
             ChatInputBtn = new MirButton
@@ -218,8 +234,9 @@ namespace Client.MirScenes.Dialogs
             switch (e.KeyCode)
             {
                 case Keys.Enter:
-                    //KFramework.MonoGame.PrintTool.Log($"[Chat] ChatTextBox_KeyPress Enter Visible={ChatTextBox.Visible} Active={MirTextBox.ActiveTextBox?.GetType().Name}");
                     e.Handled = true;
+                    // 本键的 KeyPress 阶段不再重复处理，否则发送后框刚隐藏又会被重新打开。
+                    CMain.SuppressNextKeyPress = true;
                     SendChatMessage();
                     break;
                 case Keys.Escape:
@@ -276,9 +293,10 @@ namespace Client.MirScenes.Dialogs
         // 聚焦聊天输入框并开始输入(供"开始聊天"按钮与 Enter 打开聊天共用)
         public void StartChatInput()
         {
-            ChatTextBox.SetFocus();
             // 频道已由下拉/快捷键显式选定(CurrentSendChannel),无需再往输入框塞前缀文本。
+            // 先显示再聚焦：引擎 Focus 只有在框可见时才会打开 DOM 输入覆盖层并画出光标。
             ChatTextBox.Visible = true;
+            ChatTextBox.SetFocus();
             ChatTextBox.TextBox.SelectionLength = 0;
             ChatTextBox.TextBox.SelectionStart = ChatTextBox.Text.Length;
         }
