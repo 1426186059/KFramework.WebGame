@@ -201,6 +201,17 @@ namespace Client.MirScenes
                 //    Login();
                 //}
             }
+
+            /// <summary>注册成功后回到登录框：带出新账号、清空密码，并重算有效性，
+            /// 玩家补完密码按回车/点登录即可。必须显式重算：Text 赋值相同值时不会触发 TextChanged，
+            /// 有效性停在旧状态会让回车被 TextBox_KeyPress 拦下。</summary>
+            public void PrefillNewAccount(string accountID)
+            {
+                AccountIDTextBox.Text = accountID;
+                PasswordTextBox.Text = string.Empty;
+                AccountIDTextBox_TextChanged(AccountIDTextBox, EventArgs.Empty);
+                PasswordTextBox_TextChanged(PasswordTextBox, EventArgs.Empty);
+            }
             public void Clear()
             {
                 AccountIDTextBox.Text = string.Empty;

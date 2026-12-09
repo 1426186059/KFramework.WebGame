@@ -224,7 +224,7 @@ namespace Client.MirScenes
             _password.CurrentPasswordTextBox.Text = autoFillPassword;
             _password.Disposing += (o1, e1) => _login.Show();
         }
-        private void NewAccount(global::Web_Mir2.Shared.Protocol.sc_NewAccount p)
+        private async void NewAccount(global::Web_Mir2.Shared.Protocol.sc_NewAccount p)
         {
             _account.OKButton.Enabled = true;
             switch (p.Result)
@@ -263,9 +263,30 @@ namespace Client.MirScenes
                     _account.AccountIDTextBox.SetFocus();
                     break;
                 case 8:
+                {
+                    string accountID = _account.AccountIDTextBox.Text;
                     MirMessageBox.Show(LanguageMgr.Get("AccountCreatedSuccessfully"));
+
+                    // 注册成功即记住账号（写回 Settings 并持久化，下次启动自动预填）；
+                    // 密码不保存，回到登录界面时清空，玩家只需输入密码就能点登录。
+                    Settings.AccountID = accountID;
+                    Settings.Password = string.Empty;
+
+                    if (_login != null && !_login.IsDisposed)
+                    {
+                        _login.PrefillNewAccount(accountID);
+                    }
+
                     _account.Dispose();
+
+                    if (_login != null && !_login.IsDisposed)
+                    {
+                        _login.PasswordTextBox.SetFocus();
+                    }
+
+                    await Settings.Save();
                     break;
+                }
             }
         }
         private void ChangePassword(global::Web_Mir2.Shared.Protocol.sc_ChangePassword p)
