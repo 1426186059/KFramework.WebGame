@@ -635,7 +635,7 @@ namespace Client.MirObjects
                     continue;
                 }
 
-                // 待接取任务：由本地表构造协议对象，Id/QuestIndex 都用表 Index，供后续接取/查表用。
+                // 待接取任务：由本地表构造协议对象，Id/TableID 都用表 Index，供后续接取/查表用。
                 var progress = new PClientQuestProgress
                 {
                     Id = q.Index,

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using Web_Mir2.Shared.Protocol;
 
 /// <summary>
-/// 玩家任务模型：任务列表直接持有网络传输的 PClientQuestProgress（协议只传 QuestIndex 表 ID），
-/// 并通过 QuestIndex 查本地 QuestInfo 表得到 ClientQuestInfoRunItem。增删任务统一走这里。
+/// 玩家任务模型：任务列表直接持有网络传输的 PClientQuestProgress（协议只传 TableID 表 ID），
+/// 并通过 TableID 查本地 QuestInfo 表得到 ClientQuestInfoRunItem。增删任务统一走这里。
 /// </summary>
 public sealed class UserQuestModel : IEnumerable<PClientQuestProgress>
 {
@@ -68,7 +68,7 @@ public sealed class UserQuestModel : IEnumerable<PClientQuestProgress>
     private static readonly Dictionary<int, ClientQuestInfoRunItem> _questInfoCache = new Dictionary<int, ClientQuestInfoRunItem>();
 
     /// <summary>
-    /// 通过任务包里的 QuestIndex（服务端下发的任务表 ID）直接查 ExcelTableMgr 本地 QuestInfo.json。
+    /// 通过任务包里的 TableID（服务端下发的任务表 ID）直接查 ExcelTableMgr 本地 QuestInfo.json。
     /// 本地表缺条目时返回 null；调用方必须判空，不静默编造数据。
     /// </summary>
     public static ClientQuestInfoRunItem GetQuestInfo(PClientQuestProgress quest)

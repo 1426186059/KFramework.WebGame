@@ -7,7 +7,7 @@ namespace Client.MirScenes
     {
         private void ChangeQuest(global::Web_Mir2.Shared.Protocol.sc_ChangeQuest p)
         {
-            // 网络包里的 PClientQuestProgress 直接存进 UserQuestModel，QuestInfo 一律经 UserQuestModel.GetQuestInfo 按 QuestIndex 查本地表。
+            // 网络包里的 PClientQuestProgress 直接存进 UserQuestModel，QuestInfo 一律经 UserQuestModel.GetQuestInfo 按 TableID 查本地表。
             var quest = p.Quest;
             switch (p.QuestState)
             {
