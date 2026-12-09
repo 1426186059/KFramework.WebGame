@@ -677,22 +677,42 @@ namespace Client.MirObjects
         }
 
         /// <summary>血条数值文本 "当前血/总血"（原始 txt_value = truehp/maxHp），一律用服务端下发的精确 HP/MaxHP。</summary>
+        // 文本只由 hp/max 决定，按实例缓存：血条每帧绘制，但只在 HP/MaxHP 变化时才重新拼字符串。
+        // 注意 UserObject 用 new 隐藏了基类 HP：玩家必须取 player.HP，其它对象取 ob.HP。
+        private string _healthText;
+        private int _healthTextHP, _healthTextMax;
         public static string GetHealthText(MapObject ob)
         {
             if (ob == null) return string.Empty;
 
+            int hp, max;
             if (ob is UserObject player && player.Stats != null)
             {
-                int max = player.Stats[Stat.HP];
-                return max > 0 ? $"{player.HP}/{max}" : $"{player.HP}";
+                hp = player.HP;
+                max = player.Stats[Stat.HP];
             }
-
-            if (ob.MaxHP > 0)
+            else
             {
-                return $"{ob.HP}/{ob.MaxHP}";
+                hp = ob.HP;
+                max = ob.MaxHP;
             }
 
-            return $"{ob.HP}";
+            if (ob._healthText != null && ob._healthTextHP == hp && ob._healthTextMax == max)
+            {
+                return ob._healthText;
+            }
+
+            if (max > 0)
+            {
+                ob._healthText = $"{hp}/{max}";
+            }
+            else
+            {
+                ob._healthText = $"{hp}";
+            }
+            ob._healthTextHP = hp;
+            ob._healthTextMax = max;
+            return ob._healthText;
         }
 
         private void DrawBloodLabel(int centerX, int centerY)

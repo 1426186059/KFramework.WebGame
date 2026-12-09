@@ -140,7 +140,13 @@ namespace Client.MirScenes.Dialogs
 
         private ClientTimer GetBestTimer()
         {
-            return ActiveTimers.OrderBy(x => x.RelativeTime).FirstOrDefault();
+            // 手写取 RelativeTime 最小项：等价于 OrderBy(...).FirstOrDefault()（并列保留先出现者），但零分配。
+            ClientTimer best = null;
+            foreach (var timer in ActiveTimers)
+            {
+                if (best == null || timer.RelativeTime < best.RelativeTime) { best = timer; }
+            }
+            return best;
         }
 
         public ClientTimer GetTimer(string key)

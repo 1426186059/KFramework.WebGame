@@ -33,7 +33,16 @@ public static class Mir2AtlasLibrary
         public string Type;     // "sheet" / "image" / ...
         public string[] Subkeys;// ["adv_fail","adv_per","adv_suc"]
         public string Root = ResourceRoot;
-        public string ManifestKey { get { return Root + Url.TrimStart('/'); } } // -> "resource/assets/gameui4/..."
+        // Root/Url 只在 RES 配置加载时赋值一次，之后不变；算一次缓存住，避免 ResolveName 命中时每次都拼字符串。
+        private string _manifestKey;
+        public string ManifestKey
+        {
+            get
+            {
+                if (_manifestKey == null) { _manifestKey = Root + Url.TrimStart('/'); }
+                return _manifestKey;
+            }
+        }
     }
 
     public static async Task EnsureManifestAsync(CancellationToken ct = default)

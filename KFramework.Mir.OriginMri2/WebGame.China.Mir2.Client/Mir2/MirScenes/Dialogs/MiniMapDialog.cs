@@ -164,6 +164,7 @@ namespace Client.MirScenes.Dialogs
             float startPointY = viewRect.Y / scaleY;
 
             // 对象点位：怪红 / 玩家白 / NPC 绿 / 队友蓝（对应 y_map_p_0/1/3）
+            string groupSuffix = "(" + MapObject.User.Name + ")";   // 循环外算一次，避免每个对象都拼一次
             foreach (var ob in MapControl.Objects.Values)
             {
                 if (ob == MapObject.User || ob.Race == ObjectType.Item || ob.Dead || ob.Race == ObjectType.Spell || ob.Sneaking) continue;
@@ -172,7 +173,7 @@ namespace Client.MirScenes.Dialogs
                 if (x < drawLocation.X || x > drawLocation.X + ViewW || y < drawLocation.Y || y > drawLocation.Y + ViewH) continue;
 
                 Color colour;
-                if ((GroupDialog.GroupList.Contains(ob.Name) && MapObject.User != ob) || ob.Name.EndsWith(string.Format("({0})", MapObject.User.Name)))
+                if ((GroupDialog.GroupList.Contains(ob.Name) && MapObject.User != ob) || ob.Name.EndsWith(groupSuffix))
                     colour = CommonColor.FromArgb(0, 0, 255);
                 else if (ob is PlayerObject)
                     colour = CommonColor.FromArgb(255, 255, 255);
