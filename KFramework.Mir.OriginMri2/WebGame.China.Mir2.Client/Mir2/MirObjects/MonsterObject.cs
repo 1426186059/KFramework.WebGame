@@ -4000,9 +4000,10 @@ namespace Client.MirObjects
             DrawBehindEffects(Settings.Effect);
 
             float oldOpacity = DXManager.Opacity;
-            if (Hidden && !DXManager.Blending) DXManager.SetOpacity(0.5F);
-
-            if (BodyLibrary == null || Frame == null) return;
+            if (Hidden && !DXManager.Blending)
+            {
+                DXManager.SetOpacity(0.5F);
+            }
 
             bool oldGrayScale = DXManager.GrayScale;
             Color drawColour = ApplyDrawColour();
@@ -4032,23 +4033,28 @@ namespace Client.MirObjects
                 Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _originModel, action, dir, EResLoadPriority.Visible);
                 // 自定义阴影（Custom 档）：怪物半透明贴地阴影，在身体层之前画；尸体不画。
                 if (OriginShadowRemover.ShouldDrawCustom && !Dead)
-                    Mir2OriginObjectLibrary.DrawCustomShadow(Mir2ObjectKind.Monster, _originModel, action, dir, FrameIndex,
+                {
+                    Mir2OriginObjectLibrary.DrawCustomShadow(
+                        Mir2ObjectKind.Monster, _originModel, action, dir, FrameIndex,
                         DrawLocation.X, DrawLocation.Y, effects: fx);
+                }
+
                 // 鸡（model 4160，写死）在 Custom 档额外画独立椭圆阴影：与上面的自定义阴影形成两层叠加；尸体不画。
                 if (OriginShadowRemover.ShouldDrawChickenEllipse(Mir2ObjectKind.Monster, _originModel) && !Dead)
+                {
                     IndependentShadowTexture.Draw(DrawLocation.X, DrawLocation.Y);
+                }
+
                 if (Mir2OriginObjectLibrary.DrawAnchored(Mir2ObjectKind.Monster, _originModel, action, dir,
                                                          FrameIndex, DrawLocation.X, DrawLocation.Y, drawColour, fx))
                 {
-                    // 鼠标命中框/血条定位用：必须与“模型实际绘制”用完全相同的参数（同 action / 同帧 / 同镜像），
-                    // 否则命中框偏到模型旁。死亡时上面已把 action 锁成死亡动作、FrameIndex 锁成末帧，这里直接沿用即贴合尸体。
                     if (Mir2OriginObjectLibrary.TryGetDrawRect(Mir2ObjectKind.Monster, _originModel, action, dir, FrameIndex,
                             DrawLocation.X, DrawLocation.Y, out var mrect, mirror: (int)Direction >= 5))
                     {
                         DisplayRectangle = new Rectangle(mrect.X, mrect.Y, mrect.Width, mrect.Height);
                         DrawRectangleMarker(DisplayRectangle);
                     }
-                    // 调试：在脚底基准 DrawLocation 画红圈，核对模型是否偏移。
+
                     DrawLocationMarker(DrawLocation);
                     DXManager.SetGrayscale(oldGrayScale);
                     DXManager.SetOpacity(oldOpacity);
