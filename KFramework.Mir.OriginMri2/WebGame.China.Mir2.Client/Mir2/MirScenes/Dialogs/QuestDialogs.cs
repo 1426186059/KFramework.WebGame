@@ -426,7 +426,7 @@ namespace Client.MirScenes.Dialogs
 
             // 奖励提示紧挨着任务描述的下一行：按描述实际换行高度动态定位 Reward（Finish 按钮保持原位置不动）。
             int descWidth = _descLabel.Size.Width;
-            var measured = TextRenderer.MeasureText(text, _descLabel.Font, new Size(descWidth, 2000), new TextStyle(TextAnchor.UpperLeft, HorizontalWrapMode.Wrap));
+            var measured = TextRenderer.MeasureText(text, _descLabel.Font, new Size(descWidth, 2000), HorizontalWrapMode.Wrap);
             int descHeight = Math.Max(16, measured.Height);
             _descLabel.Size = new Size(descWidth, descHeight);
 

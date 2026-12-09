@@ -30,6 +30,7 @@ namespace Client
         Skills2,
         Creature,
         MountWindow,
+        Mount,
         Fishing,
         Skillbar,
         Mentor,
@@ -43,17 +44,55 @@ namespace Client
         Options2,
         Group,
         Belt,
+        BeltFlip,
+        Pickup,
         Belt1,
+        Belt1Alt,
         Belt2,
+        Belt2Alt,
         Belt3,
+        Belt3Alt,
         Belt4,
+        Belt4Alt,
         Belt5,
+        Belt5Alt,
+        Belt6,
+        Belt6Alt,
+        Belt7,
+        Belt7Alt,
+        Belt8,
+        Belt8Alt,
+        Logout,
+        Exit,
+        CreaturePickup,
+        CreatureAutoPickup,
         Minimap,
         Bigmap,
+        Trade,
         Rental,
-        Ranking,
+        ChangeAttackmode,
+        AttackmodePeace,
+        AttackmodeGroup,
+        AttackmodeGuild,
+        AttackmodeEnemyguild,
+        AttackmodeRedbrown,
+        AttackmodeAll,
+        ChangePetmode,
+        PetmodeBoth,
+        PetmodeMoveonly,
+        PetmodeAttackonly,
+        PetmodeNone,
         Help,
-        Keybind
+        Keybind,
+        Autorun,
+        Cameramode,
+        Screenshot,
+        DropView,
+        TargetDead,
+        Ranking,
+        AddGroupMember,
+        TargetSpellLockOn,
+        PetmodeFocusMasterTarget
     }
 
     public class KeyBind
@@ -156,7 +195,7 @@ namespace Client
             // 废弃占用 Q/E/R/T 的功能键。
             KeybindOptions[] abandoned =
             {
-                KeybindOptions.Quests, KeybindOptions.Creature, KeybindOptions.Skillbar
+                KeybindOptions.Quests, KeybindOptions.Creature, KeybindOptions.Skillbar, KeybindOptions.Trade, KeybindOptions.Exit
             };
             foreach (KeybindOptions function in abandoned)
             {

@@ -236,7 +236,7 @@ namespace Client.MirScenes.Dialogs
                 case Keys.Enter:
                     e.Handled = true;
                     // 本键的 KeyPress 阶段不再重复处理，否则发送后框刚隐藏又会被重新打开。
-                    CMain.SuppressNextKeyPress = true;
+                    ///CMain.SuppressNextKeyPress = true;
                     SendChatMessage();
                     break;
                 case Keys.Escape:

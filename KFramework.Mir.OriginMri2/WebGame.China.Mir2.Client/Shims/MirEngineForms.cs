@@ -2,7 +2,8 @@ using Client.MirGraphics;
 
 namespace MirEngine
 {
-    // MirEngine.Forms 所需的最小集合（TextRenderer 已移除，文本度量统一改用 TextRenderer.MeasureText）
+    // MirEngine.Forms 所需的最小集合（WinForms 版 TextRenderer shim 已移除，
+    // 文本度量/绘制统一改用引擎 KFramework.MonoGame.TextRenderer，见 2026New/GlobalUsings.cs 的别名）
     // TextBox 适配层已删除：MirTextBox 直接持有 KFramework.MonoGame.TextBox，
     // 由 2026New/GlobalUsings.cs 的 global using TextBox 别名指向引擎实现。
 

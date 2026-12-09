@@ -135,7 +135,7 @@ namespace Client.MirControls
             else
             {
                 SyncRich();
-                Size = TextRenderer.MeasureText(_rich, _drawFormat);
+                Size = _rich.Measure(new Size(int.MaxValue, int.MaxValue), _drawFormat.HorizontalWrap);
                 if (OutLine && Size != Size.Empty)
                 {
                     Size = new Size(Size.Width + 2, Size.Height + 2);
@@ -217,8 +217,7 @@ namespace Client.MirControls
             SyncRich();
             // 保证 TextInfo 按当前绘制参数排版（与 CreateTexture 的绘制矩形一致）。
             _rich.Layout(new RectangleF(1, 1, Size.Width, Size.Height), _drawFormat);
-            url = TextRenderer.FindIntersectingLink(_rich,
-                new Vector2(x - loc.X, y - loc.Y));
+            url = _rich.FindIntersectingLink(new Vector2(x - loc.X, y - loc.Y));
             return url != null;
         }
 
@@ -309,12 +308,12 @@ namespace Client.MirControls
                     SyncRich();
                     if (outline.PackedValue != 0)
                     {
-                        TextRenderer.DrawText(_rich, new Rectangle(1, 0, Size.Width, Size.Height), outline, format, true);
-                        TextRenderer.DrawText(_rich, new Rectangle(0, 1, Size.Width, Size.Height), outline, format, true);
-                        TextRenderer.DrawText(_rich, new Rectangle(2, 1, Size.Width, Size.Height), outline, format, true);
-                        TextRenderer.DrawText(_rich, new Rectangle(1, 2, Size.Width, Size.Height), outline, format, true);
+                        _rich.Draw(DXManager.Batch, new RectangleF(1, 0, Size.Width, Size.Height), outline, format, true);
+                        _rich.Draw(DXManager.Batch, new RectangleF(0, 1, Size.Width, Size.Height), outline, format, true);
+                        _rich.Draw(DXManager.Batch, new RectangleF(2, 1, Size.Width, Size.Height), outline, format, true);
+                        _rich.Draw(DXManager.Batch, new RectangleF(1, 2, Size.Width, Size.Height), outline, format, true);
                     }
-                    TextRenderer.DrawText(_rich, new Rectangle(1, 1, Size.Width, Size.Height), fore, format, false);
+                    _rich.Draw(DXManager.Batch, new RectangleF(1, 1, Size.Width, Size.Height), fore, format, false);
 
                     if (_underLine)
                     {

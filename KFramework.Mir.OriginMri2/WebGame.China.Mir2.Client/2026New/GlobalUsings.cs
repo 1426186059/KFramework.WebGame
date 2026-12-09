@@ -3,6 +3,8 @@ global using MirEngine;
 // 按键事件直接用引擎的嵌套参数类型，各对话框直接订阅 TextBox.Key*。
 global using TextBox = KFramework.MonoGame.TextBox;
 global using TextBoxKeyPressEventArgs = KFramework.MonoGame.TextBox.KeyPressEventArgs;
+// 文本度量/绘制直接用引擎的 TextRenderer（绘制需显式传 SpriteBatch），不再经客户端适配层。
+global using TextRenderer = KFramework.MonoGame.TextRenderer;
 // 配置表 DTO（物品/怪物/地图/模型/原始传奇 0~5config）统一来自共享工程。
 global using Web_Mir2.Shared;
 global using Color = KFramework.MonoGame.Color;
