@@ -7,38 +7,41 @@ using WebGame.Mir2.MonoGame.Client;
 /*
  * 原始传奇「圣域幻境」类 NPC 的独立传送点面板（NpcDeliverAndWaygetSkin 的下半部分）。
  * 面板直接复用购买界面（NPCGoodsDialog / NpcStoreSkin）的样式：
- *   npc_storebg.png 背景 335x433，列表区 x=10 y=10 317x390（行高 60 的商店列表同样区域）。
- * 区别只是每行不画物品/价格/购买按钮，而是直接写传送点名字（如「圣域幻境一层」），
- * 整行可点，点击后复用 cs_CallNPC "@deliver:ID" 由服务端 3config.deliver 结算传送。
+ *   npc_storebg.png 背景 335x433，列表区 x=10 y=10 317x390。
+ * 列表里每个传送点是一个带名字的按钮（com_z_btn_5 / com_z_btn_5_1，115x37），2 列 N 行，
+ * 点击后复用 cs_CallNPC "@deliver:ID" 由服务端 3config.deliver 结算传送。
  * 顶部的标题/正文仍由普通 NPC 面板（NPCDialog）承担，本面板固定贴在它下面。
  */
 namespace Client.MirScenes.Dialogs
 {
-    public sealed class OriginNPCDeliverPanel : MirImageControl
+    public sealed class NPC_ShengYuHuanJingPanel : MirImageControl
     {
         private const string BackgroundKey = "resource/assets/gameui4/jpg/npc_storebg.png";
         private const string CommonSheet = "y_common-sheet";    // com_btn_close0 / btn_npcfh_03
+        private const string ButtonSheet = "gamestart-sheet";   // com_z_btn_5 / com_z_btn_5_1
         private const int HeaderHeight = 179;                   // 上方 NPCDialog 的 y_task_bg 高度
 
         private const int PanelWidth = 335;
         private const int PanelHeight = 433;
 
-        // 列表区与购买界面完全一致：x=10 y=10 317x390。
+        // 列表区与购买界面一致：x=10 y=10 317x390。
         private const int ListX = 10;
         private const int ListY = 10;
         private const int ListWidth = 317;
         private const int ListHeight = 390;
 
-        // 每行一个传送点，行高低于商店 60（这里没有图标/价格，只写名字）。
-        private const int RowHeight = 48;
+        // 每个传送点一个按钮，2 列 × N 行（列距/行距沿用原版 list_deliver 的 40/38）。
+        private const int Columns = 2;
+        private const int CellWidth = 115;
+        private const int CellHeight = 37;
+        private const int ColumnGap = 40;
+        private const int RowGap = 38;
 
         // 获取途径行（原版 wayGet，本 NPC 是「幻境时间」）：位于普通面板底部、本面板上方。
         private const int WayGetX = 40;
         private const int WayGetY = -55;
 
-        private static readonly KFramework.MonoGame.Color RowBackColour = CommonColor.FromArgb(30, 20, 20, 30);
-        private static readonly KFramework.MonoGame.Color RowHoverColour = CommonColor.FromArgb(90, 90, 70, 40);
-        private static readonly KFramework.MonoGame.Color RowTextColour = CommonColor.FromArgb(255, 230, 200);
+        private static readonly KFramework.MonoGame.Color CellTextColour = CommonColor.FromArgb(255, 248, 230, 198); // textstyle 108
 
         private readonly MirScrollView _scroll;
         private readonly MirButton _closeButton;
@@ -46,7 +49,7 @@ namespace Client.MirScenes.Dialogs
         private readonly MirLabel _wayGetLabel;
         private readonly List<MirButton> _rows = new List<MirButton>();
 
-        public OriginNPCDeliverPanel()
+        public NPC_ShengYuHuanJingPanel()
         {
             _ = SetManifestImageAsync(BackgroundKey);
             Size = new Size(PanelWidth, PanelHeight);
@@ -105,38 +108,38 @@ namespace Client.MirScenes.Dialogs
             int count = 0;
             if (entries != null)
             {
+                // 2 列等宽按钮整体居中（317 内放 2*115 + 40）。
+                int startX = (ListWidth - (CellWidth * Columns + ColumnGap * (Columns - 1))) / 2;
+
                 foreach (var entry in entries)
                 {
                     int index = count++;
+                    int row = index / Columns;
+                    int column = index % Columns;
 
-                    MirButton row = new MirButton
+                    MirButton button = new MirButton
                     {
                         Parent = _scroll.Content,
-                        Location = new Point(0, index * RowHeight),
-                        Size = new Size(ListWidth, RowHeight - 1),
+                        Location = new Point(startX + column * (CellWidth + ColumnGap), row * (CellHeight + RowGap)),
+                        Size = new Size(CellWidth, CellHeight),
+                        AtlasNameKey = ButtonSheet,
+                        AtlasFrame = "com_z_btn_5",
+                        PressedAtlasFrame = "com_z_btn_5_1",
                         CenterText = true,
                         Text = entry.ShowName,
-                        FontColour = entry.Usable ? RowTextColour : CommonColor.Gray,
-                        BackColour = RowBackColour,
-                        Border = false,
+                        FontColour = entry.Usable ? CellTextColour : CommonColor.Gray,
                         Sound = SoundList.ButtonA,
                     };
 
-                    // 行底一条分隔线，与购买界面商品行同一观感。
-                    new RowDivider
+                    // 原版用 FILTER_GRAY 表示条件不满足（仍可点击，条件只在服务端/展示层体现）。
+                    if (!entry.Usable)
                     {
-                        Parent = row,
-                        Location = new Point(0, RowHeight - 2),
-                        Size = new Size(ListWidth, 1),
-                        NotControl = true,
-                    };
+                        button.GrayScale = true;
+                    }
 
                     int deliverId = entry.DeliverId;
-                    row.Click += (o, e) => DeliverClicked(deliverId);
-                    row.MouseEnter += (o, e) => row.BackColour = RowHoverColour;
-                    row.MouseLeave += (o, e) => row.BackColour = RowBackColour;
-
-                    _rows.Add(row);
+                    button.Click += (o, e) => DeliverClicked(deliverId);
+                    _rows.Add(button);
                 }
             }
 

@@ -49879,7 +49879,3529 @@
     "FireDamage": 0,
     "LightningDamage": 0,
     "SafeZones": [],
-    "Movements": []
+    "Movements": [],
+    "Respawns": [
+      {
+        "MonsterIndex": 6000471,
+        "Location": {
+          "X": 17,
+          "Y": 23
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 60,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7001,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000471,
+        "Location": {
+          "X": 61,
+          "Y": 47
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 60,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7002,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000471,
+        "Location": {
+          "X": 69,
+          "Y": 49
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 60,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7003,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000471,
+        "Location": {
+          "X": 17,
+          "Y": 54
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 60,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7004,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000471,
+        "Location": {
+          "X": 47,
+          "Y": 71
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 60,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7005,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000471,
+        "Location": {
+          "X": 85,
+          "Y": 75
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 60,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7006,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000471,
+        "Location": {
+          "X": 43,
+          "Y": 76
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 60,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7007,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000471,
+        "Location": {
+          "X": 62,
+          "Y": 77
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 60,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7008,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000471,
+        "Location": {
+          "X": 72,
+          "Y": 77
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 60,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7009,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 48,
+          "Y": 10
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7010,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 47,
+          "Y": 13
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7011,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 50,
+          "Y": 14
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7012,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 40,
+          "Y": 17
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7013,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 52,
+          "Y": 17
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7014,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 23,
+          "Y": 18
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7015,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 55,
+          "Y": 18
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7016,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 44,
+          "Y": 24
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7017,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 20,
+          "Y": 26
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7018,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 18,
+          "Y": 28
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7019,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 46,
+          "Y": 32
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7020,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 23,
+          "Y": 34
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7021,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 28,
+          "Y": 35
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7022,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 77,
+          "Y": 35
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7023,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 46,
+          "Y": 36
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7024,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 61,
+          "Y": 36
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7025,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 92,
+          "Y": 36
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7026,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 86,
+          "Y": 37
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7027,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 41,
+          "Y": 38
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7028,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 60,
+          "Y": 39
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7029,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 74,
+          "Y": 40
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7030,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 79,
+          "Y": 40
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7031,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 50,
+          "Y": 43
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7032,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 80,
+          "Y": 43
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7033,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 61,
+          "Y": 44
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7034,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 27,
+          "Y": 48
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7035,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 30,
+          "Y": 48
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7036,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 70,
+          "Y": 49
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7037,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 26,
+          "Y": 50
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7038,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 26,
+          "Y": 51
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7039,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 59,
+          "Y": 52
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7040,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 62,
+          "Y": 55
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7041,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 72,
+          "Y": 56
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7042,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 37,
+          "Y": 58
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7043,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 64,
+          "Y": 59
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7044,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 62,
+          "Y": 60
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7045,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 71,
+          "Y": 61
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7046,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 59,
+          "Y": 62
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7047,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 56,
+          "Y": 63
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7048,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 34,
+          "Y": 64
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7049,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 71,
+          "Y": 64
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7050,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 31,
+          "Y": 65
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7051,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 83,
+          "Y": 65
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7052,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 50,
+          "Y": 66
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7053,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 47,
+          "Y": 67
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7054,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 55,
+          "Y": 67
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7055,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 68,
+          "Y": 67
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7056,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 42,
+          "Y": 68
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7057,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 73,
+          "Y": 68
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7058,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 81,
+          "Y": 68
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7059,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 54,
+          "Y": 69
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7060,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 48,
+          "Y": 72
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7061,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 59,
+          "Y": 73
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7062,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 85,
+          "Y": 73
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7063,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 21,
+          "Y": 74
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7064,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 76,
+          "Y": 74
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7065,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 91,
+          "Y": 74
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7066,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 47,
+          "Y": 75
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7067,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 51,
+          "Y": 75
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7068,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 78,
+          "Y": 75
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7069,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 61,
+          "Y": 78
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7070,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 76,
+          "Y": 78
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7071,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 60,
+          "Y": 79
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7072,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 86,
+          "Y": 79
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7073,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 89,
+          "Y": 81
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7074,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 91,
+          "Y": 83
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7075,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 40,
+          "Y": 84
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7076,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 53,
+          "Y": 84
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7077,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 34,
+          "Y": 85
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7078,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000832,
+        "Location": {
+          "X": 44,
+          "Y": 89
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7079,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 41,
+          "Y": 17
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7080,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 20,
+          "Y": 18
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7081,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 49,
+          "Y": 19
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7082,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 31,
+          "Y": 21
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7083,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 33,
+          "Y": 23
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7084,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 18,
+          "Y": 24
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7085,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 28,
+          "Y": 26
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7086,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 20,
+          "Y": 27
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7087,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 39,
+          "Y": 27
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7088,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 49,
+          "Y": 32
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7089,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 85,
+          "Y": 33
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7090,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 88,
+          "Y": 33
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7091,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 22,
+          "Y": 36
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7092,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 23,
+          "Y": 38
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7093,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 41,
+          "Y": 39
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7094,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 44,
+          "Y": 39
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7095,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 52,
+          "Y": 39
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7096,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 43,
+          "Y": 42
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7097,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 77,
+          "Y": 43
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7098,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 28,
+          "Y": 44
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7099,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 78,
+          "Y": 45
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7100,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 51,
+          "Y": 46
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7101,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 65,
+          "Y": 46
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7102,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 71,
+          "Y": 47
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7103,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 31,
+          "Y": 50
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7104,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 43,
+          "Y": 50
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7105,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 31,
+          "Y": 53
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7106,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 58,
+          "Y": 55
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7107,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 32,
+          "Y": 57
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7108,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 35,
+          "Y": 57
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7109,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 20,
+          "Y": 58
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7110,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 61,
+          "Y": 58
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7111,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 69,
+          "Y": 59
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7112,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 79,
+          "Y": 60
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7113,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 55,
+          "Y": 61
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7114,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 69,
+          "Y": 61
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7115,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 55,
+          "Y": 63
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7116,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 69,
+          "Y": 63
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7117,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 41,
+          "Y": 66
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7118,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 79,
+          "Y": 66
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7119,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 38,
+          "Y": 69
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7120,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 49,
+          "Y": 70
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7121,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 35,
+          "Y": 71
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7122,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 76,
+          "Y": 72
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7123,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 83,
+          "Y": 72
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7124,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 15,
+          "Y": 73
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7125,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 31,
+          "Y": 73
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7126,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 24,
+          "Y": 74
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7127,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 25,
+          "Y": 74
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7128,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 46,
+          "Y": 74
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7129,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 72,
+          "Y": 75
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7130,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 88,
+          "Y": 75
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7131,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 16,
+          "Y": 77
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7132,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 61,
+          "Y": 77
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7133,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 13,
+          "Y": 78
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7134,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 39,
+          "Y": 78
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7135,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 89,
+          "Y": 78
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7136,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 23,
+          "Y": 79
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7137,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 40,
+          "Y": 79
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7138,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 20,
+          "Y": 80
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7139,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 43,
+          "Y": 80
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7140,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 52,
+          "Y": 82
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7141,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 17,
+          "Y": 84
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7142,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 32,
+          "Y": 84
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7143,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 25,
+          "Y": 85
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7144,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 23,
+          "Y": 86
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7145,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 29,
+          "Y": 86
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7146,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 38,
+          "Y": 86
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7147,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 45,
+          "Y": 86
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7148,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000833,
+        "Location": {
+          "X": 21,
+          "Y": 89
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7149,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 43,
+          "Y": 16
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7150,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 47,
+          "Y": 17
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7151,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 46,
+          "Y": 18
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7152,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 48,
+          "Y": 21
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7153,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 20,
+          "Y": 24
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7154,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 49,
+          "Y": 24
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7155,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 42,
+          "Y": 25
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7156,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 51,
+          "Y": 25
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7157,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 18,
+          "Y": 27
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7158,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 17,
+          "Y": 28
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7159,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 24,
+          "Y": 29
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7160,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 34,
+          "Y": 29
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7161,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 33,
+          "Y": 30
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7162,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 25,
+          "Y": 33
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7163,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 48,
+          "Y": 34
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7164,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 52,
+          "Y": 35
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7165,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 43,
+          "Y": 39
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7166,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 84,
+          "Y": 39
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7167,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 55,
+          "Y": 41
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7168,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 62,
+          "Y": 41
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7169,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 43,
+          "Y": 42
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7170,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 55,
+          "Y": 43
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7171,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 31,
+          "Y": 46
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7172,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 41,
+          "Y": 46
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7173,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 50,
+          "Y": 48
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7174,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 64,
+          "Y": 48
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7175,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 67,
+          "Y": 52
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7176,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 24,
+          "Y": 53
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7177,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 22,
+          "Y": 55
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7178,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 32,
+          "Y": 55
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7179,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 68,
+          "Y": 57
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7180,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 54,
+          "Y": 58
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7181,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 26,
+          "Y": 60
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7182,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 74,
+          "Y": 60
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7183,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 66,
+          "Y": 62
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7184,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 71,
+          "Y": 62
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7185,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 35,
+          "Y": 63
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7186,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 60,
+          "Y": 64
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7187,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 81,
+          "Y": 65
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7188,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 60,
+          "Y": 67
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7189,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 38,
+          "Y": 68
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7190,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 49,
+          "Y": 68
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7191,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 69,
+          "Y": 68
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7192,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 35,
+          "Y": 69
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7193,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 41,
+          "Y": 69
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7194,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 32,
+          "Y": 70
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7195,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 31,
+          "Y": 71
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7196,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 36,
+          "Y": 71
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7197,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 59,
+          "Y": 71
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7198,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 55,
+          "Y": 72
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7199,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 59,
+          "Y": 74
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7200,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 54,
+          "Y": 75
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7201,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 16,
+          "Y": 76
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7202,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 24,
+          "Y": 76
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7203,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 33,
+          "Y": 76
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7204,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 46,
+          "Y": 76
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7205,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 90,
+          "Y": 76
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7206,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 42,
+          "Y": 77
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7207,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 42,
+          "Y": 78
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7208,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 21,
+          "Y": 79
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7209,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 56,
+          "Y": 79
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7210,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 36,
+          "Y": 80
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7211,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 28,
+          "Y": 82
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7212,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 31,
+          "Y": 82
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7213,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 35,
+          "Y": 82
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7214,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 50,
+          "Y": 83
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7215,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 16,
+          "Y": 84
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7216,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 23,
+          "Y": 85
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7217,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 37,
+          "Y": 86
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7218,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000834,
+        "Location": {
+          "X": 22,
+          "Y": 87
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 1,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7219,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      },
+      {
+        "MonsterIndex": 6000835,
+        "Location": {
+          "X": 36,
+          "Y": 32
+        },
+        "Count": 1,
+        "Spread": 0,
+        "Delay": 150,
+        "RandomDelay": 0,
+        "Direction": 0,
+        "RoutePath": "",
+        "RespawnIndex": 7220,
+        "SaveRespawnTime": false,
+        "RespawnTicks": 0
+      }
+    ]
   },
   {
     "Index": 5297,

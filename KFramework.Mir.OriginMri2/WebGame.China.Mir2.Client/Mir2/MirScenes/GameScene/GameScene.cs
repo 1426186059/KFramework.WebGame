@@ -50,7 +50,7 @@ namespace Client.MirScenes
         public OptionDialog OptionDialog;
         public MenuDialog MenuDialog;
         public NPCDialog NPCDialog;
-        public OriginNPCDeliverPanel OriginNPCDeliverPanel;
+        public NPC_ShengYuHuanJingPanel NPC_ShengYuHuanJingPanel;
         public NPCTeleporterDialog NPCTeleporterDialog;
         public NPCGoodsDialog NPCGoodsDialog;
         public NPCGoodsDialog NPCSubGoodsDialog;
@@ -209,7 +209,7 @@ namespace Client.MirScenes
             OptionDialog = new OptionDialog { Parent = this, Visible = false };
             MenuDialog = new MenuDialog { Parent = this, Visible = false };
             NPCDialog = new NPCDialog { Parent = this, Visible = false };
-            OriginNPCDeliverPanel = new OriginNPCDeliverPanel { Parent = this, Visible = false };
+            NPC_ShengYuHuanJingPanel = new NPC_ShengYuHuanJingPanel { Parent = this, Visible = false };
             NPCTeleporterDialog = new NPCTeleporterDialog { Parent = this, Visible = false };
             NPCTeleporterDialog.OnTeleport += d =>
             {

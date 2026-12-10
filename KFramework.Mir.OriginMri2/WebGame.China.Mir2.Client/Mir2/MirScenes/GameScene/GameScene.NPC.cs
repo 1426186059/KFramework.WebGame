@@ -25,7 +25,7 @@ namespace Client.MirScenes
                 // 自定义传送对话框模式：发 @Main 仅为在服务端“开起”与传送员的对话（设置 NPCObjectID/NPCScriptID），
                 // 其回包（原菜单文本）须忽略，否则会弹出原始 NPC 菜单并覆盖自定义框。
                 NPCTeleporterDialog.SuppressNpcDialog = false;
-                OriginNPCDeliverPanel.Hide();
+                NPC_ShengYuHuanJingPanel.Hide();
                 return;
             }
             NPCTeleporterDialog.Hide();
@@ -87,11 +87,11 @@ namespace Client.MirScenes
             // （原始传奇 NpcDeliverAndWaygetSkin 的 179 以下那块 335x433 列表）。
             if (!showQuestPanel && p.Deliver.Count > 0)
             {
-                OriginNPCDeliverPanel.ShowList(p.Deliver, p.WayGetName, NPCID);
+                NPC_ShengYuHuanJingPanel.ShowList(p.Deliver, p.WayGetName, NPCID);
             }
             else
             {
-                OriginNPCDeliverPanel.Hide();
+                NPC_ShengYuHuanJingPanel.Hide();
             }
         }
 
