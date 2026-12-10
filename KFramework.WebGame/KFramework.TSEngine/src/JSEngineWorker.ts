@@ -21,10 +21,28 @@ interface WorkerReply {
 
 const _pending = new Map<number, Pending>();
 
+// 模块 URL 解析：静态资源指纹化部署下，明文模块名只有页面 index.html 的 import map 认识（映射到
+// xxx.<指纹>.js）。new URL 不走 import map，会拼出明文名 → 404；import.meta.resolve 走页面 import map，
+// 能拿到带指纹的真实 URL。不支持 import.meta.resolve 的浏览器退回 new URL（未指纹化的部署仍可用）。
+function resolveModuleUrl(specifier: string): string {
+    const meta = import.meta as ImportMeta & { resolve?: (specifier: string) => string };
+    if (typeof meta.resolve === 'function') return meta.resolve(specifier);
+    return new URL(specifier, import.meta.url).href;
+}
+
+// Worker 能拿到的模块 URL 只有它自己的入口（由主线程解析后传给 Worker 构造函数）；
+// 入口依赖的任务模块在 Worker 那个 realm 里解析不了，所以在这里一并解析好，随 init 消息发过去。
+const WORKER_MODULES = { decodeTexture: './texture.worker.js' } as const;
+
 function getWorker(): Worker {
     if (_worker) return _worker;
-    // new URL + import.meta.url：浏览器原生 ESM 下相对路径正确解析到同目录入口脚本。
-    const w = new Worker(new URL('./JSEngineWorker.entry.js', import.meta.url), { type: 'module' });
+    const w = new Worker(resolveModuleUrl('./JSEngineWorker.entry.js'), { type: 'module' });
+    // 消息按顺序投递：init 一定先于任何任务到达，入口收到 init 就同步挂上 ready。
+    const modules: Record<string, string> = {};
+    for (const [cmd, specifier] of Object.entries(WORKER_MODULES)) {
+        modules[cmd] = resolveModuleUrl(specifier);
+    }
+    w.postMessage({ type: 'init', modules });
     w.onmessage = (event: MessageEvent<WorkerReply>) => {
         const p = _pending.get(event.data.id);
         if (!p) return;

@@ -1,5 +1,5 @@
-// texture.ts 与 texture.worker.ts 共用的解码工具（MIME 嗅探 / ImageBitmapOptions）。
-// 独立成模块，避免 worker 脚本重复一份逻辑；相对 import 必须带 .js 扩展名（浏览器原生 ESM）。
+// texture.ts（主线程）用的解码工具：MIME 嗅探 / ImageBitmapOptions。
+// 主线程算好后随解码请求一起传给 Worker（Worker realm 拿不到页面 import map，不能 import 本文件）。
 
 // 从 magic 字节推断图像 MIME 类型。
 // createImageBitmap 对「无 type 的 Blob」在部分浏览器（尤其 WebP）无法嗅探而抛异常，显式设置 type 保证解码成功。
