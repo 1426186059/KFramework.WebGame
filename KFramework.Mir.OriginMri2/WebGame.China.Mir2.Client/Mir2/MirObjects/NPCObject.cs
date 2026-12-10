@@ -351,8 +351,8 @@ namespace Client.MirObjects
         }
         public override void Draw()
         {
-            // 换表后 Image 多为原始传奇 model 号（1000+），走 CDN 独立图集；但部分 NPC 的 Image 仍是经典 .Lib 索引
-            // （如 1827）被误当 origin 号，导致 origin 精灵缺失而不显示。故 origin 缺失时回落 .Lib 经典图集，保证 NPC 始终可见。
+            // 换表后 Image 多为原始传奇 model 号（1000+），走 CDN 独立图集；经典 .Lib 资源已移除，
+            // origin 图未就绪/缺失时不再回落 .Lib（那只会画出占位块），直接留空等图到。
             // 2config.modelInfo 里 NPC 待机动作 totaldir=1，方向一律折叠到 NONE(=4)。
             bool drawnByCdn = false;
             int action = Mir2OriginObjectLibrary.MapAction(CurrentAction);
@@ -424,9 +424,7 @@ namespace Client.MirObjects
                     && p.X >= krect.X && p.X < krect.X + krect.Width
                     && p.Y >= krect.Y && p.Y < krect.Y + krect.Height)
                     return true;
-                // origin 未就绪/缺失（回落经典 .Lib）时，用经典图集做命中检测，保证可见即可点击。
-                if (BodyLibrary != null)
-                    return BodyLibrary.VisiblePixel(DrawFrame, p.Subtract(FinalDrawLocation), false);
+                // origin 未就绪/缺失时不参与命中检测（屏幕上本来就没画东西）。
                 return false;
             }
 

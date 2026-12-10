@@ -353,8 +353,8 @@ namespace KFramework.Test.WebGPU.Tests
 
         private static RenderTarget2D NewTarget(int multiSampleCount,
                                                 RenderTargetUsage usage = RenderTargetUsage.DiscardContents)
-            => new(KSceneMgr.Game.GraphicsDevice, RtW, RtH, false,
-                   SurfaceFormat.Color, DepthFormat.None, multiSampleCount, usage);
+            => new(KSceneMgr.Game.GraphicsDevice, RtW, RtH,
+                   TextureImportSetting.Default, DepthFormat.None, multiSampleCount, usage);
 
         /// <summary>把一种内容画进目标：kind=0 冷色底+球阵，kind=1 暖色底+球阵（便于区分两张离屏）。</summary>
         private void DrawInto(RenderTarget2D? target, SpriteBatch batch, int kind)
