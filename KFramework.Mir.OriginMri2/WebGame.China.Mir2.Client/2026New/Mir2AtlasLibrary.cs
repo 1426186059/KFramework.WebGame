@@ -191,7 +191,7 @@ public static class Mir2AtlasLibrary
             {
                 throw new InvalidOperationException(
                     $"[Mir2Atlas] 图集 JSON 下载为空：key={key}，resolvedPath={jsonPath}。" +
-                    $"若 resolvedPath 仍是逻辑路径(含 resource/assets/...)且 404，说明 LocalMirrorUsesKeyPath 与 base 不匹配；" +
+                    $"若 resolvedPath 仍是逻辑路径(含 resource/assets/...)且 404，说明 allmanifest 未加载或 key 不在清单里；" +
                     $"若已是哈希路径(resource/xx/...)仍空，说明该 key 不在 manifest 或资源缺失。");
             }
 

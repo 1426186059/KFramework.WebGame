@@ -1,21 +1,44 @@
 @echo off
-REM 启动本地资源服务器（不复制资源，直接从源目录提供，节省磁盘）
-REM   资源根目录 -> D:\OpenSource\KFramework.WebGame\KFramework.Mir.OriginMri2\Mir2Res
-REM   对外地址   -> http://127.0.0.1:5080/
-REM
-REM   Mir2Res/ 下的目录与客户端请求路径一一对应：
-REM     MyRes/Localization/  语言包（Chinese.json）
-REM     MyRes/Sound/         音效 wav + SoundList.lst
-REM     MyRes/Login/         登录 UI 美术 PNG
-REM     resource/            图集 png / json / fnt、default.res.json 等索引
-REM     assets/              地图瓦片 jpg
-REM   客户端侧基址见 WebGame.China.Mir2.Client/2026New/RemoteWebSetting.cs (LibBaseUrl)。
+chcp 65001 >nul
+REM Local asset server (dev only). This console window IS the server: close it to stop.
+REM   root -> <repo>\Mir2Res
+REM   url  -> http://127.0.0.1:5080/
+REM   Client base address: WebGame.China.Mir2.Client/2026New/RemoteWebSetting.cs
+REM Keep this file ASCII-only: cmd desyncs its read offset after chcp, and non-ASCII
+REM bytes in REM/echo lines then get executed as commands. Chinese logs come from node.
 
-set TOOLS=%~dp0
-set RESROOT=%~dp0..\..\Mir2Res
+setlocal
+title Mir2 assets :5080
 
-start "Mir2 assets :5080" node "%TOOLS%asset-server.js" --port 5080 --root "%RESROOT%"
+set "TOOLS=%~dp0"
+set "RESROOT=%~dp0..\..\Mir2Res"
 
-echo Started:
-echo   Mir2 assets        http://127.0.0.1:5080/  (root = %RESROOT%)
-echo Close the console window to stop it.
+where node >nul 2>nul
+if errorlevel 1 (
+    echo [ERROR] node not found. Install Node.js, add it to PATH, then verify with: where node
+    pause
+    exit /b 1
+)
+
+if not exist "%RESROOT%\" (
+    echo [ERROR] resource root not found: %RESROOT%
+    pause
+    exit /b 1
+)
+
+echo Starting asset server...
+echo   root = %RESROOT%
+echo   url  = http://127.0.0.1:5080/
+echo Close this window to stop it.
+echo.
+
+node "%TOOLS%asset-server.js" --port 5080 --root "%RESROOT%"
+set "RC=%errorlevel%"
+
+echo.
+if not "%RC%"=="0" (
+    echo [ERROR] asset server exited with code %RC% . See the output above.
+) else (
+    echo Asset server stopped.
+)
+pause

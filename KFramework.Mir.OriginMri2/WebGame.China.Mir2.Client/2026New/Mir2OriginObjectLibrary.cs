@@ -336,7 +336,7 @@ public static class Mir2OriginObjectLibrary
         string ver = GetVersion(key);
         if (string.IsNullOrEmpty(ver) && !_versionsReady)
         {
-            ver = "10.721.1";  // 版本表未就绪时的稳定兜底（icon/skills 目录实测固定此版本）
+            ver = "10.721.1";  // 线上 CDN 版本表未就绪时的稳定兜底（icon/skills 目录实测固定此版本）
         }
         string rel = string.IsNullOrEmpty(ver) ? AssetsRoot + key : $"{AssetsRoot}{ver}/{key}";
         return rel + VerQuery;

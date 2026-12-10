@@ -20,7 +20,7 @@ public static partial class Mir2OriginResource
         string path = Norm(relativePath);
         try
         {
-            string text = await _content.LoadTextAsync(path, Cache, (int)priority, ct).ConfigureAwait(false);
+            string text = await Content.LoadTextAsync(path, Cache, (int)priority, ct).ConfigureAwait(false);
             if (text == null) Missing.MarkMissing(relativePath);
             return text;
         }
@@ -82,7 +82,7 @@ public static partial class Mir2OriginResource
         string path = Norm(relativePath);
         try
         {
-            Texture2D tex = await _content.LoadTexture2DAsync(path, Cache, (int)priority,
+            Texture2D tex = await Content.LoadTexture2DAsync(path, Cache, (int)priority,
                 readable ? MirTextureSettings.Readable : MirTextureSettings.Default).ConfigureAwait(false);
             if (tex == null) Missing.MarkMissing(relativePath);
             return tex;
@@ -108,7 +108,7 @@ public static partial class Mir2OriginResource
         string path = Norm(relativePath);
         try
         {
-            byte[] bytes = await _content.LoadBytesAsync(path, Cache, (int)priority, ct).ConfigureAwait(false);
+            byte[] bytes = await Content.LoadBytesAsync(path, Cache, (int)priority, ct).ConfigureAwait(false);
             if (bytes == null || bytes.Length == 0) Missing.MarkMissing(relativePath);
             return bytes;
         }
@@ -123,5 +123,53 @@ public static partial class Mir2OriginResource
     public static Task<byte[]> GetDataBytesAsync(string relativePath, CancellationToken ct)
     {
         return GetDataBytesAsync(relativePath, EResLoadPriority.Map, ct);
+    }
+
+    /// <summary>某资源是否已被确认缺失（多次重试仍失败）。加载/绘制路径据此决定是否重试，避免每帧重试风暴。</summary>
+    public static bool IsMissing(string url)
+    {
+        return Missing.IsMissing(url);
+    }
+
+    /// <summary>相对路径 → 可直接拼到基址后的 URL（与 NormalizePath 同一套规则）。</summary>
+    public static string ResolveUrl(string fileName)
+    {
+        return NormalizePath(fileName);
+    }
+
+    /// <summary>按相对路径取字节流（配置表 / 语言包等）：失败重试 3 次，仍失败记入缺失冷却并返回 null。
+    /// 需要“缺失即报错”的调用方自行判空抛异常；异常不再向外抛（由本方法统一重试与记录）。</summary>
+    public static async Task<byte[]> GetBytesAsync(string url,
+        EResLoadPriority priority = EResLoadPriority.User, CancellationToken ct = default)
+    {
+        if (Missing.IsMissing(url)) return null;
+        string path = NormalizePath(url);
+
+        const int MaxAttempts = 3;
+        for (int attempt = 1; attempt <= MaxAttempts; attempt++)
+        {
+            try
+            {
+                byte[] bytes = await Content.LoadBytesAsync(path, Cache, (int)priority, cancellationToken: ct).ConfigureAwait(false);
+                if (bytes != null && bytes.Length > 0) return bytes;
+            }
+            catch (OperationCanceledException)
+            {
+                // 被取消（切图时中断旧地图下载）：不记缺失、不重试，交由上层处理。
+                throw;
+            }
+            catch (Exception)
+            {
+                // 单次失败继续重试，全部失败后记缺失。
+            }
+
+            if (attempt < MaxAttempts)
+            {
+                await Task.Delay(80 * attempt, ct).ConfigureAwait(false);
+            }
+        }
+
+        Missing.MarkMissing(url);
+        return null;
     }
 }

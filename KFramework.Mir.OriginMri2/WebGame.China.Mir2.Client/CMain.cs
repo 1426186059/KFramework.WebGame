@@ -125,18 +125,17 @@ namespace WebGame.Mir2.MonoGame.Client
         /// </summary>
         internal static async Task RunGameInitializationAsync(Action<string> setStatus)
         {
-            // 两个 HTTP 资源服务器地址统一从 RemoteWebSetting 取（Web 部署相关配置集中地，无本地概念，写死在该类）
-            BrowserResource.Configure(RemoteWebSetting.LibBaseUrl);
+            // 资源服务器地址统一从 RemoteWebSetting 取（Web 部署相关配置集中地，无本地概念，写死在该类）。
+            // 全客户端只有一个 ContentManager：MyRes/.Lib 资源与原始传奇资源共用同一基址与缓存。
+            Mir2OriginResource.Configure();
 
             await Settings.Load();
             await RemoteWebSetting.Load();
             await CMain.InputKeys.LoadAsync().ConfigureAwait(false);
             DXManager.Create();
 
-            // 图集/UI 资源走 CDN 哈希布局：manifest key → resource/{hash前2}/{hash}_{size}.ext。
-            // 默认 LocalMirrorUsesKeyPath=true 仅匹配「本地镜像按 key 原路径落盘」；默认 base 是 CDN，
-            // 故需设为 false，否则 key 会被当成逻辑路径直接拼到 CDN 根而 404（之前就是这么挂的）。
-            Mir2OriginResource.LocalMirrorUsesKeyPath = false;
+            // 原始传奇资源与上面同一个基址、同一套路径逻辑：模型/图标带版本段、UI 图集走 allmanifest 哈希路径，
+            // 由 asset-server.js 把 CDN 路径映射回本地落盘布局，本地确实没有的再回源线上 CDN 并落盘。
             setStatus?.Invoke("加载配置表…");
             await ExcelTableMgr.InitializeAsync();   // 配置表后台加载，不阻塞进 LoginScene（就绪后由 IsReady 校验）
 

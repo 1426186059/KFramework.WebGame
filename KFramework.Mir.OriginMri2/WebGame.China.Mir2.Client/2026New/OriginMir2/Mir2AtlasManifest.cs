@@ -53,13 +53,11 @@ public sealed class Mir2AtlasManifest
         return Entries.TryGetValue(key, out e);
     }
 
-    /// <summary>把 key 解析成实际下载相对路径。
-    /// • 本地镜像（KeyPath 模式）：直接用 key 原路径（镜像按 manifest key 落盘）。
-    /// • CDN：resource/{hash前2}/{hash}_{size}.{ext}（哈希布局，与线上一致）。
-    /// key 不在清单里时回退到 key 本身（容错）。</summary>
-    public string ResolvePath(string key, bool localMirrorUsesKeyPath)
+    /// <summary>把 manifest key 解析成实际下载相对路径：resource/{hash前2}/{hash}_{size}{ext}（与线上 CDN 一致；
+    /// 本地资源服务器按同一套路径反查回本地文件）。key 不在清单里时回退到 key 本身（容错）。</summary>
+    public string ResolvePath(string key)
     {
-        if (!localMirrorUsesKeyPath && Entries != null &&
+        if (Entries != null &&
             Entries.TryGetValue(key, out var e) && e.Hash.Length >= 2)
             return $"resource/{e.Hash.Substring(0, 2)}/{e.Hash}_{e.Size}{Path.GetExtension(key)}";
         return key;

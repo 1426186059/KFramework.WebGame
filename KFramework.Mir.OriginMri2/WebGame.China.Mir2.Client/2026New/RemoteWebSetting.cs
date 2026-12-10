@@ -8,10 +8,11 @@
 
 public static class RemoteWebSetting
 {
-    // 默认资源服务器（原 CMain.Init 写死的 :5080）。根 = 仓库根 Mir2Res/，
-    // 由 Tools/资源服务器/start-assets.bat 以 HTTP 暴露；提供语言包、音效、图集等本地资源。
-    // 注：不再有 :5081(Mir2Res) 与「远程直链按地图名拉 Lib」的分支（见 MLibrary / NewResConfig）。
-    public const string LibBaseUrl = "http://127.0.0.1:5080/";
+    // 原始传奇资源（模型/图集/地图瓦片/图标/音效）的基址。默认指向同一个本地资源服务器，
+    // 根 = 仓库根 Mir2Res/（见 Tools/资源服务器/start-assets.bat）。
+    // 客户端取数路径与线上 CDN 完全相同（版本段/哈希路径），目录布局差异由资源服务器映射，
+    // 所以切回线上 CDN 只需把这里改成 "https://cdn.yscq-wy.yscq.com/fugu_20201203"。
+    public const string OriginResBaseUrl = "http://127.0.0.1:5080/";
 
     // 游戏 WS 网关（原 Settings.IPAddress:Port）。Web 下连接地址由部署决定，不从本地 ini 取。
     public const string GameServerUrl = "ws://127.0.0.1:8000";

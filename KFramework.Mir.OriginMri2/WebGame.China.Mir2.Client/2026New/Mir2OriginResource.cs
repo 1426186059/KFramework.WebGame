@@ -3,23 +3,26 @@ using System.Collections.Concurrent;
 
 public static partial class Mir2OriginResource
 {
-    public const string CdnBase = "https://cdn.yscq-wy.yscq.com/fugu_20201203";
+    // 线上原始传奇 CDN 地址（保留备查；当前默认走本地资源服务器，切回时改回这一行即可）。
+    // public const string CdnBase = "https://cdn.yscq-wy.yscq.com/fugu_20201203";
+    public const string CdnBase = RemoteWebSetting.OriginResBaseUrl;
     public const string ResourceVersion = "1.0.2";   // 瓦片 ?ver=
     public const string GameVersion = "10.25341.1";   // 配置分片 / 地图包版本号
 
-    // —— 可配置根地址（默认线上 CDN；切本地镜像改这里）——
+    // —— 可配置根地址（默认本地资源服务器；换回线上 CDN 只改 CdnBase 那一个 URL，路径逻辑不变）——
     public static string ImageBaseUrl { get; private set; } = CdnBase;
     public static string DataBaseUrl { get; private set; } = CdnBase;
 
-    /// <summary>本地镜像是否按「manifest key 原路径」落盘（Tools 导出的 Mir2Res 即如此）。
-    /// true：UI/图集资源按 key 原路径取；false：按 CDN 哈希布局 resource/{v前2}/{v}_{s}.{ext} 取。</summary>
-    public static bool LocalMirrorUsesKeyPath { get; set; } = true;
+    /// <summary>资源服务器基址（= ContentManager 的 base，与 ImageBaseUrl 同一个值）。</summary>
+    public static string LibBaseUrl { get; private set; } = CdnBase;
 
-    // 原始传奇资源用独立 ContentManager（base 在构造时固定），不污染 .Lib 的 BrowserResource.Content。
-    // 图片/文本/字节流共用同一实例：构造参数一致（root="" + 同一 base），缓存也是同一个 Cache，
-    // 两个 URL 实际始终相等（Configure 全仓从未分开传过），合一个省一个 HttpClient 连接池。
-    private static ContentManager _content = new ContentManager("", CdnBase);
-    private static readonly Caching Cache = Caching.Open("Mir2Origin.Cache");
+    /// <summary>全客户端唯一的资源 ContentManager（base 在 Configure 时重建固定）。
+    /// .Lib、MyRes 配置/语言包、原始传奇模型图集/瓦片/图标/音效全走它，浏览器端不再各自维护 HttpClient；
+    /// 文本/字节/纹理三种取数共用下面同一个 Cache。</summary>
+    public static ContentManager Content { get; private set; } = new ContentManager("", CdnBase);
+
+    /// <summary>HTTP 级下载缓存（文本/字节/纹理共用）。</summary>
+    public static readonly Caching Cache = Caching.Open("Mir2Origin.Cache");
 
     // —— 解码后 Texture2D 的内存缓存（key = 规范化相对路径/URL）——
     // 这是原始传奇 RES.host（root+name → 解码 Texture/SpriteSheet）在我们工程里的对应层：所有远程图
@@ -41,24 +44,37 @@ public static partial class Mir2OriginResource
     private const long TexTrimIntervalMs = 1500;    // 淘汰轮询间隔（对齐原版 CacheManager.update 1500ms）
     private static long _lastTexTrimTick;
 
-    /// <summary>切换取数来源（CDN ↔ 本地镜像）。base 必须是绝对 URL（如 https://host/Mir2Res 或 http://127.0.0.1:5080）。
-    /// 图片/数据共用同一实例：dataBaseUrl 仅作兼容保留，实际以 imageBaseUrl 为准。</summary>
-    public static void Configure(string imageBaseUrl, string dataBaseUrl = null)
+    /// <summary>切换取数来源：只换基址，路径逻辑与线上 CDN 完全一致
+    /// （模型/图标带版本段、UI 图集走 allmanifest 哈希路径；映射到本地文件由资源服务器负责）。
+    /// base 必须是绝对 URL（如 https://cdn.../fugu_20201203 或 http://127.0.0.1:5080）。</summary>
+    public static void Configure()
     {
-        ImageBaseUrl = (imageBaseUrl?.TrimEnd('/') ?? CdnBase);
+        ImageBaseUrl = CdnBase;
         DataBaseUrl = ImageBaseUrl;
-        _content?.Dispose();
-        _content = new ContentManager("", ImageBaseUrl);
+        LibBaseUrl = ImageBaseUrl;
+        Content?.Dispose();
+        Content = new ContentManager("", ImageBaseUrl);
     }
 
-    // 规范化：相对路径统一成 HTTP 友好形式（复用 BrowserResource 的语义）。
+    /// <summary>把 Windows 风格的相对路径（".\Data\ChrSel.Lib"）规范成 HTTP 友好的 "Data/ChrSel.Lib"：
+    /// 反斜杠转正斜杠、折叠连续斜杠（"Sound//x.wav" → "Sound/x.wav"，避免 404）、去掉开头的 "./"。</summary>
+    public static string NormalizePath(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return path;
+        path = path.Replace('\\', '/');
+        while (path.Contains("//")) path = path.Replace("//", "/");
+        while (path.StartsWith("./")) path = path.Substring(2);
+        return path;
+    }
+
+    // 内部别名：所有取数入口统一先规范化。
     private static string Norm(string p)
     {
-        return BrowserResource.NormalizePath(p);
+        return NormalizePath(p);
     }
 
     // 缺失冷却实例见 Mir2OriginResource.Missing.cs，通用缺失节流类见 Mir2MissingThrottle.cs；
-    // 三个基础取数方法（GetTextAsync / GetTextureAsync / GetDataBytesAsync）见 Mir2OriginResource.基础加载方法.cs。
+    // 基础取数方法（GetTextAsync / GetTextureAsync / GetDataBytesAsync / GetBytesAsync）见 Mir2OriginResource.基础加载方法.cs。
 
     // ===================== 原始传奇音效 =====================
 
@@ -79,7 +95,7 @@ public static partial class Mir2OriginResource
         if (_originAudioCache.TryGetValue(soundId, out var cached)) return cached;
         try
         {
-            byte[] bytes = await _content.LoadBytesAsync(OriginAudioPath(soundId), Cache, priority: (int)EResLoadPriority.Background).ConfigureAwait(false);
+            byte[] bytes = await Content.LoadBytesAsync(OriginAudioPath(soundId), Cache, priority: (int)EResLoadPriority.Background).ConfigureAwait(false);
             if (bytes == null || bytes.Length == 0) return null;
             _originAudioCache[soundId] = bytes;
             return bytes;
@@ -211,10 +227,10 @@ public static partial class Mir2OriginResource
         //PrintTool.Log($"[Mir2Origin] manifest 已加载：{Manifest.Entries.Count} 条");
     }
 
-    /// <summary>把 manifest key 解析成实际相对路径：本地镜像(Keypath)→key 原路径；CDN→resource/{v前2}/{v}_{s}.{ext}。</summary>
+    /// <summary>把 manifest key 解析成实际相对路径：resource/{v前2}/{v}_{s}.{ext}（与线上 CDN 一致）。</summary>
     public static string ResolveManifestAssetPath(string key)
     {
-        return Manifest?.ResolvePath(key, LocalMirrorUsesKeyPath) ?? key;
+        return Manifest?.ResolvePath(key) ?? key;
     }
 
     public static Task<Texture2D> GetManifestAssetTextureAsync(string key, EResLoadPriority priority = EResLoadPriority.UI, CancellationToken ct = default, bool readable = false)

@@ -129,11 +129,13 @@ namespace Client.MirObjects
         // 原始传奇 4config.monster 的品质配色（按 4config 里各类怪的实际 color 归纳）：
         // [精]/[魔]/活动怪 = 黄 0xFFA500，[首领]/[世界] = 红 0xFF0000，[皇陵]/[凶]/大Boss = 橙红 0xFF4500，
         // [极品] = 0xD78B00，五行宝箱 = 0xF4C535。
-        private static readonly Color EliteNameColour = KFramework.MonoGame.Color.FromArgb(0xFFA500);
-        private static readonly Color LeaderNameColour = KFramework.MonoGame.Color.FromArgb(0xFF0000);
-        private static readonly Color BossNameColour = KFramework.MonoGame.Color.FromArgb(0xFF4500);
-        private static readonly Color PreciousNameColour = KFramework.MonoGame.Color.FromArgb(0xD78B00);
-        private static readonly Color TreasureNameColour = KFramework.MonoGame.Color.FromArgb(0xF4C535);
+        // 注意 FromArgb 的参数是 AARRGGBB，高字节就是 alpha：必须写满 0xFF，否则 A=0 全透明，
+        // 名牌只剩黑色描边（看起来就是“精英怪名字是黑的”）。
+        private static readonly Color EliteNameColour = KFramework.MonoGame.Color.FromArgb(0xFFFFA500);
+        private static readonly Color LeaderNameColour = KFramework.MonoGame.Color.FromArgb(0xFFFF0000);
+        private static readonly Color BossNameColour = KFramework.MonoGame.Color.FromArgb(0xFFFF4500);
+        private static readonly Color PreciousNameColour = KFramework.MonoGame.Color.FromArgb(0xFFD78B00);
+        private static readonly Color TreasureNameColour = KFramework.MonoGame.Color.FromArgb(0xFFF4C535);
 
         private static readonly string[] LeaderPrefixes = { "[首领]", "[世界]", "[远古]", "[禁地]", "[福利]", "[兽王]" };
         private static readonly string[] BossPrefixes = { "[皇陵]", "[凶]", "[洪荒]", "[生肖]", "[大陆]", "[圣域]", "[镇]", "[宝藏]", "[青龙]", "[白虎]", "[朱雀]", "[玄武]" };
@@ -5560,9 +5562,9 @@ namespace Client.MirObjects
 
         public override void DrawName()
         {
-            // 普通怪默认不显示任何头顶文字，只有交战（被玩家攻击 / 攻击到玩家）时才显示；
-            // 精英/首领等名字带 [xxx] 前缀的特殊怪、召唤物一直显示。
-            if (!AlwaysShowInfo && !IsEngaged) return;
+            // 名字与血条/血量数值必须同进同退：判定条件直接复用 ShouldDrawHealth()（常驻怪、交战中、
+            // 选中/悬停/施法目标、宠物/组队成员），三者永远同时出现、同时消失。
+            if (!ShouldDrawHealth()) return;
 
             if (!Name.Contains("_"))
             {

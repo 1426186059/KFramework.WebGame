@@ -49,7 +49,7 @@ public static partial class ExcelTableMgr
         if (_questsByIndex != null) return;
         try
         {
-            byte[] bytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/QuestInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            byte[] bytes = await Mir2OriginResource.GetBytesAsync("MyRes/ExcelConfig/QuestInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
             if (bytes == null || bytes.Length == 0)
             {
                 PrintTool.LogError("[ExcelTableMgr] QuestInfo.json 为空");
@@ -83,7 +83,7 @@ public static partial class ExcelTableMgr
         if (_npcsByIndex != null) return;
         try
         {
-            byte[] bytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/NPCInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            byte[] bytes = await Mir2OriginResource.GetBytesAsync("MyRes/ExcelConfig/NPCInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
             if (bytes == null || bytes.Length == 0)
             {
                 PrintTool.LogError("[ExcelTableMgr] NPCInfo.json 为空");
@@ -117,14 +117,14 @@ public static partial class ExcelTableMgr
     {
         try
         {
-            byte[] baseBytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/GuildBase.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            byte[] baseBytes = await Mir2OriginResource.GetBytesAsync("MyRes/ExcelConfig/GuildBase.json", EResLoadPriority.User, ct).ConfigureAwait(false);
             if (baseBytes != null && baseBytes.Length > 0)
             {
                 string json = System.Text.Encoding.UTF8.GetString(baseBytes).TrimStart('\uFEFF');
                 GuildBase = JsonTool.FromJson<GuildBaseTable>(json, AppJsonContext.Default.GuildBaseTable);
             }
 
-            byte[] levelBytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/GuildLevel.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            byte[] levelBytes = await Mir2OriginResource.GetBytesAsync("MyRes/ExcelConfig/GuildLevel.json", EResLoadPriority.User, ct).ConfigureAwait(false);
             if (levelBytes != null && levelBytes.Length > 0)
             {
                 string json = System.Text.Encoding.UTF8.GetString(levelBytes).TrimStart('\uFEFF');
@@ -132,7 +132,7 @@ public static partial class ExcelTableMgr
                 GuildLevels = list == null ? new List<GuildLevelTable>() : list.OrderBy(x => x.Level).ToList();
             }
 
-            byte[] buffBytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/GuildBuff.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            byte[] buffBytes = await Mir2OriginResource.GetBytesAsync("MyRes/ExcelConfig/GuildBuff.json", EResLoadPriority.User, ct).ConfigureAwait(false);
             if (buffBytes != null && buffBytes.Length > 0)
             {
                 string json = System.Text.Encoding.UTF8.GetString(buffBytes).TrimStart('\uFEFF');
@@ -161,7 +161,7 @@ public static partial class ExcelTableMgr
     {
         try
         {
-            byte[] bytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/StatConfigTable.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            byte[] bytes = await Mir2OriginResource.GetBytesAsync("MyRes/ExcelConfig/StatConfigTable.json", EResLoadPriority.User, ct).ConfigureAwait(false);
             if (bytes == null || bytes.Length == 0) return;
             string json = System.Text.Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF');
             StatConfigs = JsonTool.FromJson<Dictionary<int, StatConfigTable>>(json, AppJsonContext.Default.StatConfigDictionary);
@@ -316,7 +316,7 @@ public static partial class ExcelTableMgr
         try
         {
             PrintTool.Log("[ExcelTableMgr] 开始加载 ItemInfo.json");
-            byte[] bytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/ItemInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            byte[] bytes = await Mir2OriginResource.GetBytesAsync("MyRes/ExcelConfig/ItemInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
             if (bytes == null || bytes.Length == 0)
             {
                 PrintTool.Log("[ExcelTableMgr] ItemInfo.json 为空（检查 127.0.0.1:5080/MyRes/ExcelConfig/）");
@@ -348,7 +348,7 @@ public static partial class ExcelTableMgr
         try
         {
             PrintTool.Log("[ExcelTableMgr] 开始加载 MonsterInfo.json");
-            byte[] bytes = await BrowserResource.GetBytesAsync("MyRes/ExcelConfig/MonsterInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
+            byte[] bytes = await Mir2OriginResource.GetBytesAsync("MyRes/ExcelConfig/MonsterInfo.json", EResLoadPriority.User, ct).ConfigureAwait(false);
             if (bytes == null || bytes.Length == 0)
             {
                 PrintTool.Log("[ExcelTableMgr] MonsterInfo.json 为空（检查 127.0.0.1:5080/MyRes/ExcelConfig/）");

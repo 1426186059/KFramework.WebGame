@@ -47,7 +47,7 @@ public static class LanguageMgr
 
     public static async Task LoadLanguageAsync(string languageJsonPath)
     {
-        byte[] data = await BrowserResource.GetBytesAsync(RemoteWebSetting.LanguageBaseRootDir + languageJsonPath).ConfigureAwait(false);
+        byte[] data = await Mir2OriginResource.GetBytesAsync(RemoteWebSetting.LanguageBaseRootDir + languageJsonPath).ConfigureAwait(false);
         LoadFromJson(Encoding.UTF8.GetString(data));
     }
 

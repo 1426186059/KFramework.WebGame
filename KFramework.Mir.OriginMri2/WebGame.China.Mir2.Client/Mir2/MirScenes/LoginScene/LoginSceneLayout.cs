@@ -13,13 +13,13 @@ namespace Client.MirScenes
     /// 只是把 XML 里的元素换成我们自己的 MirImageControl / MirButton / MirTextBox。
     /// 不解析 FGUI 包、不引入 FairyGUI 运行时、不加载 package.xml：
     /// 那些 PNG 就是普通图片，放在 Mir2Res/MyRes/Login/，由本地 :5080 资源服务器提供，
-    /// 用框架已有的 BrowserResource.Content 加载后赋给 MirImageControl.Texture。
+    /// 用 Mir2OriginResource.Content 加载后赋给 MirImageControl.Texture。
     ///
     /// 想改布局：只改下面这组常量即可，无需碰各个对话框的构造代码。
     /// </summary>
     internal static class LoginSceneLayout
     {
-        // 相对 BrowserResource 根（RemoteWebSetting.LibBaseUrl = http://127.0.0.1:5080/）。
+        // 相对资源服务器根（RemoteWebSetting.LibBaseUrl = http://127.0.0.1:5080/）。
         public const string ArtRoot = "MyRes/Login/";
 
         // ===== 底图（文件名保留 FGUI 原名，便于和 package.xml 的 src id 对照）=====
@@ -110,11 +110,10 @@ namespace Client.MirScenes
         public static Task<Texture2D> LoadArtAsync(string png)
         {
             // MirScene.ActiveScene 的静态初始化会先构造一个 LoginScene（随后 CMain.Init 再构造一次），
-            // 那次可能早于 BrowserResource.Configure / GraphicsDevice 就绪，故做兜底，缺一就静默跳过。
+            // 那次可能早于 Mir2OriginResource.Configure / GraphicsDevice 就绪，故做兜底，缺一就静默跳过。
             if (DXManager.GDevice == null) return Task.FromResult<Texture2D>(null);
-            var content = BrowserResource.Content
-                          ?? new KFramework.MonoGame.ContentManager("", RemoteWebSetting.LibBaseUrl);
-            return content.LoadTexture2DAsync(ArtRoot + png, BrowserResource.mCacheInstance,
+            var content = Mir2OriginResource.Content;
+            return content.LoadTexture2DAsync(ArtRoot + png, Mir2OriginResource.Cache,
                 importSetting: MirTextureSettings.Default);
         }
 
