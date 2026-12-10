@@ -25,6 +25,7 @@ namespace Client.MirScenes
                 // 自定义传送对话框模式：发 @Main 仅为在服务端“开起”与传送员的对话（设置 NPCObjectID/NPCScriptID），
                 // 其回包（原菜单文本）须忽略，否则会弹出原始 NPC 菜单并覆盖自定义框。
                 NPCTeleporterDialog.SuppressNpcDialog = false;
+                OriginNPCDeliverPanel.Hide();
                 return;
             }
             NPCTeleporterDialog.Hide();
@@ -81,6 +82,17 @@ namespace Client.MirScenes
             // 显示普通 NPC 面板时收起任务面板，否则两层面板叠加。
             if (!showQuestPanel)
                 QuestListDialog.Hide();
+
+            // 圣域幻境这类带 npc.deliver 的 NPC：普通 NPC 面板下方额外弹出独立的传送点面板
+            // （原始传奇 NpcDeliverAndWaygetSkin 的 179 以下那块 335x433 列表）。
+            if (!showQuestPanel && p.Deliver.Count > 0)
+            {
+                OriginNPCDeliverPanel.ShowList(p.Deliver, p.WayGetName, NPCID);
+            }
+            else
+            {
+                OriginNPCDeliverPanel.Hide();
+            }
         }
 
         private void NPCUpdate(global::Web_Mir2.Shared.Protocol.sc_NPCUpdate p)

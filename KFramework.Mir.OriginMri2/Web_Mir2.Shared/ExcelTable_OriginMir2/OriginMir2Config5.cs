@@ -8,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace Web_Mir2.Shared
 {
     // ===================== 5config 顶层容器 =====================
-    // 声明的表：buff / goals / mapnpc / skill / textstyle / soundnormal / skillEffects / effect / bufferEffects / title / damage。
+    // 声明的表：buff / goals / mapnpc / skill / textstyle / soundnormal / skillEffects / effect / bufferEffects / title / damage / wayGeter。
     public sealed class OriginMir2Config5
     {
         [JsonPropertyName("buff")] public Dictionary<string, OriginBuffTable> buff { get; set; } = new(); // Buff 表（buffId → 配置），魔法盾持续时间等
@@ -23,6 +23,7 @@ namespace Web_Mir2.Shared
         // 火墙 buffeffect=3143 → effect646/model12036（地面火焰）；魔法盾 buffeffect=1212101 → effect623/model12013（常驻盾）。
         [JsonPropertyName("bufferEffects")] public Dictionary<string, List<OriginBufferEffectTable>> bufferEffects { get; set; } = new();
         [JsonPropertyName("title")] public Dictionary<string, OriginTitleTable> title { get; set; } = new(); // 称号表（2503）：称号 model 特效取名用
+        [JsonPropertyName("wayGeter")] public Dictionary<string, OriginWayGeterTable> wayGeter { get; set; } = new(); // 获取途径表：npc.wayGet 前段 id → 途径名
         [JsonPropertyName("damage")] public Dictionary<string, DamageTable> damage { get; set; } = new(); // 飘血表（客户端 BloodMovie 用，两边 DTO 保持一致）
     }
 }

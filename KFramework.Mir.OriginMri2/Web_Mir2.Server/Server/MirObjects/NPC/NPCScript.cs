@@ -910,7 +910,7 @@ namespace Server.MirObjects
                     ProcessSegment(player, page, segment, objectID);
                 }
 
-                Response(player, page);
+                Response(player, page, objectID);
             }
 
             // 纯任务 NPC（如"被困的民兵"）没有对话脚本（FileName 为空、NPCPages 为空），
@@ -980,7 +980,7 @@ namespace Server.MirObjects
             return false;
         }
 
-        private void Response(PlayerObject player, NPCPage page)
+        private void Response(PlayerObject player, NPCPage page, uint objectID)
         {
             // 原始传奇商店：点“购买”(@BuySell)时只弹商品列表，不把 NPC 面板换成 [@BuySell] 页
             // （那页内容是“买回/返回”，会覆盖掉主对话框的“购买/出售/离开”）。
@@ -991,7 +991,28 @@ namespace Server.MirObjects
                 originStoreBuy = callingNPC?.Info?.OriginSettings != null && callingNPC.Info.OriginSettings.StoreId > 0;
             }
             if (!originStoreBuy)
-                player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_NPCResponse { PageWritable = player.NPCSpeech, OpenQuestPanel = TakeQuestPanelFlag(player) });
+            {
+                var packet = new global::Web_Mir2.Shared.Protocol.sc_NPCResponse
+                {
+                    PageWritable = player.NPCSpeech,
+                    OpenQuestPanel = TakeQuestPanelFlag(player),
+                };
+
+                // 原始传奇 NpcDialog.showInfo：主对话页在正文下方渲染 npc.deliver 列表与 wayGet 行。
+                // 功能页（商店/仓库等）不渲染，避免把传送列表带到别的页面上。
+                bool isMainPage = page.Key != null && string.Equals(page.Key, MainKey, StringComparison.OrdinalIgnoreCase);
+                if (isMainPage)
+                {
+                    var callingNPC = NPCObject.Get(objectID);
+                    if (callingNPC?.Info != null)
+                    {
+                        packet.Deliver.AddRange(player.BuildOriginNpcDeliverEntries(callingNPC.Info));
+                        packet.WayGetName = player.GetOriginNpcWayGetName(callingNPC.Info);
+                    }
+                }
+
+                player.Enqueue(packet);
+            }
 
             ProcessSpecial(player, page);
         }

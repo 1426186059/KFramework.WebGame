@@ -242,6 +242,76 @@ namespace Server.MirEnvir
             => int.TryParse(text, out int v) ? v : fallback;
 
         /// <summary>
+        /// 按原始传奇 Logic.splitCondition/checkCondition 的严格语义判定条件串：
+        /// “|”分组（任一组满足即通过）、“&amp;”组内全部满足。
+        /// 用于展示类内容（如 NPC 传送点列表）：不满足只影响显示/置灰，不做静默过滤。
+        /// </summary>
+        public bool CheckOriginConditionStrict(PlayerObject player, string condition)
+        {
+            if (string.IsNullOrWhiteSpace(condition)) return true;
+            var conditions = OriginConfig0?.conditions;
+            if (conditions == null || conditions.Count == 0) return true; // 条件表没加载时不误伤
+
+            foreach (string group in condition.Split('|', StringSplitOptions.RemoveEmptyEntries))
+            {
+                bool groupOk = true;
+                foreach (string token in group.Split('&', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (!int.TryParse(token.Trim(), out int condId)) continue;
+                    if (!conditions.TryGetValue(condId.ToString(), out var cond) || cond == null) continue;
+                    if (!CheckOriginConditionEntry(player, cond))
+                    {
+                        groupOk = false;
+                        break;
+                    }
+                }
+                if (groupOk) return true;
+            }
+            return false;
+        }
+
+        /// <summary>单个原始传奇条件（checkACondition）：不认识的类型一律判为不满足。</summary>
+        private bool CheckOriginConditionEntry(PlayerObject player, OriginConditionTable cond)
+        {
+            switch (cond.conditionType)
+            {
+                case 1: // 等级 >= param
+                    return player != null && player.Info.Level >= ParseFirstInt(cond.conditionParam, 0);
+                case 2: // 等级 < param
+                    return player != null && player.Info.Level < ParseFirstInt(cond.conditionParam, int.MaxValue);
+                case 34: // 等级区间 param="min#max#..."
+                    {
+                        var p = cond.conditionParam?.Split('#') ?? Array.Empty<string>();
+                        int lo = p.Length > 0 ? ParseFirstInt(p[0], 0) : 0;
+                        int hi = p.Length > 1 ? ParseFirstInt(p[1], int.MaxValue) : int.MaxValue;
+                        return player != null && player.Info.Level >= lo && player.Info.Level <= hi;
+                    }
+                case 9: // 开服天数 >= param（未配置开服日期视为放行）
+                    {
+                        int openDays = GetOriginOpenDays();
+                        return openDays == 0 || openDays >= ParseFirstInt(cond.conditionParam, 1);
+                    }
+                case 10: // 开服天数 <= param
+                    {
+                        int openDays = GetOriginOpenDays();
+                        return openDays == 0 || openDays <= ParseFirstInt(cond.conditionParam, int.MaxValue);
+                    }
+                case 72: // 性别 == param（0=男 1=女）
+                    return player != null && (int)player.Gender == ParseFirstInt(cond.conditionParam, 0);
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>开服天数（开服当天记为第 1 天）；未配置或格式非法返回 0 表示不限。</summary>
+        private static int GetOriginOpenDays()
+        {
+            if (string.IsNullOrWhiteSpace(Settings.OpenServerDate)) return 0;
+            if (!DateTime.TryParse(Settings.OpenServerDate, out var openDate)) return 0;
+            return (DateTime.Today.Date - openDate.Date).Days + 1;
+        }
+
+        /// <summary>
         /// 按原始传奇 StoreId 生成可下发的商品列表。item 的 "物品id#数量" 按 Index 映射到我们 ItemInfo。
         /// 价格沿用我们 ItemInfo.Price（转换器已从 1config col22 映射），原版 cost 仅作参考未覆盖。
         /// </summary>

@@ -14,6 +14,7 @@ namespace Web_Mir2.Shared
         [JsonPropertyName("button")] public string button { get; set; } = ""; // 按钮文本
         [JsonPropertyName("function")] public string function { get; set; } = ""; // 功能串
         [JsonPropertyName("deliver")] public string deliver { get; set; } = ""; // 传送点
+        [JsonPropertyName("wayGet")] public string wayGet { get; set; } = ""; // 获取途径（"wayGeterId#itemId"）
         [JsonPropertyName("storeId")] public int storeId { get; set; } // 商店 id（0=无商店）
         [JsonPropertyName("openCondition")] public string openCondition { get; set; } = ""; // 开启条件
         [JsonPropertyName("showcondition")] public string showcondition { get; set; } = ""; // 显示条件

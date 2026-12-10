@@ -630,6 +630,8 @@ message sc_ObjectNPC {
 message sc_NPCResponse {
   repeated string Page = 1; // 页
   bool OpenQuestPanel = 2; // 打开任务面板
+  repeated PNPCDeliverEntry Deliver = 3; // NPC 配置的传送点列表（原始传奇 npc.deliver）
+  string WayGetName = 4; // NPC 配置的获取途径名（原始传奇 npc.wayGet → 5config.wayGeter.name）
 }
 
 message sc_ObjectHide {

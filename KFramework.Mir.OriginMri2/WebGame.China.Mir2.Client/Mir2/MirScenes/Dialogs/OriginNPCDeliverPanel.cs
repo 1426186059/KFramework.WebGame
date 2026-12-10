@@ -1,0 +1,196 @@
+using Client.MirControls;
+using Client.MirGraphics;
+using Client.MirNetwork;
+using Client.MirSounds;
+using WebGame.Mir2.MonoGame.Client;
+
+/*
+ * 原始传奇「圣域幻境」类 NPC 的独立传送点面板（NpcDeliverAndWaygetSkin 的下半部分）。
+ * 面板直接复用购买界面（NPCGoodsDialog / NpcStoreSkin）的样式：
+ *   npc_storebg.png 背景 335x433，列表区 x=10 y=10 317x390（行高 60 的商店列表同样区域）。
+ * 区别只是每行不画物品/价格/购买按钮，而是直接写传送点名字（如「圣域幻境一层」），
+ * 整行可点，点击后复用 cs_CallNPC "@deliver:ID" 由服务端 3config.deliver 结算传送。
+ * 顶部的标题/正文仍由普通 NPC 面板（NPCDialog）承担，本面板固定贴在它下面。
+ */
+namespace Client.MirScenes.Dialogs
+{
+    public sealed class OriginNPCDeliverPanel : MirImageControl
+    {
+        private const string BackgroundKey = "resource/assets/gameui4/jpg/npc_storebg.png";
+        private const string CommonSheet = "y_common-sheet";    // com_btn_close0 / btn_npcfh_03
+        private const int HeaderHeight = 179;                   // 上方 NPCDialog 的 y_task_bg 高度
+
+        private const int PanelWidth = 335;
+        private const int PanelHeight = 433;
+
+        // 列表区与购买界面完全一致：x=10 y=10 317x390。
+        private const int ListX = 10;
+        private const int ListY = 10;
+        private const int ListWidth = 317;
+        private const int ListHeight = 390;
+
+        // 每行一个传送点，行高低于商店 60（这里没有图标/价格，只写名字）。
+        private const int RowHeight = 48;
+
+        // 获取途径行（原版 wayGet，本 NPC 是「幻境时间」）：位于普通面板底部、本面板上方。
+        private const int WayGetX = 40;
+        private const int WayGetY = -55;
+
+        private static readonly KFramework.MonoGame.Color RowBackColour = CommonColor.FromArgb(30, 20, 20, 30);
+        private static readonly KFramework.MonoGame.Color RowHoverColour = CommonColor.FromArgb(90, 90, 70, 40);
+        private static readonly KFramework.MonoGame.Color RowTextColour = CommonColor.FromArgb(255, 230, 200);
+
+        private readonly MirScrollView _scroll;
+        private readonly MirButton _closeButton;
+        private readonly MirImageControl _wayGetIcon;
+        private readonly MirLabel _wayGetLabel;
+        private readonly List<MirButton> _rows = new List<MirButton>();
+
+        public OriginNPCDeliverPanel()
+        {
+            _ = SetManifestImageAsync(BackgroundKey);
+            Size = new Size(PanelWidth, PanelHeight);
+            Sort = true;
+            Movable = true;
+
+            _scroll = new MirScrollView
+            {
+                Parent = this,
+                Location = new Point(ListX, ListY),
+                Size = new Size(ListWidth, ListHeight),
+            };
+            _scroll.ShowScrollBar = false;
+
+            _wayGetIcon = new MirImageControl
+            {
+                AtlasNameKey = CommonSheet + "#btn_npcfh_03",
+                Parent = this,
+                Location = new Point(WayGetX, WayGetY + 2),
+                SizeScale = new KFramework.MonoGame.Vector2(0.875f, 0.875f),
+                Visible = false,
+            };
+
+            _wayGetLabel = new MirLabel
+            {
+                Parent = this,
+                Location = new Point(WayGetX + 28, WayGetY),
+                AutoSize = true,
+                ForeColour = CommonColor.FromArgb(255, 255, 228, 0), // textstyle 57 / 194 的 #ffe400
+                Font = FontConst.F12,
+                Visible = false,
+            };
+
+            _closeButton = new MirButton
+            {
+                AtlasNameKey = CommonSheet + "#com_btn_close0",
+                PressedAtlasFrame = "com_btn_close1",
+                Parent = this,
+                Location = new Point(PanelWidth, 3),
+                Sound = SoundList.ButtonA,
+            };
+            _closeButton.Click += (o, e) => ClosePanel();
+
+            _closeButton.BringToFront();
+        }
+
+        /// <summary>填充并显示：entries=服务端下发的 npc.deliver 列表，wayGetName=npc.wayGet 的途径名。</summary>
+        public void ShowList(IEnumerable<global::Web_Mir2.Shared.Protocol.PNPCDeliverEntry> entries, string wayGetName, uint npcId)
+        {
+            foreach (var row in _rows)
+            {
+                row.Dispose();
+            }
+            _rows.Clear();
+
+            int count = 0;
+            if (entries != null)
+            {
+                foreach (var entry in entries)
+                {
+                    int index = count++;
+
+                    MirButton row = new MirButton
+                    {
+                        Parent = _scroll.Content,
+                        Location = new Point(0, index * RowHeight),
+                        Size = new Size(ListWidth, RowHeight - 1),
+                        CenterText = true,
+                        Text = entry.ShowName,
+                        FontColour = entry.Usable ? RowTextColour : CommonColor.Gray,
+                        BackColour = RowBackColour,
+                        Border = false,
+                        Sound = SoundList.ButtonA,
+                    };
+
+                    // 行底一条分隔线，与购买界面商品行同一观感。
+                    new RowDivider
+                    {
+                        Parent = row,
+                        Location = new Point(0, RowHeight - 2),
+                        Size = new Size(ListWidth, 1),
+                        NotControl = true,
+                    };
+
+                    int deliverId = entry.DeliverId;
+                    row.Click += (o, e) => DeliverClicked(deliverId);
+                    row.MouseEnter += (o, e) => row.BackColour = RowHoverColour;
+                    row.MouseLeave += (o, e) => row.BackColour = RowBackColour;
+
+                    _rows.Add(row);
+                }
+            }
+
+            _scroll.UpdateContentSize();
+            _scroll.SetScrollOffset(Point.Zero);
+            _scroll.Visible = count > 0;
+
+            bool hasWayGet = !string.IsNullOrEmpty(wayGetName);
+            _wayGetIcon.Visible = hasWayGet;
+            _wayGetLabel.Visible = hasWayGet;
+            _wayGetLabel.Text = hasWayGet ? wayGetName : "";
+
+            _currentNPCID = npcId;
+
+            // 贴在普通 NPC 面板下方：面板上沿与 NPCDialog 下沿对齐，左边缘对齐（原版 bg1 x=0）。
+            Point dialogLocation = GameScene.Scene != null ? GameScene.Scene.NPCDialog.Location : Point.Zero;
+            int dialogHeight = GameScene.Scene != null ? GameScene.Scene.NPCDialog.Size.Height : HeaderHeight;
+            Location = new Point(dialogLocation.X, Math.Max(HeaderHeight, dialogHeight));
+            Visible = true;
+            BringToFront();
+        }
+
+        private uint _currentNPCID;
+
+        /// <summary>关闭整块面板：本面板和上面的普通 NPC 面板一起关（原版 closeTip）。</summary>
+        private void ClosePanel()
+        {
+            GameScene.Scene?.NPCDialog?.Hide();
+            Hide();
+        }
+
+        /// <summary>点击传送点：复用既有 cs_CallNPC "@deliver:ID"，由服务端 3config.deliver 结算传送。</summary>
+        private void DeliverClicked(int deliverId)
+        {
+            if (CMain.Time <= GameScene.NPCTime)
+            {
+                return;
+            }
+            GameScene.NPCTime = CMain.Time + 2000;
+
+            Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CallNPC { ObjectID = _currentNPCID != 0 ? _currentNPCID : GameScene.NPCID, Key = "@deliver:" + deliverId });
+            ClosePanel();
+        }
+
+        /// <summary>鼠标在面板任意位置都可滚动列表。</summary>
+        public override void OnMouseWheel(MouseEventArgs e)
+        {
+            int notches = Math.Abs(e.Delta) >= 120 ? e.Delta / 120 : e.Delta;
+            if (notches != 0)
+            {
+                _scroll.ScrollBy(new Point(0, notches * 30));
+            }
+            e.Handled = true;
+            base.OnMouseWheel(e);
+        }
+    }
+}

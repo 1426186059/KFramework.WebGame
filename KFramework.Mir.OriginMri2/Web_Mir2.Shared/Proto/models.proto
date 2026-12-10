@@ -308,3 +308,10 @@ message PUserItemSlot {
   int32 Slot = 1; // 槽位
   PUserItem Item = 2; // 物品
 }
+
+message PNPCDeliverEntry {
+  int32 DeliverId = 1; // 传送点 ID（3config.deliver）
+  string ShowName = 2; // 显示名（如“圣域幻境一层”）
+  string ShowText = 3; // 条件说明（如“60级且开服7天可进”）
+  bool Usable = 4; // 玩家是否满足进入条件
+}

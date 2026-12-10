@@ -997,6 +997,7 @@ namespace Client.MirScenes.Dialogs
         public override void Hide()
         {     
             Visible = false;
+            GameScene.Scene?.OriginNPCDeliverPanel?.Hide();
             GameScene.Scene.NPCGoodsDialog.Hide();
             GameScene.Scene.NPCSubGoodsDialog.Hide();
             GameScene.Scene.NPCCraftGoodsDialog.Hide();
