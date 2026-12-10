@@ -103,4 +103,45 @@ namespace Web_Mir2.Shared
             return string.Format("{0}:   {1}", Index, Name);
         }
     }
+
+    /// <summary>「学习技能」支线（goaltype=516）的目标文本按职业本地化。
+    /// 配置表里 goalinfo / trackingGoalRich / TaskDescription 写死的是战士技能名（"升到25级学习 刺杀剑术"），
+    /// 各职业真正的目标技能在 skillGoals 里（Career：1 战 / 2 法 / 3 道，对应 MirClass 的值 + 1）。
+    /// 两端显示前都要过这里，否则道士/法师会看到战士的技能名。</summary>
+    public static class QuestSkillGoalText
+    {
+        /// <summary>去掉 SkillName 的等级前缀："升到25级 刺杀剑术" → "刺杀剑术"（无前缀原样返回）。</summary>
+        public static string StripLevelPrefix(string skillName)
+        {
+            if (string.IsNullOrEmpty(skillName)) return skillName;
+            if (!skillName.StartsWith("升到", System.StringComparison.Ordinal)) return skillName;
+            int i = skillName.IndexOf('级');
+            if (i < 0 || i + 1 >= skillName.Length) return skillName;
+            return skillName.Substring(i + 1).Trim();
+        }
+
+        /// <summary>把文本里的战士技能名替换成本职业技能名。skillGoals 为空（非学习技能任务）时原样返回。</summary>
+        public static string Localize(List<QuestOriginSkillGoal> skillGoals, string text, int career)
+        {
+            if (skillGoals == null || skillGoals.Count == 0 || string.IsNullOrEmpty(text)) return text;
+
+            QuestOriginSkillGoal warrior = null;
+            QuestOriginSkillGoal mine = null;
+            for (int i = 0; i < skillGoals.Count; i++)
+            {
+                QuestOriginSkillGoal g = skillGoals[i];
+                if (g == null) continue;
+                if (g.Career == 1) warrior = g;
+                if (g.Career == career) mine = g;
+            }
+
+            if (warrior == null || mine == null) return text;
+
+            string from = StripLevelPrefix(warrior.SkillName);
+            string to = StripLevelPrefix(mine.SkillName);
+            if (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to) || from == to) return text;
+
+            return text.Replace(from, to);
+        }
+    }
 }

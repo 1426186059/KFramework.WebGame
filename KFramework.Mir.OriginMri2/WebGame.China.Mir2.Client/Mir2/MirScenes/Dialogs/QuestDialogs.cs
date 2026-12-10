@@ -737,7 +737,9 @@ namespace Client.MirScenes.Dialogs
                 CurrentLines.Add(TaskTitle);
                 foreach (string task in QuestInfo.TaskDescription)
                 {
-                    CurrentLines.Add(task);
+                    // 学习技能支线：配置文本写死战士技能名，按当前职业替换成本职业目标技能（道士=召唤骷髅 等）。
+                    CurrentLines.Add(QuestSkillGoalText.Localize(QuestInfo.Info.skillGoals, task,
+                        (int)MapObject.User.Class + 1));
                 }
             }
 

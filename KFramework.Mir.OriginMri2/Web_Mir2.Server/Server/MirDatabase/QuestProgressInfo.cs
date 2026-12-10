@@ -503,16 +503,12 @@ namespace Server.MirDatabase
             string goalRich = FillProgress(Info.trackingGoalRich, progress);
             if (string.IsNullOrEmpty(goalRich)) goalRich = StripOriginSeparator(Info.goalinfo);
 
-            // 原始传奇"学习技能"支线：配置里的 trackingGoalRich 写死战士文本（"学习 基本剑术"），
-            // 按职业替换成本职业目标技能名（法师=火球术、道士=治愈术）。
-            if (Info.skillGoals.Count > 0 && Owner != null)
+            // 原始传奇"学习技能"支线：配置里的 trackingGoalRich 写死战士文本（"升到25级学习 刺杀剑术"），
+            // 按职业替换成本职业目标技能名（法师=爆裂火焰、道士=召唤骷髅）。替换逻辑统一在 QuestSkillGoalText：
+            // SkillName 带等级前缀（"升到25级 刺杀剑术"），必须先剥掉前缀才能与文本里的技能名对上。
+            if (Owner != null)
             {
-                var warriorGoal = Info.skillGoals.FirstOrDefault(g => g.Career == 1);
-                var myGoal = Info.skillGoals.FirstOrDefault(g => g.Career == (int)Owner.Class + 1);
-                if (warriorGoal != null && myGoal != null && warriorGoal.SkillName != myGoal.SkillName)
-                {
-                    goalRich = goalRich.Replace(warriorGoal.SkillName, myGoal.SkillName);
-                }
+                goalRich = QuestSkillGoalText.Localize(Info.skillGoals, goalRich, (int)Owner.Class + 1);
             }
 
             if (!string.IsNullOrEmpty(goalRich))
