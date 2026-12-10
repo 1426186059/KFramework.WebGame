@@ -136,6 +136,14 @@ public sealed partial class MapControl
             return;
         }
 
+        // 原始传奇 useSkill 的 _attackCd 闸门：攻击和施法共用同一个攻击间隔（attIntval，最低 1 秒）。
+        // 上一刀平A还在节奏里时不能立刻接技能，保证"每秒一个动作"的基本节奏。
+        if (magic.Spell != Spell.野蛮冲撞 && CMain.Time <= GameScene.AttackTime)
+        {
+            actor.ClearMagic();
+            return;
+        }
+
         if ((CMain.Time <= magic.CastTime + magic.Delay))
         {
             if (CMain.Time >= OutputDelay)

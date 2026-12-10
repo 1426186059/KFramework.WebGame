@@ -506,10 +506,13 @@ namespace Client.MirObjects
 
                                 // 原始传奇公共CD：commonCd=1 的技能成功发起时锁住全局 850ms，
                                 // 期间所有攻击/施法都发不出来（对应 JS useSkill 的 normalCdStart）。
+                                // 同时占用这一次"攻击节奏"（attIntval，最低 1 秒）：原版施法和平A
+                                // 共用 _attackCd，放完技能不能立刻接平A，否则节奏就是"技能+秒接快刀"。
                                 ClientMagic castMagic = User.GetMagic(Spell);
                                 if (castMagic != null && castMagic.CommonCd == 1)
                                 {
                                     GameScene.CommonCDEnd = CMain.Time + GameScene.CommonCDDuration;
+                                    GameScene.AttackTime = CMain.Time + User.AttackSpeed;
                                 }
 
                                 Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_UseSkill { ObjectID = GameScene.User.ObjectID, Spell = (int)(Spell), Direction = (int)(Direction), TargetID = targetID, Location = ProtoConv.PPoint(location )});

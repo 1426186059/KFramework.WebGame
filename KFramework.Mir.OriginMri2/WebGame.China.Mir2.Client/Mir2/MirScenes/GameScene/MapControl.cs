@@ -1762,16 +1762,21 @@ public sealed partial class MapControl : MirControl
 
             // 没挑到可用技能 → 只有普通近战(1 格)/弓手射程内才挥刀，否则继续追击。
             int attackRange = (User.Class == MirClass.Archer && User.HasClassWeapon) ? Globals.MaxAttackRange : 1;
-            if (Functions.InRange(target.CurrentLocation, User.CurrentLocation, attackRange))
-            {
-                MirDirection face = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
-                User.QueuedAction = new QueuedAction { Action = MirAction.Attack1, Direction = face, Location = User.CurrentLocation };
-            }
-            else
+            if (!Functions.InRange(target.CurrentLocation, User.CurrentLocation, attackRange))
             {
                 // 未在攻击范围 → 统一交给 ChaseTarget：用一条有记忆的 A* 路径追到底，
                 // 不再每帧用无记忆的 CanWalk 贪心贴墙（那会在墙角左右偏交替、两格间来回震荡）。
                 ChaseTarget(target);
+                return;
+            }
+
+            // 普攻和施法共用同一个攻击节奏（原始传奇 attIntval，最低 1 秒）：
+            // 冷却没到就原地等下一刀，绝不能每帧重新排 Attack1——否则动作一播完就立刻接下一刀，
+            // 表现就是"平A有时候很快"。
+            if (CMain.Time > GameScene.AttackTime && !GameScene.InCommonCD && CanRideAttack() && !User.Poison.HasFlag(PoisonType.Dazed))
+            {
+                MirDirection face = Functions.DirectionFromPoint(User.CurrentLocation, target.CurrentLocation);
+                User.QueuedAction = new QueuedAction { Action = MirAction.Attack1, Direction = face, Location = User.CurrentLocation };
             }
             return;
         }

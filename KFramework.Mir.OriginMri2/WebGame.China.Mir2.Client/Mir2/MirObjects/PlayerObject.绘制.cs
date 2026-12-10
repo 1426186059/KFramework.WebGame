@@ -76,13 +76,15 @@ namespace Client.MirObjects
         }
 
         // 角色战斗音效统一改用原始传奇（ActionSound 权威定义，见主 JS）：
-        //   RunSound=1 / AttackSound=2 / FemaleDieSound=3 / MaleDieSound=4；命中通用音=6（skillEffects）。
+        //   RunSound=1 / AttackSound=2 / FemaleDieSound=3 / MaleDieSound=4。
+        // 原始传奇没有"受击/命中"通用音（6 不在 ActionSound 里），玩家被打不应该出声；
+        // 旧实现每次受击还连播两次 6（PlayStruckSound + PlayFlinchSound），已全部去掉。
         // 经典 Mir2 那套按武器材质(剑/斧/棍)、性别、坐骑类型细分音色的 wav 属于被抛弃的旧资源体系，
         // 原始传奇没有这些细分，全部走 CDN audio/{id}.mp3（SoundManager.PlayOriginSound）。
 
-        public void PlayStruckSound() => SoundManager.PlayOriginSound(6);   // 命中/受击通用音
+        public void PlayStruckSound() { }
 
-        public void PlayFlinchSound() => SoundManager.PlayOriginSound(6);   // 受身退缩，同命中音
+        public void PlayFlinchSound() { }
 
         public void PlayAttackSound() => SoundManager.PlayOriginSound(2);   // AttackSound
 

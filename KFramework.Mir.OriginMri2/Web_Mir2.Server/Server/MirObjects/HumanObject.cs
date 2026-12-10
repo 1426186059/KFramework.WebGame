@@ -1763,7 +1763,9 @@ namespace Server.MirObjects
             if (HP > Stats[Stat.HP]) SetHP(Stats[Stat.HP]);
             if (MP > Stats[Stat.MP]) SetMP(Stats[Stat.MP]);
 
-            AttackSpeed = 1400 - ((Stats[Stat.AttackSpeed] * 60) + Math.Min(370, (Level * 14)));
+            // 原始传奇 attIntval：round(1000 * 1000 / (攻速 + 1000))，0 攻速 = 1000ms（每秒一刀的基本节奏）。
+            // 与客户端 UserObject.属性.cs 必须保持一致，否则客户端会在服务端判定之前就排攻击。
+            AttackSpeed = (int)Math.Round(1000.0 * 1000.0 / Math.Max(500, 1000 + Stats[Stat.AttackSpeed]));
 
             if (AttackSpeed < 550) AttackSpeed = 550;
         }

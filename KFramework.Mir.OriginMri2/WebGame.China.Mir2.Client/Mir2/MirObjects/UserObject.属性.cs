@@ -36,7 +36,10 @@ namespace Client.MirObjects
             RefreshStatCaps();
 
             if (this == User && Light < 3) Light = 3;
-            AttackSpeed = 1400 - ((Stats[Stat.AttackSpeed] * 60) + Math.Min(370, (Level * 14)));
+            // 原始传奇 attIntval：round(1000 * 1000 / (攻速 + 1000))，0 攻速 = 1000ms（每秒一刀的基本节奏）。
+            // 不再用 Crystal 的 1400 - 攻速*60 - 等级*14：那套在等级/套装攻速加成下会把间隔压到 550ms，
+            // 表现就是"平A有时候很快"，且低等级反而要 1.38 秒，都不符合原版 1 秒一刀。
+            AttackSpeed = (int)Math.Round(1000.0 * 1000.0 / Math.Max(500, 1000 + Stats[Stat.AttackSpeed]));
             if (AttackSpeed < 550) AttackSpeed = 550;
 
             GameScene.Scene.Redraw();
