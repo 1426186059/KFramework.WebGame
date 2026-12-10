@@ -868,8 +868,7 @@ namespace Client.MirScenes
 
         private void IntelligentCreaturePickup(global::Web_Mir2.Shared.Protocol.sc_IntelligentCreaturePickup p)
         {
-            if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob) && ob is MonsterObject monOb)
-                monOb.PlayPickupSound();
+            // 怪物/宠物一律静音：捡取不再发声（原 monOb.PlayPickupSound 已删除）。
         }
 
 

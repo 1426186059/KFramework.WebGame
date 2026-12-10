@@ -70,25 +70,24 @@ namespace Client.MirObjects
         public void PlayStepSound()
         {
             if (CurrentAction != MirAction.Running) return;   // 原版仅跑步有脚步声
-            if (FrameIndex != 1 && FrameIndex != 4) return;  // 绑定在跑步动画的落脚帧
+            if (FrameIndex != 1) return;                      // ActionSound.RunSound 只绑帧 1
             if (RidingMount) return;                          // 坐骑另有音效
             SoundManager.PlayOriginSound(1);                  // ActionSound.RunSound
         }
 
-        // 角色战斗音效统一改用原始传奇（ActionSound 权威定义，见主 JS）：
-        //   RunSound=1 / AttackSound=2 / FemaleDieSound=3 / MaleDieSound=4。
+        // 角色战斗音效统一改用原始传奇（ActionSound 权威定义 + 5config.skillEffects）：
+        //   RunSound=1 / FemaleDieSound=3 / MaleDieSound=4；普攻挥击音不在 ActionSound 里，
+        //   而是普攻技能 10101 → Lv1 effLevelID 3401 → skillEffects[3401].sound = 1051。
+        // ActionSound.AttackSound(2) 在本版 JS 里是死代码（只有定义、无引用），
+        // 玩家动画只绑定 addActionSound(3, RunSound)，普攻音由技能特效链路播放。
         // 原始传奇没有"受击/命中"通用音（6 不在 ActionSound 里），玩家被打不应该出声；
-        // 旧实现每次受击还连播两次 6（PlayStruckSound + PlayFlinchSound），已全部去掉。
-        // 经典 Mir2 那套按武器材质(剑/斧/棍)、性别、坐骑类型细分音色的 wav 属于被抛弃的旧资源体系，
-        // 原始传奇没有这些细分，全部走 CDN audio/{id}.mp3（SoundManager.PlayOriginSound）。
+        // 旧实现的受击音调用与空方法已整体删除，不再保留 PlayStruckSound/PlayFlinchSound。
+        // 经典 Mir2 那套按武器材质(剑/斧/棍)、性别、坐骑类型细分音色的 wav 属于被抛弃的旧资源体系。
+        // 男女分流只存在于 skillEffects 的 type=0 起手音（女 6→7，见 PlayOriginCastEffects）与死亡音 3/4。
 
-        public void PlayStruckSound() { }
+        public void PlayAttackSound() => SoundManager.PlayOriginSound(1051);   // skillEffects[3401].sound
 
-        public void PlayFlinchSound() { }
-
-        public void PlayAttackSound() => SoundManager.PlayOriginSound(2);   // AttackSound
-
-        public void PlayDieSound() => SoundManager.PlayOriginSound(Gender == 0 ? 4 : 3); // 男4/女3
+        public void PlayDieSound() => SoundManager.PlayOriginSound(Gender == MirGender.Male ? 4 : 3); // 男4/女3
 
         public void PlayMountSound() => SoundManager.PlayOriginSound(1);    // 坐骑移动，用跑步音
 

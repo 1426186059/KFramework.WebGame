@@ -66,9 +66,18 @@ namespace Client.MirObjects
                                              pos: s.pos));
                 if (s.sound > 0)
                 {
+                    // 原始传奇 JS initEffects 对 type=0 起手音有性别分流：
+                    //   t.fighterObject && 2==sex(女) && 6==sound → sound=7
+                    // 对应数据：攻杀剑术(11021) effLevelID 1102101 的 sound=6，女角色改播 7（audio/7.mp3）。
+                    // 其余 type=1/2 音效 JS 不做性别分支，这里保持原样。
                     // SoundManager.PlayOriginSound 第二参数是 loop 不是 delay，不能传 frameDelay
                     // （非0会被当成循环播放）。音效提前 frameDelay 毫秒不明显，保持即时播放。
-                    SoundManager.PlayOriginSound(s.sound);
+                    int sound = s.sound;
+                    if (Gender == MirGender.Female && sound == 6)
+                    {
+                        sound = 7;
+                    }
+                    SoundManager.PlayOriginSound(sound);
                 }
 
                 any = true;
@@ -218,7 +227,9 @@ namespace Client.MirObjects
                                                           direction: hitDir, front: hitFront, pos: hitPos));
                     if (hitSound > 0)
                     {
-                        SoundManager.PlaySound(hitSound);
+                        // 经典 SoundManager.PlaySound(int) 已停用（空实现），这里必须走 CDN 音效，
+                        // 否则所有飞行技能(灵魂火符/雷电等)的命中音都是哑的。
+                        SoundManager.PlayOriginSound(hitSound);
                     }
                 };
             }

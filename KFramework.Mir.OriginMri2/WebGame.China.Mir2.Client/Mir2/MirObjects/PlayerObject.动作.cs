@@ -440,8 +440,8 @@ namespace Client.MirObjects
                             ApplyAttackSpell();
 
                             // 音效按"这一刀施放的技能"严格二选一，只在动作起始播一次：
-                            //   普攻(Spell.无)         → 普攻挥击音 sound=2
-                            //   下一击技能(随攻击施放) → skillEffects 专属音(攻杀=6 等)
+                            //   普攻(Spell.无)         → 普攻挥击音 skillEffects[3401].sound=1051
+                            //   下一击技能(随攻击施放) → skillEffects 专属音(攻杀=6，女角色 7；刺杀=200121；半月=200251)
                             // 帧循环 ProcessFrames 里不再播攻击音，避免同一刀普攻音与技能音叠成两声。
                             if (Spell == Spell.无)
                             {
@@ -658,8 +658,6 @@ namespace Client.MirObjects
                                     StruckWeapon = 1;
                             }
 
-                        PlayStruckSound();
-                        PlayFlinchSound();
                         break;
                     case MirAction.AttackRange1: //ArcherTest - Assign Target for other users
                         if (this != User)
@@ -1135,7 +1133,8 @@ namespace Client.MirObjects
                     {
                         if (this == User)
                         {
-                            if (FrameIndex == 1 || FrameIndex == 4)
+                            // 原始传奇 ActionSound.RunSound = new ActionSound(1, frame=1)：跑步音只绑第 1 帧。
+                            if (FrameIndex == 1)
                                 PlayStepSound();
                         }
                     }

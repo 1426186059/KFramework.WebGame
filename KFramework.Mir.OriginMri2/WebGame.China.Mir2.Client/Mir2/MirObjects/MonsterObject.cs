@@ -1,7 +1,6 @@
 ﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirScenes;
-using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
 namespace Client.MirObjects
 {
@@ -98,7 +97,6 @@ namespace Client.MirObjects
 
         public bool Stoned;
         public byte Stage;
-        public int BaseSound;
 
         public long ShockTime;
         public bool BindingShotCenter;
@@ -326,7 +324,6 @@ namespace Client.MirObjects
                         if (update)
                         {
                             Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.GreatFoxSpirit], 335, 20, 3000, this));
-                            SoundManager.PlaySound(BaseSound + 8);
                         }
                         break;
                     case Monster.HellLord:
@@ -350,7 +347,6 @@ namespace Client.MirObjects
                                     MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HellLord], 123, 6, 600, new Point(93, 84)) { Repeat = true });
                             }
 
-                            SoundManager.PlaySound(BaseSound + 9);
                         }
                         break;
                 }
@@ -370,7 +366,6 @@ namespace Client.MirObjects
             else if (Dead)
                 ActionFeed.Add(new QueuedAction { Action = MirAction.Dead, Direction = Direction, Location = CurrentLocation });
 
-            BaseSound = (ushort)BaseImage * 10;
 
             //Special Actions
             switch (BaseImage)
@@ -420,16 +415,10 @@ namespace Client.MirObjects
 
             if (CurrentAction == MirAction.Standing)
             {
-                PlayAppearSound();
-
                 if (Frame != null)
                 {
                     FrameIndex = CMain.Random.Next(Frame.Count);
                 }
-            }
-            else if (CurrentAction == MirAction.SitDown)
-            {
-                PlayAppearSound();
             }
 
             NextMotion -= NextMotion % 100;
@@ -505,7 +494,6 @@ namespace Client.MirObjects
                 DrawFrame = Frame.Start + (Frame.OffSet * (byte)Direction) + FrameIndex;
                 DrawWingFrame = Frame.EffectStart + (Frame.EffectOffSet * (byte)Direction) + EffectFrameIndex;
             }
-
 
 
             switch (CurrentAction)
@@ -767,7 +755,6 @@ namespace Client.MirObjects
                             case Monster.Shinsu1:
                                 BodyLibrary = Libraries.Monsters[(ushort)Monster.Shinsu];
                                 BaseImage = Monster.Shinsu;
-                                BaseSound = (ushort)BaseImage * 10;
                                 Frames = BodyLibrary.Frames ?? FrameSet.DefaultMonster;
                                 Frames.TryGetValue(CurrentAction, out Frame);
                                 break;
@@ -826,7 +813,6 @@ namespace Client.MirObjects
                 switch (CurrentAction)
                 {
                     case MirAction.Appear:
-                        PlaySummonSound();
                         switch (BaseImage)
                         {
                             case Monster.HellKnight1:
@@ -837,15 +823,11 @@ namespace Client.MirObjects
                                 break;
                         }
                         break;
-                    case MirAction.Show:
-                        PlayPopupSound();
-                        break;
                     case MirAction.Pushed:
                         FrameIndex = Frame.Count - 1;
                         GameScene.Scene.Redraw();
                         break;
                     case MirAction.Jump:
-                        PlayJumpSound();
                         switch (BaseImage)
                         {
                             // Sanjian
@@ -854,25 +836,18 @@ namespace Client.MirObjects
                                 break;
 
 
-
-
                             case Monster.Armadillo:
                                 MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)BaseImage], 592, 12, 800, CurrentLocation, CMain.Time + 500));
                                 break;
                         }
                         break;
-                    case MirAction.DashAttack:
-                        PlayDashSound();
-                        break;
                     case MirAction.Walking:
                         GameScene.Scene.Redraw();
                         break;
                     case MirAction.Running:
-                        PlayRunSound();
                         GameScene.Scene.Redraw();
                         break;
                     case MirAction.Attack1:
-                        PlayAttackSound();
                         CurrentActionLevel = (byte)action.Params[1];
                         switch (BaseImage)
                         {
@@ -965,7 +940,6 @@ namespace Client.MirObjects
                         }
                         break;
                     case MirAction.Attack2:
-                        PlaySecondAttackSound();
                         CurrentActionLevel = (byte)action.Params[1];
                         switch (BaseImage)
                         {
@@ -1029,13 +1003,8 @@ namespace Client.MirObjects
                                 break;
                         }
 
-                        if ((ushort)BaseImage >= 10000)
-                        {
-                            PlayPetSound();
-                        }
                         break;
                     case MirAction.Attack3:
-                        PlayThirdAttackSound();
                         CurrentActionLevel = (byte)action.Params[1];
                         switch (BaseImage)
                         {
@@ -1049,7 +1018,6 @@ namespace Client.MirObjects
                             case Monster.Snake15:
                             case Monster.Snake16:
                             case Monster.Snake17:
-                                SoundManager.PlaySound(BaseSound + 9);
                                 Effects.Add(new Effect(Libraries.Magic2, 1330, 10, Frame.Count * Frame.Interval, this));
                                 break;
                             case Monster.Behemoth:
@@ -1067,7 +1035,6 @@ namespace Client.MirObjects
                         }
                         break;
                     case MirAction.Attack4:
-                        PlayFourthAttackSound();
                         CurrentActionLevel = (byte)action.Params[1];
                         switch (BaseImage)
                         {
@@ -1077,11 +1044,9 @@ namespace Client.MirObjects
                         }
                         break;
                     case MirAction.Attack5:
-                        PlayFithAttackSound();
                         CurrentActionLevel = (byte)action.Params[1];
                         break;
                     case MirAction.AttackRange1:
-                        PlayRangeSound();
                         TargetID = (uint)action.Params[0];
                         CurrentActionLevel = (byte)action.Params[4];
                         switch (BaseImage)
@@ -1183,7 +1148,6 @@ namespace Client.MirObjects
                         }
                         break;
                     case MirAction.AttackRange2:
-                        PlaySecondRangeSound();
                         TargetID = (uint)action.Params[0];
                         CurrentActionLevel = (byte)action.Params[4];
                         switch (BaseImage)
@@ -1195,7 +1159,6 @@ namespace Client.MirObjects
                                     Point source = new Point(User.CurrentLocation.X + CMain.Random.Next(-7, 7), User.CurrentLocation.Y + CMain.Random.Next(-7, 7));
 
                                     Effect ef = new Effect(Libraries.Monsters[(ushort)Monster.TurtleKing], CMain.Random.Next(2) == 0 ? 922 : 934, 12, 1200, source, CMain.Time + CMain.Random.Next(600));
-                                    ef.Played += (o, e) => SoundManager.PlaySound(20000 + (ushort)Spell.地狱火 * 10 + 1);
                                     MapControl.Effects.Add(ef);
                                 }
                                 break;
@@ -1214,7 +1177,6 @@ namespace Client.MirObjects
                         }
                         break;
                     case MirAction.AttackRange3:
-                        PlayThirdRangeSound();
                         TargetID = (uint)action.Params[0];
                         CurrentActionLevel = (byte)action.Params[4];
                         switch (BaseImage)
@@ -1241,8 +1203,6 @@ namespace Client.MirObjects
                                     StruckWeapon = 1;
                             }
                         }
-                        PlayFlinchSound();
-                        PlayStruckSound();
 
                         switch (BaseImage)
                         {
@@ -1252,7 +1212,6 @@ namespace Client.MirObjects
                         }
                         break;
                     case MirAction.Die:
-                        PlayDieSound();
                         break;
                     case MirAction.Dead:
                         GameScene.Scene.Redraw();
@@ -1290,7 +1249,6 @@ namespace Client.MirObjects
                 TrackableEffect NetDropped = new TrackableEffect(new Effect(Libraries.MagicC, 7, 1, 1000, this) { Repeat = true, RepeatUntil = (ShockTime - 1500) });
                 NetDropped.Complete += (o1, e1) =>
                 {
-                    SoundManager.PlaySound(20000 + 130 * 10 + 6);//sound M130-6
                     Effects.Add(new TrackableEffect(new Effect(Libraries.MagicC, 8, 8, 700, this)));
                 };
                 Effects.Add(NetDropped);
@@ -1301,7 +1259,6 @@ namespace Client.MirObjects
                 if (effectid >= 0)
                     TrackableEffect.effectlist[effectid].Remove();
 
-                //SoundManager.PlaySound(20000 + 130 * 10 + 6);//sound M130-6
                 //Effects.Add(new TrackableEffect(new Effect(Libraries.ArcherMagic, 8, 8, 700, this)));
 
                 ShockTime = 0;
@@ -1361,18 +1318,6 @@ namespace Client.MirObjects
                     {
                         FrameIndex = Frame.Count - 1;
                         SetAction();
-                    }
-                    else
-                    {
-                        switch (FrameIndex)
-                        {
-                            case 1:
-                                PlayWalkSound(true);
-                                break;
-                            case 4:
-                                PlayWalkSound(false);
-                                break;
-                        }
                     }
                     break;
                 case MirAction.Running:
@@ -1482,7 +1427,6 @@ namespace Client.MirObjects
                                 case Monster.Shinsu:
                                     BodyLibrary = Libraries.Monsters[(ushort)Monster.Shinsu1];
                                     BaseImage = Monster.Shinsu1;
-                                    BaseSound = (ushort)BaseImage * 10;
                                     Frames = BodyLibrary.Frames ?? FrameSet.DefaultMonster;
                                     break;
                             }
@@ -1616,7 +1560,6 @@ namespace Client.MirObjects
                                         Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.EvilCentipede], 42, 10, 600, this));
                                         break;
                                     case Monster.ToxicGhoul:
-                                        SoundManager.PlaySound(BaseSound + 4);
                                         Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.ToxicGhoul], 224 + (int)Direction * 6, 6, 600, this));
                                         break;
                                 }
@@ -1658,7 +1601,6 @@ namespace Client.MirObjects
                                                 break;
 
 
-
                                             case Monster.StainHammerCat:
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.StainHammerCat], 240 + (int)Direction * 4, 4, Frame.Count * Frame.Interval, this));
                                                 break;
@@ -1676,7 +1618,6 @@ namespace Client.MirObjects
                                     break;
                                 case 3:
                                     {
-                                        PlaySwingSound();
                                         switch (BaseImage)
                                         {
                                             // Sanjian
@@ -1687,9 +1628,6 @@ namespace Client.MirObjects
                                             case Monster.FurbolgWarrior:
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FurbolgWarrior], 320 + (int)Direction * 5, 5, 5 * Frame.Interval, this));
                                                 break;
-
-
-
 
 
                                             case Monster.RightGuard:
@@ -1815,7 +1753,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FurbolgGuard], 384, 7, 600, ob));
                                                 break;
-
 
 
                                             case Monster.FlyingStatue:
@@ -1963,8 +1900,6 @@ namespace Client.MirObjects
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.CannibalTentacles], 400 + (int)Direction * 9, 9, 9 * Frame.Interval, this));
                                                 break;
                                             case Monster.DarkOmaKing:
-                                                SoundManager.PlaySound(BaseSound + 6, false, 800);
-                                                SoundManager.PlaySound(BaseSound + 6, false, 1500);
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.DarkOmaKing], 1600, 30, 30 * Frame.Interval, this));
                                                 break;
                                         }
@@ -2000,7 +1935,6 @@ namespace Client.MirObjects
                                             case Monster.GlacierBeast:
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.GlacierBeast], 310 + (int)Direction * 4, 4, 4 * Frame.Interval, this));
                                                 break;
-
 
 
                                             case Monster.KingGuard:
@@ -2051,9 +1985,6 @@ namespace Client.MirObjects
                                             case Monster.GlacierSnail:
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.GlacierSnail], 344 + (int)Direction * 5, 5, 5 * Frame.Interval, this));
                                                 break;
-
-
-
 
 
                                             case Monster.DemonWolf:
@@ -2187,7 +2118,6 @@ namespace Client.MirObjects
                                         {
                                             case Monster.StoningStatue:
                                                 Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.StoningStatue], 642, 15, 15 * 100, this));
-                                                SoundManager.PlaySound(BaseSound + 7);
                                                 break;
                                         }
                                     }
@@ -2213,7 +2143,6 @@ namespace Client.MirObjects
                                     }
                                     break;
                             }
-                            if (FrameIndex == 3) PlaySwingSound();
                             NextMotion += FrameInterval;
                         }
                     }
@@ -2253,11 +2182,6 @@ namespace Client.MirObjects
 
                                                 if (FrameLoop == null)
                                                 {
-                                                    for (int i = 0; i < loops; i++)
-                                                    {
-                                                        SoundManager.PlaySound(8451, false, 0 + (i * duration));
-                                                    }
-
                                                     Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HornedCommander], 808 + (int)Direction * 7, 7, duration, this) { Repeat = true, RepeatUntil = CMain.Time + totalDuration });
                                                 }
 
@@ -2290,10 +2214,6 @@ namespace Client.MirObjects
 
                                                     if (FrameLoop == null)
                                                     {
-                                                        for (int i = 0; i < loops; i++)
-                                                        {
-                                                            SoundManager.PlaySound(BaseSound + 7, false, 0 + (i * duration));
-                                                        }
                                                         Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HornedSorceror], 971 + (int)Direction * 5, 5, duration, this) { Repeat = true, RepeatUntil = CMain.Time + totalDuration });
                                                     }
 
@@ -2338,11 +2258,9 @@ namespace Client.MirObjects
                                             MapControl.Effects.Add(ef);
                                             break;
                                         case Monster.HornedSorceror:
-                                            SoundManager.PlaySound(BaseSound + 5);
                                             Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HornedSorceror], 624, 10, 10 * Frame.Interval, this));
                                             break;
                                         case Monster.HornedCommander:
-                                            SoundManager.PlaySound(8452, false);
                                             Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HornedCommander], 864, 8, 8 * Frame.Interval, this));
                                             break;
                                     }
@@ -2398,11 +2316,6 @@ namespace Client.MirObjects
 
                                                 if (FrameLoop == null)
                                                 {
-                                                    for (int i = 0; i < loops; i++)
-                                                    {
-                                                        SoundManager.PlaySound(8453, false, 0 + (i * duration));
-                                                    }
-
                                                     Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HornedCommander], 1026 + (int)Direction * 5, 5, duration, this) { Repeat = true, RepeatUntil = CMain.Time + totalDuration });
                                                 }
 
@@ -2423,7 +2336,6 @@ namespace Client.MirObjects
                                     switch (BaseImage)
                                     {
                                         case Monster.HornedCommander:
-                                            SoundManager.PlaySound(8454);
                                             Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HornedCommander], 1078 + (int)Direction * 8, 8, 8 * Frame.Interval, this));
                                             break;
                                     }
@@ -2482,10 +2394,8 @@ namespace Client.MirObjects
                                     if (ob != null)
                                     {
                                         ob.Effects.Add(new Effect(Libraries.Dragon, 350, 35, 1200, ob));
-                                        SoundManager.PlaySound(BaseSound + 6);
                                     }
                                     break;
-
 
 
                             }
@@ -2494,7 +2404,6 @@ namespace Client.MirObjects
                         }
                         else
                         {
-                            if (FrameIndex == 2) PlaySwingSound();
                             MapObject ob = null;
                             Missile missile;
                             switch (FrameIndex)
@@ -2508,7 +2417,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Magic2, 1410, 10, 400, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.OmaWitchDoctor:
@@ -2525,7 +2433,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.BlueSoul], 240, 10, 700, ob));
-                                                    SoundManager.PlaySound(BaseSound + 7);
                                                 }
                                                 break;
                                             case Monster.HornedCommander:
@@ -2616,7 +2523,6 @@ namespace Client.MirObjects
                                                 if (MapControl.GetObject(TargetID) != null)
                                                 {
                                                     CreateProjectile(344, Libraries.Monsters[(ushort)Monster.FurbolgArcher], false, 5, 30, 0);
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.FurbolgGuard:
@@ -2627,7 +2533,6 @@ namespace Client.MirObjects
                                                     {
                                                         if (missile.Target.CurrentAction == MirAction.Dead) return;
                                                         missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FurbolgGuard], 407, 7, 600, missile.Target));
-                                                        SoundManager.PlaySound(BaseSound + 6);
                                                     };
                                                 }
                                                 break;
@@ -2644,7 +2549,6 @@ namespace Client.MirObjects
                                                 if (MapControl.GetObject(TargetID) != null)
                                                 {
                                                     CreateProjectile(224, Libraries.Monsters[(ushort)Monster.ZumaArcher], false, 1, 30, 0);
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.RedThunderZuma:
@@ -2653,7 +2557,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Dragon, 400 + CMain.Random.Next(3) * 10, 5, 300, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.BoneLord:
@@ -2688,9 +2591,6 @@ namespace Client.MirObjects
                                                 break;
 
 
-
-
-
                                             case Monster.Yimoogi:
                                             case Monster.RedYimoogi:
                                             case Monster.Snake10:
@@ -2705,7 +2605,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Magic2, 1250, 15, 1000, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.HolyDeva:
@@ -2713,7 +2612,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Magic2, 10, 5, 300, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.CrossbowOma:
@@ -2742,7 +2640,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FlamingMutant], 320, 10, 1000, ob.CurrentLocation, CMain.Time) { Blend = true });
-                                                    //SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.PoisonHugger:
@@ -2762,7 +2659,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.RedFoxman], 224, 9, 300, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.WhiteFoxman:
@@ -2774,7 +2670,6 @@ namespace Client.MirObjects
                                                     {
                                                         if (missile.Target.CurrentAction == MirAction.Dead) return;
                                                         missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.WhiteFoxman], 352, 10, 600, missile.Target));
-                                                        SoundManager.PlaySound(BaseSound + 6);
                                                     };
                                                 }
                                                 break;
@@ -2783,7 +2678,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.TrapRock], 26, 10, 600, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.HedgeKekTal:
@@ -2836,7 +2730,6 @@ namespace Client.MirObjects
                                                     {
                                                         if (missile.Target.CurrentAction == MirAction.Dead) return;
                                                         missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FinialTurtle], 320, 10, 500, missile.Target) { Blend = true });
-                                                        SoundManager.PlaySound(20000 + 41 * 10 + 2);
                                                     };
                                                 }
                                                 break;
@@ -2845,7 +2738,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.HellBolt], 315, 10, 600, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.WitchDoctor:
@@ -2859,7 +2751,6 @@ namespace Client.MirObjects
                                                         {
                                                             if (missile.Target.CurrentAction == MirAction.Dead) return;
                                                             missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.WitchDoctor], 318, 10, 600, missile.Target));
-                                                            SoundManager.PlaySound(BaseSound + 6);
                                                         };
                                                     }
                                                 }
@@ -2878,13 +2769,11 @@ namespace Client.MirObjects
                                                 {
                                                     missile.Complete += (o, e) =>
                                                     {
-                                                        SoundManager.PlaySound(BaseSound + 9);
                                                         missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.TrollBomber], 212, 6, 600, missile.Target) { Blend = true });
                                                     };
                                                 }
                                                 break;
                                             case Monster.TrollStoner:
-                                                SoundManager.PlaySound(BaseSound + 9);
                                                 missile = CreateProjectile(208, Libraries.Monsters[(ushort)Monster.TrollStoner], false, 4, 40, -4, direction16: false);
                                                 break;
                                             case Monster.FlameMage:
@@ -2948,7 +2837,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.IceGuard], 262, 6, 600, ob) { Blend = true });
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.ElementGuard:
@@ -2956,7 +2844,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.ElementGuard], 360 + (int)ob.Direction * 7, 7, 7 * Frame.Interval, ob) { Blend = true });
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.KingGuard:
@@ -3185,7 +3072,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.KingHydrax], 416, 9, 900, ob) { DrawBehind = true });
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.WaterDragon:
@@ -3293,7 +3179,6 @@ namespace Client.MirObjects
                                             ob = MapControl.GetObject(TargetID);
                                             if (ob != null)
                                             {
-                                                SoundManager.PlaySound(BaseSound + 7);
                                                 ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.OmaWitchDoctor], 848, 11, 1100, ob) { Blend = true });
                                             }
                                             break;
@@ -3399,7 +3284,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.IcePhantom], 682, 10, 1000, ob) { Blend = true });
-                                                    SoundManager.PlaySound(BaseSound + 6); //is this the correct sound for this mob attack?
                                                 }
                                                 break;
                                             case Monster.FloatingRock:
@@ -3407,7 +3291,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FloatingRock], 226, 10, 1000, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                         }
@@ -3495,13 +3378,10 @@ namespace Client.MirObjects
                                                         {
                                                             if (missile.Target.CurrentAction == MirAction.Dead) return;
                                                             missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FurbolgArcher], 424, 5, 500, missile.Target));
-                                                            SoundManager.PlaySound(BaseSound + 7);
                                                         };
                                                     }
                                                 }
                                                 break;
-
-
 
 
                                             case Monster.RedFoxman:
@@ -3509,7 +3389,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.RedFoxman], 233, 10, 400, ob));
-                                                    SoundManager.PlaySound(BaseSound + 7);
                                                 }
                                                 break;
                                             case Monster.WhiteFoxman:
@@ -3521,7 +3400,6 @@ namespace Client.MirObjects
                                                     {
                                                         if (missile.Target.CurrentAction == MirAction.Dead) return;
                                                         missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.WhiteFoxman], 362, 15, 1800, missile.Target));
-                                                        SoundManager.PlaySound(BaseSound + 7);
                                                     };
                                                 }
                                                 break;
@@ -3532,7 +3410,6 @@ namespace Client.MirObjects
                                                 {
                                                     missile.Complete += (o, e) =>
                                                     {
-                                                        SoundManager.PlaySound(BaseSound + 9);
                                                         missile.Target.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.TrollKing], 298, 6, 600, missile.Target) { Blend = true });
                                                     };
                                                 }
@@ -3542,7 +3419,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.AncientBringer], 740, 14, 2000, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.IceGuard:
@@ -3550,7 +3426,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.IceGuard], 268, 5, 500, ob) { Blend = true });
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.CatShaman:
@@ -3558,7 +3433,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.CatShaman], 732, 6, 500, ob));
-                                                    SoundManager.PlaySound(BaseSound + 6);
                                                 }
                                                 break;
                                             case Monster.TucsonGeneral:
@@ -3611,7 +3485,6 @@ namespace Client.MirObjects
                                                 if (ob != null)
                                                 {
                                                     ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.IcePhantom], 772, 7, 700, ob) { Blend = true });
-                                                    SoundManager.PlaySound(BaseSound + 6); //is this the correct sound for this mob attack?
                                                 }
                                                 break;
                                             case Monster.ColdArcher:
@@ -3741,22 +3614,6 @@ namespace Client.MirObjects
                         }
                         else
                         {
-                            switch (FrameIndex)
-                            {
-                                case 1:
-                                    break;
-                                case 3:
-                                    PlayDeadSound();
-                                    break;
-                                // Sanjian
-                                case 4:
-                                    PlayDeadSound();
-                                    break;
-                                case 5:
-                                    break;
-                                case 9:
-                                    break;
-                            }
 
                             NextMotion += FrameInterval;
                         }
@@ -3778,8 +3635,6 @@ namespace Client.MirObjects
                         }
                         else
                         {
-                            if (FrameIndex == 3)
-                                PlayReviveSound();
                             NextMotion += FrameInterval;
                         }
                     }
@@ -3851,335 +3706,10 @@ namespace Client.MirObjects
             return missile;
         }
 
-        private void PlaySummonSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.HellKnight1:
-                case Monster.HellKnight2:
-                case Monster.HellKnight3:
-                case Monster.HellKnight4:
-                case Monster.LightningBead:
-                case Monster.HealingBead:
-                case Monster.PowerUpBead:
-                    SoundManager.PlaySound(BaseSound + 0);
-                    return;
-                case Monster.BoneFamiliar:
-                case Monster.Shinsu:
-                case Monster.HolyDeva:
-                    SoundManager.PlaySound(BaseSound + 5);
-                    return;
-            }
-        }
-        private void PlayWalkSound(bool left = true)
-        {
-            if (left)
-            {
-                switch (BaseImage)
-                {
-                    case Monster.WingedTigerLord:
-                    case Monster.PoisonHugger:
-                    case Monster.SnowWolfKing:
-                    case Monster.Catapult:
-                    case Monster.ChariotBallista:
-                        SoundManager.PlaySound(BaseSound + 8);
-                        return;
-                }
-            }
-            else
-            {
-                switch (BaseImage)
-                {
-                    case Monster.WingedTigerLord:
-                    case Monster.AvengerPlant:
-                        SoundManager.PlaySound(BaseSound + 8);
-                        return;
-                    case Monster.PoisonHugger:
-                    case Monster.SnowWolfKing:
-                        SoundManager.PlaySound(BaseSound + 9);
-                        return;
-                }
-            }
-        }
-        public void PlayAppearSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.CannibalPlant:
-                case Monster.WaterDragon:
-                case Monster.EvilCentipede:
-                case Monster.CreeperPlant:
-                    return;
-                case Monster.ZumaArcher:
-                case Monster.ZumaStatue:
-                case Monster.ZumaGuardian:
-                case Monster.RedThunderZuma:
-                case Monster.FrozenRedZuma:
-                case Monster.FrozenZumaStatue:
-                case Monster.FrozenZumaGuardian:
-                case Monster.ZumaTaurus:
-                case Monster.DemonGuard:
-                case Monster.Turtlegrass:
-                case Monster.ManTree:
-                case Monster.EarthGolem:
-                case Monster.AssassinScroll:
-                case Monster.WarriorScroll:
-                case Monster.TaoistScroll:
-                case Monster.WizardScroll:
-                case Monster.PurpleFaeFlower:
-                    if (Stoned) return;
-                    break;
-                case Monster.DragonStatue:
-                    SoundManager.PlaySound(BaseSound + 6);
-                    return;
-            }
 
-            SoundManager.PlaySound(BaseSound);
-        }
-        public void PlayPopupSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.ZumaTaurus:
-                case Monster.DigOutZombie:
-                case Monster.Armadillo:
-                case Monster.ArmadilloElder:
-                    SoundManager.PlaySound(BaseSound + 5);
-                    return;
-                case Monster.Shinsu:
-                    SoundManager.PlaySound(BaseSound + 6);
-                    return;
-            }
-            SoundManager.PlaySound(BaseSound);
-        }
+        // 怪物一律静音：攻击、被攻击、死亡、走路、捡取都不出声。
+        // 做法是直接删掉 MonsterObject 内所有发声调用及只用于发声的方法，而不是保留空方法。
 
-        public void PlayRunSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.HardenRhino:
-                    SoundManager.PlaySound(BaseSound + 8);
-                    break;
-            }
-        }
-
-        public void PlayJumpSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.Armadillo:
-                case Monster.ArmadilloElder:
-                case Monster.ChieftainArcher:
-                    SoundManager.PlaySound(BaseSound + 8);
-                    break;
-            }
-        }
-
-        public void PlayDashSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.HornedSorceror:
-                    SoundManager.PlaySound(BaseSound + 9);
-                    break;
-            }
-        }
-
-        // 怪物一律静音：攻击、被攻击、死亡、走路都不出声（原始传奇里怪物的音效只挂在动画上，
-        // 本项目按需求全部关掉），声音只保留玩家的台词级动作——平A(sound 2) 与施法(5config.skillEffects[].sound)。
-        // 这些方法保留签名是因为调用点很多（动作/特效/受击流程），避免动到调用链。
-        public void PlayFlinchSound()       { }
-        public void PlayStruckSound()       { }
-        public void PlayAttackSound()       { }
-        public void PlaySecondAttackSound() { }
-        public void PlayThirdAttackSound()  { }
-        public void PlayFourthAttackSound() { }
-        public void PlayFithAttackSound()   { }
-        public void PlaySwingSound()        { }
-        public void PlayDieSound()          { }
-
-
-        public void PlayDeadSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.CaveBat:
-                case Monster.HellKnight1:
-                case Monster.HellKnight2:
-                case Monster.HellKnight3:
-                case Monster.HellKnight4:
-                case Monster.CyanoGhast:
-                case Monster.WoodBox:
-                    SoundManager.PlaySound(BaseSound + 5);
-                    return;
-            }
-        }
-        public void PlayReviveSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.ClZombie:
-                case Monster.NdZombie:
-                case Monster.CrawlerZombie:
-                    SoundManager.PlaySound(SoundList.ZombieRevive);
-                    return;
-            }
-        }
-        public void PlayRangeSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.RedThunderZuma:
-                case Monster.FrozenRedZuma:
-                case Monster.KingScorpion:
-                case Monster.DarkDevil:
-                case Monster.Khazard:
-                case Monster.BoneLord:
-                case Monster.LeftGuard:
-                case Monster.RightGuard:
-                case Monster.FrostTiger:
-                case Monster.GreatFoxSpirit:
-                case Monster.BoneSpearman:
-                case Monster.MinotaurKing:
-                case Monster.WingedTigerLord:
-                case Monster.ManectricClaw:
-                case Monster.ManectricKing:
-                case Monster.HellBolt:
-                case Monster.WitchDoctor:
-                case Monster.FlameSpear:
-                case Monster.FlameMage:
-                case Monster.FlameScythe:
-                case Monster.FlameAssassin:
-                case Monster.FlameQueen:
-                case Monster.DarkDevourer:
-                case Monster.DreamDevourer:
-                case Monster.FlyingStatue:
-                case Monster.IceGuard:
-                case Monster.ElementGuard:
-                case Monster.KingGuard:
-                case Monster.Yimoogi:
-                case Monster.RedYimoogi:
-                case Monster.Snake10:
-                case Monster.Snake11:
-                case Monster.Snake12:
-                case Monster.Snake13:
-                case Monster.Snake14:
-                case Monster.Snake15:
-                case Monster.Snake16:
-                case Monster.Snake17:
-                case Monster.BurningZombie:
-                case Monster.MudZombie:
-                case Monster.FrozenZombie:
-                case Monster.UndeadWolf:
-                case Monster.CatShaman:
-                case Monster.CannibalTentacles:
-                case Monster.SwampWarrior:
-                case Monster.GeneralMeowMeow:
-                case Monster.RhinoPriest:
-                case Monster.HardenRhino:
-                case Monster.TreeGuardian:
-                case Monster.OmaCannibal:
-                case Monster.OmaMage:
-                case Monster.OmaWitchDoctor:
-                case Monster.CreeperPlant:
-                case Monster.AvengingSpirit:
-                case Monster.AvengingWarrior:
-                case Monster.PeacockSpider:
-                case Monster.FlamingMutant:
-                case Monster.KingHydrax:
-                case Monster.DarkCaptain:
-                case Monster.DarkOmaKing:
-                case Monster.HornedMage:
-                case Monster.FrozenKnight:
-                case Monster.IcePhantom:
-                case Monster.WaterDragon:
-                case Monster.BlackTortoise:
-                case Monster.EvilMir:
-                case Monster.DragonStatue:
-                    SoundManager.PlaySound(BaseSound + 5);
-                    return;
-                case Monster.AncientBringer:
-                case Monster.SeedingsGeneral:
-                    SoundManager.PlaySound(BaseSound + 7);
-                    return;
-                case Monster.RestlessJar:
-                    SoundManager.PlaySound(BaseSound + 8);
-                    return;
-                case Monster.TucsonGeneral:
-                    return;
-                default:
-                    PlayAttackSound();
-                    return;
-            }
-        }
-        public void PlaySecondRangeSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.TucsonGeneral:
-                    SoundManager.PlaySound(BaseSound + 5);
-                    return;
-                case Monster.TurtleKing:
-                    return;
-                case Monster.KingGuard:
-                case Monster.TreeGuardian:
-                case Monster.DarkCaptain:
-                case Monster.HornedCommander:
-                    SoundManager.PlaySound(BaseSound + 7);
-                    return;
-                case Monster.AncientBringer:
-                case Monster.SeedingsGeneral:
-                    SoundManager.PlaySound(BaseSound + 8);
-                    return;
-                default:
-                    PlaySecondAttackSound();
-                    return;
-            }
-        }
-
-        public void PlayThirdRangeSound()
-        {
-            switch (BaseImage)
-            {
-                case Monster.TucsonGeneral:
-                    SoundManager.PlaySound(BaseSound + 7);
-                    return;
-                default:
-                    PlayThirdAttackSound();
-                    return;
-            }
-        }
-
-        public void PlayPickupSound()
-        {
-            SoundManager.PlaySound(SoundList.PetPickup);
-        }
-
-        public void PlayPetSound()
-        {
-            int petSound = (ushort)BaseImage - 10000 + 10500;
-
-            switch (BaseImage)
-            {
-                case Monster.Chick:
-                case Monster.BabyPig:
-                case Monster.Kitten:
-                case Monster.BabySkeleton:
-                case Monster.Baekdon:
-                case Monster.Wimaen:
-                case Monster.BlackKitten:
-                case Monster.BabyDragon:
-                case Monster.OlympicFlame:
-                case Monster.BabySnowMan:
-                case Monster.Frog:
-                case Monster.BabyMonkey:
-                case Monster.AngryBird:
-                case Monster.Foxey:
-                case Monster.MedicalRat:
-                    SoundManager.PlaySound(petSound);
-                    break;
-            }
-        }
         public override void Draw()
         {
             DrawBehindEffects(Settings.Effect);
@@ -4869,12 +4399,6 @@ namespace Client.MirObjects
                 case Monster.StoningStatue:
                     switch (CurrentAction)
                     {
-                        case MirAction.Attack1:
-                            if (FrameIndex == 4)
-                            {
-                                SoundManager.PlaySound(BaseSound + 5);
-                            }
-                            break;
                         case MirAction.Attack2:
                             Libraries.Monsters[(ushort)Monster.StoningStatue].DrawBlend(464 + FrameIndex + (int)Direction * 20, DrawLocation, CommonColor.White, true);
                             break;
