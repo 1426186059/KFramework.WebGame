@@ -664,6 +664,12 @@ namespace Server.MirObjects
             packet.CreatureSummoned = CreatureSummoned;
 
             Enqueue(packet, c);
+
+            // GM 身份只下发给角色本人（观察者连接不属于该角色，不能覆盖观察者自己的 GM 状态）。
+            if (c == Connection)
+            {
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_GMStatus { IsGM = IsGM }, c);
+            }
         }
         private void GetMapInfo(MirConnection c)
         {

@@ -1474,3 +1474,7 @@ message sc_Roll {
 message sc_SetCompass {
   Point Location = 1; // 坐标
 }
+
+message sc_GMStatus {
+  bool IsGM = 1; // 是否 GM
+}

@@ -998,6 +998,11 @@ namespace Web_Mir2.Shared.Protocol
         public override short Index => (short)global::ServerPacketIds.TrackQuest;
     }
 
+    public sealed partial class sc_GMStatus : global::Packet
+    {
+        public override short Index => (short)global::ServerPacketIds.GMStatus;
+    }
+
     public sealed partial class sc_CompleteQuest : global::Packet
     {
         public override short Index => (short)global::ServerPacketIds.CompleteQuest;

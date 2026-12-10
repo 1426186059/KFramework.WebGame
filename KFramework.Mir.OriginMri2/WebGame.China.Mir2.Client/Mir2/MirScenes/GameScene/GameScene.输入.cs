@@ -13,9 +13,13 @@ namespace Client.MirScenes
         {
             // GM 工具面板: 组合键 Ctrl+G 开关（用当前事件的 e.Control，比 CMain.Ctrl 更准；
             // 但浏览器 WASM 下 Ctrl+G 可能被浏览器/系统拦截，左下角还有 GM 按钮兜底）
+            // 只有服务端确认的 GM 才能打开。
             if (e.Control && e.KeyCode == Keys.KeyG)
             {
-                GMDialog.Toggle();
+                if (IsGM)
+                {
+                    GMDialog.Toggle();
+                }
                 return;
             }
 

@@ -16,25 +16,6 @@ namespace Server.MirObjects
 
             MessageQueue.EnqueueChat(string.Format("{0}: {1}", Name, message));
 
-            if (GMLogin)
-            {
-                if (message == GMPassword)
-                {
-                    IsGM = true;
-                    UpdateGMBuff();
-                    MessageQueue.Enqueue(string.Format("{0} is now a GM", Name));
-                    ReceiveChat(LanguageMgr.Get("YouHaveBeenMadeGM"), ChatType.System);
-                    Envir.RemoveRank(Info);//remove gm chars from ranking to avoid causing bugs in rank list
-                }
-                else
-                {
-                    MessageQueue.Enqueue(string.Format("{0} attempted a GM login", Name));
-                    ReceiveChat(LanguageMgr.Get("LoginPasswordInvalid"), ChatType.System);
-                }
-                GMLogin = false;
-                return;
-            }
-
             if (Info.ChatBanned)
             {
                 if (Info.ChatBanExpiryDate > Envir.Now)

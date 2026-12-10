@@ -1652,6 +1652,7 @@ public enum ServerPacketIds : short
     GainedLegendCoin,
     LoseLegendCoin,
     TrackQuest,
+    GMStatus,
 }
 
 public enum ClientPacketIds : short

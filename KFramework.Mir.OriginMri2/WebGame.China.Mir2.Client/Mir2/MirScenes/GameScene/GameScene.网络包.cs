@@ -726,11 +726,28 @@ namespace Client.MirScenes
                 case (short)ServerPacketIds.GuildTerritoryPage:
                     GuildTerritoryPage((global::Web_Mir2.Shared.Protocol.sc_GuildTerritoryPage)p);
                     break;
+                case (short)ServerPacketIds.GMStatus:
+                    GMStatus((global::Web_Mir2.Shared.Protocol.sc_GMStatus)p);
+                    break;
                 default:
                     base.ProcessPacket(p);
                     break;
             }
         }
 
+        private void GMStatus(global::Web_Mir2.Shared.Protocol.sc_GMStatus p)
+        {
+            IsGM = p.IsGM;
+
+            if (GmButton != null)
+            {
+                GmButton.Visible = IsGM;
+            }
+
+            if (!IsGM && GMDialog != null && GMDialog.Visible)
+            {
+                GMDialog.Hide();
+            }
+        }
     }
 }

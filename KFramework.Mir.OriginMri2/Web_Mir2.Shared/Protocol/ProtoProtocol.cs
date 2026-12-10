@@ -414,6 +414,7 @@ public static class ProtoProtocol
         _server.TryAdd((ushort)ServerPacketIds.SetCompass, () => new P.sc_SetCompass());
         _server.TryAdd((ushort)ServerPacketIds.GuildTerritoryPage, () => new P.sc_GuildTerritoryPage());
         _server.TryAdd((ushort)ServerPacketIds.TrackQuest, () => new P.sc_TrackQuest());
+        _server.TryAdd((ushort)ServerPacketIds.GMStatus, () => new P.sc_GMStatus());
     }
     public static IMessage CreateClientPacket(ushort id) => _client.TryGetValue(id, out var f) ? f() : null;
     public static IMessage CreateServerPacket(ushort id) => _server.TryGetValue(id, out var f) ? f() : null;

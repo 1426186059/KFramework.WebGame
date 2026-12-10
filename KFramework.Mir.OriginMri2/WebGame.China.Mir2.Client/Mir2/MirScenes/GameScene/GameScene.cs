@@ -66,6 +66,9 @@ namespace Client.MirScenes
         public GuildDialog GuildDialog;
         public GuildTerritoryDialog GuildTerritoryDialog;
         public GMDialog GMDialog;
+        // 服务端下发的 GM 身份：非 GM 不显示 GM 按钮，也不允许打开 GM 面板。
+        public bool IsGM;
+        private MirButton GmButton;
 
         public BigMapDialog BigMapDialog;
         public TrustMerchantDialog TrustMerchantDialog;
@@ -232,17 +235,19 @@ namespace Client.MirScenes
             GuildTerritoryDialog = new GuildTerritoryDialog { Parent = this, Visible = false };
             GMDialog = new GMDialog { Parent = this, Visible = false };
             // 左下角 GM 工具按钮：浏览器 WASM 下 Ctrl+G 常被浏览器/系统拦截，提供一个可点击的兜底入口。
-            var gmButton = new MirButton
+            // 只有服务端确认本角色是 GM 后才显示（见 GMStatus 包）。
+            GmButton = new MirButton
             {
                 Parent = this,
                 AutoSize = false, Size = new Size(36, 18),
                 Location = new Point(8, Settings.ScreenHeight - 26),
                 Border = true, BorderColour = CommonColor.Lime,
                 ForeColour = new Color(20, 35, 12),
+                Visible = false,
             };
-            gmButton.Label.Text = "GM";
-            gmButton.Label.ForeColour = CommonColor.White;
-            gmButton.Click += (o, e) => GMDialog.Toggle();
+            GmButton.Label.Text = "GM";
+            GmButton.Label.ForeColour = CommonColor.White;
+            GmButton.Click += (o, e) => GMDialog.Toggle();
             BigMapDialog = new BigMapDialog { Parent = this, Visible = false };
             TrustMerchantDialog = new TrustMerchantDialog { Parent = this, Visible = false };
             TradeDialog = new TradeDialog { Parent = this, Visible = false };

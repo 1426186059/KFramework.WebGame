@@ -11,9 +11,6 @@ namespace Server.MirObjects
 {
     public partial class PlayerObject
     {
-        // 非 GM 误发 GM 命令时只提示一次，避免每条命令都刷一条系统消息。
-        private bool _gmRejectedNotified;
-
         public void GMCommand(string message, List<ChatItem> linkedItems = null)
         {
             message = message.Replace("$pos", Functions.PointToString(CurrentLocation));
@@ -55,48 +52,9 @@ namespace Server.MirObjects
                     82  // wall
                 };
 
-                // 各 case 内部自己判 IsGM，非 GM 时多数命令静默 return；玩家侧看起来就是"点了执行没反应"。
-                // 这里只做诊断：服务端留一条日志，并给玩家一次提示，不改变命令本身的放行规则。
-                if (!IsGM && !Settings.TestServer &&
-                    !string.Equals(parts[0], "LOGIN", StringComparison.OrdinalIgnoreCase))
-                {
-                    MessageQueue.Enqueue(string.Format("[GM] {0} 发送 GM 命令 {1}，但未登录 GM（IsGM=false）", Name, parts[0]));
-                    if (!_gmRejectedNotified)
-                    {
-                        _gmRejectedNotified = true;
-                        ReceiveChat("提示：当前未登录 GM，需要 GM 权限的命令不会生效（GM 面板 LOGIN 行填密码后执行，或聊天输入 @LOGIN 密码）。", ChatType.System);
-                    }
-                }
-
+                // 各 case 内部自己判 IsGM，非 GM 时命令静默 return。
                 switch (parts[0].ToUpper())
                 {
-                    case "LOGIN":
-                        // 两条入口都支持登录 GM：
-                        //   1) GM 面板直接带密码（@LOGIN <密码>）—— 面板 LOGIN 行就是这么发的，原先密码被忽略、永远登不上；
-                        //   2) 经典流程：先发 @LOGIN，再单独在聊天栏发一行密码（见 Chat 里的 GMLogin 分支）。
-                        if (parts.Length >= 2)
-                        {
-                            string pwd = string.Join(" ", parts, 1, parts.Length - 1);
-                            if (pwd == GMPassword)
-                            {
-                                IsGM = true;
-                                UpdateGMBuff();
-                                MessageQueue.Enqueue(string.Format("{0} is now a GM", Name));
-                                ReceiveChat(LanguageMgr.Get("YouHaveBeenMadeGM"), ChatType.System);
-                                Envir.RemoveRank(Info);
-                            }
-                            else
-                            {
-                                MessageQueue.Enqueue(string.Format("{0} attempted a GM login", Name));
-                                ReceiveChat(LanguageMgr.Get("LoginPasswordInvalid"), ChatType.System);
-                            }
-                            return;
-                        }
-
-                        GMLogin = true;
-                        ReceiveChat(LanguageMgr.Get("EnterGmPassword"), ChatType.System);
-                        return;
-
                     case "KILL":
                         if (!IsGM) return;
 
