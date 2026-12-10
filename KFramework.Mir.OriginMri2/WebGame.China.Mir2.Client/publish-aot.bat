@@ -1,27 +1,31 @@
 @echo off
-REM 本文件是 UTF-8 编码：中文注释与输出要靠 65001 代码页显示才不乱码。
-REM 只影响本脚本所在的这个控制台窗口，不改系统全局设置。
 chcp 65001 >nul
-
-REM === AOT 发布：一条命令，省得每次手打那串 -p: 参数 ===
+REM AOT publish helper for this client project.
+REM Keep this file ASCII-only: cmd desyncs its read offset after chcp, and non-ASCII
+REM bytes in REM/echo lines then get executed as commands. Chinese build output from
+REM dotnet still renders correctly because of the 65001 code page above.
 REM
-REM 用法：双击本文件，或在任意目录执行它 —— 脚本会自己切到所在目录，发的是同目录的 csproj。
-REM 工程：WebGame.Mir2.MonoGame.Client（传奇客户端）
+REM Usage: double-click it, or run from any directory (it cds to its own folder).
 REM
-REM 三个属性的含义：
-REM   PublishTrimmed=true      发布时裁剪没用到的代码（减小体积）
-REM   TrimMode=link            裁剪粒度：按程序集链接（比 copy 更彻底）
-REM   RunAOTCompilation=true   跑 AOT 编译（启动/运行更快，代价是构建慢很多）
-REM 注：本工程 csproj 里已经写了 RunAOTCompilation，这里再传一次是无害的冗余 ——
-REM     留着是为了让这条命令单独看也自解释。
+REM Properties passed on purpose:
+REM   PublishTrimmed=true     trim unused code (smaller output)
+REM   TrimMode=link           trim per linked assembly (more aggressive than copy)
+REM   RunAOTCompilation=true  ahead-of-time compile (faster startup, much slower build)
+REM The csproj already sets RunAOTCompilation, passing it again is a harmless no-op.
 REM
-REM TS 引擎层（jsengine）不用手工准备：csproj 的 BuildTypeScript 会按 Release 自动跑
-REM npm run build:release（terser 压缩 + 剥离 console.*），再由 SyncJsEngine 同步到 wwwroot。
+REM The TS engine (jsengine) needs no manual step: the csproj BuildTypeScript target runs
+REM npm run build:release for Release and SyncJsEngine copies the result into wwwroot.
 
 setlocal
 cd /d "%~dp0"
 
-set "CSPROJ=WebGame.Mir2.MonoGame.Client.csproj"
+set "CSPROJ=WebGame.China.Mir2.Client.csproj"
+
+if not exist "%CSPROJ%" (
+    echo [ERROR] project file not found: %~dp0%CSPROJ%
+    pause
+    exit /b 1
+)
 
 echo.
 echo === Publish AOT : %CSPROJ%  (Configuration=Release) ===
