@@ -2,7 +2,7 @@ namespace Client.MirGraphics
 {
     /// <summary>
     /// 经典 .Lib 库登记处。经典 .Lib 图集已从资源包移除、InitializeAsync 不再发请求，
-    /// 这里仅保留仍被绘制代码按索引引用的库对象（返回空图/品红占位），不再有任何加载逻辑。
+    /// 这里仅保留仍被绘制代码按索引引用的库对象（绘制一律不显示，只在缺图时记日志），不再有任何加载逻辑。
     /// </summary>
     public static class Libraries
     {

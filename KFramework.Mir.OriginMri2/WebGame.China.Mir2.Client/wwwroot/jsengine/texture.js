@@ -3,7 +3,7 @@ import { sharedBytesOf } from './custom_data_byte_cache.js';
 import { assert } from './cusotm_func.js';
 import { getBitmapDecodeFlags, getImageDecodeMethod } from './JSEngineSetting.js';
 import { callWorker } from './JSEngineWorker.js';
-import { mimeFromBytes } from './texture_codec.js';
+import { mimeFromBytes, bitmapOptions } from './texture_codec.js';
 // 取图像源字节：优先【零拷贝】拿共享托管内存的视图；拿不到才退回 slice() 拷一份。
 // 注意：视图只用于主线程读取并复制成独立 ArrayBuffer 传给 Worker；绝不 transfer 共享的 WASM 内存。
 function sourceBytes(view) {
@@ -51,13 +51,19 @@ async function decodeViaImgElement(owned) {
 // 把字节复制成独立 ArrayBuffer 并 transfer 给 Worker（共享的 WASM 内存不可 transfer）。
 // 解码方案从 JSEngineSetting.ts 全局读取，随请求一并传递：
 //   0 = createImageBitmap（Worker 任务）；1 = <img> 标签（主线程，Worker 无 DOM）。
+// MIME 与 ImageBitmapOptions 也在主线程算好一起传：Worker realm 拿不到页面 import map，
+// 不能静态 import texture_codec.js，所以选项一律由主线程备好（texture_codec.ts 仍是唯一实现）。
 function dispatchDecode(raw) {
     const owned = new Uint8Array(raw.byteLength);
     owned.set(raw);
     if (getImageDecodeMethod() !== 0) {
         return decodeViaImgElement(owned);
     }
-    return callWorker('decodeTexture', { buffer: owned.buffer, flags: getBitmapDecodeFlags() }, [owned.buffer]);
+    return callWorker('decodeTexture', {
+        buffer: owned.buffer,
+        mime: mimeFromBytes(owned),
+        options: bitmapOptions(getBitmapDecodeFlags()),
+    }, [owned.buffer]);
 }
 // 纹理解码：借浏览器原生解码器把图像字节（PNG / WebP / JPG 等）解码为 RGBA8。
 // C# 侧接口不变，字节经 MemoryView 跨界后复制成独立 ArrayBuffer。

@@ -33,8 +33,6 @@ namespace Client.MirObjects
         /// <summary>非零 = NPCInfo.Image 是原始传奇 model 号，走 Mir2OriginObjectLibrary 的独立图集。</summary>
         private int _originModel;
 
-        /// <summary>经典兜底诊断去重：每个 origin model 只打一次日志，定位“名字在、精灵没有”的根因。</summary>
-        private static readonly System.Collections.Generic.Dictionary<int, int> _npcFallbackLogged = new();
         /// <summary>1827/1910 绘制诊断去重：CDN 资源确认存在，记录实际绘制屏幕矩形与脚点，确认是否被推到屏幕外。</summary>
         private static readonly System.Collections.Generic.Dictionary<int, int> _npcDrawDiag = new();
 
@@ -392,23 +390,8 @@ namespace Client.MirObjects
                 DrawLocationMarker(DrawLocation);
             }
 
-            // origin 没画出来时回落 .Lib 经典图集，保证 NPC 始终可见。
-            // 不再用 IsPending 卡门：origin 请求若挂起（既不 404 也不完成）会永久挡住兜底而整只不显示；
-            // 直接“origin 没画就落经典”，origin 真正就绪的那一帧 drawnByCdn 会先置 true 跳过此处（仅加载期可能短暂闪一下）。
-            if (!drawnByCdn && BodyLibrary != null)
-            {
-                if (!_npcFallbackLogged.ContainsKey(_originModel))
-                {
-                    _npcFallbackLogged[_originModel] = 1;
-                    bool missing = Mir2OriginObjectLibrary.IsMissing(Mir2ObjectKind.NPC, _originModel, action, dir)
-                                || Mir2OriginObjectLibrary.IsMissing(Mir2ObjectKind.NPC, _originModel, Mir2OriginObjectLibrary.ActionStand, dir);
-                    bool pending = Mir2OriginObjectLibrary.IsPending(Mir2ObjectKind.NPC, _originModel, action, dir)
-                                || Mir2OriginObjectLibrary.IsPending(Mir2ObjectKind.NPC, _originModel, Mir2OriginObjectLibrary.ActionStand, dir);
-                    CMain.SaveError($"[NPC兜底] 名={Name} model={_originModel} Image={Image} NPCsLen={Libraries.NPCs.Length} 落Flags={Image >= Libraries.NPCs.Length} missing={missing} pending={pending} DrawFrame={DrawFrame}");
-                }
-                BodyLibrary.Draw(DrawFrame, DrawLocation, DrawColour, false);
-                drawnByCdn = true;
-            }
+            // origin 未就绪/缺失时什么都不画：原「回落经典 .Lib 图集」会画出 32×32 品红占位块（经典图集已移除），
+            // origin 真正就绪的那一帧自然出现；未就绪期间名字/命中框保持为空即可。
 
             // 原始传奇头顶任务特效（effect 499 / model 10102）：完成待交时循环播放，
             // 锚点对齐 NPC 脚底并向上抬到名字上方；DrawAnchored 用 model 自身 stand(315,266) 定位。

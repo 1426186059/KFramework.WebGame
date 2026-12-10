@@ -5,14 +5,15 @@ namespace Client.MirGraphics
     /// <summary>
     /// 经典 .Lib 图库占位类。经典 .Lib 资源已从资源包移除，资源全面改用原始传奇 CDN
     /// （Mir2OriginResource / Mir2AtlasLibrary）。本类不再加载/解析任何 .Lib 字节，
-    /// 所有绘制调用统一走 DrawMissing 品红兜底，便于定位尚未迁移的资源。
+    /// 所有绘制调用统一走 DrawMissing：只登记缺图日志，不在屏幕上画任何占位块。
     /// 保留字段和方法签名仅为兼容现存绘制调用点。
     /// </summary>
     public sealed class MLibrary
     {
         private readonly string _fileName;
 
-        // 缺资源兜底：画 KDefaultRes 默认贴图（品红方块），一眼定位缺失资源。
+        // 缺图兜底：按需求「没加载出来就什么都不显示」——不画任何占位块，只在首次遇到该 index 时记一条错误日志，
+        // 缺失仍然可定位（不用靠屏幕上的色块）。
         private static readonly HashSet<string> _missingLogged = new HashSet<string>();
 
         private void DrawMissing(int index, Point point)
@@ -30,13 +31,9 @@ namespace Client.MirGraphics
             if (destRect.X >= Settings.ScreenWidth || destRect.Y >= Settings.ScreenHeight ||
                 destRect.Right < 0 || destRect.Bottom < 0) return;
 
-            Color magenta = CommonColor.FromArgb(255, 255, 0, 255);
-            DXManager.Draw(KFramework.MonoGameExtend.KDefaultRes.DefaultTexture2D,
-                           new Rectangle(0, 0, 1, 1), destRect, magenta);
-
             string key = _fileName + ":" + index;
             if (_missingLogged.Add(key))
-                KFramework.MonoGame.PrintTool.LogError("[缺图兜底] " + key + " -> KDefaultRes 默认图（品红块）");
+                KFramework.MonoGame.PrintTool.LogError("[缺图] " + key + "：经典 .Lib 已停用，该绘制点直接留空");
         }
 
         public MLibrary(string filename)
@@ -56,7 +53,7 @@ namespace Client.MirGraphics
         public Size GetTrueSize(int index) => Size.Empty;
         public bool VisiblePixel(int index, Point point, bool accuate) => false;
 
-        // 以下绘制重载全部只做品红兜底，保持与调用方的签名兼容。
+        // 以下绘制重载全部只做缺图登记（不画占位块），保持与调用方的签名兼容。
         public void Draw(int index, int x, int y)
         {
             if (x >= Settings.ScreenWidth || y >= Settings.ScreenHeight) return;
