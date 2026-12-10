@@ -336,7 +336,9 @@ namespace Client.MirScenes.Dialogs
                 var box = new MirTextBox
                 {
                     Border = true, BorderColour = CommonColor.Lime,
-                    Location = new Point(350, i * RowH + 2), Size = new Size(210, 20), MaxLength = 200,
+                    // 宽度从 350+210(=560) 收到 350+180(=530)，与右侧「执行」按钮(566 起)留出 36px 间隔，
+                    // 保证鼠标落在按钮上时不可能同时命中参数框。
+                    Location = new Point(350, i * RowH + 2), Size = new Size(180, 20), MaxLength = 200,
                 };
                 var btn = new MirButton
                 {
@@ -347,6 +349,13 @@ namespace Client.MirScenes.Dialogs
                 btn.Label.Text = "执行";
                 btn.Label.ForeColour = CommonColor.White;
                 btn.Click += (o, e) => SendGMCommand(cmd, box.Text);
+
+                // 悬停/按下反馈：这些按钮用的是纯色默认纹理，没有 HoverIndex/PressedIndex 帧，
+                // 之前鼠标落上去毫无视觉变化，分不清「没点到」还是「点了没反应」。这里直接改底色。
+                btn.MouseEnter += (o, e) => { btn.ForeColour = ItemRowHover; btn.Redraw(); };
+                btn.MouseLeave += (o, e) => { btn.ForeColour = ButtonFill; btn.Redraw(); };
+                btn.MouseDown += (o, e) => { btn.ForeColour = TabActive; btn.Redraw(); };
+                btn.MouseUp += (o, e) => { btn.ForeColour = ItemRowHover; btn.Redraw(); };
 
                 // 回车只吞掉（避免冒泡到全局快捷键），绝不发命令。
                 // GM 命令一律只能由「执行」按钮的 Click 触发。
