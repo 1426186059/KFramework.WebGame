@@ -161,11 +161,107 @@ namespace Server.MirEnvir
         }
 
         /// <summary>
-        /// 直接读原始传奇 1config.item：col33=1（获得时自动使用，JS: sendReqUseItem）+
-        /// col22=使用参数 "物品id#数量"（可 ; 分段），如小飞鞋礼盒 8335 的 "8015#100"。
-        /// 只返回服务端物品表里确实存在的物品奖励；4=经验/1=金币等虚拟 id 由其它系统处理，这里跳过。
+        /// 原始传奇「使用物品获得奖励」的固定奖励表（物品 id → 奖励物品 id/数量）。
+        /// 内容来自原先 Envir/SystemScripts/00Default/UseItems.txt 的 [@_UseItem(物品id)] 段（其中的 GIVEITEM 行），
+        /// 这些药包在 1config.item 里只有描述文本（col42「使用后获得6瓶…」），col22 没有奖励参数，
+        /// 所以奖励只能在代码里维护。脚本已删除，发奖统一由 TryGetOriginAutoUseRewards 处理。
         /// </summary>
-        public bool TryGetOriginAutoUseRewards(int itemIndex, out List<(int ItemIndex, int Count)> rewards)
+        private static readonly Dictionary<int, (int ItemIndex, int Count)[]> OriginUseItemFixedRewards = new Dictionary<int, (int, int)[]>
+        {
+            // 超级金创药(包) → 强效金创药 x6
+            [4645] = new[] { (4636, 6) },
+            // 超级魔法药(包) → 强效魔法药 x6
+            [4646] = new[] { (4637, 6) },
+            // 特效金创药(包) → 特效金创药 x6
+            [4647] = new[] { (4638, 6) },
+            // 特效魔法药(包) → 特效魔法药 x6
+            [4648] = new[] { (4639, 6) },
+            // 终极金创药(包) → 终极金创药 x6
+            [4649] = new[] { (4640, 6) },
+            // 终极魔法药(包) → 终极魔法药 x6
+            [4650] = new[] { (4641, 6) },
+            // 巅峰魔法药(包) → 巅峰魔法药 x6
+            [4682] = new[] { (4680, 6) },
+            // 极限魔法药(包) → 极限魔法药 x6
+            [4683] = new[] { (4681, 6) },
+            // 无极魔法药(包) → 无极魔法药 x6
+            [4685] = new[] { (4684, 6) },
+            // 巅峰金创药(包) → 巅峰金创药 x6
+            [4688] = new[] { (4686, 6) },
+            // 极限金创药(包) → 极限金创药 x6
+            [4689] = new[] { (4687, 6) },
+            // 无极金创药(包) → 无极金创药 x6
+            [4691] = new[] { (4690, 6) },
+            // 金创药(小)包 → 金创药(小量) x6
+            [8195] = new[] { (8100, 6) },
+            // 魔法药(小)包 → 魔法药(小量) x6
+            [8196] = new[] { (8101, 6) },
+            // 金创药(中)包 → 金创药(中量) x6
+            [8197] = new[] { (8127, 6) },
+            // 魔法药(中)包 → 魔法药(中量) x6
+            [8198] = new[] { (8128, 6) },
+        };
+
+        /// <summary>
+        /// 原始传奇「使用物品获得奖励」统一入口（右键使用物品时调用），奖励按以下顺序取：
+        /// ① 1config.item col33=1（获得时自动使用，JS: sendReqUseItem）+ col22="物品id#数量"（可 ; 分段），
+        ///    如小飞鞋礼盒 8335 的 "8015#100"、魄晶石（5个）1611 的 "611#5"；
+        ///    只返回服务端物品表里确实存在的物品奖励，4=经验/1=金币等虚拟 id 由其它系统处理，这里跳过。
+        /// ② 1 阶疗伤石 8420：1config 只写了「使用后可获得本职业的1阶疗伤石」，没有奖励参数，按职业发对应石头。
+        /// ③ 老药包：1config 只有描述文本，奖励写在 OriginUseItemFixedRewards（原 UseItems.txt 脚本内容）。
+        /// </summary>
+        public bool TryGetOriginAutoUseRewards(int itemIndex, MirClass playerClass, out List<(int ItemIndex, int Count)> rewards)
+        {
+            rewards = new List<(int, int)>();
+
+            if (TryGetOriginConfigRewards(itemIndex, out List<(int ItemIndex, int Count)> configRewards))
+            {
+                rewards.AddRange(configRewards);
+                return true;
+            }
+
+            if (itemIndex == 8420)
+            {
+                int stoneIndex = playerClass switch
+                {
+                    MirClass.Warrior => 1405011,
+                    MirClass.Wizard => 1405012,
+                    MirClass.Taoist => 1405013,
+                    _ => throw new InvalidOperationException($"[使用物品] 角色职业 {playerClass} 没有对应的 1 阶疗伤石")
+                };
+
+                rewards.Add((stoneIndex, 1));
+                return true;
+            }
+
+            if (OriginUseItemFixedRewards.TryGetValue(itemIndex, out (int ItemIndex, int Count)[] fixedRewards))
+            {
+                rewards.AddRange(fixedRewards);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 商店购买时「购买后自动使用」的物品展开（原始传奇 JS 里只有 col33=1 的物品会在获得时自动使用）。
+        /// 这里只认 1config 的 col33+col22，不查 OriginUseItemFixedRewards：
+        /// 药包这类礼包购买后应当正常进背包，由玩家右键使用，而不是买一个当场拆开。
+        /// </summary>
+        public bool TryGetOriginAutoPurchaseRewards(int itemIndex, out List<(int ItemIndex, int Count)> rewards)
+        {
+            rewards = new List<(int, int)>();
+            if (!TryGetOriginConfigRewards(itemIndex, out List<(int ItemIndex, int Count)> configRewards))
+            {
+                return false;
+            }
+
+            rewards.AddRange(configRewards);
+            return true;
+        }
+
+        /// <summary>按 1config.item 的 col33（获得时自动使用）+ col22（"物品id#数量"，可 ; 分段）解析奖励物品。</summary>
+        private bool TryGetOriginConfigRewards(int itemIndex, out List<(int ItemIndex, int Count)> rewards)
         {
             rewards = new List<(int, int)>();
             OriginMir2Config1 cfg1 = OriginConfig1;

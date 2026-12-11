@@ -1633,51 +1633,9 @@ namespace Server.MirObjects
                 return;
             }
 
-            // 「1阶疗伤石」(8420)：描述是「使用后可获得本职业的1阶疗伤石」，1config 没有可用的
-            // 「按职业发对应变体」奖励列，只能按物品 id + 职业映射到 1405011/1405012/1405013。
-            if (item.Info.Index == 8420)
-            {
-                int stoneIndex = Class switch
-                {
-                    MirClass.Warrior => 1405011,
-                    MirClass.Wizard => 1405012,
-                    MirClass.Taoist => 1405013,
-                    _ => throw new InvalidOperationException($"[使用物品] 角色职业 {Class} 没有对应的 1 阶疗伤石")
-                };
-
-                ItemInfoRunItem stoneInfo = Envir.GetItemInfo(stoneIndex);
-                if (stoneInfo == null)
-                {
-                    throw new InvalidOperationException($"[使用物品] 1 阶疗伤石 {stoneIndex} 不在物品表中");
-                }
-
-                UserItem stoneItem = Envir.CreateFreshItem(stoneInfo);
-                if (!CanGainItem(stoneItem))
-                {
-                    ReceiveChat("背包空间不足，无法获得疗伤石。", ChatType.System);
-                    Enqueue(p);
-                    return;
-                }
-
-                AddItem(stoneItem);
-
-                if (item.Count > 1)
-                {
-                    item.Count--;
-                }
-                else
-                {
-                    Info.Inventory[index] = null;
-                }
-                Report.ItemChanged(item, 1, 1);
-
-                p.Success = true;
-                Enqueue(p);
-                return;
-            }
-
-            // 直接读原始传奇 1config.item：col33=1（获得时自动使用）+ col22="物品id#数量"，右键使用即展开。
-            if (Envir.TryGetOriginAutoUseRewards(item.Info.Index, out List<(int ItemIndex, int Count)> originRewards))
+            // 原始传奇「使用物品获得奖励」统一走 Envir.TryGetOriginAutoUseRewards：礼盒按 1config col33+col22 发奖，
+            // 老药包按固定表（原 UseItems.txt 脚本内容）发奖，1 阶疗伤石按职业发对应石头。
+            if (Envir.TryGetOriginAutoUseRewards(item.Info.Index, Class, out List<(int ItemIndex, int Count)> originRewards))
             {
                 List<UserItem> rewardItems = new List<UserItem>();
                 foreach ((int rewardId, int rewardCount) in originRewards)
@@ -1688,9 +1646,18 @@ namespace Server.MirObjects
                         throw new InvalidOperationException($"[使用物品] 礼盒 {item.Info.Index} 的奖励物品 {rewardId} 不在物品表中");
                     }
 
-                    UserItem rewardItem = Envir.CreateFreshItem(rewardInfo);
-                    rewardItem.Count = (ushort)Math.Min(item.Count * rewardCount, ushort.MaxValue);
-                    rewardItems.Add(rewardItem);
+                    // 奖励数量按物品堆叠上限拆成多个 UserItem：药包类奖励的药水 StackSize=1，
+                    // 6 瓶必须占 6 格，与原来脚本 GIVEITEM 循环 6 次的效果一致。
+                    int remain = (int)Math.Min((long)item.Count * rewardCount, ushort.MaxValue);
+                    int stackSize = Math.Max(1, (int)rewardInfo.StackSize);
+                    while (remain > 0)
+                    {
+                        int take = Math.Min(remain, stackSize);
+                        UserItem rewardItem = Envir.CreateFreshItem(rewardInfo);
+                        rewardItem.Count = (ushort)take;
+                        rewardItems.Add(rewardItem);
+                        remain -= take;
+                    }
                 }
                 foreach (UserItem rewardItem in rewardItems)
                 {

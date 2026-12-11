@@ -1,5 +1,4 @@
 #INSERT [SystemScripts\00Default\Login.txt] @Main
-#INSERT [SystemScripts\00Default\UseItems.txt] @Main
 #INSERT [SystemScripts\00Default\CustomCommands.txt] @Main
 #INSERT [SystemScripts\00Default\OnAcceptQuests.txt] @Main
 #INSERT [SystemScripts\00Default\LevelUp.txt] @Main
