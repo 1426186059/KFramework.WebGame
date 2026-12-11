@@ -86,6 +86,7 @@ namespace Client.MirScenes.Dialogs
             "GIVEPEARLS|给元宝 [角色] [数量]",
             "GIVECREDIT|给积分 [角色] [数量]",
             "GIVESKILL|给技能 [角色] [技能] [等级]",
+            "FULLSKILL|技能满级 [角色]",
             "FIND|查找 [角色]",
             "LEAVEGUILD|离开行会 [角色]",
             "CREATEGUILD|创建行会 [行会名]",
