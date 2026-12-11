@@ -22,7 +22,8 @@ namespace Client.MirObjects
         private int _action;
         private int _direction;   // 逻辑朝向（front 前移、镜像判断用）
         private int _loadDir;     // 该模型 modelInfo.totaldir 映射后的取图方向（5 向模型 5/6/7 → 3/2/1）
-        private bool _flip;       // 5 向模型左半边用镜像真帧，绘制时水平翻转
+        private int _drawDir;     // 实际优先绘制的真帧方向（5 向模型左半边绘制时 = 8 - _loadDir）
+        private bool _flip;       // 5 向模型左半边：真帧已就绪时用 8-loadDir 真帧，未就绪才按 loadDir 镜像翻转
         private int _intval;
         private bool _addBlend;
         private int _xOffset;     // skillEffects.x：相对目标/施法者的屏幕 X 像素偏移
@@ -79,18 +80,32 @@ namespace Client.MirObjects
             // 比原版 75ms/帧 快 5 倍，刀光一闪而过。modelInfo 查不到时才回落 effect.intval。
             //
             // 方向映射/帧数/帧间隔统一走 Mir2OriginObjectLibrary.TryGetAnimInfo（与玩家/怪物同一出口，
-            // 见其注释）：刀光模型(11001/11002/11003/11006) 在 2config.modelInfo 里 totaldir=5，
-            // 原始传奇 JS 的 getDir 对 5/6/7 一律回落到 3/2/1 并 turn=-1 水平翻转；CDN 上虽然也有
-            // 5/6/7 图集，但原版从不加载，且实测与镜像不是同一姿态（朝左挥刀刀光会偏约 10°），
-            // 所以绘制时必须传 preferEightDirFrame:false 强制镜像。
+            // 见其注释）：刀光模型(11001/11002/11003/11006) 在 2config.modelInfo 里 totaldir=5。
+            //
+            // 原版 AnimationPlayerDataSet.getDataAndTurn(action, dir) 的真实规则（main10.25487.1.min.js）：
+            //   ① 该方向图集已加载（_actions[action][dir] 存在）→ turn=1，直接用 CDN 上的真帧；
+            //   ② 未加载 → totaldir==5 && dir>=5 时 turn=-1，取 EIGHT_MIRROR_DIRS[dir](5→3/6→2/7→1) 水平翻转；
+            //   ③ totaldir==1 → dir 折叠到 NONE(4)；totaldir==2 同理镜像。
+            // 即原版是「有真帧就用真帧，没加载过才临时镜像」，并不是「从不使用 5/6/7」。
+            // 因此这里与玩家/怪物保持同一口径（DrawAnchored 默认真帧优先），玩家身体朝左时是 6 向真帧，
+            // 刀光也用 6 向真帧，两者姿势一致；强制镜像反而会与身体差约 10°，表现为"刀光偏左/歪"。
             Mir2OriginObjectLibrary.TryGetAnimInfo(_model, _action, _direction,
                                                    out _, out int interval, out _loadDir, out _flip, fallbackTotalDir: 8);
             _intval = interval > 0 ? interval : (effect.intval > 0 ? effect.intval : 50);
             _addBlend = effect.blendmode == "add";
             _scale = scale > 0 ? scale : 1f;
 
-            Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _model, _action, _loadDir,
+            // 预取"真正要画的方向"：5 向模型左半边绘制时会改用 8-loadDir 的真帧，先把真帧请求掉，
+            // 首帧就不会因为只请求了镜像方向而空白；镜像方向同时请求，作为真帧缺失时的后备。
+            int drawDir = _flip ? 8 - _loadDir : _loadDir;
+            _drawDir = drawDir;
+            Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _model, _action, drawDir,
                                             EResLoadPriority.Visible);
+            if (_flip)
+            {
+                Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _model, _action, _loadDir,
+                                                EResLoadPriority.Visible);
+            }
         }
 
         public override void Process()
@@ -98,7 +113,10 @@ namespace Client.MirObjects
             if (_model <= 0) { Remove(); return; }
             if (CMain.Time < NextFrame) return;
 
-            if (!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _model, _action, _loadDir, out int count) || count <= 0)
+            // 帧数按"实际绘制的图集"取（左半边优先真帧 _drawDir），真帧未就绪时回落镜像方向，
+            // 否则会按镜像图集的帧数推进、而绘制用真帧，两边帧数不一致时会出现跳帧/卡帧。
+            if ((!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _model, _action, _drawDir, out int count) || count <= 0)
+                && (!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _model, _action, _loadDir, out count) || count <= 0))
             {
                 NextFrame = CMain.Time + 100;   // 资源尚未就绪，稍后重试
                 return;
@@ -170,10 +188,7 @@ namespace Client.MirObjects
                 Mir2ObjectKind.Monster, _model, _action, _loadDir, CurrentFrame,
                 screenX, screenY, CommonColor.White,
                 effects: _flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None, scale: _scale,
-                blend: _addBlend ? MirBlend.Additive : MirBlend.Normal,
-                // 刀光必须走原版 getDir 的镜像路径（5/6/7 → 3/2/1 + 水平翻转），不能改用 CDN 上的
-                // 5/6/7 真帧图集：原版从不加载它们，且实测这些真帧与镜像不是同一姿态，朝左挥刀会偏约 10°。
-                preferEightDirFrame: false);
+                blend: _addBlend ? MirBlend.Additive : MirBlend.Normal);
 
             if (DebugDrawAnchor) DrawAnchorMark(screenX, screenY, new KFramework.MonoGame.Color(255, 60, 60));
         }

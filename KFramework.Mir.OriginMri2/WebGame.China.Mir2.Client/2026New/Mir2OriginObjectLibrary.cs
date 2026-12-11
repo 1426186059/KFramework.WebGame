@@ -650,11 +650,11 @@ public static class Mir2OriginObjectLibrary
     /// </summary>
     /// <param name="preferEightDirFrame">翻面时是否优先改用 5/6/7 真帧图集。</param>
     /// <remarks>
-    /// 玩家/怪物/装备部件传 true（默认）：这些模型的 5/6/7 真帧与镜像姿势差别大，换向时直接取真帧更稳。
-    /// 技能刀光（OriginEffect）必须传 false：原始传奇 JS 的 getDir 对 totaldir=5 的模型【一律】用
-    /// EIGHT_MIRROR_DIRS 镜像(5→3/6→2/7→1) + turn=-1 水平翻转，从不加载 CDN 上那几个 5/6/7 图集
-    /// （它们在原版里是没人用的多余导出）。实测 11002/11006 的 5/6/7 真帧与镜像并非同一姿态，
-    /// 朝左挥刀（尤其 dir6/烈火）刀光弧心会偏离正面约 10°，看起来像"刀光歪了"。
+    /// 原版 AnimationPlayerDataSet.getDataAndTurn(action, dir) 的真实规则（main10.25487.1.min.js）：
+    /// 该方向图集已加载 → turn=1 直接用 CDN 真帧；未加载 → totaldir==5 && dir>=5 时 turn=-1 取镜像
+    /// (5→3/6→2/7→1) 水平翻转。所以"真帧优先"才是原版稳定状态，镜像只是资源未就绪时的回落。
+    /// 玩家/怪物/技能刀光必须用同一口径（都传 true），否则身体用 6 向真帧、刀光用 2 向镜像，
+    /// 两者姿势差约 10°，会表现为"朝左挥刀时刀光偏左/发歪"。
     /// </remarks>
     public static bool DrawAnchored(Mir2ObjectKind kind, int id, int action, int direction, int frameIndex,
                                     int screenX, int screenY, KFramework.MonoGame.Color? colour = null,
@@ -663,9 +663,8 @@ public static class Mir2OriginObjectLibrary
                                     MirBlend? blend = null, float rotation = 0f,
                                     bool preferEightDirFrame = true)
     {
-        // 与 24 小时前一致：8 方向精灵，逻辑方向 5/6/7 用镜像方向(8-direction)的真帧回落（经典做法），
-        // 若该 8 向真帧就绪则直接用、不翻面；否则保持翻面。
-        // preferEightDirFrame=false 时强制走镜像（技能刀光必须与原版 getDir 一致）。
+        // 原版 getDataAndTurn：该方向真帧已就绪就直接用、不翻面；未就绪时先用镜像，加载完成后再切真帧。
+        // preferEightDirFrame=false 时强制保持镜像（仅特殊情况使用，正常一律用默认 true）。
         int loadDir = direction;
         bool flip = (effects & SpriteEffects.FlipHorizontally) != 0;
         if (flip && preferEightDirFrame)
@@ -674,10 +673,16 @@ public static class Mir2OriginObjectLibrary
             var key8 = CacheKey(id, action, rawDir);
             bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
                         && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
-            if (has8 || !_missingSheet.IsMissing(key8))
+            if (has8)
             {
                 loadDir = rawDir;
                 flip = false;
+            }
+            else if (!_missingSheet.IsMissing(key8))
+            {
+                // 原版 getDataAndTurn：该方向还没加载时先用镜像播放，同时后台加载真帧；
+                // 加载完成后下一帧再切真帧，既不空白也不跳变。
+                Request(kind, id, action, rawDir, EResLoadPriority.Visible);
             }
         }
         var drawEffects = flip ? effects : (effects & ~SpriteEffects.FlipHorizontally);
@@ -768,7 +773,7 @@ public static class Mir2OriginObjectLibrary
             var key8 = CacheKey(model, action, rawDir);
             bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
                         && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
-            if (has8 || !_missingSheet.IsMissing(key8)) { loadDir = rawDir; flip = false; }
+            if (has8) { loadDir = rawDir; flip = false; }
         }
         var key = CacheKey(model, action, loadDir);
         if (_missingSheet.IsMissing(key)) return false;
@@ -884,7 +889,7 @@ public static class Mir2OriginObjectLibrary
         rect = default(Rectangle);
         if (kind == Mir2ObjectKind.Item) return false;
 
-        // 与 DrawAnchored 完全一致（含 24 小时前的 rawDir 方向解析）：8 向真帧优先、否则镜像回落。
+        // 与 DrawAnchored 完全一致：真帧已就绪才用真帧，未就绪时按镜像算（正好与当前绘制一致）。
         int loadDir = direction;
         bool flip = mirror;
         if (flip)
@@ -894,7 +899,6 @@ public static class Mir2OriginObjectLibrary
             bool has8 = _sheets.TryGetValue(key8, out var s8) && s8 != null && s8.IsCompletedSuccessfully
                         && s8.Result != null && s8.Result.Frames != null && s8.Result.Frames.Count > 0;
             if (has8) { loadDir = rawDir; flip = false; }
-            else if (!_missingSheet.IsMissing(key8)) { loadDir = rawDir; flip = false; }
         }
 
         var key = CacheKey(id, action, loadDir);
