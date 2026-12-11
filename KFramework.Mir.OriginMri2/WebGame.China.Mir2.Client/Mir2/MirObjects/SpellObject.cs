@@ -18,7 +18,10 @@ namespace Client.MirObjects
 
         public Spell Spell;
         public Point AnimationOffset = new(0, 0);
-        public int FrameCount, FrameInterval, FrameIndex;
+        public int FrameCount;
+        // 法术对象有自己的一套单次动画时间线（由 FrameCount 驱动，不走 FrameSet/图集帧表），
+        // 与 MapObject 的统一动画口径（ActionFrameCount / ApplyAtlasFrameInterval）无关，故显式遮蔽。
+        public new int FrameInterval, FrameIndex;
         public bool Repeat, Ended;
 
         // 安全区边沿光柱：原始传奇 initSafeZone 对 safeArea 每格 addEffect(261)=model 11081。

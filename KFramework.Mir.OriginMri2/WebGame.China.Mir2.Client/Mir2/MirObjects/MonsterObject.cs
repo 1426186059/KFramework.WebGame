@@ -52,6 +52,9 @@ namespace Client.MirObjects
         /// <summary>暴露给调试日志：本怪走 CDN 独立图集时的页游 model 号（服务器 MonsterInfo.Image）。</summary>
         public int OriginModel => _originModel;
 
+        /// <summary>统一动画口径的模型来源（基类 ActionFrameCount / ApplyAtlasFrameInterval 使用）。</summary>
+        protected override int AnimOriginModel => _originModel;
+
         /// <summary>
         /// 是否要补画独立椭圆阴影（当前只有鸡 model 4160）。由 MapControl 在实体绘制之前统一画一遍：
         /// 逐只画会与身体纹理交替，每只鸡都要切段/draw call；同纹理集中画则整层只占一段。
@@ -64,8 +67,6 @@ namespace Client.MirObjects
         public bool Skeleton;
 
         public FrameSet Frames = new FrameSet();
-        public Frame Frame;
-        public int FrameIndex, FrameInterval, EffectFrameIndex;
 
         public uint TargetID;
         public Point TargetPoint;
@@ -671,9 +672,7 @@ namespace Client.MirObjects
 
                 if (Frame == null) return false;
 
-                FrameInterval = Frame.Interval;
-                if (_originModel > 0 && Mir2OriginObjectLibrary.TryGetInterval(_originModel, Mir2OriginObjectLibrary.MapAction(CurrentAction), out int oiv) && oiv > 0)
-                    FrameInterval = oiv;
+                ApplyAtlasFrameInterval();
 
                 if ((CurrentAction == MirAction.Dead || CurrentAction == MirAction.Skeleton) && Frame.Count > 0)
                     FrameIndex = Frame.Count - 1;
@@ -797,11 +796,7 @@ namespace Client.MirObjects
 
                 if (Frame == null) return false;
 
-                FrameInterval = Frame.Interval;
-                // 跟随原始传奇：用该怪物模型该动作的 intval（逐模型逐动作每帧毫秒）覆盖帧间隔；
-                // 非 origin 怪物/缺失动作时回落 Frame.Interval。
-                if (_originModel > 0 && Mir2OriginObjectLibrary.TryGetInterval(_originModel, Mir2OriginObjectLibrary.MapAction(CurrentAction), out int oiv) && oiv > 0)
-                    FrameInterval = oiv;
+                ApplyAtlasFrameInterval();
 
                 // 尸体(Dead)与死亡动画共用同一张图集(action=10)，倒地姿势就是死亡动画的最后一帧；
                 // SetAction 把 FrameIndex 重置为 0 会画到第 0 帧(刚倒下/站立起始)，故尸体态强制停在最后一帧。
@@ -1279,24 +1274,24 @@ namespace Client.MirObjects
         {
             if (_originModel <= 0) return;
             int action = Mir2OriginObjectLibrary.MapAction(CurrentAction);
-            int dir = Mir2OriginObjectLibrary.GetDir(Mir2OriginObjectLibrary.DefaultTotalDir, (int)Direction);
-            // 实际绘制方向：逻辑方向 5/6/7 在 DrawAnchored 内会改写为真实 8 向 rawDir=8-dir（见其 flip 分支），
-            // 取帧数必须与实际绘制方向一致，否则与 drawn 帧数不一致→死亡末帧空白/提前截断（表现为闪/颤抖）。
-            int drawDir = (int)Direction >= 5 ? (8 - dir) : dir;
-
-            // 图集就绪：用真实帧数 + intval 合成 Frame（频率/帧数正确）。
-            if (Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _originModel, action, drawDir, out int count) && count > 0)
+            // 统一动画口径：帧数 + 逐帧毫秒一次取齐（2config.modelInfo 的 totaldir/intval + 该方向图集真实帧数），
+            // 与 Draw/DrawAnchored 用同一套方向映射，不再单独算 drawDir。
+            if (TryGetOriginAnim(out int count, out int interval, out _, out _) && count > 0)
             {
-                int interval = (Mir2OriginObjectLibrary.TryGetInterval(_originModel, action, out int iv) && iv > 0) ? iv : 120;
-                Frame = new Frame(0, count, 0, interval);
+                Frame = new Frame(0, count, 0, interval > 0 ? interval : 120);
+                return;
             }
             // 图集未就绪：保留 Frames.TryGetValue 已设好的占位 DefaultMonster[action]（如 Standing=4 帧/Walking=6 帧），
             // 避免被算成 1 帧导致动画卡死；图集加载后、下次换动作（含待机自循环）会自然取到真实帧数。
-            else if (Frame == null)
+            if (Frame == null)
             {
+                int dir = Mir2OriginObjectLibrary.GetDir(Mir2OriginObjectLibrary.DefaultTotalDir, (int)Direction);
+                int drawDir = (int)Direction >= 5 ? (8 - dir) : dir;
                 if (Mir2OriginObjectLibrary.IsMissing(Mir2ObjectKind.Monster, _originModel, action, drawDir)
                     || Mir2OriginObjectLibrary.IsMissing(Mir2ObjectKind.Monster, _originModel, action, 0))
+                {
                     PrintTool.Log($"DBG:EnsureCdnFrame-空动画 id={ObjectID} model={_originModel} 切到 [{Mir2OriginObjectLibrary.ActionName(action)}] 但图集已缺失");
+                }
                 Frame = new Frame(0, 1, 0, 120);
             }
         }

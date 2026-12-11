@@ -32,7 +32,7 @@ namespace Client.MirObjects
                                (NextAction.Action == MirAction.Spell || NextAction.Action == MirAction.DashAttack);
             // 施法动画播完回到站立是表现收尾，不是新动作；不能被施法时挂的 2.5s 移动锁挡住，
             // 否则角色会停在施法最后一帧 1~2 秒。移动锁本身保留，玩家仍要等锁结束才能走。
-            bool spellFinishing = CurrentAction == MirAction.Spell && Frame != null && FrameIndex >= Frame.Count - 1;
+            bool spellFinishing = CurrentAction == MirAction.Spell && Frame != null && FrameIndex >= ActionFrameCount() - 1;
             if (User == this && !GameScene.Observing && !spellAction && !spellFinishing && CMain.Time < MapControl.NextAction)
             {
                 return;
@@ -97,10 +97,7 @@ namespace Client.MirObjects
 
                 if (Frame == null) return;
 
-                FrameInterval = Frame.Interval;
-                if (_originModel > 0 && Mir2OriginObjectLibrary.TryGetInterval(_originModel, Mir2OriginObjectLibrary.MapAction(CurrentAction), out int oiv) && oiv > 0)
-                    FrameInterval = oiv;
-                EffectFrameInterval = Frame.EffectInterval;
+                ApplyAtlasFrameInterval();
 
                 SetLibraries();
             }
@@ -362,15 +359,9 @@ namespace Client.MirObjects
 
                 if (Frame == null) return;
 
-                FrameInterval = Frame.Interval;
-                // 跟随原始传奇：用该身体模型该动作的 intval（逐模型逐动作每帧毫秒，站250/走90/攻100…）
-                // 覆盖帧间隔；无配置（非 origin 玩家/缺失动作）时回落 Frame.Interval。攻击/施法的全局速度倍率仍在其后叠加。
-                if (_originModel > 0 && Mir2OriginObjectLibrary.TryGetInterval(_originModel, Mir2OriginObjectLibrary.MapAction(CurrentAction), out int oiv) && oiv > 0)
-                    FrameInterval = oiv;
-
-                // 野蛮冲撞：服务端一次回终点包，一次 action4 动画（6 帧）走完整段。
-                // 用 modelInfo 的原始 intval（默认 100ms/帧，全程约 600ms），不再压缩、也不逐格重播。
-                EffectFrameInterval = Frame.EffectInterval;
+                // 帧间隔/帧数统一由 Mir2OriginObjectLibrary.TryGetAnimInfo 提供（见 ApplyAtlasFrameInterval），
+                // 攻击/施法的全局速度倍率仍在其后叠加。
+                ApplyAtlasFrameInterval();
 
                 if (this == User)
                 {
@@ -557,7 +548,7 @@ namespace Client.MirObjects
                 switch (CurrentAction)
                 {
                     case MirAction.Pushed:
-                        FrameIndex = Frame.Count - 1;
+                        FrameIndex = Math.Max(0, ActionFrameCount() - 1);
                         EffectFrameIndex = Frame.EffectCount - 1;
                         GameScene.Scene.Redraw();
                         break;
@@ -1109,9 +1100,15 @@ namespace Client.MirObjects
             }
         }
 
+        /// <summary>
+        /// 玩家只提供帧状态以外的差异（模型号），帧数/帧间隔统一由
+        /// MapObject.ActionFrameCount / MapObject.ApplyAtlasFrameInterval 走 Mir2OriginObjectLibrary.TryGetAnimInfo 计算。
+        /// </summary>
         public virtual void ProcessFrames()
         {
             if (Frame == null) return;
+
+            int frameCount = ActionFrameCount();
 
             switch (CurrentAction)
             {
@@ -1126,11 +1123,11 @@ namespace Client.MirObjects
                     GameScene.Scene.MapControl.TextureValid = false;
 
                     if (this == User) GameScene.Scene.MapControl.FloorValid = false;
-                    if (SkipFrames) FrameIndex = Frame.Count;
+                    if (SkipFrames) FrameIndex = frameCount;
 
-                    if (UpdateFrame(false) >= Frame.Count)
+                    if (UpdateFrame(false) >= frameCount)
                     {
-                        FrameIndex = Frame.Count - 1;
+                        FrameIndex = frameCount - 1;
                         SetAction();
                     }
                     else
@@ -1150,9 +1147,9 @@ namespace Client.MirObjects
                     GameScene.Scene.MapControl.TextureValid = false;
                     if (this == User) GameScene.Scene.MapControl.FloorValid = false;
                     if (SkipFrames) UpdateFrame();
-                    if (UpdateFrame() >= Frame.Count)
+                    if (UpdateFrame() >= frameCount)
                     {
-                        FrameIndex = Frame.Count - 1;
+                        FrameIndex = frameCount - 1;
                         SetAction();
                     }
                     else
@@ -1176,10 +1173,10 @@ namespace Client.MirObjects
 
                         if (this == User) GameScene.Scene.MapControl.FloorValid = false;
 
-                        if (SkipFrames) FrameIndex = Frame.Count;
-                        if (UpdateFrame() >= Frame.Count)
+                        if (SkipFrames) FrameIndex = frameCount;
+                        if (UpdateFrame() >= frameCount)
                         {
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             SetAction();
                         }
                         else
@@ -1221,9 +1218,9 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             SetAction();
                         }
                         else
@@ -1245,9 +1242,9 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             SetAction();
                         }
                         else
@@ -1306,13 +1303,13 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
                             //if (ActionFeed.Count == 0)
                             //    ActionFeed.Add(new QueuedAction { Action = MirAction.Stance, Direction = Direction, Location = CurrentLocation });
 
                             StanceTime = CMain.Time + StanceDelay;
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             SetAction();
                         }
                         else
@@ -1333,9 +1330,9 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             SetAction();
                         }
                         else
@@ -1378,7 +1375,7 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
                             if (Cast)
                             {
@@ -1394,7 +1391,7 @@ namespace Client.MirObjects
                             }
 
                             StanceTime = CMain.Time + StanceDelay;
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             SetAction();
 
                         }
@@ -1421,9 +1418,9 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             SetAction();
                         }
                         else
@@ -1441,7 +1438,7 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
                             if (Cast)
                             {
@@ -1832,7 +1829,7 @@ namespace Client.MirObjects
                             //    ActionFeed.Add(new QueuedAction { Action = MirAction.Stance, Direction = Direction, Location = CurrentLocation });
 
                             StanceTime = CMain.Time + StanceDelay;
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             SetAction();
 
                         }
@@ -1852,9 +1849,9 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             ActionFeed.Clear();
                             ActionFeed.Add(new QueuedAction { Action = MirAction.Dead, Direction = Direction, Location = CurrentLocation });
                             SetAction();
@@ -1879,9 +1876,9 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = frameCount - 1;
                             ActionFeed.Clear();
                             ActionFeed.Add(new QueuedAction { Action = MirAction.Standing, Direction = Direction, Location = CurrentLocation });
                             SetAction();

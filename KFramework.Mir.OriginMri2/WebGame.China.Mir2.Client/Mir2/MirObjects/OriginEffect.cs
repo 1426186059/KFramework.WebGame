@@ -20,7 +20,9 @@ namespace Client.MirObjects
 
         private int _model;
         private int _action;
-        private int _direction;
+        private int _direction;   // 逻辑朝向（front 前移、镜像判断用）
+        private int _loadDir;     // 该模型 modelInfo.totaldir 映射后的取图方向（5 向模型 5/6/7 → 3/2/1）
+        private bool _flip;       // 5 向模型左半边用镜像真帧，绘制时水平翻转
         private int _intval;
         private bool _addBlend;
         private int _xOffset;     // skillEffects.x：相对目标/施法者的屏幕 X 像素偏移
@@ -47,13 +49,12 @@ namespace Client.MirObjects
                             int xOffset = 0, int yOffset = 0, int direction = -1)
             : base(null, 0, 1, 0, source, starttime)
         {
-            InitEffect(effectId, scale, direction, 0, 0, xOffset, yOffset, true);   // pos=0 → DrawBehind=true（layer3）
+            InitEffect(effectId, scale, direction, 0, 0, xOffset, yOffset);   // pos=0 → DrawBehind=true（layer3）
             Repeat = true;      // 原版 loop=-1：永久循环
             RepeatUntil = 0;
         }
 
-        private void InitEffect(int effectId, float scale, int direction, int front, int pos, int xOffset, int yOffset,
-                                bool useModelIntval = false)
+        private void InitEffect(int effectId, float scale, int direction, int front, int pos, int xOffset, int yOffset)
         {
             // 原始 JS addEffect(..., layer, ...)：layer = 1==pos ? 5 : 3。
             // layer3 在实体之下（被遮挡），layer5 在实体之上。
@@ -71,14 +72,23 @@ namespace Client.MirObjects
             _action = effect.action > 0 ? effect.action : 1;
             // 原始 JS NormalEffect.start：totaldir<=1 用配置 dir，否则用传入的施法方向（无偏移/取反）。
             _direction = effect.totaldir <= 1 ? effect.dir : (direction >= 0 ? direction : effect.dir);
-            // 场景特效（stageeffect）：原版 JS clip.interval = modelInfo.intval，必须用 modelInfo；
-            // 技能特效保持原逻辑用 effect.intval（避免改变现有技能节奏）。
-            _intval = useModelIntval && ExcelTableMgr.TryGetModelInfo(_model, _action, out var modelInfo) && modelInfo.intval > 0
-                ? modelInfo.intval : (effect.intval > 0 ? effect.intval : 50);
+            // 逐帧毫秒只来自 2config.modelInfo[model][action].intval（JS AnimationLoader：
+            // clip.interval = getModelConfig(model)[action].intval）；5config.effect.intval 在 JS 里
+            // 没有任何播放用途（NormalEffect.init 根本不读它）。
+            // 之前用 effect.intval 导致半月(602)/刺杀(601)/攻杀(603) 的 intval=15 被当成 15ms/帧，
+            // 比原版 75ms/帧 快 5 倍，刀光一闪而过。modelInfo 查不到时才回落 effect.intval。
+            //
+            // 方向映射/帧数/帧间隔统一走 Mir2OriginObjectLibrary.TryGetAnimInfo（与玩家/怪物同一出口，
+            // 见其注释）：刀光模型(11001/11002/11003/11006) 在 2config.modelInfo 里 totaldir=5，
+            // 5/6/7 方向没有独立图集，必须回落到 3/2/1 并水平翻转；直接用逻辑方向请求会 404/错帧，
+            // 表现为「向左挥刀没有刀光」。
+            Mir2OriginObjectLibrary.TryGetAnimInfo(_model, _action, _direction,
+                                                   out _, out int interval, out _loadDir, out _flip, fallbackTotalDir: 8);
+            _intval = interval > 0 ? interval : (effect.intval > 0 ? effect.intval : 50);
             _addBlend = effect.blendmode == "add";
             _scale = scale > 0 ? scale : 1f;
 
-            Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _model, _action, _direction,
+            Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _model, _action, _loadDir,
                                             EResLoadPriority.Visible);
         }
 
@@ -87,7 +97,7 @@ namespace Client.MirObjects
             if (_model <= 0) { Remove(); return; }
             if (CMain.Time < NextFrame) return;
 
-            if (!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _model, _action, _direction, out int count) || count <= 0)
+            if (!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _model, _action, _loadDir, out int count) || count <= 0)
             {
                 NextFrame = CMain.Time + 100;   // 资源尚未就绪，稍后重试
                 return;
@@ -156,8 +166,9 @@ namespace Client.MirObjects
                 screenY += stepY * _frontSteps * MapControl.CellHeight;
             }
             Mir2OriginObjectLibrary.DrawAnchored(
-                Mir2ObjectKind.Monster, _model, _action, _direction, CurrentFrame,
-                screenX, screenY, CommonColor.White, scale: _scale,
+                Mir2ObjectKind.Monster, _model, _action, _loadDir, CurrentFrame,
+                screenX, screenY, CommonColor.White,
+                effects: _flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None, scale: _scale,
                 blend: _addBlend ? MirBlend.Additive : MirBlend.Normal);
 
             if (DebugDrawAnchor) DrawAnchorMark(screenX, screenY, new KFramework.MonoGame.Color(255, 60, 60));

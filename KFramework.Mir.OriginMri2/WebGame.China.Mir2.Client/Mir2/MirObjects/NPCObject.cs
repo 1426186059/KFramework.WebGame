@@ -17,10 +17,8 @@ namespace Client.MirObjects
         }
 
         public FrameSet Frames;
-        public Frame Frame;
 
-        public int BaseIndex, FrameIndex, FrameInterval,
-            EffectFrameIndex, EffectFrameInterval;
+        public int BaseIndex;
 
         // 策划表 NPC 索引（跨地图/多摆放实例稳定），任务面板按它匹配发放/交付 NPC。
         public int ConfigIndex;
@@ -32,6 +30,12 @@ namespace Client.MirObjects
 
         /// <summary>非零 = NPCInfo.Image 是原始传奇 model 号，走 Mir2OriginObjectLibrary 的独立图集。</summary>
         private int _originModel;
+
+        /// <summary>统一动画口径的模型来源（基类 ActionFrameCount / ApplyAtlasFrameInterval 使用）。</summary>
+        protected override int AnimOriginModel => _originModel;
+
+        /// <summary>NPC 的 modelInfo 待机动作 totaldir=1：方向一律折叠到 NONE(4)，与 Draw 里的 NPCTotalDir 一致。</summary>
+        protected override int AnimTotalDir => Mir2OriginObjectLibrary.NPCTotalDir;
 
         /// <summary>1827/1910 绘制诊断去重：CDN 资源确认存在，记录实际绘制屏幕矩形与脚点，确认是否被推到屏幕外。</summary>
         private static readonly System.Collections.Generic.Dictionary<int, int> _npcDrawDiag = new();
@@ -220,6 +224,8 @@ namespace Client.MirObjects
         {
             if (Frame == null) return;
 
+            int frameCount = ActionFrameCount();
+
             switch (CurrentAction)
             {
                 case MirAction.Standing:
@@ -230,9 +236,9 @@ namespace Client.MirObjects
 
                         if (SkipFrames) UpdateFrame();
 
-                        if (UpdateFrame() >= Frame.Count)
+                        if (UpdateFrame() >= frameCount)
                         {
-                            FrameIndex = Frame.Count - 1;
+                            FrameIndex = Math.Max(0, frameCount - 1);
                             SetAction();
                         }
                         else
@@ -276,6 +282,10 @@ namespace Client.MirObjects
             return ++EffectFrameIndex;
         }
 
+        /// <summary>
+        /// NPC 只提供帧状态以外的差异（模型号 / totaldir），帧数/帧间隔统一由
+        /// MapObject.ActionFrameCount / MapObject.ApplyAtlasFrameInterval 走 Mir2OriginObjectLibrary.TryGetAnimInfo 计算。
+        /// </summary>
         public virtual void SetAction(bool randomStartFrame = false)
         {
             if (ActionFeed.Count == 0)
@@ -292,7 +302,7 @@ namespace Client.MirObjects
 
                 if (randomStartFrame)
                 {
-                    var frameIndex = new Random().Next(Frame.Count);
+                    var frameIndex = new Random().Next(Math.Max(1, ActionFrameCount()));
 
                     FrameIndex = frameIndex;
                     EffectFrameIndex = Math.Min(Frame.EffectCount, frameIndex);
@@ -312,12 +322,7 @@ namespace Client.MirObjects
 
                 if (Frame == null) return;
 
-                FrameInterval = Frame.Interval;
-                // 跟随原始传奇：用该 NPC 模型该动作的 intval（逐模型逐动作每帧毫秒）覆盖帧间隔；
-                // 非 origin NPC/缺失动作时回落 Frame.Interval。
-                if (_originModel > 0 && Mir2OriginObjectLibrary.TryGetInterval(_originModel, Mir2OriginObjectLibrary.MapAction(CurrentAction), out int oiv) && oiv > 0)
-                    FrameInterval = oiv;
-                EffectFrameInterval = Frame.EffectInterval;
+                ApplyAtlasFrameInterval();
             }
             else
             {
@@ -335,12 +340,7 @@ namespace Client.MirObjects
 
                 if (Frame == null) return;
 
-                FrameInterval = Frame.Interval;
-                // 跟随原始传奇：用该 NPC 模型该动作的 intval（逐模型逐动作每帧毫秒）覆盖帧间隔；
-                // 非 origin NPC/缺失动作时回落 Frame.Interval。
-                if (_originModel > 0 && Mir2OriginObjectLibrary.TryGetInterval(_originModel, Mir2OriginObjectLibrary.MapAction(CurrentAction), out int oiv) && oiv > 0)
-                    FrameInterval = oiv;
-                EffectFrameInterval = Frame.EffectInterval;
+                ApplyAtlasFrameInterval();
             }
 
             NextMotion = CMain.Time + FrameInterval;

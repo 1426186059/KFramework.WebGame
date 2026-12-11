@@ -138,12 +138,41 @@ public static class Mir2OriginObjectLibrary
             standx = 0; standy = 0; return false;
         }
 
-    /// <summary>查 (model, action) 的逐帧毫秒 intval（来自 2config.modelInfo 的 intval 字段）。</summary>
-    public static bool TryGetInterval(int model, int action, out int interval)
+    /// <summary>
+    /// 统一动画口径（原始传奇【唯一出口】）：给定模型 / 动作 / 逻辑朝向，一次算出
+    /// ①实际取图方向 loadDir ②是否水平翻转 flip ③图集真实帧数 frameCount ④逐帧毫秒 interval。
+    ///
+    /// 全部取自 2config.modelInfo（totaldir / intval）+ 该方向已就绪的图集帧数，规则与原始传奇
+    /// JS `EntityActions.getDataAndTurn` + `AnimationLoader` 一致：
+    ///   totaldir=1 → 方向折叠到 NONE(4)，不翻转；
+    ///   totaldir=2 → 方向折叠到 1/3，左半边(5..7)翻转；
+    ///   totaldir=5 → 5..7 回落到 3/2/1 并翻转，0..4 用真帧；
+    ///   其余 → 8 向原样。
+    /// 玩家 / 怪物 / NPC / 特效一律调本方法，禁止各自再拼 `GetDir` + `TryGetInterval` + `TryGetFrameCount`
+    /// （这三者口径不同步曾导致「动作播 1.5 遍」「向左挥刀没刀光」「特效比动作快 5 倍」）。
+    /// 返回 false = 该方向图集尚未加载完成（frameCount 无效，但 interval/loadDir/flip 仍可用）。
+    /// </summary>
+    /// <param name="fallbackTotalDir">该模型在 2config.modelInfo 里查不到该动作时使用的方向数；
+    /// 玩家/怪物默认 5，NPC 传 NPCTotalDir(1)，特效模型传 8。</param>
+    public static bool TryGetAnimInfo(int model, int action, int direction,
+                                      out int frameCount, out int interval, out int loadDir, out bool flip,
+                                      int fallbackTotalDir = DefaultTotalDir)
+    {
+        frameCount = 0;
+        interval = 0;
+        int d = ((direction % 8) + 8) % 8;
+        int totalDir = fallbackTotalDir;
+        if (ExcelTableMgr.TryGetModelInfo(model, action, out var r))
         {
-            if (ExcelTableMgr.TryGetModelInfo(model, action, out var r)) { interval = r.intval; return true; }
-            interval = 0; return false;
+            if (r.totaldir > 0) totalDir = r.totaldir;
+            interval = r.intval;
         }
+
+        loadDir = GetDir(totalDir, d);
+        flip = totalDir == 5 ? d >= 5 : (totalDir == 2 && d >= 5);
+
+        return TryGetFrameCount(Mir2ObjectKind.Monster, model, action, loadDir, out frameCount) && frameCount > 0;
+    }
 
     // ===================== 初始化 =====================
 

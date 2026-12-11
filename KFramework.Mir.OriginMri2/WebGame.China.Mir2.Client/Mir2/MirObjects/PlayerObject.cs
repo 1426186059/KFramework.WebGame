@@ -26,6 +26,9 @@ namespace Client.MirObjects
 
         protected int _originModel;
 
+        /// <summary>统一动画口径的模型来源（基类 ActionFrameCount / ApplyAtlasFrameInterval 使用）。</summary>
+        protected override int AnimOriginModel => _originModel;
+
         private long _originCastTime;
         private Spell _originCastSpell;
 
@@ -47,8 +50,8 @@ namespace Client.MirObjects
 
 
         public FrameSet Frames;
-        public Frame Frame, WingFrame;
-        public int FrameIndex, FrameInterval, EffectFrameIndex, EffectFrameInterval, SlowFrameIndex;
+        public Frame WingFrame;
+        public int SlowFrameIndex;
         public byte SkipFrameUpdate = 0;
 
         public bool HasClassWeapon
