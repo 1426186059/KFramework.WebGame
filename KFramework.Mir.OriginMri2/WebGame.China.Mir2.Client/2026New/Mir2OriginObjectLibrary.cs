@@ -648,17 +648,27 @@ public static class Mir2OriginObjectLibrary
     /// 使脚底对齐角色点；查不到时回落画布中心。物品自动退化为直接按位置绘制。
     /// 数据由 Mir2AtlasSheet 解析（Anchors / SourceW / SourceH），本类只负责统一调度。
     /// </summary>
+    /// <param name="preferEightDirFrame">翻面时是否优先改用 5/6/7 真帧图集。</param>
+    /// <remarks>
+    /// 玩家/怪物/装备部件传 true（默认）：这些模型的 5/6/7 真帧与镜像姿势差别大，换向时直接取真帧更稳。
+    /// 技能刀光（OriginEffect）必须传 false：原始传奇 JS 的 getDir 对 totaldir=5 的模型【一律】用
+    /// EIGHT_MIRROR_DIRS 镜像(5→3/6→2/7→1) + turn=-1 水平翻转，从不加载 CDN 上那几个 5/6/7 图集
+    /// （它们在原版里是没人用的多余导出）。实测 11002/11006 的 5/6/7 真帧与镜像并非同一姿态，
+    /// 朝左挥刀（尤其 dir6/烈火）刀光弧心会偏离正面约 10°，看起来像"刀光歪了"。
+    /// </remarks>
     public static bool DrawAnchored(Mir2ObjectKind kind, int id, int action, int direction, int frameIndex,
                                     int screenX, int screenY, KFramework.MonoGame.Color? colour = null,
                                     SpriteEffects effects = SpriteEffects.None, float scale = 1f,
                                     int? standX = null, int? standY = null,
-                                    MirBlend? blend = null, float rotation = 0f)
+                                    MirBlend? blend = null, float rotation = 0f,
+                                    bool preferEightDirFrame = true)
     {
         // 与 24 小时前一致：8 方向精灵，逻辑方向 5/6/7 用镜像方向(8-direction)的真帧回落（经典做法），
         // 若该 8 向真帧就绪则直接用、不翻面；否则保持翻面。
+        // preferEightDirFrame=false 时强制走镜像（技能刀光必须与原版 getDir 一致）。
         int loadDir = direction;
         bool flip = (effects & SpriteEffects.FlipHorizontally) != 0;
-        if (flip)
+        if (flip && preferEightDirFrame)
         {
             int rawDir = 8 - direction;
             var key8 = CacheKey(id, action, rawDir);

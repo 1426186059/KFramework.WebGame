@@ -80,8 +80,9 @@ namespace Client.MirObjects
             //
             // 方向映射/帧数/帧间隔统一走 Mir2OriginObjectLibrary.TryGetAnimInfo（与玩家/怪物同一出口，
             // 见其注释）：刀光模型(11001/11002/11003/11006) 在 2config.modelInfo 里 totaldir=5，
-            // 5/6/7 方向没有独立图集，必须回落到 3/2/1 并水平翻转；直接用逻辑方向请求会 404/错帧，
-            // 表现为「向左挥刀没有刀光」。
+            // 原始传奇 JS 的 getDir 对 5/6/7 一律回落到 3/2/1 并 turn=-1 水平翻转；CDN 上虽然也有
+            // 5/6/7 图集，但原版从不加载，且实测与镜像不是同一姿态（朝左挥刀刀光会偏约 10°），
+            // 所以绘制时必须传 preferEightDirFrame:false 强制镜像。
             Mir2OriginObjectLibrary.TryGetAnimInfo(_model, _action, _direction,
                                                    out _, out int interval, out _loadDir, out _flip, fallbackTotalDir: 8);
             _intval = interval > 0 ? interval : (effect.intval > 0 ? effect.intval : 50);
@@ -169,7 +170,10 @@ namespace Client.MirObjects
                 Mir2ObjectKind.Monster, _model, _action, _loadDir, CurrentFrame,
                 screenX, screenY, CommonColor.White,
                 effects: _flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None, scale: _scale,
-                blend: _addBlend ? MirBlend.Additive : MirBlend.Normal);
+                blend: _addBlend ? MirBlend.Additive : MirBlend.Normal,
+                // 刀光必须走原版 getDir 的镜像路径（5/6/7 → 3/2/1 + 水平翻转），不能改用 CDN 上的
+                // 5/6/7 真帧图集：原版从不加载它们，且实测这些真帧与镜像不是同一姿态，朝左挥刀会偏约 10°。
+                preferEightDirFrame: false);
 
             if (DebugDrawAnchor) DrawAnchorMark(screenX, screenY, new KFramework.MonoGame.Color(255, 60, 60));
         }
