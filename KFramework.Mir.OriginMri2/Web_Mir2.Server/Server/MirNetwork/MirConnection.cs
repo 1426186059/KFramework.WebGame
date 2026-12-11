@@ -1524,7 +1524,12 @@ namespace Server.MirNetwork
                 return;
             }
 
-            actor.BeginMagic((Spell)(p.Spell), (MirDirection)(p.Direction), p.TargetID, (p.Location).ToDrawingPoint(), p.SpellTargetLock);
+            // 野蛮冲撞（客户端 PlayerObject.动作.cs 的 Spell.野蛮冲撞 分支）只上报方向和目标，不带坐标，
+            // p.Location 为 null 时直接解引用会 NRE。这种包按"未指定坐标"传 Point.Empty：
+            // HumanObject.Magic 里 (0,0) 视为无效坐标并跳过坐标校验，野蛮冲撞用方向 + areaDis 结算，
+            // 其他技能靠 targetID 的真实坐标校验距离。
+            System.Drawing.Point castLocation = p.Location == null ? System.Drawing.Point.Empty : p.Location.ToDrawingPoint();
+            actor.BeginMagic((Spell)(p.Spell), (MirDirection)(p.Direction), p.TargetID, castLocation, p.SpellTargetLock);
         }
         private void RangeAttack(global::Web_Mir2.Shared.Protocol.cs_RangeAttack p)
         {
