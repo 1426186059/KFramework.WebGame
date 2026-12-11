@@ -1147,7 +1147,7 @@ namespace Client.MirScenes
                     // "下一击技能"（刺杀/烈火/半月/开天/逐日/十步）：
                     // 配置表 passive=0、action=0（随攻击施放），按技能键只预备、不设 NextMagic ——
                     // 等攻击那一刻由 ApplyAttackSpell 塞进 global::Web_Mir2.Shared.Protocol.cs_UseSkill，服务端按 switch 真正结算。
-                    // 必须在这里过 CD/MP：以前没判，逐日 CD 中按键仍会写 LastUsedSpell，
+                    // 必须在这里过 CD/MP：以前没判，逐日 CD 中按键仍会挂预备技能，
                     // 下一刀照发请求，服务端降级普攻，看起来就像技能没 CD。
                     if (IsNextAttackSpell(effectSpell))
                     {
@@ -1158,8 +1158,8 @@ namespace Client.MirScenes
 
                         if (actor == User)
                         {
-                            User.LastUsedSpell = magic.Spell;
-                            User.LastUsedSpellTime = CMain.Time;
+                            // 原始 arpgNextSkill：挂着等下一刀，不设时间窗口（出手那一刻由 ApplyAttackSpell 消费）。
+                            User.PendingNextAttackSpell = magic.Spell;
                         }
                         break;
                     }

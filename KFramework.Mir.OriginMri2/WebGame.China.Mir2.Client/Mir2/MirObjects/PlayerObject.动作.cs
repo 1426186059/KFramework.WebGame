@@ -1071,8 +1071,8 @@ namespace Client.MirObjects
         }
 
         /// <summary>
-        /// 第一下普攻的技能选择：1 秒内按过"下一击技能"（刺杀/烈火等）→ 用它（只借用一次，用后清空）；
-        /// 没按主动技能时，只有服务端通过 global::Web_Mir2.Shared.Protocol.sc_SpellToggle 授权过 Slaying 才借用攻杀 Spell。
+        /// 第一下普攻的技能选择：挂着"下一击技能"（刺杀/烈火等，原始 arpgNextSkill）→ 用它（只借用一次，用后清空）；
+        /// 没挂技能时，只有服务端通过 global::Web_Mir2.Shared.Protocol.sc_SpellToggle 授权过 Slaying 才借用攻杀 Spell。
         /// 客户端不再自己掷骰/判定被动；服务端掷骰并授权，客户端只按授权状态发包与播放刀光。
         /// </summary>
         private void ApplyAttackSpell()
@@ -1080,15 +1080,19 @@ namespace Client.MirObjects
             Spell = Spell.无;
             SpellLevel = 0;
 
-            if (User.LastUsedSpell != Spell.无 && CMain.Time - User.LastUsedSpellTime <= UserObject.LastAttackSkillWindow)
+            // 原始传奇 arpgNextSkill：按下的下一击技能一直挂到真正挥出这一刀（clearNextSkill 只在出手后执行），
+            // 不再用 1 秒时间窗口——攻击节奏最低 1 秒、再叠上走位与公共CD，窗口一过技能就被静默丢掉，
+            // 表现就是"按了烈火/逐日却只出普攻"，自动战斗排好的那一刀也会在半路蒸发。
+            Spell pendingSpell = User.PendingNextAttackSpell;
+            if (pendingSpell != Spell.无)
             {
-                ClientMagic prepared = User.GetMagic(User.LastUsedSpell);
+                User.PendingNextAttackSpell = Spell.无; // 只影响这一刀，CD/MP 不就绪也消费掉，不留给下一刀
+                ClientMagic prepared = User.GetMagic(pendingSpell);
                 if (prepared != null && GameScene.IsMagicReady(prepared, User.MP))
                 {
-                    Spell = User.LastUsedSpell;
+                    Spell = pendingSpell;
                     SpellLevel = prepared.Level;
                 }
-                User.LastUsedSpell = Spell.无; // 只影响第一下，CD/MP 不就绪也消费掉，不留给下一刀
                 return;
             }
 

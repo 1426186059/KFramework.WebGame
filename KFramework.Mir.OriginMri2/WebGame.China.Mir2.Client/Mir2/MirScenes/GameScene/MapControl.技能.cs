@@ -47,16 +47,23 @@ public sealed partial class MapControl
         return magic.Range;
     }
 
-    /// <summary>手动按键后 1 秒窗口内预备的下一击技能，决定本次挥刀允许的最大距离。</summary>
+    /// <summary>挂着"下一击技能"时，决定本次挥刀允许的最大距离。</summary>
     private int GetPreparedNextAttackRange()
     {
-        if (User.LastUsedSpell == Spell.无 || User.LastUsedSpell == Spell.野蛮冲撞
-            || CMain.Time - User.LastUsedSpellTime > UserObject.LastAttackSkillWindow)
+        if (User.PendingNextAttackSpell == Spell.无 || User.PendingNextAttackSpell == Spell.野蛮冲撞)
         {
             return 1;
         }
 
-        return GetNextAttackRange(User.LastUsedSpell, User);
+        // 只在技能真正可用（已学/CD 转好/蓝够）时才按它的 releaseDis 放宽挥刀距离；
+        // 挂着的技能若还在 CD，这一刀会退化成普攻，必须按近战 1 格判定，否则会隔空挥空。
+        ClientMagic pending = User.GetMagic(User.PendingNextAttackSpell);
+        if (pending == null || !GameScene.IsMagicReady(pending, User.MP))
+        {
+            return 1;
+        }
+
+        return GetNextAttackRange(User.PendingNextAttackSpell, User);
     }
 
     /// <summary>动作是否是已经按键确认的野蛮冲撞施法段。</summary>
@@ -101,8 +108,7 @@ public sealed partial class MapControl
     {
         if (User == null || User.QueuedAction == null) return false;
         if (User.QueuedAction.Action != MirAction.Attack1) return false;
-        return User.LastUsedSpell != Spell.无
-               && CMain.Time - User.LastUsedSpellTime <= UserObject.LastAttackSkillWindow;
+        return User.PendingNextAttackSpell != Spell.无;
     }
 
     public void UseMagic(ClientMagic magic, UserObject actor)
@@ -113,12 +119,11 @@ public sealed partial class MapControl
             return;
         }
 
-        // 冲撞这一击必须是纯冲撞：自动战斗刚挑好的攻杀/刺杀预备技能若还挂在 LastUsedSpell，
-        // 会被 ApplyAttackSpell 借到同一次攻击上，表现成“按了野蛮却打出刺杀/攻杀”。
+        // 冲撞这一击必须是纯冲撞：自动战斗刚挑好的攻杀/刺杀预备技能若还挂着，
+        // 会被 ApplyAttackSpell 借到同一次攻击上，表现成"按了野蛮却打出刺杀/攻杀"。
         if (magic.Spell == Spell.野蛮冲撞)
         {
-            actor.LastUsedSpell = Spell.无;
-            actor.LastUsedSpellTime = 0;
+            actor.PendingNextAttackSpell = Spell.无;
         }
 
         // 野蛮冲撞是位移技能：绕过全局 SpellTime/公共CD，否则跑动中按下去只会被本地静默吞掉。
@@ -310,14 +315,24 @@ public sealed partial class MapControl
     // 所有"技能可用"判断统一走 GameScene.IsMagicReady（已学 + CD + MP）。
     private long _autoCastNextTry;
 
-    // 原始传奇 JS ArpgInstanceData.freeAutoSkills 默认值：只有这些技能能被自动战斗选用。
-    // 火球术(12011)不在白名单里；雷电术(12051)/冰咆哮(12131)/灭天火(12141)/流星火雨(12151)在。
-    private static readonly int[] AutoFightSkillWhitelist =
+    // 原始传奇 JS ArpgInstanceData.freeAutoSkills 默认值：手动用过其中技能后，
+    // 自动战斗首个偏好（freeAutoSkllID）就用它。注意这不是自动战斗的候选白名单，
+    // 战士随攻击技能（烈火/开天/逐日/十步）不在表里也照样会被自动战斗使用。
+    private static readonly int[] FreeAutoSkills =
     {
         11031, 11041, 12051, 12081, 12131, 12141, 12151, 13041, 13141, 10101
     };
 
-    // JS freeAutoSkllID：玩家手动用过白名单里的技能后，作为自动战斗的【首次偏好】。
+    // 原始传奇 JS GuajiAINew.getCareerSkill(1,...) 的战士随攻击技能优先级（高 → 低）：
+    // 十步一杀 > 烈火剑法 > 逐日剑法 > 开天斩 > 半月弯刀 > 刺杀剑术。
+    // 这六个都是"挥刀时带出来"的技能，原始 JS 只要求"已学 + CD + MP"，
+    // 不看 isAuto，也不看技能栏快捷键——学会了就必须被自动战斗使用。
+    private static readonly int[] WarriorNextAttackPriority =
+    {
+        11201, 11061, 11081, 11071, 11041, 11031
+    };
+
+    // JS freeAutoSkllID：玩家手动用过候选技能后，作为自动战斗的【首次偏好】。
     // 注意只影响刚开自动战斗的第一发，之后和战士一样按 CD 就绪情况轮换——
     // 战士技能（刺杀/烈火/开天/逐日）靠各自 CD 长短自然轮播，法师技能 CD 都一样（1000ms），
     // 所以法师额外用 _lastAutoCastSkillId 排除刚放过的那个，达到同样的轮播效果。
@@ -328,7 +343,7 @@ public sealed partial class MapControl
     {
         int id = (int)spell;
         if (id >= 1000000 && id < 1000256) id -= 1000000;
-        if (Array.IndexOf(AutoFightSkillWhitelist, id) >= 0)
+        if (Array.IndexOf(FreeAutoSkills, id) >= 0)
         {
             _lastManualAutoSkillId = id;
         }
@@ -336,7 +351,31 @@ public sealed partial class MapControl
 
     private static bool IsAutoFightSkill(ClientMagic magic)
     {
-        return magic != null && Array.IndexOf(AutoFightSkillWhitelist, magic.OriginSkillId) >= 0;
+        if (magic == null) return false;
+
+        // 战士随攻击技能（刺杀/半月/烈火/开天/逐日/十步）学会即用，不受 isAuto 与快捷键限制。
+        if (GameScene.IsNextAttackSpell(magic.Spell)) return true;
+
+        // 独立施法的技能仍按原始 isAuto + freeAutoSkills 白名单筛选，
+        // 避免自动战斗乱放召唤/加防/施毒这类非输出技能。
+        return magic.IsAuto && Array.IndexOf(FreeAutoSkills, magic.OriginSkillId) >= 0;
+    }
+
+    /// <summary>
+    /// 原始 JS useGroupSkill：目标 1 格内是否还有别的怪。半月弯刀只在被围住时才放，
+    /// 单挑时原始 JS 用刺杀剑术（隔位两格），否则自动战斗会一直只放半月。
+    /// </summary>
+    private static bool HasOtherMonsterNearTarget(MapObject target)
+    {
+        if (target == null) return false;
+
+        foreach (MapObject ob in Objects.Values)
+        {
+            if (ob == target || ob.Dead || !(ob is MonsterObject)) continue;
+            if (Functions.InRange(ob.CurrentLocation, target.CurrentLocation, 1)) return true;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -377,13 +416,12 @@ public sealed partial class MapControl
     }
 
     /// <summary>
-    /// 纯"挑选"：返回这一刀该用什么技能，不产生任何副作用（不写 LastUsedSpell、不发包）。
+    /// 纯"挑选"：返回这一刀该用什么技能，不产生任何副作用（不挂预备技能、不发包）。
     /// 优先级逐层兜底：
-    ///   1) 主动施放技能(global::Web_Mir2.Shared.Protocol.cs_UseSkill)：已学+CD+MP+射程，受 AutoCastAllowed 节流约束；
-    ///   2) 随攻击施放的主动技能(IsNextAttackSpell)：CD/MP 就绪；
-    ///   3) 被动兜底：随普攻触发伤害的被动(攻杀 handlerType=14)，CD/MP 就绪；
+    ///   1) 主动施放技能(独立施法)：已学+CD+MP+射程，受 AutoCastAllowed 节流约束，按 skill.index 取最高；
+    ///   2) 随攻击施放的主动技能(IsNextAttackSpell)：按原始 JS getCareerSkill 的战士固定优先级挑；
+    ///   3) 被动兜底：随普攻触发伤害的被动(攻杀 handlerType=14)由服务端掷骰授权，这里不选；
     ///   4) 都没有 → 返回 null，纯普攻。
-    /// 每层内部按技能排序取优先级最高的一个（排序越靠后越优先）。
     /// </summary>
     private ClientMagic PickAutoCastSkill(MapObject target, bool allowCast)
     {
@@ -392,9 +430,8 @@ public sealed partial class MapControl
 
         foreach (ClientMagic magic in User.Magics)
         {
-            // 原始配置两道总闸 + JS freeAutoSkills 白名单：
-            // isshow=1/isAuto=1 才生效，且只有原始 JS 写入 freeAutoSkills 的技能进自动战斗候选。
-            if (magic.IsHiddenOriginal || !magic.IsAuto || !IsAutoFightSkill(magic)) continue;
+            // 隐藏技能(isshow!=1)不进自动战斗；其余按"战士随攻击技能学会即用 / 其它技能按 isAuto+freeAutoSkills"。
+            if (magic.IsHiddenOriginal || !IsAutoFightSkill(magic)) continue;
 
             // 统一口径：已学 + CD 转好 + MP 足够，所有技能都先过这一关。
             if (!GameScene.IsMagicReady(magic, User.MP)) continue;
@@ -410,13 +447,22 @@ public sealed partial class MapControl
 
             if (GameScene.IsNextAttackSpell(magic.Spell))
             {
-                // 随攻击施放的主动技能：服务端按 direction 走 PointMove(dir,1/2/4)，
+                // 随攻击施放的主动技能：服务端按 direction 走 PointMove(dir,1/2/4/5)，
                 // 目标必须正好落在 8 向格线上；只用 InRange 会把 (2,1) 这种斜偏目标也算进去，必然劈空。
                 int nextAttackRange = Math.Max(1, (int)magic.Range);
-                if (IsNextAttackLineTarget(User.CurrentLocation, target.CurrentLocation, nextAttackRange))
+                if (!IsNextAttackLineTarget(User.CurrentLocation, target.CurrentLocation, nextAttackRange))
                 {
-                    nextAttackCandidates.Add(magic);
+                    continue;
                 }
+
+                // 原始 JS getCareerSkill：半月弯刀只在目标身边还有别的怪时才用（useGroupSkill），
+                // 单挑时补刺杀剑术；否则自动战斗会一直只放半月，刺杀永远轮不到。
+                if (magic.Spell == Spell.半月弯刀 && !HasOtherMonsterNearTarget(target))
+                {
+                    continue;
+                }
+
+                nextAttackCandidates.Add(magic);
                 continue;
             }
 
@@ -455,24 +501,31 @@ public sealed partial class MapControl
 
         ClientMagic picked = PickBySkillOrder(rotated);
         if (picked != null) return picked;
-        return PickBySkillOrder(nextAttackCandidates);
+
+        // 战士随攻击技能按原始 JS getCareerSkill 的固定优先级挑，不能按 skill.index：
+        // 那样逐日(8)/开天(7) 永远压过烈火(6)，而原版是烈火优先、各自 CD 转好就放。
+        for (int i = 0; i < WarriorNextAttackPriority.Length; i++)
+        {
+            int id = WarriorNextAttackPriority[i];
+            for (int j = 0; j < nextAttackCandidates.Count; j++)
+            {
+                if (nextAttackCandidates[j].OriginSkillId == id)
+                {
+                    return nextAttackCandidates[j];
+                }
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
-    /// 单独设置"预备技能"：把挑中的技能写入 LastUsedSpell + 时间戳，供挥刀那一刀的 global::Web_Mir2.Shared.Protocol.cs_UseSkill 携带。
+    /// 单独设置"预备技能"：把挑中的技能挂成下一击技能（原始 arpgNextSkill），供挥刀那一刀携带。
     /// 与挑选逻辑分离，挑选方法只决策、不产生副作用。
     /// </summary>
     private void SetAutoLastSpell(ClientMagic magic)
     {
-        if (magic == null)
-        {
-            User.LastUsedSpell = Spell.无;
-            User.LastUsedSpellTime = 0;
-            return;
-        }
-        User.LastUsedSpell = magic.Spell;
-        // ApplyAttackSpell 要求 LastUsedSpellTime 在 1 秒窗口内才借用 Spell。
-        User.LastUsedSpellTime = CMain.Time;
+        User.PendingNextAttackSpell = magic == null ? Spell.无 : magic.Spell;
     }
 
     /// <summary>
