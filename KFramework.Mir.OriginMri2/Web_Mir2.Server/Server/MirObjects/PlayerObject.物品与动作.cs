@@ -1633,6 +1633,49 @@ namespace Server.MirObjects
                 return;
             }
 
+            // 「1阶疗伤石」(8420)：描述是「使用后可获得本职业的1阶疗伤石」，1config 没有可用的
+            // 「按职业发对应变体」奖励列，只能按物品 id + 职业映射到 1405011/1405012/1405013。
+            if (item.Info.Index == 8420)
+            {
+                int stoneIndex = Class switch
+                {
+                    MirClass.Warrior => 1405011,
+                    MirClass.Wizard => 1405012,
+                    MirClass.Taoist => 1405013,
+                    _ => throw new InvalidOperationException($"[使用物品] 角色职业 {Class} 没有对应的 1 阶疗伤石")
+                };
+
+                ItemInfoRunItem stoneInfo = Envir.GetItemInfo(stoneIndex);
+                if (stoneInfo == null)
+                {
+                    throw new InvalidOperationException($"[使用物品] 1 阶疗伤石 {stoneIndex} 不在物品表中");
+                }
+
+                UserItem stoneItem = Envir.CreateFreshItem(stoneInfo);
+                if (!CanGainItem(stoneItem))
+                {
+                    ReceiveChat("背包空间不足，无法获得疗伤石。", ChatType.System);
+                    Enqueue(p);
+                    return;
+                }
+
+                AddItem(stoneItem);
+
+                if (item.Count > 1)
+                {
+                    item.Count--;
+                }
+                else
+                {
+                    Info.Inventory[index] = null;
+                }
+                Report.ItemChanged(item, 1, 1);
+
+                p.Success = true;
+                Enqueue(p);
+                return;
+            }
+
             // 直接读原始传奇 1config.item：col33=1（获得时自动使用）+ col22="物品id#数量"，右键使用即展开。
             if (Envir.TryGetOriginAutoUseRewards(item.Info.Index, out List<(int ItemIndex, int Count)> originRewards))
             {
@@ -1679,12 +1722,17 @@ namespace Server.MirObjects
                     switch (item.Info.Shape)
                     {
                         case 0: //NormalPotion
-                            PotHealthAmount = (ushort)Math.Min(ushort.MaxValue, PotHealthAmount + item.Info.Stats[(int)Stat.HP]);
-                            PotManaAmount = (ushort)Math.Min(ushort.MaxValue, PotManaAmount + item.Info.Stats[(int)Stat.MP]);
+                            // 药水只配了单边属性（如金创药只有 HP）时，直接索引 Dictionary 会抛 KeyNotFoundException。
+                            item.Info.Stats.TryGetValue((int)Stat.HP, out int potHP);
+                            item.Info.Stats.TryGetValue((int)Stat.MP, out int potMP);
+                            PotHealthAmount = (ushort)Math.Min(ushort.MaxValue, PotHealthAmount + potHP);
+                            PotManaAmount = (ushort)Math.Min(ushort.MaxValue, PotManaAmount + potMP);
                             break;
                         case 1: //SunPotion
-                            ChangeHP(item.Info.Stats[(int)Stat.HP]);
-                            ChangeMP(item.Info.Stats[(int)Stat.MP]);
+                            item.Info.Stats.TryGetValue((int)Stat.HP, out int sunHP);
+                            item.Info.Stats.TryGetValue((int)Stat.MP, out int sunMP);
+                            ChangeHP(sunHP);
+                            ChangeMP(sunMP);
                             break;
                         case 2: //MysteryWater
                             if (UnlockCurse)

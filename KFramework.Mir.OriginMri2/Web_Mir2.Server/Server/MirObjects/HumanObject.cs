@@ -185,6 +185,10 @@ namespace Server.MirObjects
         public bool IsGM, GMNeverDie, GMGameMaster;
         public bool HasUpdatedBaseStats = true;
 
+        // 装备提供的「每 10 秒回复生命/魔法」总量（疗伤石/魔血石 col40 的 reply/mpRestore）。
+        // RefreshEquipmentStats 每次重算时汇总，ProcessRegen 每 10 秒结算一次。
+        public int ItemRegenHP, ItemRegenMP;
+
         public virtual int PotionBeltMinimum => 0;
         public virtual int PotionBeltMaximum => 4;
         public virtual int AmuletBeltMinimum => 4;
@@ -573,12 +577,14 @@ namespace Server.MirObjects
                 {
                     healthRegen += (int)(Stats[Stat.HP] * 0.03F) + 1;
                     healthRegen += (int)(healthRegen * ((double)Stats[Stat.HealthRecovery] / Settings.HealthRegenWeight));
+                    healthRegen += ItemRegenHP;
                 }
 
                 if (MP < Stats[Stat.MP])
                 {
                     manaRegen += (int)(Stats[Stat.MP] * 0.03F) + 1;
                     manaRegen += (int)(manaRegen * ((double)Stats[Stat.SpellRecovery] / Settings.ManaRegenWeight));
+                    manaRegen += ItemRegenMP;
                 }
             }
 
@@ -1803,6 +1809,9 @@ namespace Server.MirObjects
 
             Stats[Stat.SkillGainMultiplier] = 1;
 
+            ItemRegenHP = 0;
+            ItemRegenMP = 0;
+
             var skillsToAdd = new List<string>();
             var skillsToRemove = new List<string> { Settings.HealRing, Settings.FireRing, Settings.BlinkSkill };
 
@@ -1839,6 +1848,9 @@ namespace Server.MirObjects
 
                 Stats.Add(realItem.Stats);
                 Stats.Add(temp.AddedStats);
+
+                ItemRegenHP += realItem.Info.RegenHP;
+                ItemRegenMP += realItem.Info.RegenMP;
 
                 Stats[Stat.MinAC] += temp.Awake.GetAC();
                 Stats[Stat.MaxAC] += temp.Awake.GetAC();

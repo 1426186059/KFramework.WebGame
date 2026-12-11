@@ -45,6 +45,9 @@ public class ItemInfoOut
     public string ToolTip = "";
     public int Slots;
     public Dictionary<int, int> Stats = new();
+    // col40 特殊属性：id 3=reply(每10秒恢复生命)、37=mpRestore(每10秒恢复魔法)，服务端读取后按 10 秒周期结算。
+    public int RegenHP;
+    public int RegenMP;
 }
 
 public static class Program
@@ -355,7 +358,9 @@ public static class Program
                 // Stats <- col40 属性串（客户端 JS: getTipsAttr(o[40],...,o[52],...)）
                 if (withStats)
                 {
-                    outItem.Stats = BuildStats(item, career, out bool split, out int dropped);
+                    outItem.Stats = BuildStats(item, career, out bool split, out int dropped, out int regenHP, out int regenMP);
+                    outItem.RegenHP = regenHP;
+                    outItem.RegenMP = regenMP;
                     if (outItem.Stats.Count > 0) attrItems++;
                     if (split) attrSplitItems++;
                     attrsDropped += dropped;
@@ -465,11 +470,13 @@ public static class Program
         ["Strong"] = 20, ["Holy"] = 21,
     };
 
-    static Dictionary<int, int> BuildStats(JsonElement item, int career, out bool careerSplit, out int dropped)
+    static Dictionary<int, int> BuildStats(JsonElement item, int career, out bool careerSplit, out int dropped, out int regenHP, out int regenMP)
     {
         var s = new Dictionary<int, int>();
         careerSplit = false;
         dropped = 0;
+        regenHP = 0;
+        regenMP = 0;
 
         // col40 = "id#值|id#值..."，部分条目按 & 分 3 段。
         // 「3 段 = 战/法/道」只是早期推测，未从客户端 JS 得到确证：实测 2344 条分段条目
@@ -490,7 +497,19 @@ public static class Program
         {
             var kv = pair.Split('#');
             if (kv.Length < 2) continue;
-            if (!AttrIdToStat.TryGetValue(kv[0].Trim(), out string? stat)) { dropped++; continue; }
+
+            // id 3 = reply(每10秒恢复生命) / id 37 = mpRestore(每10秒恢复魔法)：
+            // 不是 Stat 枚举成员，单独写进 RegenHP/RegenMP，供服务端按 10 秒周期回血回蓝。
+            string attrId = kv[0].Trim();
+            if (attrId == "3" || attrId == "37")
+            {
+                if (!long.TryParse(kv[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long rv) || rv <= 0) continue;
+                if (attrId == "3") regenHP = (int)Math.Clamp(rv, 0, int.MaxValue);
+                else regenMP = (int)Math.Clamp(rv, 0, int.MaxValue);
+                continue;
+            }
+
+            if (!AttrIdToStat.TryGetValue(attrId, out string? stat)) { dropped++; continue; }
             if (!long.TryParse(kv[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long v) || v == 0) continue;
             s[StatIds[stat]] = (int)Math.Clamp(v, int.MinValue, int.MaxValue);
         }

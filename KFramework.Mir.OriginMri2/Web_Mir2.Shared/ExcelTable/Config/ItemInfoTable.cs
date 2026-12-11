@@ -60,6 +60,12 @@ public sealed class ItemInfoTable
 
     public Dictionary<int, int> Stats { get; set; }
 
+    // 原始传奇 col40 里的两个特殊属性（不属于 Stat 枚举，单独存字段）：
+    //   id 3 = reply（每 10 秒恢复生命），id 37 = mpRestore（每 10 秒恢复魔法）。
+    // 疗伤石/魔血石靠它实现「佩戴时每 10 秒回复生命/魔法」，由服务端定期回复结算。
+    public int RegenHP { get; set; }
+    public int RegenMP { get; set; }
+
     public bool IsFishingRod
     {
         get { return FishingRodShapes.Contains(Shape); }
