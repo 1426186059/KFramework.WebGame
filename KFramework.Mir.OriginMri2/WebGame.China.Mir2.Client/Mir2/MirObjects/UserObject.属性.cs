@@ -445,10 +445,11 @@ namespace Client.MirObjects
                     case Spell.攻杀剑术: // 攻杀剑术
                     // 
                         Stats[Stat.Accuracy] += magic.Level;
-                        Stats[Stat.MaxDC] += slayingLvPlus[magic.Level];
+                        // 技能等级在原始传奇里能到 7 级，旧 Crystal 表只配了 0~3 级；超出按最高档封顶，避免数组越界。
+                        Stats[Stat.MaxDC] += slayingLvPlus[Math.Min(magic.Level, slayingLvPlus.Length - 1)];
                         break;
                     case Spell.精神力战法: // 精神力战法
-                        Stats[Stat.Accuracy] += spiritSwordLvPlus[magic.Level];
+                        Stats[Stat.Accuracy] += spiritSwordLvPlus[Math.Min(magic.Level, spiritSwordLvPlus.Length - 1)];
                         // Stats[Stat.Accuracy] += magic.Level;
                         // Stats[Stat.MaxDC] += (int)(Stats[Stat.MaxSC] * (magic.Level + 1) * 0.1F);
                         break;

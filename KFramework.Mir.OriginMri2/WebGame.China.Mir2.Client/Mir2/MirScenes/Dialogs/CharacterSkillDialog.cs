@@ -419,20 +419,16 @@ namespace Client.MirScenes.Dialogs
 
                 bool normalAttack = SkillDescriptionHelper.IsNormalAttack(magic);
                 bool learned = normalAttack || magic.IsLearned();
-                bool maxed = learned && (normalAttack || magic.Level >= magic.MaxLevel);
                 _name.Text = magic.Name;
                 _name.ForeColour = learned ? LearnColour : UnlearnColour;
-                _level.Text = !learned ? string.Empty : maxed ? "Max" : magic.Level.ToString();
+                // 不做 "Max"/"-" 这类替换：等级、熟练度一律原样显示。
+                _level.Text = !learned ? string.Empty : magic.Level.ToString();
                 _level.ForeColour = LearnColour;
 
                 string expText;
                 if (!learned)
                 {
                     expText = "未学习";
-                }
-                else if (maxed)
-                {
-                    expText = "-";
                 }
                 else
                 {
@@ -897,9 +893,10 @@ namespace Client.MirScenes.Dialogs
 
             LevelLabel.Text = Magic.Level.ToString();
             ushort needExp = Magic.GetNeedExperience(Magic.Level);
-            ExpLabel.Text = needExp > 0 && Magic.Level < Magic.MaxLevel
+            // 不做 "Max"/"-" 这类替换：熟练度原样显示，没有下一级门槛时只显示当前熟练度。
+            ExpLabel.Text = needExp > 0
                 ? string.Format("{0}/{1}", Magic.Experience, needExp)
-                : "-";
+                : Magic.Experience.ToString();
 
             KeyLabel.Text = Magic.Key == 0 ? string.Empty : string.Format("{0}{1}F{2}",
                 Prefixes[(Magic.Key - 1) / 8],
@@ -1215,7 +1212,7 @@ namespace Client.MirScenes.Dialogs
             }
         }
 
-        /// <summary>普通攻击（10101）：无熟练度，等级固定显示 Max。</summary>
+        /// <summary>普通攻击（10101）：无熟练度，等级直接显示 Level（0）。</summary>
         public static bool IsNormalAttack(ClientMagic magic)
         {
             return magic != null && (int)magic.Spell == 10101;

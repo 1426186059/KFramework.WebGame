@@ -225,6 +225,34 @@ namespace Server.MirEnvir
             return max;
         }
 
+        /// <summary>
+        /// 1 级技能书（激活书）学完后的可训练上限（runtime Level，0 起）。
+        /// 原始 skills_condition 里从某一级起 skilled 变成 "5000&amp;11042#1" 这种"熟练度+技能书"，
+        /// 这一级之前才能纯靠熟练度往上升。半月弯刀 1~3 级是纯熟练度(200/1000/2000)、4 级起要 4 级书，
+        /// 所以激活后 0 级起步、靠熟练度练到 3 级；再往上必须用 4/5/6/7 级技能书。
+        /// </summary>
+        public static byte GetBookCapLevel(OriginSkillTable info)
+        {
+            byte cap = 1;
+            for (int level = 1; level <= 8; level++)
+            {
+                OriginSkillConditionTable c = GetCondition(info, level);
+                if (c == null)
+                {
+                    break;
+                }
+
+                if (!string.IsNullOrEmpty(c.skilled) && c.skilled.IndexOf('&') >= 0)
+                {
+                    return (byte)Math.Max(0, level - 1);
+                }
+
+                cap = (byte)level;
+            }
+
+            return cap;
+        }
+
         /// <summary>原始 skills_condition[id][1].cost 非空 = 需要 1 级技能书激活。</summary>
         public static bool NeedsBook(OriginSkillTable info)
         {

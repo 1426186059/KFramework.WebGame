@@ -1114,11 +1114,9 @@ namespace Server.MirObjects
 
                     case "FULLSKILL":
                         // @FULLSKILL [玩家名]
-                        // 把所有【已学会】技能的等级直接推到技能书允许的最高等级（MaxLevel）：
-                        //   MaxLevel 由技能书决定（1 级书激活→1，3 级书→3，见 PlayerObject.物品与动作 的 TargetLevel-2），
-                        //   Level 是 0 起、原本要靠熟练度慢慢涨的实际等级。
-                        // 满级后按游戏内口径把熟练度归 0（HumanObject.MagicLeveled 里 Level>=MaxLevel 即 0），
-                        // 客户端技能面板满级固定显示 "Max / -"，不显示熟练度进度。
+                        // 把所有【已学会】技能拉到该角色"已学过技能书"决定的上限 MaxLevel：
+                        // 激活书(MaxLevel=可训练上限, 半月=3) → 3 级，4/5/6/7 级书 → 4/5/6/7 级。
+                        // 不按 skills_condition 的配置最高级硬顶：否则没学过 7 级书的角色会被直接顶到 7 级。
                         if (!IsGM && !Settings.TestServer) return;
 
                         player = this;
@@ -1145,24 +1143,27 @@ namespace Server.MirObjects
                                 continue;
                             }
 
-                            // 以技能书上限为准，但不能超过 skills_condition 里实际配置到的最高级：
-                            // 表里没有该级的 skilled/condition 记录时，升级后 GetCondition 会返回 null，
-                            // 伤害/冷却都会算成 0，所以这里再按配置封顶。
-                            byte configMaxLevel = OriginSkillData.GetMaxLevel(skillMagic.Info);
-                            byte targetLevel = Math.Min(skillMagic.MaxLevel, configMaxLevel);
+                            // 当前技能书上限：MaxLevel 由学过的技能书决定（激活书=可训练上限）。
+                            // 存档里没有上限时按激活后的可训练上限兜底。
+                            byte targetLevel = skillMagic.MaxLevel > 0
+                                ? skillMagic.MaxLevel
+                                : OriginSkillData.GetBookCapLevel(skillMagic.Info);
 
-                            if (skillMagic.Level < targetLevel)
+                            // 存档里等级已高于上限时保持原等级，不反向降级。
+                            if (targetLevel < skillMagic.Level)
                             {
-                                skillMagic.Level = targetLevel;
-                            }
-                            else
-                            {
-                                // 存档里等级已高于当前技能书上限时保持原等级，不反向降级。
                                 targetLevel = skillMagic.Level;
                             }
 
-                            // 到顶后按游戏内口径把熟练度归 0（与 HumanObject.MagicLeveled 满级一致）。
-                            skillMagic.Experience = skillMagic.Level >= targetLevel ? (ushort)0 : skillMagic.GetNeedExp(skillMagic.Level);
+                            if (skillMagic.MaxLevel < targetLevel)
+                            {
+                                skillMagic.MaxLevel = targetLevel;
+                            }
+
+                            skillMagic.Level = targetLevel;
+
+                            // 熟练度填满当前阶段：该等级没有下一级门槛时 GetNeedExp 返回 0。
+                            skillMagic.Experience = skillMagic.GetNeedExp(targetLevel);
 
                             player.SendMagicInfo(skillMagic);
                             player.Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicLeveled

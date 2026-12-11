@@ -1529,7 +1529,7 @@ namespace Server.MirObjects
 
                 Spell learnedSpell = OriginSkillData.GetSpell(learned);
 
-                if (Level < book.NeedLevel)
+                if (Level < book.NeedUserLevel)
                 {
                     ReceiveOutputMessage($"使用技能书 <color={CommonColor.RedHex}>等级不足</color>", OutputMessageType.Normal);
                     Enqueue(p);
@@ -1544,11 +1544,16 @@ namespace Server.MirObjects
                     Info.Magics.Add(existing);
                 }
 
-                // 原版 TargetLevel=1 是 1 级书（激活）；4/5/6/7 是升级书。
-                // MaxLevel=书决定的等级上限（1~8），Level=当前实际等级（0 起，靠熟练度提升）。
-                byte targetLevel = book.TargetLevel <= 1 ? (byte)1 : (byte)Math.Clamp(book.TargetLevel - 2, 1, 8);
+                // 原始传奇技能等级从 0 起，Runtime Level 就是面板显示的等级。
+                // 技能书表 SkillBookInfo.MaxLevel 直接写明"这本书能让技能达到的最高等级"：
+                //   激活书(SubType=64) → 3（原版基础三档，0 级起步靠熟练度练到 3 级）
+                //   4/5/6/7 级书(SubType=216) → 4/5/6/7
+                // 使用技能书的两个条件：
+                //   ① 角色等级 >= NeedUserLevel（col24，上面已校验）；
+                //   ② 技能已经练到"上一本书的最高等级"，并且熟练度经验攒满。
+                byte bookMaxLevel = (byte)Math.Clamp(book.MaxLevel, 0, 8);
 
-                if (book.TargetLevel <= 1)
+                if (book.IsActivationBook)
                 {
                     if (existing.IsLearned())
                     {
@@ -1556,7 +1561,7 @@ namespace Server.MirObjects
                         Enqueue(p);
                         return;
                     }
-                    existing.MaxLevel = targetLevel;
+                    existing.MaxLevel = bookMaxLevel;
                     existing.Level = 0;
                     existing.Experience = 0;
                     // 原始传奇 JS: openNewSkill → ncm.err("恭喜您已领悟：【"+技能名+"】")
@@ -1571,26 +1576,49 @@ namespace Server.MirObjects
                         Enqueue(p);
                         return;
                     }
-                    if (existing.MaxLevel >= targetLevel)
+
+                    if (existing.MaxLevel >= bookMaxLevel)
                     {
                         ReceiveChat("技能等级已达标", ChatType.System);
                         Enqueue(p);
                         return;
                     }
-                    // 升级书要求熟练度攒满当前实际等级，对齐原版 skilled + cost 双条件（直接读原始 condition）。
-                    ushort need = existing.GetNeedExp(existing.Level);
-                    if (existing.Experience < need)
+
+                    // 条件②之一：等级必须已经到上一本书的上限（4 级书要求 3 级）
+                    byte previousLevel = (byte)Math.Max(0, bookMaxLevel - 1);
+                    if (existing.Level < previousLevel)
+                    {
+                        ReceiveChat($"技能等级不足，需要先达到 {previousLevel} 级", ChatType.System);
+                        Enqueue(p);
+                        return;
+                    }
+
+                    // 条件②之二：当前等级熟练度必须攒满（面板显示 经验/下一级需求 满格）
+                    ushort needExp = existing.GetNeedExp(existing.Level);
+                    if (needExp > 0 && existing.Experience < needExp)
                     {
                         ReceiveChat("技能熟练度不足", ChatType.System);
                         Enqueue(p);
                         return;
                     }
-                    existing.MaxLevel = targetLevel;
+
+                    // 两个条件都满足：直接把技能等级提到书写的最高等级，熟练度从 0 重新攒。
+                    existing.MaxLevel = bookMaxLevel;
+                    existing.Level = bookMaxLevel;
                     existing.Experience = 0;
                     ReceiveOutputMessage($"<color={CommonColor.LimeGreenHex}>恭喜</color> <color={CommonColor.LimeGreenHex}>学会</color>【{learned.name}】", OutputMessageType.Normal);
                 }
 
                 SendMagicInfo(existing);
+                // sc_NewMagic 客户端只更新 Level/MaxLevel，不更新 Experience；
+                // 升书后 Level 直接提高、Experience 归 0，必须再补一个 sc_MagicLeveled 同步熟练度显示。
+                Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicLeveled
+                {
+                    ObjectID = ObjectID,
+                    Spell = (int)(existing.Spell),
+                    Level = existing.Level,
+                    Experience = existing.Experience
+                });
                 Enqueue(new global::Web_Mir2.Shared.Protocol.sc_MagicDelay { ObjectID = ObjectID, Spell = (int)(existing.Spell), Delay = existing.GetDelay() });
                 RefreshStats();
 

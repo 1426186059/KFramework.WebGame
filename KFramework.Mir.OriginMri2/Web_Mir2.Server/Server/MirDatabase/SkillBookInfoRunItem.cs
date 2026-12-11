@@ -5,10 +5,10 @@ using System.Collections.Generic;
 namespace Server.MirDatabase
 {
     /// <summary>
-    /// 原始传奇技能书映射（Tools 构建期从 1config.item 导出，ExcelConfig/SkillBookInfo.json）：
+    /// 原始传奇技能书映射（Tools 构建期从 1config.item + 2config.skills_condition 导出，ExcelConfig/SkillBookInfo.json）：
     /// Index=物品 id；SkillId=原始技能 id（对应 OriginSkillTable.id）；
-    /// TargetLevel=原版目标等级（1=1级书激活，4/5/6/7=升级书）；
-    /// NeedLevel/Career/SubType=使用门槛（col24/col52/col21）。
+    /// MaxLevel=使用这本书后技能能达到的最高等级（激活书=可训练上限 3，4/5/6/7 级书=4/5/6/7）；
+    /// NeedUserLevel/Career/SubType=使用门槛（col24/col52/col21，SubType=64 激活书 / 216 升级书）。
     /// </summary>
     public class SkillBookInfoRunItem
     {
@@ -25,13 +25,19 @@ namespace Server.MirDatabase
         {
             get { return Info.SkillId; }
         }
-        public int TargetLevel
+        public int MaxLevel
         {
-            get { return Info.TargetLevel; }
+            get { return Info.MaxLevel; }
         }
-        public int NeedLevel
+        /// <summary>SubType=64 是激活书（学完 0 级起步），216 是升级书（直接提到 MaxLevel）。</summary>
+        public bool IsActivationBook
         {
-            get { return Info.NeedLevel; }
+            get { return Info.SubType == 64; }
+        }
+        /// <summary>使用这本书需要的角色等级（col24）。</summary>
+        public int NeedUserLevel
+        {
+            get { return Info.NeedUserLevel; }
         }
         public int Career
         {
