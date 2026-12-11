@@ -201,10 +201,18 @@ namespace Server.MirDatabase
             return c != null ? c.cdTime : Info.cdTime;
         }
 
-        /// <summary>升到下一级所需熟练度：原始 skilled（如 "200"/"1000"，取 &amp; 前数字）；没有下一级记录返回 0（熟练度不再增长）。</summary>
+        /// <summary>
+        /// 当前等级熟练度上限：原始 skilled（如 "200"/"1000"，取 &amp; 前数字）。
+        /// 已是配置最高级时没有下一级门槛，沿用本级门槛值，让熟练度仍能一直涨到满。
+        /// </summary>
         public ushort GetNeedExp(int level)
         {
             int need = OriginSkillData.GetNeedExpValue(Info, level + 1);
+            if (need <= 0)
+            {
+                need = OriginSkillData.GetNeedExpValue(Info, Math.Max(1, level));
+            }
+
             if (need <= 0)
             {
                 return 0;

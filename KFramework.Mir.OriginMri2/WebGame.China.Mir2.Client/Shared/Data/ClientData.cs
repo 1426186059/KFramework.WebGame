@@ -150,7 +150,14 @@ public class ClientMagic
 
     public ushort GetNeedExperience(int level)
     {
-        return (ushort)Math.Clamp(ExcelTableMgr.GetSkillNeedExp(GetOriginSkillId(), level + 1), 0, ushort.MaxValue);
+        int need = ExcelTableMgr.GetSkillNeedExp(GetOriginSkillId(), level + 1);
+        if (need <= 0)
+        {
+            // 已是配置最高级：没有下一级门槛，沿用本级门槛，熟练度仍能涨到满。
+            need = ExcelTableMgr.GetSkillNeedExp(GetOriginSkillId(), Math.Max(1, level));
+        }
+
+        return (ushort)Math.Clamp(need, 0, ushort.MaxValue);
     }
 
     // 缓存当前技能的配置快照：静态表项只查一次，Level 变化时才刷新等级相关项。

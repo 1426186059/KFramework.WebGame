@@ -355,12 +355,13 @@ namespace Client.MirScenes.Dialogs
                 };
                 _level = new MirLabel
                 {
-                    Parent = this, Location = new Point(220, 7), Size = new Size(42, 30),
+                    Parent = this, Location = new Point(210, 7), Size = new Size(42, 30),
                     DrawFormat = new TextStyle(TextAnchor.MiddleCenter), NotControl = true,
                 };
                 _point = new MirLabel
                 {
-                    Parent = this, Location = new Point(139, 47), Size = new Size(90, 18),
+                    Font = FontConst.F10,
+                    Parent = this, Location = new Point(130, 47), Size = new Size(100, 18),
                     DrawFormat = new TextStyle(TextAnchor.MiddleLeft), NotControl = true,
                 };
 
@@ -421,9 +422,8 @@ namespace Client.MirScenes.Dialogs
                 bool learned = normalAttack || magic.IsLearned();
                 _name.Text = magic.Name;
                 _name.ForeColour = learned ? LearnColour : UnlearnColour;
-                // 不做 "Max"/"-" 这类替换：等级、熟练度一律原样显示。
+                // 熟练度固定显示"当前/上限"（满级也照常显示进度）。
                 _level.Text = !learned ? string.Empty : magic.Level.ToString();
-                _level.ForeColour = LearnColour;
 
                 string expText;
                 if (!learned)
@@ -433,11 +433,11 @@ namespace Client.MirScenes.Dialogs
                 else
                 {
                     ushort needExp = magic.GetNeedExperience(magic.Level);
-                    expText = needExp > 0 ? $"{magic.Experience}/{needExp}" : magic.Experience.ToString();
+                    expText = $"{magic.Experience}/{needExp}";
                 }
 
                 _point.Text = expText;
-                _point.ForeColour = learned ? CommonColor.LightGray : UnlearnColour;
+                _point.ForeColour = learned ? CommonColor.White : UnlearnColour;
                 _key.Text = GetSkillKeyName(magic.Key);
                 _expBar.Visible = learned;
                 _dim.Visible = !learned;
@@ -893,10 +893,8 @@ namespace Client.MirScenes.Dialogs
 
             LevelLabel.Text = Magic.Level.ToString();
             ushort needExp = Magic.GetNeedExperience(Magic.Level);
-            // 不做 "Max"/"-" 这类替换：熟练度原样显示，没有下一级门槛时只显示当前熟练度。
-            ExpLabel.Text = needExp > 0
-                ? string.Format("{0}/{1}", Magic.Experience, needExp)
-                : Magic.Experience.ToString();
+            // 熟练度固定显示"当前/上限"（满级也照常显示进度）。
+            ExpLabel.Text = string.Format("{0}/{1}", Magic.Experience, needExp);
 
             KeyLabel.Text = Magic.Key == 0 ? string.Empty : string.Format("{0}{1}F{2}",
                 Prefixes[(Magic.Key - 1) / 8],
