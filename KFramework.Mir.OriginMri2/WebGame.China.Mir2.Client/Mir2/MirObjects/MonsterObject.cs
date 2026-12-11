@@ -301,17 +301,19 @@ namespace Client.MirObjects
             }
             else
             {
-                // 非召唤物：服务端按稀有度给名字加前缀（运行期数据，协议保留 Rarity）。
-                if (Rarity != MonsterType.Normal)
-                {
-                    Name = $"{Rarity.ToLocalizedString()}_{Name}";
-                }
+                // 稀有度标签与怪物名同一行：用【】包住，且绝不引入 '_'。
+                // DrawName 是按 '_' 拆行绘制的，之前拼成「非凡_雪域魔王」才会把标签单独画在上面一行。
+                string configName = monsterConfig == null
+                    ? Name
+                    : (string.IsNullOrEmpty(monsterConfig.GameName) ? monsterConfig.Name : monsterConfig.GameName);
 
-                // 名字颜色按本地配置表重算（原始传奇 4config.monster.type + 名字前缀）：普通怪白名、精英黄、
-                // 大Boss橙红、首领/世界Boss红。召唤物保留服务端下发的宠物档颜色，不覆盖。
+                Name = Rarity == MonsterType.Normal ? configName : $"【{Rarity.ToLocalizedString()}】{configName}";
+
+                // 名字颜色必须按配置表原名判断（[首领]/[圣域] 等前缀是用 StartsWith 匹配的，
+                // 稀有度标签顶在最前面会把原前缀挡住）。召唤物保留服务端下发的宠物档颜色，不覆盖。
                 if (monsterConfig != null)
                 {
-                    NameColour = GetNameColour(monsterConfig, Name);
+                    NameColour = GetNameColour(monsterConfig, configName);
                 }
             }
             OldNameColor = NameColour;
