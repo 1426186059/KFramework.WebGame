@@ -250,6 +250,8 @@ namespace Web_Mir2.Shared
 
         Mana, // 按最大魔法 MP 的百分比计算
 
-        Stat // 按属性当前值的百分比计算
+        Stat, // 按属性当前值的百分比计算
+
+        PerLevel // 每级固定加成：Base + 等级 × Gain（Gain 即每级增加的点数）
     }
 }

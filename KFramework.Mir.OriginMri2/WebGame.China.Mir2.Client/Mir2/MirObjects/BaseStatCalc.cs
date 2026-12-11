@@ -15,6 +15,11 @@ public static class BaseStatCalc
             return baseValue;
         }
 
+        if (formula == StatFormula.PerLevel)
+        {
+            return (int)Math.Min(max > 0 ? max : int.MaxValue, baseValue + level * gain);
+        }
+
         if (formula == StatFormula.Health)
         {
             if (job == MirClass.Warrior)

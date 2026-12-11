@@ -141,6 +141,11 @@ public class BaseStat
     {
         if (Gain == 0) return Base;
 
+        if (FormulaType == StatFormula.PerLevel)
+        {
+            return (int)Math.Min(Max > 0 ? Max : int.MaxValue, Base + level * Gain);
+        }
+
         if (FormulaType == StatFormula.Health)
         {
             return job switch
