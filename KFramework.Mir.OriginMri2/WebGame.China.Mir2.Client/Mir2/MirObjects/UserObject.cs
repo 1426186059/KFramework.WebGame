@@ -5,64 +5,101 @@ namespace Client.MirObjects
 {
     public partial class UserObject : PlayerObject
     {
+        // 数据库角色 ID（服务端 RealId = 角色表 Index，即该角色在库里的主键；不是地图对象 ObjectID）
         public uint Id;
 
+        // 当前血量、当前蓝量（服务端同步）
         public int HP, MP;
 
+        // 攻击间隔(毫秒)，由等级与装备计算
         public int AttackSpeed;
 
+        // 最终属性表（攻防/魔法/道术/准确/敏捷等）
         public Stats Stats;
 
+        // 当前经验、升到下一级所需经验
         public long Experience, MaxExperience;
-        public uint SExp; // 10倍经验点剩余数量
+        // 10倍经验点剩余数量
+        public uint SExp;
 
+        // 交易是否已点确定锁定
         public bool TradeLocked;
+        // 交易窗口中放入的金币数
         public uint TradeGoldAmount;
+        // 是否允许交易（历史字段，当前客户端未使用）
         public bool AllowTrade;
 
+        // 租赁界面金币是否已锁定
         public bool RentalGoldLocked;
+        // 租赁界面物品是否已锁定
         public bool RentalItemLocked;
+        // 租赁押金金币数量
         public uint RentalGoldAmount;
 
+        // 当前生效的特殊道具效果（麻痹/传送/护身等位标志）
         public SpecialItemMode ItemMode;
 
+        // 服务端下发的基础属性与各项属性上限（Caps）
         public global::Web_Mir2.Shared.Protocol.PBaseStats CoreStats = new global::Web_Mir2.Shared.Protocol.PBaseStats
         {
             Caps = new global::Web_Mir2.Shared.Protocol.PStats()
         };
 
+        // 当前场景的 Buff 面板
         public virtual BuffDialog GetBuffDialog => GameScene.Scene.BuffsDialog;
 
+        // 背包 / 装备 / 交易 / 任务物品 的槽位数组
         public UserItem[] Inventory = new UserItem[InventoryLayout.InitialSlots], Equipment = new UserItem[Enum.GetNames(typeof(EquipmentSlot)).Length], Trade = new UserItem[10], QuestInventory = new UserItem[40];
+        // 快捷栏(腰带)在背包数组中的起始下标
         public int BeltIdx = InventoryLayout.BeltSlots;
+        // 仓库是否已扩容
         public bool HasExpandedStorage = false;
+        // 是否已设置仓库密码
         public bool HasStoragePassword = false;
+        // 打开仓库是否必须输入密码
         public bool RequireStoragePassword = true;
+        // 仓库密码最后设置时间
         public DateTime StoragePasswordLastSet;
+        // 仓库扩容到期时间
         public DateTime ExpandedStorageExpiryTime;
 
+        // 已学技能列表
         public List<ClientMagic> Magics = new List<ClientMagic>();
+        // 当前装备凑出的套装统计（部位类型 + 数量）
         public List<ItemSets> ItemSets = new List<ItemSets>();
+        // 当前已装备的部位集合（全套/套装属性判定用）
         public List<EquipmentSlot> MirSet = new List<EquipmentSlot>();
 
+        // 已拥有的灵兽列表
         public List<ClientIntelligentCreature> IntelligentCreatures = new List<ClientIntelligentCreature>();
+        // 当前出战的灵兽类型
         public IntelligentCreatureType SummonedCreatureType = IntelligentCreatureType.None;
+        // 灵兽是否已召唤出场
         public bool CreatureSummoned;
+        // 灵兽系统的珍珠数量
         public int PearlCount = 0;
 
+        // 已接任务列表（协议对象 + 本地表查表）
         public UserQuestModel CurrentQuests = new UserQuestModel();
+        // 已完成任务 ID 列表
         public List<int> CompletedQuests = new List<int>();
         // 登录时服务端会发一次全量 CompletedList 初始化列表；那不是"新完成任务"，不能播完成特效，
         // 否则历史所有已完成任务都会被当成新增、一次排队弹几十个特效。收到第一包后置 true。
         public bool CompletedListInitialized;
         // 已开放（未接取）任务：左上角显示“寻找 NPC”，玩家前往后才正式接取。
         public UserQuestModel OfferedQuests = new UserQuestModel();
+        // 邮件列表
         public List<ClientMail> Mail = new List<ClientMail>();
 
+        // 近战技能开关（sc_SpellToggle 下发）：攻杀、刺杀、半月、双半月、连击、双龙、烈火
         public bool Slaying, Thrusting, HalfMoon, CrossHalfMoon, DoubleSlash, TwinDrakeBlade, FlamingSword;
+        // 待施放的技能（按键后由 CheckInput 消费）
         public ClientMagic NextMagic;
+        // 该技能的目标格子
         public Point NextMagicLocation;
+        // 该技能的施法朝向
         public MirDirection NextMagicDirection;
+        // 玩家待执行的下一步动作（走/跑/攻击/施法）
         public QueuedAction QueuedAction;
 
         /// <summary>
