@@ -6,9 +6,9 @@ using WebGame.Mir2.MonoGame.Client;   // CMain
 namespace Client.MirObjects
 {
     /// <summary>
-    /// 原始传奇数据驱动特效：服务端通过 global::Web_Mir2.Shared.Protocol.sc_NewMagic 下发 ClientMagic.EffectIds，
-    /// 经 ExcelTableMgr.TryGetEffect（5config.effect）查到 effect 对应的 CDN 模型帧，用 Mir2OriginObjectLibrary 渲染。
-    /// 继承 Effect 以复用 MapControl 的 Process/Draw 生命周期，但不依赖已废弃的 .Lib 图集。
+    /// 原始传奇数据驱动特效：服务端只下发技能 id，客户端按 5config.skillEffects（经 2config.skills_condition
+    /// 的 effLevelID）查 effect，再用 ExcelTableMgr.TryGetEffect（5config.effect）取 CDN 模型帧，
+    /// 经 Mir2OriginObjectLibrary 渲染。继承 Effect 以复用 MapControl 的 Process/Draw 生命周期，不依赖已废弃的 .Lib 图集。
     /// </summary>
     public sealed class OriginEffect : Effect
     {
@@ -115,10 +115,20 @@ namespace Client.MirObjects
 
             // 帧数按"实际绘制的图集"取（左半边优先真帧 _drawDir），真帧未就绪时回落镜像方向，
             // 否则会按镜像图集的帧数推进、而绘制用真帧，两边帧数不一致时会出现跳帧/卡帧。
+            //
+            // 帧数来自帧表 JSON（很小，通常几十毫秒就到），不再等 PNG 解码。
+            // 连帧表都还没到时：一次性特效直接跳过（绝不挂起等待 —— 否则资源到位后会补播一次早已过期的特效，
+            // 也不能拿假帧数推进，那会把技能特效的播放时长算错）；常驻循环特效则继续等资源。
             if ((!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _model, _action, _drawDir, out int count) || count <= 0)
                 && (!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _model, _action, _loadDir, out count) || count <= 0))
             {
-                NextFrame = CMain.Time + 100;   // 资源尚未就绪，稍后重试
+                if (!Repeat)
+                {
+                    Remove();
+                    return;
+                }
+
+                NextFrame = CMain.Time + 100;   // 常驻特效：帧表尚未到达，稍后重试
                 return;
             }
 
@@ -252,13 +262,14 @@ namespace Client.MirObjects
 
         public override void Process()
         {
-            // 资源异步加载：没帧时只延后重试，不推进也不移除，否则首帧资源未到就被销毁。
+            if (CMain.Time < NextFrame) return;
+
+            // 帧表（JSON）还没到：这次升级特效直接跳过，不挂起等待、也不用假帧数凑时长。
             if (!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, Model, Action, Direction, out int count) || count <= 0)
             {
-                NextFrame = CMain.Time + 100;
+                Remove();
                 return;
             }
-            if (CMain.Time < NextFrame) return;
 
             CurrentFrame++;
             if (CurrentFrame >= count) { Remove(); return; }
@@ -342,15 +353,15 @@ namespace Client.MirObjects
         {
             if (_model <= 0) { Remove(); return; }
 
-            // 资源异步加载：没帧时只延后重试，不推进也不移除，否则首帧资源未到就被销毁。
+            if (CMain.Time < NextFrame) return;
+
+            // 帧表（JSON）还没到：按单帧继续飞。飞行时长只由 delaytime/距离决定（GetTravel），
+            // 与帧数无关，所以命中/Complete 时机不变；这次只是画不出精灵而已。
             if (!Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _model, _action, _direction, out _totalFrames) || _totalFrames <= 0)
             {
-                NextFrame = CMain.Time + 100;
-                return;
+                _totalFrames = 1;
             }
             if (_readyAt == 0) _readyAt = CMain.Time;
-
-            if (CMain.Time < NextFrame) return;
 
             if (Target != null) Destination = Target.CurrentLocation;
 

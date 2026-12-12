@@ -11,11 +11,8 @@ public class ClientMagic
     public long Delay { get => Proto.Delay; set => Proto.Delay = value; }
     public string TipStats { get => Proto.TipStats; set => Proto.TipStats = value; }
 
-    private static readonly int[] EmptyEffectIds = new int[0];
-
     private SkillTable _skill;
     private SkillConditionTable _condition;
-    private int[] _effectIds;
     private string _show = "";
     private int _cachedSkillId = -1;
     private int _cachedLevel = -1;
@@ -78,6 +75,16 @@ public class ClientMagic
         }
     }
 
+    /// <summary>原始 5config.skill.passive==1 的被动技能（不可主动施放）。</summary>
+    public bool IsPassiveOriginal
+    {
+        get
+        {
+            EnsureConfig();
+            return _skill != null && _skill.passive == 1;
+        }
+    }
+
     public byte TargetType
     {
         get
@@ -93,15 +100,6 @@ public class ClientMagic
         {
             EnsureConfig();
             return _skill != null && _skill.releaseType == 1;
-        }
-    }
-
-    public int[] EffectIds
-    {
-        get
-        {
-            EnsureConfig();
-            return _effectIds ?? EmptyEffectIds;
         }
     }
 
@@ -178,7 +176,6 @@ public class ClientMagic
         if (_condition == null || _cachedLevel != runtimeLevel)
         {
             ExcelTableMgr.TryGetSkillCondition(skillId, configLevel, out _condition);
-            _effectIds = ExcelTableMgr.GetSkillEffectIds(skillId, runtimeLevel);
             _cachedLevel = runtimeLevel;
         }
     }

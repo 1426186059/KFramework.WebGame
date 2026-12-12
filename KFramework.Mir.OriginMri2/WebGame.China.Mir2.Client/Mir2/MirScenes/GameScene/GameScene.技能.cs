@@ -881,47 +881,13 @@ namespace Client.MirScenes
 
 
         /// <summary>
-        /// 被动技能判定（权威来源：原始传奇 5config.skill 的 passive=1 字段）。
+        /// 被动技能判定：权威来源就是原始传奇 5config.skill 的 passive==1 字段，不再维护 id 清单。
         /// 被动技能不能被自动选中施法，也不占技能快捷栏；玩家的攻杀是唯一"被动但随普攻触发"的例外，
         /// 由 ApplyAttackSpell 兜底处理，不进自动战斗的候选列表。
-        /// magic.Spell 对 11xxx/10xxxx 等原始 id 就是配置表 id（<=218 是老枚举，无被动）。
-        ///
-        /// 下面的 handlerType 是 5config.skill 的"效果处理器类型"（JS 里按此分派结算），权威取值：
-        ///   1=标准伤害(火球/雷电/冰咆哮/灵魂火符/半月/烈火/神龙)、3=自身状态/召唤(魔法盾/治愈/骷髅/神兽)、
-        ///   4=持续区域(火墙/流星火雨)、5=冲撞位移(野蛮冲撞)、7=推开(抗拒火环)、8=突进斩(十步一杀)、
-        ///   10=直线穿刺(刺杀剑术)、12=直线蓄力斩(开天斩/逐日/地狱火/疾光电影)、
-        ///   13=纯被动属性(基本剑术/精神力战法/护体神盾)、14=普攻触发被动(攻杀剑术)。
-        /// 注意：handlerType 描述"效果怎么结算"，与 passive(是否被动)、action(随攻击/独立施法) 是三个独立维度；
-        ///       判定被动只看 passive，不要用 handlerType 推断。
         /// </summary>
         internal static bool IsPassiveMagic(ClientMagic magic)
         {
-            if (magic == null) return false;
-            int id = (int)magic.Spell;
-            switch (id)
-            {
-                // 以下 id 在 5config.skill 里 passive=1：
-                case 11011: // 基本剑术 (handlerType=13 纯被动属性，加命中)
-                case 11021: // 攻杀剑术 (handlerType=14 普攻触发被动)
-                case 11091: // 困龙诀 (handlerType=13)
-                case 11101: // 狮子吼 (handlerType=13)
-                case 12031: // 诱惑之光 (handlerType=13)
-                case 13021: // 精神力战法 (handlerType=13)
-                case 13101: // 心灵启示 (handlerType=13)
-                case 13111: // 困魔咒 (handlerType=13)
-                case 14011: // 护体神盾 (handlerType=13)
-                case 1001:  // 内功护体 (handlerType=13)
-                case 2001:  // 内功疗伤 (handlerType=13)
-                case 3001:  // 内功强身 (handlerType=13)
-                case 4001:  // 内功爆发 (handlerType=13)
-                case 104000: // 铁布衫 (handlerType=13)
-                case 108000: // 普通刀法 (handlerType=13)
-                case 109000: // 铜皮铁骨 (handlerType=13)
-                case 400001: // 护体神盾 (handlerType=13)
-                    return true;
-                default:
-                    return false;
-            }
+            return magic != null && magic.IsPassiveOriginal;
         }
 
         /// <summary>
@@ -1012,7 +978,7 @@ namespace Client.MirScenes
                     return;
                 // 战士攻击技能一律即时释放：按技能栏直接走 default → NextMagic → global::Web_Mir2.Shared.Protocol.cs_UseSkill，
                 // 不再是 SendSpellToggle 开关；服务端按 5config 的 handlerType/Aoe 结算。
-                // handlerType 取值见本文件 IsPassiveMagic 上方注释（1=标准伤害/10=刺杀/12=开天逐日/13=纯被动/14=攻杀被动等）。
+                // handlerType 字段含义见 OriginSkillTable 的字段注释（1=标准伤害/10=刺杀/12=开天逐日/13=纯被动/14=攻杀被动等）。
                 default:
                     // "下一击技能"（刺杀/烈火/半月/开天/逐日/十步）：
                     // 配置表 passive=0、action=0（随攻击施放），按技能键只预备、不设 NextMagic ——

@@ -88,9 +88,7 @@ namespace Server.MirEnvir
 
             DragonInfoRunItem = new DragonInfoRunItem(LoadConfig<DragonInfoTable>(baseDir, "DragonInfo.json"));
             // 技能表不再读 MagicInfo.json：由 LoadOriginMir2Configs 直接持有原始 5config.skill 记录。
-            // 原始传奇技能书映射：物品 id → 技能/目标等级（构建期从 1config.item 导出）。
-            SkillBookInfoRunItem.BuildIndex(LoadConfigList<SkillBookInfoTable>(baseDir, "SkillBookInfo.json")
-                .Select(config => new SkillBookInfoRunItem(config)).ToList());
+            // 技能书映射也不再读 SkillBookInfo.json，改由 LoadOriginMir2Configs 从 1config.item + 2config.skills_condition 派生。
 
             if (LoadVersion >= 63)
                 GameShopList = LoadConfigList<GameShopItemTable>(baseDir, "GameShopItem.json")
@@ -128,6 +126,8 @@ namespace Server.MirEnvir
                 SkillTips.Build(OriginConfig0, OriginConfig2, OriginConfig5);
                 // 技能表：直接持有原始 5config.skill 记录（废弃 MagicInfo.json）。
                 BuildMagicInfoListFromOrigin(OriginConfig5);
+                // 技能书映射：物品 id → 技能/目标等级，直接从 1config.item + 2config.skills_condition 派生。
+                SkillBookInfoRunItem.BuildIndex(OriginConfig1, OriginConfig2);
 
                 // 奖励包的 items 串在这里解析一次；Rewards 是 DTO 的 [JsonIgnore] 派生字段，不属于 JSON 数据。
                 if (OriginConfig2?.box != null)

@@ -778,157 +778,6 @@ namespace Client.MirScenes.Dialogs
         }
     }
 
-    public sealed class MagicButton : MirControl
-    {
-        public MirImageControl LevelImage, ExpImage;
-        public MirButton SkillButton;
-        public MirLabel LevelLabel, NameLabel, ExpLabel, KeyLabel;
-        public ClientMagic Magic;
-        public MirImageControl CoolDown;
-
-        string[] Prefixes = new string[] { "", "CTRL", "Shift" };
-
-        public MagicButton()
-        {
-            Size = new Size(231, 33);
-
-            SkillButton = new MirButton
-            {
-                Parent = this,
-                Location = new Point(36, 0),
-                Size = new Size(32, 32),   // CDN Texture 通道按 Size 绘制
-                Sound = SoundList.ButtonA,
-            };
-            SkillButton.Click += (o, e) =>
-            {
-                new AssignKeyPanel(Magic, 1, new string[]
-                    {
-                        "F1",
-                        "F2",
-                        "F3",
-                        "F4",
-                        "F5",
-                        "F6",
-                        "F7",
-                        "F8",
-                        "Ctrl" + Environment.NewLine + "F1",
-                        "Ctrl" + Environment.NewLine + "F2",
-                        "Ctrl" + Environment.NewLine + "F3",
-                        "Ctrl" + Environment.NewLine + "F4",
-                        "Ctrl" + Environment.NewLine + "F5",
-                        "Ctrl" + Environment.NewLine + "F6",
-                        "Ctrl" + Environment.NewLine + "F7",
-                        "Ctrl" + Environment.NewLine + "F8"
-                    })
-                { Actor = GameScene.User };
-            };
-
-            LevelImage = new MirImageControl
-            {
-                Location = new Point(73, 7),
-                Parent = this,
-                NotControl = true,
-            };
-
-            ExpImage = new MirImageControl
-            {
-                Location = new Point(73, 19),
-                Parent = this,
-                NotControl = true,
-            };
-
-            LevelLabel = new MirLabel
-            {
-                AutoSize = true,
-                Parent = this,
-                Location = new Point(88, 2),
-                NotControl = true,
-            };
-
-            NameLabel = new MirLabel
-            {
-                AutoSize = true,
-                Parent = this,
-                Location = new Point(109, 2),
-                NotControl = true,
-            };
-
-            ExpLabel = new MirLabel
-            {
-                AutoSize = true,
-                Parent = this,
-                Location = new Point(109, 15),
-                NotControl = true,
-            };
-
-            KeyLabel = new MirLabel
-            {
-                AutoSize = true,
-                Parent = this,
-                Location = new Point(2, 2),
-                NotControl = true,
-            };
-
-            CoolDown = new MirImageControl
-            {
-                Parent = this,
-                Location = new Point(36, 0),
-                Opacity = 0.6F,
-                NotControl = true,
-                UseOffSet = true,
-            };
-        }
-
-        public void Update(ClientMagic magic)
-        {
-            Magic = magic;
-
-            NameLabel.Text = Magic.Name;
-
-            LevelLabel.Text = Magic.Level.ToString();
-            ushort needExp = Magic.GetNeedExperience(Magic.Level);
-            // 熟练度固定显示"当前/上限"（满级也照常显示进度）。
-            ExpLabel.Text = string.Format("{0}/{1}", Magic.Experience, needExp);
-
-            KeyLabel.Text = Magic.Key == 0 ? string.Empty : string.Format("{0}{1}F{2}",
-                Prefixes[(Magic.Key - 1) / 8],
-                Magic.Key > 8 ? Environment.NewLine : string.Empty,
-                (Magic.Key - 1) % 8 + 1);
-
-            SkillButton.Hint = SkillDescriptionHelper.Get(magic);
-
-
-            // 原始传奇技能图标：按 OriginIcon 从 CDN 加载，纯 CDN 无本地回落。
-            SkillButton.ImageUrl = Mir2OriginObjectLibrary.SkillIconPath(Magic.OriginIcon);
-            SkillButton.ForeColour = CommonColor.White;
-
-            SetDelay();
-        }
-
-        public void SetDelay()
-        {
-            if (Magic == null) return;
-
-            int totalFrames = 34;
-
-            long timeLeft = Magic.CastTime + Magic.Delay - CMain.Time;
-
-            if (timeLeft < 100)
-            {
-                CoolDown.Visible = false;
-                return;
-            }
-
-            int delayPerFrame = (int)(Magic.Delay / totalFrames);
-            int startFrame = totalFrames - (int)(timeLeft / delayPerFrame);
-
-            if ((CMain.Time <= Magic.CastTime + Magic.Delay))
-            {
-                CoolDown.Visible = true;
-            }
-        }
-    }
-
     /// <summary>
     /// 技能数字键面板（主角/英雄通用）。按原始传奇 JS SkillHotKeySkin(516×217) 布局移植：
     /// 技能图标 + "X快捷键设置为" 描述 + 16 个数字键网格(0~15) + 清空/确定按钮 + 双排技能栏勾选。
@@ -1186,21 +1035,10 @@ namespace Client.MirScenes.Dialogs
     // 技能描述（从原 MagicButton.Update 的 switch 提取，供技能栏/技能面板共用）
     public static class SkillDescriptionHelper
     {
-        /// <summary>被动技能：不能也不该绑定技能快捷键，统一按 GameScene 的权威被动列表判定。</summary>
+        /// <summary>被动技能：不能也不该绑定技能快捷键，统一按 GameScene 的权威被动判定（5config.skill.passive）。</summary>
         public static bool IsPassive(ClientMagic magic)
         {
             return GameScene.IsPassiveMagic(magic);
-        }
-        public static bool IsPassive(Spell spell)
-        {
-            switch (spell)
-            {
-                case Spell.基本剑术: // 基本剑术
-                case Spell.攻杀剑术: // 攻杀剑术
-                    return true;
-                default:
-                    return false;
-            }
         }
 
         /// <summary>普通攻击（10101）：无熟练度，等级直接显示 Level（0）。</summary>
@@ -1299,6 +1137,7 @@ namespace Client.MirScenes.Dialogs
             return text.Trim();
         }
 
+        /// <summary>技能提示：名称 + 原始传奇 2config.skills_condition[skill][1].show + 服务端下发的属性统计。</summary>
         public static string Get(ClientMagic magic)
         {
             if (magic == null)
@@ -1306,10 +1145,12 @@ namespace Client.MirScenes.Dialogs
                 return string.Empty;
             }
 
+            string text = magic.Name;
             string originTip = FormatOriginTip(magic.Show);
-            string text = string.IsNullOrEmpty(originTip)
-                ? GetLegacyDescription(magic)
-                : magic.Name + "\n" + originTip;
+            if (!string.IsNullOrEmpty(originTip))
+            {
+                text += "\n" + originTip;
+            }
 
             string stats = FormatTipStats(magic.TipStats);
             if (!string.IsNullOrEmpty(stats))
@@ -1330,115 +1171,6 @@ namespace Client.MirScenes.Dialogs
             return stats.Trim();
         }
 
-        private static string GetLegacyDescription(ClientMagic magic)
-        {
-                switch (EffectSpellOf(magic))
-                {  //Warrior
-                    case Spell.基本剑术: // 基本剑术
-                        return LanguageMgr.Get("FencingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level));
-                    case Spell.攻杀剑术: // 攻杀剑术
-                        return LanguageMgr.Get("SlayingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level));
-                    case Spell.刺杀剑术: // 刺杀剑术
-                        return LanguageMgr.Get("ThrustingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level));
-                    case Spell.无极真气: // 无极真气
-                        return LanguageMgr.Get("RageSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.护体神盾: // 护体神盾
-                        return LanguageMgr.Get("ProtectionFieldSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.半月弯刀: // 半月弯刀
-                        return LanguageMgr.Get("HalfMoonSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.烈火剑法: // 烈火剑法
-                        return LanguageMgr.Get("FlamingSwordSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.野蛮冲撞: // 野蛮冲撞
-                        return LanguageMgr.Get("ShoulderDashSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.狮子吼: // 狮子吼
-                        return LanguageMgr.Get("LionRoarSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.逐日剑法: // 逐日剑法
-                        return LanguageMgr.Get("SlashingBurstSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    //Wizard
-                    case Spell.火球术: // 火球术
-                        return LanguageMgr.Get("FireballSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.雷电术: // 雷电术
-                        return LanguageMgr.Get("ThunderboltSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.大火球: // 大火球
-                        return LanguageMgr.Get("GreatFireballSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.抗拒火环: // 抗拒火环
-                        return LanguageMgr.Get("RepulsionSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.地狱火: // 地狱火
-                        return LanguageMgr.Get("HellfireSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.疾光电影: // 疾光电影
-                        return LanguageMgr.Get("LightningSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.瞬间移动: // 瞬间移动
-                        return LanguageMgr.Get("TeleportSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.火墙: // 火墙
-                        return LanguageMgr.Get("FireWallSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.爆裂火焰: // 爆裂火焰
-                        return LanguageMgr.Get("FireBangSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.地狱雷光: // 地狱雷光
-                        return LanguageMgr.Get("ThunderstormSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.魔法盾: // 魔法盾
-                        return LanguageMgr.Get("MagicShieldSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.冰咆哮: // 冰咆哮
-                        return LanguageMgr.Get("IceStormSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.灭天火: // 灭天火
-                        return LanguageMgr.Get("FlameDisruptorSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.寒冰掌: // 寒冰掌
-                        return LanguageMgr.Get("FrostCrunchSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.分身术: // 分身术
-                        return LanguageMgr.Get("MirroringSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.狂雷紫电: // 狂雷紫电
-                        return LanguageMgr.Get("FlameFieldSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.噬血术: // 噬血术
-                        return LanguageMgr.Get("VampirismSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.流星火雨: // 流星火雨
-                        return LanguageMgr.Get("MeteorStrikeSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    //Taoist
-                    case Spell.精神力战法: // 精神力战法
-                        return LanguageMgr.Get("SpiritSwordSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.治愈术: // 治愈术
-                        return LanguageMgr.Get("HealingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.施毒术: // 施毒术
-                        return LanguageMgr.Get("PoisoningSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.灵魂火符: // 灵魂火符
-                        return LanguageMgr.Get("SoulFireBallSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.幽灵盾: // 幽灵盾
-                        return LanguageMgr.Get("SoulShieldSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.神圣战甲术: // 神圣战甲术
-                        return LanguageMgr.Get("BlessedArmourSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.困魔咒_13111: // 困魔咒
-                        return LanguageMgr.Get("TrapHexagonSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.召唤骷髅: // 召唤骷髅
-                        return LanguageMgr.Get("SummonSkeletonSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.隐身术: // 隐身术
-                        return LanguageMgr.Get("HidingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.集体隐身术: // 集体隐身术
-                        return LanguageMgr.Get("MassHidingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.心灵启示: // 心灵启示
-                        return LanguageMgr.Get("RevelationSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.群体治愈术: // 群体治愈术
-                        return LanguageMgr.Get("MassHealingSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.召唤神兽: // 召唤神兽
-                        return LanguageMgr.Get("SummonShinsuSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.气功波: // 气功波
-                        return LanguageMgr.Get("EnergyRepulsorSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.召唤骨龙: // 召唤骨龙
-                        return LanguageMgr.Get("SummonHolyDevaSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    //Assassin
-                    case Spell.十步一杀: // 十步一杀
-                        return LanguageMgr.Get("FlashDashSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.开天斩: // 开天斩
-                        return LanguageMgr.Get("HeavenlySwordSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.赤龙斩: // 爆炎斩
-                        return LanguageMgr.Get("FireBurstSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.玄冰刃: // 陷阱
-                        return LanguageMgr.Get("TrapSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    case Spell.噬魂毒: // 毒剑
-                        return LanguageMgr.Get("PoisonSwordSkillDescription", magic.Level, magic.GetLevelRequirement(magic.Level), magic.BaseCost);
-                    //Archer
-                    default:
-                        break;
-                }
-                return string.Empty;
-        }
     }
 }
 

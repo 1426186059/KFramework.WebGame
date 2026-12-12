@@ -85,6 +85,10 @@ public static class Mir2OriginObjectLibrary
     // 按 key 去重在途加载（同 model 号的怪物/NPC/玩家、同一动作方向只发一次 HTTP），与 MirImageControl
     // 的 AtlasNameKey / Mir2AtlasLibrary._sheetTasks 是同一套思路。
     private static readonly ConcurrentDictionary<long, Task<Mir2AtlasSheet>> _sheets = new();
+    // 帧数缓存（key 同 _sheets）：帧表 JSON 很小、到得早，PNG 体积大、到得晚。
+    // 动画/技能时序只需要帧数，不该等图片解码 —— 否则特效资源没下载完时，
+    // 调用方只能"挂起等待"，资源到位后又会补播一次早已过期的特效。
+    private static readonly ConcurrentDictionary<long, int> _frameCounts = new();
     // 物品图标的在途/已完成任务缓存：图标只由 iconId 决定，直接以 int 为 key，避免每帧拼字符串。
     private static readonly ConcurrentDictionary<int, Task<Texture2D>> _itemTasks = new();
     // 缺失/无效时复用同一个已完成任务，避免每帧 new Task。
@@ -429,6 +433,30 @@ public static class Mir2OriginObjectLibrary
             pngPath = ModelFramePath(model, action, direction, "png");
             jsonPath = ModelFramePath(model, action, direction, "json");
 
+            // 先取帧表（JSON 只有几 KB），解析后立刻把帧数写进 _frameCounts：
+            // 动画/技能时序只需要帧数，图片没解码完也能照常推进，不会再"等资源到位后补播"。
+            string json = null;
+            try { json = await Mir2OriginResource.GetTextAsync(jsonPath, priority, CancellationToken.None); }
+            catch { json = null; /* 无 json 视为整图单帧 */ }
+
+            Mir2AtlasSheet sheet = null;
+            if (!string.IsNullOrEmpty(json))
+            {
+                try
+                {
+                    sheet = Mir2AtlasSheet.Parse(json);
+                    int frameCount = sheet.PlayableFrameCount;
+                    if (frameCount > 0) _frameCounts[key] = frameCount;
+                }
+                catch (Exception ex)
+                {
+                    // 帧表损坏：当作无帧表处理（整图单帧），别让已经解析好的元数据影响后续构建。
+                    KFramework.MonoGame.PrintTool.LogError(
+                        $"[Mir2ObjectAtlas] 帧表解析失败 key={key} jsonLen={json.Length}\n{ex}");
+                    sheet = null;
+                }
+            }
+
             // 仅当阴影方案需要清除烘焙阴影点时才以可读方式加载（OriginShadowRemover 要 GetData 读回像素）；
             // Normal 档不读像素，无需 CPU 副本。判断统一在 MirTextureSettings.ShouldUseReadable。
             tex = await Mir2OriginResource.GetTextureAsync(pngPath, priority, CancellationToken.None,
@@ -441,29 +469,32 @@ public static class Mir2OriginObjectLibrary
                         $"[Mir2ObjectAtlas] 模型图集加载失败(404/不可达) key={key} url={Mir2OriginResource.ImageBaseUrl}/{pngPath}");
                 }
                 _sheets.TryRemove(key, out _);
+                _frameCounts.TryRemove(key, out _);
                 return null;
             }
-
-            string json;
-            try { json = await Mir2OriginResource.GetTextAsync(jsonPath, priority, CancellationToken.None); }
-            catch { json = null; /* 无 json 视为整图单帧 */ }
 
             if (string.IsNullOrEmpty(json))
             {
                 // 没有配套帧表：把整张 png 当作只有 "0" 一帧的图集，复用 Mir2AtlasSheet 的解析/构建。
                 json = $"{{\"file\":\"f.png\",\"frames\":{{\"0\":{{\"x\":0,\"y\":0,\"w\":{tex.Width},\"h\":{tex.Height}," +
                        $"\"sourceW\":{tex.Width},\"sourceH\":{tex.Height}}}}}}}";
+                _frameCounts[key] = 1;
             }
 
             // 可选：清掉玩家身体模型图集里烘焙的抖动阴影点阵（RGB(16,8,8)），避免深色地板上忽黑忽淡。
             OriginShadowRemover.Remove(tex, key.ToString());
 
-            var sheet = Mir2AtlasSheet.Parse(json);
+            // 帧表已在取 PNG 之前解析过（sheet != null），这里只补纹理；否则重新解析（含上面的单帧兜底）。
+            if (sheet == null) sheet = Mir2AtlasSheet.Parse(json);
             sheet.Build(tex);
             if (sheet.Frames == null || sheet.Frames.Count == 0)
             {
                 KFramework.MonoGame.PrintTool.LogError(
                     $"[Mir2ObjectAtlas] 图集帧数为0(空动画) key={key} action={ActionName(action)} png={pngPath} jsonLen={(json?.Length ?? -1)} tex={tex?.Width}x{tex?.Height}");
+            }
+            else
+            {
+                _frameCounts[key] = sheet.PlayableFrameCount;
             }
             return sheet;
         }
@@ -474,6 +505,7 @@ public static class Mir2OriginObjectLibrary
             KFramework.MonoGame.PrintTool.LogError(
                 $"[Mir2ObjectAtlas] 图集加载失败 key={key} action={ActionName(action)} png={pngPath} jsonLen=-1 tex={tex?.Width}x{tex?.Height}\n{ex}");
             _sheets.TryRemove(key, out _);
+            _frameCounts.TryRemove(key, out _);
             return null;
         }
     }
@@ -620,7 +652,15 @@ public static class Mir2OriginObjectLibrary
     public static bool TryGetFrameCount(Mir2ObjectKind kind, int id, int action, int direction, out int count)
     {
         count = 0;
+        // 优先用帧表（JSON）算出的帧数：它比 PNG 解码早得多，动画/技能时序不该等图片。
         var key = CacheKey(id, action, direction);
+        if (_frameCounts.TryGetValue(key, out count) && count > 0) return true;
+        // 回落 dir=0（同模型各方向帧数相同）
+        key = CacheKey(id, action, 0);
+        if (_frameCounts.TryGetValue(key, out count) && count > 0) return true;
+
+        // 帧表尚未到达时再看图集是否已完成。
+        key = CacheKey(id, action, direction);
         if (_sheets.TryGetValue(key, out var st) && st != null && st.IsCompletedSuccessfully
             && st.Result != null && st.Result.Frames != null)
         {

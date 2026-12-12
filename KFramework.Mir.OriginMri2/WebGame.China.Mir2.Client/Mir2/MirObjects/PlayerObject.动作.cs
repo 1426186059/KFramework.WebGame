@@ -1037,37 +1037,36 @@ namespace Client.MirObjects
 
                                 MapObject ob = MapControl.GetObject(TargetID);
 
-                                // 原始传奇数据驱动命中/飞行特效：有 skillEffects 配置的技能全部按 CDN 配置播放；
-                                // 灵魂火符在 PlayOriginHitEffects 内被显式跳过，其符纸→火焰时序在下面单独处理。
-                                if (!PlayOriginHitEffects(Spell, SpellLevel, ob, TargetPoint) && Spell == Spell.灵魂火符)
+                                // 灵魂火符：符纸在释放帧飞出、命中时才在目标身上炸出火焰，时序与其它技能不同，
+                                // 所以 PlayOriginHitEffects 跳过它，这里按当前等级直接读 5config.skillEffects
+                                // （skills_condition[13041][lv].effLevelID → skillEffects）：type=2 符纸飞行、type=1 命中火焰。
+                                if (!PlayOriginHitEffects(Spell, SpellLevel, ob, TargetPoint)
+                                    && Spell == Spell.灵魂火符
+                                    && TryGetOriginSteps(Spell, SpellLevel, out var soulSteps))
                                 {
-                                    // 符纸飞出瞬间播原始传奇音效：5config.skillEffects[1304101].sound=20025
-                                    SoundManager.PlayOriginSound(20025);
-                                    // 原始传奇 5config.effect 核对过 CDN 实际画面：
-                                    //   653/model13003 = 符纸（多张小符），752/model13024 = Lv5 符纸  → 飞行道具
-                                    //   654/model13023 = 火焰爆炸，754/model13026 = Lv5 火焰      → 抵达目标后的爆炸
-                                    // 之前把 654/754（火焰）当成飞行符从玩家身上发射，看起来就是“爆炸直接在玩家身上播放”；
-                                    // 正确顺序是符纸先飞、命中时才在目标身上炸出火焰。
-                                    //
-                                    // 权威时序来自 5config.skillEffects[1304101/1304105]（原始传奇 JS 同款）：
-                                    //   type=2 子弹 effect653/752 delaytime=400 → 飞行时长 400ms
-                                    //   type=1 命中 effect654/754 delaytime=200 → 命中后火焰
-                                    //   skill.hurtDelay=500 → 伤害在施法后 500ms 结算
-                                    // 起点由 OriginMissile 内部按 GameDefine.SKILL_HitTestY=60 抬到手部。
-                                    int flyEffect = SpellLevel >= 5 ? 752 : 653;
-                                    int hitEffect = SpellLevel >= 5 ? 754 : 654;
-                                    const int flyDelay = 400;  // skillEffects type=2 delaytime
-                                    Point flyDest = ob != null ? ob.CurrentLocation : TargetPoint;
-                                    OriginMissile originMissile = new OriginMissile(flyEffect, this, ob, flyDest,
-                                                                                    flightDuration: flyDelay);
-                                    MapObject hitTarget = ob;
-                                    originMissile.Complete += (o, e) =>
+                                    SkillEffectTable soulFly = soulSteps.FirstOrDefault(s => s.type == 2 && s.effect > 0);
+                                    SkillEffectTable soulHit = soulSteps.FirstOrDefault(s => s.type == 1 && s.effect > 0);
+                                    if (soulFly != null && soulHit != null)
                                     {
-                                        if (hitTarget == null || hitTarget.CurrentAction == MirAction.Dead) return;
-                                        hitTarget.Effects.Add(new OriginEffect(hitEffect, hitTarget));
-                                        // 原始传奇命中特效(effect654/754)配置无独立 sound，命中不再叠加经典音效。
-                                    };
-                                    Effects.Add(originMissile);
+                                        // 符纸飞出瞬间播原始传奇音效（skillEffects.sound）。
+                                        if (soulFly.sound > 0)
+                                        {
+                                            SoundManager.PlayOriginSound(soulFly.sound);
+                                        }
+
+                                        // 起点由 OriginMissile 内部按 GameDefine.SKILL_HitTestY=60 抬到手部；
+                                        // 飞行时长取 skillEffects type=2 的 delaytime（Lv1-4=400）。
+                                        Point flyDest = ob != null ? ob.CurrentLocation : TargetPoint;
+                                        OriginMissile originMissile = new OriginMissile(soulFly.effect, this, ob, flyDest,
+                                                                                        flightDuration: Math.Max(1, soulFly.delaytime));
+                                        MapObject hitTarget = ob;
+                                        originMissile.Complete += (o, e) =>
+                                        {
+                                            if (hitTarget == null || hitTarget.CurrentAction == MirAction.Dead) return;
+                                            hitTarget.Effects.Add(new OriginEffect(soulHit.effect, hitTarget));
+                                        };
+                                        Effects.Add(originMissile);
+                                    }
                                 }
 
                                 Cast = false;
