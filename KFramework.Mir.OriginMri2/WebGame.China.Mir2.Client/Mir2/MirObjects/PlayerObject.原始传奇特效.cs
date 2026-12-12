@@ -35,16 +35,6 @@ namespace Client.MirObjects
                 return false;
             }
 
-            // 诊断：同一刀若被重复调用，日志会出现多行同 spell 且时间极近；用于定位"技能特效播两次"。
-            {
-                var desc = new System.Text.StringBuilder();
-                for (int i = 0; i < steps.Count; i++)
-                {
-                    desc.Append(steps[i].type).Append(':').Append(steps[i].effect).Append(' ');
-                }
-                PrintTool.Log($"[刀光诊断] spell={(int)spell} lv={level} steps=[{desc}] act={CurrentAction} frame={FrameIndex} t={CMain.Time}");
-            }
-
             // JS: SkillBase.release() 里 initEffects() 在技能状态进入时立即执行，delaytime 从这一刻起算。
             _originCastSpell = spell;
             _originCastTime = CMain.Time;
@@ -70,10 +60,12 @@ namespace Client.MirObjects
                 // 原始传奇 JS：addEffect(effect, null, t.x, t.y, ..., u.x, u.y) —— 起手特效画在施法者坐标，
                 // 只加 skillEffects 自身的 x/y 像素偏移（配置里通常是 0），不做额外抬升（yOffset=0）。
                 int xOffset = s.x, yOffset = -s.y;  // OriginEffect 的 yOffset 语义是“向上”，配置 y 是“向下”
+                // 战士随攻击刀光（601/602/603 → 11001/11002/11003）从刀光首帧开始播，
+                // 跳过图集里三个技能共用的起手碎块帧（第 0/1/2 帧像素完全相同），见 OriginEffect.SlashStartFrame。
                 Effects.Add(new OriginEffect(s.effect, this, starttime: start,
                                              xOffset: xOffset, yOffset: yOffset,
                                              direction: dir, front: followDir ? s.front : 0,
-                                             pos: s.pos));
+                                             pos: s.pos, startFrame: OriginEffect.SlashStartFrame(s.effect)));
                 if (s.sound > 0)
                 {
                     // 原始传奇 JS initEffects 对 type=0 起手音有性别分流：
