@@ -195,6 +195,10 @@ namespace Client.MirControls
                     result = new Size(s.SourceRectangle.Width, s.SourceRectangle.Height);
                 else
                     result = base.Size;
+                // 经典 .Lib 图集已移除：仍用 Index 的旧控件已经拿不到帧尺寸，
+                // 这里给一个最小可点尺寸兜底，避免出现「看不见也点不到」的 0×0 控件。
+                if ((result.Width <= 0 || result.Height <= 0) && _index >= 0)
+                    result = new Size(32, 32);
                 // SizeScale.X/Y 分别收进 Size：绘制/布局框/命中区同步缩放。
                 if (SizeScale.X != 1f || SizeScale.Y != 1f)
                     result = new Size((int)(result.Width * SizeScale.X), (int)(result.Height * SizeScale.Y));
@@ -363,6 +367,39 @@ namespace Client.MirControls
                 }
                 return;
             }
+
+            // 经典 .Lib 图集已彻底移除：仍用 Index 但没有纹理/图集的旧控件，统一画一个占位底板，
+            // 保证它在界面上可见、可点（命中区来自 Size），便于后续按窗口逐个迁移到 Atlas。
+            // 纯装饰（Index < 0）与已迁移 Atlas/Texture 的控件都不受影响。
+            if (DrawLegacyIndexPlaceholder && _index >= 0)
+            {
+                DrawLegacyIndexPlaceholderRect();
+            }
+        }
+
+        /// <summary>缺图占位开关（Index 图集已移除），迁移完成某个窗口后可单独关掉或在 Settings 里整体关闭。</summary>
+        public static bool DrawLegacyIndexPlaceholder = true;
+        public static Color LegacyPlaceholderColour = new Color(26, 40, 56, 224);
+        public static Color LegacyPlaceholderBorderColour = new Color(96, 128, 160, 255);
+
+        private void DrawLegacyIndexPlaceholderRect()
+        {
+            Size s = Size;
+            if (s.Width <= 0 || s.Height <= 0)
+            {
+                return;
+            }
+
+            var src = new KFramework.MonoGame.Rectangle(0, 0, 1, 1);
+            var dst = new KFramework.MonoGame.Rectangle(DisplayLocation.X, DisplayLocation.Y, s.Width, s.Height);
+            DXManager.Draw(DXManager.WhitePixel, src, dst, LegacyPlaceholderColour);
+
+            // 1px 边框：右上左下四条，明确控件边界（尤其是看不见图标的旧按钮）。
+            Color border = LegacyPlaceholderBorderColour;
+            DXManager.Draw(DXManager.WhitePixel, src, new KFramework.MonoGame.Rectangle(dst.X, dst.Y, s.Width, 1), border);
+            DXManager.Draw(DXManager.WhitePixel, src, new KFramework.MonoGame.Rectangle(dst.X, dst.Y + s.Height - 1, s.Width, 1), border);
+            DXManager.Draw(DXManager.WhitePixel, src, new KFramework.MonoGame.Rectangle(dst.X, dst.Y, 1, s.Height), border);
+            DXManager.Draw(DXManager.WhitePixel, src, new KFramework.MonoGame.Rectangle(dst.X + s.Width - 1, dst.Y, 1, s.Height), border);
         }
 
         // 按 FillAmount / FillOrigin 把整图源/目标矩形裁剪为可见部分（不拉伸图像，仅按比例显隐）。

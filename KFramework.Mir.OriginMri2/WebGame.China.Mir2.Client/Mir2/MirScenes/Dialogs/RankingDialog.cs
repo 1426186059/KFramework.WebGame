@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
@@ -7,7 +7,7 @@ namespace Client.MirScenes.Dialogs
 {
     public class RankingDialog : MirImageControl
     {
-        public MirButton AllButton, WarButton, WizButton, TaoButton, SinButton, ArchButton, Tab7, NextButton, PrevButton, ScrollBar;
+        public MirButton AllButton, WarButton, WizButton, TaoButton, SinButton, ArchButton, NextButton, PrevButton, ScrollBar;
         public MirButton CloseButton;
         public MirLabel MyRank;
         public MirCheckBox OnlineOnlyButton;
@@ -39,7 +39,8 @@ namespace Client.MirScenes.Dialogs
         public RankingDialog()
         {
             Index = 728;
-            //Size = new Size(288, 324);
+            // 经典 .Lib 面板图已移除，尺寸必须显式给出（原尺寸来自图集帧 728）。
+            Size = new Size(320, 410);
             Movable = true;
             Sort = true;
             Location = new Point((Settings.ScreenWidth - Size.Width) / 2, (Settings.ScreenHeight - Size.Height) / 2);
@@ -171,6 +172,11 @@ namespace Client.MirScenes.Dialogs
                 NextRequestTime = CMain.Now + TimeSpan.FromSeconds(0.5);
             };
 
+            OnlineOnlyButton = new MirCheckBox
+            {
+                Location = new Point(12, 390),
+                Parent = this,
+            };
             OnlineOnlyButton.LabelText = LanguageMgr.Get("OnlineOnly");
             OnlineOnlyButton.Click += (o, e) =>
             {
