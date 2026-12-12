@@ -38,7 +38,6 @@ namespace Client.MirScenes.Dialogs
 
         public RankingDialog()
         {
-            Index = 728;
             // 经典 .Lib 面板图已移除，尺寸必须显式给出（原尺寸来自图集帧 728）。
             Size = new Size(320, 410);
             Movable = true;
@@ -47,20 +46,14 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(300, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
 
             AllButton = new MirButton
             {
-                Index = 751,
-                PressedIndex = 752,
-                HoverIndex = 753,
                 Hint = LanguageMgr.Get("OverallTop20"),
                 Location = new Point(10, 38),
                 Parent = this,
@@ -69,9 +62,6 @@ namespace Client.MirScenes.Dialogs
             AllButton.Click += (o, e) => SelectRank(0);
             TaoButton = new MirButton
             {
-                Index = 760,
-                PressedIndex = 761,
-                HoverIndex = 762,
                 Hint = LanguageMgr.Get("Top20Taoists"),
                 Location = new Point(40, 38),
                 Parent = this,
@@ -80,9 +70,6 @@ namespace Client.MirScenes.Dialogs
             TaoButton.Click += (o, e) => SelectRank(3);
             WarButton = new MirButton
             {
-                Index = 754,
-                PressedIndex = 755,
-                HoverIndex = 756,
                 Hint = LanguageMgr.Get("Top20Warriors"),
                 Location = new Point(60, 38),
                 Parent = this,
@@ -91,9 +78,6 @@ namespace Client.MirScenes.Dialogs
             WarButton.Click += (o, e) => SelectRank(1);
             WizButton = new MirButton
             {
-                Index = 763,
-                PressedIndex = 764,
-                HoverIndex = 765,
                 Hint = LanguageMgr.Get("Top20Wizards"),
                 Location = new Point(80, 38),
                 Parent = this,
@@ -102,9 +86,6 @@ namespace Client.MirScenes.Dialogs
             WizButton.Click += (o, e) => SelectRank(2);
             SinButton = new MirButton
             {
-                Index = 757,
-                PressedIndex = 758,
-                HoverIndex = 759,
                 Hint = LanguageMgr.Get("Top20Assasins"),
                 Location = new Point(100, 38),
                 Parent = this,
@@ -113,9 +94,6 @@ namespace Client.MirScenes.Dialogs
             SinButton.Click += (o, e) => SelectRank(4);
             ArchButton = new MirButton
             {
-                Index = 766,
-                PressedIndex = 767,
-                HoverIndex = 768,
                 Hint = LanguageMgr.Get("Top20Archers"),
                 Location = new Point(120, 38),
                 Parent = this,
@@ -125,9 +103,6 @@ namespace Client.MirScenes.Dialogs
 
             NextButton = new MirButton
             {
-                Index = 207,
-                HoverIndex = 208,
-                PressedIndex = 209,
                 Location = new Point(299, 386),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -136,9 +111,6 @@ namespace Client.MirScenes.Dialogs
 
             PrevButton = new MirButton
             {
-                Index = 197,
-                HoverIndex = 198,
-                PressedIndex = 199,
                 Location = new Point(299, 100),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -149,9 +121,6 @@ namespace Client.MirScenes.Dialogs
 
             ScrollBar = new MirButton
             {
-                Index = 205,
-                HoverIndex = 206,
-                PressedIndex = 206,
                 Location = new Point(299, PrevButton.Location.Y + 13),
                 Parent = this,
                 Movable = true,
@@ -391,7 +360,6 @@ namespace Client.MirScenes.Dialogs
                 LevelLabel.Text = Listing.level.ToString();
                 ClassLabel.Text = Listing.Class.ToLocalizedString();
                 NameLabel.Text = listing.Name;
-                Index = listing.PlayerId;
                 if (RankLabel.Text == "1")
                 {
                     RankLabel.ForeColour = CommonColor.Gold;

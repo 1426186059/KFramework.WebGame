@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 
@@ -12,18 +12,14 @@ namespace Client.MirScenes.Dialogs
 
         public ReportDialog()
         {
-            Index = 1633;
             Movable = true;
             Sort = true;
             Location = Center;
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(336, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
@@ -54,9 +50,6 @@ namespace Client.MirScenes.Dialogs
             SendButton = new MirButton
             {
                 Parent = this,
-                Index = 607,
-                HoverIndex = 608,
-                PressedIndex = 609,
                 Sound = SoundList.ButtonA,
                 Location = new Point(260, 219)
             };

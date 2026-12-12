@@ -43,35 +43,27 @@ namespace Client.MirScenes.Dialogs
 
         public NewCharacterDialog()
         {
-            Index = 73;
             Location = new Point((Settings.ScreenWidth - Size.Width) / 2, (Settings.ScreenHeight - Size.Height) / 2);
             Modal = true;
 
             TitleLabel = new MirImageControl
             {
-                Index = 20,
                 Location = new Point(206, 11),
                 Parent = this,
             };
 
             CancelButton = new MirButton
             {
-                HoverIndex = 281,
-                Index = 280,
                 Location = new Point(425, 425),
                 Parent = this,
-                PressedIndex = 282
             };
             CancelButton.Click += (o, e) => Hide();
 
             OKButton = new MirButton
             {
                 Enabled = false,
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(160, 425),
                 Parent = this,
-                PressedIndex = 362,
             };
             OKButton.Click += (o, e) => CreateCharacter();
 
@@ -91,7 +83,6 @@ namespace Client.MirScenes.Dialogs
                 Animated = true,
                 AnimationCount = 16,
                 AnimationDelay = 250,
-                Index = 20,
                 Location = new Point(120, 250),
                 Parent = this,
                 UseOffSet = true,
@@ -100,11 +91,8 @@ namespace Client.MirScenes.Dialogs
 
             WarriorButton = new MirButton
             {
-                HoverIndex = 2427,
-                Index = 2427,
                 Location = new Point(323, 296),
                 Parent = this,
-                PressedIndex = 2428,
                 Sound = SoundList.ButtonA,
             };
             WarriorButton.Click += (o, e) =>
@@ -116,11 +104,8 @@ namespace Client.MirScenes.Dialogs
 
             WizardButton = new MirButton
             {
-                HoverIndex = 2430,
-                Index = 2429,
                 Location = new Point(373, 296),
                 Parent = this,
-                PressedIndex = 2431,
                 Sound = SoundList.ButtonA,
             };
             WizardButton.Click += (o, e) =>
@@ -132,11 +117,8 @@ namespace Client.MirScenes.Dialogs
 
             TaoistButton = new MirButton
             {
-                HoverIndex = 2433,
-                Index = 2432,
                 Location = new Point(423, 296),
                 Parent = this,
-                PressedIndex = 2434,
                 Sound = SoundList.ButtonA,
             };
             TaoistButton.Click += (o, e) =>
@@ -147,11 +129,8 @@ namespace Client.MirScenes.Dialogs
 
             AssassinButton = new MirButton
             {
-                HoverIndex = 2436,
-                Index = 2435,
                 Location = new Point(473, 296),
                 Parent = this,
-                PressedIndex = 2437,
                 Sound = SoundList.ButtonA,
             };
             AssassinButton.Click += (o, e) =>
@@ -162,11 +141,8 @@ namespace Client.MirScenes.Dialogs
 
             ArcherButton = new MirButton
             {
-                HoverIndex = 2439,
-                Index = 2438,
                 Location = new Point(523, 296),
                 Parent = this,
-                PressedIndex = 2440,
                 Sound = SoundList.ButtonA,
             };
             ArcherButton.Click += (o, e) =>
@@ -178,11 +154,8 @@ namespace Client.MirScenes.Dialogs
 
             MaleButton = new MirButton
             {
-                HoverIndex = 2421,
-                Index = 2421,
                 Location = new Point(323, 343),
                 Parent = this,
-                PressedIndex = 2422,
                 Sound = SoundList.ButtonA,
             };
             MaleButton.Click += (o, e) =>
@@ -193,11 +166,8 @@ namespace Client.MirScenes.Dialogs
 
             FemaleButton = new MirButton
             {
-                HoverIndex = 2424,
-                Index = 2423,
                 Location = new Point(373, 343),
                 Parent = this,
-                PressedIndex = 2425,
                 Sound = SoundList.ButtonA,
             };
             FemaleButton.Click += (o, e) =>
@@ -270,51 +240,32 @@ namespace Client.MirScenes.Dialogs
 
         private void UpdateInterface()
         {
-            MaleButton.Index = 2420;
-            FemaleButton.Index = 2423;
 
-            WarriorButton.Index = 2426;
-            WizardButton.Index = 2429;
-            TaoistButton.Index = 2432;
-            AssassinButton.Index = 2435;
-            ArcherButton.Index = 2438;
 
             switch (Gender)
             {
                 case MirGender.Male:
-                    MaleButton.Index = 2421;
                     break;
                 case MirGender.Female:
-                    FemaleButton.Index = 2424;
                     break;
             }
 
             switch (Class)
             {
                 case MirClass.Warrior:
-                    WarriorButton.Index = 2427;
                     Description.Text = WarriorDescription;
-                    CharacterDisplay.Index = (byte)Gender == 0 ? 20 : 300; //220 : 500;
                     break;
                 case MirClass.Wizard:
-                    WizardButton.Index = 2430;
                     Description.Text = WizardDescription;
-                    CharacterDisplay.Index = (byte)Gender == 0 ? 40 : 320; //240 : 520;
                     break;
                 case MirClass.Taoist:
-                    TaoistButton.Index = 2433;
                     Description.Text = TaoistDescription;
-                    CharacterDisplay.Index = (byte)Gender == 0 ? 60 : 340; //260 : 540;
                     break;
                 case MirClass.Assassin:
-                    AssassinButton.Index = 2436;
                     Description.Text = AssassinDescription;
-                    CharacterDisplay.Index = (byte)Gender == 0 ? 80 : 360; //280 : 560;
                     break;
                 case MirClass.Archer:
-                    ArcherButton.Index = 2439;
                     Description.Text = ArcherDescription;
-                    CharacterDisplay.Index = (byte)Gender == 0 ? 100 : 140; //160 : 180;
                     break;
             }
 

@@ -127,11 +127,8 @@ namespace Client.MirControls
             };
             _DropDownButton = new MirButton
             {
-                Index = 207,
                 Location = new Point(Size.Width - 18, 1),
                 Parent = this,
-                HoverIndex = 208,
-                PressedIndex = 209,
                 Visible = false,
             };
             _DropDownButton.Click += (o, e) => DropDownClick();

@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
@@ -36,14 +36,12 @@ namespace Client.MirScenes.Dialogs
         public GameShopDialog()
         {
             GameScene.GameShopInfoList.Clear();
-            Index = 749;
             Movable = true;
             Location = Center;
             Sort = true;
 
             TitleLabel = new MirImageControl
             {
-                Index = 26,
                 Location = new Point(18, 9),
                 Parent = this
             };
@@ -65,11 +63,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(671, 4),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
@@ -96,9 +91,6 @@ namespace Client.MirScenes.Dialogs
 
             UpButton = new MirButton
             {
-                Index = 197,
-                HoverIndex = 198,
-                PressedIndex = 199,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(120, 103),
@@ -117,9 +109,6 @@ namespace Client.MirScenes.Dialogs
 
             DownButton = new MirButton
             {
-                Index = 207,
-                HoverIndex = 208,
-                PressedIndex = 209,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(120, 421),
@@ -138,9 +127,6 @@ namespace Client.MirScenes.Dialogs
 
             PositionBar = new MirButton
             {
-                Index = 205,
-                HoverIndex = 206,
-                PressedIndex = 206,
                 Location = new Point(120, 117),
                 Parent = this,
                 Movable = true,
@@ -154,7 +140,6 @@ namespace Client.MirScenes.Dialogs
 
             FilterBackground = new MirImageControl
             {
-                Index = 769,
                 Location = new Point(11, 102),
                 Parent = this,
             };
@@ -182,9 +167,6 @@ namespace Client.MirScenes.Dialogs
                 Location = new Point(250, 449),
                 Parent = this,
                 Hint = LanguageMgr.Get("BuyItemsWithGold"),
-                Index = 2086,
-                UnTickedIndex = 2086,
-                TickedIndex = 2087,
                 Checked = true
             };
             PaymentTypeGold.Click += PType_Clicked;
@@ -195,15 +177,11 @@ namespace Client.MirScenes.Dialogs
                 Location = new Point(340, 449),
                 Parent = this,
                 Hint = LanguageMgr.Get("BuyItemsWithCredits"),
-                Index = 2086,
-                UnTickedIndex = 2086,
-                TickedIndex = 2087,
             };
             PaymentTypeCredit.Click += PType_Clicked;
 
             allItems = new MirButton
             {
-                Index = 770,
                 Location = new Point(138, 68),
                 Visible = true,
                 Parent = this,
@@ -218,7 +196,6 @@ namespace Client.MirScenes.Dialogs
             };
             topItems = new MirButton
             {
-                Index = 776,
                 Location = new Point(209, 68),
                 Visible = true,
                 Parent = this,
@@ -232,7 +209,6 @@ namespace Client.MirScenes.Dialogs
             };
             Deals = new MirButton
             {
-                Index = 772,
                 Location = new Point(280, 68),
                 Visible = true,
                 Parent = this,
@@ -246,7 +222,6 @@ namespace Client.MirScenes.Dialogs
             };
             New = new MirButton
             {
-                Index = 774,
                 Location = new Point(351, 68),
                 Visible = false,
                 Parent = this,
@@ -256,16 +231,12 @@ namespace Client.MirScenes.Dialogs
             {
                 SectionFilter = "NewItems";
                 ResetTabs();
-                New.Index = 775;
                 GetCategories();
             };
 
 
             ALL = new MirButton
             {
-                Index = 751,
-                HoverIndex = 752,
-                PressedIndex = 753,
                 Location = new Point(539, 37),
                 Visible = true,
                 Parent = this,
@@ -279,9 +250,6 @@ namespace Client.MirScenes.Dialogs
             };
             War = new MirButton
             {
-                Index = 754,
-                HoverIndex = 755,
-                PressedIndex = 756,
                 Location = new Point(568, 38),
                 Visible = true,
                 Parent = this,
@@ -295,9 +263,6 @@ namespace Client.MirScenes.Dialogs
             };
             Sin = new MirButton
             {
-                Index = 757,
-                HoverIndex = 758,
-                PressedIndex = 759,
                 Location = new Point(591, 38),
                 Visible = true,
                 Parent = this,
@@ -311,9 +276,6 @@ namespace Client.MirScenes.Dialogs
             };
             Tao = new MirButton
             {
-                Index = 760,
-                HoverIndex = 761,
-                PressedIndex = 762,
                 Location = new Point(614, 38),
                 Visible = true,
                 Parent = this,
@@ -327,9 +289,6 @@ namespace Client.MirScenes.Dialogs
             };
             Wiz = new MirButton
             {
-                Index = 763,
-                HoverIndex = 764,
-                PressedIndex = 765,
                 Location = new Point(637, 38),
                 Visible = true,
                 Parent = this,
@@ -343,9 +302,6 @@ namespace Client.MirScenes.Dialogs
             };
             Arch = new MirButton
             {
-                Index = 766,
-                HoverIndex = 767,
-                PressedIndex = 768,
                 Location = new Point(660, 38),
                 Visible = true,
                 Parent = this,
@@ -370,9 +326,6 @@ namespace Client.MirScenes.Dialogs
 
             PreviousButton = new MirButton
             {
-                Index = 240,
-                HoverIndex = 241,
-                PressedIndex = 242,
                 Parent = this,
                 Location = new Point(600, 448),
                 Sound = SoundList.ButtonA,
@@ -388,9 +341,6 @@ namespace Client.MirScenes.Dialogs
 
             NextButton = new MirButton
             {
-                Index = 243,
-                HoverIndex = 244,
-                PressedIndex = 245,
                 Parent = this,
                 Location = new Point(660, 448),
                 Sound = SoundList.ButtonA,
@@ -597,32 +547,12 @@ namespace Client.MirScenes.Dialogs
 
         public void ResetTabs()
         {
-            allItems.Index = 770;
-            topItems.Index = 776;
-            Deals.Index = 772;
-            New.Index = 774;
 
-            if (SectionFilter == "Show All") allItems.Index = 771;
-            if (SectionFilter == "TopItems") topItems.Index = 777;
-            if (SectionFilter == "DealItems") Deals.Index = 773;
-            if (SectionFilter == "NewItems") New.Index = 775;
         }
 
         public void ResetClass()
         {
-            ALL.Index = 751;
-            War.Index = 754;
-            Sin.Index = 757;
-            Tao.Index = 760;
-            Wiz.Index = 763;
-            Arch.Index = 766;
 
-            if (ClassFilter == "Show All") ALL.Index = 752;
-            if (ClassFilter == "Warrior") War.Index = 755;
-            if (ClassFilter == "Assassin") Sin.Index = 758;
-            if (ClassFilter == "Taoist") Tao.Index = 761;
-            if (ClassFilter == "Wizard") Wiz.Index = 764;
-            if (ClassFilter == "Archer") Arch.Index = 767;
         }
 
         public void GetCategories()

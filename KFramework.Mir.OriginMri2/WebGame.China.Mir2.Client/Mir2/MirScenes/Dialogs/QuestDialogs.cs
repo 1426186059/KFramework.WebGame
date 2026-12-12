@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -504,7 +504,6 @@ namespace Client.MirScenes.Dialogs
 
             IconImage = new MirImageControl
             {
-                Index = 0,
                 Location = new Point(3, 0),
                 Parent = this,
                 Visible = false
@@ -543,7 +542,6 @@ namespace Client.MirScenes.Dialogs
             QuestIcon icon = UserQuestModel.GetQuestIcon(Quest);
             int iconTypeOffset = (int)icon > 3 ? 15 : 0;
 
-            IconImage.Index = 961 + (int)icon + iconTypeOffset;
             IconImage.Visible = true;
 
             ClientQuestInfoRunItem info = UserQuestModel.GetQuestInfo(Quest);
@@ -1268,7 +1266,6 @@ namespace Client.MirScenes.Dialogs
 
             _expandButton = new MirButton
             {
-                Index = Expanded ? 917 : 918,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(0, 0),
@@ -1342,7 +1339,6 @@ namespace Client.MirScenes.Dialogs
         {
             Expanded = !Expanded;
 
-            _expandButton.Index = Expanded ? 917 : 918;
 
             UpdatePositions();
 
@@ -1396,7 +1392,6 @@ namespace Client.MirScenes.Dialogs
 
             _selectedImage = new MirImageControl
             {
-                Index = 956,
                 Location = new Point(-10, 0),
                 Parent = this,
                 Visible = false

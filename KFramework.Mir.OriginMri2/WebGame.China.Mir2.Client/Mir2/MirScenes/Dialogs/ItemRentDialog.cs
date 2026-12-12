@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -11,7 +11,6 @@ namespace Client.MirScenes.Dialogs
 
         public ItemRentDialog()
         {
-            Index = 238;
             Movable = true;
             Size = new Size(204, 109);
             Location = new Point(Settings.ScreenWidth - Size.Width - Size.Width / 2, Size.Height + Size.Height / 2);
@@ -19,11 +18,8 @@ namespace Client.MirScenes.Dialogs
 
             var closeButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(180, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             closeButton.Click += (sender, args) =>
@@ -33,12 +29,9 @@ namespace Client.MirScenes.Dialogs
 
             _lockButton = new MirButton
             {
-                Index = 250,
-                HoverIndex = 251,
                 Location = new Point(22, 76),
                 Size = new Size(28, 25),
                 Parent = this,
-                PressedIndex = 252,
                 Sound = SoundList.ButtonA,
             };
             _lockButton.Click += (o, e) =>
@@ -51,7 +44,6 @@ namespace Client.MirScenes.Dialogs
 
             _rentalPriceButton = new MirButton
             {
-                Index = 28,
                 Location = new Point(18, 46),
                 Size = new Size(32, 17),
                 Parent = this,
@@ -161,7 +153,6 @@ namespace Client.MirScenes.Dialogs
 
         public void Lock()
         {
-            _lockButton.Index = 253;
             _lockButton.Enabled = false;
             _rentalPriceButton.Enabled = false;
 
@@ -170,7 +161,6 @@ namespace Client.MirScenes.Dialogs
 
         private void Unlock()
         {
-            _lockButton.Index = 250;
             _lockButton.Enabled = true;
             _rentalPriceButton.Enabled = true;
         }
@@ -193,7 +183,6 @@ namespace Client.MirScenes.Dialogs
 
         public GuestItemRentDialog()
         {
-            Index = 238;
             Movable = true;
             Size = new Size(204, 109);
             Location = new Point(Settings.ScreenWidth - Size.Width - Size.Width / 2, Size.Height + Size.Height / 2);
@@ -201,7 +190,6 @@ namespace Client.MirScenes.Dialogs
 
             _lockButton = new MirButton
             {
-                Index = 250,
                 Location = new Point(22, 76),
                 Size = new Size(28, 25),
                 Parent = this,
@@ -210,7 +198,6 @@ namespace Client.MirScenes.Dialogs
 
             _rentalPriceButton = new MirButton
             {
-                Index = 28,
                 Location = new Point(18, 46),
                 Size = new Size(32, 17),
                 Parent = this,
@@ -265,7 +252,6 @@ namespace Client.MirScenes.Dialogs
 
         public void Lock()
         {
-            _lockButton.Index = 253;
             _guestGoldLocked = true;
 
             RefreshInterface();
@@ -273,7 +259,6 @@ namespace Client.MirScenes.Dialogs
 
         private void Unlock()
         {
-            _lockButton.Index = 250;
             _guestGoldLocked = false;
         }
     }

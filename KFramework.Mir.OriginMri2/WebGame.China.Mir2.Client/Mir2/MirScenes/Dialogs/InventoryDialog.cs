@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -10,7 +10,6 @@ namespace Client.MirScenes.Dialogs
         /// <summary>第二页未解锁格位上的锁：点击锁才弹解锁提示。</summary>
         public MirButton[] LockCells = new MirButton[InventoryLayout.SlotsPerBagPage];
         public MirItemCell[] Grid;
-        public MirItemCell[] QuestGrid;
 
         public MirButton CloseButton, Bag1Button, Bag2Button, StorageButton;
         public MirButton Bag1SelectButton, Bag2SelectButton, StorageSelectButton;
@@ -18,8 +17,6 @@ namespace Client.MirScenes.Dialogs
     public MirLabel GoldLabel;
 
         private bool _deleteMode;
-        private Size _binSize;
-        private MirImageControl _deleteCursorIcon;
         public bool DeleteMode => _deleteMode;
 
         public InventoryDialog()
@@ -428,11 +425,6 @@ namespace Client.MirScenes.Dialogs
             return null;
         }
 
-        public MirItemCell GetQuestCell(ulong id)
-        {
-            return QuestGrid.FirstOrDefault(t => t.Item != null && t.Item.UniqueID == id);
-        }
-
         public void DisplayItemGridEffect(ulong id, int type = 0)
         {
             MirItemCell cell = GetCell(id);
@@ -449,7 +441,6 @@ namespace Client.MirScenes.Dialogs
                         Animated = true,
                         AnimationCount = 9,
                         AnimationDelay = 150,
-                        Index = 410,
                         Location = cell.Location,
                         Parent = this,
                         Loop = false,
@@ -466,7 +457,6 @@ namespace Client.MirScenes.Dialogs
 
         public override void OnMouseMove(MouseEventArgs e)
         {
-            if (_deleteMode) UpdateDeleteCursorPos();
             base.OnMouseMove(e);
         }
 
@@ -496,35 +486,7 @@ namespace Client.MirScenes.Dialogs
         public void ToggleDeleteMode(bool on)
         {
             _deleteMode = on;
-
-            if (_deleteCursorIcon != null)
-            {
-                _deleteCursorIcon.Visible = on;
-
-                if (on)
-                {
-                    // Use the same library as you created the icon with (Prguse2)
-                    _deleteCursorIcon.Index = 366;
-
-                    _binSize = Size.Empty;
-
-                    UpdateDeleteCursorPos();
-                }
-            }
-
             SoundManager.PlaySound(on ? SoundList.ButtonA : SoundList.ButtonB);
-        }
-
-        private void UpdateDeleteCursorPos()
-        {
-            if (!_deleteMode || _deleteCursorIcon == null || !_deleteCursorIcon.Visible) return;
-
-            // Top-center above the pointer: bottom edge of the icon touches the cursor
-            int x = CMain.MPoint.X - (_binSize.Width / 2);
-            int y = CMain.MPoint.Y - _binSize.Height;
-
-            _deleteCursorIcon.Location = new Point(x, y);
-            _deleteCursorIcon.BringToFront();
         }
 
         public void PromptDelete(MirItemCell cell)

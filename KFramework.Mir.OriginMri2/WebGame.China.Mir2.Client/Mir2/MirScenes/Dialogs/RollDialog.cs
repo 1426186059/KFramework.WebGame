@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -26,7 +26,6 @@ namespace Client.MirScenes.Dialogs
             _animation = new MirAnimatedControl
             {
                 Parent = this,
-                Index = 0,
                 UseOffSet = true,
                 Location = new Point(0, 0),
                 Visible = true
@@ -64,7 +63,6 @@ namespace Client.MirScenes.Dialogs
             _image = new MirImageControl
             {
                 Parent = this,
-                Index = 0,
                 UseOffSet = true,
                 Location = new Point(0, 0),
                 Visible = false
@@ -89,7 +87,6 @@ namespace Client.MirScenes.Dialogs
                         Size = new Size(65, 65);
                         Location = new Point((Settings.ScreenWidth / 2) - 38, (Settings.ScreenHeight / 2) - 40);
 
-                        _image.Index = 282;
                         _image.Visible = true;
 
                         _animation.Loop = true;
@@ -103,7 +100,6 @@ namespace Client.MirScenes.Dialogs
                         Size = new Size(180, 130);
                         Location = new Point((Settings.ScreenWidth / 2) - 90, (Settings.ScreenHeight / 2) - 65);
 
-                        _image.Index = 2581;
                         _image.Visible = true;
 
                         _animation.Loop = false;
@@ -130,10 +126,8 @@ namespace Client.MirScenes.Dialogs
             {
                 case 0: //Die
                     {
-                        _image.Index = 281 + _result;
                         _image.Visible = false;
 
-                        _animation.Index = 290;
                         _animation.AnimationCount = 4;
                         _animation.AnimationDelay = 100;
                         _animation.Loop = true;
@@ -146,10 +140,8 @@ namespace Client.MirScenes.Dialogs
                     break;
                 case 1: //Yut
                     {
-                        _image.Index = 2587 + _result;
                         _image.Visible = false;
 
-                        _animation.Index = 2581;
                         _animation.AnimationCount = 6;
                         _animation.AnimationDelay = 100;
                         _animation.Loop = false;

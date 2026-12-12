@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirScenes;
 using Client.MirSounds;
@@ -21,7 +21,6 @@ namespace Client.MirControls
         public GameShopCell()
         {
             Size = new Size(125, 146);
-            Index = 750;
             MouseLeave += (o, e) =>
             {
                 GameScene.Scene.DisposeItemLabel();
@@ -93,9 +92,6 @@ namespace Client.MirControls
 
             BuyItem = new MirButton
             {
-                Index = 778,
-                HoverIndex = 779,
-                PressedIndex = 780,
                 Location = new Point(42, 122),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -107,9 +103,6 @@ namespace Client.MirControls
 
             PreviewItem = new MirButton
             {
-                Index = 781,
-                HoverIndex = 782,
-                PressedIndex = 783,
                 Location = new Point(8, 122),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -131,9 +124,6 @@ namespace Client.MirControls
 
             quantityUp = new MirButton
             {
-                Index = 243,
-                HoverIndex = 244,
-                PressedIndex = 245,
                 Parent = this,
                 Location = new Point(97, 56),
                 Sound = SoundList.ButtonA,
@@ -150,9 +140,6 @@ namespace Client.MirControls
 
             quantityDown = new MirButton
             {
-                Index = 240,
-                HoverIndex = 241,
-                PressedIndex = 242,
                 Parent = this,
                 Location = new Point(55, 56),
                 Sound = SoundList.ButtonA,
@@ -313,7 +300,6 @@ namespace Client.MirControls
 
         public GameShopViewer()
         {
-            Index = 785;// 314;
             Location = new Point(405, 108);
             BeforeDraw += GameShopViewer_BeforeDraw;
             //Click += (o, e) =>
@@ -323,11 +309,8 @@ namespace Client.MirControls
 
             CloseButton = new MirButton
             {
-                HoverIndex = 362,
-                Index = 361,
                 Location = new Point(230, 8),
                 Parent = this,
-                PressedIndex = 363,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) =>
@@ -341,7 +324,6 @@ namespace Client.MirControls
                 Location = new Point(105, 160),
                 AnimationCount = 6,
                 AnimationDelay = 150,
-                Index = 0,
                 Loop = true,
                 Parent = this,
                 UseOffSet = true,
@@ -353,7 +335,6 @@ namespace Client.MirControls
                 Location = new Point(105, 160),
                 AnimationCount = 6,
                 AnimationDelay = 150,
-                Index = 0,
                 Loop = true,
                 Parent = this,
                 UseOffSet = true,
@@ -365,7 +346,6 @@ namespace Client.MirControls
                 Location = new Point(105, 160),
                 AnimationCount = 8,
                 AnimationDelay = 150,
-                Index = 0,
                 Loop = true,
                 Parent = this,
                 UseOffSet = true,
@@ -378,7 +358,6 @@ namespace Client.MirControls
                 Location = new Point(105, 160),
                 AnimationCount = 6,
                 AnimationDelay = 150,
-                Index = 0,
                 Loop = true,
                 Parent = this,
                 UseOffSet = true,
@@ -387,9 +366,6 @@ namespace Client.MirControls
 
             RightDirection = new MirButton
             {
-                Index = 243,
-                HoverIndex = 244,
-                PressedIndex = 245,
                 Parent = this,
                 Location = new Point(160, 282),
                 Sound = SoundList.ButtonA,
@@ -404,9 +380,6 @@ namespace Client.MirControls
 
             LeftDirection = new MirButton
             {
-                Index = 240,
-                HoverIndex = 241,
-                PressedIndex = 242,
                 Parent = this,
                 Location = new Point(81, 282),
                 Sound = SoundList.ButtonA,
@@ -439,15 +412,9 @@ namespace Client.MirControls
         {
             WeaponImage.Visible = false;
             WeaponImage2.Visible = false;
-            if (GameScene.User.Gender == MirGender.Male)
-                PreviewImage.Index = 448 + (8 * (Direction - 1));
-            else
-                PreviewImage.Index = 1256 + (8 * (Direction - 1));
-
             PreviewImage.AnimationCount = 8;
             
 
-            MountImage.Index = 32 + (8 * (Direction - 1));
 
             PreviewImage.Animated = true;
             MountImage.Animated = true;
@@ -459,14 +426,6 @@ namespace Client.MirControls
         {
             MountImage.Visible = false;
 
-            if (GameScene.User.Gender == MirGender.Male)
-                PreviewImage.Index = 32 + (6 * (Direction - 1));
-            else
-                PreviewImage.Index = 840 + (6 * (Direction - 1));
-
-
-
-
             if (Direction > 1 && Direction < 5)
                 WeaponImage.BringToFront();
             else
@@ -476,7 +435,6 @@ namespace Client.MirControls
             if (ViewerItem.Info.Shape >= 100 && ViewerItem.Info.Shape <= 199)
             {
                 WeaponImage2.Visible = true;
-                WeaponImage2.Index = 32 + (6 * (Direction - 1));
 
                 if (Direction >= 2 && Direction <= 3)
                 {
@@ -514,7 +472,6 @@ namespace Client.MirControls
             
 
 
-            WeaponImage.Index = 32 + (6 * (Direction - 1));
 
             PreviewImage.AnimationCount = 6;
             PreviewImage.Animated = true;
@@ -530,11 +487,6 @@ namespace Client.MirControls
             WeaponImage2.Visible = false;
             MountImage.Visible = false;
 
-            if (ViewerItem.Info.RequiredGender == RequiredGender.Male)
-                PreviewImage.Index = 32 + (6 * (Direction - 1));
-            else
-                PreviewImage.Index = 840 + (6 * (Direction - 1));
-
             PreviewImage.AnimationCount = 6;
             PreviewImage.Animated = true;
             
@@ -546,7 +498,6 @@ namespace Client.MirControls
             WeaponImage2.Visible = false;
             MountImage.Visible = false;
 
-            PreviewImage.Index = 32 + (6 * (Direction - 1));
 
             PreviewImage.AnimationCount = 6;
             PreviewImage.Animated = true;

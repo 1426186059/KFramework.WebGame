@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -15,7 +15,6 @@ namespace Client.MirScenes.Dialogs
 
         public FishingDialog()
         {
-            Index = 1340;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -40,11 +39,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(175, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
 
@@ -166,7 +162,6 @@ namespace Client.MirScenes.Dialogs
 
         public FishingStatusDialog()
         {
-            Index = 1341;
             Movable = true;
             Sort = true;
             Size = new Size(244, 128);
@@ -200,11 +195,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(216, 4),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) =>
@@ -214,7 +206,6 @@ namespace Client.MirScenes.Dialogs
 
             FishDisableButton = new MirImageControl
             {
-                Index = 149,
                 Location = new Point(47, 95),
                 Parent = this,
                 NotControl = true
@@ -226,8 +217,6 @@ namespace Client.MirScenes.Dialogs
                 AnimationCount = 10,
                 Loop = true,
                 AnimationDelay = 130,
-                Index = 170,
-                PressedIndex = 142,
                 Parent = this,
                 Location = new Point(47, 95),
                 Sound = SoundList.ButtonA,
@@ -240,9 +229,6 @@ namespace Client.MirScenes.Dialogs
 
             AutoCastButton = new MirButton
             {
-                Index = 180,
-                HoverIndex = 181,
-                PressedIndex = 182,
                 Location = new Point(110, 95),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -254,7 +240,6 @@ namespace Client.MirScenes.Dialogs
                     _autoCast = !_autoCast;
 
                     //AutoCastTick.Visible = _autoCast;
-                    AutoCastBox.Index = _autoCast ? 1344 : 1343;
 
                     Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_FishingChangeAutocast { AutoCast = _autoCast });
                 }
@@ -262,16 +247,12 @@ namespace Client.MirScenes.Dialogs
 
             AutoCastBox = new MirImageControl
             {
-                Index = 1343,
                 Location = new Point(172, 95),
                 Parent = this
             };
 
             ESCExitButton = new MirButton
             {
-                Index = 1346,
-                HoverIndex = 1346,
-                PressedIndex = 1346,
                 Location = new Point(135, 41),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -284,7 +265,6 @@ namespace Client.MirScenes.Dialogs
 
             ESCTick = new MirImageControl
             {
-                Index = 1347,
                 Location = new Point(135, 41),
                 Parent = this,
                 Visible = false,
@@ -293,7 +273,6 @@ namespace Client.MirScenes.Dialogs
 
             ESCExit = new MirImageControl
             {
-                Index = 45,
                 Location = new Point(150, 40),
                 Parent = this,
                 NotControl = true,

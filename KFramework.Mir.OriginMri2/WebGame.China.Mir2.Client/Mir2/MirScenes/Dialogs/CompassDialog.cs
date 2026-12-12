@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 
 namespace Client.MirScenes.Dialogs
@@ -20,7 +20,6 @@ namespace Client.MirScenes.Dialogs
             _image = new MirImageControl
             {
                 Parent = this,
-                Index = 0,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(0, 0),
@@ -57,7 +56,6 @@ namespace Client.MirScenes.Dialogs
  
             var offset = (double)40 / 360 * degree;
 
-            _image.Index = (int)(1470 + Math.Floor(offset));
         }
     }
 }

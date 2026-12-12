@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -30,7 +30,6 @@ namespace Client.MirScenes.Dialogs
 
         public IntelligentCreatureDialog()
         {
-            Index = 468;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -38,32 +37,23 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(Size.Width - 25, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
 
             HelpPetButton = new MirButton
             {
-                HoverIndex = 258,
-                Index = 257,
                 Location = new Point(Size.Width - 48, 3),
                 Parent = this,
-                PressedIndex = 259,
                 Sound = SoundList.ButtonA,
             };
 
             CreatureRenameButton = new MirButton
             {
-                HoverIndex = 571,
-                Index = 570,
                 Location = new Point(344, 50),
                 Parent = this,
-                PressedIndex = 572,
                 Sound = SoundList.ButtonA,
                 Visible = false,
             };
@@ -71,9 +61,6 @@ namespace Client.MirScenes.Dialogs
 
             SummonButton = new MirButton
             {
-                Index = 576,
-                HoverIndex = 577,
-                PressedIndex = 578,
                 Location = new Point(113, 217),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -82,55 +69,40 @@ namespace Client.MirScenes.Dialogs
 
             DismissButton = new MirButton//Dismiss the summoned pet
             {
-                HoverIndex = 581,
-                Index = 580,
                 Location = new Point(113, 217),
                 Parent = this,
-                PressedIndex = 582,
                 Sound = SoundList.ButtonA,
             };
             DismissButton.Click += ButtonClick;
 
             ReleaseButton = new MirButton//Removes the selected pet
             {
-                HoverIndex = 584,
-                Index = 583,
                 Location = new Point(255, 217),
                 Parent = this,
-                PressedIndex = 585,
                 Sound = SoundList.ButtonA,
             };
             ReleaseButton.Click += ButtonClick;
 
             OptionsMenuButton = new MirButton//Options
             {
-                HoverIndex = 574,
-                Index = 573,
                 Location = new Point(375, 160),
                 Parent = this,
-                PressedIndex = 575,
                 Sound = SoundList.ButtonA,
             };
             OptionsMenuButton.Click += ButtonClick;
 
             AutomaticModeButton = new MirButton//image is wrongly translated should be "Auto" instaid of "Enable"
             {
-                HoverIndex = 611,
-                Index = 610,
                 Location = new Point(375, 187),
                 Parent = this,
-                PressedIndex = 612,
                 Sound = SoundList.ButtonA,
             };
             AutomaticModeButton.Click += ButtonClick;
 
             SemiAutoModeButton = new MirButton//image is wrongly translated should be "SemiAuto" instaid of "Disable"
             {
-                HoverIndex = 614,
-                Index = 613,
                 Location = new Point(375, 187),
                 Parent = this,
-                PressedIndex = 615,
                 Sound = SoundList.ButtonA,
             };
             SemiAutoModeButton.Click += ButtonClick;
@@ -153,7 +125,6 @@ namespace Client.MirScenes.Dialogs
                 Animated = false,
                 AnimationCount = 4,
                 AnimationDelay = 250,
-                Index = 0,
                 Loop = true,
                 Parent = this,
                 NotControl = true,
@@ -163,7 +134,6 @@ namespace Client.MirScenes.Dialogs
 
             FullnessBG = new MirImageControl
             {
-                Index = 530,
                 Location = new Point(185, 129),
                 Parent = this,
                 NotControl = true,
@@ -173,7 +143,6 @@ namespace Client.MirScenes.Dialogs
 
             FullnessFG = new MirImageControl
             {
-                Index = 531,
                 Location = new Point(185, 129),
                 Parent = this,
                 DrawImage = false,
@@ -185,7 +154,6 @@ namespace Client.MirScenes.Dialogs
 
             FullnessMin = new MirImageControl
             {
-                Index = 532,
                 Location = new Point(179, 118),
                 Parent = this,
                 //Visible = false,
@@ -196,7 +164,6 @@ namespace Client.MirScenes.Dialogs
 
             FullnessNow = new MirImageControl
             {
-                Index = 533,
                 Location = new Point(179, 143),
                 Parent = this,
                 //Visible = false,
@@ -205,7 +172,6 @@ namespace Client.MirScenes.Dialogs
 
             PearlImage = new MirImageControl
             {
-                Index = 427,
                 Location = new Point(29, 348),
                 Parent = this,
                 NotControl = true,
@@ -213,7 +179,6 @@ namespace Client.MirScenes.Dialogs
 
             BlackStoneImageBG = new MirImageControl
             {
-                Index = 428,
                 Location = new Point(215, 348),
                 Parent = this,
                 Visible = true,
@@ -224,7 +189,6 @@ namespace Client.MirScenes.Dialogs
 
             BlackStoneImageFG = new MirImageControl
             {
-                Index = 420,
                 Location = new Point(242, 353),
                 Parent = this,
                 Visible = true,
@@ -612,9 +576,6 @@ namespace Client.MirScenes.Dialogs
                     }
                     else
                     {
-                        SummonButton.Index = 593;
-                        SummonButton.HoverIndex = 594;
-                        SummonButton.PressedIndex = 595;
                         SummonButton.Enabled = false;
                         DismissButton.Enabled = false;
                         DismissButton.Visible = false;
@@ -624,9 +585,6 @@ namespace Client.MirScenes.Dialogs
                 {
                     DismissButton.Enabled = false;
                     DismissButton.Visible = false;
-                    SummonButton.Index = 576;
-                    SummonButton.HoverIndex = 577;
-                    SummonButton.PressedIndex = 578;
                     SummonButton.Enabled = true;
                 }
             }
@@ -654,7 +612,6 @@ namespace Client.MirScenes.Dialogs
         {
             if (SelectedCreatureSlot < 0)
             {
-                CreatureImage.Index = 0;
                 CreatureImage.Animated = false;
                 FullnessFG.Visible = false;
                 FullnessMin.Visible = false;
@@ -666,7 +623,6 @@ namespace Client.MirScenes.Dialogs
                 int selectedCreature = GetCreatureFromSlot(SelectedCreatureSlot);
                 if (selectedCreature < 0)
                 {
-                    CreatureImage.Index = 0;
                     CreatureImage.Animated = false;
                     FullnessFG.Visible = false;
                     FullnessMin.Visible = false;
@@ -727,11 +683,9 @@ namespace Client.MirScenes.Dialogs
                 if (!AnimSwitched) AnimNeedSwitch = true;
 
             bool AnimExFinished = false;
-            if ((CreatureImage.Index - StartIndex) >= AnimCount - 1) AnimExFinished = true;
 
             CreatureImage.AnimationCount = AnimCount;
             CreatureImage.AnimationDelay = AnimDelay;
-            CreatureImage.Index = StartIndex;//sets base.Index
             if (!CreatureImage.Animated) CreatureImage.Animated = true;
 
             if (AnimExFinished)
@@ -838,8 +792,6 @@ namespace Client.MirScenes.Dialogs
 
             PetButton = new MirButton
             {
-                Index = 0,
-                PressedIndex = 1,
                 Parent = this,
                 Location = new Point(0, 0),
                 Sound = SoundList.ButtonA,
@@ -850,7 +802,6 @@ namespace Client.MirScenes.Dialogs
 
             SelectionImage = new MirImageControl
             {
-                Index = 535,
                 Location = new Point(-2, -2),
                 Parent = this,
                 NotControl = true,
@@ -877,8 +828,6 @@ namespace Client.MirScenes.Dialogs
 
             NameLabel.Text = pet.CustomName.ToString();
 
-            PetButton.Index = pet.Icon;
-            PetButton.PressedIndex = pet.Icon;
 
             SetCreatureFrames();
         }
@@ -1103,7 +1052,6 @@ namespace Client.MirScenes.Dialogs
 
         public IntelligentCreatureOptionsDialog()
         {
-            Index = 469;
             Movable = false;
             Sort = true;
             Location = new Point(GameScene.Scene.IntelligentCreatureDialog.Location.X + locationOffset.X, GameScene.Scene.IntelligentCreatureDialog.Location.Y + locationOffset.Y);
@@ -1113,28 +1061,27 @@ namespace Client.MirScenes.Dialogs
             for (int i = 0; i < CreatureOptions.Length; i++)
             {
                 int offsetY = i * 30;
-                CreatureOptions[i].LabelText = OptionNames[i];
+                CreatureOptions[i] = new MirCheckBox
+                {
+                    LabelText = OptionNames[i],
+                    Location = new Point(10, 10 + offsetY),
+                    Parent = this,
+                };
                 CreatureOptions[i].Click += CheckBoxClick;
             }
 
             OptionsSaveButton = new MirButton
             {
-                HoverIndex = 587,
-                Index = 586,
                 Location = new Point(10, 280),
                 Parent = this,
-                PressedIndex = 588,
                 Sound = SoundList.ButtonA,
             };
             OptionsSaveButton.Click += ButtonClick;
 
             OptionsCancelButton = new MirButton
             {
-                HoverIndex = 591,
-                Index = 590,
                 Location = new Point(60, 280),
                 Parent = this,
-                PressedIndex = 592,
                 Sound = SoundList.ButtonA,
             };
             OptionsCancelButton.Click += ButtonClick;
@@ -1245,7 +1192,6 @@ namespace Client.MirScenes.Dialogs
 
         public IntelligentCreatureOptionsGradeDialog()
         {
-            Index = 237;
             Movable = false;
             Sort = true;
             Location = new Point(GameScene.Scene.IntelligentCreatureDialog.Location.X + locationOffset.X, GameScene.Scene.IntelligentCreatureDialog.Location.Y + locationOffset.Y);
@@ -1253,22 +1199,16 @@ namespace Client.MirScenes.Dialogs
 
             NextButton = new MirButton()
             {
-                HoverIndex = 396,
-                Index = 396,
                 Location = new Point(96, 5),
                 Parent = this,
-                PressedIndex = 397,
                 Sound = SoundList.ButtonA,
             };
             NextButton.Click += Button_Click;
 
             PrevButton = new MirButton()
             {
-                HoverIndex = 398,
-                Index = 398,
                 Location = new Point(76, 5),
                 Parent = this,
-                PressedIndex = 399,
                 Sound = SoundList.ButtonA,
             };
             PrevButton.Click += Button_Click;

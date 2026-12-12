@@ -22,7 +22,6 @@ namespace Client.MirControls
             Modal = true;
             Movable = false;
 
-            Index = 238;
 
             Location = new Point((Settings.ScreenWidth - Size.Width) / 2, (Settings.ScreenHeight - Size.Height) / 2);
 
@@ -37,11 +36,8 @@ namespace Client.MirControls
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(180, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Dispose();
@@ -55,21 +51,15 @@ namespace Client.MirControls
 
             OKButton = new MirButton
             {
-                HoverIndex = 201,
-                Index = 200,
                 Location = new Point(23, 76),
                 Parent = this,
-                PressedIndex = 202,
             };
             OKButton.Click += (o, e) => Dispose();
 
             CancelButton = new MirButton
             {
-                HoverIndex = 204,
-                Index = 203,
                 Location = new Point(110, 76),
                 Parent = this,
-                PressedIndex = 205,
             };
             CancelButton.Click += (o, e) => Dispose();
 
@@ -96,7 +86,6 @@ namespace Client.MirControls
             Modal = true;
             Movable = false;
 
-            Index = 238;
 
             Location = new Point((800 - Size.Width) / 2, (600 - Size.Height) / 2);
 
@@ -123,11 +112,8 @@ namespace Client.MirControls
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(180, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Dispose();
@@ -141,21 +127,15 @@ namespace Client.MirControls
 
             OKButton = new MirButton
             {
-                HoverIndex = 201,
-                Index = 200,
                 Location = new Point(23, 76),
                 Parent = this,
-                PressedIndex = 202,
             };
             OKButton.Click += (o, e) => Dispose();
 
             CancelButton = new MirButton
             {
-                HoverIndex = 204,
-                Index = 203,
                 Location = new Point(110, 76),
                 Parent = this,
-                PressedIndex = 205,
             };
             CancelButton.Click += (o, e) => Dispose();
         }

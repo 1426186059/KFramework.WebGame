@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 using Web_Mir2.Shared.Protocol;
@@ -18,14 +18,14 @@ namespace Client.MirScenes.Dialogs
 
         public QuestDiaryDialog()
         {
-            Index = 961;
+            // 经典 .Lib 面板图已移除，尺寸显式给出（原尺寸来自图集帧 961）。
+            Size = new Size(320, 470);
             Movable = true;
             Sort = true;
             Location = new Point(Settings.ScreenWidth / 2 - 300 - 20, 60);
 
             MirImageControl TitleLabel = new MirImageControl
             {
-                Index = 15,
                 Location = new Point(18, 9),
                 Parent = this
             };
@@ -40,9 +40,6 @@ namespace Client.MirScenes.Dialogs
 
             _closeButton = new MirButton
             {
-                Index = 193,
-                HoverIndex = 194,
-                PressedIndex = 195,
                 Parent = this,
                 Location = new Point(200, 436),
                 Sound = SoundList.ButtonA,
@@ -51,9 +48,6 @@ namespace Client.MirScenes.Dialogs
 
             MirButton closeButton = new MirButton
             {
-                Index = 360,
-                HoverIndex = 361,
-                PressedIndex = 362,
                 Parent = this,
                 Location = new Point(289, 3),
                 Sound = SoundList.ButtonA,

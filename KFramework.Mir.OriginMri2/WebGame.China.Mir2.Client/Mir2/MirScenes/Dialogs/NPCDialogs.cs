@@ -302,9 +302,6 @@ namespace Client.MirScenes.Dialogs
 
                         BigButton button = new BigButton
                         {
-                            Index = 841,
-                            HoverIndex = 842,
-                            PressedIndex = 843,
                             Sound = SoundList.ButtonA,
                             Text = txt,
                             FontColour = CommonColor.White,
@@ -665,7 +662,6 @@ namespace Client.MirScenes.Dialogs
                             content = GetItemInfo(linkName);
 
                             // Show item image using Items_Tooltip_32bit library for KR style
-                            _tooltipImage.Index = (int)item.Image;
                             _tooltipImage.Location = new Point(10, 10);
                             showImage = true;
                         }
@@ -995,7 +991,6 @@ namespace Client.MirScenes.Dialogs
 
         public NPCDropDialog()
         {
-            Index = 392;
             Location = new Point(264, 224);
             Sort = true;
 
@@ -1003,22 +998,16 @@ namespace Client.MirScenes.Dialogs
 
             HoldButton = new MirButton
             {
-                HoverIndex = 294,
-                Index = 293,
                 Location = new Point(114, 36),
                 Parent = this,
-                PressedIndex = 295,
                 Sound = SoundList.ButtonA,
             };
             HoldButton.Click += (o, e) => Hold = !Hold;
 
             ConfirmButton = new MirButton
             {
-                HoverIndex = 291,
-                Index = 290,
                 Location = new Point(114, 62),
                 Parent = this,
-                PressedIndex = 292,
                 Sound = SoundList.ButtonA,
             };
             ConfirmButton.Click += (o, e) => Confirm();
@@ -1279,12 +1268,8 @@ namespace Client.MirScenes.Dialogs
 
             HoldButton.Visible = true;
 
-            Index = 351;
             Location = new Point(264, GameScene.Scene.NPCDialog.Size.Height);
 
-            ConfirmButton.HoverIndex = 291;
-            ConfirmButton.Index = 290;
-            ConfirmButton.PressedIndex = 292;
             ConfirmButton.Location = new Point(114, 62);
 
             InfoLabel.Location = new Point(30, 10);
@@ -1308,11 +1293,7 @@ namespace Client.MirScenes.Dialogs
                 case PanelType.Disassemble:
                     text = LanguageMgr.Get("ItemWillBeDestroyed");
                     HoldButton.Visible = false;
-                    Index = 711;
                     Location = new Point(234, 224);
-                    ConfirmButton.HoverIndex = 716;
-                    ConfirmButton.Index = 715;
-                    ConfirmButton.PressedIndex = 717;
                     ConfirmButton.Location = new Point(62, 190);
                     InfoLabel.Location = new Point(44, 60);
                     ItemCell.Location = new Point(83, 94);
@@ -1415,7 +1396,6 @@ namespace Client.MirScenes.Dialogs
 
         public NPCAwakeDialog()
         {
-            Index = 710;
             Location = new Point(0, 0);
             Sort = true;
             Movable = true;
@@ -1446,22 +1426,16 @@ namespace Client.MirScenes.Dialogs
 
             UpgradeButton = new MirButton
             {
-                HoverIndex = 713,
-                Index = 712,
                 Location = new Point(115, 391), //new Point(181, 135),
                 Parent = this,
-                PressedIndex = 714,
                 Sound = SoundList.ButtonA,
             };
             UpgradeButton.Click += (o, e) => Awakening();
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(284, 4),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
@@ -1804,7 +1778,6 @@ namespace Client.MirScenes.Dialogs
 
         public CraftDialog()
         {
-            Index = 1109;
             Location = new Point(0, 0);
             Sort = true;
             BeforeDraw += CraftDialog_BeforeDraw;
@@ -1878,9 +1851,6 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                Index = 360,
-                HoverIndex = 361,
-                PressedIndex = 362,
                 Location = new Point(312, 3),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -1889,22 +1859,16 @@ namespace Client.MirScenes.Dialogs
 
             AutoFillButton = new MirButton
             {
-                HoverIndex = 181,
-                Index = 180,
                 Location = new Point(165, 185),
                 Parent = this,
-                PressedIndex = 182,
                 Sound = SoundList.ButtonA
             };
             AutoFillButton.Click += (o, e) => AutoFill();
 
             CraftButton = new MirButton
             {
-                HoverIndex = 337,
-                Index = 336,
                 Location = new Point(215, 185),
                 Parent = this,
-                PressedIndex = 338,
                 Sound = SoundList.ButtonA,
                 GrayScale = true,
                 Enabled = false
@@ -2261,13 +2225,11 @@ namespace Client.MirScenes.Dialogs
 
         public RefineDialog()
         {
-            Index = 1002;
             Location = new Point(0, 225);
             Sort = true;
 
             MirImageControl TitleLabel = new MirImageControl
             {
-                Index = 18,
                 Location = new Point(28, 8),
                 Parent = this
             };
@@ -2336,20 +2298,17 @@ namespace Client.MirScenes.Dialogs
 
         public StorageDialog()
         {
-            Index = 586;
             Location = new Point(0, 0);
             Sort = true;
 
             MirImageControl TitleLabel = new MirImageControl
             {
-                Index = 0,
                 Location = new Point(18, 8),
                 Parent = this
             };
 
             LockedPage = new MirImageControl
             {
-                Index = 2443,
                 Location = new Point(8, 59),
                 Parent = this,
                 Visible = false
@@ -2357,11 +2316,8 @@ namespace Client.MirScenes.Dialogs
 
             Storage1Button = new MirButton
             {
-                HoverIndex = 743,
-                Index = 743,
                 Location = new Point(8, 36),
                 Parent = this,
-                PressedIndex = 744,
                 Sound = SoundList.ButtonA,
             };
             Storage1Button.Click += (o, e) =>
@@ -2371,11 +2327,8 @@ namespace Client.MirScenes.Dialogs
 
             Storage2Button = new MirButton
             {
-                HoverIndex = 746,
-                Index = 746,
                 Location = new Point(80, 36),
                 Parent = this,
-                PressedIndex = 746,
                 Sound = SoundList.ButtonA,
                 Visible = true
             };
@@ -2385,9 +2338,6 @@ namespace Client.MirScenes.Dialogs
             };
             RentButton = new MirButton
             {
-                Index = 483,
-                HoverIndex = 484,
-                PressedIndex = 485,
                 Location = new Point(283, 33),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -2411,22 +2361,16 @@ namespace Client.MirScenes.Dialogs
 
             ProtectButton = new MirButton
             {
-                HoverIndex = 114,
-                Index = 113,
                 Location = new Point(328, 33),
                 Parent = this,
-                PressedIndex = 115,
                 Sound = SoundList.ButtonA,
                 Visible = true
             };
             ProtectButton.Click += (o, e) => ManageStoragePassword();
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(363, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
@@ -2762,10 +2706,6 @@ namespace Client.MirScenes.Dialogs
         {
             if (GameScene.User == null) return;
 
-            Storage1Button.Index = 743;
-            Storage1Button.HoverIndex = 743;
-            Storage2Button.Index = 746;
-            Storage2Button.HoverIndex = 746;
 
             foreach (var grid in Grid)
             {
@@ -2785,10 +2725,6 @@ namespace Client.MirScenes.Dialogs
         {
             if (GameScene.User == null) return;
 
-            Storage1Button.Index = 744;
-            Storage1Button.HoverIndex = 744;
-            Storage2Button.Index = 745;
-            Storage2Button.HoverIndex = 745;
 
             RentalLabel.Visible = true;
 
@@ -2856,7 +2792,6 @@ namespace Client.MirScenes.Dialogs
                 {
                     Parent = this,
                     Location = new Point(buttons.Count == 1 ? -1 : 0, Size.Height),
-                    Index = count == 1 ? 836 : (i == 0 ? 838 : (i == count - 1 ? 840 : 839)),
                     NotControl = false,
                     Visible = true,
                 };
@@ -2870,7 +2805,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Location = new Point(-1, Size.Height),
-                Index = 837,
                 NotControl = false,
                 Visible = true,
             };
@@ -2880,9 +2814,6 @@ namespace Client.MirScenes.Dialogs
             {
                 MirButton upButton = new MirButton
                 {
-                    Index = 197,
-                    HoverIndex = 198,
-                    PressedIndex = 199,
                     Parent = this,
                     Size = new Size(16, 14),
                     Sound = SoundList.ButtonA,
@@ -2895,9 +2826,6 @@ namespace Client.MirScenes.Dialogs
 
                 MirButton downButton = new MirButton
                 {
-                    Index = 207,
-                    HoverIndex = 208,
-                    PressedIndex = 209,
                     Parent = this,
                     Size = new Size(16, 14),
                     Sound = SoundList.ButtonA,
@@ -3026,9 +2954,6 @@ namespace Client.MirScenes.Dialogs
         }
         public BigButton()
         {
-            HoverIndex = -1;
-            PressedIndex = -1;
-            DisabledIndex = -1;
             Sound = SoundList.ButtonB;
 
             _shadowLabel = new MirLabel

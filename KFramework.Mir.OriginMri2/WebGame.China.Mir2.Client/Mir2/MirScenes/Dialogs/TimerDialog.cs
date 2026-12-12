@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using WebGame.Mir2.MonoGame.Client;
 
@@ -16,7 +16,6 @@ namespace Client.MirScenes.Dialogs
         private readonly MirImageControl _10 = null;
         private readonly MirImageControl _1 = null;
         private readonly MirImageControl _colon = null;
-        private readonly int _libraryOffset = 900;
 
         private readonly List<ClientTimer> ActiveTimers = new List<ClientTimer>();
         private ClientTimer CurrentTimer = null;
@@ -31,7 +30,6 @@ namespace Client.MirScenes.Dialogs
 
             _eggTimer = new MirAnimatedControl
             {
-                Index = 960,
                 AnimationCount = 6,
                 AnimationDelay = 333,
                 Parent = this,
@@ -46,7 +44,6 @@ namespace Client.MirScenes.Dialogs
             _1000 = new MirImageControl
             {
                 Parent = this,
-                Index = _libraryOffset + 0,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(0, 70),
@@ -56,7 +53,6 @@ namespace Client.MirScenes.Dialogs
             _100 = new MirImageControl
             {
                 Parent = this,
-                Index = _libraryOffset + 0,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(22, 70),
@@ -66,7 +62,6 @@ namespace Client.MirScenes.Dialogs
             _colon = new MirImageControl
             {
                 Parent = this,
-                Index = _libraryOffset + 10,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(44, 70),
@@ -76,7 +71,6 @@ namespace Client.MirScenes.Dialogs
             _10 = new MirImageControl
             {
                 Parent = this,
-                Index = _libraryOffset + 0,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(58, 70),
@@ -86,7 +80,6 @@ namespace Client.MirScenes.Dialogs
             _1 = new MirImageControl
             {
                 Parent = this,
-                Index = _libraryOffset + 0,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(80, 70),
@@ -182,17 +175,9 @@ namespace Client.MirScenes.Dialogs
 
             if (ts.Hours > 0)
             {
-                _1000.Index = _libraryOffset + (ts.Hours / 10);
-                _100.Index = _libraryOffset + (ts.Hours % 10);
-                _10.Index = _libraryOffset + (ts.Minutes / 10);
-                _1.Index = _libraryOffset + (ts.Minutes % 10);
             }
             else
             {
-                _1000.Index = _libraryOffset + (ts.Minutes / 10);
-                _100.Index = _libraryOffset + (ts.Minutes % 10);
-                _10.Index = _libraryOffset + (ts.Seconds / 10);
-                _1.Index = _libraryOffset + (ts.Seconds % 10);
             }
 
             Visible = true;
@@ -203,15 +188,12 @@ namespace Client.MirScenes.Dialogs
                 default:
                 case 0:
                     _eggTimer.Visible = false;
-                    _eggTimer.Index = 960;
                     break;
                 case 1:
                     _eggTimer.Visible = true;
-                    _eggTimer.Index = 960;
                     break;
                 case 2:
                     _eggTimer.Visible = true;
-                    _eggTimer.Index = 440;
                     break;
             }
 

@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -23,21 +23,18 @@ namespace Client.MirScenes.Dialogs
 
         public FriendDialog()
         {
-            Index = 199;
             Movable = true;
             Sort = true;
             Location = Center;
 
             TitleLabel = new MirImageControl
             {
-                Index = 6,
                 Location = new Point(18, 8),
                 Parent = this
             };
 
             FriendLabel = new MirImageControl
             {
-                Index = 163,
                 Location = new Point(10, 34),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -50,7 +47,6 @@ namespace Client.MirScenes.Dialogs
 
             BlacklistLabel = new MirImageControl
             {
-                Index = 167,
                 Location = new Point(128, 34),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -73,9 +69,6 @@ namespace Client.MirScenes.Dialogs
 
             PreviousButton = new MirButton
             {
-                Index = 240,
-                HoverIndex = 241,
-                PressedIndex = 242,
                 Parent = this,
                 Size = new Size(16, 16),
                 Location = new Point(70, 218),
@@ -91,9 +84,6 @@ namespace Client.MirScenes.Dialogs
 
             NextButton = new MirButton
             {
-                Index = 243,
-                HoverIndex = 244,
-                PressedIndex = 245,
                 Parent = this,
                 Size = new Size(16, 16),
                 Location = new Point(171, 218),
@@ -110,20 +100,14 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(237, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
 
             AddButton = new MirButton
             {
-                Index = 554,
-                HoverIndex = 555,
-                PressedIndex = 556,
                 Location = new Point(60, 241),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -149,9 +133,6 @@ namespace Client.MirScenes.Dialogs
 
             RemoveButton = new MirButton
             {
-                Index = 557,
-                HoverIndex = 558,
-                PressedIndex = 559,
                 Location = new Point(88, 241),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -174,9 +155,6 @@ namespace Client.MirScenes.Dialogs
 
             MemoButton = new MirButton
             {
-                Index = 560,
-                HoverIndex = 561,
-                PressedIndex = 562,
                 Location = new Point(116, 241),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -191,9 +169,6 @@ namespace Client.MirScenes.Dialogs
 
             EmailButton = new MirButton
             {
-                Index = 563,
-                HoverIndex = 564,
-                PressedIndex = 565,
                 Location = new Point(144, 241),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -208,9 +183,6 @@ namespace Client.MirScenes.Dialogs
 
             WhisperButton = new MirButton
             {
-                Index = 566,
-                HoverIndex = 567,
-                PressedIndex = 568,
                 Location = new Point(172, 241),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -245,13 +217,9 @@ namespace Client.MirScenes.Dialogs
 
                 if (_blockedTab)
                 {
-                    FriendLabel.Index = 164;
-                    BlacklistLabel.Index = 166;
                 }
                 else
                 {
-                    FriendLabel.Index = 163;
-                    BlacklistLabel.Index = 167;
                 }
                 Update();
                 GameScene.Scene.MemoDialog.Hide();
@@ -469,7 +437,6 @@ namespace Client.MirScenes.Dialogs
 
         public MemoDialog()
         {
-            Index = 209;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -486,9 +453,6 @@ namespace Client.MirScenes.Dialogs
 
             OKButton = new MirButton
             {
-                Index = 382,
-                HoverIndex = 383,
-                PressedIndex = 384,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(30, 133)
@@ -501,9 +465,6 @@ namespace Client.MirScenes.Dialogs
 
             CancelButton = new MirButton
             {
-                Index = 385,
-                HoverIndex = 386,
-                PressedIndex = 387,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(115, 133)
@@ -513,11 +474,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(168, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();

@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using System.Collections.Generic;
 using System.Linq;
@@ -84,7 +84,6 @@ namespace Client.MirScenes.Dialogs
         public int selectedIndex = -1;
         public GuildTerritoryDialog()
         {
-            Index = 680;
             Movable = true;
             Sort = true;
 
@@ -92,20 +91,14 @@ namespace Client.MirScenes.Dialogs
             var closeButton = new MirButton
             {
                 Parent = this,
-                Index = 361,
-                PressedIndex = 363,
-                HoverIndex = 362,
                 Location = new Point(544, 8),
                 Hint = LanguageMgr.Get("ExitButton")};
             closeButton.Click += (o, e) => Hide();
 
             var prevButton = new MirButton
             {
-                HoverIndex = 241,
-                Index = 240,
                 Location = new Point(214, 213),
                 Parent = this,
-                PressedIndex = 242,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("PageBack")};
             prevButton.Click += (o, e) =>
@@ -120,11 +113,8 @@ namespace Client.MirScenes.Dialogs
 
             var nextButton = new MirButton
             {
-                HoverIndex = 244,
-                Index = 243,
                 Location = new Point(317, 213),
                 Parent = this,
-                PressedIndex = 245,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("PageForward")};
             nextButton.Click += (o, e) =>
@@ -140,9 +130,6 @@ namespace Client.MirScenes.Dialogs
 
             var mailButton = new MirButton
             {
-                Index = 437,
-                HoverIndex = 438,
-                PressedIndex = 439,
                 Location = new Point(262, 208),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -158,9 +145,6 @@ namespace Client.MirScenes.Dialogs
 
             BuyButton = new MirButton
             {
-                Index = 437,
-                HoverIndex = 438,
-                PressedIndex = 439,
                 Location = new Point(292, 208),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -181,7 +165,6 @@ namespace Client.MirScenes.Dialogs
 
             var _titleLabel = new MirImageControl
             {
-                Index = 54,
                 Location = new Point(217, 11),
                 Parent = this
             };

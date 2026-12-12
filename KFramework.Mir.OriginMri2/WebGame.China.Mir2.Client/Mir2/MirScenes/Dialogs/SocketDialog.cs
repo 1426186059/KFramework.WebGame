@@ -11,7 +11,8 @@ namespace Client.MirScenes.Dialogs
 
         public SocketDialog()
         {
-            Index = 20;
+            // 经典 .Lib 面板图已移除：尺寸按镶嵌槽布局算，避免 0×0 面板与关不掉的关闭按钮。
+            Size = SocketDialogSize(1);
             Movable = true;
             Sort = true;
             Location = new Point(0, 0);
@@ -36,14 +37,21 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(Size.Width - 23, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
+        }
+
+        /// <summary>槽位均为 36×33、间距 1px（见构造里的 Grid 定位），面板尺寸由槽数决定。</summary>
+        private static Size SocketDialogSize(int slots)
+        {
+            if (slots < 1)
+            {
+                slots = 1;
+            }
+            return new Size(23 + slots * 37 + 20, 18 + 33 + 24);
         }
 
         private void BindGrid()
@@ -93,7 +101,7 @@ namespace Client.MirScenes.Dialogs
 
             GameScene.SelectedItem = item;
 
-            Index = 20 + (GameScene.SelectedItem.Slots.Length - 1);
+            Size = SocketDialogSize(GameScene.SelectedItem.Slots.Length);
 
             BindGrid();
 

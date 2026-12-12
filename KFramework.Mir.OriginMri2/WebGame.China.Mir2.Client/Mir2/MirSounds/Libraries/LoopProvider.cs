@@ -32,7 +32,6 @@ namespace Client.MirSounds.Libraries
 
         private LoopProvider(int index, int volume, bool loop, int originSoundId)
         {
-            Index = index;
             _loop = loop;
             _originSoundId = originSoundId;
 

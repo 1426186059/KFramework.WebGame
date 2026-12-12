@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using WebGame.Mir2.MonoGame.Client;
 
@@ -30,11 +30,8 @@ namespace Client.MirScenes
                 KeyEscButton = new MirButton
                 {
                     Text = LanguageMgr.Get("BtnEsc"),
-                    HoverIndex = 301,
-                    Index = 300,
                     Location = new Point(12, 12),
                     Parent = this,
-                    PressedIndex = 302,
                     CenterText = true
                 };
                 KeyEscButton.Click += (o, e) => Dispose();
@@ -42,11 +39,8 @@ namespace Client.MirScenes
                 KeyDelButton = new MirButton
                 {
                     Text = LanguageMgr.Get("BtnDelete"),
-                    HoverIndex = 304,
-                    Index = 303,
                     Location = new Point(140, 76),
                     Parent = this,
-                    PressedIndex = 305,
                     CenterText = true
                 };
                 KeyDelButton.Click += (o, e) => SecureKeyDelete();
@@ -54,11 +48,8 @@ namespace Client.MirScenes
                 KeyEnterButton = new MirButton
                 {
                     Text = LanguageMgr.Get("BtnEnter"),
-                    HoverIndex = 307,
-                    Index = 306,
                     Location = new Point(140, 236),
                     Parent = this,
-                    PressedIndex = 308,
                     CenterText = true
 
                 };
@@ -72,11 +63,8 @@ namespace Client.MirScenes
                 KeyRandButton = new MirButton
                 {
                     Text = LanguageMgr.Get("BtnRandom"),
-                    HoverIndex = 310,
-                    Index = 309,
                     Location = new Point(76, 236),
                     Parent = this,
-                    PressedIndex = 311,
                     CenterText = true
                 };
                 KeyRandButton.Click += (o, e) =>
@@ -117,12 +105,9 @@ namespace Client.MirScenes
 
                     MirButton numButton = new MirButton
                     {
-                        HoverIndex = 1082,
-                        Index = 1081,
                         Size = new Size(32, 30),
                         Location = new Point(12 + (i % 6 * 32), 44 + (i / 6 * 32)),
                         Parent = this,
-                        PressedIndex = 1083,
                         Text = _numbers[i].ToString(),
                         CenterText = true
                     };
@@ -137,12 +122,9 @@ namespace Client.MirScenes
 
                     MirButton alphButton = new MirButton
                     {
-                        HoverIndex = 1082,
-                        Index = 1081,
                         Size = new Size(32, 30),
                         Location = new Point(12 + (i % 6 * 32), 108 + (i / 6 * 32)),
                         Parent = this,
-                        PressedIndex = 1083,
                         Text = _letters[i].ToString(),
                         CenterText = true
                     };

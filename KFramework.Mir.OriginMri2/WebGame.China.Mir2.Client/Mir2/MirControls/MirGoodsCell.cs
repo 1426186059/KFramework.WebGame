@@ -47,7 +47,6 @@ namespace Client.MirControls
 
             NewIcon = new MirImageControl
             {
-                Index = 550,
                 Parent = this,
                 Location = new Point(190, 5),
                 NotControl = true,

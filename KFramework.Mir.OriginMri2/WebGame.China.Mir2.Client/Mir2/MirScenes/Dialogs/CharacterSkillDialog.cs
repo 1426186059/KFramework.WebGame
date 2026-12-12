@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 using KFramework.MonoGameExtend;
@@ -616,7 +616,6 @@ namespace Client.MirScenes.Dialogs
             for (int row = 0; row < SlotPerColumn; row++)
             {
                 int slot = _keyOffset + row + 1;
-                Cells[row].Index = -1;
                 Cells[row].ImageUrl = null;   // 清掉上一轮 CDN 图标，避免换绑/解绑后残留
 
                 foreach (var m in GameScene.User.Magics)
@@ -826,7 +825,6 @@ namespace Client.MirScenes.Dialogs
 
             LevelImage = new MirImageControl
             {
-                Index = 516,
                 Location = new Point(73, 7),
                 Parent = this,
                 NotControl = true,
@@ -834,7 +832,6 @@ namespace Client.MirScenes.Dialogs
 
             ExpImage = new MirImageControl
             {
-                Index = 517,
                 Location = new Point(73, 19),
                 Parent = this,
                 NotControl = true,
@@ -928,7 +925,6 @@ namespace Client.MirScenes.Dialogs
             if ((CMain.Time <= Magic.CastTime + Magic.Delay))
             {
                 CoolDown.Visible = true;
-                CoolDown.Index = 1290 + startFrame;
             }
         }
     }

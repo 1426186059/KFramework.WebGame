@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
@@ -17,7 +17,6 @@ namespace Client.MirScenes.Dialogs
 
         public HelpDialog()
         {
-            Index = 920;
             Movable = true;
             Sort = true;
 
@@ -25,16 +24,12 @@ namespace Client.MirScenes.Dialogs
 
             MirImageControl TitleLabel = new MirImageControl
             {
-                Index = 57,
                 Location = new Point(18, 9),
                 Parent = this
             };
 
             PreviousButton = new MirButton
             {
-                Index = 240,
-                HoverIndex = 241,
-                PressedIndex = 242,
                 Parent = this,
                 Size = new Size(16, 16),
                 Location = new Point(210, 485),
@@ -51,9 +46,6 @@ namespace Client.MirScenes.Dialogs
 
             NextButton = new MirButton
             {
-                Index = 243,
-                HoverIndex = 244,
-                PressedIndex = 245,
                 Parent = this,
                 Size = new Size(16, 16),
                 Location = new Point(310, 485),
@@ -81,11 +73,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(509, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();

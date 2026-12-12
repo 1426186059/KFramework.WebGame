@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -48,14 +48,12 @@ namespace Client.MirScenes.Dialogs
 
         public InspectDialog()
         {
-            Index = 430;
             Location = new Point(536, 0);
             Movable = true;
             Sort = true;
 
             CharacterPage = new MirImageControl
             {
-                Index = 340,
                 Parent = this,
                 Location = new Point(8, 70),
             };
@@ -63,11 +61,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(241, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
@@ -76,11 +71,8 @@ namespace Client.MirScenes.Dialogs
 
             GroupButton = new MirButton
             {
-                HoverIndex = 432,
-                Index = 431,
                 Location = new Point(55, 357),
                 Parent = this,
-                PressedIndex = 433,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("InviteToGroup"),
             };
@@ -104,11 +96,8 @@ namespace Client.MirScenes.Dialogs
 
             FriendButton = new MirButton
             {
-                HoverIndex = 435,
-                Index = 434,
                 Location = new Point(85, 357),
                 Parent = this,
-                PressedIndex = 436,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("AddToFriendsList"),
             };
@@ -119,11 +108,8 @@ namespace Client.MirScenes.Dialogs
 
             MailButton = new MirButton
             {
-                HoverIndex = 438,
-                Index = 437,
                 Location = new Point(115, 357),
                 Parent = this,
-                PressedIndex = 439,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("SendMail"),
             };
@@ -131,11 +117,8 @@ namespace Client.MirScenes.Dialogs
 
             TradeButton = new MirButton
             {
-                HoverIndex = 524,
-                Index = 523,
                 Location = new Point(145, 357),
                 Parent = this,
-                PressedIndex = 525,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("Trade"),
             };
@@ -143,9 +126,6 @@ namespace Client.MirScenes.Dialogs
 
             ObserveButton = new MirButton
             {
-                Index = 854,
-                HoverIndex = 855,
-                PressedIndex = 856,
                 Location = new Point(175, 357),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -182,7 +162,6 @@ namespace Client.MirScenes.Dialogs
             };
             LoverButton = new MirButton
             {
-                Index = 604,
                 Location = new Point(17, 17),
                 Parent = this,
                 Sound = SoundList.None
@@ -199,7 +178,6 @@ namespace Client.MirScenes.Dialogs
 
             ClassImage = new MirImageControl
             {
-                Index = 100,
                 Location = new Point(15, 33),
                 Parent = this,
                 NotControl = true,
@@ -320,24 +298,18 @@ namespace Client.MirScenes.Dialogs
         {
             int offSet = Gender == MirGender.Male ? 0 : 1;
 
-            CharacterPage.Index = 340 + offSet;
 
             switch (Class)
             {
                 case MirClass.Warrior:
-                    ClassImage.Index = 100;// + offSet * 5;
                     break;
                 case MirClass.Wizard:
-                    ClassImage.Index = 101;// + offSet * 5;
                     break;
                 case MirClass.Taoist:
-                    ClassImage.Index = 102;// + offSet * 5;
                     break;
                 case MirClass.Assassin:
-                    ClassImage.Index = 103;// + offSet * 5;
                     break;
                 case MirClass.Archer:
-                    ClassImage.Index = 104;// + offSet * 5;
                     break;
             }
 
@@ -389,7 +361,6 @@ namespace Client.MirScenes.Dialogs
 
         public OptionDialog()
         {
-            Index = 411;
             Movable = true;
             Sort = true;
 
@@ -399,12 +370,9 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                Index = 360,
-                HoverIndex = 361,
                 Location = new Point(Size.Width - 26, 5),
                 Parent = this,
                 Sound = SoundList.ButtonA,
-                PressedIndex = 362,
             };
             CloseButton.Click += (o, e) => Hide();
 
@@ -414,7 +382,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 457,
             };
             SkillBarOn.Click += (o, e) => Settings.SkillBar = true;
 
@@ -424,7 +391,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 460
             };
             SkillBarOff.Click += (o, e) => Settings.SkillBar = false;
 
@@ -434,7 +400,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 457,
             };
             EffectOn.Click += (o, e) => Settings.Effect = true;
 
@@ -444,7 +409,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 460
             };
             EffectOff.Click += (o, e) => Settings.Effect = false;
 
@@ -454,7 +418,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 457,
             };
             DropViewOn.Click += (o, e) => Settings.DropView = true;
 
@@ -464,7 +427,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 460
             };
             DropViewOff.Click += (o, e) => Settings.DropView = false;
 
@@ -474,7 +436,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 457,
             };
             NameViewOn.Click += (o, e) => Settings.NameView = true;
 
@@ -484,7 +445,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 460
             };
             NameViewOff.Click += (o, e) => Settings.NameView = false;
 
@@ -494,7 +454,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 463,
             };
             HPViewOn.Click += (o, e) =>
             {
@@ -508,7 +467,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 466
             };
             HPViewOff.Click += (o, e) =>
             {
@@ -518,7 +476,6 @@ namespace Client.MirScenes.Dialogs
 
             SoundBar = new MirImageControl
             {
-                Index = 468,
                 Location = new Point(159, 225),
                 Parent = this,
                 DrawImage = false,
@@ -528,7 +485,6 @@ namespace Client.MirScenes.Dialogs
 
             VolumeBar = new MirImageControl
             {
-                Index = 20,
                 Location = new Point(155, 218),
                 Parent = this,
                 NotControl = true,
@@ -536,7 +492,6 @@ namespace Client.MirScenes.Dialogs
 
             MusicSoundBar = new MirImageControl
             {
-                Index = 468,
                 Location = new Point(159, 251),
                 Parent = this,
                 DrawImage = false
@@ -546,7 +501,6 @@ namespace Client.MirScenes.Dialogs
 
             MusicVolumeBar = new MirImageControl
             {
-                Index = 20,
                 Location = new Point(155, 244),
                 Parent = this,
                 NotControl = true,
@@ -558,7 +512,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 853,
             };
             NewMoveOn.Click += (o, e) =>
             {
@@ -572,7 +525,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 850
             };
             NewMoveOff.Click += (o, e) =>
             {
@@ -586,7 +538,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 457,
             };
             ObserveOn.Click += (o, e) => ToggleObserve(true);
 
@@ -596,7 +547,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Size = new Size(36, 17),
-                PressedIndex = 460
             };
             ObserveOff.Click += (o, e) => ToggleObserve(false);
         }
@@ -653,79 +603,51 @@ namespace Client.MirScenes.Dialogs
         {
             if (Settings.SkillBar)
             {
-                SkillBarOn.Index = 458;
-                SkillBarOff.Index = 459;
             }
             else
             {
-                SkillBarOn.Index = 456;
-                SkillBarOff.Index = 461;
             }
 
             if (Settings.Effect)
             {
-                EffectOn.Index = 458;
-                EffectOff.Index = 459;
             }
             else
             {
-                EffectOn.Index = 456;
-                EffectOff.Index = 461;
             }
 
             if (Settings.DropView)
             {
-                DropViewOn.Index = 458;
-                DropViewOff.Index = 459;
             }
             else
             {
-                DropViewOn.Index = 456;
-                DropViewOff.Index = 461;
             }
 
             if (Settings.NameView)
             {
-                NameViewOn.Index = 458;
-                NameViewOff.Index = 459;
             }
             else
             {
-                NameViewOn.Index = 456;
-                NameViewOff.Index = 461;
             }
 
             if (Settings.HPView)
             {
-                HPViewOn.Index = 464;
-                HPViewOff.Index = 465;
             }
             else
             {
-                HPViewOn.Index = 462;
-                HPViewOff.Index = 467;
             }
 
             if (Settings.NewMove)
             {
-                NewMoveOn.Index = 853;
-                NewMoveOff.Index = 848;
             }
             else
             {
-                NewMoveOn.Index = 851;
-                NewMoveOff.Index = 850;
             }
 
             if (GameScene.AllowObserve)
             {
-                ObserveOn.Index = 458;
-                ObserveOff.Index = 459;
             }
             else
             {
-                ObserveOn.Index = 456;
-                ObserveOff.Index = 461;
             }
         }
 
@@ -750,7 +672,6 @@ namespace Client.MirScenes.Dialogs
 
         public MenuDialog()
         {
-            Index = 567;
             Parent = GameScene.Scene;
             Location = new Point(Settings.ScreenWidth - Size.Width, GameScene.Scene.MainDialog.Location.Y - this.Size.Height + 15);
             Sort = true;
@@ -759,22 +680,16 @@ namespace Client.MirScenes.Dialogs
 
             ExitButton = new MirButton
             {
-                HoverIndex = 634,
-                Index = 633,
                 Parent = this,
                 Location = new Point(3, 12),
-                PressedIndex = 635,
                 Hint = LanguageMgr.Get("ExitKey", CMain.InputKeys.GetKey(KeybindOptions.Exit))
             };
             ExitButton.Click += (o, e) => GameScene.Scene.QuitGame();
 
             LogOutButton = new MirButton
             {
-                HoverIndex = 637,
-                Index = 636,
                 Parent = this,
                 Location = new Point(3, 31),
-                PressedIndex = 638,
                 Hint = LanguageMgr.Get("LogOutKey", CMain.InputKeys.GetKey(KeybindOptions.Logout))
             };
             LogOutButton.Click += (o, e) => GameScene.Scene.LogOut();
@@ -782,9 +697,6 @@ namespace Client.MirScenes.Dialogs
 
             HelpButton = new MirButton
             {
-                Index = 1970,
-                HoverIndex = 1971,
-                PressedIndex = 1972,
                 Parent = this,
                 Location = new Point(3, 50),
                 Hint = LanguageMgr.Get("HelpKey", CMain.InputKeys.GetKey(KeybindOptions.Help))
@@ -798,9 +710,6 @@ namespace Client.MirScenes.Dialogs
 
             KeyboardLayoutButton = new MirButton
             {
-                Index = 1973,
-                HoverIndex = 1974,
-                PressedIndex = 1975,
                 Parent = this,
                 Location = new Point(3, 69),
                 Visible = true,
@@ -815,9 +724,6 @@ namespace Client.MirScenes.Dialogs
 
             RankingButton = new MirButton
             {
-                Index = 2000,
-                HoverIndex = 2001,
-                PressedIndex = 2002,
                 Parent = this,
                 Location = new Point(3, 88),
                 Hint = LanguageMgr.Get("RankingKey", CMain.InputKeys.GetKey(KeybindOptions.Ranking))
@@ -832,9 +738,6 @@ namespace Client.MirScenes.Dialogs
 
             CraftingButton = new MirButton
             {
-                Index = 2000,
-                HoverIndex = 2001,
-                PressedIndex = 2002,
                 Parent = this,
                 Location = new Point(3, 107),
                 Visible = false
@@ -846,9 +749,6 @@ namespace Client.MirScenes.Dialogs
 
             IntelligentCreatureButton = new MirButton
             {
-                Index = 431,
-                HoverIndex = 432,
-                PressedIndex = 433,
                 Parent = this,
                 Location = new Point(3, 126),
                 Hint = LanguageMgr.Get("CreaturesKey", CMain.InputKeys.GetKey(KeybindOptions.Creature))
@@ -861,9 +761,6 @@ namespace Client.MirScenes.Dialogs
             };
             RideButton = new MirButton
             {
-                Index = 1976,
-                HoverIndex = 1977,
-                PressedIndex = 1978,
                 Parent = this,
                 Location = new Point(3, 145),
                 Hint = LanguageMgr.Get("MountKey", CMain.InputKeys.GetKey(KeybindOptions.MountWindow))
@@ -877,9 +774,6 @@ namespace Client.MirScenes.Dialogs
 
             FishingButton = new MirButton
             {
-                Index = 1979,
-                HoverIndex = 1980,
-                PressedIndex = 1981,
                 Parent = this,
                 Location = new Point(3, 164),
                 Hint = LanguageMgr.Get("FishingKey", CMain.InputKeys.GetKey(KeybindOptions.Fishing))
@@ -893,9 +787,6 @@ namespace Client.MirScenes.Dialogs
 
             FriendButton = new MirButton
             {
-                Index = 1982,
-                HoverIndex = 1983,
-                PressedIndex = 1984,
                 Parent = this,
                 Location = new Point(3, 183),
                 Visible = true,
@@ -910,9 +801,6 @@ namespace Client.MirScenes.Dialogs
 
             MentorButton = new MirButton
             {
-                Index = 1985,
-                HoverIndex = 1986,
-                PressedIndex = 1987,
                 Parent = this,
                 Location = new Point(3, 202),
                 Visible = true,
@@ -928,9 +816,6 @@ namespace Client.MirScenes.Dialogs
 
             RelationshipButton = new MirButton  /* lover button */
             {
-                Index = 1988,
-                HoverIndex = 1989,
-                PressedIndex = 1990,
                 Parent = this,
                 Location = new Point(3, 221),
                 Visible = true,
@@ -945,9 +830,6 @@ namespace Client.MirScenes.Dialogs
 
             GroupButton = new MirButton
             {
-                Index = 1991,
-                HoverIndex = 1992,
-                PressedIndex = 1993,
                 Parent = this,
                 Location = new Point(3, 240),
                 Hint = LanguageMgr.Get("GroupsKey", CMain.InputKeys.GetKey(KeybindOptions.Group))
@@ -961,9 +843,6 @@ namespace Client.MirScenes.Dialogs
 
             GuildButton = new MirButton
             {
-                Index = 1994,
-                HoverIndex = 1995,
-                PressedIndex = 1996,
                 Parent = this,
                 Location = new Point(3, 259),
                 Hint = LanguageMgr.Get("GuildKey", CMain.InputKeys.GetKey(KeybindOptions.Guilds))

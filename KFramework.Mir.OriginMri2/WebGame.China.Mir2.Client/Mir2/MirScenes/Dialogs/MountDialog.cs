@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -17,7 +17,6 @@ namespace Client.MirScenes.Dialogs
 
         public MountDialog()
         {
-            Index = 167;
             Movable = true;
             Sort = true;
             Location = new Point(10, 30);
@@ -54,19 +53,13 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
 
             HelpButton = new MirButton
             {
-                Index = 257,
-                HoverIndex = 258,
-                PressedIndex = 259,
                 Parent = this,
                 Sound = SoundList.ButtonA,
             };
@@ -77,7 +70,6 @@ namespace Client.MirScenes.Dialogs
                 Animated = false,
                 AnimationCount = 16,
                 AnimationDelay = 100,
-                Index = 0,
                 Loop = true,
                 Parent = this,
                 NotControl = true,
@@ -157,14 +149,10 @@ namespace Client.MirScenes.Dialogs
             switch (MountSlots.Length)
             {
                 case 4:
-                    Index = 160;
                     StartIndex = 1170;
                     MountName.Size = new Size(208, 15);
                     MountLoyalty.Size = new Size(208, 15);
                     MountImage.Location = new Point(110, 250);
-                    MountButton.Index = 164;
-                    MountButton.HoverIndex = 165;
-                    MountButton.PressedIndex = 166;
                     MountButton.Location = new Point(210, 70);
                     CloseButton.Location = new Point(245, 3);
                     HelpButton.Location = new Point(221, 3);
@@ -172,14 +160,10 @@ namespace Client.MirScenes.Dialogs
                     x = 1; y = 1;
                     break;
                 case 5:
-                    Index = 167;
                     StartIndex = 1330;
                     MountName.Size = new Size(260, 15);
                     MountLoyalty.Size = new Size(260, 15);
                     MountImage.Location = new Point(0, 70);
-                    MountButton.Index = 155;
-                    MountButton.HoverIndex = 156;
-                    MountButton.PressedIndex = 157;
                     MountButton.Location = new Point(262, 70);
                     CloseButton.Location = new Point(297, 3);
                     HelpButton.Location = new Point(274, 3);
@@ -199,12 +183,10 @@ namespace Client.MirScenes.Dialogs
         {
             if (GameScene.User.MountType < 0)
             {
-                MountImage.Index = 0;
                 MountImage.Animated = false;
             }
             else
             {
-                MountImage.Index = StartIndex + (GameScene.User.MountType * 20);
                 MountImage.Animated = true;
 
                 UserItem item = MapObject.User.Equipment[(int)EquipmentSlot.Mount];

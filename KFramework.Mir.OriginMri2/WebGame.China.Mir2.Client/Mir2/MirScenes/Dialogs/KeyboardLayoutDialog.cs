@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
@@ -27,7 +27,6 @@ namespace Client.MirScenes.Dialogs
 
         public KeyboardLayoutDialog()
         {
-            Index = 119;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -51,11 +50,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(489, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
 
@@ -67,9 +63,6 @@ namespace Client.MirScenes.Dialogs
 
             ScrollUpButton = new MirButton
             {
-                Index = 197,
-                HoverIndex = 198,
-                PressedIndex = 199,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(491, 88),
@@ -89,9 +82,6 @@ namespace Client.MirScenes.Dialogs
 
             ScrollDownButton = new MirButton
             {
-                Index = 207,
-                HoverIndex = 208,
-                PressedIndex = 209,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(491, 363),
@@ -111,9 +101,6 @@ namespace Client.MirScenes.Dialogs
 
             PositionBar = new MirButton
             {
-                Index = 205,
-                HoverIndex = 206,
-                PressedIndex = 206,
                 Location = new Point(491, 101),
                 Parent = this,
                 Movable = true,
@@ -125,9 +112,6 @@ namespace Client.MirScenes.Dialogs
 
             ResetButton = new MirButton
             {
-                Index = 120,
-                HoverIndex = 121,
-                PressedIndex = 122,
                 Size = new Size(72, 25),
                 Location = new Point(30, 400),
                 Parent = this,
@@ -161,7 +145,6 @@ namespace Client.MirScenes.Dialogs
             EnforceButton = new MirButton
             {
                 Visible = true,
-                Index = 1346,
                 Sound = SoundList.ButtonA,
                 Parent = this,
                 Location = new Point(105, 406)
@@ -171,7 +154,6 @@ namespace Client.MirScenes.Dialogs
             EnforceButtonChecked = new MirImageControl()
             {
                 Visible = Enforce,
-                Index = 1347,
                 Parent = this,
                 NotControl = true,
                 Location = new Point(105, 406)
@@ -362,9 +344,6 @@ namespace Client.MirScenes.Dialogs
                 Location = new Point(340, 0),
                 Size = new Size(120, 16),
                 Visible = true,
-                Index = 190,
-                HoverIndex = 191,
-                PressedIndex = 192
             };
             CurrentBindButton.Click += (o, e) =>
             {
@@ -378,9 +357,6 @@ namespace Client.MirScenes.Dialogs
                 GameScene.Scene.KeyboardLayoutDialog.WaitingForBind = KeyBind;
 
                 ((MirButton)o).Text = string.Format("  {0}", "????");
-                ((MirButton)o).Index = 192;
-                ((MirButton)o).HoverIndex = 192;
-                ((MirButton)o).PressedIndex = 192;
             };
 
         }
@@ -396,7 +372,6 @@ namespace Client.MirScenes.Dialogs
             BulletImage = new MirImageControl
             {
                 Parent = this,
-                Index = 201,
                 Size = new Size(8, 6),
                 Location = new Point(10, 10),
                 Visible = true
@@ -415,7 +390,6 @@ namespace Client.MirScenes.Dialogs
             SpacerImage = new MirImageControl
             {
                 Parent = this,
-                Index = 202,
                 Size = new Size(3, 464),
                 Location = new Point(0, 25),
                 Visible = true

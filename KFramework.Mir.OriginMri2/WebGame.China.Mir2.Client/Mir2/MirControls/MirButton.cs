@@ -19,43 +19,6 @@ namespace Client.MirControls
             }
         }
 
-        private int _hoverIndex;
-        public int HoverIndex
-        {
-            get { return _hoverIndex; }
-            set
-            {
-                if (_hoverIndex == value)
-                    return;
-                _hoverIndex = value;
-                OnHoverIndexChanged();
-            }
-        }
-        public event EventHandler HoverIndexChanged;
-        private void OnHoverIndexChanged()
-        {
-            if (HoverIndexChanged != null)
-                HoverIndexChanged.Invoke(this, EventArgs.Empty);
-        }
-
-        public override int Index
-        {
-            get
-            {
-                if (!Enabled)
-                    return _disabledIndex >= 0 ? _disabledIndex : base.Index;
-
-                if (_pressedIndex >= 0 && ActiveControl == this && MouseControl == this)
-                    return _pressedIndex;
-
-                if (_hoverIndex >= 0 && MouseControl == this)
-                    return _hoverIndex;
-
-                return base.Index;
-            }
-            set { base.Index = value; }
-        }
-
         // —— 图集版状态帧：与 Index 的状态选择逻辑一致，但作用于 AtlasFrame（同一图集内的不同帧名）。
         private string _hoverAtlasFrame;
         public string HoverAtlasFrame
@@ -129,50 +92,10 @@ namespace Client.MirControls
             }
         }
 
-        private int _pressedIndex;
-        public int PressedIndex
-        {
-            set
-            {
-                if (_pressedIndex == value)
-                    return;
-                _pressedIndex = value;
-                OnPressedIndexChanged();
-            }
-            get { return _pressedIndex; }
-        }
-
-        public event EventHandler PressedIndexChanged;
-        private void OnPressedIndexChanged()
-        {
-            if (PressedIndexChanged != null)
-                PressedIndexChanged.Invoke(this, EventArgs.Empty);
-        }
-
-        private int _disabledIndex;
-        public int DisabledIndex
-        {
-            set
-            {
-                if (_disabledIndex == value)
-                    return;
-                _disabledIndex = value;
-                OnDisabledIndexChanged();
-            }
-            get { return _disabledIndex; }
-        }
-
-        public event EventHandler DisabledIndexChanged;
-        private void OnDisabledIndexChanged()
-        {
-            if (DisabledIndexChanged != null)
-                DisabledIndexChanged.Invoke(this, EventArgs.Empty);
-        }
-
         // —— 禁用态统一表现 ——
         // 不可点击由 MirControl.OnMouseClick 的 !Enabled 拦截，这里只管视觉置灰：
         // GrayScale 由 MirImageControl.DrawControl 应用（图集通道）。
-        // 已有专门禁用帧（DisabledIndex / DisabledAtlasFrame）或不想置灰的按钮，把开关设为 false。
+        // 已有专门禁用帧（DisabledAtlasFrame）或不想置灰的按钮，把开关设为 false。
         public bool AutoGrayWhenDisabled { get; set; } = true;
         public Color DisabledLabelColour { get; set; } = CommonColor.Gray;
         private Color? _enabledLabelColour;
@@ -223,9 +146,6 @@ namespace Client.MirControls
 
         public MirButton()
         {
-            HoverIndex = -1;
-            PressedIndex = -1;
-            DisabledIndex = -1;
             Sound = SoundList.ButtonB;
 
             _label = new MirLabel
@@ -273,18 +193,9 @@ namespace Client.MirControls
 
             if (!disposing) return;
 
-            HoverIndexChanged = null;
-            _hoverIndex = 0;
-
             if (_label != null && !_label.IsDisposed)
                 _label.Dispose();
             _label = null;
-
-            PressedIndexChanged = null;
-            _pressedIndex = 0;
-
-            DisabledIndexChanged = null;
-            _disabledIndex = 0;
         }
     }
 }

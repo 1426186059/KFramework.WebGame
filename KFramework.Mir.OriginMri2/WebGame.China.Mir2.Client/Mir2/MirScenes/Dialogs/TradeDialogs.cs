@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -12,7 +12,6 @@ namespace Client.MirScenes.Dialogs
 
         public TradeDialog()
         {
-            Index = 389;
             Movable = true;
             Size = new Size(204, 152);
             Location = new Point((Settings.ScreenWidth / 2) - Size.Width - 10, Settings.ScreenHeight - 350);
@@ -20,12 +19,9 @@ namespace Client.MirScenes.Dialogs
 
             ConfirmButton = new MirButton
             {
-                Index = 520,
-                HoverIndex = 521,
                 Location = new Point(135, 120),
                 Size = new Size(48, 25),
                 Parent = this,
-                PressedIndex = 522,
                 Sound = SoundList.ButtonA,
             };
             ConfirmButton.Click += (o, e) => 
@@ -36,11 +32,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(Size.Width - 23, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) =>
@@ -114,11 +107,9 @@ namespace Client.MirScenes.Dialogs
 
             if (GameScene.User.TradeLocked)
             {
-                ConfirmButton.Index = 521;
             }
             else
             {
-                ConfirmButton.Index = 520;
             }
 
             //if (!cancelled)
@@ -193,7 +184,6 @@ namespace Client.MirScenes.Dialogs
 
         public GuestTradeDialog()
         {
-            Index = 390;
             Movable = true;
             Size = new Size(204, 152);
             Location = new Point((Settings.ScreenWidth / 2) + 10, Settings.ScreenHeight - 350);

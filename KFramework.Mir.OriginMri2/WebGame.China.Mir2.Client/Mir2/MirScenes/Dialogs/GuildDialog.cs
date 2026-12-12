@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -113,7 +113,6 @@ namespace Client.MirScenes.Dialogs
 
         public GuildDialog()
         {
-            Index = 180;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -123,15 +122,12 @@ namespace Client.MirScenes.Dialogs
 
             TitleLabel = new MirImageControl
             {
-                Index = 25,
                 Location = new Point(18, 9),
                 Parent = this
             };
 
             NoticeButton = new MirButton
             {
-                Index = 93,
-                PressedIndex = 94,
                 Sound = SoundList.ButtonA,
                 Parent = this,
                 Location = new Point(20, 38)
@@ -139,8 +135,6 @@ namespace Client.MirScenes.Dialogs
             NoticeButton.Click += (o, e) => LeftDialog(0);
             MembersButton = new MirButton
             {
-                Index = 99,
-                PressedIndex = 100,
                 Sound = SoundList.ButtonA,
                 Parent = this,
                 Location = new Point(91, 38),
@@ -148,8 +142,6 @@ namespace Client.MirScenes.Dialogs
             MembersButton.Click += (o, e) => LeftDialog(1);
             StorageButton = new MirButton
             {
-                Index = 105,
-                PressedIndex = 106,
                 Sound = SoundList.ButtonA,
                 Parent = this,
                 Location = new Point(162, 38),
@@ -158,7 +150,6 @@ namespace Client.MirScenes.Dialogs
             StorageButton.Click += (o, e) => LeftDialog(2);
             RankButton = new MirButton // Ranks
             {
-                Index = 101,
                 Sound = SoundList.ButtonA,
                 Parent = this,
                 Location = new Point(233, 38),
@@ -169,7 +160,6 @@ namespace Client.MirScenes.Dialogs
             StatusButton = new MirButton
             {
                 Parent = this,
-                Index = 103,
                 Location = new Point(501, 38),
                 Sound = SoundList.ButtonA,
             };
@@ -178,7 +168,6 @@ namespace Client.MirScenes.Dialogs
             BuffButton = new MirButton
             {
                 Parent = this,
-                Index = 95,
                 Location = new Point(430, 38),
                 Sound = SoundList.ButtonA,
                 Visible = false,
@@ -187,11 +176,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(565, 4),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA
             };
             CloseButton.Click += (o, e) => Hide();
@@ -218,9 +204,6 @@ namespace Client.MirScenes.Dialogs
             NoticeEditButton = new MirButton
             {
                 Visible = false,
-                Index = 560,
-                HoverIndex = 561,
-                PressedIndex = 562,
                 Sound = SoundList.ButtonA,
                 Parent = NoticePage,
                 Location = new Point(20, 342)
@@ -230,9 +213,6 @@ namespace Client.MirScenes.Dialogs
             NoticeSaveButton = new MirButton
             {
                 Visible = false,
-                Index = 554,
-                HoverIndex = 555,
-                PressedIndex = 556,
                 Sound = SoundList.ButtonA,
                 Parent = NoticePage,
                 Location = new Point(20, 342)
@@ -241,13 +221,10 @@ namespace Client.MirScenes.Dialogs
 
             NoticeUpButton = new MirButton
             {
-                HoverIndex = 198,
-                Index = 197,
                 Visible = true,
                 Location = new Point(337, 1),
                 Size = new Size(16, 14),
                 Parent = NoticePage,
-                PressedIndex = 199,
                 Sound = SoundList.ButtonA
             };
             NoticeUpButton.Click += (o, e) =>
@@ -260,13 +237,10 @@ namespace Client.MirScenes.Dialogs
 
             NoticeDownButton = new MirButton
             {
-                HoverIndex = 208,
-                Index = 207,
                 Visible = true,
                 Location = new Point(337, 318),
                 Size = new Size(16, 14),
                 Parent = NoticePage,
-                PressedIndex = 209,
                 Sound = SoundList.ButtonA
             };
             NoticeDownButton.Click += (o, e) =>
@@ -280,7 +254,6 @@ namespace Client.MirScenes.Dialogs
 
             NoticePositionBar = new MirButton
             {
-                Index = 206,
                 Location = new Point(337, 16),
                 Parent = NoticePage,
                 Movable = true,
@@ -301,7 +274,6 @@ namespace Client.MirScenes.Dialogs
             };
             MembersPageBase = new MirImageControl()
             {
-                Index = 1852,
                 Parent = MembersPage,
                 Location = new Point(13, 1),
                 Visible = true
@@ -368,7 +340,6 @@ namespace Client.MirScenes.Dialogs
                     Enabled = true,
                     Visible = true,
                     Location = new Point(210, 30 + (i * 15)),
-                    Index = 917,
                     Parent = MembersPage
                 };
                 MembersDelete[index].MouseWheel += MembersPanel_MouseWheel;
@@ -376,13 +347,10 @@ namespace Client.MirScenes.Dialogs
             }
             MembersUpButton = new MirButton
             {
-                HoverIndex = 198,
-                Index = 197,
                 Visible = true,
                 Location = new Point(337, 1),
                 Size = new Size(16, 14),
                 Parent = MembersPage,
-                PressedIndex = 199,
                 Sound = SoundList.ButtonA
             };
             MembersUpButton.Click += (o, e) =>
@@ -394,13 +362,10 @@ namespace Client.MirScenes.Dialogs
             };
             MembersDownButton = new MirButton
             {
-                HoverIndex = 208,
-                Index = 207,
                 Visible = true,
                 Location = new Point(337, 318),
                 Size = new Size(16, 14),
                 Parent = MembersPage,
-                PressedIndex = 209,
                 Sound = SoundList.ButtonA
             };
             MembersDownButton.Click += (o, e) =>
@@ -413,7 +378,6 @@ namespace Client.MirScenes.Dialogs
 
             MembersPositionBar = new MirButton
             {
-                Index = 206,
                 Location = new Point(337, 16),
                 Parent = MembersPage,
                 Movable = true,
@@ -424,7 +388,6 @@ namespace Client.MirScenes.Dialogs
             MembersShowOfflineButton = new MirButton
             {
                 Visible = true,
-                Index = 1346,
                 Sound = SoundList.ButtonA,
                 Parent = MembersPage,
                 Location = new Point(230, 310)
@@ -434,7 +397,6 @@ namespace Client.MirScenes.Dialogs
             MembersShowOfflineStatus = new MirImageControl
             {
                 Visible = true,
-                Index = 1347,
                 Parent = MembersPage,
                 Location = new Point(230, 310)
             };
@@ -464,7 +426,6 @@ namespace Client.MirScenes.Dialogs
             StatusPageBase = new MirImageControl()
             {
                 Parent = StatusPage,
-                Index = 1850,
                 Visible = true,
                 Location = new Point(10, 2)
             };
@@ -524,7 +485,6 @@ namespace Client.MirScenes.Dialogs
             StatusExpBar = new MirImageControl()
             {
                 Visible = true,
-                Index = 423,
                 Location = new Point(322, 403),
                 DrawImage = false,
                 NotControl = true,
@@ -560,9 +520,6 @@ namespace Client.MirScenes.Dialogs
                 Enabled = true,
                 Visible = true,
                 Location = new Point(170, 298),
-                Index = 356,
-                HoverIndex = 357,
-                PressedIndex = 358
             };
             RecruitMemberButton.Click += (o, e) => AddMember();
 
@@ -588,7 +545,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Visible = true,
                 Parent = StoragePage,
-                Index = 1851,
                 Location = new Point(30, 19)
             };
             StoragePage.BeforeDraw += (o, e) =>
@@ -612,7 +568,6 @@ namespace Client.MirScenes.Dialogs
             StorageGoldAdd = new MirButton()
             {
                 Parent = StoragePage,
-                Index = 918,
                 Visible = true,
                 Enabled = true,
                 Location = new Point(158, 313)
@@ -622,7 +577,6 @@ namespace Client.MirScenes.Dialogs
             StorageGoldRemove = new MirButton()
             {
                 Parent = StoragePage,
-                Index = 917,
                 Visible = true,
                 Enabled = true,
                 Location = new Point(142, 313)
@@ -651,13 +605,10 @@ namespace Client.MirScenes.Dialogs
 
             StorageUpButton = new MirButton
             {
-                HoverIndex = 198,
-                Index = 197,
                 Visible = true,
                 Location = new Point(337, 1),
                 Size = new Size(16, 14),
                 Parent = StoragePage,
-                PressedIndex = 199,
                 Sound = SoundList.ButtonA
             };
             StorageUpButton.Click += (o, e) =>
@@ -670,13 +621,10 @@ namespace Client.MirScenes.Dialogs
 
             StorageDownButton = new MirButton
             {
-                HoverIndex = 208,
-                Index = 207,
                 Visible = true,
                 Location = new Point(337, 318),
                 Size = new Size(16, 14),
                 Parent = StoragePage,
-                PressedIndex = 209,
                 Sound = SoundList.ButtonA
             };
             StorageDownButton.Click += (o, e) =>
@@ -689,7 +637,6 @@ namespace Client.MirScenes.Dialogs
 
             StoragePositionBar = new MirButton
             {
-                Index = 206,
                 Location = new Point(337, 16),
                 Parent = StoragePage,
                 Movable = true,
@@ -764,9 +711,6 @@ namespace Client.MirScenes.Dialogs
                 Enabled = false,
                 Visible = true,
                 Parent = RankPage,
-                Index = 90,
-                HoverIndex = 91,
-                PressedIndex = 92,
                 Sound = SoundList.ButtonA
             };
             RanksSaveName.Click += (o, e) =>
@@ -783,7 +727,6 @@ namespace Client.MirScenes.Dialogs
                 {
                     Visible = true,
                     Enabled = false,
-                    Index = 1346,
                     Sound = SoundList.ButtonA,
                     Parent = RankPage,
                     Location = new Point(i % 2 == 0 ? 42 : 202, i % 2 == 0 ? 120 + (i * 20) : 120 + ((i - 1) * 20))
@@ -796,7 +739,6 @@ namespace Client.MirScenes.Dialogs
                 RanksOptionsStatus[i] = new MirImageControl()
                 {
                     Visible = false,
-                    Index = 1347,
                     Parent = RankPage,
                     NotControl = true,
                     Location = new Point(i % 2 == 0 ? 42 : 202, i % 2 == 0 ? 120 + (i * 20) : 120 + ((i - 1) * 20))
@@ -824,7 +766,6 @@ namespace Client.MirScenes.Dialogs
                 Parent = this,
                 Size = new Size(352, 372),
                 Location = new Point(360, 61),
-                Index = 1853,
                 Visible = false
             };
             BuffPage.MouseWheel += BuffsPanel_MouseWheel;
@@ -850,9 +791,6 @@ namespace Client.MirScenes.Dialogs
 
             UpButton = new MirButton
             {
-                Index = 197,
-                HoverIndex = 198,
-                PressedIndex = 199,
                 Location = new Point(203, 24),
                 Parent = BuffPage,
                 Sound = SoundList.ButtonA
@@ -866,9 +804,6 @@ namespace Client.MirScenes.Dialogs
             };
             DownButton = new MirButton
             {
-                Index = 207,
-                HoverIndex = 208,
-                PressedIndex = 209,
                 Location = new Point(203, 317),
                 Parent = BuffPage,
                 Sound = SoundList.ButtonA
@@ -884,9 +819,6 @@ namespace Client.MirScenes.Dialogs
 
             PositionBar = new MirButton
             {
-                Index = 205,
-                HoverIndex = 206,
-                PressedIndex = 206,
                 Parent = BuffPage,
                 Movable = true,
                 Sound = SoundList.None,
@@ -1018,7 +950,6 @@ namespace Client.MirScenes.Dialogs
                     Buffs[i].Visible = true;
                     GuildBuff Buff = FindGuildBuff(BuffInfo.Id);
                     Buffs[i].Name.Text = BuffInfo.Name;
-                    Buffs[i].Icon.Index = BuffInfo.Icon;
 
                     if (Buff == null)
                     {
@@ -1026,13 +957,11 @@ namespace Client.MirScenes.Dialogs
                         {
                             Buffs[i].Info.Text = LanguageMgr.Get("InsufficientLevel");
                             Buffs[i].Info.ForeColour = CommonColor.Red;
-                            Buffs[i].Icon.Index += 2;
                         }
                         else
                         {
                             Buffs[i].Info.Text = LanguageMgr.Get("Available");
                             Buffs[i].Info.ForeColour = Buffs[i].Name.ForeColour;
-                            Buffs[i].Icon.Index += 2;
                         }
                         Buffs[i].Obtained.Text = "";
                     }
@@ -1051,7 +980,6 @@ namespace Client.MirScenes.Dialogs
                         if (Buff.Active)
                         {
                             Buffs[i].Obtained.Text = LanguageMgr.Get("Active");
-                            Buffs[i].Icon.Index += 1;
                         }
                         else
                             Buffs[i].Obtained.Text = LanguageMgr.Get("Inactive");
@@ -1226,7 +1154,6 @@ namespace Client.MirScenes.Dialogs
             else
             {
                 Notice.Enabled = false;
-                NoticeEditButton.Index = 560;
                 NoticeEditButton.Visible = true;
                 NoticeSaveButton.Visible = false;
                 Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_EditGuildNotice() { noticeWritable = Notice.MultiText.ToList() });
@@ -1234,7 +1161,6 @@ namespace Client.MirScenes.Dialogs
         }
         public void NoticeChange(List<string> newnotice)
         {
-            NoticeEditButton.Index = 560;
             Notice.Enabled = false;
             NoticeScrollIndex = 0;
             Notice.Text = "";
@@ -1967,18 +1893,14 @@ namespace Client.MirScenes.Dialogs
             StatusPage.Visible = false;
             BuffPage.Visible = false;
 
-            StatusButton.Index = 103;
-            BuffButton.Index = 95;
 
             switch (Rpageid)
             {
                 case 0:
                     StatusPage.Visible = true;
-                    StatusButton.Index = 104;
                     break;
                 case 1:
                     BuffPage.Visible = true;
-                    BuffButton.Index = 96;
                     break;
             }
         }
@@ -1989,31 +1911,23 @@ namespace Client.MirScenes.Dialogs
             StoragePage.Visible = false;
             RankPage.Visible = false;
 
-            NoticeButton.Index = 93;
-            MembersButton.Index = 99;
-            StorageButton.Index = 105;
-            RankButton.Index = 101;
 
             switch (Lpageid)
             {
                 case 0:
                     NoticePage.Visible = true;
-                    NoticeButton.Index = 94;
                     RequestUpdateNotice();
                     break;
                 case 1:
                     MembersPage.Visible = true;
-                    MembersButton.Index = 100;
                     RequestUpdateMembers();
                     break;
                 case 2:
                     StoragePage.Visible = true;
-                    StorageButton.Index = 106;
                     Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_GuildStorageItemChange() { Type = 3 });
                     break;
                 case 3:
                     RankPage.Visible = true;
-                    RankButton.Index = 102;
                     RequestUpdateMembers();
                     break;
             }
@@ -2021,7 +1935,6 @@ namespace Client.MirScenes.Dialogs
         public void StatusChanged(GuildRankOptions status)
         {
             Notice.Enabled = false;
-            NoticeEditButton.Index = 85;
             MyOptions = status;
 
             if (MyOptions.HasFlag(GuildRankOptions.CanChangeNotice))
@@ -2064,12 +1977,7 @@ namespace Client.MirScenes.Dialogs
                     LastNoticeRequest = CMain.Time + 5000;
                     Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_RequestGuildInfo() { Type = 0 });
                 }
-                NoticeButton.Index = 94;
             }
-            if (StatusPage.Visible)
-                StatusButton.Index = 104;
-
-
         }
     }
     public sealed class GuildBuffButton : MirControl
@@ -2087,7 +1995,6 @@ namespace Client.MirScenes.Dialogs
             Size = new Size(188, 33);
             Icon = new MirImageControl
             {
-                Index = 0,
                 Parent = this,
                 //Location = new Point(1, 0),
                 Location = new Point(1, 0),

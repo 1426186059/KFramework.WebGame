@@ -1874,7 +1874,6 @@ public sealed partial class MapControl : MirControl
             Width = 0;
             Height = 0;
 
-            Index = 0;
             FileName = String.Empty;
             Title = String.Empty;
             MiniMap = 0;

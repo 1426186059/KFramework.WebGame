@@ -1,29 +1,15 @@
-using Client.MirSounds;
+﻿using Client.MirSounds;
 
 namespace Client.MirControls
 {
     public class MirCheckBox : MirButton
     {
 
-        private int _tickedIndex;
-        public int TickedIndex
-        {
-            get { return _tickedIndex; }
-            set { _tickedIndex = value; }
-        }
-
-        private int _untickedIndex;
-        public int UnTickedIndex
-        {
-            get { return _untickedIndex; }
-            set { _untickedIndex = value; }
-        }
-
         private bool _checked;
         public bool Checked
         {
             get { return _checked; }
-            set { _checked = value; Index = value ? TickedIndex : UnTickedIndex; Redraw(); }
+            set { _checked = value; Redraw(); }
         }
 
         private new MirLabel _label;
@@ -61,12 +47,6 @@ namespace Client.MirControls
 
         public MirCheckBox()
         {
-            TickedIndex = -1;
-            UnTickedIndex = -1;
-            Index = -1;
-            HoverIndex = -1;
-            PressedIndex = -1;
-            DisabledIndex = -1;
             Sound = SoundList.ButtonB;
             Click += MirCheckBox_Click;
 
@@ -82,8 +62,6 @@ namespace Client.MirControls
         private void MirCheckBox_Click(object sender, EventArgs e)
         {
             Checked = !Checked;
-            if (Checked) Index = TickedIndex;
-            else Index = UnTickedIndex;
             Redraw();
         }
     }

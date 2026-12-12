@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -19,47 +19,36 @@ namespace Client.MirScenes.Dialogs
 
         public RelationshipDialog()
         {
-            Index = 583;
             Movable = true;
             Sort = true;
             Location = Center;
 
             TitleLabel = new MirImageControl
             {
-                Index = 52,
                 Location = new Point(18, 8),
                 Parent = this
             };
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(260, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
 
             AllowButton = new MirButton
             {
-                HoverIndex = 611,
-                Index = 610,
                 Location = new Point(50, 164),
                 Parent = this,
-                PressedIndex = 612,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("SwitchMarriage")};
             AllowButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_ChangeMarriage());
 
             RequestButton = new MirButton
             {
-                HoverIndex = 601,
-                Index = 600,
                 Location = new Point(85, 164),
                 Parent = this,
-                PressedIndex = 602,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("RequestMarriage")};
             RequestButton.Click += (o, e) =>
@@ -75,11 +64,8 @@ namespace Client.MirScenes.Dialogs
 
             DivorceButton = new MirButton
             {
-                HoverIndex = 617,
-                Index = 616,
                 Location = new Point(120, 164),
                 Parent = this,
-                PressedIndex = 618,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("RequestDivorce")};
             DivorceButton.Click += (o, e) =>
@@ -95,11 +81,8 @@ namespace Client.MirScenes.Dialogs
 
             MailButton = new MirButton
             {
-                HoverIndex = 438,
-                Index = 437,
                 Location = new Point(155, 164),
                 Parent = this,
-                PressedIndex = 439,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("MailLover")};
             MailButton.Click += (o, e) =>
@@ -115,11 +98,8 @@ namespace Client.MirScenes.Dialogs
 
             WhisperButton = new MirButton
             {
-                HoverIndex = 567,
-                Index = 566,
                 Location = new Point(190, 164),
                 Parent = this,
-                PressedIndex = 568,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("WhisperLover")};
             WhisperButton.Click += (o, e) =>

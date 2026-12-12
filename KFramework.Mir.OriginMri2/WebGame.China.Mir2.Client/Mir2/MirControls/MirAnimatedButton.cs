@@ -134,24 +134,6 @@ namespace Client.MirControls
         public event EventHandler AfterAnimation;
 
 
-        public override int Index
-        {
-            get
-            {
-                if (!Enabled)
-                    return base.Index;
-
-                if (PressedIndex >= 0 && ActiveControl == this && MouseControl == this)
-                    return PressedIndex;
-
-                if (HoverIndex >= 0 && MouseControl == this)
-                    return HoverIndex;
-
-                return base.Index + OffSet;
-            }
-            set { base.Index = value; }
-        }
-
 
         private bool _loop;
         public event EventHandler LoopChanged;
@@ -187,7 +169,7 @@ namespace Client.MirControls
         }
         protected virtual void OnOffSetChanged(EventArgs e)
         {
-            OnIndexChanged();
+            OnSizeChanged();
             if (OffSetChanged != null)
                 OffSetChanged.Invoke(this, e);
         }

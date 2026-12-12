@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -17,7 +17,8 @@ namespace Client.MirScenes.Dialogs
 
         public GroupDialog()
         {
-            Index = 120;
+            // 经典 .Lib 面板图已移除，尺寸显式给出（原尺寸来自图集帧 120）。
+            Size = new Size(224, 252);
             Movable = true;
             Sort = true;
             Location = Center;
@@ -45,51 +46,38 @@ namespace Client.MirScenes.Dialogs
 
             TitleLabel = new MirImageControl
             {
-                Index = 5,
                 Location = new Point(18, 8),
                 Parent = this
             };
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(206, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
 
             SwitchButton = new MirButton
             {
-                HoverIndex = 115,
-                Index = 114,
                 Location = new Point(25, 219),
                 Parent = this,
-                PressedIndex = 116,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("GroupSwitch")};
             SwitchButton.Click += (o, e) => Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_SwitchGroup { AllowGroup = !AllowGroup });
 
             AddButton = new MirButton
             {
-                HoverIndex = 134,
-                Index = 133,
                 Location = new Point(70, 219),
                 Parent = this,
-                PressedIndex = 135,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("GroupAdd")};
             AddButton.Click += (o, e) => AddMember();
 
             DelButton = new MirButton
             {
-                HoverIndex = 137,
-                Index = 136,
                 Location = new Point(140, 219),
                 Parent = this,
-                PressedIndex = 138,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("GroupRemove")};
             DelButton.Click += (o, e) => DelMember();
@@ -103,15 +91,9 @@ namespace Client.MirScenes.Dialogs
         {
             if (GroupList.Count == 0)
             {
-                AddButton.Index = 130;
-                AddButton.HoverIndex = 131;
-                AddButton.PressedIndex = 132;
             }
             else
             {
-                AddButton.Index = 133;
-                AddButton.HoverIndex = 134;
-                AddButton.PressedIndex = 135;
             }
             if (GroupList.Count > 0 && GroupList[0] != MapObject.User.Name)
             {
@@ -126,15 +108,9 @@ namespace Client.MirScenes.Dialogs
 
             if (AllowGroup)
             {
-                SwitchButton.Index = 117;
-                SwitchButton.HoverIndex = 118;
-                SwitchButton.PressedIndex = 119;
             }
             else
             {
-                SwitchButton.Index = 114;
-                SwitchButton.HoverIndex = 115;
-                SwitchButton.PressedIndex = 116;
             }
 
             for (int i = 0; i < GroupMembers.Length; i++)

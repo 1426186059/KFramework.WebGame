@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -16,7 +16,6 @@ namespace Client.MirScenes.Dialogs
         
         public ItemRentingDialog()
         {
-            Index = 238;
             Movable = true;
             Size = new Size(204, 109);
             Location = new Point(Settings.ScreenWidth - Size.Width - Size.Width / 2, Size.Height * 2 + Size.Height / 2 + 15);
@@ -26,12 +25,9 @@ namespace Client.MirScenes.Dialogs
 
             _confirmButton = new MirButton
             {
-                Index = 10,
-                HoverIndex = 11,
                 Location = new Point(130, 76),
                 Size = new Size(58, 28),
                 Parent = this,
-                PressedIndex = 12,
                 Sound = SoundList.ButtonA,
                 Enabled = false
             };
@@ -44,11 +40,8 @@ namespace Client.MirScenes.Dialogs
 
             var closeButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(180, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             closeButton.Click += (sender, args) =>
@@ -60,12 +53,9 @@ namespace Client.MirScenes.Dialogs
 
             _lockButton = new MirButton
             {
-                Index = 250,
-                HoverIndex = 251,
                 Location = new Point(18, 76),
                 Size = new Size(28, 25),
                 Parent = this,
-                PressedIndex = 252,
                 Sound = SoundList.ButtonA,
             };
             _lockButton.Click += (o, e) =>
@@ -80,12 +70,9 @@ namespace Client.MirScenes.Dialogs
 
             _setRentalPeriodButton = new MirButton
             {
-                Index = 7,
-                HoverIndex = 8,
                 Location = new Point(46, 76),
                 Size = new Size(84, 28),
                 Parent = this,
-                PressedIndex = 9,
                 Sound = SoundList.ButtonA,
             };
             _setRentalPeriodButton.Click += (o, e) =>
@@ -194,7 +181,6 @@ namespace Client.MirScenes.Dialogs
 
         public void Lock()
         {
-            _lockButton.Index = 253;
             _lockButton.Enabled = false;
             _setRentalPeriodButton.Enabled = false;
 
@@ -203,7 +189,6 @@ namespace Client.MirScenes.Dialogs
 
         private void Unlock()
         {
-            _lockButton.Index = 250;
             _lockButton.Enabled = true;
             _setRentalPeriodButton.Enabled = true;
         }
@@ -223,7 +208,6 @@ namespace Client.MirScenes.Dialogs
     
         public GuestItemRentingDialog()
         {
-            Index = 238;
             Movable = true;
             Size = new Size(204, 109);
             Location = new Point(Settings.ScreenWidth - Size.Width - Size.Width / 2, Size.Height * 2 + Size.Height / 2 + 15);
@@ -231,7 +215,6 @@ namespace Client.MirScenes.Dialogs
 
             _lockButton = new MirButton
             {
-                Index = 250,
                 Location = new Point(18, 76),
                 Size = new Size(28, 25),
                 Parent = this,
@@ -240,7 +223,6 @@ namespace Client.MirScenes.Dialogs
 
             _setRentalPeriodButton = new MirButton
             {
-                Index = 7,
                 Location = new Point(46, 76),
                 Size = new Size(84, 28),
                 Parent = this,
@@ -249,7 +231,6 @@ namespace Client.MirScenes.Dialogs
 
             _confirmButton = new MirButton
             {
-                Index = 10,
                 Location = new Point(130, 76),
                 Size = new Size(58, 28),
                 Parent = this,
@@ -311,14 +292,12 @@ namespace Client.MirScenes.Dialogs
 
         public void Lock()
         {
-            _lockButton.Index = 253;
 
             RefreshInterface();
         }
 
         private void Unlock()
         {
-            _lockButton.Index = 250;
         }
     }
 }

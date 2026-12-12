@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -16,14 +16,12 @@ namespace Client.MirScenes.Dialogs
 
         public QuestDetailDialog()
         {
-            Index = 960;
             Movable = true;
             Sort = true;
             Location = new Point(Settings.ScreenWidth / 2 + 20, 60);
 
             MirImageControl TitleLabel = new MirImageControl
             {
-                Index = 16,
                 Location = new Point(18, 9),
                 Parent = this
             };
@@ -31,9 +29,6 @@ namespace Client.MirScenes.Dialogs
 
             MirButton upButton = new MirButton
             {
-                Index = 197,
-                HoverIndex = 198,
-                PressedIndex = 199,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(293, 33),
@@ -43,9 +38,6 @@ namespace Client.MirScenes.Dialogs
 
             MirButton downButton = new MirButton
             {
-                Index = 207,
-                HoverIndex = 208,
-                PressedIndex = 209,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(293, 280),
@@ -55,9 +47,6 @@ namespace Client.MirScenes.Dialogs
 
             MirButton positionBar = new MirButton
             {
-                Index = 205,
-                HoverIndex = 206,
-                PressedIndex = 206,
                 Location = new Point(293, 48),
                 Parent = this,
                 Movable = true,
@@ -88,9 +77,6 @@ namespace Client.MirScenes.Dialogs
 
             _pauseButton = new MirButton
             {
-                Index = 270,
-                HoverIndex = 271,
-                PressedIndex = 272,
                 Parent = this,
                 Location = new Point(120, 436),
                 Sound = SoundList.ButtonA,
@@ -99,25 +85,12 @@ namespace Client.MirScenes.Dialogs
 
             MirButton closeButton = new MirButton
             {
-                Index = 360,
-                HoverIndex = 361,
-                PressedIndex = 362,
                 Parent = this,
                 Location = new Point(289, 3),
                 Sound = SoundList.ButtonA,
             };
             closeButton.Click += (o, e) => Hide();
 
-            //MirButton helpButton = new MirButton
-            //{
-            //    Index = 257,
-            //    HoverIndex = 258,
-            //    PressedIndex = 259,
-            //    Parent = this,
-            //    Location = new Point(266, 3),
-            //    Sound = SoundList.ButtonA,
-            //};
-            //helpButton.Click += (o, e) => GameScene.Scene.HelpDialog.DisplayPage("Quests");
 
         }
 

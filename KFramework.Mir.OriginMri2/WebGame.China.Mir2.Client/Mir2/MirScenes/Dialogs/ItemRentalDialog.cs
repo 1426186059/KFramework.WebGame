@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 using System.Globalization;
@@ -14,7 +14,6 @@ namespace Client.MirScenes.Dialogs
 
         public ItemRentalDialog()
         {
-            Index = 1;
             Movable = true;
             Size = new Size(400, 174);
             Location = new Point((Settings.ScreenWidth - Size.Width) / 2, (Settings.ScreenHeight - Size.Height) / 2);
@@ -24,7 +23,6 @@ namespace Client.MirScenes.Dialogs
 
             var windowTitle = new MirImageControl
             {
-                Index = 0,
                 Location = new Point(22, 8),
                 Parent = this
             };
@@ -33,12 +31,9 @@ namespace Client.MirScenes.Dialogs
 
             var rentedTabButton = new MirButton
             {
-                Index = 2,
-                HoverIndex = 2,
                 Location = new Point(8, 32),
                 Size = new Size(72, 23),
                 Parent = this,
-                PressedIndex = 2,
                 Sound = SoundList.ButtonA,
                 Enabled = false
             };
@@ -47,7 +42,6 @@ namespace Client.MirScenes.Dialogs
 
             var borrowedTabButton = new MirButton
             {
-                Index = 3,
                 Location = new Point(81, 32),
                 Size = new Size(84, 23),
                 Parent = this,
@@ -59,12 +53,9 @@ namespace Client.MirScenes.Dialogs
 
             var rentItemButton = new MirButton
             {
-                Index = 4,
-                HoverIndex = 5,
                 Location = new Point(295, 144),
                 Size = new Size(85, 29),
                 Parent = this,
-                PressedIndex = 6,
                 Sound = SoundList.ButtonA,
             };
             rentItemButton.Click += (o, e) =>
@@ -76,11 +67,8 @@ namespace Client.MirScenes.Dialogs
 
             var closeButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(375, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             closeButton.Click += (o, e) => Toggle();

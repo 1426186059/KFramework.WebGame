@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -17,7 +17,6 @@ namespace Client.MirScenes.Dialogs
 
         public MentorDialog()
         {
-            Index = 170;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -25,7 +24,6 @@ namespace Client.MirScenes.Dialogs
 
             TitleLabel = new MirImageControl
             {
-                Index = 51,
                 Location = new Point(18, 8),
                 Parent = this
             };
@@ -34,50 +32,28 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(219, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
 
             AllowButton = new MirButton
             {
-                HoverIndex = 115,
-                Index = 114,
                 Location = new Point(30, 178),
                 Parent = this,
-                PressedIndex = 116,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("MentorRequests")};
             AllowButton.Click += (o, e) =>
             {
-                if (AllowButton.Index == 116)
-                {
-                    AllowButton.Index = 117;
-                    AllowButton.HoverIndex = 118;
-                    AllowButton.PressedIndex = 119;
-                }
-                else
-                {
-                    AllowButton.Index = 114;
-                    AllowButton.HoverIndex = 115;
-                    AllowButton.PressedIndex = 116;
-                }
-
                 Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_AllowMentor());
             };
 
 
             AddButton = new MirButton
             {
-                HoverIndex = 214,
-                Index = 213,
                 Location = new Point(60, 178),
                 Parent = this,
-                PressedIndex = 215,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("AddMentor")};
             AddButton.Click += (o, e) =>
@@ -104,11 +80,8 @@ namespace Client.MirScenes.Dialogs
 
             RemoveButton = new MirButton
             {
-                HoverIndex = 217,
-                Index = 216,
                 Location = new Point(135, 178),
                 Parent = this,
-                PressedIndex = 218,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("RemoveMentorMentee")};
             RemoveButton.Click += (o, e) =>

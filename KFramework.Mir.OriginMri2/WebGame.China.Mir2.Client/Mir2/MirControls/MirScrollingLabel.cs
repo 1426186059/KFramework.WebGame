@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using WebGame.Mir2.MonoGame.Client;
 using MirEngine;
 
@@ -29,7 +29,6 @@ namespace Client.MirControls
         {
             if (resetIndex)
             {
-                Index = 0;
                 CurrentLines = lines;
             }
 

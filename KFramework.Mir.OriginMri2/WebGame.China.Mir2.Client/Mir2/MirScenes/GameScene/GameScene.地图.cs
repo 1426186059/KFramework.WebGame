@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -259,7 +259,6 @@ namespace Client.MirScenes
                 MapControl.Dispose();
             MapControl = new MapControl
             {
-                Index = p.MapIndex,
                 FileName = Path.Combine(Settings.MapPath, p.FileName + ".map"),
                 Title = p.Title,
                 MiniMap = (ushort)(p.MiniMap),

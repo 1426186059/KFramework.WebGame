@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirSounds;
@@ -83,7 +83,6 @@ namespace Client.MirScenes.Dialogs
         };
         public TrustMerchantDialog()
         {
-            Index = 786;
             Sort = true;
             Movable = true;
             Size = new Size(492, 478);
@@ -91,8 +90,6 @@ namespace Client.MirScenes.Dialogs
 
             MarketButton = new MirButton
             {
-                Index = 789,
-                PressedIndex = 788,
                 Location = new Point(9, 35),
                 Parent = this,
             };
@@ -109,8 +106,6 @@ namespace Client.MirScenes.Dialogs
 
             ConsignmentButton = new MirButton
             {
-                Index = 791,
-                PressedIndex = 790,
                 Location = new Point(104, 35),
                 Parent = this,
                 Visible = true,
@@ -122,8 +117,6 @@ namespace Client.MirScenes.Dialogs
 
             AuctionButton = new MirButton
             {
-                Index = 817,
-                PressedIndex = 816,
                 Location = new Point(199, 35),
                 Parent = this,
                 Visible = true,
@@ -135,8 +128,6 @@ namespace Client.MirScenes.Dialogs
 
             GameShopButton = new MirButton
             {
-                Index = 819,
-                PressedIndex = 818,
                 Location = new Point(389, 35),
                 Parent = this,
                 Visible = true,
@@ -148,9 +139,6 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                Index = 360,
-                HoverIndex = 361,
-                PressedIndex = 362,
                 Location = new Point(465, 3),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -171,9 +159,6 @@ namespace Client.MirScenes.Dialogs
 
             BackButton = new MirButton
             {
-                Index = 240,
-                HoverIndex = 241,
-                PressedIndex = 242,
                 Location = new Point(251, 419),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -188,9 +173,6 @@ namespace Client.MirScenes.Dialogs
 
             NextButton = new MirButton
             {
-                Index = 243,
-                HoverIndex = 244,
-                PressedIndex = 245,
                 Location = new Point(320, 419),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -221,9 +203,6 @@ namespace Client.MirScenes.Dialogs
 
             UpButton = new MirButton
             {
-                Index = 197,
-                HoverIndex = 198,
-                PressedIndex = 199,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(108, 60),
@@ -244,9 +223,6 @@ namespace Client.MirScenes.Dialogs
 
             DownButton = new MirButton
             {
-                Index = 207,
-                HoverIndex = 208,
-                PressedIndex = 209,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(108, 429),
@@ -266,9 +242,6 @@ namespace Client.MirScenes.Dialogs
 
             PositionBar = new MirButton
             {
-                Index = 205,
-                HoverIndex = 206,
-                PressedIndex = 206,
                 Location = new Point(108, 73),
                 Parent = this,
                 Movable = true,
@@ -290,9 +263,6 @@ namespace Client.MirScenes.Dialogs
 
             MailButton = new MirButton
             {
-                Index = 437,
-                HoverIndex = 438,
-                PressedIndex = 439,
                 Location = new Point(350, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -308,9 +278,6 @@ namespace Client.MirScenes.Dialogs
 
             RefreshButton = new MirButton
             {
-                Index = 663,
-                HoverIndex = 664,
-                PressedIndex = 665,
                 Location = new Point(320, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -329,9 +296,6 @@ namespace Client.MirScenes.Dialogs
 
             BuyButton = new MirButton
             {
-                Index = 703,
-                HoverIndex = 704,
-                PressedIndex = 705,
                 Location = new Point(380, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -420,9 +384,6 @@ namespace Client.MirScenes.Dialogs
 
             SellNowButton = new MirButton
             {
-                Index = 700,
-                HoverIndex = 701,
-                PressedIndex = 702,
                 Location = new Point(324, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -437,9 +398,6 @@ namespace Client.MirScenes.Dialogs
 
             CollectSoldButton = new MirButton
             {
-                Index = 680,
-                HoverIndex = 681,
-                PressedIndex = 682,
                 Location = new Point(300, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -472,9 +430,6 @@ namespace Client.MirScenes.Dialogs
 
             FindButton = new MirButton
             {
-                Index = 480,
-                HoverIndex = 481,
-                PressedIndex = 482,
                 Location = new Point(124, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -534,9 +489,6 @@ namespace Client.MirScenes.Dialogs
 
             SellItemButton = new MirButton
             {
-                Index = 700,
-                PressedIndex = 702,
-                HoverIndex = 701,
                 Sound = SoundList.ButtonA,
                 Location = new Point(39, 188),
                 Parent = this,
@@ -612,7 +564,6 @@ namespace Client.MirScenes.Dialogs
 
             PriceFilterIcon = new MirImageControl
             {
-                Index = 926,
                 Location = new Point(TitlePriceLabel.Location.X + TitlePriceLabel.Size.Width - 12, TitlePriceLabel.Location.Y + (TitlePriceLabel.Size.Height - 14) / 2 + 2),
                 Parent = this,
                 Visible = false
@@ -722,9 +673,6 @@ namespace Client.MirScenes.Dialogs
 
                 var btn = new MirButton
                 {
-                    Index = 920,
-                    PressedIndex = 921,
-                    HoverIndex = 921,
                     Sound = SoundList.ButtonA,
                     Location = new Point(btnx, btny),
                     Parent = this,
@@ -765,7 +713,6 @@ namespace Client.MirScenes.Dialogs
                 {
                     PossibleTotal += item.SubFilters.Count;
 
-                    btn.Index = 921;
 
                     //btny += 2;
 
@@ -791,9 +738,6 @@ namespace Client.MirScenes.Dialogs
 
                         var subBtn = new MirButton
                         {
-                            Index = 922,
-                            PressedIndex = 923,
-                            HoverIndex = 923,
                             Sound = SoundList.ButtonA,
                             Location = new Point(btnx, btny),
                             Parent = this,
@@ -820,7 +764,6 @@ namespace Client.MirScenes.Dialogs
 
                         if (subItem.Index == subIndex)
                         {
-                            subBtn.Index = 923;
                         }
 
                         FilterButtons.Add(subBtn);
@@ -884,11 +827,9 @@ namespace Client.MirScenes.Dialogs
             switch (PriceFilter)
             {
                 case MarketPriceFilter.High:
-                    PriceFilterIcon.Index = 926;
                     PriceFilterIcon.Visible = true;
                     break;
                 case MarketPriceFilter.Low:
-                    PriceFilterIcon.Index = 925;
                     PriceFilterIcon.Visible = true;
                     break;
                 default:
@@ -1019,19 +960,10 @@ namespace Client.MirScenes.Dialogs
         }
         public void TMerchantDialog(MarketPanelType type)
         {
-            MarketButton.Index = 789;
-            ConsignmentButton.Index = 791;
-            AuctionButton.Index = 817;
-            GameShopButton.Index = 819;
 
             switch (type)
             {
                 case MarketPanelType.Market:
-                    Index = 786;
-                    MarketButton.Index = 788;
-                    BuyButton.Index = 703;
-                    BuyButton.HoverIndex = 704;
-                    BuyButton.PressedIndex = 705;
                     SellNowButton.Visible = false;
                     CollectSoldButton.Visible = false;
                     UpButton.Visible = true;
@@ -1069,13 +1001,8 @@ namespace Client.MirScenes.Dialogs
                     });
                     break;
                 case MarketPanelType.Consign:
-                    Index = 787;
-                    ConsignmentButton.Index = 790;
 
                     MailButton.Visible = false;
-                    BuyButton.Index = 706;
-                    BuyButton.HoverIndex = 707;
-                    BuyButton.PressedIndex = 708;
                     SellNowButton.Visible = false;
                     CollectSoldButton.Visible = true;
                     UpButton.Visible = false;
@@ -1119,13 +1046,8 @@ namespace Client.MirScenes.Dialogs
                     });
                     break;
                 case MarketPanelType.Auction:
-                    Index = 787;
-                    AuctionButton.Index = 816;
 
                     MailButton.Visible = false;
-                    BuyButton.Index = 706;
-                    BuyButton.HoverIndex = 707;
-                    BuyButton.PressedIndex = 708;
                     SellNowButton.Visible = true;
                     CollectSoldButton.Visible = false;
                     UpButton.Visible = false;
@@ -1169,12 +1091,7 @@ namespace Client.MirScenes.Dialogs
                     });
                     break;
                 case MarketPanelType.GameShop:
-                    Index = 786;
-                    GameShopButton.Index = 818;
 
-                    BuyButton.Index = 703;
-                    BuyButton.HoverIndex = 704;
-                    BuyButton.PressedIndex = 705;
                     SellNowButton.Visible = false;
                     CollectSoldButton.Visible = false;
                     UpButton.Visible = true;
@@ -1392,7 +1309,6 @@ namespace Client.MirScenes.Dialogs
 
                 IconImage = new MirImageControl
                 {
-                    Index = 0,
                     Location = new Point(0, 0),
                     Parent = this,
                 };
@@ -1400,7 +1316,6 @@ namespace Client.MirScenes.Dialogs
 
                 SelectedImage = new MirImageControl
                 {
-                    Index = 545,
                     Location = new Point(-5, -3),
                     Parent = this,
                     Visible = false,
@@ -1432,11 +1347,9 @@ namespace Client.MirScenes.Dialogs
 
                 if (Listing.Item.Count > 0)
                 {
-                    IconImage.Index = (int)Listing.Item.Info.Image;
                 }
                 else
                 {
-                    IconImage.Index = 540;
                 }
 
                 IconImage.Location = new Point((IconArea.Width - IconImage.Size.Width) / 2, (IconArea.Height - IconImage.Size.Height) / 2);

@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirSounds;
 using Client.MirNetwork;
@@ -25,7 +25,6 @@ namespace Client.MirScenes.Dialogs
 
         public MailListDialog()
         {
-            Index = 670;
             Size = new Size(312, 444);
             Movable = true;
             Sort = true;
@@ -33,7 +32,6 @@ namespace Client.MirScenes.Dialogs
 
             TitleLabel = new MirImageControl
             {
-                Index = 7,
                 Location = new Point(18, 9),
                 Parent = this
             };
@@ -70,20 +68,14 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(Size.Width - 24, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
 
             HelpButton = new MirButton
             {
-                Index = 257,
-                HoverIndex = 258,
-                PressedIndex = 259,
                 Parent = this,
                 Location = new Point(Size.Width - 50, 3),
                 Sound = SoundList.ButtonA,
@@ -92,9 +84,6 @@ namespace Client.MirScenes.Dialogs
 
             PreviousButton = new MirButton
             {
-                Index = 240,
-                HoverIndex = 241,
-                PressedIndex = 242,
                 Parent = this,
                 Location = new Point(102, Size.Height - 55),
                 Sound = SoundList.ButtonA,
@@ -123,9 +112,6 @@ namespace Client.MirScenes.Dialogs
 
             NextButton = new MirButton
             {
-                Index = 243,
-                HoverIndex = 244,
-                PressedIndex = 245,
                 Parent = this,
                 Location = new Point(192, Size.Height - 55),
                 Sound = SoundList.ButtonA,
@@ -144,9 +130,6 @@ namespace Client.MirScenes.Dialogs
 
             SendButton = new MirButton
             {
-                Index = 563,
-                HoverIndex = 564,
-                PressedIndex = 565,
                 Parent = this,
                 Location = new Point(75, 414),
                 Sound = SoundList.ButtonA,
@@ -168,9 +151,6 @@ namespace Client.MirScenes.Dialogs
 
             ReplyButton = new MirButton
             {
-                Index = 569,
-                HoverIndex = 570,
-                PressedIndex = 571,
                 Parent = this,
                 Location = new Point(102, 414),
                 Sound = SoundList.ButtonA,
@@ -184,9 +164,6 @@ namespace Client.MirScenes.Dialogs
 
             ReadButton = new MirButton
             {
-                Index = 572,
-                HoverIndex = 573,
-                PressedIndex = 574,
                 Parent = this,
                 Location = new Point(129, 414),
                 Sound = SoundList.ButtonA,
@@ -207,9 +184,6 @@ namespace Client.MirScenes.Dialogs
 
             DeleteButton = new MirButton
             {
-                Index = 557,
-                HoverIndex = 558,
-                PressedIndex = 559,
                 Parent = this,
                 Location = new Point(156, 414),
                 Sound = SoundList.ButtonA,
@@ -239,9 +213,6 @@ namespace Client.MirScenes.Dialogs
 
             BlockListButton = new MirButton
             {
-                Index = 520,
-                HoverIndex = 521,
-                PressedIndex = 522,
                 Parent = this,
                 Location = new Point(183, 414),
                 Sound = SoundList.ButtonA,
@@ -252,9 +223,6 @@ namespace Client.MirScenes.Dialogs
 
             BugReportButton = new MirButton
             {
-                Index = 523,
-                HoverIndex = 524,
-                PressedIndex = 525,
                 Parent = this,
                 Location = new Point(210, 414),
                 Sound = SoundList.ButtonA,
@@ -418,14 +386,12 @@ namespace Client.MirScenes.Dialogs
 
             IconImage = new MirImageControl
             {
-                Index = 0,
                 Location = new Point(0, 0),
                 Parent = this
             };
 
             UnreadImage = new MirImageControl
             {
-                Index = 550,
                 Location = new Point(5, 17),
                 Parent = this,
                 Visible = false
@@ -433,7 +399,6 @@ namespace Client.MirScenes.Dialogs
 
             LockedImage = new MirImageControl
             {
-                Index = 551,
                 Location = new Point(5, 17),
                 Parent = this,
                 Visible = false
@@ -441,7 +406,6 @@ namespace Client.MirScenes.Dialogs
 
             ParcelImage = new MirImageControl
             {
-                Index = 552,
                 Location = new Point(5, 17), //20
                 Parent = this,
                 Visible = false
@@ -450,7 +414,6 @@ namespace Client.MirScenes.Dialogs
 
             SelectedImage = new MirImageControl
             {
-                Index = 545,
                 Location = new Point(-5, -3),
                 Parent = this,
                 Visible = false,
@@ -491,15 +454,12 @@ namespace Client.MirScenes.Dialogs
 
             if (Mail.Items.Count > 0)
             {
-                IconImage.Index = (int)Mail.Items[0].Info.Image;
             }
             else if (Mail.Gold > 0)
             {
-                IconImage.Index = 541;
             }
             else
             {
-                IconImage.Index = 540;
             }
 
             IconImage.Location = new Point((IconArea.Width - IconImage.Size.Width) /2, (IconArea.Height - IconImage.Size.Height) / 2);
@@ -573,7 +533,6 @@ namespace Client.MirScenes.Dialogs
 
         public MailComposeLetterDialog()
         {
-            Index = 671;
             Size = new Size(236, 300);
             Movable = true;
             Sort = true;
@@ -581,11 +540,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(Size.Width - 27, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
@@ -615,9 +571,6 @@ namespace Client.MirScenes.Dialogs
 
             SendButton = new MirButton
             {
-                Index = 607,
-                HoverIndex = 608,
-                PressedIndex = 609,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(30, 265)
@@ -630,9 +583,6 @@ namespace Client.MirScenes.Dialogs
 
             CancelButton = new MirButton
             {
-                Index = 193,
-                HoverIndex = 194,
-                PressedIndex = 195,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(135, 265)
@@ -671,7 +621,6 @@ namespace Client.MirScenes.Dialogs
 
         public MailComposeParcelDialog()
         {
-            Index = 674;
             Size = new Size(236, 384);
             Movable = true;
             Sort = true;
@@ -679,11 +628,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(Size.Width - 27, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) =>
@@ -716,9 +662,6 @@ namespace Client.MirScenes.Dialogs
 
             StampButton = new MirButton
             {
-                Index = 203,
-                HoverIndex = 203,
-                PressedIndex = 203,
                 Location = new Point(73, 56),
                 Size = new Size(20,20),
                 Parent = this,             
@@ -731,7 +674,6 @@ namespace Client.MirScenes.Dialogs
 
             ItemCover = new MirImageControl
             {
-                Index = 676,
                 Location = new Point(63, 310),
                 Size = new Size(144, 33),
                 Parent = this
@@ -794,9 +736,6 @@ namespace Client.MirScenes.Dialogs
 
             SendButton = new MirButton
             {
-                Index = 607,
-                HoverIndex = 608,
-                PressedIndex = 609,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(30, 350)
@@ -808,9 +747,6 @@ namespace Client.MirScenes.Dialogs
 
             CancelButton = new MirButton
             {
-                Index = 193,
-                HoverIndex = 194,
-                PressedIndex = 195,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(135, 350)
@@ -880,9 +816,6 @@ namespace Client.MirScenes.Dialogs
         {
             if (Stamped)
             {
-                StampButton.Index = 204;
-                StampButton.HoverIndex = 204;
-                StampButton.PressedIndex = 204;
 
                 for (int i = 1; i < Cells.Length; i++)
                 {
@@ -893,9 +826,6 @@ namespace Client.MirScenes.Dialogs
             }
             else
             {
-                StampButton.Index = 203;
-                StampButton.HoverIndex = 203;
-                StampButton.PressedIndex = 203;
 
                 for (int i = 1; i < Cells.Length; i++)
                 {
@@ -947,7 +877,6 @@ namespace Client.MirScenes.Dialogs
 
         public MailReadLetterDialog()
         {
-            Index = 672;
             Size = new Size(236, 300);
             Movable = true;
             Sort = true;
@@ -955,11 +884,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(Size.Width - 27, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
@@ -995,9 +921,6 @@ namespace Client.MirScenes.Dialogs
 
             DeleteButton = new MirButton
             {
-                Index = 540,
-                HoverIndex = 541,
-                PressedIndex = 542,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(12, 265)
@@ -1015,9 +938,6 @@ namespace Client.MirScenes.Dialogs
 
             LockButton = new MirButton
             {
-                Index = 686,
-                HoverIndex = 687,
-                PressedIndex = 688,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(81, 265)
@@ -1033,9 +953,6 @@ namespace Client.MirScenes.Dialogs
 
             CancelButton = new MirButton
             {
-                Index = 193,
-                HoverIndex = 194,
-                PressedIndex = 195,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(154, 265)
@@ -1073,7 +990,6 @@ namespace Client.MirScenes.Dialogs
 
         public MailReadParcelDialog()
         {
-            Index = 675;
             Size = new Size(236, 300);
             Movable = true;
             Sort = true;
@@ -1081,11 +997,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(Size.Width - 27, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
@@ -1130,9 +1043,6 @@ namespace Client.MirScenes.Dialogs
 
             CollectButton = new MirButton
             {
-                Index = 370,
-                HoverIndex = 371,
-                PressedIndex = 372,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(30, 350)
@@ -1144,9 +1054,6 @@ namespace Client.MirScenes.Dialogs
 
             CancelButton = new MirButton
             {
-                Index = 193,
-                HoverIndex = 194,
-                PressedIndex = 195,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(135, 350)
@@ -1193,16 +1100,10 @@ namespace Client.MirScenes.Dialogs
 
             if (!Mail.Collected)
             {
-                CollectButton.Index = 683;
-                CollectButton.HoverIndex = 684;
-                CollectButton.PressedIndex = 685;
                 CollectButton.Enabled = false;
             }
             else
             {
-                CollectButton.Index = 680;
-                CollectButton.HoverIndex = 681;
-                CollectButton.PressedIndex = 682;
                 CollectButton.Enabled = true;
             }
 

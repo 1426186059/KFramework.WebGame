@@ -151,7 +151,7 @@ namespace Client.MirControls
         }
         protected virtual void OnOffSetChanged(EventArgs e)
         {
-            OnIndexChanged();
+            OnSizeChanged();
             if (OffSetChanged != null) OffSetChanged.Invoke(this, e);
         }
 

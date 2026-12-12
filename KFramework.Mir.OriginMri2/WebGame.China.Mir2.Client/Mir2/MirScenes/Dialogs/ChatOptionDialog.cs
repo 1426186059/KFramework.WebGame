@@ -16,7 +16,6 @@ namespace Client.MirScenes.Dialogs
 
         public ChatOptionDialog()
         {
-            Index = 466;
             Size = new Size(224, 180);
             Movable = true;
             Sort = true;
@@ -26,8 +25,6 @@ namespace Client.MirScenes.Dialogs
 
             FilterTabButton = new MirButton
             {
-                Index = 463,
-                PressedIndex = 462,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(8, 8)
@@ -36,8 +33,6 @@ namespace Client.MirScenes.Dialogs
 
             ChatTabButton = new MirButton
             {
-                Index = 464,
-                PressedIndex = 465,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(78, 8)
@@ -46,11 +41,8 @@ namespace Client.MirScenes.Dialogs
 
             CloseButton = new MirButton
             {
-                HoverIndex = 361,
-                Index = 360,
                 Location = new Point(198, 3),
                 Parent = this,
-                PressedIndex = 362,
                 Sound = SoundList.ButtonA,
             };
             CloseButton.Click += (o, e) => Hide();
@@ -58,7 +50,6 @@ namespace Client.MirScenes.Dialogs
 
             AllButton = new MirButton
             {
-                Index = 2087,
                 Parent = this,
                 Location = new Point(74, 47),
                 Sound = SoundList.ButtonA,
@@ -68,7 +59,6 @@ namespace Client.MirScenes.Dialogs
 
             GeneralButton = new MirButton
             {
-                Index = 2071,
                 Parent = this,
                 Location = new Point(40, 69),
                 Sound = SoundList.ButtonA
@@ -81,7 +71,6 @@ namespace Client.MirScenes.Dialogs
 
             WhisperButton = new MirButton
             {
-                Index = 2075,
                 Parent = this,
                 Location = new Point(40, 92),
                 Sound = SoundList.ButtonA
@@ -94,7 +83,6 @@ namespace Client.MirScenes.Dialogs
 
             ShoutButton = new MirButton
             {
-                Index = 2073,
                 Parent = this,
                 Location = new Point(40, 115),
                 Sound = SoundList.ButtonA
@@ -107,7 +95,6 @@ namespace Client.MirScenes.Dialogs
 
             SystemButton = new MirButton
             {
-                Index = 2085,
                 Parent = this,
                 Location = new Point(40, 138),
                 Sound = SoundList.ButtonA
@@ -120,7 +107,6 @@ namespace Client.MirScenes.Dialogs
 
             GroupButton = new MirButton
             {
-                Index = 2081,
                 Parent = this,
                 Location = new Point(135, 115),
                 Sound = SoundList.ButtonA
@@ -133,7 +119,6 @@ namespace Client.MirScenes.Dialogs
 
             GuildButton = new MirButton
             {
-                Index = 2083,
                 Parent = this,
                 Location = new Point(135, 138),
                 Sound = SoundList.ButtonA
@@ -148,9 +133,6 @@ namespace Client.MirScenes.Dialogs
 
             TransparencyOffButton = new MirButton
             {
-                Index = 471,
-                HoverIndex = 472,
-                PressedIndex = 470,
                 Location = new Point(45, 90),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -164,9 +146,6 @@ namespace Client.MirScenes.Dialogs
 
             TransparencyOnButton = new MirButton
             {
-                Index = 474,
-                HoverIndex = 475,
-                PressedIndex = 473,
                 Location = new Point(115, 90),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -185,25 +164,13 @@ namespace Client.MirScenes.Dialogs
 
         private void ChatFilterPanel_BeforeDraw(object sender, EventArgs e)
         {
-            AllButton.Index = AllFiltersOff ? 2087 : 2086;
 
-            GeneralButton.Index = Settings.FilterNormalChat ? 2070 : 2071;
-            WhisperButton.Index = Settings.FilterWhisperChat ? 2074 : 2075;
-            ShoutButton.Index = Settings.FilterShoutChat ? 2072 : 2073;
-            SystemButton.Index = Settings.FilterSystemChat ? 2084 : 2085;
-            GroupButton.Index = Settings.FilterGroupChat ? 2080 : 2081; 
-            GuildButton.Index = Settings.FilterGuildChat ? 2082 : 2083;
         }
 
         private void SwitchTab(int tab = 0)
         {
             if(tab == 0)
             {
-                FilterTabButton.Index = 463;
-                FilterTabButton.PressedIndex = 462;
-                ChatTabButton.Index = 464;
-                ChatTabButton.PressedIndex = 465;
-                Index = 466;
 
                 //Show all buttons on filter tab
                 AllButton.Visible = true;
@@ -220,11 +187,6 @@ namespace Client.MirScenes.Dialogs
             }
             else if(tab == 1)
             {
-                FilterTabButton.Index = 462;
-                FilterTabButton.PressedIndex = 463;
-                ChatTabButton.Index = 465;
-                ChatTabButton.PressedIndex = 464;
-                Index = 467;
 
                 //Hide all buttons on filter tab
                 AllButton.Visible = false;
@@ -268,7 +230,6 @@ namespace Client.MirScenes.Dialogs
                 Settings.FilterGroupChat = true;
                 Settings.FilterGuildChat = true;
 
-                AllButton.Index = 2086;
             }
             else
             {
@@ -280,7 +241,6 @@ namespace Client.MirScenes.Dialogs
                 Settings.FilterGroupChat = false;
                 Settings.FilterGuildChat = false;
 
-                AllButton.Index = 2087;
             }
 
             AllFiltersOff = !AllFiltersOff;
@@ -296,11 +256,7 @@ namespace Client.MirScenes.Dialogs
                 GameScene.Scene.ChatDialog.BackColour = CommonColor.FromArgb(15, 0, 0);
                 GameScene.Scene.ChatDialog.Opacity = 0.8f;
 
-                TransparencyOnButton.Index = 474;
-                TransparencyOnButton.HoverIndex = 475;
 
-                TransparencyOffButton.Index = 470;
-                TransparencyOffButton.HoverIndex = 470;
             }
             else
             {
@@ -308,11 +264,7 @@ namespace Client.MirScenes.Dialogs
                 GameScene.Scene.ChatDialog.BackColour = CommonColor.White;
                 GameScene.Scene.ChatDialog.Opacity = 1;
 
-                TransparencyOnButton.Index = 473;
-                TransparencyOnButton.HoverIndex = 473;
 
-                TransparencyOffButton.Index = 471;
-                TransparencyOffButton.HoverIndex = 472;
             }
         }
 
