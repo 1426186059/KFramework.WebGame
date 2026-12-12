@@ -106,6 +106,12 @@ namespace Client.MirObjects
                 Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _model, _action, _loadDir,
                                                 EResLoadPriority.Visible);
             }
+
+            // 原版 SingleAnimationPlayer.play：clipFrameIndex=0 后立即 setMultipleFrame(0) 画第 0 帧，
+            // 下一次 tick 才前进。基类 Effect 构造把 NextFrame 设成 Start（Duration=0），
+            // 第一次 Process 会立刻 ++ 把第 0 帧吃掉——起手特效最小的那点起势帧因此从没显示过，
+            // 看起来就是"刀挥出去后凭空冒出一截"。这里把首次推进推迟一个帧间隔，保证第 0 帧完整显示。
+            NextFrame = Start + _intval;
         }
 
         public override void Process()

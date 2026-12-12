@@ -65,9 +65,17 @@ public static class Mir2OriginUIModel
         return Mir2OriginObjectLibrary.ModelFramePath(model, UIStandAction, UIStandDirection, "json");
     }
 
-    // —— 帧站位缓存：model -> (offX, offY) ——
+    // —— 帧站位缓存：model -> 该站定帧 PNG 里的全部帧 ——
+    // model/ 的帧 PNG 是"一张图横向排多帧"的图集（武器 70295994.png = 1566×247、12 帧），
+    // 12 帧是同一把刀的循环动画（刀刃光效），不是 12 个方向：每帧各自有 offX/offY（画布站位）
+    // 与 x/y/w/h（PNG 内裁剪矩形），播放时必须逐帧换矩形，只画 frames[0] 刀就永远不动。
+    private struct FrameMeta
+    {
+        public int OffX, OffY, X, Y, W, H;
+    }
+
     private static readonly object Sync = new object();
-    private static readonly Dictionary<int, (int X, int Y)> FrameMap = new Dictionary<int, (int X, int Y)>();
+    private static readonly Dictionary<int, FrameMeta[]> FrameMap = new Dictionary<int, FrameMeta[]>();
     private static readonly HashSet<int> _inFlight = new HashSet<int>();
     private static readonly Dictionary<int, long> _retryAt = new Dictionary<int, long>();
     private static int _posVersion;   // 帧元数据就绪后 +1，UI 据此重算一次坐标
@@ -125,13 +133,23 @@ public static class Mir2OriginUIModel
             using var doc = JsonDocument.Parse(text);
             if (doc.RootElement.TryGetProperty("frames", out JsonElement frames) && frames.GetArrayLength() > 0)
             {
-                JsonElement f = frames[0];
-                if (f.TryGetProperty("offX", out JsonElement xe) && f.TryGetProperty("offY", out JsonElement ye))
+                int count = frames.GetArrayLength();
+                FrameMeta[] items = new FrameMeta[count];
+                for (int i = 0; i < count; i++)
                 {
-                    int x = xe.GetInt32(), y = ye.GetInt32();
-                    lock (Sync) FrameMap[model] = (x, y);
-                    ok = true;
+                    JsonElement f = frames[i];
+                    FrameMeta meta = new FrameMeta();
+                    if (f.TryGetProperty("offX", out JsonElement xe)) meta.OffX = xe.GetInt32();
+                    if (f.TryGetProperty("offY", out JsonElement ye)) meta.OffY = ye.GetInt32();
+                    // 帧在 PNG 里的裁剪矩形：缺字段时保持 0（调用方回落"画整张纹理"）。
+                    if (f.TryGetProperty("x", out JsonElement sx)) meta.X = sx.GetInt32();
+                    if (f.TryGetProperty("y", out JsonElement sy)) meta.Y = sy.GetInt32();
+                    if (f.TryGetProperty("w", out JsonElement sw)) meta.W = sw.GetInt32();
+                    if (f.TryGetProperty("h", out JsonElement sh)) meta.H = sh.GetInt32();
+                    items[i] = meta;
                 }
+                lock (Sync) FrameMap[model] = items;
+                ok = true;
             }
         }
         catch (Exception)
@@ -155,15 +173,61 @@ public static class Mir2OriginUIModel
     {
         lock (Sync)
         {
-            if (FrameMap.TryGetValue(model, out var p))
+            if (FrameMap.TryGetValue(model, out var items) && items != null && items.Length > 0)
             {
-                x = (int)Math.Round((p.X - AnchorX) * Scale);
-                y = (int)Math.Round((p.Y - AnchorY) * Scale);
+                x = (int)Math.Round((items[0].OffX - AnchorX) * Scale);
+                y = (int)Math.Round((items[0].OffY - AnchorY) * Scale);
                 return true;
             }
         }
         x = 0; y = 0;
         return false;
+    }
+
+    /// <summary>该模型站定帧 PNG 里的帧数（1 = 静态图，>1 = 循环动画，如带刀光的武器）。</summary>
+    public static int GetFrameCount(int model)
+    {
+        lock (Sync)
+        {
+            return FrameMap.TryGetValue(model, out var items) && items != null ? items.Length : 0;
+        }
+    }
+
+    /// <summary>站定帧逐帧毫秒：2config.modelInfo[model][99].intval（原版 SingleAnimationPlayer 的 clip.interval）。</summary>
+    public static int GetFrameInterval(int model)
+    {
+        if (model > 0 && ExcelTableMgr.TryGetModelInfo(model, UIStandAction, out var info) && info != null && info.intval > 0)
+        {
+            return info.intval;
+        }
+        return 100;
+    }
+
+    /// <summary>取第 index 帧：画布站位 offX/offY（未乘 Scale）与 PNG 内裁剪矩形。无矩形字段时返回 false。</summary>
+    public static bool TryGetFrame(int model, int index, out int offX, out int offY,
+                                   out KFramework.MonoGame.Rectangle rect)
+    {
+        offX = 0; offY = 0; rect = default;
+        lock (Sync)
+        {
+            if (!FrameMap.TryGetValue(model, out var items) || items == null || items.Length == 0)
+            {
+                return false;
+            }
+            if (index < 0 || index >= items.Length)
+            {
+                index = 0;
+            }
+            FrameMeta f = items[index];
+            offX = f.OffX;
+            offY = f.OffY;
+            if (f.W <= 0 || f.H <= 0)
+            {
+                return false;
+            }
+            rect = new KFramework.MonoGame.Rectangle(f.X, f.Y, f.W, f.H);
+            return true;
+        }
     }
 
     /// <summary>该模型的站立帧元数据是否已就绪。</summary>

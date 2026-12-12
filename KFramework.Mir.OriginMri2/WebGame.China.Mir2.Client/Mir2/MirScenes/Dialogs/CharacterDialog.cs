@@ -37,6 +37,12 @@ namespace Client.MirScenes.Dialogs
         private MirImageControl[] _modelLayers;
         private readonly int[] _modelIds = new int[Mir2OriginUIModel.LayerCount];
         private int _modelPosVersion = -1;
+        // 立绘各层当前播放的帧号 / 下次推进时刻 / 已应用到控件的帧号。
+        // 带光效的武器等模型，站定帧 PNG 里是多帧循环动画（70295994.png 共 12 帧、modelInfo intval=100ms），
+        // 必须逐帧换裁剪矩形才会动；静态模型帧数为 1，走不到推进。
+        private readonly int[] _modelFrameIndex = new int[Mir2OriginUIModel.LayerCount];
+        private readonly long[] _modelNextFrame = new long[Mir2OriginUIModel.LayerCount];
+        private readonly int[] _modelFrameApplied = new int[Mir2OriginUIModel.LayerCount];
         // 立绘热区当前正在显示提示框的物品：同一物品不重建提示框，换装/移出时才刷新。
         private UserItem _modelHoverItem;
 
@@ -529,33 +535,68 @@ namespace Client.MirScenes.Dialogs
                 if (_modelIds[layer] != model)
                 {
                     _modelIds[layer] = model;
+                    _modelFrameIndex[layer] = 0;
+                    _modelNextFrame[layer] = 0;
+                    _modelFrameApplied[layer] = -1;
                     node.Visible = model > 0;
                     // ImageUrl setter 自带去重（值相同不重发请求）；设 null 清空旧图。
                     node.ImageUrl = model > 0 ? Mir2OriginUIModel.Path(model) : null;
                     ApplyModelLayerPosition(layer, node);
+                    continue;
                 }
-                else if (posChanged)
+
+                if (model <= 0) continue;
+
+                // 多帧站定图（带刀刃光效的武器等）：按 modelInfo[model][99].intval 循环推进，
+                // 与原版 SingleAnimationPlayer（clip.interval = 该 intval、playMaxCount=-1）同口径。
+                int frameCount = Mir2OriginUIModel.GetFrameCount(model);
+                if (frameCount > 1)
+                {
+                    long now = CMain.Time;
+                    if (_modelNextFrame[layer] == 0)
+                    {
+                        _modelNextFrame[layer] = now + Mir2OriginUIModel.GetFrameInterval(model);
+                    }
+                    else if (now >= _modelNextFrame[layer])
+                    {
+                        _modelFrameIndex[layer] = (_modelFrameIndex[layer] + 1) % frameCount;
+                        _modelNextFrame[layer] = now + Mir2OriginUIModel.GetFrameInterval(model);
+                    }
+                }
+
+                if (posChanged || _modelFrameApplied[layer] != _modelFrameIndex[layer])
+                {
                     ApplyModelLayerPosition(layer, node);
+                }
             }
         }
 
-        /// <summary>按 uiModel/pos.json 的站位点摆放单层；无站位数据时退化为「图片中心对齐容器脚底原点」。</summary>
+        /// <summary>按当前帧摆放单层：裁剪矩形 + 该帧的画布站位。无帧数据时回落「整图居中」。</summary>
         private void ApplyModelLayerPosition(int layer, MirImageControl node)
         {
             int model = _modelIds[layer];
             if (model <= 0 || node == null) return;
 
-            if (Mir2OriginUIModel.TryGetOffset(model, out int x, out int y))
+            // 立绘帧 PNG 是「一张图横向排多帧」的图集（武器 70295994.png = 1566×247、12 帧动画），
+            // 每帧有自己的 offX/offY 与 x/y/w/h：逐帧换裁剪矩形才会播放刀刃动画，
+            // 只画 frames[0] 刀就不动，画整张则整排 12 帧一起出现（身上叠十几把武器）。
+            int index = _modelFrameIndex[layer];
+            if (Mir2OriginUIModel.TryGetFrame(model, index, out int offX, out int offY, out var frameRect))
             {
-                node.Location = new Point(x, y);
+                node.ImageSourceRect = frameRect;
+                node.Location = new Point(
+                    (int)Math.Round((offX - Mir2OriginUIModel.AnchorX) * Mir2OriginUIModel.Scale),
+                    (int)Math.Round((offY - Mir2OriginUIModel.AnchorY) * Mir2OriginUIModel.Scale));
+                _modelFrameApplied[layer] = index;
+                return;
             }
-            else
-            {
-                // 对应页游 UIModelSkin type!=1 分支：bitmap.x = -width>>1 / y = -height>>1。
-                // Size 已含 SizeScale，纹理异步解码完成后由 RemoteImageLoaded 再重算一次。
-                Size size = node.Size;
-                node.Location = new Point(-size.Width / 2, -size.Height / 2);
-            }
+
+            node.ImageSourceRect = null;
+            // 对应页游 UIModelSkin type!=1 分支：bitmap.x = -width>>1 / y = -height>>1。
+            // Size 已含 SizeScale，纹理异步解码完成后由 RemoteImageLoaded 再重算一次。
+            Size size = node.Size;
+            node.Location = new Point(-size.Width / 2, -size.Height / 2);
+            _modelFrameApplied[layer] = index;
         }
 
 

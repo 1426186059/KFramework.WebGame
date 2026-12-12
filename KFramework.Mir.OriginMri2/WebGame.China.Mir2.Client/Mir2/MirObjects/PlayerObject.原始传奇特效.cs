@@ -51,12 +51,12 @@ namespace Client.MirObjects
                     continue;
                 }
 
-                // 原始传奇 ActionSound 把特效/音效绑定到角色动画的 o.frame 帧触发。
-                // 刀光配置 frame=1，即挥刀动画播到第 1 帧才出现；之前只读 delaytime(=0)，
-                // 导致刀光/音效在动作起始瞬间就播放，比挥刀动画快了一整帧。
-                int frameInterval = Frame != null && Frame.Interval > 0 ? Frame.Interval : 100;
-                long frameDelay = (long)Math.Max(0, s.frame) * frameInterval;
-                long start = CMain.Time + Math.Max(0, s.delaytime) + frameDelay;
+                // 原始 JS initEffects → SceneEffectManager.addEffect(...)：
+                //   startTime = delaytime > 0 ? delaytime + totalGameTime : 0；delaytime == 0 立刻 start()。
+                // skillEffects.frame 在 JS 里只给音效（AnimationPlayer.addActionSound → 动画播到该帧时播），
+                // 特效本身完全不读 frame。所以这里只算 delaytime，不能乘动画帧间隔——
+                // 之前多加 frame(1)×interval(75ms)，起手特效被推迟到挥刀第 1 帧之后才出现，看着不像起手。
+                long start = CMain.Time + Math.Max(0, s.delaytime);
                 // 原始传奇 JS：addEffect(effect, null, t.x, t.y, ..., u.x, u.y) —— 起手特效画在施法者坐标，
                 // 只加 skillEffects 自身的 x/y 像素偏移（配置里通常是 0），不做额外抬升（yOffset=0）。
                 int xOffset = s.x, yOffset = -s.y;  // OriginEffect 的 yOffset 语义是“向上”，配置 y 是“向下”
@@ -70,8 +70,7 @@ namespace Client.MirObjects
                     //   t.fighterObject && 2==sex(女) && 6==sound → sound=7
                     // 对应数据：攻杀剑术(11021) effLevelID 1102101 的 sound=6，女角色改播 7（audio/7.mp3）。
                     // 其余 type=1/2 音效 JS 不做性别分支，这里保持原样。
-                    // SoundManager.PlayOriginSound 第二参数是 loop 不是 delay，不能传 frameDelay
-                    // （非0会被当成循环播放）。音效提前 frameDelay 毫秒不明显，保持即时播放。
+                    // 音效时机：原版由动画帧驱动（ActionSound.frame），这里随技能释放即时播放。
                     int sound = s.sound;
                     if (Gender == MirGender.Female && sound == 6)
                     {

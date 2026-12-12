@@ -170,7 +170,9 @@ namespace Client.MirControls
             {
                 Size result;
                 if (AutoSize && Texture != null)
-                    result = new Size(Texture.Width, Texture.Height);
+                    result = ImageSourceRect.HasValue
+                        ? new Size(ImageSourceRect.Value.Width, ImageSourceRect.Value.Height)
+                        : new Size(Texture.Width, Texture.Height);
                 else if (AutoSize && AtlasSheet != null && !string.IsNullOrEmpty(AtlasFrame)
                     && AtlasSheet.Frames.TryGetValue(AtlasFrame, out var s))
                     result = new Size(s.SourceRectangle.Width, s.SourceRectangle.Height);
@@ -206,6 +208,13 @@ namespace Client.MirControls
         /// <summary>直接渲染的纹理(引擎默认图,如 KDefaultRes.DefaultTexture2D 的 1×1 白纹理)。
         public KFramework.MonoGame.Texture2D Texture { get; set; }
 
+        /// <summary>
+        /// 从 <see cref="Texture"/> 里裁剪绘制的源矩形（像素坐标）；null 表示画整张纹理。
+        /// model/ 的帧图是"一张 PNG 里横向排多帧"的图集（如武器 70295994.png 是 1566×247、12 帧），
+        /// 只画其中一帧时必须给出该帧矩形，否则会把整排帧一起画出来（角色面板立绘出现多把武器）。
+        /// </summary>
+        public KFramework.MonoGame.Rectangle? ImageSourceRect { get; set; }
+
         protected internal override void DrawControl()
         {
             base.DrawControl();
@@ -222,7 +231,8 @@ namespace Client.MirControls
                 Size drawSize = Size;
                 int px = DisplayLocation.X - (int)(_pivot.X * drawSize.Width);
                 int py = DisplayLocation.Y - (int)(_pivot.Y * drawSize.Height);
-                var srcRect = new KFramework.MonoGame.Rectangle(0, 0, Texture.Width, Texture.Height);
+                var srcRect = ImageSourceRect
+                    ?? new KFramework.MonoGame.Rectangle(0, 0, Texture.Width, Texture.Height);
                 var dstRect = new KFramework.MonoGame.Rectangle(px, py, drawSize.Width, drawSize.Height);
                 var drawBlend = Blending ? MirBlend.Additive : MirBlend.Normal;
                 if (Material != null)
