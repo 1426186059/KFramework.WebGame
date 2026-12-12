@@ -25,7 +25,6 @@ namespace WebGame.Mir2.MonoGame.Client
         // 引擎内部（Game.TickFrame、UpdateLoop、DrawPhase、GL 提交）一概不动。
         // 每帧只在耗时超过阈值时打一行，正常帧零输出，不会刷屏。
         private static DateTime _tickStart = DateTime.Now;
-        private static int _libLoadedCount;
 
 
         public static Point MPoint;

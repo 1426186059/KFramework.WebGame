@@ -19,7 +19,6 @@ namespace Client.MirScenes.Dialogs
         public QuestDiaryDialog()
         {
             Index = 961;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
             Location = new Point(Settings.ScreenWidth / 2 - 300 - 20, 60);
@@ -27,7 +26,6 @@ namespace Client.MirScenes.Dialogs
             MirImageControl TitleLabel = new MirImageControl
             {
                 Index = 15,
-                Library = Libraries.Title,
                 Location = new Point(18, 9),
                 Parent = this
             };
@@ -45,7 +43,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 193,
                 HoverIndex = 194,
                 PressedIndex = 195,
-                Library = Libraries.Title,
                 Parent = this,
                 Location = new Point(200, 436),
                 Sound = SoundList.ButtonA,
@@ -57,7 +54,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 360,
                 HoverIndex = 361,
                 PressedIndex = 362,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(289, 3),
                 Sound = SoundList.ButtonA,

@@ -114,7 +114,6 @@ namespace Client.MirScenes.Dialogs
         public GuildDialog()
         {
             Index = 180;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -125,14 +124,12 @@ namespace Client.MirScenes.Dialogs
             TitleLabel = new MirImageControl
             {
                 Index = 25,
-                Library = Libraries.Title,
                 Location = new Point(18, 9),
                 Parent = this
             };
 
             NoticeButton = new MirButton
             {
-                Library = Libraries.Title,
                 Index = 93,
                 PressedIndex = 94,
                 Sound = SoundList.ButtonA,
@@ -142,7 +139,6 @@ namespace Client.MirScenes.Dialogs
             NoticeButton.Click += (o, e) => LeftDialog(0);
             MembersButton = new MirButton
             {
-                Library = Libraries.Title,
                 Index = 99,
                 PressedIndex = 100,
                 Sound = SoundList.ButtonA,
@@ -152,7 +148,6 @@ namespace Client.MirScenes.Dialogs
             MembersButton.Click += (o, e) => LeftDialog(1);
             StorageButton = new MirButton
             {
-                Library = Libraries.Title,
                 Index = 105,
                 PressedIndex = 106,
                 Sound = SoundList.ButtonA,
@@ -163,7 +158,6 @@ namespace Client.MirScenes.Dialogs
             StorageButton.Click += (o, e) => LeftDialog(2);
             RankButton = new MirButton // Ranks
             {
-                Library = Libraries.Title,
                 Index = 101,
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -174,7 +168,6 @@ namespace Client.MirScenes.Dialogs
 
             StatusButton = new MirButton
             {
-                Library = Libraries.Title,
                 Parent = this,
                 Index = 103,
                 Location = new Point(501, 38),
@@ -184,7 +177,6 @@ namespace Client.MirScenes.Dialogs
 
             BuffButton = new MirButton
             {
-                Library = Libraries.Title,
                 Parent = this,
                 Index = 95,
                 Location = new Point(430, 38),
@@ -198,7 +190,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(565, 4),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA
@@ -230,7 +221,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 560,
                 HoverIndex = 561,
                 PressedIndex = 562,
-                Library = Libraries.Prguse,
                 Sound = SoundList.ButtonA,
                 Parent = NoticePage,
                 Location = new Point(20, 342)
@@ -243,7 +233,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 554,
                 HoverIndex = 555,
                 PressedIndex = 556,
-                Library = Libraries.Prguse,
                 Sound = SoundList.ButtonA,
                 Parent = NoticePage,
                 Location = new Point(20, 342)
@@ -255,7 +244,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 198,
                 Index = 197,
                 Visible = true,
-                Library = Libraries.Prguse2,
                 Location = new Point(337, 1),
                 Size = new Size(16, 14),
                 Parent = NoticePage,
@@ -275,7 +263,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 208,
                 Index = 207,
                 Visible = true,
-                Library = Libraries.Prguse2,
                 Location = new Point(337, 318),
                 Size = new Size(16, 14),
                 Parent = NoticePage,
@@ -294,7 +281,6 @@ namespace Client.MirScenes.Dialogs
             NoticePositionBar = new MirButton
             {
                 Index = 206,
-                Library = Libraries.Prguse2,
                 Location = new Point(337, 16),
                 Parent = NoticePage,
                 Movable = true,
@@ -315,7 +301,6 @@ namespace Client.MirScenes.Dialogs
             };
             MembersPageBase = new MirImageControl()
             {
-                Library = Libraries.Prguse,
                 Index = 1852,
                 Parent = MembersPage,
                 Location = new Point(13, 1),
@@ -383,7 +368,6 @@ namespace Client.MirScenes.Dialogs
                     Enabled = true,
                     Visible = true,
                     Location = new Point(210, 30 + (i * 15)),
-                    Library = Libraries.Prguse,
                     Index = 917,
                     Parent = MembersPage
                 };
@@ -395,7 +379,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 198,
                 Index = 197,
                 Visible = true,
-                Library = Libraries.Prguse2,
                 Location = new Point(337, 1),
                 Size = new Size(16, 14),
                 Parent = MembersPage,
@@ -414,7 +397,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 208,
                 Index = 207,
                 Visible = true,
-                Library = Libraries.Prguse2,
                 Location = new Point(337, 318),
                 Size = new Size(16, 14),
                 Parent = MembersPage,
@@ -432,7 +414,6 @@ namespace Client.MirScenes.Dialogs
             MembersPositionBar = new MirButton
             {
                 Index = 206,
-                Library = Libraries.Prguse2,
                 Location = new Point(337, 16),
                 Parent = MembersPage,
                 Movable = true,
@@ -444,7 +425,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Visible = true,
                 Index = 1346,
-                Library = Libraries.Prguse,
                 Sound = SoundList.ButtonA,
                 Parent = MembersPage,
                 Location = new Point(230, 310)
@@ -455,7 +435,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Visible = true,
                 Index = 1347,
-                Library = Libraries.Prguse,
                 Parent = MembersPage,
                 Location = new Point(230, 310)
             };
@@ -485,7 +464,6 @@ namespace Client.MirScenes.Dialogs
             StatusPageBase = new MirImageControl()
             {
                 Parent = StatusPage,
-                Library = Libraries.Prguse,
                 Index = 1850,
                 Visible = true,
                 Location = new Point(10, 2)
@@ -547,7 +525,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Visible = true,
                 Index = 423,
-                Library = Libraries.Prguse2,
                 Location = new Point(322, 403),
                 DrawImage = false,
                 NotControl = true,
@@ -583,7 +560,6 @@ namespace Client.MirScenes.Dialogs
                 Enabled = true,
                 Visible = true,
                 Location = new Point(170, 298),
-                Library = Libraries.Title,
                 Index = 356,
                 HoverIndex = 357,
                 PressedIndex = 358
@@ -612,7 +588,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Visible = true,
                 Parent = StoragePage,
-                Library = Libraries.Prguse,
                 Index = 1851,
                 Location = new Point(30, 19)
             };
@@ -637,7 +612,6 @@ namespace Client.MirScenes.Dialogs
             StorageGoldAdd = new MirButton()
             {
                 Parent = StoragePage,
-                Library = Libraries.Prguse,
                 Index = 918,
                 Visible = true,
                 Enabled = true,
@@ -648,7 +622,6 @@ namespace Client.MirScenes.Dialogs
             StorageGoldRemove = new MirButton()
             {
                 Parent = StoragePage,
-                Library = Libraries.Prguse,
                 Index = 917,
                 Visible = true,
                 Enabled = true,
@@ -667,7 +640,6 @@ namespace Client.MirScenes.Dialogs
                         {
                             ItemSlot = idx,
                             GridType = MirGridType.GuildStorage,
-                            Library = Libraries.Items,
                             Parent = StoragePage,
                             Location = new Point(x * 63 + 31, y * 63 + 20),
                         };
@@ -682,7 +654,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 198,
                 Index = 197,
                 Visible = true,
-                Library = Libraries.Prguse2,
                 Location = new Point(337, 1),
                 Size = new Size(16, 14),
                 Parent = StoragePage,
@@ -702,7 +673,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 208,
                 Index = 207,
                 Visible = true,
-                Library = Libraries.Prguse2,
                 Location = new Point(337, 318),
                 Size = new Size(16, 14),
                 Parent = StoragePage,
@@ -720,7 +690,6 @@ namespace Client.MirScenes.Dialogs
             StoragePositionBar = new MirButton
             {
                 Index = 206,
-                Library = Libraries.Prguse2,
                 Location = new Point(337, 16),
                 Parent = StoragePage,
                 Movable = true,
@@ -798,7 +767,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 90,
                 HoverIndex = 91,
                 PressedIndex = 92,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA
             };
             RanksSaveName.Click += (o, e) =>
@@ -816,7 +784,6 @@ namespace Client.MirScenes.Dialogs
                     Visible = true,
                     Enabled = false,
                     Index = 1346,
-                    Library = Libraries.Prguse,
                     Sound = SoundList.ButtonA,
                     Parent = RankPage,
                     Location = new Point(i % 2 == 0 ? 42 : 202, i % 2 == 0 ? 120 + (i * 20) : 120 + ((i - 1) * 20))
@@ -830,7 +797,6 @@ namespace Client.MirScenes.Dialogs
                 {
                     Visible = false,
                     Index = 1347,
-                    Library = Libraries.Prguse,
                     Parent = RankPage,
                     NotControl = true,
                     Location = new Point(i % 2 == 0 ? 42 : 202, i % 2 == 0 ? 120 + (i * 20) : 120 + ((i - 1) * 20))
@@ -859,7 +825,6 @@ namespace Client.MirScenes.Dialogs
                 Size = new Size(352, 372),
                 Location = new Point(360, 61),
                 Index = 1853,
-                Library = Libraries.Prguse,
                 Visible = false
             };
             BuffPage.MouseWheel += BuffsPanel_MouseWheel;
@@ -888,7 +853,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 197,
                 HoverIndex = 198,
                 PressedIndex = 199,
-                Library = Libraries.Prguse2,
                 Location = new Point(203, 24),
                 Parent = BuffPage,
                 Sound = SoundList.ButtonA
@@ -905,7 +869,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 207,
                 HoverIndex = 208,
                 PressedIndex = 209,
-                Library = Libraries.Prguse2,
                 Location = new Point(203, 317),
                 Parent = BuffPage,
                 Sound = SoundList.ButtonA
@@ -924,7 +887,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 205,
                 HoverIndex = 206,
                 PressedIndex = 206,
-                Library = Libraries.Prguse2,
                 Parent = BuffPage,
                 Movable = true,
                 Sound = SoundList.None,
@@ -1707,17 +1669,8 @@ namespace Client.MirScenes.Dialogs
                 StatusExpLabel.Text = "";
                 return;
             }
-            if (StatusExpBar.Library == null) return;
-
-            StatusExpBar.Library.Draw(424, StatusExpBar.DisplayLocation, new Size(260, 22), CommonColor.White);
-
             double percent = GameScene.Scene.GuildDialog.Experience / (double)GameScene.Scene.GuildDialog.MaxExperience;
             StatusExpLabel.Text = string.Format("{0:#0.##%}", percent);
-            if (percent > 1) percent = 1;
-            if (percent <= 0) return;
-            Rectangle section = new Rectangle(0, 0, (int)((260 - 3) * percent), 22);
-
-            StatusExpBar.Library.Draw(StatusExpBar.Index, section, StatusExpBar.DisplayLocation, CommonColor.White, false);
 
         }
 
@@ -2135,7 +2088,6 @@ namespace Client.MirScenes.Dialogs
             Icon = new MirImageControl
             {
                 Index = 0,
-                Library = Libraries.GuildSkill,
                 Parent = this,
                 //Location = new Point(1, 0),
                 Location = new Point(1, 0),

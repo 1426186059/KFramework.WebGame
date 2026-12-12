@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using Client.MirScenes;
 using KFramework.MonoGame;
 using WebGame.Mir2.MonoGame.Client;   // CMain
@@ -37,7 +37,7 @@ namespace Client.MirObjects
         public OriginEffect(int effectId, MapObject owner, long starttime = 0,
                             int xOffset = 0, int yOffset = 0, float scale = 1f,
                             int direction = -1, int front = 0, int pos = 1)
-            : base(null, 0, 1, 0, owner, starttime)
+            : base(0, 1, 0, owner, starttime)
         {
             InitEffect(effectId, scale, direction, front, pos, xOffset, yOffset);
         }
@@ -48,7 +48,7 @@ namespace Client.MirObjects
         /// </summary>
         public OriginEffect(int effectId, Point source, long starttime = 0, float scale = 1f,
                             int xOffset = 0, int yOffset = 0, int direction = -1)
-            : base(null, 0, 1, 0, source, starttime)
+            : base(0, 1, 0, source, starttime)
         {
             InitEffect(effectId, scale, direction, 0, 0, xOffset, yOffset);   // pos=0 → DrawBehind=true（layer3）
             Repeat = true;      // 原版 loop=-1：永久循环
@@ -227,7 +227,7 @@ namespace Client.MirObjects
 
         public OriginLevelUpEffect(MapObject owner, long starttime = 0,
                                    int xOffset = 0, int yOffset = 0, float scale = 1f)
-            : base(null, 0, 1, 0, owner, starttime)
+            : base(0, 1, 0, owner, starttime)
         {
             _xOffset = xOffset;
             _yOffset = yOffset;
@@ -306,7 +306,7 @@ namespace Client.MirObjects
         /// <param name="startYOffset">起点/终点屏幕像素 Y 偏移（抬到手部）。默认取原始传奇 GameDefine.SKILL_HitTestY。</param>
         public OriginMissile(int effectId, MapObject owner, MapObject target, Point destination,
                              long duration = 500, int flightDuration = 0, int startYOffset = GameDefine.SKILL_HitTestY)
-            : base(null, 0, 1, (int)duration, owner)
+            : base(0, 1, (int)duration, owner)
         {
             Target = target;
             Destination = destination;

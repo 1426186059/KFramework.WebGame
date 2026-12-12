@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using Client.MirScenes;
 namespace Client.MirObjects
 {
@@ -31,7 +31,6 @@ namespace Client.MirObjects
             Name = count > 1 ? $"{itemName} ({count})" : itemName;
             NameColour = KFramework.MonoGame.Color.FromArgb(info.NameColour);
 
-            BodyLibrary = Libraries.FloorItems;
 
             CurrentLocation = (info.Location).ToDrawingPoint();
             MapLocation = (info.Location).ToDrawingPoint();
@@ -39,8 +38,6 @@ namespace Client.MirObjects
 
             // 金币/毒药等图标按堆叠数量变化，走与背包一致的 UserItem.Image 规则。
             DrawFrame = itemConfig == null ? 0 : new UserItem(itemConfig) { Count = (ushort)count }.Image;
-
-            Size = BodyLibrary.GetTrueSize(DrawFrame);
 
             DrawY = CurrentLocation.Y;
 
@@ -50,7 +47,6 @@ namespace Client.MirObjects
             Name = LanguageMgr.Get("GoldAmount", info.Gold);
 
 
-            BodyLibrary = Libraries.FloorItems;
 
             CurrentLocation = (info.Location).ToDrawingPoint();
             MapLocation = (info.Location).ToDrawingPoint();
@@ -67,14 +63,10 @@ namespace Client.MirObjects
             else
                 DrawFrame = 116;
 
-            Size = BodyLibrary.GetTrueSize(DrawFrame);
-
             DrawY = CurrentLocation.Y;
         }
         public override void Draw()
         {
-            if (BodyLibrary != null)
-                BodyLibrary.Draw(DrawFrame, DrawLocation, DrawColour);
         }
 
         public override void Process()

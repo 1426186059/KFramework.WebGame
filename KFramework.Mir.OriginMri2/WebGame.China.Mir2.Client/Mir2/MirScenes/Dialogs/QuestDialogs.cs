@@ -505,7 +505,6 @@ namespace Client.MirScenes.Dialogs
             IconImage = new MirImageControl
             {
                 Index = 0,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 0),
                 Parent = this,
                 Visible = false
@@ -639,7 +638,6 @@ namespace Client.MirScenes.Dialogs
             {
                 if (i != 0 && CurrentLines[i] != TaskTitle && CurrentLines[i] != ProgressTitle && CurrentLines[i] != ReturnTitle && CurrentLines[i]  != TimeLimitTitle) continue;
 
-                Libraries.Prguse.Draw(919, new Point(DisplayLocation.X + 5, DisplayLocation.Y + 5 + (i - TopLine) * 15 + adjust), CommonColor.White);
 
                 adjust += 5;
             }
@@ -1191,21 +1189,7 @@ namespace Client.MirScenes.Dialogs
         {
             if (Item == null) return;
 
-            Size size = Libraries.Items.GetTrueSize((int)Item.Image);
-            Point offSet = new Point((40 - size.Width) / 2, (32 - size.Height) / 2);
-
             CreateDisposeLabel();
-
-            if (Fixed)
-            {
-                Libraries.Prguse.Draw(989, DisplayLocation.X, DisplayLocation.Y - 1);
-            }
-            else if (Selected)
-            {
-                Libraries.Prguse.Draw(979, DisplayLocation.X, DisplayLocation.Y - 5);
-            }
-
-            Libraries.Items.Draw((int)Item.Image, offSet.X + DisplayLocation.X, offSet.Y + DisplayLocation.Y);
         }
 
         protected override void Dispose(bool disposing)
@@ -1285,7 +1269,6 @@ namespace Client.MirScenes.Dialogs
             _expandButton = new MirButton
             {
                 Index = Expanded ? 917 : 918,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(0, 0),
@@ -1414,7 +1397,6 @@ namespace Client.MirScenes.Dialogs
             _selectedImage = new MirImageControl
             {
                 Index = 956,
-                Library = Libraries.Prguse,
                 Location = new Point(-10, 0),
                 Parent = this,
                 Visible = false

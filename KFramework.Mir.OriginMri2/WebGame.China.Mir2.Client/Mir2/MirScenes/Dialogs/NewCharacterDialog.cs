@@ -44,14 +44,12 @@ namespace Client.MirScenes.Dialogs
         public NewCharacterDialog()
         {
             Index = 73;
-            Library = Libraries.Prguse;
             Location = new Point((Settings.ScreenWidth - Size.Width) / 2, (Settings.ScreenHeight - Size.Height) / 2);
             Modal = true;
 
             TitleLabel = new MirImageControl
             {
                 Index = 20,
-                Library = Libraries.Title,
                 Location = new Point(206, 11),
                 Parent = this,
             };
@@ -60,7 +58,6 @@ namespace Client.MirScenes.Dialogs
             {
                 HoverIndex = 281,
                 Index = 280,
-                Library = Libraries.Title,
                 Location = new Point(425, 425),
                 Parent = this,
                 PressedIndex = 282
@@ -72,7 +69,6 @@ namespace Client.MirScenes.Dialogs
                 Enabled = false,
                 HoverIndex = 361,
                 Index = 360,
-                Library = Libraries.Title,
                 Location = new Point(160, 425),
                 Parent = this,
                 PressedIndex = 362,
@@ -96,15 +92,9 @@ namespace Client.MirScenes.Dialogs
                 AnimationCount = 16,
                 AnimationDelay = 250,
                 Index = 20,
-                Library = Libraries.ChrSel,
                 Location = new Point(120, 250),
                 Parent = this,
                 UseOffSet = true,
-            };
-            CharacterDisplay.AfterDraw += (o, e) =>
-            {
-                if (Class == MirClass.Wizard)
-                    Libraries.ChrSel.DrawBlend(CharacterDisplay.Index + 560, CharacterDisplay.DisplayLocationWithoutOffSet, CommonColor.White, true);
             };
 
 
@@ -112,7 +102,6 @@ namespace Client.MirScenes.Dialogs
             {
                 HoverIndex = 2427,
                 Index = 2427,
-                Library = Libraries.Prguse,
                 Location = new Point(323, 296),
                 Parent = this,
                 PressedIndex = 2428,
@@ -129,7 +118,6 @@ namespace Client.MirScenes.Dialogs
             {
                 HoverIndex = 2430,
                 Index = 2429,
-                Library = Libraries.Prguse,
                 Location = new Point(373, 296),
                 Parent = this,
                 PressedIndex = 2431,
@@ -146,7 +134,6 @@ namespace Client.MirScenes.Dialogs
             {
                 HoverIndex = 2433,
                 Index = 2432,
-                Library = Libraries.Prguse,
                 Location = new Point(423, 296),
                 Parent = this,
                 PressedIndex = 2434,
@@ -162,7 +149,6 @@ namespace Client.MirScenes.Dialogs
             {
                 HoverIndex = 2436,
                 Index = 2435,
-                Library = Libraries.Prguse,
                 Location = new Point(473, 296),
                 Parent = this,
                 PressedIndex = 2437,
@@ -178,7 +164,6 @@ namespace Client.MirScenes.Dialogs
             {
                 HoverIndex = 2439,
                 Index = 2438,
-                Library = Libraries.Prguse,
                 Location = new Point(523, 296),
                 Parent = this,
                 PressedIndex = 2440,
@@ -195,7 +180,6 @@ namespace Client.MirScenes.Dialogs
             {
                 HoverIndex = 2421,
                 Index = 2421,
-                Library = Libraries.Prguse,
                 Location = new Point(323, 343),
                 Parent = this,
                 PressedIndex = 2422,
@@ -211,7 +195,6 @@ namespace Client.MirScenes.Dialogs
             {
                 HoverIndex = 2424,
                 Index = 2423,
-                Library = Libraries.Prguse,
                 Location = new Point(373, 343),
                 Parent = this,
                 PressedIndex = 2425,

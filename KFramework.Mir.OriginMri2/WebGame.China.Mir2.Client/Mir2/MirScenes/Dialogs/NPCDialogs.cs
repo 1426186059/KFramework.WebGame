@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -305,7 +305,6 @@ namespace Client.MirScenes.Dialogs
                             Index = 841,
                             HoverIndex = 842,
                             PressedIndex = 843,
-                            Library = Libraries.Title,
                             Sound = SoundList.ButtonA,
                             Text = txt,
                             FontColour = CommonColor.White,
@@ -622,15 +621,6 @@ namespace Client.MirScenes.Dialogs
                             string monsterName = string.IsNullOrEmpty(monsterInfo.GameName) ? monsterInfo.Name : monsterInfo.GameName;
                             title = monsterName;
                             content = GetMonsterInfo(linkName);
-
-                            // Show monster image
-                            if ((ushort)monsterInfo.Image < Libraries.Monsters.Length)
-                            {
-                                _tooltipImage.Library = Libraries.Monsters[(ushort)monsterInfo.Image];
-                                _tooltipImage.Index = 20;
-                                _tooltipImage.Location = new Point(10, 10);
-                                showImage = true;
-                            }
                         }
                         else
                         {
@@ -652,15 +642,6 @@ namespace Client.MirScenes.Dialogs
                         {
                             title = npcInfo.Name;
                             content = GetNPCInfo(linkName);
-
-                            // Show NPC image
-                            if (npcInfo.Image < Libraries.NPCs.Length)
-                            {
-                                _tooltipImage.Library = Libraries.NPCs[npcInfo.Image];
-                                _tooltipImage.Index = 0;
-                                _tooltipImage.Location = new Point(10, 10);
-                                showImage = true;
-                            }
                         }
                         else
                         {
@@ -684,7 +665,6 @@ namespace Client.MirScenes.Dialogs
                             content = GetItemInfo(linkName);
 
                             // Show item image using Items_Tooltip_32bit library for KR style
-                            _tooltipImage.Library = Libraries.Items_Tooltip_32bit;
                             _tooltipImage.Index = (int)item.Image;
                             _tooltipImage.Location = new Point(10, 10);
                             showImage = true;
@@ -706,32 +686,9 @@ namespace Client.MirScenes.Dialogs
             int imageWidth = 0;
             int imageHeight = 0;
 
-            if (showImage && _tooltipImage.Library != null)
-            {
-                // Get actual size from library
-                Size libSize = _tooltipImage.Library.GetSize(_tooltipImage.Index);
-                if (!libSize.IsEmpty)
-                {
-                    imageWidth = libSize.Width;
-                    imageHeight = libSize.Height;
-                    _tooltipImage.Size = new Size(imageWidth, imageHeight);
-                }
-                else
-                {
-                    // Fallback to Items library if Items_Tooltip_32bit image not found
-                    if (_tooltipImage.Library == Libraries.Items_Tooltip_32bit && linkType == "ITEM")
-                    {
-                        Size fallbackSize = Libraries.Items.GetSize(_tooltipImage.Index);
-                        if (!fallbackSize.IsEmpty)
-                        {
-                            _tooltipImage.Library = Libraries.Items;
-                            imageWidth = fallbackSize.Width;
-                            imageHeight = fallbackSize.Height;
-                            _tooltipImage.Size = new Size(imageWidth, imageHeight);
-                        }
-                    }
-                }
-            }
+            // 物品/怪物/NPC 头像原本取自经典 .Lib 图集，图集已彻底移除，
+            // 这里不再展示图片，tooltip 一律按纯文本排版。
+            showImage = false;
 
             // Now set text and position
             _tooltipTitle.Text = title;
@@ -1039,7 +996,6 @@ namespace Client.MirScenes.Dialogs
         public NPCDropDialog()
         {
             Index = 392;
-            Library = Libraries.Prguse;
             Location = new Point(264, 224);
             Sort = true;
 
@@ -1050,7 +1006,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 294,
                 Index = 293,
                 Location = new Point(114, 36),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 295,
                 Sound = SoundList.ButtonA,
@@ -1062,7 +1017,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 291,
                 Index = 290,
                 Location = new Point(114, 62),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 292,
                 Sound = SoundList.ButtonA,
@@ -1081,20 +1035,12 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.DropPanel,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(38, 72),
             };
             ItemCell.Click += (o, e) => ItemCell_Click();
 
             BeforeDraw += NPCDropPanel_BeforeDraw;
-            AfterDraw += NPCDropPanel_AfterDraw;
-        }
-
-        private void NPCDropPanel_AfterDraw(object sender, EventArgs e)
-        {
-            if (Hold)
-                Libraries.Title.Draw(295, 114 + DisplayLocation.X, 36 + DisplayLocation.Y);
         }
 
         private void NPCDropPanel_Click(object sender, EventArgs e)
@@ -1334,7 +1280,6 @@ namespace Client.MirScenes.Dialogs
             HoldButton.Visible = true;
 
             Index = 351;
-            Library = Libraries.Prguse2;
             Location = new Point(264, GameScene.Scene.NPCDialog.Size.Height);
 
             ConfirmButton.HoverIndex = 291;
@@ -1364,7 +1309,6 @@ namespace Client.MirScenes.Dialogs
                     text = LanguageMgr.Get("ItemWillBeDestroyed");
                     HoldButton.Visible = false;
                     Index = 711;
-                    Library = Libraries.Title;
                     Location = new Point(234, 224);
                     ConfirmButton.HoverIndex = 716;
                     ConfirmButton.Index = 715;
@@ -1472,7 +1416,6 @@ namespace Client.MirScenes.Dialogs
         public NPCAwakeDialog()
         {
             Index = 710;
-            Library = Libraries.Title;
             Location = new Point(0, 0);
             Sort = true;
             Movable = true;
@@ -1506,7 +1449,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 713,
                 Index = 712,
                 Location = new Point(115, 391), //new Point(181, 135),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 714,
                 Sound = SoundList.ButtonA,
@@ -1518,7 +1460,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(284, 4),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -1529,7 +1470,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.AwakenItem,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(202, 91),
                 ItemSlot = 0,
@@ -1541,7 +1481,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.AwakenItem,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(31, 316),
                 ItemSlot = 1,
@@ -1553,7 +1492,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.AwakenItem,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(155, 316),
                 ItemSlot = 2,
@@ -1564,7 +1502,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.AwakenItem,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(175, 199),
                 ItemSlot = 3,
@@ -1574,7 +1511,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.AwakenItem,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(230, 199),
                 ItemSlot = 4,
@@ -1584,7 +1520,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.AwakenItem,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(175, 256),
                 ItemSlot = 5,
@@ -1594,7 +1529,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.AwakenItem,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(230, 256),
                 ItemSlot = 6,
@@ -1871,7 +1805,6 @@ namespace Client.MirScenes.Dialogs
         public CraftDialog()
         {
             Index = 1109;
-            Library = Libraries.Prguse;
             Location = new Point(0, 0);
             Sort = true;
             BeforeDraw += CraftDialog_BeforeDraw;
@@ -1919,7 +1852,6 @@ namespace Client.MirScenes.Dialogs
                     {
                         ItemSlot = x,
                         GridType = MirGridType.Craft,
-                        Library = Libraries.Items,
                         Parent = this,
                         Size = new Size(35, 32),
                         Location = new Point(((x - _toolCount) * 40) + 52, 86),
@@ -1933,7 +1865,6 @@ namespace Client.MirScenes.Dialogs
                     {
                         ItemSlot = x,
                         GridType = MirGridType.Craft,
-                        Library = Libraries.Items,
                         Parent = this,
                         Size = new Size(35, 32),
                         Location = new Point((x * 44) + 108, 44),
@@ -1951,7 +1882,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 PressedIndex = 362,
                 Location = new Point(312, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Sound = SoundList.ButtonA,
             };
@@ -1962,7 +1892,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 181,
                 Index = 180,
                 Location = new Point(165, 185),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 182,
                 Sound = SoundList.ButtonA
@@ -1974,7 +1903,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 337,
                 Index = 336,
                 Location = new Point(215, 185),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 338,
                 Sound = SoundList.ButtonA,
@@ -2334,14 +2262,12 @@ namespace Client.MirScenes.Dialogs
         public RefineDialog()
         {
             Index = 1002;
-            Library = Libraries.Prguse;
             Location = new Point(0, 225);
             Sort = true;
 
             MirImageControl TitleLabel = new MirImageControl
             {
                 Index = 18,
-                Library = Libraries.Title,
                 Location = new Point(28, 8),
                 Parent = this
             };
@@ -2357,7 +2283,6 @@ namespace Client.MirScenes.Dialogs
                     {
                         ItemSlot = idx,
                         GridType = MirGridType.Refine,
-                        Library = Libraries.Items,
                         Parent = this,
                         Size = new Size(34, 32),
                         Location = new Point(x * 34 + 12 + x, y * 32 + 37 + y),
@@ -2412,14 +2337,12 @@ namespace Client.MirScenes.Dialogs
         public StorageDialog()
         {
             Index = 586;
-            Library = Libraries.Prguse;
             Location = new Point(0, 0);
             Sort = true;
 
             MirImageControl TitleLabel = new MirImageControl
             {
                 Index = 0,
-                Library = Libraries.Title,
                 Location = new Point(18, 8),
                 Parent = this
             };
@@ -2427,7 +2350,6 @@ namespace Client.MirScenes.Dialogs
             LockedPage = new MirImageControl
             {
                 Index = 2443,
-                Library = Libraries.Prguse,
                 Location = new Point(8, 59),
                 Parent = this,
                 Visible = false
@@ -2438,7 +2360,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 743,
                 Index = 743,
                 Location = new Point(8, 36),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 744,
                 Sound = SoundList.ButtonA,
@@ -2453,7 +2374,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 746,
                 Index = 746,
                 Location = new Point(80, 36),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 746,
                 Sound = SoundList.ButtonA,
@@ -2468,7 +2388,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 483,
                 HoverIndex = 484,
                 PressedIndex = 485,
-                Library = Libraries.Title,
                 Location = new Point(283, 33),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -2495,7 +2414,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 114,
                 Index = 113,
                 Location = new Point(328, 33),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 115,
                 Sound = SoundList.ButtonA,
@@ -2507,7 +2425,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(363, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -2548,7 +2465,6 @@ namespace Client.MirScenes.Dialogs
                     {
                         ItemSlot = idx,
                         GridType = MirGridType.Storage,
-                        Library = Libraries.Items,
                         Parent = this,
                         Location = new Point(x * 36 + 9 + x, y % 8 * 32 + 60 + y % 8),
                     };
@@ -2939,7 +2855,6 @@ namespace Client.MirScenes.Dialogs
                 MirImageControl background = new MirImageControl()
                 {
                     Parent = this,
-                    Library = Libraries.Title,
                     Location = new Point(buttons.Count == 1 ? -1 : 0, Size.Height),
                     Index = count == 1 ? 836 : (i == 0 ? 838 : (i == count - 1 ? 840 : 839)),
                     NotControl = false,
@@ -2954,7 +2869,6 @@ namespace Client.MirScenes.Dialogs
             MirImageControl footer = new MirImageControl()
             {
                 Parent = this,
-                Library = Libraries.Title,
                 Location = new Point(-1, Size.Height),
                 Index = 837,
                 NotControl = false,
@@ -2969,7 +2883,6 @@ namespace Client.MirScenes.Dialogs
                     Index = 197,
                     HoverIndex = 198,
                     PressedIndex = 199,
-                    Library = Libraries.Prguse2,
                     Parent = this,
                     Size = new Size(16, 14),
                     Sound = SoundList.ButtonA,
@@ -2984,7 +2897,6 @@ namespace Client.MirScenes.Dialogs
                 {
                     Index = 207,
                     HoverIndex = 208,
-                    Library = Libraries.Prguse2,
                     PressedIndex = 209,
                     Parent = this,
                     Size = new Size(16, 14),
@@ -3146,23 +3058,6 @@ namespace Client.MirScenes.Dialogs
         protected internal override void DrawControl()
         {
             base.DrawControl();
-
-            if (DrawImage && Library != null)
-            {
-                bool oldGray = DXManager.GrayScale;
-
-                if (GrayScale)
-                {
-                    DXManager.SetGrayscale(true);
-                }
-
-                if (Blending)
-                    Library.DrawBlend(Index + 3, DisplayLocation, CommonColor.White, false, BlendingRate);
-                else
-                    Library.Draw(Index + 3, DisplayLocation, CommonColor.White, false, Opacity);
-
-                if (GrayScale) DXManager.SetGrayscale(oldGray);
-            }
         }
 
         protected override void Dispose(bool disposing)

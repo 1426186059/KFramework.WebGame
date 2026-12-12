@@ -27,7 +27,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = 0,
-                Library = Libraries.Prguse2,
                 UseOffSet = true,
                 Location = new Point(0, 0),
                 Visible = true
@@ -66,7 +65,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = 0,
-                Library = Libraries.Prguse2,
                 UseOffSet = true,
                 Location = new Point(0, 0),
                 Visible = false
@@ -92,7 +90,6 @@ namespace Client.MirScenes.Dialogs
                         Location = new Point((Settings.ScreenWidth / 2) - 38, (Settings.ScreenHeight / 2) - 40);
 
                         _image.Index = 282;
-                        _image.Library = Libraries.Prguse;
                         _image.Visible = true;
 
                         _animation.Loop = true;
@@ -107,7 +104,6 @@ namespace Client.MirScenes.Dialogs
                         Location = new Point((Settings.ScreenWidth / 2) - 90, (Settings.ScreenHeight / 2) - 65);
 
                         _image.Index = 2581;
-                        _image.Library = Libraries.Items;
                         _image.Visible = true;
 
                         _animation.Loop = false;
@@ -135,11 +131,9 @@ namespace Client.MirScenes.Dialogs
                 case 0: //Die
                     {
                         _image.Index = 281 + _result;
-                        _image.Library = Libraries.Prguse;
                         _image.Visible = false;
 
                         _animation.Index = 290;
-                        _animation.Library = Libraries.Prguse;
                         _animation.AnimationCount = 4;
                         _animation.AnimationDelay = 100;
                         _animation.Loop = true;
@@ -153,11 +147,9 @@ namespace Client.MirScenes.Dialogs
                 case 1: //Yut
                     {
                         _image.Index = 2587 + _result;
-                        _image.Library = Libraries.Items;
                         _image.Visible = false;
 
                         _animation.Index = 2581;
-                        _animation.Library = Libraries.Items;
                         _animation.AnimationCount = 6;
                         _animation.AnimationDelay = 100;
                         _animation.Loop = false;

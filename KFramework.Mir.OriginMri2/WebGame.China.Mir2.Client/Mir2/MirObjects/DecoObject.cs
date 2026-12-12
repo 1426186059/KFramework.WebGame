@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using Client.MirScenes;
 namespace Client.MirObjects
 {
@@ -29,7 +29,6 @@ namespace Client.MirObjects
             GameScene.Scene.MapControl.AddObject(this);
             Image = info.Image;
 
-            BodyLibrary = Libraries.Deco;
         }
         public override void Process()
         {
@@ -40,7 +39,6 @@ namespace Client.MirObjects
 
         public override void Draw()
         {
-            BodyLibrary.Draw(Image, DrawLocation, DrawColour, true);
         }
 
         public override bool MouseOver(Point p)

@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using Client.MirSounds;
 
 namespace Client
@@ -56,40 +56,8 @@ namespace Client
             }
         }
 
-        public const string DataPath = @".\Data\",
-                            MapPath = @".\Map\",
-                            SoundPath = @".\MyRes\Sound\",
-                            ExtraDataPath = @".\Data\Extra\",
-                            ShadersPath = @".\Data\Shaders\",
-                            MonsterPath = @".\Data\Monster\",
-                            GatePath = @".\Data\Gate\",
-                            FlagPath = @".\Data\Flag\",
-                            SiegePath = @".\Data\Siege\",
-                            NPCPath = @".\Data\NPC\",
-                            CArmourPath = @".\Data\CArmour\",
-                            CWeaponPath = @".\Data\CWeapon\",
-                            CWeaponEffectPath = @".\Data\CWeaponEffect\",
-                            CHairPath = @".\Data\CHair\",
-                            AArmourPath = @".\Data\AArmour\",
-                            AWeaponPath = @".\Data\AWeapon\",
-                            AHairPath = @".\Data\AHair\",
-                            ARArmourPath = @".\Data\ARArmour\",
-                            ARWeaponPath = @".\Data\ARWeapon\",
-                            ARHairPath = @".\Data\ARHair\",
-                            CHumEffectPath = @".\Data\CHumEffect\",
-                            AHumEffectPath = @".\Data\AHumEffect\",
-                            ARHumEffectPath = @".\Data\ARHumEffect\",
-                            MountPath = @".\Data\Mount\",
-                            FishingPath = @".\Data\Fishing\",
-                            PetsPath = @".\Data\Pet\",
-                            TransformPath = @".\Data\Transform\",
-                            TransformMountsPath = @".\Data\TransformRide2\",
-                            TransformEffectPath = @".\Data\TransformEffect\",
-                            TransformWeaponEffectPath = @".\Data\TransformWeaponEffect\",
-                            MouseCursorPath = @".\Data\Cursors\",
-                            ResourcePath = @".\DirectX\",
-                            UserDataPath = @".\Data\UserData\",
-                            DbLanguageJsonPath = @".\DbLanguage.json";
+        // 经典 .Lib 图集资源目录常量已随图集移除；MapPath 仍用于 MapControl.FileName 的路径标识。
+        public const string MapPath = @".\Map\";
 
         //Logs
         public static bool LogErrors = true;
@@ -176,7 +144,6 @@ namespace Client
             SkillBarTwoRows = true,   // 技能栏是否显示第二列（副键 F1..F8）
             //SkillSet = true,
             Effect = true,
-            LevelEffect = true,
             DropView = true,
             NameView = true,
             HPView = true,
@@ -264,7 +231,6 @@ namespace Client
             SkillBarTwoRows = Reader.ReadBoolean("Game", "SkillBarTwoRows", SkillBarTwoRows);
             //SkillSet = Reader.ReadBoolean("Game", "SkillSet", SkillSet);
             Effect = Reader.ReadBoolean("Game", "Effect", Effect);
-            LevelEffect = Reader.ReadBoolean("Game", "LevelEffect", Effect);
             DropView = Reader.ReadBoolean("Game", "DropView", DropView);
             NameView = Reader.ReadBoolean("Game", "NameView", NameView);
             HPView = Reader.ReadBoolean("Game", "HPMPView", HPView);
@@ -349,7 +315,6 @@ namespace Client
             Reader.Write("Game", "SkillBarTwoRows", SkillBarTwoRows);
             //Reader.Write("Game", "SkillSet", SkillSet);
             Reader.Write("Game", "Effect", Effect);
-            Reader.Write("Game", "LevelEffect", LevelEffect);
             Reader.Write("Game", "DropView", DropView);
             Reader.Write("Game", "NameView", NameView);
             Reader.Write("Game", "HPMPView", HPView);

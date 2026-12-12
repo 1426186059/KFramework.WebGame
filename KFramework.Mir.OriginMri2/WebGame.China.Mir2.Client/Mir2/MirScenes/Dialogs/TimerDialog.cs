@@ -34,7 +34,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 960,
                 AnimationCount = 6,
                 AnimationDelay = 333,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(23, 0),
                 NotControl = true,
@@ -48,7 +47,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = _libraryOffset + 0,
-                Library = Libraries.Prguse2,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(0, 70),
@@ -59,7 +57,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = _libraryOffset + 0,
-                Library = Libraries.Prguse2,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(22, 70),
@@ -70,7 +67,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = _libraryOffset + 10,
-                Library = Libraries.Prguse2,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(44, 70),
@@ -81,7 +77,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = _libraryOffset + 0,
-                Library = Libraries.Prguse2,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(58, 70),
@@ -92,7 +87,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = _libraryOffset + 0,
-                Library = Libraries.Prguse2,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(80, 70),

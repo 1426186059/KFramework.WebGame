@@ -18,7 +18,6 @@ namespace Client.MirScenes.Dialogs
         public MountDialog()
         {
             Index = 167;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
             Location = new Point(10, 30);
@@ -41,7 +40,6 @@ namespace Client.MirScenes.Dialogs
 
             MountButton = new MirButton
             {
-                Library = Libraries.Prguse,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Location = new Point(262, 70)
@@ -58,7 +56,6 @@ namespace Client.MirScenes.Dialogs
             {
                 HoverIndex = 361,
                 Index = 360,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -70,7 +67,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 257,
                 HoverIndex = 258,
                 PressedIndex = 259,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Sound = SoundList.ButtonA,
             };
@@ -82,7 +78,6 @@ namespace Client.MirScenes.Dialogs
                 AnimationCount = 16,
                 AnimationDelay = 100,
                 Index = 0,
-                Library = Libraries.Prguse,
                 Loop = true,
                 Parent = this,
                 NotControl = true,

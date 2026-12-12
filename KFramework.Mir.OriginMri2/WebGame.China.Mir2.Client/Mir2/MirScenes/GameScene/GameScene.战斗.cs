@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -187,32 +187,6 @@ namespace Client.MirScenes
                 location = User.ActionFeed[User.ActionFeed.Count - 1].Location;
             }
 
-            if (User.Buffs.Any(a => a == BuffType.EnergyShield))
-            {
-                for (int j = 0; j < User.Effects.Count; j++)
-                {
-                    BuffEffect effect = null;
-                    effect = User.Effects[j] as BuffEffect;
-
-                    if (effect != null && effect.BuffType == BuffType.EnergyShield)
-                    {
-                        effect.Clear();
-                        effect.Remove();
-
-                        User.Effects.Add(effect = new BuffEffect(Libraries.Magic2, 1890, 6, 600, User, true, BuffType.EnergyShield) { Repeat = false });
-                        SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10 + 1);
-
-                        effect.Complete += (o, e) =>
-                        {
-                            User.Effects.Add(new BuffEffect(Libraries.Magic2, 1900, 2, 800, User, true, BuffType.EnergyShield) { Repeat = true });
-                        };
-
-
-                        break;
-                    }
-                }
-            }
-
             QueuedAction action = new QueuedAction
             {
                 Action = MirAction.Struck,
@@ -315,30 +289,6 @@ namespace Client.MirScenes
                 action.Params.Add(weapon);
                 ob.ActionFeed.Add(action);
 
-                if (ob.Buffs.Any(a => a == BuffType.EnergyShield))
-                {
-                    for (int j = 0; j < ob.Effects.Count; j++)
-                    {
-                        BuffEffect effect = null;
-                        effect = ob.Effects[j] as BuffEffect;
-
-                        if (effect != null && effect.BuffType == BuffType.EnergyShield)
-                        {
-                            effect.Clear();
-                            effect.Remove();
-
-                            ob.Effects.Add(effect = new BuffEffect(Libraries.Magic2, 1890, 6, 600, ob, true, BuffType.EnergyShield) { Repeat = false });
-                            SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10 + 1);
-
-                            effect.Complete += (o, e) =>
-                            {
-                                ob.Effects.Add(new BuffEffect(Libraries.Magic2, 1900, 2, 800, ob, true, BuffType.EnergyShield) { Repeat = true });
-                            };
-
-                            break;
-                        }
-                    }
-                }
             }
         }
 
@@ -565,12 +515,10 @@ namespace Client.MirScenes
                         ob.Dead = true;
                         break;
                     case 1:
-                        MapControl.Effects.Add(new Effect(Libraries.Magic2, 690, 10, 1000, ob.CurrentLocation));
                         ob.Remove();
                         break;
                     case 2:
                         SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10 + 1);
-                        MapControl.Effects.Add(new Effect(Libraries.Magic2, 2600, 10, 1200, ob.CurrentLocation));
                         ob.Remove();
                         break;
                 }

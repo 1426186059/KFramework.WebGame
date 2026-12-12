@@ -450,7 +450,6 @@ namespace Client.MirScenes.Dialogs
                         AnimationCount = 9,
                         AnimationDelay = 150,
                         Index = 410,
-                        Library = Libraries.Prguse,
                         Location = cell.Location,
                         Parent = this,
                         Loop = false,
@@ -507,9 +506,7 @@ namespace Client.MirScenes.Dialogs
                     // Use the same library as you created the icon with (Prguse2)
                     _deleteCursorIcon.Index = 366;
 
-                    _binSize = _deleteCursorIcon.Library != null
-                        ? _deleteCursorIcon.Library.GetSize(366)
-                        : Size.Empty;
+                    _binSize = Size.Empty;
 
                     UpdateDeleteCursorPos();
                 }

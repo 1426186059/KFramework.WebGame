@@ -39,7 +39,6 @@ namespace Client.MirScenes.Dialogs
         public RankingDialog()
         {
             Index = 728;
-            Library = Libraries.Title;
             //Size = new Size(288, 324);
             Movable = true;
             Sort = true;
@@ -50,7 +49,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(300, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -62,7 +60,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 751,
                 PressedIndex = 752,
                 HoverIndex = 753,
-                Library = Libraries.Title,
                 Hint = LanguageMgr.Get("OverallTop20"),
                 Location = new Point(10, 38),
                 Parent = this,
@@ -74,7 +71,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 760,
                 PressedIndex = 761,
                 HoverIndex = 762,
-                Library = Libraries.Title,
                 Hint = LanguageMgr.Get("Top20Taoists"),
                 Location = new Point(40, 38),
                 Parent = this,
@@ -86,7 +82,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 754,
                 PressedIndex = 755,
                 HoverIndex = 756,
-                Library = Libraries.Title,
                 Hint = LanguageMgr.Get("Top20Warriors"),
                 Location = new Point(60, 38),
                 Parent = this,
@@ -98,7 +93,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 763,
                 PressedIndex = 764,
                 HoverIndex = 765,
-                Library = Libraries.Title,
                 Hint = LanguageMgr.Get("Top20Wizards"),
                 Location = new Point(80, 38),
                 Parent = this,
@@ -110,7 +104,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 757,
                 PressedIndex = 758,
                 HoverIndex = 759,
-                Library = Libraries.Title,
                 Hint = LanguageMgr.Get("Top20Assasins"),
                 Location = new Point(100, 38),
                 Parent = this,
@@ -122,7 +115,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 766,
                 PressedIndex = 767,
                 HoverIndex = 768,
-                Library = Libraries.Title,
                 Hint = LanguageMgr.Get("Top20Archers"),
                 Location = new Point(120, 38),
                 Parent = this,
@@ -135,7 +127,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 207,
                 HoverIndex = 208,
                 PressedIndex = 209,
-                Library = Libraries.Prguse2,
                 Location = new Point(299, 386),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -147,7 +138,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 197,
                 HoverIndex = 198,
                 PressedIndex = 199,
-                Library = Libraries.Prguse2,
                 Location = new Point(299, 100),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -162,7 +152,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 206,
                 PressedIndex = 206,
                 Location = new Point(299, PrevButton.Location.Y + 13),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Movable = true,
                 Sound = SoundList.ButtonA,
@@ -182,7 +171,6 @@ namespace Client.MirScenes.Dialogs
                 NextRequestTime = CMain.Now + TimeSpan.FromSeconds(0.5);
             };
 
-            OnlineOnlyButton = new MirCheckBox { Index = 2086, UnTickedIndex = 2086, TickedIndex = 2087, Parent = this, Location = new Point(190, Size.Height - 20), Library = Libraries.Prguse };
             OnlineOnlyButton.LabelText = LanguageMgr.Get("OnlineOnly");
             OnlineOnlyButton.Click += (o, e) =>
             {

@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using Client.MirScenes;
 using Client.MirScenes.Dialogs;
 using Client.MirSounds;
@@ -22,8 +22,6 @@ namespace Client.MirObjects
         public byte Hair;
         public ushort Level;
 
-        public MLibrary WeaponLibrary1, WeaponEffectLibrary1, WeaponLibrary2, HairLibrary, WingLibrary, MountLibrary;
-
         protected int _originModel;
 
         /// <summary>统一动画口径的模型来源（基类 ActionFrameCount / ApplyAtlasFrameInterval 使用）。</summary>
@@ -44,10 +42,7 @@ namespace Client.MirObjects
         // 页游装饰装备层（cm.item[type] 角色精灵）：斗笠/面纱/玉佩/勋章/护盾/护肩/披风/疗伤石。
         protected int _pgDouLi, _pgMianSha, _pgYuPei, _pgXunZhang, _pgHuDun, _pgHuJian, _pgPiFeng, _pgLiaoShang;
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, byte> _loggedBodyFallback = new();
-        public int Armour, Weapon, WeaponEffect, ArmourOffSet, HairOffSet, WeaponOffSet, WingOffset, MountOffset;
-
-        public int DieSound, FlinchSound, AttackSound;
-
+        public int Armour, Weapon, WeaponEffect;
 
         public FrameSet Frames;
         public Frame WingFrame;
@@ -89,7 +84,6 @@ namespace Client.MirObjects
         public OriginEffect ShieldEffect;
 
         public bool ElementalBarrier;
-        public Effect ElementalBarrierEffect;
 
         public byte WingEffect;
         private short StanceDelay = 2500;
@@ -97,7 +91,6 @@ namespace Client.MirObjects
         //ArcherSpells - Elemental system
         public bool ElementalBuff;
         public bool Concentrating;
-        public InterruptionEffect ConcentratingEffect;
         public bool ConcentrateInterrupted;
         public bool HasElements;
         public bool ElementCasted;
@@ -189,10 +182,7 @@ namespace Client.MirObjects
 
             TransformType = (short)(info.TransformType);
 
-            SetLibraries();
-
             if (Dead) ActionFeed.Add(new QueuedAction { Action = MirAction.Dead, Direction = Direction, Location = CurrentLocation });
-            if (info.Extra) Effects.Add(new Effect(Libraries.Magic2, 670, 10, 800, this));
 
             ElementEffect = (int)info.ElementOrbEffect;
             ElementsLevel = (int)info.ElementOrbLvl;
@@ -216,7 +206,6 @@ namespace Client.MirObjects
             Light = info.Light;
             WingEffect = (byte)(info.WingEffect);
 
-            SetLibraries();
             SetEffects();
         }
 
@@ -253,7 +242,6 @@ namespace Client.MirObjects
             if (MountType < 0)
                 GameScene.Scene.MountDialog.Hide();
 
-            SetLibraries();
             SetEffects();
 
             PlayMountSound();
@@ -277,7 +265,6 @@ namespace Client.MirObjects
                 }
 
                 Fishing = p.Fishing;
-                SetLibraries();
             }
 
             if (!HasFishingRod)
@@ -287,346 +274,6 @@ namespace Client.MirObjects
 
             FishingPoint = (p.FishingPoint).ToDrawingPoint();
             FoundFish = p.FoundFish;
-        }
-
-
-        public virtual void SetLibraries()
-        {
-            //fishing broken
-            //10
-            //11
-            //12
-            //13
-
-            //almost all broken
-            //20 - black footballer - 791
-            //21 - red footballer - 791
-            //22 - blue footballer - 791
-            //23 - green footballer - 791
-            //24 - red2 footballer - 791
-
-            bool altAnim = false;
-
-            bool showMount = true;
-            bool showFishing = true;
-
-            if (TransformType > -1)
-            {
-                
-                switch (TransformType)
-                {
-                    case 4:
-                    case 5:
-                    case 7:
-                    case 8:                
-                    case 26:
-                    case 28:
-                    case 29:
-                    case 30:
-                    case 31:
-                    case 32:
-                    case 33:
-                    case 34:
-                    case 35:
-                    case 36:
-                    case 37:
-                    case 38:
-                        showFishing = false;
-                        break;
-                    case 6:
-                    case 9:
-                        showMount = false;
-                        showFishing = false;
-                        break;
-                    default:
-                        break;
-                }
-
-                switch (CurrentAction)
-                {
-                    case MirAction.Standing:
-                    case MirAction.Jump:
-                        Frames.TryGetValue(MirAction.Standing, out Frame);
-                        break;
-                    case MirAction.Walking:
-                    case MirAction.WalkingBow:
-                        Frames.TryGetValue(MirAction.Walking, out Frame);
-                        break;
-                    case MirAction.Running:
-                    case MirAction.RunningBow:
-                        Frames.TryGetValue(MirAction.Running, out Frame);
-                        break;
-                    case MirAction.Attack1:
-                    case MirAction.Attack2:
-                    case MirAction.Attack3:
-                    case MirAction.Attack4:
-                    case MirAction.AttackRange1:
-                    case MirAction.AttackRange2:
-                    case MirAction.AttackRange3:
-                        Frames.TryGetValue(MirAction.Attack1, out Frame);
-                        break;
-                }
-
-                if (MountType > 6 && RidingMount)
-                {
-                    ArmourOffSet = -416;
-                    BodyLibrary = TransformType < Libraries.TransformMounts.Length ? Libraries.TransformMounts[TransformType] : Libraries.TransformMounts[0];
-                }
-                else
-                {
-                    ArmourOffSet = 0;
-                    BodyLibrary = TransformType < Libraries.Transform.Length ? Libraries.Transform[TransformType] : Libraries.Transform[0];
-                }
-
-                HairLibrary = null;
-                WeaponLibrary1 = null;
-                WeaponLibrary2 = null;
-
-                if (TransformType == 19)
-                {
-                    WingEffect = 2;
-                    WingLibrary = WingEffect - 1 < Libraries.TransformEffect.Length ? Libraries.TransformEffect[WingEffect - 1] : null;
-                }
-                else
-                {
-                    WingLibrary = null;
-                }
-
-                HairOffSet = 0;
-                WeaponOffSet = 0;
-                WingOffset = 0;
-                MountOffset = 0;
-
-            }
-            else
-            {
-
-                switch (Class)
-                {
-                    case MirClass.Archer:
-
-                        if (HasClassWeapon)
-                        {
-                            switch (CurrentAction)
-                            {
-                                case MirAction.Walking:
-                                case MirAction.Running:
-                                case MirAction.AttackRange1:
-                                case MirAction.AttackRange2:
-                                    altAnim = true;
-                                    break;
-                            }
-                        }
-
-                        if (CurrentAction == MirAction.Jump) altAnim = true;
-
-
-                        if (altAnim)
-                        {
-                            BodyLibrary = Armour < Libraries.ARArmours.Length ? Libraries.ARArmours[Armour] : Libraries.ARArmours[0];
-                            HairLibrary = Hair < Libraries.ARHair.Length ? Libraries.ARHair[Hair] : null;
-                        }
-                        else
-                        {
-                            BodyLibrary = Armour < Libraries.CArmours.Length ? Libraries.CArmours[Armour] : Libraries.CArmours[0];
-                            HairLibrary = Hair < Libraries.CHair.Length ? Libraries.CHair[Hair] : null;
-                        }
-
-                        if (HasClassWeapon)
-                        {
-                            int Index = Weapon - 200;
-
-                            if (altAnim)
-                                WeaponLibrary2 = Index < Libraries.ARWeaponsS.Length ? Libraries.ARWeaponsS[Index] : null;
-                            else
-                                WeaponLibrary2 = Index < Libraries.ARWeapons.Length ? Libraries.ARWeapons[Index] : null;
-
-                            WeaponLibrary1 = null;
-                        }
-                        else
-                        {
-							if (Weapon >= 0)
-							{
-								WeaponLibrary1 = Weapon < Libraries.CWeapons.Length ? Libraries.CWeapons[Weapon] : null;
-								if (WeaponEffect > 0)
-									WeaponEffectLibrary1 = WeaponEffect < Libraries.CWeaponEffect.Length ? Libraries.CWeaponEffect[WeaponEffect] : null;
-								else
-									WeaponEffectLibrary1 = null;
-
-                                WeaponLibrary2 = null;
-                            }
-							else
-							{
-								WeaponLibrary1 = null;
-								WeaponEffectLibrary1 = null;
-								WeaponLibrary2 = null;
-							}
-						}
-
-                        if (WingEffect > 0 && WingEffect < 100)
-                        {
-                            if (altAnim)
-                                WingLibrary = (WingEffect - 1) < Libraries.ARHumEffect.Length ? Libraries.ARHumEffect[WingEffect - 1] : null;
-                            else
-                                WingLibrary = (WingEffect - 1) < Libraries.CHumEffect.Length ? Libraries.CHumEffect[WingEffect - 1] : null;
-                        }
-
-                        ArmourOffSet = Gender == MirGender.Male ? 0 : altAnim ? 352 : 808;
-                        HairOffSet = Gender == MirGender.Male ? 0 : altAnim ? 352 : 808;
-                        WeaponOffSet = Gender == MirGender.Male ? 0 : altAnim ? 352 : 416;
-                        WingOffset = Gender == MirGender.Male ? 0 : altAnim ? 352 : 840;
-                        MountOffset = 0;
-
-                        break;
-
-
-                    case MirClass.Assassin:
-
-                        if (HasClassWeapon || Weapon < 0)
-                        {
-                            switch (CurrentAction)
-                            {
-                                case MirAction.Standing:
-                                case MirAction.Stance:
-                                case MirAction.Walking:
-                                case MirAction.Running:
-                                case MirAction.Die:
-                                case MirAction.Struck:
-                                case MirAction.Attack1:
-                                case MirAction.Attack2:
-                                case MirAction.Attack3:
-                                case MirAction.Attack4:
-                                case MirAction.Sneek:
-                                case MirAction.Spell:
-                                case MirAction.DashAttack:
-                                    altAnim = true;
-                                    break;
-                            }
-                        }
-
-                        if (altAnim)
-                        {
-                            BodyLibrary = Armour < Libraries.AArmours.Length ? Libraries.AArmours[Armour] : Libraries.AArmours[0];
-                            HairLibrary = Hair < Libraries.AHair.Length ? Libraries.AHair[Hair] : null;
-                        }
-                        else
-                        {
-                            BodyLibrary = Armour < Libraries.CArmours.Length ? Libraries.CArmours[Armour] : Libraries.CArmours[0];
-                            HairLibrary = Hair < Libraries.CHair.Length ? Libraries.CHair[Hair] : null;
-                        }
-
-                        if (HasClassWeapon)
-                        {
-                            int Index = Weapon - 100;
-
-                            WeaponLibrary1 = Index < Libraries.AWeaponsL.Length ? Libraries.AWeaponsR[Index] : null;
-                            WeaponLibrary2 = Index < Libraries.AWeaponsR.Length ? Libraries.AWeaponsL[Index] : null;
-                        }
-                        else
-                        {
-							if (Weapon >= 0)
-							{
-								WeaponLibrary1 = Weapon < Libraries.CWeapons.Length ? Libraries.CWeapons[Weapon] : null;
-								if (WeaponEffect > 0)
-									WeaponEffectLibrary1 = WeaponEffect < Libraries.CWeaponEffect.Length ? Libraries.CWeaponEffect[WeaponEffect] : null;
-								else
-									WeaponEffectLibrary1 = null;
-
-                                WeaponLibrary2 = null;
-                            }
-							else
-							{
-								WeaponLibrary1 = null;
-								WeaponEffectLibrary1 = null;
-								WeaponLibrary2 = null;
-							}
-						}
-
-                        if (WingEffect > 0 && WingEffect < 100)
-                        {
-                            if (altAnim)
-                                WingLibrary = (WingEffect - 1) < Libraries.AHumEffect.Length ? Libraries.AHumEffect[WingEffect - 1] : null;
-                            else
-                                WingLibrary = (WingEffect - 1) < Libraries.CHumEffect.Length ? Libraries.CHumEffect[WingEffect - 1] : null;
-                        }
-
-                        ArmourOffSet = Gender == MirGender.Male ? 0 : altAnim ? 512 : 808;
-                        HairOffSet = Gender == MirGender.Male ? 0 : altAnim ? 512 : 808;
-                        WeaponOffSet = Gender == MirGender.Male ? 0 : altAnim ? 512 : 416;
-                        WingOffset = Gender == MirGender.Male ? 0 : altAnim ? 544 : 840;
-                        MountOffset = 0;
-
-                        break;
-
-
-                    case MirClass.Warrior:
-                    case MirClass.Taoist:
-                    case MirClass.Wizard:
-
-                        BodyLibrary = Armour < Libraries.CArmours.Length ? Libraries.CArmours[Armour] : Libraries.CArmours[0];
-                        HairLibrary = Hair < Libraries.CHair.Length ? Libraries.CHair[Hair] : null;
-
-
-						if (Weapon >= 0)
-						{
-							WeaponLibrary1 = Weapon < Libraries.CWeapons.Length ? Libraries.CWeapons[Weapon] : null;
-							if (WeaponEffect > 0)
-								WeaponEffectLibrary1 = WeaponEffect < Libraries.CWeaponEffect.Length ? Libraries.CWeaponEffect[WeaponEffect] : null;
-							else
-								WeaponEffectLibrary1 = null;
-						}
-						else
-						{
-							WeaponLibrary1 = null;
-							WeaponEffectLibrary1 = null;
-							WeaponLibrary2 = null;
-						}
-
-
-						if (WingEffect > 0 && WingEffect < 100)
-                        {
-                            WingLibrary = (WingEffect - 1) < Libraries.CHumEffect.Length ? Libraries.CHumEffect[WingEffect - 1] : null;
-                        }
-
-                        ArmourOffSet = Gender == MirGender.Male ? 0 : 808;
-                        HairOffSet = Gender == MirGender.Male ? 0 : 808;
-                        WeaponOffSet = Gender == MirGender.Male ? 0 : 416;
-                        WingOffset = Gender == MirGender.Male ? 0 : 840;
-                        MountOffset = 0;
-
-                        break;
-                }
-            }
-
-            //Harvest
-            if (CurrentAction == MirAction.Harvest && TransformType < 0)
-            {
-                WeaponLibrary1 = 1 < Libraries.CWeapons.Length ? Libraries.CWeapons[1] : null;
-            }
-
-            //Mounts
-            if (MountType > -1 && RidingMount && showMount)
-            {
-                MountLibrary = MountType < Libraries.Mounts.Length ? Libraries.Mounts[MountType] : null;
-            }
-            else
-            {
-                MountLibrary = null;
-            }
-
-            //Fishing
-            if (HasFishingRod && showFishing)
-            {
-                if (CurrentAction == MirAction.FishingCast || CurrentAction == MirAction.FishingWait || CurrentAction == MirAction.FishingReel)
-                {
-                    WeaponLibrary1 = 0 < Libraries.Fishing.Length ? Libraries.Fishing[Weapon - 49] : null;
-                    WeaponLibrary2 = null;
-                    WeaponOffSet = -632;
-                }
-            }
-
-            DieSound = Gender == MirGender.Male ? SoundList.MaleDie : SoundList.FemaleDie;
-            FlinchSound = Gender == MirGender.Male ? SoundList.MaleFlinch : SoundList.FemaleFlinch;
         }
 
         /// <summary>
@@ -666,11 +313,6 @@ namespace Client.MirObjects
 
         public virtual void SetEffects()
         {
-            for (int i = Effects.Count - 1; i >= 0; i--)
-            {
-                if (Effects[i] is SpecialEffect) Effects[i].Remove();
-            }
-
             if (RidingMount) return;
 
             if (CurrentEffect == SpellEffect.MagicShieldUp)
@@ -686,102 +328,8 @@ namespace Client.MirObjects
                     Effects.Add(ShieldEffect = CreateMagicShieldEffect(this));
                 }
             }
-
-            if (WingEffect >= 100)
-            {
-                switch(WingEffect)
-                {
-                    case 100: //Oma King Robe effect
-                        Effects.Add(new SpecialEffect(Libraries.Effect, 352, 33, 3600, this, true, false, 0) { Repeat = true });
-                        break;
-						case 101://Black Dragon Armour  Fire effect
-                        Effects.Add(new SpecialEffect(Libraries.CHumEffect[4], 0, 10, 1500, this, true, false, 0u)
-                       {
-                        Repeat = true
-                        });
-                      break;
-                }
-            }
-
-			long delay = 5000;
-
-            if (LevelEffects == LevelEffects.None) return;
-
-            //Effects dependant on flags
-            if (LevelEffects.HasFlag(LevelEffects.BlueDragon))
-            {
-                Effects.Add(new SpecialEffect(Libraries.Effect, 1210, 20, 3200, this, true, true, 1) { Repeat = true });
-                SpecialEffect effect = new SpecialEffect(Libraries.Effect, 1240, 32, 4200, this, true, false, 1) { Repeat = true };
-                effect.SetStart(CMain.Time);
-                Effects.Add(effect);
-            }
-
-            if (LevelEffects.HasFlag(LevelEffects.RedDragon))
-            {
-                Effects.Add(new SpecialEffect(Libraries.Effect, 990, 20, 3200, this, true, true, 1) { Repeat = true });
-                SpecialEffect effect = new SpecialEffect(Libraries.Effect, 1020, 32, 4200, this, true, false, 1) { Repeat = true, Delay = delay };
-                effect.SetStart(CMain.Time + delay);
-                Effects.Add(effect);
-            }
-
-            if (LevelEffects.HasFlag(LevelEffects.Mist))
-            {
-                Effects.Add(new SpecialEffect(Libraries.Effect, 296, 32, 3600, this, true, false, 1) { Repeat = true });
-            }
-
-            if (LevelEffects.HasFlag(LevelEffects.Rebirth1))
-            {
-                Effects.Add(new SpecialEffect(Libraries.Magic3, 6800, 20, 3600, this, true, false, 1) { Repeat = true });
-
-
-            }
-
-            if (LevelEffects.HasFlag(LevelEffects.Rebirth2))
-            {
-                Effects.Add(new SpecialEffect(Libraries.Magic3, 6870, 19, 3600, this, true, true, 1) { Repeat = true });
-                SpecialEffect effect = new SpecialEffect(Libraries.Magic3, 6840, 22, 3600, this, true, false, 1) { Repeat = true, Delay = delay };
-                effect.SetStart(CMain.Time + delay);
-                Effects.Add(effect);
-            }
-
-            if (LevelEffects.HasFlag(LevelEffects.Rebirth3))
-            {
-                Effects.Add(new SpecialEffect(Libraries.Magic3, 6906, 19, 3600, this, true, false, 1) { Repeat = true, Delay = delay });
-                SpecialEffect effect = new SpecialEffect(Libraries.Magic3, 6930, 29, 3600, this, true, true, 1) { Repeat = true };
-
-                Effects.Add(effect);
-            }
-
-            if (LevelEffects.HasFlag(LevelEffects.NewBlue))
-            {
-                Effects.Add(new SpecialEffect(Libraries.Magic3, 7040, 31, 3600, this, true, false, 1) { Repeat = true, Delay = delay });
-                SpecialEffect effect = new SpecialEffect(Libraries.Magic3,7080, 24, 3600, this, true, true, 1) { Repeat = true };
-
-                Effects.Add(effect);
-            }
-
-            if (LevelEffects.HasFlag(LevelEffects.YellowDragon))
-            {
-                Effects.Add(new SpecialEffect(Libraries.Magic3, 7120, 31, 3600, this, true, false, 1) { Repeat = true, Delay = delay });
-                SpecialEffect effect = new SpecialEffect(Libraries.Magic3, 7160, 24, 3600, this, true, true, 1) { Repeat = true };
-
-                Effects.Add(effect);
-            }
-
-            if (LevelEffects.HasFlag(LevelEffects.Phoenix))
-            {
-                Effects.Add(new SpecialEffect(Libraries.Magic3, 6970, 26, 3600, this, true, false, 1) { Repeat = true, Delay = delay });
-                SpecialEffect effect = new SpecialEffect(Libraries.Magic3, 7000, 21, 3600, this, true, true, 1) { Repeat = true };
-
-                Effects.Add(effect);
-            }
         }
 
-        /// <summary>
-        /// 原始传奇数据驱动技能特效：按 5config.skillEffects 播放 CDN 特效，替代 .Lib(Libraries.Magic*) 硬编码帧。
-        /// 拆成起手(PlayOriginCastEffects)/命中飞行(PlayOriginHitEffects)两段，分别在施法动作起始/释放帧调用，
-        /// 保证时序与原始一致。查不到 skillEffects 时返回 false，让调用方回退旧 switch。
-        /// </summary>
         /// <summary>野蛮冲撞当前帧相对起点的像素位移（正向=角色前进方向）。</summary>
         private bool TryGetDashPixelOffset(out Point offset)
         {
@@ -811,8 +359,6 @@ namespace Client.MirObjects
 
         public override void Process()
         {
-            bool update = CMain.Time >= NextMotion || GameScene.CanMove;
-
             if (this == User)
             {
                 if (CMain.Time - GameScene.LastRunTime > 899)
@@ -927,12 +473,6 @@ namespace Client.MirObjects
             {
                 DrawLocation.Offset(User.OffSetMove);
                 DrawLocation.Offset(-OffSetMove.X, -OffSetMove.Y);
-            }
-
-            if (BodyLibrary != null && update)
-            {
-                FinalDrawLocation = DrawLocation.Add(BodyLibrary.GetOffSet(DrawFrame));
-                DisplayRectangle = new Rectangle(DrawLocation, BodyLibrary.GetTrueSize(DrawFrame).ToPoint());
             }
 
             for (int i = 0; i < Effects.Count; i++)

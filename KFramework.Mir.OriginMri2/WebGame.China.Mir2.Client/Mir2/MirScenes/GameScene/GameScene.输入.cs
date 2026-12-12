@@ -450,36 +450,19 @@ namespace Client.MirScenes
 
             base.DrawControl();
 
-            if (PickedUpGold || (SelectedCell != null && SelectedCell.Item != null))
+            if (SelectedCell != null && SelectedCell.Item != null)
             {
-                if (PickedUpGold)
+                // 拖拽预览走 origin 图标（与 MirItemCell.DrawItemIcon 同链路）：
+                // 服务器 S.NewItemInfo 下发的 ItemInfoTable.Image 已是完整 uint，直接用。
+                var item = SelectedCell.Item;
+                int id = (int)item.Info.Image;
+                if (id > 0)
                 {
-                    int image = 116;
-                    Size imgSize = Libraries.Items.GetTrueSize(image);
-                    Point p = CMain.MPoint.Add(-imgSize.Width / 2, -imgSize.Height / 2);
-
-                    if (p.X + imgSize.Width >= DXManager.GDevice.Viewport.Width)
-                        p.X = DXManager.GDevice.Viewport.Width - imgSize.Width;
-
-                    if (p.Y + imgSize.Height >= DXManager.GDevice.Viewport.Height)
-                        p.Y = DXManager.GDevice.Viewport.Height - imgSize.Height;
-
-                    Libraries.Items.Draw(image, p.X, p.Y);
-                }
-                else
-                {
-                    // 拖拽预览走 origin 图标（与 MirItemCell.DrawItemIcon 同链路）：
-                    // 服务器 S.NewItemInfo 下发的 ItemInfoTable.Image 已是完整 uint，直接用。
-                    var item = SelectedCell.Item;
-                    int id = (int)item.Info.Image;
-                    if (id > 0)
-                    {
-                        const int box = 48;
-                        Point p = CMain.MPoint.Add(-box / 2, -box / 2);
-                        Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Item, id,
-                                                        priority: EResLoadPriority.User);
-                        Mir2OriginObjectLibrary.DrawItemIconFit(id, p.X, p.Y, box, box);
-                    }
+                    const int box = 48;
+                    Point p = CMain.MPoint.Add(-box / 2, -box / 2);
+                    Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Item, id,
+                                                    priority: EResLoadPriority.User);
+                    Mir2OriginObjectLibrary.DrawItemIconFit(id, p.X, p.Y, box, box);
                 }
             }
 

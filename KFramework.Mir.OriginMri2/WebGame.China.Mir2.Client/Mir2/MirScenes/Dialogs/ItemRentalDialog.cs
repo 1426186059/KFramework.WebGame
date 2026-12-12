@@ -15,7 +15,6 @@ namespace Client.MirScenes.Dialogs
         public ItemRentalDialog()
         {
             Index = 1;
-            Library = Libraries.Prguse3;
             Movable = true;
             Size = new Size(400, 174);
             Location = new Point((Settings.ScreenWidth - Size.Width) / 2, (Settings.ScreenHeight - Size.Height) / 2);
@@ -26,7 +25,6 @@ namespace Client.MirScenes.Dialogs
             var windowTitle = new MirImageControl
             {
                 Index = 0,
-                Library = Libraries.Prguse3,
                 Location = new Point(22, 8),
                 Parent = this
             };
@@ -39,7 +37,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 2,
                 Location = new Point(8, 32),
                 Size = new Size(72, 23),
-                Library = Libraries.Prguse3,
                 Parent = this,
                 PressedIndex = 2,
                 Sound = SoundList.ButtonA,
@@ -53,7 +50,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 3,
                 Location = new Point(81, 32),
                 Size = new Size(84, 23),
-                Library = Libraries.Prguse3,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Enabled = false
@@ -67,7 +63,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 5,
                 Location = new Point(295, 144),
                 Size = new Size(85, 29),
-                Library = Libraries.Prguse3,
                 Parent = this,
                 PressedIndex = 6,
                 Sound = SoundList.ButtonA,
@@ -84,7 +79,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(375, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,

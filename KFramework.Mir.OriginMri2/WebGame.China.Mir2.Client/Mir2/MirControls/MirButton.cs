@@ -1,4 +1,4 @@
-using Client.MirSounds;
+﻿using Client.MirSounds;
 
 namespace Client.MirControls
 {
@@ -171,7 +171,7 @@ namespace Client.MirControls
 
         // —— 禁用态统一表现 ——
         // 不可点击由 MirControl.OnMouseClick 的 !Enabled 拦截，这里只管视觉置灰：
-        // GrayScale 由 MirImageControl.DrawControl 应用（AtlasFrame / Library 通道）。
+        // GrayScale 由 MirImageControl.DrawControl 应用（图集通道）。
         // 已有专门禁用帧（DisabledIndex / DisabledAtlasFrame）或不想置灰的按钮，把开关设为 false。
         public bool AutoGrayWhenDisabled { get; set; } = true;
         public Color DisabledLabelColour { get; set; } = CommonColor.Gray;

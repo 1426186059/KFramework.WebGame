@@ -277,24 +277,12 @@ namespace Client.MirScenes
 
         private void TeleportIn()
         {
-            User.Effects.Add(new Effect(Libraries.Magic, 260, 10, 500, User));
             SoundManager.PlaySound(SoundList.Teleport);
         }
 
         private void MapEffect(global::Web_Mir2.Shared.Protocol.sc_MapEffect p)
         {
-            switch (p.Effect)
-            {
-                case (int)SpellEffect.Mine:
-                    SoundManager.PlaySound(10091);
-                    Effect HitWall = new Effect(Libraries.Effect, 8 * p.Value, 3, 240, p.Location.ToDrawingPoint()) { Light = 0 };
-                    MapControl.Effects.Add(HitWall);
-                    break;
-                case (int)SpellEffect.Tester:
-                    Effect eff = new Effect(Libraries.Effect, 328, 10, 500, p.Location.ToDrawingPoint()) { Light = 0 };
-                    MapControl.Effects.Add(eff);
-                    break;
-            }
+            // 旧地图特效（凿墙 HitWall / 测试 eff）全部取自 .Lib 图集，图集已移除，这里不再绘制。
         }
 
     }

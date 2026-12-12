@@ -84,7 +84,6 @@ namespace Client.MirScenes.Dialogs
         public TrustMerchantDialog()
         {
             Index = 786;
-            Library = Libraries.Title;
             Sort = true;
             Movable = true;
             Size = new Size(492, 478);
@@ -94,7 +93,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 789,
                 PressedIndex = 788,
-                Library = Libraries.Title,
                 Location = new Point(9, 35),
                 Parent = this,
             };
@@ -113,7 +111,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 791,
                 PressedIndex = 790,
-                Library = Libraries.Title,
                 Location = new Point(104, 35),
                 Parent = this,
                 Visible = true,
@@ -127,7 +124,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 817,
                 PressedIndex = 816,
-                Library = Libraries.Title,
                 Location = new Point(199, 35),
                 Parent = this,
                 Visible = true,
@@ -141,7 +137,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 819,
                 PressedIndex = 818,
-                Library = Libraries.Title,
                 Location = new Point(389, 35),
                 Parent = this,
                 Visible = true,
@@ -157,7 +152,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 PressedIndex = 362,
                 Location = new Point(465, 3),
-                Library = Libraries.Prguse2,
                 Sound = SoundList.ButtonA,
                 Parent = this,
             };
@@ -180,7 +174,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 240,
                 HoverIndex = 241,
                 PressedIndex = 242,
-                Library = Libraries.Prguse2,
                 Location = new Point(251, 419),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -198,7 +191,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 243,
                 HoverIndex = 244,
                 PressedIndex = 245,
-                Library = Libraries.Prguse2,
                 Location = new Point(320, 419),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -232,7 +224,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 197,
                 HoverIndex = 198,
                 PressedIndex = 199,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(108, 60),
@@ -255,7 +246,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 207,
                 HoverIndex = 208,
-                Library = Libraries.Prguse2,
                 PressedIndex = 209,
                 Parent = this,
                 Size = new Size(16, 14),
@@ -279,7 +269,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 205,
                 HoverIndex = 206,
                 PressedIndex = 206,
-                Library = Libraries.Prguse2,
                 Location = new Point(108, 73),
                 Parent = this,
                 Movable = true,
@@ -304,7 +293,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 437,
                 HoverIndex = 438,
                 PressedIndex = 439,
-                Library = Libraries.Prguse,
                 Location = new Point(350, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -323,7 +311,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 663,
                 HoverIndex = 664,
                 PressedIndex = 665,
-                Library = Libraries.Prguse,
                 Location = new Point(320, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -345,7 +332,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 703,
                 HoverIndex = 704,
                 PressedIndex = 705,
-                Library = Libraries.Title,
                 Location = new Point(380, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -437,7 +423,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 700,
                 HoverIndex = 701,
                 PressedIndex = 702,
-                Library = Libraries.Title,
                 Location = new Point(324, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -455,7 +440,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 680,
                 HoverIndex = 681,
                 PressedIndex = 682,
-                Library = Libraries.Title,
                 Location = new Point(300, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -491,7 +475,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 480,
                 HoverIndex = 481,
                 PressedIndex = 482,
-                Library = Libraries.Title,
                 Location = new Point(124, 448),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -530,7 +513,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.TrustMerchant,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(47, 104),
                 ItemSlot = 0,
@@ -555,7 +537,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 700,
                 PressedIndex = 702,
                 HoverIndex = 701,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(39, 188),
                 Parent = this,
@@ -631,7 +612,6 @@ namespace Client.MirScenes.Dialogs
 
             PriceFilterIcon = new MirImageControl
             {
-                Library = Libraries.Prguse2,
                 Index = 926,
                 Location = new Point(TitlePriceLabel.Location.X + TitlePriceLabel.Size.Width - 12, TitlePriceLabel.Location.Y + (TitlePriceLabel.Size.Height - 14) / 2 + 2),
                 Parent = this,
@@ -745,7 +725,6 @@ namespace Client.MirScenes.Dialogs
                     Index = 920,
                     PressedIndex = 921,
                     HoverIndex = 921,
-                    Library = Libraries.Prguse2,
                     Sound = SoundList.ButtonA,
                     Location = new Point(btnx, btny),
                     Parent = this,
@@ -815,7 +794,6 @@ namespace Client.MirScenes.Dialogs
                             Index = 922,
                             PressedIndex = 923,
                             HoverIndex = 923,
-                            Library = Libraries.Prguse2,
                             Sound = SoundList.ButtonA,
                             Location = new Point(btnx, btny),
                             Parent = this,
@@ -1415,7 +1393,6 @@ namespace Client.MirScenes.Dialogs
                 IconImage = new MirImageControl
                 {
                     Index = 0,
-                    Library = Libraries.Prguse,
                     Location = new Point(0, 0),
                     Parent = this,
                 };
@@ -1424,7 +1401,6 @@ namespace Client.MirScenes.Dialogs
                 SelectedImage = new MirImageControl
                 {
                     Index = 545,
-                    Library = Libraries.Prguse,
                     Location = new Point(-5, -3),
                     Parent = this,
                     Visible = false,
@@ -1457,12 +1433,10 @@ namespace Client.MirScenes.Dialogs
                 if (Listing.Item.Count > 0)
                 {
                     IconImage.Index = (int)Listing.Item.Info.Image;
-                    IconImage.Library = Libraries.Items;
                 }
                 else
                 {
                     IconImage.Index = 540;
-                    IconImage.Library = Libraries.Prguse;
                 }
 
                 IconImage.Location = new Point((IconArea.Width - IconImage.Size.Width) / 2, (IconArea.Height - IconImage.Size.Height) / 2);

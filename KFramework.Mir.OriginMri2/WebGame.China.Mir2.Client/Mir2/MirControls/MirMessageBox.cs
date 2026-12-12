@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using WebGame.Mir2.MonoGame.Client;
 
 namespace Client.MirControls
@@ -48,7 +48,7 @@ namespace Client.MirControls
             DrawControlTexture = true;
             Border = false;
             ForeColour = CommonColor.White;
-            DrawImage = false;   // 遮罩只画纯色，不走 Texture / 图集 / Library 分支
+            DrawImage = false;   // 遮罩只画纯色，不走纹理 / 图集分支
 
             // 第二层：居中显示的 PNG 背景（Anchor 保持 None，异步加载完成后的 ApplyAnchor 不会挪动它）。
             _panel = new MirImageControl

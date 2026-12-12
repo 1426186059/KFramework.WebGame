@@ -14,7 +14,6 @@ namespace Client.MirScenes.Dialogs
         public ChatNoticeDialog()
         {
             Index = 1361;
-            Library = Libraries.Prguse;
             Movable = false;
             Sort = false;
             Location = new Point(Settings.ScreenWidth / 2 - Size.Width / 2, Settings.ScreenHeight / 6 - Size.Height / 2);
@@ -49,7 +48,6 @@ namespace Client.MirScenes.Dialogs
             Layout = new MirImageControl
             {
                 Index = 1360,
-                Library = Libraries.Prguse,
                 Location = new Point(0, 0),
                 Parent = this
             };

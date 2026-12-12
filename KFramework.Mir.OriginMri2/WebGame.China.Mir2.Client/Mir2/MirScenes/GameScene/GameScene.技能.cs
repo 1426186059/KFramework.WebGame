@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
@@ -170,10 +170,6 @@ namespace Client.MirScenes
                 }
                 return;
             }
-
-            switch (p.Spell)
-            {
-            }
         }
 
         private void ObjectEffect(global::Web_Mir2.Shared.Protocol.sc_ObjectEffect p)
@@ -185,46 +181,33 @@ namespace Client.MirScenes
                 switch (p.Effect)
                 {
                     case (int)SpellEffect.FurbolgWarriorCritical:
-                        ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FurbolgWarrior], 400, 6, 600, ob));
                         SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         break;
                     case (int)SpellEffect.FatalSword:
-                        ob.Effects.Add(new Effect(Libraries.Magic2, 1940, 4, 400, ob));
                         SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         break;
                     case (int)SpellEffect.StormEscape:
-                        ob.Effects.Add(new Effect(Libraries.Magic3, 610, 10, 600, ob));
                         SoundManager.PlaySound(SoundList.Teleport);
                         break;
                     case (int)SpellEffect.Teleport:
-                        ob.Effects.Add(new Effect(Libraries.Magic, 1600, 10, 600, ob));
                         SoundManager.PlaySound(SoundList.Teleport);
                         break;
                     case (int)SpellEffect.Healing:
                         SoundManager.PlaySound(20000 + (ushort)Spell.治愈术 * 10 + 1);
-                        ob.Effects.Add(new Effect(Libraries.Magic, 370, 10, 800, ob));
                         break;
                     case (int)SpellEffect.RedMoonEvil:
-                        ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.RedMoonEvil], 32, 6, 400, ob) { Blend = false });
                         break;
                     case (int)SpellEffect.TwinDrakeBlade:
-                        ob.Effects.Add(new Effect(Libraries.Magic2, 380, 6, 800, ob));
                         break;
                     case (int)SpellEffect.MPEater:
                         if (MapControl.Objects.TryGetValue(p.EffectType, out var ob2))
-                            ob2.Effects.Add(new Effect(Libraries.Magic2, 2411, 19, 1900, ob2));
 
-                        ob.Effects.Add(new Effect(Libraries.Magic2, 2400, 9, 900, ob));
                         SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
                         break;
                     case (int)SpellEffect.Bleeding:
-                        ob.Effects.Add(new Effect(Libraries.Magic3, 60, 3, 400, ob));
                         break;
                     case (int)SpellEffect.Hemorrhage:
                         SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10);
-                        ob.Effects.Add(new Effect(Libraries.Magic3, 0, 4, 400, ob));
-                        ob.Effects.Add(new Effect(Libraries.Magic3, 28, 6, 600, ob));
-                        ob.Effects.Add(new Effect(Libraries.Magic3, 46, 8, 800, ob));
                         break;
                     case (int)SpellEffect.MagicShieldUp:
                         if (ob.Race != ObjectType.Player)
@@ -257,138 +240,56 @@ namespace Client.MirScenes
                         player.MagicShield = false;
                         break;
                     case (int)SpellEffect.GreatFoxSpirit:
-                        ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.GreatFoxSpirit], 375 + (CMain.Random.Next(3) * 20), 20, 1400, ob));
                         SoundManager.PlaySound(((ushort)Monster.GreatFoxSpirit * 10) + 5);
                         break;
                     case (int)SpellEffect.Entrapment:
-                        ob.Effects.Add(new Effect(Libraries.Magic2, 1010, 10, 1500, ob));
-                        ob.Effects.Add(new Effect(Libraries.Magic2, 1020, 8, 1200, ob));
                         break;
                     case (int)SpellEffect.Critical:
-                        //ob.Effects.Add(new Effect(Libraries.CustomEffects, 0, 12, 60, ob));
                         break;
                     case (int)SpellEffect.Reflect:
-                        ob.Effects.Add(new Effect(Libraries.Effect, 580, 10, 70, ob));
                         break;
                     case (int)SpellEffect.ElementalBarrierUp:
                         if (ob.Race != ObjectType.Player) return;
                         player = (PlayerObject)ob;
-                        if (player.ElementalBarrierEffect != null)
-                        {
-                            player.ElementalBarrierEffect.Clear();
-                            player.ElementalBarrierEffect.Remove();
-                        }
-
                         player.ElementalBarrier = true;
-                        player.Effects.Add(player.ElementalBarrierEffect = new Effect(Libraries.Magic3, 1890, 10, 2000, ob) { Repeat = true });
                         break;
                     case (int)SpellEffect.ElementalBarrierDown:
                         if (ob.Race != ObjectType.Player) return;
                         player = (PlayerObject)ob;
-                        if (player.ElementalBarrierEffect != null)
-                        {
-                            player.ElementalBarrierEffect.Clear();
-                            player.ElementalBarrierEffect.Remove();
-                        }
-                        player.ElementalBarrierEffect = null;
                         player.ElementalBarrier = false;
-                        player.Effects.Add(player.ElementalBarrierEffect = new Effect(Libraries.Magic3, 1910, 7, 1400, ob));
                         SoundManager.PlaySound(20000 + 131 * 10 + 5);
                         break;
                     case (int)SpellEffect.DelayedExplosion:
-                        int effectid = DelayedExplosionEffect.GetOwnerEffectID(ob.ObjectID);
-                        if (effectid < 0)
-                        {
-                            ob.Effects.Add(new DelayedExplosionEffect(Libraries.Magic3, 1590, 8, 1200, ob, true, 0, 0));
-                        }
-                        else if (effectid >= 0)
-                        {
-                            if (DelayedExplosionEffect.effectlist[effectid].stage < p.EffectType)
-                            {
-                                DelayedExplosionEffect.effectlist[effectid].Remove();
-                                ob.Effects.Add(new DelayedExplosionEffect(Libraries.Magic3, 1590 + ((int)p.EffectType * 10), 8, 1200, ob, true, (int)p.EffectType, 0));
-                            }
-                        }
                         break;
                     case (int)SpellEffect.AwakeningSuccess:
-                        {
-                            Effect ef = new Effect(Libraries.Magic3, 900, 16, 1600, ob, CMain.Time + p.DelayTime);
-                            ef.Played += (o, e) => SoundManager.PlaySound(50002);
-                            ef.Complete += (o, e) => MapControl.AwakeningAction = false;
-                            ob.Effects.Add(ef);
-                            ob.Effects.Add(new Effect(Libraries.Magic3, 840, 16, 1600, ob, CMain.Time + p.DelayTime) { Blend = false });
-                        }
+                        // 旧 .Lib 觉醒特效已移除，仅保留动作结束标记。
+                        MapControl.AwakeningAction = false;
                         break;
                     case (int)SpellEffect.AwakeningFail:
-                        {
-                            Effect ef = new Effect(Libraries.Magic3, 920, 9, 900, ob, CMain.Time + p.DelayTime);
-                            ef.Played += (o, e) => SoundManager.PlaySound(50003);
-                            ef.Complete += (o, e) => MapControl.AwakeningAction = false;
-                            ob.Effects.Add(ef);
-                            ob.Effects.Add(new Effect(Libraries.Magic3, 860, 9, 900, ob, CMain.Time + p.DelayTime) { Blend = false });
-                        }
+                        // 旧 .Lib 觉醒特效已移除，仅保留动作结束标记。
+                        MapControl.AwakeningAction = false;
                         break;
                     case (int)SpellEffect.AwakeningHit:
-                        {
-                            Effect ef = new Effect(Libraries.Magic3, 880, 5, 500, ob, CMain.Time + p.DelayTime);
-                            ef.Played += (o, e) => SoundManager.PlaySound(50001);
-                            ob.Effects.Add(ef);
-                            ob.Effects.Add(new Effect(Libraries.Magic3, 820, 5, 500, ob, CMain.Time + p.DelayTime) { Blend = false });
-                        }
                         break;
                     case (int)SpellEffect.AwakeningMiss:
-                        {
-                            Effect ef = new Effect(Libraries.Magic3, 890, 5, 500, ob, CMain.Time + p.DelayTime);
-                            ef.Played += (o, e) => SoundManager.PlaySound(50000);
-                            ob.Effects.Add(ef);
-                            ob.Effects.Add(new Effect(Libraries.Magic3, 830, 5, 500, ob, CMain.Time + p.DelayTime) { Blend = false });
-                        }
                         break;
                     case (int)SpellEffect.TurtleKing:
-                        {
-                            Effect ef = new Effect(Libraries.Monsters[(ushort)Monster.TurtleKing], CMain.Random.Next(2) == 0 ? 922 : 934, 12, 1200, ob);
-                            ef.Played += (o, e) => SoundManager.PlaySound(20000 + (ushort)Spell.地狱火 * 10 + 1);
-                            ob.Effects.Add(ef);
-                        }
                         break;
                     case (int)SpellEffect.Behemoth:
                         {
-                            MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Behemoth], 788, 10, 1500, ob.CurrentLocation));
-                            MapControl.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.Behemoth], 778, 10, 1500, ob.CurrentLocation, 0, true) { Blend = false });
                         }
                         break;
                     case (int)SpellEffect.Stunned:
-                        ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.StoningStatue], 632, 10, 1000, ob)
-                        {
-                            Repeat = p.Time > 0,
-                            RepeatUntil = p.Time > 0 ? CMain.Time + p.Time : 0
-                        });
                         break;
                     case (int)SpellEffect.IcePillar:
-                        ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.IcePillar], 18, 8, 800, ob));
                         break;
                     case (int)SpellEffect.KingGuard:
-                        if (p.EffectType == 0)
-                        {
-                            ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.KingGuard], 753, 10, 1000, ob) { Blend = false });
-                        }
-                        else
-                        {
-                            ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.KingGuard], 763, 10, 1000, ob) { Blend = false });
-                        }
                         break;
                     case (int)SpellEffect.FlamingMutantWeb:
-                        ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.FlamingMutant], 330, 10, 1000, ob)
-                        {
-                            Repeat = p.Time > 0,
-                            RepeatUntil = p.Time > 0 ? CMain.Time + p.Time : 0
-                        });
                         break;
                     case (int)SpellEffect.DeathCrawlerBreath:
-                        ob.Effects.Add(new Effect(Libraries.Monsters[(ushort)Monster.DeathCrawler], 272 + ((int)ob.Direction * 4), 4, 400, ob) { Blend = true });
                         break;
                     case (int)SpellEffect.MoonMist:
-                        ob.Effects.Add(new Effect(Libraries.Magic3, 705, 10, 800, ob));
                         break;
                 }
             }
@@ -514,7 +415,6 @@ namespace Client.MirScenes
         {
             User.SetAction();
             User.Dead = false;
-            User.Effects.Add(new Effect(Libraries.Magic2, 1220, 20, 2000, User));
             SoundManager.PlaySound(SoundList.Revive);
         }
         private void ObjectRevived(global::Web_Mir2.Shared.Protocol.sc_ObjectRevived p)
@@ -523,7 +423,6 @@ namespace Client.MirScenes
             {
                 if (p.Effect)
                 {
-                    ob.Effects.Add(new Effect(Libraries.Magic2, 1220, 20, 2000, ob));
                     SoundManager.PlaySound(SoundList.Revive);
                 }
                 ob.Dead = false;
@@ -651,13 +550,12 @@ namespace Client.MirScenes
                 if (!ob.Buffs.Contains(buff.Type))
                     ob.Buffs.Add(buff.Type);
 
-                // 资源库按需加载：对应特效库缺失/未就绪时（如 Libraries.CHumEffect[5] 越界），
                 // 只跳过该 buff 的特效表现，不能让整个收包流程因 IndexOutOfRange 崩掉。
                 try
                 {
                     ob.AddBuffEffect(buff.Type);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     //KFramework.MonoGame.PrintTool.Log("[Buff] 添加 buff 特效失败（资源缺失）: " + buff.Type + " -> " + ex.Message);
                 }
@@ -948,9 +846,8 @@ namespace Client.MirScenes
                 player.Concentrating = p.Enabled;
                 player.ConcentrateInterrupted = p.Interrupted;
 
-                if (p.Enabled && !p.Interrupted && InterruptionEffect.GetOwnerEffectID(player.ObjectID) < 0)
+                if (p.Enabled && !p.Interrupted)
                 {
-                    player.Effects.Add(new InterruptionEffect(Libraries.Magic3, 1860, 8, 8 * 100, player, true));
                     SoundManager.PlaySound(20000 + 129 * 10);
                 }
             }
@@ -969,43 +866,17 @@ namespace Client.MirScenes
                 {
                     int elementType = (int)p.ElementType;
                     int maxExp = (int)p.ExpLast;
-                    player.Effects.Add(new ElementsEffect(Libraries.Magic3, 1630 + ((elementType - 1) * 10), 10, 10 * 100, player, true, 1 + (elementType - 1), maxExp, User.ObjectID == p.ObjectID && (elementType == 4 || elementType == 3)));
                 }
             }
         }
 
         private void RemoveDelayedExplosion(global::Web_Mir2.Shared.Protocol.sc_RemoveDelayedExplosion p)
         {
-            //if (p.ObjectID == User.ObjectID) return;
-
-            int effectid = DelayedExplosionEffect.GetOwnerEffectID(p.ObjectID);
-            if (effectid >= 0)
-                DelayedExplosionEffect.effectlist[effectid].Remove();
+            // 旧 .Lib 延时爆炸特效已随图集移除，包只用于驱动服务端状态。
         }
         private void SetBindingShot(global::Web_Mir2.Shared.Protocol.sc_SetBindingShot p)
         {
-            if (p.ObjectID == User.ObjectID) return;
-
-            if (MapControl.Objects.TryGetValue(p.ObjectID, out MapObject ob) && ob.Race == ObjectType.Monster)
-            {
-                var NetCast = new TrackableEffect(new Effect(Libraries.MagicC, 0, 8, 700, ob)) { EffectName = "BindingShotDrop" };
-                var NetDropped = new TrackableEffect(new Effect(Libraries.MagicC, 7, 1, 1000, ob) { Repeat = true, RepeatUntil = CMain.Time + (p.Value - 1500) }) { EffectName = "BindingShotDown" };
-                var NetFall = new TrackableEffect(new Effect(Libraries.MagicC, 8, 8, 700, ob)) { EffectName = "BindingShotFall" };
-
-                NetDropped.Complete += (o1, e1) =>
-                {
-                    SoundManager.PlaySound(20000 + 130 * 10 + 6); // sound M130-6
-                    ob.Effects.Add(NetFall);
-                };
-
-                NetCast.Complete += (o, e) =>
-                {
-                    SoundManager.PlaySound(20000 + 130 * 10 + 5); // sound M130-5
-                    ob.Effects.Add(NetDropped);
-                };
-
-                ob.Effects.Add(NetCast);
-            }
+            // 旧 .Lib 蛛网束缚特效（飞行网/落地网）已随图集移除，包只用于驱动服务端状态。
         }
 
 
@@ -1130,7 +1001,6 @@ namespace Client.MirScenes
                 GameScene.DashDebugUntil = CMain.Time + 2000;
             }
 
-            int cost;
             // 214 条技能全部用原始 id：按效果 Spell 路由到已有的被动/开关分支。
             Spell effectSpell = SkillDescriptionHelper.EffectSpellOf(magic);
             if (effectSpell == Spell.无) effectSpell = magic.Spell;

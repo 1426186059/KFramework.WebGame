@@ -21,7 +21,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = 0,
-                Library = Libraries.Prguse2,
                 NotControl = true,
                 UseOffSet = true,
                 Location = new Point(0, 0),

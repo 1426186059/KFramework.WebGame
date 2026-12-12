@@ -13,7 +13,6 @@ namespace Client.MirScenes.Dialogs
         public TradeDialog()
         {
             Index = 389;
-            Library = Libraries.Prguse;
             Movable = true;
             Size = new Size(204, 152);
             Location = new Point((Settings.ScreenWidth / 2) - Size.Width - 10, Settings.ScreenHeight - 350);
@@ -25,7 +24,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 521,
                 Location = new Point(135, 120),
                 Size = new Size(48, 25),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 522,
                 Sound = SoundList.ButtonA,
@@ -41,7 +39,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(Size.Width - 23, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -197,7 +194,6 @@ namespace Client.MirScenes.Dialogs
         public GuestTradeDialog()
         {
             Index = 390;
-            Library = Libraries.Prguse;
             Movable = true;
             Size = new Size(204, 152);
             Location = new Point((Settings.ScreenWidth / 2) + 10, Settings.ScreenHeight - 350);

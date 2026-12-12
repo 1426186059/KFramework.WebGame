@@ -1,4 +1,4 @@
-using Client.MirScenes;
+﻿using Client.MirScenes;
 using Client.MirScenes.Dialogs;
 
 namespace Client.MirObjects
@@ -20,7 +20,6 @@ namespace Client.MirObjects
             RefreshBuffs();
             RefreshGuildBuffs();
 
-            SetLibraries();
             SetEffects();
 
             Stats[Stat.HP] += (Stats[Stat.HP] * Stats[Stat.HPRatePercent]) / 100;
@@ -151,10 +150,6 @@ namespace Client.MirObjects
                     if (!MirSet.Contains((EquipmentSlot)i))
                         MirSet.Add((EquipmentSlot)i);
                 }
-            }
-
-            if (ItemMode.HasFlag(SpecialItemMode.Muscle))
-            {
             }
         }
 

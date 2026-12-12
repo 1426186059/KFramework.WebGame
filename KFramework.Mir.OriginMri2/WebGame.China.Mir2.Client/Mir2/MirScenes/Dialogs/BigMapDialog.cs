@@ -282,7 +282,6 @@ namespace Client.MirScenes.Dialogs
         public MirImageControl[] Players;
         public static Dictionary<string, Point> PlayerLocations = new Dictionary<string, Point>();
 
-        // 大地图远程整图（替代 Libraries.MiniMap 本地库）：按地图 BigMap id 从 CDN 取，缓存到纹理。
         private KFramework.MonoGame.Texture2D _bigMapTexture;
         private int _bigMapLoadedIdx = -1;
 
@@ -430,7 +429,6 @@ namespace Client.MirScenes.Dialogs
             }
 
             MouseMove += UpdateBigMapCoordinates;
-            Size = _bigMapTexture != null ? new Size(_bigMapTexture.Width, _bigMapTexture.Height) : Libraries.MiniMap.GetSize(index);
             Rectangle viewRect = new Rectangle(0, 0, Math.Min(604, Size.Width), Math.Min(442, Size.Height));
 
             viewRect.X = 156 + (604 - viewRect.Width) / 2;

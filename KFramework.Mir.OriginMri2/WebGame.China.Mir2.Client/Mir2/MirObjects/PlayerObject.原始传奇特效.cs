@@ -91,7 +91,7 @@ namespace Client.MirObjects
         /// type=2：JS addSkillBullet 建飞行物，飞抵终点后 flyComplete 触发 type=1 命中；这里用 OriginMissile 实现。
         /// type=1：JS playTargetEffects 用 addEffect(effect, target, targetX, targetY-e, ..., void 0)——
         ///         画在目标坐标、方向固定用 effect.dir（不跟随施法者）；pos 只决定 layer。
-        /// 灵魂火符走旧 switch 里精心调校的 OriginMissile(653/752→654/754)，这里不重复。
+        /// 灵魂火符符纸/火焰时序调校过，这里显式跳过，由施法动作释放帧单独处理。
         /// </summary>
         private bool PlayOriginHitEffects(Spell spell, int level, MapObject target, Point targetPoint)
         {
@@ -100,7 +100,7 @@ namespace Client.MirObjects
                 return false;
             }
 
-            // 灵魂火符走旧 switch 里精心调校的 OriginMissile(653/752→654/754)，不在此重复。
+            // 灵魂火符符纸/火焰时序调校过，由施法动作释放帧单独处理，不在此重复。
             if (spell == Spell.灵魂火符)
             {
                 return false;

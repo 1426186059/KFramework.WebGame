@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Client.MirGraphics;
@@ -19,7 +19,7 @@ namespace Client.MirControls
             {
                 if (_atlasSheet == value) return;
                 _atlasSheet = value;
-                OnLibraryChanged();
+                OnSizeChanged();
             }
         }
 
@@ -31,7 +31,7 @@ namespace Client.MirControls
             {
                 if (_atlasFrame == value) return;
                 _atlasFrame = value;
-                OnLibraryChanged();
+                OnSizeChanged();
             }
         }
 
@@ -155,7 +155,7 @@ namespace Client.MirControls
                 RemoteImageLoaded?.Invoke(this, EventArgs.Empty);
             }
             catch (OperationCanceledException) { }
-            catch (Exception ex)
+            catch (Exception)
             {
                 //KFramework.MonoGame.PrintTool.LogError("[MirImageControl] ImageUrl 加载失败：" + url + " -> " + ex);
             }

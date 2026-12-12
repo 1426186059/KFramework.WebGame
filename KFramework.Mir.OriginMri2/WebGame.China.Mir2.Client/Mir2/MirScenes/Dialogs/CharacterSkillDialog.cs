@@ -827,7 +827,6 @@ namespace Client.MirScenes.Dialogs
             LevelImage = new MirImageControl
             {
                 Index = 516,
-                Library = Libraries.Title,
                 Location = new Point(73, 7),
                 Parent = this,
                 NotControl = true,
@@ -836,7 +835,6 @@ namespace Client.MirScenes.Dialogs
             ExpImage = new MirImageControl
             {
                 Index = 517,
-                Library = Libraries.Title,
                 Location = new Point(73, 19),
                 Parent = this,
                 NotControl = true,
@@ -876,7 +874,6 @@ namespace Client.MirScenes.Dialogs
 
             CoolDown = new MirImageControl
             {
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(36, 0),
                 Opacity = 0.6F,

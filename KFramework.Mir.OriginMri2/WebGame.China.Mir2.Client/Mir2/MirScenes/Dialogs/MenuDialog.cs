@@ -49,7 +49,6 @@ namespace Client.MirScenes.Dialogs
         public InspectDialog()
         {
             Index = 430;
-            Library = Libraries.Prguse;
             Location = new Point(536, 0);
             Movable = true;
             Sort = true;
@@ -58,49 +57,7 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 340,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(8, 70),
-            };
-            CharacterPage.AfterDraw += (o, e) =>
-            {
-                if (Libraries.StateItems == null) return;
-
-                ItemInfoTable RealItem = null;
-
-                if (ArmorCell.Item != null)
-                {
-                    RealItem = Functions.GetRealItem(ArmorCell.Item.Info, Level, Class, GameScene.ItemInfoList);
-                    Libraries.StateItems.Draw((int)RealItem.Image, new Point(DisplayLocation.X + 0, DisplayLocation.Y + -20), CommonColor.White, true, 1F);
-
-                    if (RealItem.Effect > 0)
-                    {
-                        int wingOffset = RealItem.Effect == 1 ? 2 : 4;
-
-                        int genderOffset = MapObject.User.Gender == MirGender.Male ? 0 : 1;
-
-                        Libraries.Prguse2.DrawBlend(1200 + wingOffset + genderOffset, new Point(DisplayLocation.X, DisplayLocation.Y - 20), CommonColor.White, true, 1F);
-                    }
-                }
-
-                if (WeaponCell.Item != null)
-                {
-                    RealItem = Functions.GetRealItem(WeaponCell.Item.Info, Level, Class, GameScene.ItemInfoList);
-                    Libraries.StateItems.Draw((int)RealItem.Image, new Point(DisplayLocation.X, DisplayLocation.Y - 20),
-                    CommonColor.White, true, 1F);
-
-                }
-
-                if (HelmetCell.Item != null)
-                    Libraries.StateItems.Draw((int)HelmetCell.Item.Info.Image, new Point(DisplayLocation.X, DisplayLocation.Y - 20), CommonColor.White, true, 1F);
-                else
-                {
-                    int hair = 441 + Hair + (Class == MirClass.Assassin ? 20 : 0) + (Gender == MirGender.Male ? 0 : 40);
-
-                    int offSetX = Class == MirClass.Assassin ? (Gender == MirGender.Male ? 6 : 4) : 0;
-                    int offSetY = Class == MirClass.Assassin ? (Gender == MirGender.Male ? 25 : 18) : 0;
-
-                    Libraries.Prguse.Draw(hair, new Point(DisplayLocation.X + offSetX, DisplayLocation.Y + offSetY - 20), CommonColor.White, true, 1F);
-                }
             };
 
 
@@ -109,7 +66,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(241, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -123,7 +79,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 432,
                 Index = 431,
                 Location = new Point(55, 357),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 433,
                 Sound = SoundList.ButtonA,
@@ -152,7 +107,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 435,
                 Index = 434,
                 Location = new Point(85, 357),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 436,
                 Sound = SoundList.ButtonA,
@@ -168,7 +122,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 438,
                 Index = 437,
                 Location = new Point(115, 357),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 439,
                 Sound = SoundList.ButtonA,
@@ -181,7 +134,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 524,
                 Index = 523,
                 Location = new Point(145, 357),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 525,
                 Sound = SoundList.ButtonA,
@@ -195,7 +147,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 855,
                 PressedIndex = 856,
                 Location = new Point(175, 357),
-                Library = Libraries.Title,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Hint = LanguageMgr.Get("Observe"),
@@ -233,7 +184,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 604,
                 Location = new Point(17, 17),
-                Library = Libraries.Prguse,
                 Parent = this,
                 Sound = SoundList.None
             };
@@ -250,7 +200,6 @@ namespace Client.MirScenes.Dialogs
             ClassImage = new MirImageControl
             {
                 Index = 100,
-                Library = Libraries.Prguse,
                 Location = new Point(15, 33),
                 Parent = this,
                 NotControl = true,
@@ -441,7 +390,6 @@ namespace Client.MirScenes.Dialogs
         public OptionDialog()
         {
             Index = 411;
-            Library = Libraries.Title;
             Movable = true;
             Sort = true;
 
@@ -453,7 +401,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 360,
                 HoverIndex = 361,
-                Library = Libraries.Prguse2,
                 Location = new Point(Size.Width - 26, 5),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -463,7 +410,6 @@ namespace Client.MirScenes.Dialogs
 
             SkillBarOn = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(159, 93),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -474,7 +420,6 @@ namespace Client.MirScenes.Dialogs
 
             SkillBarOff = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(201, 93),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -485,7 +430,6 @@ namespace Client.MirScenes.Dialogs
 
             EffectOn = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(159, 118),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -496,7 +440,6 @@ namespace Client.MirScenes.Dialogs
 
             EffectOff = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(201, 118),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -507,7 +450,6 @@ namespace Client.MirScenes.Dialogs
 
             DropViewOn = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(159, 143),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -518,7 +460,6 @@ namespace Client.MirScenes.Dialogs
 
             DropViewOff = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(201, 143),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -529,7 +470,6 @@ namespace Client.MirScenes.Dialogs
 
             NameViewOn = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(159, 168),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -540,7 +480,6 @@ namespace Client.MirScenes.Dialogs
 
             NameViewOff = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(201, 168),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -551,7 +490,6 @@ namespace Client.MirScenes.Dialogs
 
             HPViewOn = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(159, 193),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -566,7 +504,6 @@ namespace Client.MirScenes.Dialogs
 
             HPViewOff = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(201, 193),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -582,19 +519,16 @@ namespace Client.MirScenes.Dialogs
             SoundBar = new MirImageControl
             {
                 Index = 468,
-                Library = Libraries.Prguse2,
                 Location = new Point(159, 225),
                 Parent = this,
                 DrawImage = false,
             };
             SoundBar.MouseDown += SoundBar_MouseMove;
             SoundBar.MouseMove += SoundBar_MouseMove;
-            SoundBar.BeforeDraw += SoundBar_BeforeDraw;
 
             VolumeBar = new MirImageControl
             {
                 Index = 20,
-                Library = Libraries.Prguse,
                 Location = new Point(155, 218),
                 Parent = this,
                 NotControl = true,
@@ -603,19 +537,16 @@ namespace Client.MirScenes.Dialogs
             MusicSoundBar = new MirImageControl
             {
                 Index = 468,
-                Library = Libraries.Prguse2,
                 Location = new Point(159, 251),
                 Parent = this,
                 DrawImage = false
             };
             MusicSoundBar.MouseDown += MusicSoundBar_MouseMove;
             MusicSoundBar.MouseMove += MusicSoundBar_MouseMove;
-            MusicSoundBar.BeforeDraw += MusicSoundBar_BeforeDraw;
 
             MusicVolumeBar = new MirImageControl
             {
                 Index = 20,
-                Library = Libraries.Prguse,
                 Location = new Point(155, 244),
                 Parent = this,
                 NotControl = true,
@@ -623,7 +554,6 @@ namespace Client.MirScenes.Dialogs
 
             NewMoveOn = new MirButton
             {
-                Library = Libraries.Title,
                 Location = new Point(159, 296),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -638,7 +568,6 @@ namespace Client.MirScenes.Dialogs
 
             NewMoveOff = new MirButton
             {
-                Library = Libraries.Title,
                 Location = new Point(201, 296),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -653,7 +582,6 @@ namespace Client.MirScenes.Dialogs
 
             ObserveOn = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(159, 271),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -664,7 +592,6 @@ namespace Client.MirScenes.Dialogs
 
             ObserveOff = new MirButton
             {
-                Library = Libraries.Prguse2,
                 Location = new Point(201, 271),
                 Parent = this,
                 Sound = SoundList.ButtonA,
@@ -702,45 +629,7 @@ namespace Client.MirScenes.Dialogs
             VolumeBar.Location = percent > 0 ? new Point(159 + (int)((SoundBar.Size.Width - 2) * percent), 218) : new Point(159, 218);
         }
 
-        private void SoundBar_BeforeDraw(object sender, EventArgs e)
-        {
-            if (SoundBar.Library == null) return;
-
-            double percent = Settings.Volume / 100D;
-
-            SoundBar.Hint = $"{Settings.Volume}%";
-
-            if (percent > 1) percent = 1;
-            if (percent > 0)
-            {
-                Rectangle section = new Rectangle(0, 0, (int)((SoundBar.Size.Width - 2) * percent), SoundBar.Size.Height);
-
-                SoundBar.Library.Draw(SoundBar.Index, section, SoundBar.DisplayLocation, CommonColor.White, false);
-                VolumeBar.Location = new Point(159 + section.Width, 218);
-            }
-            else
-                VolumeBar.Location = new Point(159, 218);
-        }
-
-        private void MusicSoundBar_BeforeDraw(object sender, EventArgs e)
-        {
-            if (MusicSoundBar.Library == null) return;
-
-            double percent = Settings.MusicVolume / 100D;
-
-            MusicSoundBar.Hint = $"{Settings.MusicVolume}%";
-
-            if (percent > 1) percent = 1;
-            if (percent > 0)
-            {
-                Rectangle section = new Rectangle(0, 0, (int)((MusicSoundBar.Size.Width - 2) * percent), MusicSoundBar.Size.Height);
-
-                MusicSoundBar.Library.Draw(MusicSoundBar.Index, section, MusicSoundBar.DisplayLocation, CommonColor.White, false);
-                MusicVolumeBar.Location = new Point(159 + section.Width, 244);
-            }
-            else
-                MusicVolumeBar.Location = new Point(159, 244);
-        }
+        // 音量条只保留拖动交互与数值，旧 .Lib 槽位图已随图集移除。
 
         private void MusicSoundBar_MouseMove(object sender, MouseEventArgs e)
         {
@@ -863,7 +752,6 @@ namespace Client.MirScenes.Dialogs
         {
             Index = 567;
             Parent = GameScene.Scene;
-            Library = Libraries.Title;
             Location = new Point(Settings.ScreenWidth - Size.Width, GameScene.Scene.MainDialog.Location.Y - this.Size.Height + 15);
             Sort = true;
             Visible = false;
@@ -874,7 +762,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 634,
                 Index = 633,
                 Parent = this,
-                Library = Libraries.Title,
                 Location = new Point(3, 12),
                 PressedIndex = 635,
                 Hint = LanguageMgr.Get("ExitKey", CMain.InputKeys.GetKey(KeybindOptions.Exit))
@@ -886,7 +773,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 637,
                 Index = 636,
                 Parent = this,
-                Library = Libraries.Title,
                 Location = new Point(3, 31),
                 PressedIndex = 638,
                 Hint = LanguageMgr.Get("LogOutKey", CMain.InputKeys.GetKey(KeybindOptions.Logout))
@@ -900,7 +786,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1971,
                 PressedIndex = 1972,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 50),
                 Hint = LanguageMgr.Get("HelpKey", CMain.InputKeys.GetKey(KeybindOptions.Help))
             };
@@ -917,7 +802,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1974,
                 PressedIndex = 1975,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 69),
                 Visible = true,
                 Hint = LanguageMgr.Get("KeyboardKeybind", CMain.InputKeys.GetKey(KeybindOptions.Keybind))
@@ -935,7 +819,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 2001,
                 PressedIndex = 2002,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 88),
                 Hint = LanguageMgr.Get("RankingKey", CMain.InputKeys.GetKey(KeybindOptions.Ranking))
                 //Visible = false
@@ -953,7 +836,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 2001,
                 PressedIndex = 2002,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 107),
                 Visible = false
             };
@@ -968,7 +850,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 432,
                 PressedIndex = 433,
                 Parent = this,
-                Library = Libraries.Prguse2,
                 Location = new Point(3, 126),
                 Hint = LanguageMgr.Get("CreaturesKey", CMain.InputKeys.GetKey(KeybindOptions.Creature))
             };
@@ -984,7 +865,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1977,
                 PressedIndex = 1978,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 145),
                 Hint = LanguageMgr.Get("MountKey", CMain.InputKeys.GetKey(KeybindOptions.MountWindow))
             };
@@ -1001,7 +881,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1980,
                 PressedIndex = 1981,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 164),
                 Hint = LanguageMgr.Get("FishingKey", CMain.InputKeys.GetKey(KeybindOptions.Fishing))
             };
@@ -1018,7 +897,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1983,
                 PressedIndex = 1984,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 183),
                 Visible = true,
                 Hint = LanguageMgr.Get("FriendsKey", CMain.InputKeys.GetKey(KeybindOptions.Friends))
@@ -1036,7 +914,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1986,
                 PressedIndex = 1987,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 202),
                 Visible = true,
                 Hint = LanguageMgr.Get("MentorKey", CMain.InputKeys.GetKey(KeybindOptions.Mentor))
@@ -1055,7 +932,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1989,
                 PressedIndex = 1990,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 221),
                 Visible = true,
                 Hint = string.Format(   LanguageMgr.Get("RelationshipKey"), CMain.InputKeys.GetKey(KeybindOptions.Relationship))
@@ -1073,7 +949,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1992,
                 PressedIndex = 1993,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 240),
                 Hint = LanguageMgr.Get("GroupsKey", CMain.InputKeys.GetKey(KeybindOptions.Group))
             };
@@ -1090,7 +965,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1995,
                 PressedIndex = 1996,
                 Parent = this,
-                Library = Libraries.Prguse,
                 Location = new Point(3, 259),
                 Hint = LanguageMgr.Get("GuildKey", CMain.InputKeys.GetKey(KeybindOptions.Guilds))
             };

@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirNetwork;
 using Client.MirSounds;
 using System.Text.RegularExpressions;
@@ -51,7 +51,6 @@ namespace Client.MirScenes.Dialogs
 
         public ChatDialog()
         {
-            //Library = Libraries.Prguse;
             //Location = new Point(GameScene.Scene.MainDialog.Location.X + 230, Settings.ScreenHeight - 97);
             PixelDetect = true;
 
@@ -176,7 +175,6 @@ namespace Client.MirScenes.Dialogs
             mChatChannel.Items = ChatChannelList;
             mChatChannel.MinimumOption = 0;
             mChatChannel.SelectedIndex = 0; // 默认显示第一个频道(综合)
-            mChatChannel.DropDownButton.Library = null;
             mChatChannel.DropDownButton.Index = 0;
             mChatChannel.DropDownButton.AtlasNameKey = "y_homeUI-sheet";
             mChatChannel.DropDownButton.AtlasFrame = "btn_liaotian_11";
@@ -254,9 +252,6 @@ namespace Client.MirScenes.Dialogs
 
             if (!string.IsNullOrEmpty(msg))
             {
-                if (msg.ToUpper() == "@LEVELEFFECT")
-                    Settings.LevelEffect = !Settings.LevelEffect;
-
                 if (msg.ToUpper() == "@TARGETDEAD")
                     Settings.TargetDead = !Settings.TargetDead;
 

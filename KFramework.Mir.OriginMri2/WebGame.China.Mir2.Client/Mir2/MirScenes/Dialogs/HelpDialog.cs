@@ -18,7 +18,6 @@ namespace Client.MirScenes.Dialogs
         public HelpDialog()
         {
             Index = 920;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
 
@@ -27,7 +26,6 @@ namespace Client.MirScenes.Dialogs
             MirImageControl TitleLabel = new MirImageControl
             {
                 Index = 57,
-                Library = Libraries.Title,
                 Location = new Point(18, 9),
                 Parent = this
             };
@@ -37,7 +35,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 240,
                 HoverIndex = 241,
                 PressedIndex = 242,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Size = new Size(16, 16),
                 Location = new Point(210, 485),
@@ -57,7 +54,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 243,
                 HoverIndex = 244,
                 PressedIndex = 245,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Size = new Size(16, 16),
                 Location = new Point(310, 485),
@@ -88,7 +84,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(509, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -393,7 +388,6 @@ namespace Client.MirScenes.Dialogs
         {
             if (ImageID < 0) return;
 
-            Libraries.Help.Draw(ImageID, new Point(DisplayLocation.X, DisplayLocation.Y + 40), CommonColor.White, false);
         }
     }
 }

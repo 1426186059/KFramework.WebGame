@@ -23,7 +23,6 @@ namespace Client.MirControls
             Movable = false;
 
             Index = 238;
-            Library = Libraries.Prguse;
 
             Location = new Point((Settings.ScreenWidth - Size.Width) / 2, (Settings.ScreenHeight - Size.Height) / 2);
 
@@ -41,7 +40,6 @@ namespace Client.MirControls
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(180, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -54,13 +52,11 @@ namespace Client.MirControls
                 Size = new Size(38, 34),
                 Parent = this,
             };
-            ItemImage.AfterDraw += (o, e) => DrawItem();
 
             OKButton = new MirButton
             {
                 HoverIndex = 201,
                 Index = 200,
-                Library = Libraries.Title,
                 Location = new Point(23, 76),
                 Parent = this,
                 PressedIndex = 202,
@@ -71,7 +67,6 @@ namespace Client.MirControls
             {
                 HoverIndex = 204,
                 Index = 203,
-                Library = Libraries.Title,
                 Location = new Point(110, 76),
                 Parent = this,
                 PressedIndex = 205,
@@ -102,7 +97,6 @@ namespace Client.MirControls
             Movable = false;
 
             Index = 238;
-            Library = Libraries.Prguse;
 
             Location = new Point((800 - Size.Width) / 2, (600 - Size.Height) / 2);
 
@@ -132,7 +126,6 @@ namespace Client.MirControls
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(180, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -145,13 +138,11 @@ namespace Client.MirControls
                 Size = new Size(38, 34),
                 Parent = this,
             };
-            ItemImage.AfterDraw += (o, e) => DrawItem();
 
             OKButton = new MirButton
             {
                 HoverIndex = 201,
                 Index = 200,
-                Library = Libraries.Title,
                 Location = new Point(23, 76),
                 Parent = this,
                 PressedIndex = 202,
@@ -162,7 +153,6 @@ namespace Client.MirControls
             {
                 HoverIndex = 204,
                 Index = 203,
-                Library = Libraries.Title,
                 Location = new Point(110, 76),
                 Parent = this,
                 PressedIndex = 205,
@@ -218,18 +208,6 @@ namespace Client.MirControls
                     CancelButton.InvokeMouseClick(EventArgs.Empty);
                 e.Handled = true;
             }
-        }
-
-        void DrawItem()
-        {
-            int x = ItemImage.DisplayLocation.X, y = ItemImage.DisplayLocation.Y;
-
-            Size s = Libraries.Items.GetTrueSize(ImageIndex);
-
-            x += (ItemImage.Size.Width - s.Width) / 2;
-            y += (ItemImage.Size.Height - s.Height) / 2;
-
-            Libraries.Items.Draw(ImageIndex, x, y);
         }
 
         public override void Show()

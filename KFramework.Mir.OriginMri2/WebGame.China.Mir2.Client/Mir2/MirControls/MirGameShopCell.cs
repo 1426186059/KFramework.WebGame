@@ -22,7 +22,6 @@ namespace Client.MirControls
         {
             Size = new Size(125, 146);
             Index = 750;
-            Library = Libraries.Title;
             MouseLeave += (o, e) =>
             {
                 GameScene.Scene.DisposeItemLabel();
@@ -98,7 +97,6 @@ namespace Client.MirControls
                 HoverIndex = 779,
                 PressedIndex = 780,
                 Location = new Point(42, 122),
-                Library = Libraries.Title,
                 Parent = this,
                 Sound = SoundList.ButtonA,
             };
@@ -113,7 +111,6 @@ namespace Client.MirControls
                 HoverIndex = 782,
                 PressedIndex = 783,
                 Location = new Point(8, 122),
-                Library = Libraries.Title,
                 Parent = this,
                 Sound = SoundList.ButtonA,
                 Visible = false,
@@ -137,7 +134,6 @@ namespace Client.MirControls
                 Index = 243,
                 HoverIndex = 244,
                 PressedIndex = 245,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(97, 56),
                 Sound = SoundList.ButtonA,
@@ -157,7 +153,6 @@ namespace Client.MirControls
                 Index = 240,
                 HoverIndex = 241,
                 PressedIndex = 242,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(55, 56),
                 Sound = SoundList.ButtonA,
@@ -290,11 +285,7 @@ namespace Client.MirControls
 
             UpdateText();
 
-            Size size = Libraries.Items.GetTrueSize((int)Item.Info.Image);
-            Point offSet = new Point((32 - size.Width) / 2, (32 - size.Height) / 2);
-
-            Libraries.Items.Draw((int)Item.Info.Image, offSet.X + DisplayLocation.X + 12, offSet.Y + DisplayLocation.Y + 40);
-            ItemDisplayArea = new Rectangle(new Point(offSet.X + DisplayLocation.X + 12, offSet.Y + DisplayLocation.Y + 40), size.ToPoint());
+            ItemDisplayArea = new Rectangle(new Point(DisplayLocation.X + 12, DisplayLocation.Y + 40), new Point(32, 32));
         }
 
         protected override void Dispose(bool disposing)
@@ -323,7 +314,6 @@ namespace Client.MirControls
         public GameShopViewer()
         {
             Index = 785;// 314;
-            Library = Libraries.Title;// Libraries.Prguse2;
             Location = new Point(405, 108);
             BeforeDraw += GameShopViewer_BeforeDraw;
             //Click += (o, e) =>
@@ -336,7 +326,6 @@ namespace Client.MirControls
                 HoverIndex = 362,
                 Index = 361,
                 Location = new Point(230, 8),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 363,
                 Sound = SoundList.ButtonA,
@@ -353,7 +342,6 @@ namespace Client.MirControls
                 AnimationCount = 6,
                 AnimationDelay = 150,
                 Index = 0,
-                Library = Libraries.Prguse,
                 Loop = true,
                 Parent = this,
                 UseOffSet = true,
@@ -366,7 +354,6 @@ namespace Client.MirControls
                 AnimationCount = 6,
                 AnimationDelay = 150,
                 Index = 0,
-                Library = Libraries.Prguse,
                 Loop = true,
                 Parent = this,
                 UseOffSet = true,
@@ -379,7 +366,6 @@ namespace Client.MirControls
                 AnimationCount = 8,
                 AnimationDelay = 150,
                 Index = 0,
-                Library = Libraries.Prguse,
                 Loop = true,
                 Parent = this,
                 UseOffSet = true,
@@ -393,7 +379,6 @@ namespace Client.MirControls
                 AnimationCount = 6,
                 AnimationDelay = 150,
                 Index = 0,
-                Library = Libraries.Prguse,
                 Loop = true,
                 Parent = this,
                 UseOffSet = true,
@@ -405,7 +390,6 @@ namespace Client.MirControls
                 Index = 243,
                 HoverIndex = 244,
                 PressedIndex = 245,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(160, 282),
                 Sound = SoundList.ButtonA,
@@ -423,7 +407,6 @@ namespace Client.MirControls
                 Index = 240,
                 HoverIndex = 241,
                 PressedIndex = 242,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(81, 282),
                 Sound = SoundList.ButtonA,
@@ -456,11 +439,6 @@ namespace Client.MirControls
         {
             WeaponImage.Visible = false;
             WeaponImage2.Visible = false;
-            if (GameScene.User.Equipment[(int)EquipmentSlot.Armour] != null)
-                PreviewImage.Library = Libraries.CArmours[GameScene.User.Equipment[(int)EquipmentSlot.Armour].Info.Shape];
-            else
-                PreviewImage.Library = Libraries.CArmours[0];
-
             if (GameScene.User.Gender == MirGender.Male)
                 PreviewImage.Index = 448 + (8 * (Direction - 1));
             else
@@ -469,7 +447,6 @@ namespace Client.MirControls
             PreviewImage.AnimationCount = 8;
             
 
-            MountImage.Library = Libraries.Mounts[ViewerItem.Info.Shape];
             MountImage.Index = 32 + (8 * (Direction - 1));
 
             PreviewImage.Animated = true;
@@ -481,11 +458,6 @@ namespace Client.MirControls
         private void DrawWeapon()
         {
             MountImage.Visible = false;
-
-            if (GameScene.User.Equipment[(int)EquipmentSlot.Armour] != null)
-                PreviewImage.Library = Libraries.CArmours[GameScene.User.Equipment[(int)EquipmentSlot.Armour].Info.Shape];
-            else
-                PreviewImage.Library = Libraries.CArmours[0];
 
             if (GameScene.User.Gender == MirGender.Male)
                 PreviewImage.Index = 32 + (6 * (Direction - 1));
@@ -503,8 +475,6 @@ namespace Client.MirControls
 
             if (ViewerItem.Info.Shape >= 100 && ViewerItem.Info.Shape <= 199)
             {
-                WeaponImage.Library = Libraries.AWeaponsR[ViewerItem.Info.Shape - 100];
-                WeaponImage2.Library = Libraries.AWeaponsL[ViewerItem.Info.Shape - 100];
                 WeaponImage2.Visible = true;
                 WeaponImage2.Index = 32 + (6 * (Direction - 1));
 
@@ -534,7 +504,6 @@ namespace Client.MirControls
             }
             if (ViewerItem.Info.Shape >= 200)
             {
-                WeaponImage.Library = Libraries.ARWeapons[ViewerItem.Info.Shape - 200];
                 if (Direction >= 6 && Direction <= 8)
                 {
                     PreviewImage.BringToFront();
@@ -543,7 +512,6 @@ namespace Client.MirControls
                     
             }
             
-            if (ViewerItem.Info.Shape < 100) WeaponImage.Library = Libraries.CWeapons[ViewerItem.Info.Shape];
 
 
             WeaponImage.Index = 32 + (6 * (Direction - 1));
@@ -567,7 +535,6 @@ namespace Client.MirControls
             else
                 PreviewImage.Index = 840 + (6 * (Direction - 1));
 
-            PreviewImage.Library = Libraries.CArmours[ViewerItem.Info.Shape];
             PreviewImage.AnimationCount = 6;
             PreviewImage.Animated = true;
             
@@ -581,7 +548,6 @@ namespace Client.MirControls
 
             PreviewImage.Index = 32 + (6 * (Direction - 1));
 
-            PreviewImage.Library = Libraries.Transform[ViewerItem.Info.Shape];
             PreviewImage.AnimationCount = 6;
             PreviewImage.Animated = true;
 

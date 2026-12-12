@@ -18,7 +18,6 @@ namespace Client.MirScenes.Dialogs
         public MentorDialog()
         {
             Index = 170;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -27,7 +26,6 @@ namespace Client.MirScenes.Dialogs
             TitleLabel = new MirImageControl
             {
                 Index = 51,
-                Library = Libraries.Title,
                 Location = new Point(18, 8),
                 Parent = this
             };
@@ -39,7 +37,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(219, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -51,7 +48,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 115,
                 Index = 114,
                 Location = new Point(30, 178),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 116,
                 Sound = SoundList.ButtonA,
@@ -80,7 +76,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 214,
                 Index = 213,
                 Location = new Point(60, 178),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 215,
                 Sound = SoundList.ButtonA,
@@ -112,7 +107,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 217,
                 Index = 216,
                 Location = new Point(135, 178),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 218,
                 Sound = SoundList.ButtonA,

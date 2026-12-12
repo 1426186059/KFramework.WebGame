@@ -1,9 +1,9 @@
-using WebGame.Mir2.MonoGame.Client;
+﻿using WebGame.Mir2.MonoGame.Client;
 
 namespace Client.MirControls
 {
     /// <summary>
-    /// 图集帧动画控件：帧来源是图集帧名列表（而不是 MLibrary 索引或独立纹理）。
+    /// 图集帧动画控件：帧来源是图集帧名列表（而不是旧的 .Lib 索引或独立纹理）。
     /// 计时 / 循环 / 淡入 / AfterAnimation 全部由 MirAnimatedBase 提供，这里只负责「当前帧取哪张图」。
     /// </summary>
     public class MirAnimatedAtlasControl : MirAnimatedBase

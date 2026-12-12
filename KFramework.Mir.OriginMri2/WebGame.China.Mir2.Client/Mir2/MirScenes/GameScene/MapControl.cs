@@ -251,9 +251,7 @@ public sealed partial class MapControl : MirControl
         // 鼠标点击地面的落点特效暂时关闭（保留方法签名与调用点，需要时恢复下面逻辑即可）。
         //if (M2CellInfo == null) return;
         //if (target.X < 0 || target.Y < 0 || target.X >= Width || target.Y >= Height) return;
-        //if (Libraries.Magic3 == null) return;
         //var offset = MouseLocation.Subtract(ToMouseLocation(target));
-        //Effects.Add(new Effect(Libraries.Magic3, 500, 10, 600, target) { DrawOffset = offset.Subtract(8, 15) });
     }
 
     public PathFinder PathFinder;
@@ -329,7 +327,6 @@ public sealed partial class MapControl : MirControl
     public int Index;
 
     // 原始传奇 zipmap 真实瓦片渲染：从 CDN 的 assets/resource/zipmap/{MapImg}/{index}.jpg 拼图，
-    // 取代旧的 .map 瓦片索引(Libraries.MapLibs)渲染。
     public int MapImg;
     public int PixelWidth, PixelHeight;
     public int TileCols, TileRows;
@@ -665,7 +662,6 @@ public sealed partial class MapControl : MirControl
         var savedRenderTransform = DXManager.RenderTransform;
         DXManager.RenderTransform = null;
 
-        DrawBackground();
 
         if (FloorValid && DXManager.FloorTexture != null)
         {
@@ -875,28 +871,6 @@ public sealed partial class MapControl : MirControl
     private bool _tileGridLogged;         // 瓦片请求规模是否已打过日志
     private DateTime _floorWaitStart;     // 地板开始等待瓦片的时刻
     private int _floorWaitFrames;         // 地板重烘焙帧数
-    private void DrawBackground()
-    {
-        string cleanFilename = FileName.Replace(Settings.MapPath, "");
-
-        if (cleanFilename.StartsWith("ID1") || cleanFilename.StartsWith("ID2"))
-        {
-            Libraries.Background.Draw(10, 0, 0); //mountains
-        }
-        else if (cleanFilename.StartsWith("ID3_013"))
-        {
-            Libraries.Background.Draw(22, 0, 0); //desert
-        }
-        else if (cleanFilename.StartsWith("ID3_015"))
-        {
-            Libraries.Background.Draw(23, 0, 0); //greatwall
-        }
-        else if (cleanFilename.StartsWith("ID3_023") || cleanFilename.StartsWith("ID3_025"))
-        {
-            Libraries.Background.Draw(21, 0, 0); //village entrance
-        }
-    }
-
     private void DrawObjects()
     {
         if (Settings.Effect)
@@ -935,7 +909,6 @@ public sealed partial class MapControl : MirControl
             if (y <= 0) continue;
             if (y >= Height) break;
             // 原始传奇地图整体由 CDN zipmap 瓦片拼出（见 DrawFloor），已包含地面/中层/前层/动画，
-            // 不再用 Libraries.MapLibs 逐层叠加绘制。这里只画随格子挂的动态对象（角色/NPC/怪物/物品等）。
             for (int x = User.Movement.X - ViewRangeX; x <= User.Movement.X + ViewRangeX; x++)
             {
                 if (x < 0) continue;

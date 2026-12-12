@@ -158,7 +158,6 @@ namespace Client.MirObjects
 
         public bool Blend = true;
 
-        public MLibrary BodyLibrary;
         public Color DrawColour = CommonColor.White, NameColour = CommonColor.White, LightColour = CommonColor.White;
         public MirLabel NameLabel, GuildLabel;
         public int DrawFrame, DrawWingFrame;

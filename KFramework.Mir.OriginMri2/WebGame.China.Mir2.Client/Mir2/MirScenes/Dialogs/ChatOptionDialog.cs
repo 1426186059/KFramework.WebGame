@@ -17,7 +17,6 @@ namespace Client.MirScenes.Dialogs
         public ChatOptionDialog()
         {
             Index = 466;
-            Library = Libraries.Title;
             Size = new Size(224, 180);
             Movable = true;
             Sort = true;
@@ -30,7 +29,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 463,
                 PressedIndex = 462,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(8, 8)
             };
@@ -41,7 +39,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 464,
                 PressedIndex = 465,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(78, 8)
             };
@@ -52,7 +49,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(198, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -63,7 +59,6 @@ namespace Client.MirScenes.Dialogs
             AllButton = new MirButton
             {
                 Index = 2087,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(74, 47),
                 Sound = SoundList.ButtonA,
@@ -74,7 +69,6 @@ namespace Client.MirScenes.Dialogs
             GeneralButton = new MirButton
             {
                 Index = 2071,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(40, 69),
                 Sound = SoundList.ButtonA
@@ -88,7 +82,6 @@ namespace Client.MirScenes.Dialogs
             WhisperButton = new MirButton
             {
                 Index = 2075,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(40, 92),
                 Sound = SoundList.ButtonA
@@ -102,7 +95,6 @@ namespace Client.MirScenes.Dialogs
             ShoutButton = new MirButton
             {
                 Index = 2073,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(40, 115),
                 Sound = SoundList.ButtonA
@@ -116,7 +108,6 @@ namespace Client.MirScenes.Dialogs
             SystemButton = new MirButton
             {
                 Index = 2085,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(40, 138),
                 Sound = SoundList.ButtonA
@@ -130,7 +121,6 @@ namespace Client.MirScenes.Dialogs
             GroupButton = new MirButton
             {
                 Index = 2081,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(135, 115),
                 Sound = SoundList.ButtonA
@@ -144,7 +134,6 @@ namespace Client.MirScenes.Dialogs
             GuildButton = new MirButton
             {
                 Index = 2083,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(135, 138),
                 Sound = SoundList.ButtonA
@@ -164,7 +153,6 @@ namespace Client.MirScenes.Dialogs
                 PressedIndex = 470,
                 Location = new Point(45, 90),
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Visible = false
             };
@@ -181,7 +169,6 @@ namespace Client.MirScenes.Dialogs
                 PressedIndex = 473,
                 Location = new Point(115, 90),
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Visible = false
             };

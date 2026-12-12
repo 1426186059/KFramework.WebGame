@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirScenes;
@@ -2172,7 +2172,7 @@ namespace Client.MirControls
 
         // 物品图标统一走 Mir2OriginObjectLibrary：ItemInfoTable.Image 是原始传奇 1config.item 的 col19
         // 图标号，对应 assets/resource/icon/tool/{图标号}.png（col19 有 46% 超过 ushort，必须用 uint）。
-        // 注意：这里绝不能依赖 Library != null —— 背包 / 角色装备格子并没有配置 .Lib 图库，
+        // 注意：图标绘制不要再加任何“图库是否就绪”的前置判断 —— 经典 .Lib 图库已彻底移除，
         // 旧代码把整段绘制包在 if (Library != null) 里，导致背包里一个图标都画不出来。
         private bool DrawOriginItem(uint iconId, Point drawAt, Size boxSize, KFramework.MonoGame.Color colour)
         {
@@ -2184,7 +2184,7 @@ namespace Client.MirControls
                                                            boxSize.Width, boxSize.Height, colour);
         }
 
-        /// <summary>origin 图标优先；尚未就绪 / CDN 404 时才回落旧 .Lib 图集（需格子配置了 Library）。</summary>
+        /// <summary>物品图标统一走 origin 图集（经典 .Lib 图集已彻底移除，没有回落路径）。</summary>
         private void DrawItemIcon(UserItem item, bool dim)
         {
             if (item?.Info == null) return;
@@ -2192,15 +2192,7 @@ namespace Client.MirControls
             // 服务器通过 S.NewItemInfo 下发的 ItemInfoTable.Image 已是完整 uint（协议两端 Image 对齐 uint），
             // 直接用即可，无需本地表补全。
             uint iconId = item.Info.Image;
-            if (DrawOriginItem(iconId, DisplayLocation, Size, originColour))
-                return;
-
-            if (Library == null) return;
-            ushort image = item.Image;
-            Size imgSize = Library.GetTrueSize(image);
-            Point offSet = new Point((Size.Width - imgSize.Width) / 2, (Size.Height - imgSize.Height) / 2);
-            Library.Draw(image, DisplayLocation.Add(offSet), dim ? CommonColor.DimGray : ForeColour,
-                         UseOffSet, dim ? 0.8F : 1F);
+            DrawOriginItem(iconId, DisplayLocation, Size, originColour);
         }
 
         protected internal override void DrawControl()
@@ -2212,13 +2204,7 @@ namespace Client.MirControls
             {
                 CreateDisposeLabel();
 
-                if (GridType == MirGridType.Craft && Libraries.Prguse != null)
-                    Libraries.Prguse.Draw(1121, DisplayLocation.Add(new Point(-2, -1)), CommonColor.White, UseOffSet, 0.8F);
-
                 DrawItemIcon(Item, false);
-
-                if (Item.SealedInfo != null && Item.SealedInfo.ExpiryDate > CMain.Now && Libraries.StateItems != null)
-                    Libraries.StateItems.Draw(3590, DisplayLocation.Add(new Point(2, 2)), CommonColor.White, UseOffSet, 1F);
             }
             else if (Item != null && (GameScene.SelectedCell == this || Locked))
             {
@@ -2228,9 +2214,6 @@ namespace Client.MirControls
             else if (ShadowItem != null)
             {
                 CreateDisposeLabel();
-
-                if (GridType == MirGridType.Craft && Libraries.Prguse != null)
-                    Libraries.Prguse.Draw(1121, DisplayLocation.Add(new Point(-2, -1)), CommonColor.White, UseOffSet, 0.8F);
 
                 DrawItemIcon(ShadowItem, true);
             }

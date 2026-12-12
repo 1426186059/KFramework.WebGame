@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirScenes;
@@ -98,8 +98,6 @@ namespace Client.MirObjects
                 if (Frame == null) return;
 
                 ApplyAtlasFrameInterval();
-
-                SetLibraries();
             }
             else
             {
@@ -347,15 +345,11 @@ namespace Client.MirObjects
                     Frames.TryGetValue(MirAction.Sneek, out Frame);
                 }
 
-                SetLibraries();
-
                 FrameIndex = 0;
                 EffectFrameIndex = 0;
                 Spell = Spell.无;
                 SpellLevel = 0;
                 //NextMagic = null;
-
-                ClientMagic magic;
 
                 if (Frame == null) return;
 
@@ -670,348 +664,27 @@ namespace Client.MirObjects
                             SecondaryTargetIDs = (List<uint>)action.Params[5];
                         }
 
-                        // 原始传奇数据驱动起手特效优先：有 skillEffects 配置的技能走 CDN 特效，
-                        // 跳过下面全部 Libraries.Magic* 旧帧（旧 Lib 已移除，雷电术等旧帧看不到）。
-                        if (PlayOriginCastEffects(Spell, SpellLevel))
+                        // 原始传奇数据驱动起手特效：特效/音效全部按 5config.skillEffects 播放（见 PlayOriginCastEffects）。
+                        // 仅保留原分支里与特效无关的副作用：逐日剑法/流星火雨的持姿时间、十步一杀的动画提速。
+                        // 与原实现一致——配置已覆盖该技能时这些副作用原本也不会执行。
+                        if (!PlayOriginCastEffects(Spell, SpellLevel))
                         {
+                            switch (Spell)
+                            {
+                                case Spell.逐日剑法:
+                                    SlashingBurstTime = CMain.Time + 2000;
+                                    break;
+                                case Spell.十步一杀:
+                                    int attackDelay = (User.AttackSpeed - 120) <= 300 ? 300 : (User.AttackSpeed - 120);
+                                    float attackRate = (float)(attackDelay / 300F * 10F);
+                                    FrameInterval = FrameInterval * (int)attackRate / 20;
+                                    EffectFrameInterval = EffectFrameInterval * (int)attackRate / 20;
+                                    break;
+                                case Spell.流星火雨:
+                                    BlizzardStopTime = CMain.Time + 3000;
+                                    break;
+                            }
                         }
-                        else
-                        switch (Spell)
-                        {
-
-                            case Spell.火球术: // 火球术
-                                Effects.Add(new Effect(Libraries.Magic, 0, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.治愈术: // 治愈术
-                                Effects.Add(new Effect(Libraries.Magic, 200, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.抗拒火环: // 抗拒火环
-                                Effects.Add(new Effect(Libraries.Magic, 900, 6, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-
-
-
-                            case Spell.施毒术: // 施毒术
-                                Effects.Add(new Effect(Libraries.Magic, 600, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.大火球: // 大火球
-                                Effects.Add(new Effect(Libraries.Magic, 400, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.地狱火: // 地狱火
-                                Effects.Add(new Effect(Libraries.Magic, 920, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.雷电术: // 雷电术
-                                Effects.Add(new Effect(Libraries.Magic2, 20, 3, 300, this));
-                                break;
-
-
-
-                            case Spell.灵魂火符: // 灵魂火符
-                                // 起手帧静默：原始传奇 5config.skillEffects[1304101] 只有 type=2 子弹带 sound=20025，
-                                // 起手/命中帧都无独立音效。该音效统一在下方符纸飞出帧播放，避免同一技能响两遍。
-                                break;
-
-
-
-                            case Spell.召唤骷髅: // 召唤骷髅
-                                // 特效/音效一律由 5config.skillEffects[13051xx] 驱动（见上方 PlayOriginCastEffects），
-                                // 此处不再硬编码 effect 655 / sound 200171。
-                                break;
-
-
-                            case Spell.瞬间移动: // 瞬间移动
-                                Effects.Add(new Effect(Libraries.Magic, 1590, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-
-
-
-                            case Spell.隐身术: // 隐身术
-                                Effects.Add(new Effect(Libraries.Magic, 1520, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-
-
-
-
-
-
-
-                            case Spell.爆裂火焰: // 爆裂火焰
-                                Effects.Add(new Effect(Libraries.Magic, 1650, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.火墙: // 火墙
-                                Effects.Add(new Effect(Libraries.Magic, 1620, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-
-
-
-
-
-
-                            case Spell.困魔咒_13111: // 困魔咒
-                                Effects.Add(new Effect(Libraries.Magic, 1380, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.气功波: // 气功波
-                                Effects.Add(new Effect(Libraries.Magic2, 190, 6, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.赤龙斩: // 爆炎斩
-                                Effects.Add(new Effect(Libraries.Magic2, 2320, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + 97 * 10);
-                                break;
-
-
-
-                            case Spell.灭天火: // 灭天火
-                                Effects.Add(new Effect(Libraries.Magic2, 130, 6, Frame.Count * FrameInterval, this));
-                                break;
-
-
-
-                            case Spell.召唤神兽: // 召唤神兽
-                                // 特效/音效一律由 5config.skillEffects[13131xx] 驱动（见上方 PlayOriginCastEffects），
-                                // 此处不再硬编码 effect 652/759/765/771 与 sound 20031。
-                                break;
-
-
-
-
-
-
-                            case Spell.寒冰掌: // 寒冰掌
-                                Effects.Add(new Effect(Libraries.Magic2, 400, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + 41 * 10);
-                                break;
-
-
-
-
-
-
-                            case Spell.狂雷紫电: // 狂雷紫电
-                                MapControl.Effects.Add(new Effect(Libraries.Magic2, 910, 23, 1800, CurrentLocation));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.玄冰刃: // 陷阱
-                                Effects.Add(new Effect(Libraries.Magic2, 2340, 11, 11 * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + 98 * 10);
-                                break;
-
-
-
-
-
-
-
-
-
-
-
-
-
-                            case Spell.噬魂毒: // 毒剑
-                                Effects.Add(new Effect(Libraries.Magic2, 2490 + ((int)Direction * 10), 10, Frame.Count * FrameInterval + 500, this));
-                                SoundManager.PlaySound(20000 + 99 * 10);
-                                break;
-
-
-
-
-
-
-                            case Spell.地狱雷光: // 地狱雷光
-                                MapControl.Effects.Add(new Effect(Libraries.Magic, 1680, 10, Frame.Count * FrameInterval, CurrentLocation));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.群体治愈术: // 群体治愈术
-                                Effects.Add(new Effect(Libraries.Magic, 1790, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.冰咆哮: // 冰咆哮
-                                Effects.Add(new Effect(Libraries.Magic, 3840, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.魔法盾: // 魔法盾
-                                Effects.Add(new Effect(Libraries.Magic, 3880, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-
-
-
-
-
-
-
-
-
-                            case Spell.心灵启示: // 心灵启示
-                                Effects.Add(new Effect(Libraries.Magic, 3960, 20, 1200, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.护体神盾: // 护体神盾
-                                Effects.Add(new Effect(Libraries.Magic2, 1520, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.无极真气: // 无极真气
-                                Effects.Add(new Effect(Libraries.Magic2, 1510, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-
-                            case Spell.噬血术: // 噬血术
-                                Effects.Add(new Effect(Libraries.Magic2, 1040, 7, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-                            case Spell.狮子吼: // 狮子吼
-
-
-
-
-
-
-
-
-
-
-
-
-                            case Spell.逐日剑法: // 逐日剑法
-                                MapControl.Effects.Add(new Effect(Libraries.Magic2, 1700 + (int)Direction * 10, 9, 9 * FrameInterval, CurrentLocation, CMain.Time + 300));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                SlashingBurstTime = CMain.Time + 2000;
-                                break;
-
-
-
-
-
-
-
-
-
-                            case Spell.十步一杀: // 十步一杀
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10 + (Gender == MirGender.Male ? 0 : 1));
-                                int attackDelay = (User.AttackSpeed - 120) <= 300 ? 300 : (User.AttackSpeed - 120);
-
-                                float attackRate = (float)(attackDelay / 300F * 10F);
-                                FrameInterval = FrameInterval * (int)attackRate / 20;
-                                EffectFrameInterval = EffectFrameInterval * (int)attackRate / 20;
-                                break;
-
-
-                            case Spell.分身术: // 分身术
-                                Effects.Add(new Effect(Libraries.Magic2, 650, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-
-
-
-                            case Spell.流星火雨: // 流星火雨
-                                Effects.Add(new Effect(Libraries.Magic2, 1590, 10, Frame.Count * FrameInterval, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                BlizzardStopTime = CMain.Time + 3000;
-                                break;
-
-
-
-
-
-
-                            case Spell.开天斩: // 开天斩
-                                Effects.Add(new Effect(Libraries.Magic2, 2230 + ((int)Direction * 10), 8, 800, this));
-                                SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                break;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                        }
-
 
                         break;
                     case MirAction.Dead:
@@ -1031,28 +704,6 @@ namespace Client.MirObjects
 
             NextMotion = CMain.Time + FrameInterval;
             NextMotion2 = CMain.Time + EffectFrameInterval;
-
-            if (ElementalBarrier)
-            {
-                switch (CurrentAction)
-                {
-                    case MirAction.Struck:
-                    case MirAction.MountStruck:
-                        if (ElementalBarrierEffect != null)
-                        {
-                            ElementalBarrierEffect.Clear();
-                            ElementalBarrierEffect.Remove();
-                        }
-
-                        Effects.Add(ElementalBarrierEffect = new Effect(Libraries.Magic3, 1910, 5, 600, this));
-                        ElementalBarrierEffect.Complete += (o, e) => Effects.Add(ElementalBarrierEffect = new Effect(Libraries.Magic3, 1890, 16, 3200, this) { Repeat = true });
-                        break;
-                    default:
-                        if (ElementalBarrierEffect == null)
-                            Effects.Add(ElementalBarrierEffect = new Effect(Libraries.Magic3, 1890, 16, 3200, this) { Repeat = true });
-                        break;
-                }
-            }
 
             if (MagicShield && ShieldEffect == null)
             {
@@ -1252,35 +903,16 @@ namespace Client.MirObjects
                             switch (FrameIndex)
                             {
                                 case 1:
-                                    switch (CurrentAction)
+                                    // 钓鱼按钮状态在帧 1 更新；旧 .Lib 水面/上钩特效与经典索引音效已随资源体系移除。
+                                    if (CurrentAction == MirAction.FishingWait)
                                     {
-                                        case MirAction.FishingCast:
-                                            SoundManager.PlaySound(SoundList.FishingThrow);
-                                            ((MirAnimatedButton)GameScene.Scene.FishingStatusDialog.FishButton).Visible = false;
-                                            break;
-                                        case MirAction.FishingReel:
-                                            SoundManager.PlaySound(SoundList.FishingPull);
-                                            break;
-                                        case MirAction.FishingWait:
-                                            if (FoundFish)
-                                            {
-                                                MapControl.Effects.Add(new Effect(Libraries.Effect, 671, 6, 720, FishingPoint) { Light = 0 });
-                                                MapControl.Effects.Add(new Effect(Libraries.Effect, 665, 6, 720, FishingPoint) { Light = 0 });
-
-                                                SoundManager.PlaySound(SoundList.Fishing);
-                                                Effects.Add(new Effect(Libraries.Prguse, 1350, 2, 720, this) { Light = 0, Blend = false });
-
-                                                ((MirAnimatedButton)GameScene.Scene.FishingStatusDialog.FishButton).Visible = true;
-                                            }
-                                            else
-                                            {
-                                                MapControl.Effects.Add(new Effect(Libraries.Effect, 650, 6, 720, FishingPoint) { Light = 0 });
-                                                MapControl.Effects.Add(new Effect(Libraries.Effect, 640, 6, 720, FishingPoint) { Light = 0 });
-                                                ((MirAnimatedButton)GameScene.Scene.FishingStatusDialog.FishButton).Visible = false;
-                                            }
-
-                                            ((MirAnimatedButton)GameScene.Scene.FishingStatusDialog.FishButton).AnimationCount = FoundFish ? 10 : 1;
-                                            break;
+                                        MirAnimatedButton fishButton = (MirAnimatedButton)GameScene.Scene.FishingStatusDialog.FishButton;
+                                        fishButton.Visible = FoundFish;
+                                        fishButton.AnimationCount = FoundFish ? 10 : 1;
+                                    }
+                                    else if (CurrentAction == MirAction.FishingCast)
+                                    {
+                                        ((MirAnimatedButton)GameScene.Scene.FishingStatusDialog.FishButton).Visible = false;
                                     }
                                     break;
                             }
@@ -1338,29 +970,6 @@ namespace Client.MirObjects
                         else
                         {
                             if (FrameIndex == 1) PlayAttackSound();
-                            Missile missile;
-                            switch (FrameIndex)
-                            {
-                                case 6:
-                                    switch (Spell)
-                                    {
-                                    }
-
-                                    break;
-                                case 5:
-                                    missile = CreateProjectile(1030, Libraries.Magic3, true, 5, 30, 5);
-                                    StanceTime = CMain.Time + StanceDelay;
-                                    SoundManager.PlaySound(20000 + 121 * 10);
-                                    if (missile.Target != null)
-                                    {
-                                        missile.Complete += (o, e) =>
-                                        {
-                                            SoundManager.PlaySound(20000 + 121 * 10 + 2);
-                                        };
-                                    }
-                                    break;
-                            }
-
                             NextMotion += FrameInterval;
                         }
                     }
@@ -1377,18 +986,7 @@ namespace Client.MirObjects
 
                         if (UpdateFrame() >= frameCount)
                         {
-                            if (Cast)
-                            {
-                                MapObject ob = MapControl.GetObject(TargetID);
-
-                                Missile missile;
-                                switch (Spell)
-                                {
-                                }
-
-
-                                Cast = false;
-                            }
+                            Cast = false;
 
                             StanceTime = CMain.Time + StanceDelay;
                             FrameIndex = frameCount - 1;
@@ -1398,12 +996,6 @@ namespace Client.MirObjects
                         else
                         {
                             NextMotion += FrameInterval;
-
-                            Missile missile;
-
-                            switch (Spell)
-                            {
-                            }
                         }
                     }
 
@@ -1445,383 +1037,38 @@ namespace Client.MirObjects
 
                                 MapObject ob = MapControl.GetObject(TargetID);
 
-                                Missile missile;
-                                Effect effect;
-
-                                // 原始传奇数据驱动命中/飞行特效优先：有 skillEffects 配置的技能走 CDN 特效，
-                                // 不再用已移除/缺失的 Libraries.Magic* 旧帧（雷电术等旧 Lib 特效看不到即因此）。
-                                // 未配置的技能（纯经典技能/无特效数据）回退下面的旧 switch。
-                                if (PlayOriginHitEffects(Spell, SpellLevel, ob, TargetPoint))
+                                // 原始传奇数据驱动命中/飞行特效：有 skillEffects 配置的技能全部按 CDN 配置播放；
+                                // 灵魂火符在 PlayOriginHitEffects 内被显式跳过，其符纸→火焰时序在下面单独处理。
+                                if (!PlayOriginHitEffects(Spell, SpellLevel, ob, TargetPoint) && Spell == Spell.灵魂火符)
                                 {
-                                    // 特效已按原始 skillEffects 播放
-                                }
-                                else
-                                {
-                                    switch (Spell)
+                                    // 符纸飞出瞬间播原始传奇音效：5config.skillEffects[1304101].sound=20025
+                                    SoundManager.PlayOriginSound(20025);
+                                    // 原始传奇 5config.effect 核对过 CDN 实际画面：
+                                    //   653/model13003 = 符纸（多张小符），752/model13024 = Lv5 符纸  → 飞行道具
+                                    //   654/model13023 = 火焰爆炸，754/model13026 = Lv5 火焰      → 抵达目标后的爆炸
+                                    // 之前把 654/754（火焰）当成飞行符从玩家身上发射，看起来就是“爆炸直接在玩家身上播放”；
+                                    // 正确顺序是符纸先飞、命中时才在目标身上炸出火焰。
+                                    //
+                                    // 权威时序来自 5config.skillEffects[1304101/1304105]（原始传奇 JS 同款）：
+                                    //   type=2 子弹 effect653/752 delaytime=400 → 飞行时长 400ms
+                                    //   type=1 命中 effect654/754 delaytime=200 → 命中后火焰
+                                    //   skill.hurtDelay=500 → 伤害在施法后 500ms 结算
+                                    // 起点由 OriginMissile 内部按 GameDefine.SKILL_HitTestY=60 抬到手部。
+                                    int flyEffect = SpellLevel >= 5 ? 752 : 653;
+                                    int hitEffect = SpellLevel >= 5 ? 754 : 654;
+                                    const int flyDelay = 400;  // skillEffects type=2 delaytime
+                                    Point flyDest = ob != null ? ob.CurrentLocation : TargetPoint;
+                                    OriginMissile originMissile = new OriginMissile(flyEffect, this, ob, flyDest,
+                                                                                    flightDuration: flyDelay);
+                                    MapObject hitTarget = ob;
+                                    originMissile.Complete += (o, e) =>
                                     {
-
-                                        case Spell.火球术: // 火球术
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            missile = CreateProjectile(10, Libraries.Magic, true, 6, 30, 4);
-
-                                            if (missile.Target != null)
-                                            {
-                                                missile.Complete += (o, e) =>
-                                                {
-                                                    if (missile.Target.CurrentAction == MirAction.Dead) return;
-                                                    missile.Target.Effects.Add(new Effect(Libraries.Magic, 170, 10, 600, missile.Target));
-                                                    SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 2);
-                                                };
-                                            }
-                                            break;
-
-
-
-                                        case Spell.大火球: // 大火球
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            missile = CreateProjectile(410, Libraries.Magic, true, 6, 30, 4);
-
-                                            if (missile.Target != null)
-                                            {
-                                                missile.Complete += (o, e) =>
-                                                {
-                                                    if (missile.Target.CurrentAction == MirAction.Dead) return;
-                                                    missile.Target.Effects.Add(new Effect(Libraries.Magic, 570, 10, 600, missile.Target));
-                                                    SoundManager.PlaySound(20000 + (ushort)Spell.大火球 * 10 + 2);
-                                                };
-                                            }
-                                            break;
-
-
-
-                                        case Spell.治愈术: // 治愈术
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            if (ob == null)
-                                                MapControl.Effects.Add(new Effect(Libraries.Magic, 370, 10, 800, TargetPoint));
-                                            else
-                                                ob.Effects.Add(new Effect(Libraries.Magic, 370, 10, 800, ob));
-                                            break;
-
-
-
-
-
-                                        case Spell.施毒术: // 施毒术
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            if (ob != null)
-                                                ob.Effects.Add(new Effect(Libraries.Magic, 770, 10, 1000, ob));
-                                            break;
-
-
-                                        case Spell.地狱火: // 地狱火
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-
-
-                                            Point dest = CurrentLocation;
-                                            for (int i = 0; i < 4; i++)
-                                            {
-                                                dest = Functions.PointMove(dest, Direction, 1);
-                                                if (!GameScene.Scene.MapControl.ValidPoint(dest)) break;
-                                                effect = new Effect(Libraries.Magic, 930, 6, 500, dest) { Rate = 0.7F };
-
-                                                effect.SetStart(CMain.Time + i * 50);
-                                                MapControl.Effects.Add(effect);
-                                            }
-
-                                            if (SpellLevel == 3)
-                                            {
-                                                MirDirection dir = (MirDirection)(((int)Direction + 1) % 8);
-                                                dest = CurrentLocation;
-                                                for (int r = 0; r < 4; r++)
-                                                {
-                                                    dest = Functions.PointMove(dest, dir, 1);
-                                                    if (!GameScene.Scene.MapControl.ValidPoint(dest)) break;
-                                                    effect = new Effect(Libraries.Magic, 930, 6, 500, dest) { Rate = 0.7F };
-
-                                                    effect.SetStart(CMain.Time + r * 50);
-                                                    MapControl.Effects.Add(effect);
-                                                }
-
-                                                dir = (MirDirection)(((int)Direction - 1 + 8) % 8);
-                                                dest = CurrentLocation;
-                                                for (int r = 0; r < 4; r++)
-                                                {
-                                                    dest = Functions.PointMove(dest, dir, 1);
-                                                    if (!GameScene.Scene.MapControl.ValidPoint(dest)) break;
-                                                    effect = new Effect(Libraries.Magic, 930, 6, 500, dest) { Rate = 0.7F };
-
-                                                    effect.SetStart(CMain.Time + r * 50);
-                                                    MapControl.Effects.Add(effect);
-                                                }
-                                            }
-                                            break;
-
-
-
-                                        case Spell.雷电术: // 雷电术
-
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-
-                                            if (ob == null)
-                                                MapControl.Effects.Add(new Effect(Libraries.Magic2, 10, 5, 400, TargetPoint));
-                                            else
-                                                ob.Effects.Add(new Effect(Libraries.Magic2, 10, 5, 400, ob));
-                                            break;
-
-
-
-                                        case Spell.灵魂火符: // 灵魂火符
-                                                                 // 符纸飞出瞬间播原始传奇音效：5config.skillEffects[1304101].sound=20025
-                                            SoundManager.PlayOriginSound(20025);
-                                            // 原始传奇 5config.effect 核对过 CDN 实际画面：
-                                            //   653/model13003 = 符纸（多张小符），752/model13024 = Lv5 符纸  → 飞行道具
-                                            //   654/model13023 = 火焰爆炸，754/model13026 = Lv5 火焰      → 抵达目标后的爆炸
-                                            // 之前把 654/754（火焰）当成飞行符从玩家身上发射，看起来就是“爆炸直接在玩家身上播放”；
-                                            // 正确顺序是符纸先飞、命中时才在目标身上炸出火焰。
-                                            //
-                                            // 权威时序来自 5config.skillEffects[1304101/1304105]（原始传奇 JS 同款）：
-                                            //   type=2 子弹 effect653/752 delaytime=400 → 飞行时长 400ms
-                                            //   type=1 命中 effect654/754 delaytime=200 → 命中后火焰
-                                            //   skill.hurtDelay=500 → 伤害在施法后 500ms 结算
-                                            // 起点由 OriginMissile 内部按 GameDefine.SKILL_HitTestY=60 抬到手部。
-                                            {
-                                                int flyEffect = SpellLevel >= 5 ? 752 : 653;
-                                                int hitEffect = SpellLevel >= 5 ? 754 : 654;
-                                                const int flyDelay = 400;  // skillEffects type=2 delaytime
-                                                Point flyDest = ob != null ? ob.CurrentLocation : TargetPoint;
-                                                OriginMissile originMissile = new OriginMissile(flyEffect, this, ob, flyDest,
-                                                                                                flightDuration: flyDelay);
-                                                MapObject hitTarget = ob;
-                                                originMissile.Complete += (o, e) =>
-                                                {
-                                                    if (hitTarget == null || hitTarget.CurrentAction == MirAction.Dead) return;
-                                                    hitTarget.Effects.Add(new OriginEffect(hitEffect, hitTarget));
-                                                    // 原始传奇命中特效(effect654/754)配置无独立 sound，命中不再叠加经典音效。
-                                                };
-                                                Effects.Add(originMissile);
-                                            }
-                                            break;
-
-
-
-
-
-
-                                        case Spell.爆裂火焰: // 爆裂火焰
-
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            MapControl.Effects.Add(new Effect(Libraries.Magic, 1660, 10, 1000, TargetPoint));
-                                            break;
-
-
-
-                                        case Spell.集体隐身术: // 集体隐身术
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                            missile = CreateProjectile(1160, Libraries.Magic, true, 3, 30, 7);
-                                            missile.Explode = true;
-
-                                            missile.Complete += (o, e) =>
-                                            {
-                                                MapControl.Effects.Add(new Effect(Libraries.Magic, 1540, 10, 800, TargetPoint));
-                                                SoundManager.PlaySound(20000 + (ushort)Spell.集体隐身术 * 10 + 1);
-                                            };
-                                            break;
-
-
-
-                                        case Spell.幽灵盾: // 幽灵盾
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                            missile = CreateProjectile(1160, Libraries.Magic, true, 3, 30, 7);
-                                            missile.Explode = true;
-
-                                            missile.Complete += (o, e) =>
-                                            {
-                                                MapControl.Effects.Add(new Effect(Libraries.Magic, 1320, 15, 1200, TargetPoint));
-                                                SoundManager.PlaySound(20000 + (ushort)Spell.幽灵盾 * 10 + 1);
-                                            };
-                                            break;
-
-
-
-                                        case Spell.神圣战甲术: // 神圣战甲术
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                            missile = CreateProjectile(1160, Libraries.Magic, true, 3, 30, 7);
-                                            missile.Explode = true;
-
-                                            missile.Complete += (o, e) =>
-                                            {
-                                                MapControl.Effects.Add(new Effect(Libraries.Magic, 1340, 15, 1200, TargetPoint));
-                                                SoundManager.PlaySound(20000 + (ushort)Spell.神圣战甲术 * 10 + 1);
-                                            };
-                                            break;
-
-
-
-                                        case Spell.火墙: // 火墙
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            break;
-
-
-
-
-
-
-
-                                        case Spell.群体治愈术: // 群体治愈术
-
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            MapControl.Effects.Add(new Effect(Libraries.Magic, 1800, 10, 1000, TargetPoint));
-                                            break;
-
-
-
-                                        case Spell.冰咆哮: // 冰咆哮
-
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            MapControl.Effects.Add(new Effect(Libraries.Magic, 3850, 20, 1300, TargetPoint));
-                                            break;
-
-
-
-
-
-
-
-
-                                        case Spell.心灵启示: // 心灵启示
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            if (ob == null)
-                                                MapControl.Effects.Add(new Effect(Libraries.Magic, 3990, 10, 1000, TargetPoint));
-                                            else
-                                                ob.Effects.Add(new Effect(Libraries.Magic, 3990, 10, 1000, ob));
-                                            break;
-
-
-                                        case Spell.灭天火: // 灭天火
-
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-
-                                            if (ob == null)
-                                                MapControl.Effects.Add(new Effect(Libraries.Magic2, 140, 10, 600, TargetPoint));
-                                            else
-                                                ob.Effects.Add(new Effect(Libraries.Magic2, 140, 10, 600, ob));
-                                            break;
-
-
-
-
-
-                                        case Spell.寒冰掌: // 寒冰掌
-                                            SoundManager.PlaySound(20000 + 41 * 10 + 1);
-                                            missile = CreateProjectile(410, Libraries.Magic2, true, 4, 30, 6);
-
-                                            if (missile.Target != null)
-                                            {
-                                                missile.Complete += (o, e) =>
-                                                {
-                                                    if (missile.Target.CurrentAction == MirAction.Dead) return;
-                                                    missile.Target.Effects.Add(new Effect(Libraries.Magic2, 570, 8, 600, missile.Target));
-                                                    SoundManager.PlaySound(20000 + 41 * 10 + 2);
-                                                };
-                                            }
-                                            break;
-
-
-
-
-
-
-
-
-
-
-
-
-                                        case Spell.疾光电影: // 疾光电影
-                                            Effects.Add(new Effect(Libraries.Magic, 970 + (int)Direction * 20, 6, Frame.Count * FrameInterval, this));
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                            break;
-
-
-
-                                        case Spell.噬血术: // 噬血术
-
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-
-                                            if (ob == null)
-                                                MapControl.Effects.Add(new Effect(Libraries.Magic2, 1060, 20, 1000, TargetPoint));
-                                            else
-                                            {
-                                                ob.Effects.Add(effect = new Effect(Libraries.Magic2, 1060, 20, 1000, ob));
-                                                effect.Complete += (o, e) =>
-                                                {
-                                                    SoundManager.PlaySound(20000 + (ushort)Spell.噬血术 * 10 + 2);
-                                                    Effects.Add(new Effect(Libraries.Magic2, 1090, 10, 500, this));
-                                                };
-                                            }
-                                            break;
-
-
-
-
-
-
-
-
-
-                                        case Spell.流星火雨: // 流星火雨
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 1);
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10 + 2);
-                                            //BlizzardFreezeTime = CMain.Time + 3000;
-                                            break;
-
-
-
-
-
-
-                                        case Spell.召唤骨龙: // 召唤骨龙
-                                            Effects.Add(new Effect(Libraries.Magic, 1500, 10, Frame.Count * FrameInterval, this));
-                                            SoundManager.PlaySound(20000 + (ushort)Spell * 10);
-                                            break;
-
-
-
-
-
-
-
-
-
-                                        case Spell.困魔咒_13111: // 困魔咒
-                                            if (ob != null)
-                                                SoundManager.PlaySound(20000 + (ushort)Spell.困魔咒_13111 * 10 + 1);
-                                            break;
-
-
-
-                                        case Spell.玄冰刃: // 陷阱
-                                            if (ob != null)
-                                                SoundManager.PlaySound(20000 + 98 * 10 + 1);
-                                            break;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                    }
+                                        if (hitTarget == null || hitTarget.CurrentAction == MirAction.Dead) return;
+                                        hitTarget.Effects.Add(new OriginEffect(hitEffect, hitTarget));
+                                        // 原始传奇命中特效(effect654/754)配置无独立 sound，命中不再叠加经典音效。
+                                    };
+                                    Effects.Add(originMissile);
                                 }
-
 
                                 Cast = false;
                             }

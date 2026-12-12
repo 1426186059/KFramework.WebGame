@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using WebGame.Mir2.MonoGame.Client;
 
 namespace Client.MirControls
@@ -9,7 +9,7 @@ namespace Client.MirControls
         private MirButton _DropDownButton;
         private List<MirLabel> _Option = new List<MirLabel>();
 
-        // 暴露下拉箭头按钮:外部可直接配置它的图集(Library/Index 或 AtlasSheet/AtlasFrame/AtlasNameKey 等)。
+        // 暴露下拉箭头按钮:外部可直接配置它的图集(AtlasSheet/AtlasFrame/AtlasNameKey 等)。
         public MirButton DropDownButton { get { return _DropDownButton; } }
 
         public int _SelectedIndex = -1;
@@ -128,7 +128,6 @@ namespace Client.MirControls
             _DropDownButton = new MirButton
             {
                 Index = 207,
-                Library = Libraries.Prguse2,
                 Location = new Point(Size.Width - 18, 1),
                 Parent = this,
                 HoverIndex = 208,

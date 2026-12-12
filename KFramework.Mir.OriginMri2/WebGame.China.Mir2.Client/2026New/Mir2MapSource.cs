@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 
 namespace Client.MirObjects
 {
@@ -166,7 +166,7 @@ namespace Client.MirObjects
                 }
                 _entries = dict;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 //PrintTool.Log("[Map] 加载地图配置失败(map表): " + ex.Message);
             }

@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using Client.MirScenes;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
@@ -92,7 +92,6 @@ namespace Client.MirObjects
             // 原始 JS：config.blendmode === egret.BlendMode.ADD（="add"）→ 加法混合，按配置还原。
             // （普通混合会让火雨精灵的黑色底透出来发黑，不能用。）
             Blend = effect.blendmode == "add";
-            BodyLibrary = null;
             if (step.sound > 0) SoundManager.PlayOriginSound(step.sound);
 
             // bufferEffects.delaytime 是相对施法时刻，服务端 SpellObject 已延迟下发，
@@ -122,7 +121,6 @@ namespace Client.MirObjects
             }
 
             // 原始传奇数据驱动：地面持续技能（火墙/毒云/暴风雪/流星火雨等）用 skillEffects type=0 的
-            // effect→model 走 CDN 精灵循环渲染，替代已移除的 Libraries.Magic* 旧帧。
             // TrapHexagon 是安全区光柱(effect261)，已有专用的 model 11081 + 枢轴，跳过通用逻辑。
             if (Spell != Spell.困魔咒_13111 && TryLoadOriginGroundEffect())
             {
@@ -132,7 +130,6 @@ namespace Client.MirObjects
             switch (Spell)
             {
                 case Spell.困魔咒_13111: // 困魔咒
-                    // 安全区边沿光柱：用原始传奇 CDN model 11081（effect 261），不再用废弃的 Libraries.Magic 1390。
                     _originModel = 11081;
                     FrameInterval = OriginIntval;
                     FrameCount = 8;
@@ -144,7 +141,6 @@ namespace Client.MirObjects
                                                     EResLoadPriority.Visible);
                     break;
                 case Spell.火墙: // 火墙
-                    BodyLibrary = Libraries.Magic;
                     DrawFrame = 1630;
                     FrameInterval = 120;
                     FrameCount = 6;
@@ -152,7 +148,6 @@ namespace Client.MirObjects
                     Blend = true;
                     break;
                 case Spell.玄冰刃: // 陷阱
-                    BodyLibrary = Libraries.Magic2;
                     DrawFrame = 2360;
                     FrameInterval = 100;
                     FrameCount = 8;
@@ -207,7 +202,6 @@ namespace Client.MirObjects
         {
             if (FrameIndex >= FrameCount && !Repeat) return;
 
-            // 安全区边沿光柱：走 CDN model 11081 精灵帧（替代废弃的 Libraries.Magic）。
             // 用 DrawAnchored 按 modelInfo 枢轴(standx=30/standy=165)把脚底钉在格子点上——
             // 它每帧按各自宽高算偏移但基准点固定，不会像手算矩形那样因帧尺寸变化而脚底乱跳。
             if (_originModel > 0)
@@ -221,23 +215,6 @@ namespace Client.MirObjects
                 return;
             }
 
-            if (BodyLibrary == null) return;
-
-            if (Blend)
-            {
-                BodyLibrary.DrawBlend(
-                    DrawFrame + FrameIndex,
-                    AnimationOffset == default ? DrawLocation : GetDrawWithOffset(),
-                    DrawColour, true,
-                    0.8F);
-            }
-            else
-            {
-                BodyLibrary.Draw(DrawFrame + FrameIndex,
-                    AnimationOffset == default ? DrawLocation : GetDrawWithOffset(),
-                    DrawColour,
-                    true);
-            }
         }
 
         public override bool MouseOver(Point p)
@@ -251,18 +228,6 @@ namespace Client.MirObjects
 
         public override void DrawEffects(bool effectsEnabled)
         { 
-        }
-
-        private Point GetDrawWithOffset()
-        {
-            Point newDrawLocation = new (
-                (CurrentLocation.X + AnimationOffset.X - User.Movement.X + MapControl.OffSetX) * MapControl.CellWidth,
-                (CurrentLocation.Y + AnimationOffset.Y - User.Movement.Y + MapControl.OffSetY) * MapControl.CellHeight);
-
-            newDrawLocation.Offset(GlobalDisplayLocationOffset);
-            newDrawLocation.Offset(User.OffSetMove);
-
-            return newDrawLocation;
         }
     }
 }

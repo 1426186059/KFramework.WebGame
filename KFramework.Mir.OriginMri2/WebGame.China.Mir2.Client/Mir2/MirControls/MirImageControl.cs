@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Client.MirGraphics;
@@ -15,7 +15,7 @@ namespace Client.MirControls
 
     public partial class MirImageControl : MirControl
     {
-        // Lib 图集已彻底不加载，不再取 Library.GetOffSet；偏移统一由布局/Atlas 分支处理。
+        // 经典 .Lib 图集已彻底移除，偏移统一由布局/图集分支处理。
         public override Point DisplayLocation { get { return base.DisplayLocation; } }
         public Point DisplayLocationWithoutOffSet { get { return base.DisplayLocation; } }
 
@@ -120,28 +120,8 @@ namespace Client.MirControls
                 IndexChanged.Invoke(this, EventArgs.Empty);
         }
 
-        private MLibrary _library;
-        public MLibrary Library
-        {
-            get { return _library; }
-            set
-            {
-                if (_library == value)
-                    return;
-                _library = value;
-                OnLibraryChanged();
-            }
-        }
-        public event EventHandler LibraryChanged;
-        private void OnLibraryChanged()
-        {
-            OnSizeChanged();
-            if (LibraryChanged != null)
-                LibraryChanged.Invoke(this, EventArgs.Empty);
-        }
-
         // 逐像素命中：true 时点中透明像素不算命中（透明区穿透），false 时整框都算命中。
-        // 老 .Lib 库与静态 atlas 帧均生效；public 以便对话框按需给单个控件开启。
+        // 静态 atlas 帧生效；public 以便对话框按需给单个控件开启。
         private bool _pixelDetect;
         public bool PixelDetect
         {
@@ -243,7 +223,6 @@ namespace Client.MirControls
         }
 
         /// <summary>直接渲染的纹理(引擎默认图,如 KDefaultRes.DefaultTexture2D 的 1×1 白纹理)。
-        /// 设置后 DrawControl 会跳过 Libraries.* 图集,把该纹理拉伸到 Size 并按 ForeColour 着色。</summary>
         public KFramework.MonoGame.Texture2D Texture { get; set; }
 
         protected internal override void DrawControl()
@@ -384,30 +363,6 @@ namespace Client.MirControls
                 }
                 return;
             }
-
-            if (Library != null)
-            {
-                // Lib 图集已彻底不加载：不再触碰 MLibrary.GetTrueSize/Draw，
-                // 统一用 KDefaultRes.DefaultTexture2D 画占位块。Index<0 仍是“该层无图”，保持透明。
-                if (Index >= 0)
-                    DrawDefaultImage();
-                return;
-            }
-        }
-
-        // 默认占位图：无有效图资源时绘制一个灰色半透明矩形，作为“默认图片”兜底。
-        private void DrawDefaultImage()
-        {
-            var tex = KFramework.MonoGameExtend.KDefaultRes.DefaultTexture2D;
-            if (tex == null) return;
-            Size drawSize = Size = new Size(50, 50);
-            if (drawSize.Width <= 0 || drawSize.Height <= 0) return;
-            int px = DisplayLocation.X - (int)(_pivot.X * drawSize.Width);
-            int py = DisplayLocation.Y - (int)(_pivot.Y * drawSize.Height);
-            var srcRect = new KFramework.MonoGame.Rectangle(0, 0, tex.Width, tex.Height);
-            var dstRect = new KFramework.MonoGame.Rectangle(px, py, drawSize.Width, drawSize.Height);
-            Color drawColor = CommonColor.White;
-            DXManager.Draw(tex, srcRect, dstRect, drawColor, MirBlend.Normal, FlipEffects);
         }
 
         // 按 FillAmount / FillOrigin 把整图源/目标矩形裁剪为可见部分（不拉伸图像，仅按比例显隐）。
@@ -527,9 +482,6 @@ namespace Client.MirControls
 
             IndexChanged = null;
             _index = 0;
-
-            LibraryChanged = null;
-            Library = null;
 
             PixelDetectChanged = null;
             _pixelDetect = false;

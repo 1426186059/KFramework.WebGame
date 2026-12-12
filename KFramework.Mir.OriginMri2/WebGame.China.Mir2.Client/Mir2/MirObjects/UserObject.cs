@@ -186,11 +186,6 @@ namespace Client.MirObjects
             RefreshStats();
         }
 
-        public override void SetLibraries()
-        {
-            base.SetLibraries();
-        }
-
         public override void SetEffects()
         {
             base.SetEffects();

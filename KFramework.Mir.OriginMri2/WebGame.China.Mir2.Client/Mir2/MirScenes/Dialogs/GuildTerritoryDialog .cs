@@ -85,7 +85,6 @@ namespace Client.MirScenes.Dialogs
         public GuildTerritoryDialog()
         {
             Index = 680;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
 
@@ -96,7 +95,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 361,
                 PressedIndex = 363,
                 HoverIndex = 362,
-                Library = Libraries.Prguse,
                 Location = new Point(544, 8),
                 Hint = LanguageMgr.Get("ExitButton")};
             closeButton.Click += (o, e) => Hide();
@@ -106,7 +104,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 241,
                 Index = 240,
                 Location = new Point(214, 213),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 242,
                 Sound = SoundList.ButtonA,
@@ -126,7 +123,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 244,
                 Index = 243,
                 Location = new Point(317, 213),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 245,
                 Sound = SoundList.ButtonA,
@@ -147,7 +143,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 437,
                 HoverIndex = 438,
                 PressedIndex = 439,
-                Library = Libraries.Prguse,
                 Location = new Point(262, 208),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -166,7 +161,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 437,
                 HoverIndex = 438,
                 PressedIndex = 439,
-                Library = Libraries.Prguse,
                 Location = new Point(292, 208),
                 Sound = SoundList.ButtonA,
                 Parent = this,
@@ -188,7 +182,6 @@ namespace Client.MirScenes.Dialogs
             var _titleLabel = new MirImageControl
             {
                 Index = 54,
-                Library = Libraries.Title,
                 Location = new Point(217, 11),
                 Parent = this
             };

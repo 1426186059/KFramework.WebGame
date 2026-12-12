@@ -17,7 +17,6 @@ namespace Client.MirScenes.Dialogs
         public ItemRentingDialog()
         {
             Index = 238;
-            Library = Libraries.Prguse;
             Movable = true;
             Size = new Size(204, 109);
             Location = new Point(Settings.ScreenWidth - Size.Width - Size.Width / 2, Size.Height * 2 + Size.Height / 2 + 15);
@@ -31,7 +30,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 11,
                 Location = new Point(130, 76),
                 Size = new Size(58, 28),
-                Library = Libraries.Prguse3,
                 Parent = this,
                 PressedIndex = 12,
                 Sound = SoundList.ButtonA,
@@ -49,7 +47,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(180, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -67,7 +64,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 251,
                 Location = new Point(18, 76),
                 Size = new Size(28, 25),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 252,
                 Sound = SoundList.ButtonA,
@@ -88,7 +84,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 8,
                 Location = new Point(46, 76),
                 Size = new Size(84, 28),
-                Library = Libraries.Prguse3,
                 Parent = this,
                 PressedIndex = 9,
                 Sound = SoundList.ButtonA,
@@ -126,7 +121,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.Renting,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(16, 35),
                 ItemSlot = 0,
@@ -230,7 +224,6 @@ namespace Client.MirScenes.Dialogs
         public GuestItemRentingDialog()
         {
             Index = 238;
-            Library = Libraries.Prguse;
             Movable = true;
             Size = new Size(204, 109);
             Location = new Point(Settings.ScreenWidth - Size.Width - Size.Width / 2, Size.Height * 2 + Size.Height / 2 + 15);
@@ -241,7 +234,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 250,
                 Location = new Point(18, 76),
                 Size = new Size(28, 25),
-                Library = Libraries.Prguse,
                 Parent = this,
                 Enabled = false
             };
@@ -251,7 +243,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 7,
                 Location = new Point(46, 76),
                 Size = new Size(84, 28),
-                Library = Libraries.Prguse3,
                 Parent = this,
                 Enabled = false
             };
@@ -261,7 +252,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 10,
                 Location = new Point(130, 76),
                 Size = new Size(58, 28),
-                Library = Libraries.Prguse3,
                 Parent = this,
                 Enabled = false
             };
@@ -288,7 +278,6 @@ namespace Client.MirScenes.Dialogs
             {
                 BorderColour = CommonColor.Lime,
                 GridType = MirGridType.GuestRenting,
-                Library = Libraries.Items,
                 Parent = this,
                 Location = new Point(16, 35),
                 ItemSlot = 0,

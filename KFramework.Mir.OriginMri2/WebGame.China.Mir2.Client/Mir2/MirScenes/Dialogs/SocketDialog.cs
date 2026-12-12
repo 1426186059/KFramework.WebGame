@@ -12,7 +12,6 @@ namespace Client.MirScenes.Dialogs
         public SocketDialog()
         {
             Index = 20;
-            Library = Libraries.Prguse3;
             Movable = true;
             Sort = true;
             Location = new Point(0, 0);
@@ -29,7 +28,6 @@ namespace Client.MirScenes.Dialogs
                     {
                         ItemSlot = idx,
                         GridType = MirGridType.Socket,
-                        Library = Libraries.Items,
                         Parent = this,
                         Location = new Point(x * 36 + 23 + x, y * 33 + 15 + y),
                     };
@@ -41,7 +39,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(Size.Width - 23, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,

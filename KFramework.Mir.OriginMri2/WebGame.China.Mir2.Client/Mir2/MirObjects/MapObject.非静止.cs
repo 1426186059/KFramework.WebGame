@@ -171,14 +171,9 @@ namespace Client.MirObjects
             }
         }
 
+        /// <summary>buff 只保留本体状态副作用：旧 .Lib BuffEffect 特效已随图集移除。</summary>
         public void AddBuffEffect(BuffType type)
         {
-            for (int i = 0; i < Effects.Count; i++)
-            {
-                if (!(Effects[i] is BuffEffect)) continue;
-                if (((BuffEffect)(Effects[i])).BuffType == type) return;
-            }
-
             PlayerObject ob = null;
 
             if (Race == ObjectType.Player)
@@ -189,10 +184,8 @@ namespace Client.MirObjects
             switch (type)
             {
                 case BuffType.Fury:
-                    Effects.Add(new BuffEffect(Libraries.Magic3, 190, 7, 1400, this, true, type) { Repeat = true });
                     break;
                 case BuffType.ImmortalSkin:
-                    Effects.Add(new BuffEffect(Libraries.Magic3, 570, 5, 1400, this, true, type) { Repeat = true });
                     break;
                 case BuffType.SwiftFeet:
                     if (ob != null) ob.Sprint = true;
@@ -202,61 +195,29 @@ namespace Client.MirObjects
                     if (ob != null) ob.Sneaking = true;
                     break;
                 case BuffType.VampireShot:
-                    Effects.Add(new BuffEffect(Libraries.Magic3, 2110, 6, 1400, this, true, type) { Repeat = false });
                     break;
                 case BuffType.PoisonShot:
-                    Effects.Add(new BuffEffect(Libraries.Magic3, 2310, 7, 1400, this, true, type) { Repeat = false });
                     break;
                 case BuffType.EnergyShield:
-                    BuffEffect effect;
-
-                    Effects.Add(effect = new BuffEffect(Libraries.Magic2, 1880, 9, 900, this, true, type) { Repeat = false });
-                    SoundManager.PlaySound(20000 + (ushort)Spell.无 * 10 + 0);
-
-                    effect.Complete += (o, e) =>
-                    {
-                        Effects.Add(new BuffEffect(Libraries.Magic2, 1900, 2, 800, this, true, type) { Repeat = true });
-                    };
                     break;
                 case BuffType.MagicBooster:
-                    Effects.Add(new BuffEffect(Libraries.Magic3, 90, 6, 1200, this, true, type) { Repeat = true });
                     break;
                 case BuffType.PetEnhancer:
-                    Effects.Add(new BuffEffect(Libraries.Magic3, 230, 6, 1200, this, true, type) { Repeat = true });
                     break;
                 case BuffType.GameMaster:
-                    Effects.Add(new BuffEffect(Libraries.CHumEffect[5], 0, 1, 1200, this, true, type) { Repeat = true });
                     break;
                 case BuffType.GeneralMeowMeowShield:
-                    Effects.Add(new BuffEffect(Libraries.Monsters[(ushort)Monster.GeneralMeowMeow], 529, 7, 700, this, true, type) { Repeat = true, Light = 1 });
                     MirSounds.SoundManager.PlaySound(8322);
                     break;
                 case BuffType.PowerBeadBuff:
-                    Effects.Add(new BuffEffect(Libraries.Monsters[(ushort)Monster.PowerUpBead], 64, 6, 600, this, true, type) { Blend = true, Repeat = true });
                     break;
                 case BuffType.HornedArcherBuff:
-                    Effects.Add(effect = new BuffEffect(Libraries.Monsters[(ushort)Monster.HornedArcher], 468, 6, 600, this, true, type) { Repeat = false });
-                    effect.Complete += (o, e) =>
-                    {
-                        Effects.Add(new BuffEffect(Libraries.Monsters[(ushort)Monster.HornedArcher], 474, 3, 1000, this, true, type) { Blend = true, Repeat = true });
-                    };
                     break;
                 case BuffType.ColdArcherBuff:
-                    Effects.Add(effect = new BuffEffect(Libraries.Monsters[(ushort)Monster.HornedArcher], 477, 7, 700, this, true, type) { Repeat = false });
-                    effect.Complete += (o, e) =>
-                    {
-                        Effects.Add(new BuffEffect(Libraries.Monsters[(ushort)Monster.HornedArcher], 484, 3, 1000, this, true, type) { Blend = true, Repeat = true });
-                    };
                     break;
                 case BuffType.HornedWarriorShield:
-                    Effects.Add(new BuffEffect(Libraries.Monsters[(ushort)Monster.HornedWarrior], 912, 18, 1800, this, true, type) { Repeat = true });
                     break;
                 case BuffType.HornedCommanderShield:
-                    Effects.Add(effect = new BuffEffect(Libraries.Monsters[(ushort)Monster.HornedCommander], 1173, 1, 100, this, true, type) { Repeat = false, Light = 1 });
-                    effect.Complete += (o, e) =>
-                    {
-                        Effects.Add(new BuffEffect(Libraries.Monsters[(ushort)Monster.HornedCommander], 1174, 16, 1600, this, true, type) { Repeat = true, Light = 1 });
-                    };
                     break;
             }
         }
@@ -269,13 +230,6 @@ namespace Client.MirObjects
                 ob = (PlayerObject)this;
             }
 
-            for (int i = 0; i < Effects.Count; i++)
-            {
-                if (!(Effects[i] is BuffEffect)) continue;
-                if (((BuffEffect)(Effects[i])).BuffType != type) continue;
-                Effects[i].Repeat = false;
-            }
-
             switch (type)
             {
                 case BuffType.SwiftFeet:
@@ -286,11 +240,6 @@ namespace Client.MirObjects
                     if (ob != null) ob.Sneaking = false;
                     break;
             }
-        }
-
-        public virtual Missile CreateProjectile(int baseIndex, MLibrary library, bool blend, int count, int interval, int skip, int lightDistance = 6, bool direction16 = true, Color? lightColour = null, uint targetID = 0)
-        {
-            return null;
         }
 
         /// <summary>头顶聊天文字【底部】相对脚底的上移像素。层级：名字(36) → 血条(BloodYOffset) → 称号/会员 → 聊天。</summary>

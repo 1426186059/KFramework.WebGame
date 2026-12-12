@@ -48,7 +48,6 @@ namespace Client.MirControls
             NewIcon = new MirImageControl
             {
                 Index = 550,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(190, 5),
                 NotControl = true,
@@ -134,10 +133,6 @@ namespace Client.MirControls
         private void DrawItem()
         {
             if (Item == null || Item.Info == null) return;
-
-            Size size = Libraries.Items.GetTrueSize(Item.Image);
-            Point offSet = new Point((40 - size.Width)/2, (32 - size.Height)/2);
-            Libraries.Items.Draw(Item.Image, offSet.X + DisplayLocation.X, offSet.Y + DisplayLocation.Y);
 
             CountLabel.Draw();
         }

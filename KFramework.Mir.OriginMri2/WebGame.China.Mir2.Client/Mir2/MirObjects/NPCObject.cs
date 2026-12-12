@@ -1,4 +1,4 @@
-using Client.MirControls;
+﻿using Client.MirControls;
 using Client.MirGraphics;
 using Client.MirScenes;
 using WebGame.Mir2.MonoGame.Client;
@@ -118,25 +118,12 @@ namespace Client.MirObjects
                                                 Mir2OriginObjectLibrary.ActionStand,
                                                 Mir2OriginObjectLibrary.GetDir(Mir2OriginObjectLibrary.NPCTotalDir, 0), EResLoadPriority.Visible);
 
-            LoadLibrary();
-
-            // BodyLibrary 可能为 null：Image 越界，或浏览器端资源库尚未异步加载完成。
-            // 直接 BodyLibrary.Frames 会 NullReferenceException（?? 只能兜住 Frames 为 null），
-            // 这里与 MonsterObject 保持一致，先判空再回退默认帧集。
-            Frames = (BodyLibrary != null ? BodyLibrary.Frames : null) ?? FrameSet.DefaultNPC;
+            Frames = FrameSet.DefaultNPC;
 
             Light = 10;
             BaseIndex = 0;
 
             SetAction(true);
-        }
-
-        public void LoadLibrary()
-        {
-            if (Image < Libraries.NPCs.Length)
-                BodyLibrary = Libraries.NPCs[Image];
-            else if (Image >= 1000 && Image < 1100)
-                BodyLibrary = Libraries.Flags[Image - 1000];
         }
 
         public override void Process()
@@ -167,15 +154,6 @@ namespace Client.MirObjects
             DrawLocation = new Point((Movement.X - User.Movement.X + MapControl.OffSetX) * MapControl.CellWidth, (Movement.Y - User.Movement.Y + MapControl.OffSetY) * MapControl.CellHeight);
             DrawLocation.Offset(User.OffSetMove);
             DrawLocation.Offset(GlobalDisplayLocationOffset);
-
-            if (BodyLibrary != null)
-                FinalDrawLocation = DrawLocation.Add(BodyLibrary.GetOffSet(DrawFrame));
-
-            if (BodyLibrary != null && update)
-            {
-                FinalDrawLocation = DrawLocation.Add(BodyLibrary.GetOffSet(DrawFrame));
-                DisplayRectangle = new Rectangle(DrawLocation, BodyLibrary.GetTrueSize(DrawFrame).ToPoint());
-            }
 
             for (int i = 0; i < Effects.Count; i++)
                 Effects[i].Process();
@@ -428,8 +406,7 @@ namespace Client.MirObjects
                 return false;
             }
 
-            if (MapControl.MapLocation == CurrentLocation) return true;
-            return BodyLibrary != null && BodyLibrary.VisiblePixel(DrawFrame, p.Subtract(FinalDrawLocation), false);
+            return MapControl.MapLocation == CurrentLocation;
         }
 
         public override void DrawBehindEffects(bool effectsEnabled)
@@ -438,12 +415,6 @@ namespace Client.MirObjects
 
         public override void DrawEffects(bool effectsEnabled)
         {
-            if (!effectsEnabled) return;
-
-            if (BodyLibrary == null) return;
-
-            if (DrawWingFrame > 0)
-                BodyLibrary.DrawBlend(DrawWingFrame, DrawLocation, CommonColor.White, true);
         }
 
         public override void DrawName()

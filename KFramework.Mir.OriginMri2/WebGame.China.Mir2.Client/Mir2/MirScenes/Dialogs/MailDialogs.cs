@@ -26,7 +26,6 @@ namespace Client.MirScenes.Dialogs
         public MailListDialog()
         {
             Index = 670;
-            Library = Libraries.Title;
             Size = new Size(312, 444);
             Movable = true;
             Sort = true;
@@ -35,7 +34,6 @@ namespace Client.MirScenes.Dialogs
             TitleLabel = new MirImageControl
             {
                 Index = 7,
-                Library = Libraries.Title,
                 Location = new Point(18, 9),
                 Parent = this
             };
@@ -75,7 +73,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(Size.Width - 24, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -87,7 +84,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 257,
                 HoverIndex = 258,
                 PressedIndex = 259,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(Size.Width - 50, 3),
                 Sound = SoundList.ButtonA,
@@ -99,7 +95,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 240,
                 HoverIndex = 241,
                 PressedIndex = 242,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(102, Size.Height - 55),
                 Sound = SoundList.ButtonA,
@@ -131,7 +126,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 243,
                 HoverIndex = 244,
                 PressedIndex = 245,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(192, Size.Height - 55),
                 Sound = SoundList.ButtonA,
@@ -153,7 +147,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 563,
                 HoverIndex = 564,
                 PressedIndex = 565,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(75, 414),
                 Sound = SoundList.ButtonA,
@@ -178,7 +171,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 569,
                 HoverIndex = 570,
                 PressedIndex = 571,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(102, 414),
                 Sound = SoundList.ButtonA,
@@ -195,7 +187,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 572,
                 HoverIndex = 573,
                 PressedIndex = 574,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(129, 414),
                 Sound = SoundList.ButtonA,
@@ -219,7 +210,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 557,
                 HoverIndex = 558,
                 PressedIndex = 559,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(156, 414),
                 Sound = SoundList.ButtonA,
@@ -252,7 +242,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 520,
                 HoverIndex = 521,
                 PressedIndex = 522,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(183, 414),
                 Sound = SoundList.ButtonA,
@@ -266,7 +255,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 523,
                 HoverIndex = 524,
                 PressedIndex = 525,
-                Library = Libraries.Prguse,
                 Parent = this,
                 Location = new Point(210, 414),
                 Sound = SoundList.ButtonA,
@@ -431,7 +419,6 @@ namespace Client.MirScenes.Dialogs
             IconImage = new MirImageControl
             {
                 Index = 0,
-                Library = Libraries.Prguse,
                 Location = new Point(0, 0),
                 Parent = this
             };
@@ -439,7 +426,6 @@ namespace Client.MirScenes.Dialogs
             UnreadImage = new MirImageControl
             {
                 Index = 550,
-                Library = Libraries.Prguse,
                 Location = new Point(5, 17),
                 Parent = this,
                 Visible = false
@@ -448,7 +434,6 @@ namespace Client.MirScenes.Dialogs
             LockedImage = new MirImageControl
             {
                 Index = 551,
-                Library = Libraries.Prguse,
                 Location = new Point(5, 17),
                 Parent = this,
                 Visible = false
@@ -457,7 +442,6 @@ namespace Client.MirScenes.Dialogs
             ParcelImage = new MirImageControl
             {
                 Index = 552,
-                Library = Libraries.Prguse,
                 Location = new Point(5, 17), //20
                 Parent = this,
                 Visible = false
@@ -467,7 +451,6 @@ namespace Client.MirScenes.Dialogs
             SelectedImage = new MirImageControl
             {
                 Index = 545,
-                Library = Libraries.Prguse,
                 Location = new Point(-5, -3),
                 Parent = this,
                 Visible = false,
@@ -509,17 +492,14 @@ namespace Client.MirScenes.Dialogs
             if (Mail.Items.Count > 0)
             {
                 IconImage.Index = (int)Mail.Items[0].Info.Image;
-                IconImage.Library = Libraries.Items;
             }
             else if (Mail.Gold > 0)
             {
                 IconImage.Index = 541;
-                IconImage.Library = Libraries.Prguse;
             }
             else
             {
                 IconImage.Index = 540;
-                IconImage.Library = Libraries.Prguse;
             }
 
             IconImage.Location = new Point((IconArea.Width - IconImage.Size.Width) /2, (IconArea.Height - IconImage.Size.Height) / 2);
@@ -594,7 +574,6 @@ namespace Client.MirScenes.Dialogs
         public MailComposeLetterDialog()
         {
             Index = 671;
-            Library = Libraries.Title;
             Size = new Size(236, 300);
             Movable = true;
             Sort = true;
@@ -605,7 +584,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(Size.Width - 27, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -641,7 +619,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 608,
                 PressedIndex = 609,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(30, 265)
             };
@@ -657,7 +634,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 194,
                 PressedIndex = 195,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(135, 265)
             };
@@ -696,7 +672,6 @@ namespace Client.MirScenes.Dialogs
         public MailComposeParcelDialog()
         {
             Index = 674;
-            Library = Libraries.Title;
             Size = new Size(236, 384);
             Movable = true;
             Sort = true;
@@ -707,7 +682,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(Size.Width - 27, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -747,7 +721,6 @@ namespace Client.MirScenes.Dialogs
                 PressedIndex = 203,
                 Location = new Point(73, 56),
                 Size = new Size(20,20),
-                Library = Libraries.Prguse2,
                 Parent = this,             
                 Sound = SoundList.ButtonA,
             };
@@ -761,7 +734,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 676,
                 Location = new Point(63, 310),
                 Size = new Size(144, 33),
-                Library = Libraries.Title,
                 Parent = this
             };
 
@@ -772,7 +744,6 @@ namespace Client.MirScenes.Dialogs
                     BorderColour = CommonColor.Lime,
                     Size = new Size(35, 31),
                     GridType = MirGridType.Mail,
-                    Library = Libraries.Items,
                     Parent = this,
                     Location = new Point(27 + (i * 36), 311),
                     ItemSlot = i
@@ -827,7 +798,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 608,
                 PressedIndex = 609,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(30, 350)
             };
@@ -842,7 +812,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 194,
                 PressedIndex = 195,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(135, 350)
             };
@@ -979,7 +948,6 @@ namespace Client.MirScenes.Dialogs
         public MailReadLetterDialog()
         {
             Index = 672;
-            Library = Libraries.Title;
             Size = new Size(236, 300);
             Movable = true;
             Sort = true;
@@ -990,7 +958,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(Size.Width - 27, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -1032,7 +999,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 541,
                 PressedIndex = 542,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(12, 265)
             };
@@ -1053,7 +1019,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 687,
                 PressedIndex = 688,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(81, 265)
             };
@@ -1072,7 +1037,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 194,
                 PressedIndex = 195,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(154, 265)
             };
@@ -1110,7 +1074,6 @@ namespace Client.MirScenes.Dialogs
         public MailReadParcelDialog()
         {
             Index = 675;
-            Library = Libraries.Title;
             Size = new Size(236, 300);
             Movable = true;
             Sort = true;
@@ -1121,7 +1084,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(Size.Width - 27, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -1172,7 +1134,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 371,
                 PressedIndex = 372,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(30, 350)
             };
@@ -1187,7 +1148,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 194,
                 PressedIndex = 195,
                 Parent = this,
-                Library = Libraries.Title,
                 Sound = SoundList.ButtonA,
                 Location = new Point(135, 350)
             };
@@ -1223,7 +1183,6 @@ namespace Client.MirScenes.Dialogs
                         BorderColour = CommonColor.Lime,
                         Size = new Size(35, 31),
                         GridType = MirGridType.Mail,
-                        Library = Libraries.Items,
                         Parent = this,
                         Location = new Point(27 + (i * 36), 311),
                         ItemSlot = i,

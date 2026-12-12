@@ -20,7 +20,6 @@ namespace Client.MirScenes.Dialogs
         public RelationshipDialog()
         {
             Index = 583;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -28,7 +27,6 @@ namespace Client.MirScenes.Dialogs
             TitleLabel = new MirImageControl
             {
                 Index = 52,
-                Library = Libraries.Title,
                 Location = new Point(18, 8),
                 Parent = this
             };
@@ -38,7 +36,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(260, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -50,7 +47,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 611,
                 Index = 610,
                 Location = new Point(50, 164),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 612,
                 Sound = SoundList.ButtonA,
@@ -62,7 +58,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 601,
                 Index = 600,
                 Location = new Point(85, 164),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 602,
                 Sound = SoundList.ButtonA,
@@ -83,7 +78,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 617,
                 Index = 616,
                 Location = new Point(120, 164),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 618,
                 Sound = SoundList.ButtonA,
@@ -104,7 +98,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 438,
                 Index = 437,
                 Location = new Point(155, 164),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 439,
                 Sound = SoundList.ButtonA,
@@ -125,7 +118,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 567,
                 Index = 566,
                 Location = new Point(190, 164),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 568,
                 Sound = SoundList.ButtonA,

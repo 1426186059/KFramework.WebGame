@@ -28,7 +28,6 @@ namespace Client.MirScenes.Dialogs
         public KeyboardLayoutDialog()
         {
             Index = 119;
-            Library = Libraries.Title;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -36,7 +35,6 @@ namespace Client.MirScenes.Dialogs
             TitleLabel = new MirImageControl
             {
                 //Index = 7,
-                Library = Libraries.Title,
                 Location = new Point(18, 4),
                 Parent = this
             };
@@ -56,7 +54,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(489, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -73,7 +70,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 197,
                 HoverIndex = 198,
                 PressedIndex = 199,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(491, 88),
@@ -95,7 +91,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 207,
                 HoverIndex = 208,
-                Library = Libraries.Prguse2,
                 PressedIndex = 209,
                 Parent = this,
                 Size = new Size(16, 14),
@@ -119,7 +114,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 205,
                 HoverIndex = 206,
                 PressedIndex = 206,
-                Library = Libraries.Prguse2,
                 Location = new Point(491, 101),
                 Parent = this,
                 Movable = true,
@@ -134,7 +128,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 120,
                 HoverIndex = 121,
                 PressedIndex = 122,
-                Library = Libraries.Title,
                 Size = new Size(72, 25),
                 Location = new Point(30, 400),
                 Parent = this,
@@ -169,7 +162,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Visible = true,
                 Index = 1346,
-                Library = Libraries.Prguse,
                 Sound = SoundList.ButtonA,
                 Parent = this,
                 Location = new Point(105, 406)
@@ -180,7 +172,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Visible = Enforce,
                 Index = 1347,
-                Library = Libraries.Prguse,
                 Parent = this,
                 NotControl = true,
                 Location = new Point(105, 406)
@@ -372,7 +363,6 @@ namespace Client.MirScenes.Dialogs
                 Size = new Size(120, 16),
                 Visible = true,
                 Index = 190,
-                Library = Libraries.Prguse2,
                 HoverIndex = 191,
                 PressedIndex = 192
             };
@@ -407,7 +397,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = 201,
-                Library = Libraries.Prguse2,
                 Size = new Size(8, 6),
                 Location = new Point(10, 10),
                 Visible = true
@@ -427,7 +416,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Parent = this,
                 Index = 202,
-                Library = Libraries.Prguse2,
                 Size = new Size(3, 464),
                 Location = new Point(0, 25),
                 Visible = true

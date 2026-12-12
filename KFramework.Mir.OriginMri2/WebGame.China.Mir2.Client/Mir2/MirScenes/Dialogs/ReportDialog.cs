@@ -13,7 +13,6 @@ namespace Client.MirScenes.Dialogs
         public ReportDialog()
         {
             Index = 1633;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -23,7 +22,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(336, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -56,7 +54,6 @@ namespace Client.MirScenes.Dialogs
             SendButton = new MirButton
             {
                 Parent = this,
-                Library = Libraries.Title,
                 Index = 607,
                 HoverIndex = 608,
                 PressedIndex = 609,

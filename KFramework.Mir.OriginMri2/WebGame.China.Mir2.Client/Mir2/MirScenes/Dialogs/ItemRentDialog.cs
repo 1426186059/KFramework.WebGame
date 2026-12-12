@@ -12,7 +12,6 @@ namespace Client.MirScenes.Dialogs
         public ItemRentDialog()
         {
             Index = 238;
-            Library = Libraries.Prguse;
             Movable = true;
             Size = new Size(204, 109);
             Location = new Point(Settings.ScreenWidth - Size.Width - Size.Width / 2, Size.Height + Size.Height / 2);
@@ -23,7 +22,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(180, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -39,7 +37,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 251,
                 Location = new Point(22, 76),
                 Size = new Size(28, 25),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 252,
                 Sound = SoundList.ButtonA,
@@ -57,7 +54,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 28,
                 Location = new Point(18, 46),
                 Size = new Size(32, 17),
-                Library = Libraries.Prguse,
                 Parent = this,
                 Sound = SoundList.Gold,
             };
@@ -198,7 +194,6 @@ namespace Client.MirScenes.Dialogs
         public GuestItemRentDialog()
         {
             Index = 238;
-            Library = Libraries.Prguse;
             Movable = true;
             Size = new Size(204, 109);
             Location = new Point(Settings.ScreenWidth - Size.Width - Size.Width / 2, Size.Height + Size.Height / 2);
@@ -209,7 +204,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 250,
                 Location = new Point(22, 76),
                 Size = new Size(28, 25),
-                Library = Libraries.Prguse,
                 Parent = this,
                 Enabled = false
             };
@@ -219,7 +213,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 28,
                 Location = new Point(18, 46),
                 Size = new Size(32, 17),
-                Library = Libraries.Prguse,
                 Parent = this,
                 Enabled = false
             };

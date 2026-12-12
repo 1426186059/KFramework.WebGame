@@ -1,4 +1,4 @@
-using Client.MirGraphics;
+﻿using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirScenes;
 using Client.MirSounds;
@@ -26,37 +26,6 @@ namespace Client.MirObjects
         }
 
 
-
-        public override Missile CreateProjectile(int baseIndex, MLibrary library, bool blend, int count, int interval, int skip, int lightDistance = 6, bool direction16 = true, Color? lightColour = null, uint targetID = 0)
-        {
-            if (targetID == 0)
-            {
-                targetID = TargetID;
-            }
-
-            MapObject ob = MapControl.GetObject(targetID);
-
-            var targetPoint = TargetPoint;
-
-            if (ob != null) targetPoint = ob.CurrentLocation;
-
-            int duration = Functions.MaxDistance(CurrentLocation, targetPoint) * 50;
-
-            Missile missile = new Missile(library, baseIndex, duration / interval, duration, this, targetPoint)
-            {
-                Target = ob,
-                Interval = interval,
-                FrameCount = count,
-                Blend = blend,
-                Skip = skip,
-                Light = lightDistance,
-                LightColour = lightColour == null ? CommonColor.White : (Color)lightColour
-            };
-
-            Effects.Add(missile);
-
-            return missile;
-        }
 
         //Rebuild
         /// <summary>
@@ -199,8 +168,7 @@ namespace Client.MirObjects
             for (int i = 0; i < Effects.Count; i++)
             {
                 if (!Effects[i].DrawBehind) continue;
-                if (!Settings.LevelEffect && (Effects[i] is SpecialEffect) && ((SpecialEffect)Effects[i]).EffectType == 1) continue;
-                if ((!effectsEnabled) && (!IsVitalEffect(Effects[i]))) continue;
+                if (!effectsEnabled) continue;
                 Effects[i].Draw();
             }
         }
@@ -211,39 +179,9 @@ namespace Client.MirObjects
             for (int i = 0; i < Effects.Count; i++)
             {
                 if (Effects[i].DrawBehind) continue;
-                if (!Settings.LevelEffect && (Effects[i] is SpecialEffect) && ((SpecialEffect)Effects[i]).EffectType == 1) continue;
-                if ((!effectsEnabled) && (!IsVitalEffect(Effects[i]))) continue;
+                if (!effectsEnabled) continue;
                 Effects[i].Draw();
             }
-
-            if (!effectsEnabled) return;
-
-            switch (CurrentAction)
-            {
-                case MirAction.Attack1:
-                    switch (Spell)
-                    {
-                        case Spell.攻杀剑术: // 攻杀剑术：刀光已由 PlayOriginCastEffects 走 CDN 特效播放，旧 .Lib 图集不存在故不再绘制
-                            break;
-                        // 攻杀/刺杀/半月/烈火刀光已由 PlayOriginCastEffects 走 CDN 特效播放，旧 .Lib 图集不存在故不再绘制
-                        case Spell.刺杀剑术:
-                        case Spell.半月弯刀:
-                        case Spell.烈火剑法:
-                            break;
-                    }
-                    break;
-                case MirAction.Attack4:
-
-                    switch (Spell)
-                    {
-                        case Spell.烈火剑法: // 烈火剑法
-                            Libraries.Magic.DrawBlend(3480 + ((int)Direction * 10) + FrameIndex, DrawLocation, CommonColor.White, true, 0.7F);
-                            break;
-                    }
-                    break;
-            }
-
-
         }
 
 
@@ -259,24 +197,12 @@ namespace Client.MirObjects
             if (CurrentEffect == SpellEffect.ElementalBarrierUp && !ElementalBarrier)
             {
                 ElementalBarrier = true;
-                Effects.Add(ElementalBarrierEffect = new Effect(Libraries.Magic3, 1890, 16, 3200, this) { Repeat = true });
                 CurrentEffect = SpellEffect.None;
             }
 
             if (ElementEffect > 0 && !HasElements)
             {
                 HasElements = true;
-                if (ElementEffect == 4)
-                    Effects.Add(new ElementsEffect(Libraries.Magic3, 1660, 10, 10 * 100, this, true, 4, ElementOrbMax));
-                else
-                {
-                    if (ElementEffect >= 1)
-                        Effects.Add(new ElementsEffect(Libraries.Magic3, 1630, 10, 10 * 100, this, true, 1, ElementOrbMax));
-                    if (ElementEffect >= 2)
-                        Effects.Add(new ElementsEffect(Libraries.Magic3, 1640, 10, 10 * 100, this, true, 2, ElementOrbMax));
-                    if (ElementEffect == 3)
-                        Effects.Add(new ElementsEffect(Libraries.Magic3, 1650, 10, 10 * 100, this, true, 3, ElementOrbMax));
-                }
                 ElementEffect = 0;
             }
         }
@@ -332,16 +258,6 @@ namespace Client.MirObjects
 
 
 
-        private bool IsVitalEffect(Effect effect)
-        {
-            if ((effect.Library == Libraries.Magic) && (effect.BaseIndex == 3890))
-                return true;
-            if ((effect.Library == Libraries.Magic3) && (effect.BaseIndex == 1890))
-                return true;
-            return false;
-        }
-
-
         public override bool MouseOver(Point p)
         {
             if (_originModel > 0)
@@ -353,7 +269,7 @@ namespace Client.MirObjects
                                                           mirror: (int)Direction >= 5))
                     return krect.Contains(p.X, p.Y);
             }
-            return MapControl.MapLocation == CurrentLocation || BodyLibrary != null && BodyLibrary.VisiblePixel(DrawFrame + ArmourOffSet, p.Subtract(FinalDrawLocation), false);
+            return MapControl.MapLocation == CurrentLocation;
         }
 
 

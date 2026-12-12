@@ -37,7 +37,6 @@ namespace Client.MirScenes.Dialogs
         {
             GameScene.GameShopInfoList.Clear();
             Index = 749;
-            Library = Libraries.Title;
             Movable = true;
             Location = Center;
             Sort = true;
@@ -45,7 +44,6 @@ namespace Client.MirScenes.Dialogs
             TitleLabel = new MirImageControl
             {
                 Index = 26,
-                Library = Libraries.Title,
                 Location = new Point(18, 9),
                 Parent = this
             };
@@ -70,7 +68,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(671, 4),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -102,7 +99,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 197,
                 HoverIndex = 198,
                 PressedIndex = 199,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Size = new Size(16, 14),
                 Location = new Point(120, 103),
@@ -123,7 +119,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 207,
                 HoverIndex = 208,
-                Library = Libraries.Prguse2,
                 PressedIndex = 209,
                 Parent = this,
                 Size = new Size(16, 14),
@@ -146,7 +141,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 205,
                 HoverIndex = 206,
                 PressedIndex = 206,
-                Library = Libraries.Prguse2,
                 Location = new Point(120, 117),
                 Parent = this,
                 Movable = true,
@@ -161,7 +155,6 @@ namespace Client.MirScenes.Dialogs
             FilterBackground = new MirImageControl
             {
                 Index = 769,
-                Library = Libraries.Title,
                 Location = new Point(11, 102),
                 Parent = this,
             };
@@ -192,7 +185,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 2086,
                 UnTickedIndex = 2086,
                 TickedIndex = 2087,
-                Library = Libraries.Prguse,
                 Checked = true
             };
             PaymentTypeGold.Click += PType_Clicked;
@@ -206,14 +198,12 @@ namespace Client.MirScenes.Dialogs
                 Index = 2086,
                 UnTickedIndex = 2086,
                 TickedIndex = 2087,
-                Library = Libraries.Prguse
             };
             PaymentTypeCredit.Click += PType_Clicked;
 
             allItems = new MirButton
             {
                 Index = 770,
-                Library = Libraries.Title,
                 Location = new Point(138, 68),
                 Visible = true,
                 Parent = this,
@@ -229,7 +219,6 @@ namespace Client.MirScenes.Dialogs
             topItems = new MirButton
             {
                 Index = 776,
-                Library = Libraries.Title,
                 Location = new Point(209, 68),
                 Visible = true,
                 Parent = this,
@@ -244,7 +233,6 @@ namespace Client.MirScenes.Dialogs
             Deals = new MirButton
             {
                 Index = 772,
-                Library = Libraries.Title,
                 Location = new Point(280, 68),
                 Visible = true,
                 Parent = this,
@@ -259,7 +247,6 @@ namespace Client.MirScenes.Dialogs
             New = new MirButton
             {
                 Index = 774,
-                Library = Libraries.Title,
                 Location = new Point(351, 68),
                 Visible = false,
                 Parent = this,
@@ -279,7 +266,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 751,
                 HoverIndex = 752,
                 PressedIndex = 753,
-                Library = Libraries.Title,
                 Location = new Point(539, 37),
                 Visible = true,
                 Parent = this,
@@ -296,7 +282,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 754,
                 HoverIndex = 755,
                 PressedIndex = 756,
-                Library = Libraries.Title,
                 Location = new Point(568, 38),
                 Visible = true,
                 Parent = this,
@@ -313,7 +298,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 757,
                 HoverIndex = 758,
                 PressedIndex = 759,
-                Library = Libraries.Title,
                 Location = new Point(591, 38),
                 Visible = true,
                 Parent = this,
@@ -330,7 +314,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 760,
                 HoverIndex = 761,
                 PressedIndex = 762,
-                Library = Libraries.Title,
                 Location = new Point(614, 38),
                 Visible = true,
                 Parent = this,
@@ -347,7 +330,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 763,
                 HoverIndex = 764,
                 PressedIndex = 765,
-                Library = Libraries.Title,
                 Location = new Point(637, 38),
                 Visible = true,
                 Parent = this,
@@ -364,7 +346,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 766,
                 HoverIndex = 767,
                 PressedIndex = 768,
-                Library = Libraries.Title,
                 Location = new Point(660, 38),
                 Visible = true,
                 Parent = this,
@@ -392,7 +373,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 240,
                 HoverIndex = 241,
                 PressedIndex = 242,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(600, 448),
                 Sound = SoundList.ButtonA,
@@ -411,7 +391,6 @@ namespace Client.MirScenes.Dialogs
                 Index = 243,
                 HoverIndex = 244,
                 PressedIndex = 245,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(660, 448),
                 Sound = SoundList.ButtonA,

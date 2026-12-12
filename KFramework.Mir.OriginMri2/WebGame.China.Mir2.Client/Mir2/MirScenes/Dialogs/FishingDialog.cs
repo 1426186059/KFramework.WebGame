@@ -16,7 +16,6 @@ namespace Client.MirScenes.Dialogs
         public FishingDialog()
         {
             Index = 1340;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -44,7 +43,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(175, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -127,7 +125,6 @@ namespace Client.MirScenes.Dialogs
                 }
             }
 
-            Libraries.StateItems.Draw(FishingImage, new Point(Location.X + 10, Location.Y + 40), CommonColor.White, false);
         }
 
         public override void Show()
@@ -170,7 +167,6 @@ namespace Client.MirScenes.Dialogs
         public FishingStatusDialog()
         {
             Index = 1341;
-            Library = Libraries.Prguse;
             Movable = true;
             Sort = true;
             Size = new Size(244, 128);
@@ -207,7 +203,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(216, 4),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -221,7 +216,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 149,
                 Location = new Point(47, 95),
-                Library = Libraries.Title,
                 Parent = this,
                 NotControl = true
             };
@@ -234,7 +228,6 @@ namespace Client.MirScenes.Dialogs
                 AnimationDelay = 130,
                 Index = 170,
                 PressedIndex = 142,
-                Library = Libraries.Title,
                 Parent = this,
                 Location = new Point(47, 95),
                 Sound = SoundList.ButtonA,
@@ -251,7 +244,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 181,
                 PressedIndex = 182,
                 Location = new Point(110, 95),
-                Library = Libraries.Title,
                 Parent = this,
                 Sound = SoundList.ButtonA,
             };
@@ -272,7 +264,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 1343,
                 Location = new Point(172, 95),
-                Library = Libraries.Prguse,
                 Parent = this
             };
 
@@ -282,7 +273,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 1346,
                 PressedIndex = 1346,
                 Location = new Point(135, 41),
-                Library = Libraries.Prguse,
                 Parent = this,
                 Sound = SoundList.ButtonA,
             };
@@ -296,7 +286,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 1347,
                 Location = new Point(135, 41),
-                Library = Libraries.Prguse,
                 Parent = this,
                 Visible = false,
                 NotControl = true,
@@ -306,7 +295,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 45,
                 Location = new Point(150, 40),
-                Library = Libraries.Title,
                 Parent = this,
                 NotControl = true,
             };
@@ -344,7 +332,6 @@ namespace Client.MirScenes.Dialogs
 
         void ChanceBar_BeforeDraw(object sender, EventArgs e)
         {
-            if (Libraries.Prguse == null) return;
 
             int width;
 
@@ -353,12 +340,10 @@ namespace Client.MirScenes.Dialogs
             if (width < 0) width = 0;
             if (width > 216) width = 216;
             Rectangle r = new Rectangle(0, 0, width, 12);
-            Libraries.Prguse.Draw(1342, r, new Point(ChanceBar.DisplayLocation.X, ChanceBar.DisplayLocation.Y), CommonColor.White, false);
         }
 
         void ProgressBar_BeforeDraw(object sender, EventArgs e)
         {
-            if (Libraries.Prguse == null) return;
 
             int width;
 
@@ -368,7 +353,6 @@ namespace Client.MirScenes.Dialogs
             if (width > 216) width = 216;
 
             Rectangle r = new Rectangle(0, 0, width, 8);
-            Libraries.Prguse.Draw(1349, r, new Point(ProgressBar.DisplayLocation.X, ProgressBar.DisplayLocation.Y), CommonColor.White, false);
         }
 
         public void Cancel()

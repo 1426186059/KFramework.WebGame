@@ -1,4 +1,4 @@
-using WebGame.Mir2.MonoGame.Client;
+﻿using WebGame.Mir2.MonoGame.Client;
 
 namespace Client.MirControls
 {
@@ -9,7 +9,7 @@ namespace Client.MirControls
     ///
     /// 所有实例统一登记在 Animations，由 CMain 每帧调用 UpdateOffSet() 驱动，
     /// 因此新增帧来源时不需要再改主循环。
-    /// 计时结构与老的 MirAnimatedControl（MLibrary 索引版）保持一致。
+    /// 计时结构沿用旧的逐帧动画控件（.Lib 索引版，已随图集移除）。
     /// </summary>
     public abstract class MirAnimatedBase : MirImageControl
     {

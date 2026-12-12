@@ -6,7 +6,6 @@ using KFramework.MonoGameExtend;
 namespace Client.MirScenes.Dialogs
 {
     // 全部用引擎默认图(KDefaultRes.DefaultTexture2D 白纹理) + ForeColour 着色 + Border 描边绘制,
-    // 不依赖将来废弃的 Libraries.* 图集贴图。
     public sealed class GMDialog : MirImageControl
     {
         public static GMDialog Instance;
@@ -426,7 +425,6 @@ namespace Client.MirScenes.Dialogs
                 Texture = DefTex, ForeColour = ItemRowFill,
             };
 
-            // 物品图标：走原始传奇 CDN origin 图标（与背包 MirItemCell 同链路），不依赖 Libraries.Items。
             // 图标号从 row.IconId 读，槽位复用换数据后自动跟着变。
             row.Icon = new MirImageControl
             {

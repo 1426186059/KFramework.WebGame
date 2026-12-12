@@ -31,7 +31,6 @@ namespace Client.MirScenes.Dialogs
         public IntelligentCreatureDialog()
         {
             Index = 468;
-            Library = Libraries.Title;
             Movable = true;
             Sort = true;
             Location = Center;
@@ -42,7 +41,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 361,
                 Index = 360,
                 Location = new Point(Size.Width - 25, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 362,
                 Sound = SoundList.ButtonA,
@@ -54,7 +52,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 258,
                 Index = 257,
                 Location = new Point(Size.Width - 48, 3),
-                Library = Libraries.Prguse2,
                 Parent = this,
                 PressedIndex = 259,
                 Sound = SoundList.ButtonA,
@@ -65,7 +62,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 571,
                 Index = 570,
                 Location = new Point(344, 50),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 572,
                 Sound = SoundList.ButtonA,
@@ -79,7 +75,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 577,
                 PressedIndex = 578,
                 Location = new Point(113, 217),
-                Library = Libraries.Title,
                 Parent = this,
                 Sound = SoundList.ButtonA,
             };
@@ -90,7 +85,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 581,
                 Index = 580,
                 Location = new Point(113, 217),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 582,
                 Sound = SoundList.ButtonA,
@@ -102,7 +96,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 584,
                 Index = 583,
                 Location = new Point(255, 217),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 585,
                 Sound = SoundList.ButtonA,
@@ -114,7 +107,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 574,
                 Index = 573,
                 Location = new Point(375, 160),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 575,
                 Sound = SoundList.ButtonA,
@@ -126,7 +118,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 611,
                 Index = 610,
                 Location = new Point(375, 187),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 612,
                 Sound = SoundList.ButtonA,
@@ -138,7 +129,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 614,
                 Index = 613,
                 Location = new Point(375, 187),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 615,
                 Sound = SoundList.ButtonA,
@@ -164,7 +154,6 @@ namespace Client.MirScenes.Dialogs
                 AnimationCount = 4,
                 AnimationDelay = 250,
                 Index = 0,
-                Library = Libraries.Prguse2,
                 Loop = true,
                 Parent = this,
                 NotControl = true,
@@ -175,7 +164,6 @@ namespace Client.MirScenes.Dialogs
             FullnessBG = new MirImageControl
             {
                 Index = 530,
-                Library = Libraries.Prguse2,
                 Location = new Point(185, 129),
                 Parent = this,
                 NotControl = true,
@@ -186,7 +174,6 @@ namespace Client.MirScenes.Dialogs
             FullnessFG = new MirImageControl
             {
                 Index = 531,
-                Library = Libraries.Prguse2,
                 Location = new Point(185, 129),
                 Parent = this,
                 DrawImage = false,
@@ -199,7 +186,6 @@ namespace Client.MirScenes.Dialogs
             FullnessMin = new MirImageControl
             {
                 Index = 532,
-                Library = Libraries.Prguse2,
                 Location = new Point(179, 118),
                 Parent = this,
                 //Visible = false,
@@ -211,7 +197,6 @@ namespace Client.MirScenes.Dialogs
             FullnessNow = new MirImageControl
             {
                 Index = 533,
-                Library = Libraries.Prguse2,
                 Location = new Point(179, 143),
                 Parent = this,
                 //Visible = false,
@@ -221,7 +206,6 @@ namespace Client.MirScenes.Dialogs
             PearlImage = new MirImageControl
             {
                 Index = 427,
-                Library = Libraries.Prguse2,
                 Location = new Point(29, 348),
                 Parent = this,
                 NotControl = true,
@@ -230,7 +214,6 @@ namespace Client.MirScenes.Dialogs
             BlackStoneImageBG = new MirImageControl
             {
                 Index = 428,
-                Library = Libraries.Prguse2,
                 Location = new Point(215, 348),
                 Parent = this,
                 Visible = true,
@@ -242,7 +225,6 @@ namespace Client.MirScenes.Dialogs
             BlackStoneImageFG = new MirImageControl
             {
                 Index = 420,
-                Library = Libraries.Prguse2,
                 Location = new Point(242, 353),
                 Parent = this,
                 Visible = true,
@@ -354,7 +336,6 @@ namespace Client.MirScenes.Dialogs
 
             Rectangle section = new Rectangle(0, 0, (int)((FullnessFG.Size.Width) * percent), FullnessFG.Size.Height);
 
-            FullnessFG.Library.Draw(FullnessFG.Index, section, FullnessFG.DisplayLocation, CommonColor.White, false);
 
 
             FullnessNow.Location = new Point(FullnessFG.Location.X + section.Width - 8, FullnessNow.Location.Y);
@@ -383,7 +364,6 @@ namespace Client.MirScenes.Dialogs
 
             Rectangle section = new Rectangle(0, 0, (int)((BlackStoneImageFG.Size.Width) * percent), BlackStoneImageFG.Size.Height);
 
-            BlackStoneImageFG.Library.Draw(BlackStoneImageFG.Index, section, BlackStoneImageFG.DisplayLocation, CommonColor.White, false);
         }
 
         private void Control_MouseEnter(object sender, EventArgs e)
@@ -672,8 +652,6 @@ namespace Client.MirScenes.Dialogs
 
         public int BeforeAfterDraw()//No idea why.. but without this FullnessForeGround_AfterDraw wont work...
         {
-            if (FullnessFG.Library == null) return -1;
-
             if (SelectedCreatureSlot < 0)
             {
                 CreatureImage.Index = 0;
@@ -862,7 +840,6 @@ namespace Client.MirScenes.Dialogs
             {
                 Index = 0,
                 PressedIndex = 1,
-                Library = Libraries.Prguse2,
                 Parent = this,
                 Location = new Point(0, 0),
                 Sound = SoundList.ButtonA,
@@ -874,7 +851,6 @@ namespace Client.MirScenes.Dialogs
             SelectionImage = new MirImageControl
             {
                 Index = 535,
-                Library = Libraries.Prguse2,
                 Location = new Point(-2, -2),
                 Parent = this,
                 NotControl = true,
@@ -1128,7 +1104,6 @@ namespace Client.MirScenes.Dialogs
         public IntelligentCreatureOptionsDialog()
         {
             Index = 469;
-            Library = Libraries.Title;
             Movable = false;
             Sort = true;
             Location = new Point(GameScene.Scene.IntelligentCreatureDialog.Location.X + locationOffset.X, GameScene.Scene.IntelligentCreatureDialog.Location.Y + locationOffset.Y);
@@ -1138,7 +1113,6 @@ namespace Client.MirScenes.Dialogs
             for (int i = 0; i < CreatureOptions.Length; i++)
             {
                 int offsetY = i * 30;
-                CreatureOptions[i] = new MirCheckBox { Index = 2086, UnTickedIndex = 2086, TickedIndex = 2087, Parent = this, Location = new Point(16, (16 + offsetY)), Library = Libraries.Prguse };
                 CreatureOptions[i].LabelText = OptionNames[i];
                 CreatureOptions[i].Click += CheckBoxClick;
             }
@@ -1148,7 +1122,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 587,
                 Index = 586,
                 Location = new Point(10, 280),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 588,
                 Sound = SoundList.ButtonA,
@@ -1160,7 +1133,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 591,
                 Index = 590,
                 Location = new Point(60, 280),
-                Library = Libraries.Title,
                 Parent = this,
                 PressedIndex = 592,
                 Sound = SoundList.ButtonA,
@@ -1274,7 +1246,6 @@ namespace Client.MirScenes.Dialogs
         public IntelligentCreatureOptionsGradeDialog()
         {
             Index = 237;
-            Library = Libraries.Prguse;
             Movable = false;
             Sort = true;
             Location = new Point(GameScene.Scene.IntelligentCreatureDialog.Location.X + locationOffset.X, GameScene.Scene.IntelligentCreatureDialog.Location.Y + locationOffset.Y);
@@ -1285,7 +1256,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 396,
                 Index = 396,
                 Location = new Point(96, 5),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 397,
                 Sound = SoundList.ButtonA,
@@ -1297,7 +1267,6 @@ namespace Client.MirScenes.Dialogs
                 HoverIndex = 398,
                 Index = 398,
                 Location = new Point(76, 5),
-                Library = Libraries.Prguse,
                 Parent = this,
                 PressedIndex = 399,
                 Sound = SoundList.ButtonA,

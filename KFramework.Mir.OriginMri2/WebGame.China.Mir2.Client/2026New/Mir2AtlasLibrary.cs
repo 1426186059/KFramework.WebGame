@@ -1,4 +1,4 @@
-using KFramework.MonoGame;
+﻿using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System.Collections.Concurrent;
 using System.Text;
@@ -108,7 +108,7 @@ public static class Mir2AtlasLibrary
             }
             //PrintTool.Log($"[Mir2Atlas] RES 配置已加载：资源 {_fsData.Count}，分组 {_groups.Count}，子资源别名 {_alias.Count}");
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             //PrintTool.LogError("[Mir2Atlas] RES 配置(default.res.json)加载失败，回退为直接用原始 key：" + ex);
         }
