@@ -25,7 +25,6 @@ namespace Client.MirObjects
         private int _drawDir;     // 实际优先绘制的真帧方向（5 向模型左半边绘制时 = 8 - _loadDir）
         private bool _flip;       // 5 向模型左半边：真帧已就绪时用 8-loadDir 真帧，未就绪才按 loadDir 镜像翻转
         private int _intval;
-        private int _startFrame;  // 从图集第几帧开始播（战士随攻击刀光跳过起手共用的碎块帧，见 SlashStartFrame）
         private bool _addBlend;
         private int _xOffset;     // skillEffects.x：相对目标/施法者的屏幕 X 像素偏移
         private int _yOffset;     // 向上为正；skillEffects.y(向下为正)取反，或子弹终点补偿
@@ -35,13 +34,12 @@ namespace Client.MirObjects
         /// <param name="direction">施法者逻辑方向（MirDirection 的 int）；-1 表示用 effect 配置的固定 dir（不跟随朝向）。</param>
         /// <param name="pos">skillEffects.pos：原始 JS addEffect 的 layer 参数（1→layer5 画在实体之上，否则→layer3 画在实体之下）。
         /// 用 Effect.DrawBehind 还原：pos=1 → DrawBehind=false，pos=0 → DrawBehind=true。</param>
-        /// <param name="startFrame">起始帧：0 表示从图集第一帧播；战士随攻击刀光传 SlashStartFrame(effectId)。</param>
         public OriginEffect(int effectId, MapObject owner, long starttime = 0,
                             int xOffset = 0, int yOffset = 0, float scale = 1f,
-                            int direction = -1, int front = 0, int pos = 1, int startFrame = 0)
+                            int direction = -1, int front = 0, int pos = 1)
             : base(0, 1, 0, owner, starttime)
         {
-            InitEffect(effectId, scale, direction, front, pos, xOffset, yOffset, startFrame);
+            InitEffect(effectId, scale, direction, front, pos, xOffset, yOffset);
         }
 
         /// <summary>
@@ -52,34 +50,13 @@ namespace Client.MirObjects
                             int xOffset = 0, int yOffset = 0, int direction = -1)
             : base(0, 1, 0, source, starttime)
         {
-            InitEffect(effectId, scale, direction, 0, 0, xOffset, yOffset, 0);   // pos=0 → DrawBehind=true（layer3）
+            InitEffect(effectId, scale, direction, 0, 0, xOffset, yOffset);   // pos=0 → DrawBehind=true（layer3）
             Repeat = true;      // 原版 loop=-1：永久循环
             RepeatUntil = 0;
         }
 
-        /// <summary>
-        /// 战士随攻击刀光的起始帧。
-        /// 5config.effect 601(刺杀)/602(半月)/603(攻杀) 分别指向 model 11001/11002/11003，这三个图集
-        /// 在全部方向上的第 0/1/2 帧像素完全相同（同一批起手小碎块/光条），第 3 帧起才是各自的刀光。
-        /// 从第 0 帧照播时，画面上先出现一小团与刀光分离的碎块，看起来像"附带了一个其他特效"，
-        /// 因此起手刀光从刀光首帧(第 3 帧)开始播。其余特效（含命中 type=1）仍从第 0 帧播。
-        /// </summary>
-        public static int SlashStartFrame(int effectId)
+        private void InitEffect(int effectId, float scale, int direction, int front, int pos, int xOffset, int yOffset)
         {
-            switch (effectId)
-            {
-                case 601:
-                case 602:
-                case 603:
-                    return 3;
-                default:
-                    return 0;
-            }
-        }
-
-        private void InitEffect(int effectId, float scale, int direction, int front, int pos, int xOffset, int yOffset, int startFrame)
-        {
-            _startFrame = startFrame > 0 ? startFrame : 0;
             // 原始 JS addEffect(..., layer, ...)：layer = 1==pos ? 5 : 3。
             // layer3 在实体之下（被遮挡），layer5 在实体之上。
             DrawBehind = pos != 1;
@@ -129,13 +106,6 @@ namespace Client.MirObjects
                 Mir2OriginObjectLibrary.Request(Mir2ObjectKind.Monster, _model, _action, _loadDir,
                                                 EResLoadPriority.Visible);
             }
-
-            // 起始帧特效：基类把 NextFrame 设成 Start，第一次 Process 立刻 ++ 会吃掉起始帧。
-            // 这里把首次推进推迟一个帧间隔，保证起始帧（刀光首帧）完整显示 _intval 毫秒。
-            if (_startFrame > 0)
-            {
-                NextFrame = Start + _intval;
-            }
         }
 
         public override void Process()
@@ -163,7 +133,7 @@ namespace Client.MirObjects
             }
 
             CurrentFrame++;
-            if (_startFrame + CurrentFrame >= count)
+            if (CurrentFrame >= count)
             {
                 // 与基类 Effect.Process 一致：Repeat 也要受 RepeatUntil 时限约束，
                 // 否则 buff 型循环特效（如狂雷紫电落雷 781）会永久挂在目标身上。
@@ -224,17 +194,9 @@ namespace Client.MirObjects
                 screenX += stepX * _frontSteps * MapControl.CellWidth;
                 screenY += stepY * _frontSteps * MapControl.CellHeight;
             }
-            // 起始帧偏移（战士随攻击刀光跳过起手碎块帧）；帧号越界时钳到最后一帧，避免画不出。
-            int frame = _startFrame + CurrentFrame;
-            if (_startFrame > 0
-                && Mir2OriginObjectLibrary.TryGetFrameCount(Mir2ObjectKind.Monster, _model, _action, _drawDir, out int frameCount)
-                && frameCount > 0 && frame >= frameCount)
-            {
-                frame = frameCount - 1;
-            }
 
             Mir2OriginObjectLibrary.DrawAnchored(
-                Mir2ObjectKind.Monster, _model, _action, _loadDir, frame,
+                Mir2ObjectKind.Monster, _model, _action, _loadDir, CurrentFrame,
                 screenX, screenY, CommonColor.White,
                 effects: _flip ? SpriteEffects.FlipHorizontally : SpriteEffects.None, scale: _scale,
                 blend: _addBlend ? MirBlend.Additive : MirBlend.Normal);

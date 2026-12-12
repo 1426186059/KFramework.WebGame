@@ -60,12 +60,10 @@ namespace Client.MirObjects
                 // 原始传奇 JS：addEffect(effect, null, t.x, t.y, ..., u.x, u.y) —— 起手特效画在施法者坐标，
                 // 只加 skillEffects 自身的 x/y 像素偏移（配置里通常是 0），不做额外抬升（yOffset=0）。
                 int xOffset = s.x, yOffset = -s.y;  // OriginEffect 的 yOffset 语义是“向上”，配置 y 是“向下”
-                // 战士随攻击刀光（601/602/603 → 11001/11002/11003）从刀光首帧开始播，
-                // 跳过图集里三个技能共用的起手碎块帧（第 0/1/2 帧像素完全相同），见 OriginEffect.SlashStartFrame。
                 Effects.Add(new OriginEffect(s.effect, this, starttime: start,
                                              xOffset: xOffset, yOffset: yOffset,
                                              direction: dir, front: followDir ? s.front : 0,
-                                             pos: s.pos, startFrame: OriginEffect.SlashStartFrame(s.effect)));
+                                             pos: s.pos));
                 if (s.sound > 0)
                 {
                     // 原始传奇 JS initEffects 对 type=0 起手音有性别分流：
