@@ -35,6 +35,16 @@ namespace Client.MirObjects
                 return false;
             }
 
+            // 诊断：同一刀若被重复调用，日志会出现多行同 spell 且时间极近；用于定位"技能特效播两次"。
+            {
+                var desc = new System.Text.StringBuilder();
+                for (int i = 0; i < steps.Count; i++)
+                {
+                    desc.Append(steps[i].type).Append(':').Append(steps[i].effect).Append(' ');
+                }
+                PrintTool.Log($"[刀光诊断] spell={(int)spell} lv={level} steps=[{desc}] act={CurrentAction} frame={FrameIndex} t={CMain.Time}");
+            }
+
             // JS: SkillBase.release() 里 initEffects() 在技能状态进入时立即执行，delaytime 从这一刻起算。
             _originCastSpell = spell;
             _originCastTime = CMain.Time;

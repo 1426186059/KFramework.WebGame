@@ -95,6 +95,9 @@ namespace Client.MirObjects
             _addBlend = effect.blendmode == "add";
             _scale = scale > 0 ? scale : 1f;
 
+            // 诊断：每次创建特效都记录模型/方向/帧间隔，用于定位"一个技能出现两个特效/多出一块图"。
+            PrintTool.Log($"[特效创建] effect={effectId} model={_model} action={_action} dir={_direction} loadDir={_loadDir} flip={_flip} intval={_intval} scale={_scale} blend={effect.blendmode} owner={(Owner == null ? "null" : Owner.GetType().Name)}");
+
             // 预取"真正要画的方向"：5 向模型左半边绘制时会改用 8-loadDir 的真帧，先把真帧请求掉，
             // 首帧就不会因为只请求了镜像方向而空白；镜像方向同时请求，作为真帧缺失时的后备。
             int drawDir = _flip ? 8 - _loadDir : _loadDir;
