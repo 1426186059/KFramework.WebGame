@@ -126,13 +126,51 @@ namespace Client.MirScenes
                 ob.ActionFeed.Add(action);
             }
         }
+        /// <summary>
+        /// 玩家是否正处于施法流程：已按下还没真正出手（NextMagic）、已排队等施法动作（QueuedAction/NextAction），
+        /// 或正在播施法动作（CurrentAction）。受击包在这几个阶段都不能顶掉施法。
+        /// </summary>
+        private static bool IsUserCasting()
+        {
+            if (User == null)
+            {
+                return false;
+            }
+
+            if (User.NextMagic != null)
+            {
+                return true;
+            }
+
+            if (User.QueuedAction != null && User.QueuedAction.Action == MirAction.Spell)
+            {
+                return true;
+            }
+
+            if (User.NextAction != null && User.NextAction.Action == MirAction.Spell)
+            {
+                return true;
+            }
+
+            return User.CurrentAction == MirAction.Spell;
+        }
+
         private void Struck(global::Web_Mir2.Shared.Protocol.sc_Struck p)
         {
             LogTime = CMain.Time + Globals.LogDelay;
 
             NextRunTime = CMain.Time + 2500;
             User.BlizzardStopTime = 0;
-            User.ClearMagic();
+
+            // 普通攻击（怪物平A命中）不能打断玩家施法：以前这里无条件 User.ClearMagic()，
+            // 并且把 Struck 动作塞进 ActionFeed，怪物碰一下就把刚按下的冰咆哮/雷电术顶掉。
+            // 特定技能的打断走服务端自己的通道（野蛮冲撞 Pushed、麻痹/冰冻等毒状态），不经这里。
+            bool casting = IsUserCasting();
+            if (!casting)
+            {
+                User.ClearMagic();
+            }
+
             if (User.ReincarnationStopTime > CMain.Time)
                 Network.Enqueue(new global::Web_Mir2.Shared.Protocol.cs_CancelReincarnation { });
 
@@ -202,6 +240,14 @@ namespace Client.MirScenes
                 }
             }
             action.Params.Add(weapon);
+
+            // 施法过程中不塞受击动作：受击动作会顶掉正在播的施法动作，施法帧序列被打断后
+            // 服务端也就收不到这一发。掉血/伤害数字仍由伤害包正常显示，不受影响。
+            if (casting)
+            {
+                return;
+            }
+
             User.ActionFeed.Add(action);
 
         }
