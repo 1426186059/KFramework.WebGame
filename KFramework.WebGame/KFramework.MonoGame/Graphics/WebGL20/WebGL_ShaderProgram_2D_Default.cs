@@ -165,10 +165,12 @@ namespace KFramework.MonoGame
 
         public override void Dispose()
         {
+            if (isDisposed) return;
+            isDisposed = true;
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_vertexBuffer);
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
             JSBind_WEBGL20.DeleteVertexArray(_jsHandle_vertexArray);
-            base.Dispose();
+            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
         }
     }
 }
