@@ -86,7 +86,6 @@ void main()
 
         private readonly int _jsHandle_projectionLocation;
         private readonly int _jsHandle_textureLocation;
-        private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
         public override int Capacity { get; protected set; }
 
@@ -173,10 +172,7 @@ void main()
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
 
             if (_jsHandle_projectionLocation != 0)
-            {
-                WriteMatrix(transform, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, _matrixBuffer);
-            }
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, Unsafe.AsRef(in transform).GetSpan());
             // 精灵纹理固定在 0 号单元（与 SpriteBatch / 自定义程序一致）。
             if (_jsHandle_textureLocation != 0)
             {
@@ -197,12 +193,6 @@ void main()
                 JSBind_WEBGL20.UNSIGNED_SHORT, 
                 0, 
                 count);
-        }
-
-        /// <summary>源 <see cref="MatrixLayout.RowMajor"/> 原样直发 = 目标 <see cref="MatrixLayout.ColumnMajor"/>（GLSL 期望）；配合 <see cref="JSBind_WEBGL20.NO_TRANSPOSE"/>，无需逐元素写。</summary>
-        private static void WriteMatrix(in Matrix4x4 value, Span<byte> destination)
-        {
-            MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination);
         }
 
         public override void Dispose()

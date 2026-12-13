@@ -10,11 +10,12 @@ in Matrix4x4 value 里的 in 是 只读引用传参，C# 7.2 起支持。
   - GLSL mat4 / WGSL mat4x4<f32>：列主序 column-major，着色器按列向量写法 uProjection * position（即 M × v）。
 
 二、CPU 侧怎么序列化
-  WriteMeshMatrix / WriteMatrix 把 Matrix4x4 的 16 个 float 按字段顺序 M11..M44 原样写成 64 字节小端流。
-  这和旧的 16 次 BinaryPrimitives.WriteSingleLittleEndian 逐元素写逐字节相同；
-  现在实现是一次 MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination)。
-  之所以等价：Matrix4x4 是 [StructLayout(LayoutKind.Sequential)] + 16 个 float，无 padding、无引用字段，
+  Matrix4x4.GetSpan() 直接把结构体自身的 16 个 float 当作 64 字节 Span<byte> 视图返回，
+  不再写临时 byte[64]、也不再 CopyTo；调用处当场把 span 传给 JSImport / writeBuffer。
+  这和旧的 16 次 BinaryPrimitives.WriteSingleLittleEndian 逐元素写逐字节相同：
+  Matrix4x4 是 [StructLayout(LayoutKind.Sequential)] + 16 个 float，无 padding、无引用字段，
   字段偏移就是 0,4,8,...,60；WASM 固定小端，浏览器侧按小端解释。
+  span 只在本次同步调用期间有效，不能保存跨帧（JS 侧会当场拷进复用缓冲）。
 
 三、上传参数
   - WebGL：uniformMatrix4fv 的 transpose 参数固定传 NO_TRANSPOSE（= GL_FALSE = 0）；WebGL2 不允许传 TRUE，

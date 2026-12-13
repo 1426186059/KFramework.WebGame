@@ -70,8 +70,6 @@ namespace KFramework.MonoGame
         private readonly Dictionary<string, int> _samplers = new();
         private readonly Dictionary<(int Pipeline, int Texture, int Sampler, int Slot), int> _bindGroups = new();
 
-        private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
-
         private int _jsHandle_shaderModule;
         private int _jsHandle_vertexBuffer;
         private int _jsHandle_indexBuffer;
@@ -220,13 +218,13 @@ namespace KFramework.MonoGame
             _bindGroups.Clear();
 
             // 槽位重置；先占 0 号槽写单位矩阵，避免未 Apply 就绘制时取到无效槽位。
+            Matrix4x4 identity = Matrix4x4.Identity;
             _nextUniformSlot = 0;
-            WriteMatrix(Matrix4x4.Identity, _matrixBuffer);
-            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, 0, _matrixBuffer);
+            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, 0, identity.GetSpan());
             _uniformSlot = 0;
             _nextUniformSlot = 1;
             // 0 号槽刚写入单位矩阵，记录下来以便首个批次直接复用它。
-            _lastTransform = Matrix4x4.Identity;
+            _lastTransform = identity;
             _hasTransform = true;
         }
 
@@ -340,8 +338,7 @@ namespace KFramework.MonoGame
             if (slot * UniformSlotStride + TransformSizeInBytes > UniformSlotCount * UniformSlotStride)
                 throw new InvalidOperationException("[webgpu] 3D 绘制的 uniform 槽位超出容量。");
 
-            WriteMatrix(mvpGpu, _matrixBuffer);
-            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, slot * UniformSlotStride, _matrixBuffer);
+            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, slot * UniformSlotStride, mvpGpu.GetSpan());
 
             int vRun = vertices.Length;
             if (_vertexBump + vRun > MaxSpritesPerFrame * VerticesPerSprite)
@@ -581,8 +578,7 @@ namespace KFramework.MonoGame
             _uniformSlot = _nextUniformSlot++;
             _lastTransform = matrix;
             _hasTransform = true;
-            WriteMatrix(matrix, _matrixBuffer);
-            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, _uniformSlot * UniformSlotStride, _matrixBuffer);
+            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, _uniformSlot * UniformSlotStride, Unsafe.AsRef(in matrix).GetSpan());
         }
 
         /// <summary>逐元素判等（Matrix4x4 未定义 == 运算符，且 Equals 走装箱，不适合每帧数百次的比较）。</summary>
@@ -811,17 +807,6 @@ namespace KFramework.MonoGame
                 indices[o + 5] = (ushort)(v + 2);
             }
             return data;
-        }
-
-        /// <summary>
-        /// 把 <see cref="Matrix4x4"/> 的 16 个 float 原始内存直接拷进 uniform 缓冲，不再逐元素写。
-        /// 目标布局显式为 <see cref="MatrixLayout.ColumnMajor"/>：WGSL 的 mat4x4&lt;f32&gt; 按列读取；
-        /// "行主序内存原样摊平"恰好等于"转置矩阵的列主序"，
-        /// 而列向量的 v' = Mᵀ × v 与引擎行向量约定的 p' = p × M 等价（与 WebGL 侧同一结论）。
-        /// </summary>
-        private static void WriteMatrix(in Matrix4x4 value, Span<byte> destination)
-        {
-            MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination);
         }
 
         /// <summary>

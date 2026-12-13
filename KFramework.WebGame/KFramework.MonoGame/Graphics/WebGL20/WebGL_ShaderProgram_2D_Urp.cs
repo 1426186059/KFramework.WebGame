@@ -110,7 +110,6 @@ void main()
 
         private readonly int _jsHandle_projectionLocation;
         private readonly int _jsHandle_textureLocation;
-        private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
         /// <summary>每条逐物体记录的实际占位（96 向上取整到 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>）。</summary>
         private readonly int _stride;
@@ -234,10 +233,7 @@ void main()
 
             // 逐帧数据：一段只设一次（不是逐物体）。
             if (_jsHandle_projectionLocation != 0)
-            {
-                WriteMatrix(projection, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, _matrixBuffer);
-            }
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, Unsafe.AsRef(in projection).GetSpan());
             if (_jsHandle_textureLocation != 0)
             {
                 JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
@@ -319,12 +315,6 @@ void main()
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, staging);
             JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, PerMaterialBindingPoint,
                                            _jsHandle_materialBuffer, 0, _materialSize);
-        }
-
-        /// <summary>行主序原样直发：配合 WebGL 的 <see cref="JSBind_WEBGL20.NO_TRANSPOSE"/>，GLSL 按列读到 Mᵀ，与行向量 p×M 等价；无需逐元素写。</summary>
-        private static void WriteMatrix(in Matrix4x4 value, Span<byte> destination)
-        {
-            MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination);
         }
 
         public override void Dispose()

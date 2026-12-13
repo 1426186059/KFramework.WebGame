@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -52,7 +51,6 @@ namespace KFramework.MonoGame
 
         private readonly int _jsHandle_mvpLocation;
         private readonly int _jsHandle_textureLocation;
-        private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
         // 在 CreateVAOLayout() 里赋值（非构造函数体），所以不能 readonly。
         private int _jsHandle_vertexArray;
@@ -116,10 +114,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
             if (_jsHandle_mvpLocation != 0)
-            {
-                WriteMeshMatrix(mvp, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_mvpLocation, JSBind_WEBGL20.NO_TRANSPOSE, _matrixBuffer);
-            }
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_mvpLocation, JSBind_WEBGL20.NO_TRANSPOSE, mvp.GetSpan());
             if (_jsHandle_textureLocation != 0)
                 JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
 
@@ -130,14 +125,6 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
             JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, indices.Length, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
         }
-
-        /// <summary>行主序内存原样直发：配合 <see cref="JSBind_WEBGL20.NO_TRANSPOSE"/>，GLSL 按列读到 Mᵀ，与行向量 p×M 等价。</summary>
-        private static void WriteMeshMatrix(in Matrix4x4 value, Span<byte> destination)
-        {
-            // C# 的 MemoryMarshal.AsBytes 和 JS 的 Float32Array 在字节序行为上一致——都跟随平台，不做标准化。
-            MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination);
-        }
-
         public override void Dispose()
         {
             if (isDisposed) return;

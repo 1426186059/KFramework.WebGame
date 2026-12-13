@@ -66,7 +66,6 @@ namespace KFramework.MonoGame
         private int _jsHandle_indexBuffer;
         private readonly int _jsHandle_projectionLocation;
         private readonly int _jsHandle_textureLocation;
-        private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
         internal int ProgramHandle => _jsHandle_program;
 
@@ -162,10 +161,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
 
             if (_jsHandle_projectionLocation != 0)
-            {
-                WriteMatrix(projection, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, _matrixBuffer);
-            }
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, Unsafe.AsRef(in projection).GetSpan());
             if (_jsHandle_textureLocation != 0)
             {
                 JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
@@ -197,12 +193,6 @@ namespace KFramework.MonoGame
                 indices[o + 5] = (ushort)(v + 2);
             }
             return MemoryMarshal.AsBytes(indices.AsSpan()).ToArray();
-        }
-
-        /// <summary>行主序原样直发：配合 WebGL 的 <see cref="JSBind_WEBGL20.NO_TRANSPOSE"/>，GLSL 按列读到 Mᵀ，与行向量 p×M 等价；无需逐元素写。</summary>
-        private static void WriteMatrix(in Matrix4x4 value, Span<byte> destination)
-        {
-            MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination);
         }
 
         public override void Dispose()

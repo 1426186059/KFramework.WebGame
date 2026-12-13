@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -89,6 +90,19 @@ namespace KFramework.MonoGame
         public float M31, M32, M33, M34;
         /// <summary>第 4 行。行向量约定下，平移就存放在这一行的 M41 / M42 / M43。</summary>
         public float M41, M42, M43, M44;
+
+        /// <summary>
+        /// 把当前矩阵的 16 个 float 作为 64 字节 <see cref="Span{Byte}"/> 视图返回（行主序原样摊平）。
+        /// <para>
+        /// 不分配、不拷贝：span 直接指向本结构体自身的内存。仅供同步调用（如 JSImport / WriteBuffer）当场读取，
+        /// 调用方不能把它保存起来跨帧使用；结构体一旦被移动或销毁，span 就失效。
+        /// </para>
+        /// </summary>
+        [UnscopedRef]
+        public Span<byte> GetSpan()
+        { 
+            return MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref this, 1));
+        }
 
         public static Matrix4x4 Identity => new()
         {

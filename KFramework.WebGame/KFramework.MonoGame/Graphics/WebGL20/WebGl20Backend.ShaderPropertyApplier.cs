@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
@@ -23,7 +22,6 @@ namespace KFramework.MonoGame
             private readonly int _jsHandle_program;
             private readonly Dictionary<string, int> _UniformLocationsDic = new(StringComparer.Ordinal);
             private readonly Dictionary<string, int> _textureUnits = new(StringComparer.Ordinal);
-            private readonly byte[] _matrixBuffer = new byte[16 * sizeof(float)];
 
             /// <summary>WebGL2 保证 ≥ 16 个片元纹理单元，留一个余量防越界。</summary>
             private const int MaxTextureUnits = 16;
@@ -60,8 +58,7 @@ namespace KFramework.MonoGame
                             JSBind_WEBGL20.Uniform4f(_jsHandle_location, property.Vector.X, property.Vector.Y, property.Vector.Z, property.Vector.W);
                             break;
                         case ShaderPropertyType.Matrix:
-                            WriteMeshMatrix(property.Matrix, _matrixBuffer);
-                            JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, JSBind_WEBGL20.NO_TRANSPOSE, _matrixBuffer);
+                            JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, JSBind_WEBGL20.NO_TRANSPOSE, property.Matrix.GetSpan());
                             break;
                         case ShaderPropertyType.Texture:
                             BindTexture(_jsHandle_location, GetTextureUnit(pair.Key), sampler, property.Texture);
@@ -84,13 +81,12 @@ namespace KFramework.MonoGame
                 BindTexture(_jsHandle_location, GetTextureUnit(ShaderProperties.DefaultMainTextureName), sampler, texture);
             }
 
-            /// <summary>写矩阵型 uniform（uProjection / uMVP 等），与材质属性共用暂存缓冲。</summary>
+            /// <summary>写矩阵型 uniform（uProjection / uMVP 等）：直接把矩阵自身的字节视图发给 JS。</summary>
             internal void SetMatrix(string name, in Matrix4x4 value)
             {
                 int _jsHandle_location = GetUniformLocation(name);
                 if (_jsHandle_location == 0) return;
-                WriteMeshMatrix(value, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, JSBind_WEBGL20.NO_TRANSPOSE, _matrixBuffer);
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, JSBind_WEBGL20.NO_TRANSPOSE, Unsafe.AsRef(in value).GetSpan());
             }
 
             /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 0 并一直跳过）。</summary>
@@ -142,13 +138,6 @@ namespace KFramework.MonoGame
                 JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
                 JSBind_WEBGL20.Uniform1i(_jsHandle_location, unit);
             }
-        }
-
-        /// <summary>行主序原样直发：配合 WebGL 的 <see cref="JSBind_WEBGL20.NO_TRANSPOSE"/>，GLSL 按列读到 Mᵀ，与行向量 p×M 等价；无需逐元素写。</summary>
-        private static void WriteMeshMatrix(in Matrix4x4 value, Span<byte> destination)
-        {
-            //C# 的 MemoryMarshal.AsBytes 和 JS 的 Float32Array 在字节序行为上一致——都跟随平台，不做标准化。
-            MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination);
         }
     }
 }

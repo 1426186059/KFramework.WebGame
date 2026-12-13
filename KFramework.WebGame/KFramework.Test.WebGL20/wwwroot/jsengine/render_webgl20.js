@@ -237,8 +237,8 @@ export function uniform4f(location, x, y, z, w) {
     if (loc)
         gpu().uniform4f(loc, x, y, z, w);
 }
-// 矩阵固定为 16 个 float（64 字节）：直接把 MemoryView 拷进复用的缓冲再还原成 Float32Array，
-// 省掉一次中间分配 + 一次 set 拷贝（缓冲见文件开头）。
+// 矩阵固定为 16 个 float（64 字节）：C# 侧直接传 Matrix4x4 自身的字节视图，
+// 这里必须当场拷进复用缓冲再还原成 Float32Array —— MemoryView 只在本次 JSImport 调用期间有效。
 export function uniformMatrix4fv(location, transpose, value) {
     // C# 侧以 16 个 float 的小端字节流传入，这里还原成 Float32Array。
     let matrix;
@@ -252,8 +252,8 @@ export function uniformMatrix4fv(location, transpose, value) {
             return;
         if (n === 64) {
             // 唯一实际会用到的尺寸：复用 Float32Array 视图，不必每次 new。
-            // 【必须连 byteOffset 一起比对】C# 侧传进来的是托管数组（WebGL_ShaderProgram_2D_Default._matrixBuffer = new byte[64]），
-            // 只在本次 JSImport 调用期间被固定，GC 一搬动它，下次的指针就变了；
+            // 【必须连 byteOffset 一起比对】传入的 MemoryView 可能指向托管数组，也可能指向栈上结构体；
+            // 两者都只在本次 JSImport 调用期间被固定，GC 一搬动，下次的指针就变了。
             // 只比 .buffer 会让视图一直盯着【第一次的地址】，之后每次上传读的都是那块已经被释放/挪走的内存
             // —— 表现是投影矩阵逐渐变成垃圾（≈全 0），顶点全退化，整屏只剩清屏色（Release 下尤其明显，
             // 因为 GC 行为与 Debug 不同，且各 app 的分配节奏不同）。
