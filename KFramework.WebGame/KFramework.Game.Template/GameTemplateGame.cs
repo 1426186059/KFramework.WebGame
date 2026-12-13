@@ -22,6 +22,7 @@ namespace KFramework.Game.Template
         {
             EngineRuntimeSetting.ClearColor = new Color(12, 14, 24);
             EngineRuntimeSetting.IsFixedTimeStep = false;
+            Components.Add(new KEngineComponent(this));
         }
 
         protected override Task LoadContentAsync()
