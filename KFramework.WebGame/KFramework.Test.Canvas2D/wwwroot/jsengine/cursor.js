@@ -1,1 +1,1 @@
-import{getCanvas as t}from"./html_canvas.js";function r(){return t()}export function setCursor(t){const s=r();s&&(s.style.cursor=t&&t.length>0?t:"default")}export function resetCursor(){const t=r();t&&(t.style.cursor="default")}
+import{getCanvas as t}from"./html_canvas.js";function r(){return t()}export function setCursor(t){const o=r();o&&(o.style.cursor=t&&t.length>0?t:"default")}export function resetCursor(){const t=r();t&&(t.style.cursor="default")}

@@ -80,15 +80,16 @@ namespace KFramework.MonoGame
                 throw new ArgumentException($"pixels 数组太小：需 {need} 字节。", nameof(pixels));
             }
 
-            bool flip = graphicsDevice.Backend.NeedsOffscreenYFlip;
-            int readY = flip ? (height - rect.Y - rect.Height) : rect.Y;
-
+            // 像素读回统一按「顶左原点、行从上到下」交给调用方。
+            // WebGL 离屏已用 Y 向上投影，把图案顶端放在 FBO 的 y=0（v=0），
+            // 因此 glReadPixels 从 y=rect.Y 开始读到的第一行就是顶行；再翻一次反而会上下颠倒。
+            // WebGPU / Canvas2D 的读回本来就是顶左原点。
             byte[] raw = new byte[need];
             var prev = graphicsDevice.GetRenderTargets();
             try
             {
                 graphicsDevice.SetRenderTarget(this);
-                await graphicsDevice.Backend.ReadPixels(rect.X, readY, rect.Width, rect.Height, raw)
+                await graphicsDevice.Backend.ReadPixels(rect.X, rect.Y, rect.Width, rect.Height, raw)
                     .ConfigureAwait(false);
             }
             finally
@@ -96,19 +97,7 @@ namespace KFramework.MonoGame
                 graphicsDevice.SetRenderTargets(prev);
             }
 
-            int rowBytes = rect.Width * bpp;
-            if (flip)
-            {
-                for (int r = 0; r < rect.Height; r++)
-                {
-                    int srcRow = rect.Height - 1 - r;
-                    raw.AsSpan(srcRow * rowBytes, rowBytes).CopyTo(pixels.AsSpan(r * rowBytes, rowBytes));
-                }
-            }
-            else
-            {
-                raw.CopyTo(pixels);
-            }
+            raw.CopyTo(pixels);
         }
 
         protected override void Dispose(bool disposing)
