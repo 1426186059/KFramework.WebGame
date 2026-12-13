@@ -1,6 +1,6 @@
 namespace KFramework.MonoGame
 {
-    partial struct EngineInitSetting
+    public readonly partial struct EngineInitSetting
     {
         /// <summary>
         /// Canvas2D 后端专用上下文设置。仅 Backend=Canvas2D 时生效。
