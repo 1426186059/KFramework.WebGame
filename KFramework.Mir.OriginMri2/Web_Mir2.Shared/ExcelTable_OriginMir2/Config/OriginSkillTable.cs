@@ -56,8 +56,13 @@ namespace Web_Mir2.Shared
         //   1 = 敌方/目标实体：绝大多数攻击技能；PC 端取鼠标格，移动端没有落点时回退到选中目标格；
         //   2 = 友方群体：集体隐身术、幽灵盾、神圣战甲术、群体治愈术；
         //   3 = 自身增益：魔法盾、治愈术、隐身术、无极真气、内功护体等。
-        // 原版 JS 只判断 `1 == targetType` 来决定移动端回退落点，其余值都当"自身格"；
-        // 本项目服务端另用 targetType==3 判定自身目标（HumanObject.原始传奇技能.cs:95）。
+        // 【原版 JS 使用统计】全量 JS 中 targetType 只有 2 处字段读取，分别在
+        //   WaiuseSkill(e,t,i) 与 wantUseSkill(e,t,i,r,a) 的 releaseType==2（地面点施法）分支里，
+        //   且只在 Capability.mobileUI 且没有传入落点（t/i 或 i/r 为 null）时生效：
+        //     (1 == targetType) ? 选中目标的格子 : 施法者自身的格子
+        //   PC 端该分支直接用鼠标屏幕坐标换算格子，不读 targetType；其它 releaseType 分支也不读。
+        //   所以 2=友方群体、3=自身增益 只是配置归类，客户端 JS 并没有按 2/3 分支；
+        //   本项目服务端用 targetType==3 判定自身目标（HumanObject.原始传奇技能.cs:95）属于本项目扩展。
         [JsonPropertyName("targetType")] public int targetType { get; set; }
 
         // 是否范围技能：1=范围（半月、火墙、冰咆哮、流星火雨），0/缺省=单体；与 maxtarget 配合使用
@@ -126,6 +131,15 @@ namespace Web_Mir2.Shared
         // 本项目：客户端 ClientMagic.NeedTarget = (releaseType == 1)，
         //         服务端 HumanObject.原始传奇技能.cs:180 用 releaseType != 4 判定是否使用请求里的目标坐标。
         // 注意"需要目标"不能只靠 targetType（召唤与火符都是 1），也不能把 4 当成纯战士专用。
+        // 【原版 JS 使用统计】main10.25487.1.min.js（main10.25341.1.min.js 同数）共 11 处字段读取：
+        //   · WaiuseSkill(e,t,i)（自动战斗 / 点地施法真正入口）6 处：起手前对选中目标的距离预检
+        //     `(1==releaseType || 4==releaseType)` 2 处 + 正式分派 1/2/3/4 各 1 处；
+        //   · wantUseSkill(e,t,i,r,a)（点击技能后的目标解析入口）4 处：1/2/3/4 各 1 处；
+        //   · usehandyKey(e)（快捷键/技能栏）1 处：移动端 `2==releaseType && id!=11051` 时
+        //     设置 gd.skill.usingSkillid=id 进入"点地选点"模式，下一次点击地图才把格子坐标交给 WaiuseSkill。
+        //   真正执行施法的 SkillManager.useSkill(e,t,i,r,a,n) 完全不读 releaseType/targetType，
+        //   它只读 commonCd、action、id 等。即这两个字段只作用于【施法前的目标/落点选择层】，
+        //   不参与伤害结算，也不参与动作与特效播放。
         [JsonPropertyName("releaseType")] public int releaseType { get; set; }
 
         // 范围形状/方向模式：表里只有 1 和 2 两种取值。从代表技能看
