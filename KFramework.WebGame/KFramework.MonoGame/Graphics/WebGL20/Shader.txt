@@ -2,6 +2,35 @@ uniform 就是“一次绘制调用内，对所有顶点和片段都相同的全
 UBO 全称是 Uniform Buffer Object，中文叫“统一缓冲区对象”。
 in Matrix4x4 value 里的 in 是 只读引用传参，C# 7.2 起支持。
 
+【矩阵主序与 uniform 上传（WebGL / WebGPU 通用）】
+
+一、两边的约定
+  - 引擎 Matrix4x4（KFramework.MonoGame/Math/Matrix4x4.cs）：行主序 row-major + 行向量约定 p' = p × M。
+    字段按行声明 M11 M12 M13 M14 / M21 ...，平移放在第 4 行 M41/M42/M43。
+  - GLSL mat4 / WGSL mat4x4<f32>：列主序 column-major，着色器按列向量写法 uProjection * position（即 M × v）。
+
+二、CPU 侧怎么序列化
+  WriteMeshMatrix / WriteMatrix 把 Matrix4x4 的 16 个 float 按字段顺序 M11..M44 原样写成 64 字节小端流。
+  这和旧的 16 次 BinaryPrimitives.WriteSingleLittleEndian 逐元素写逐字节相同；
+  现在实现是一次 MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination)。
+  之所以等价：Matrix4x4 是 [StructLayout(LayoutKind.Sequential)] + 16 个 float，无 padding、无引用字段，
+  字段偏移就是 0,4,8,...,60；WASM 固定小端，浏览器侧按小端解释。
+
+三、上传参数
+  - WebGL：uniformMatrix4fv 的 transpose 参数固定传 NO_TRANSPOSE（= GL_FALSE = 0）；WebGL2 不允许传 TRUE，
+    否则直接 INVALID_OPERATION。TS 侧 render_webgl20.ts 把这 64 字节还原成 Float32Array 后交给 gl.uniformMatrix4fv。
+  - WebGPU：queue.writeBuffer 把这 64 字节原样写进 uniform 缓冲，WGSL 的 mat4x4<f32> 按列读取。
+  全部 6 个调用点都传 NO_TRANSPOSE：ShaderPropertyApplier.SetMatrix(uProjection)、
+  WebGL_ShaderProgram_2D_Full / _Urp / _Instanced 的投影矩阵、WebGL_ShaderProgram_3D 的 uMVP。
+
+四、为什么“不转置”反而是对的
+  GLSL/WGSL 按列主序去读这串行主序字节，读到的矩阵正好是引擎矩阵的转置 Mᵀ。
+  着色器里 uProjection * position = Mᵀ × v，而引擎行向量语义 p × M 与 Mᵀ × v 数学等价，
+  所以平移、旋转、缩放的最终结果一致。
+  即：shader 实际拿到的是 Mᵀ，但这个“转置”是靠主序解释差异自然得到的，不是 CPU 另拷一份转置矩阵。
+  若 CPU 真的先转置再传 NO_TRANSPOSE，shader 会拿到 M，在现有 uProjection * position 写法下会算错；
+  除非同时把 shader 改成 position * uProjection（行向量写法）——那是另一套约定，不能只改一边。
+
 VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
 它不存顶点数据本身（数据放在 VBO 里），而是一个“状态容器”，把一次绘制所需的顶点属性配置整体打包记住：
   1. 每个 attribute 是否启用（EnableVertexAttribArray）；
