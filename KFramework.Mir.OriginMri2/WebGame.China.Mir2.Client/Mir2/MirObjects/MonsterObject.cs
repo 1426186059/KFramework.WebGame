@@ -1191,6 +1191,10 @@ namespace Client.MirObjects
                         if (UpdateFrame() >= Frame.Count)
                         {
                             FrameIndex = Frame.Count - 1;
+                            // 与 Crystal 原版同口径：近战攻击播完立刻回落 Standing。
+                            // 这里曾漏掉 SetAction()（清理旧 .Lib 特效时把 if (SetAction()) 外壳一起删了），
+                            // 导致怪物打完一下后永远停在攻击末帧（如雪域魔王），只能等下一次攻击才重新播放。
+                            SetAction();
                         }
                         else
                         {
