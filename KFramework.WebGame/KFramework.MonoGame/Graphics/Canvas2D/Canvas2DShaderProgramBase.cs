@@ -38,8 +38,14 @@ namespace KFramework.MonoGame
             JSBind_Canvas2D.SetProjection(view.M11, view.M12, view.M21, view.M22, view.M41, view.M42);
         }
 
-        // Canvas2D 无采样器概念，纹理由 TS 侧 drawImage 按句柄直接使用，无需绑定单元。
-        public virtual void ApplyMainTexture(Texture2D texture) { }
+        /// <summary>
+        /// 把纹理句柄交给 TS 侧：Canvas2D 没有采样器单元，但 <c>drawBatch</c> 仍要从
+        /// <c>currentTexture</c> 查到对应的离屏 canvas，否则会直接跳过整批顶点。
+        /// </summary>
+        public virtual void ApplyMainTexture(Texture2D texture)
+        {
+            Backend.BindTexture(texture);
+        }
 
         public virtual void Dispose() { }
     }

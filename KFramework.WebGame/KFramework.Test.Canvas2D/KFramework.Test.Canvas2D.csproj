@@ -40,7 +40,7 @@
     <ItemGroup>
       <_Engine Include="$(MSBuildThisFileDirectory)..\KFramework.TSEngine\dist\$(Configuration)\jsengine\**\*" />
     </ItemGroup>
-    <Copy SourceFiles="@(_Engine)" DestinationFiles="@(_Engine->'$(MSBuildThisFileDirectory)wwwroot\jsengine\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_Engine)" DestinationFiles="@(_Engine->'$(MSBuildThisFileDirectory)wwwroot\jsengine\%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
 
   <!-- 本工程是纯 Canvas2D 渲染测试：全部纹理程序化生成，不依赖 AssetBundle 内容包，故不跑 BuildGameContent。 -->
