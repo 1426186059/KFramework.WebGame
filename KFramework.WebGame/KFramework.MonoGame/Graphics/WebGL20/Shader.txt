@@ -19,16 +19,24 @@ in Matrix4x4 value 里的 in 是 只读引用传参，C# 7.2 起支持。
 三、上传参数
   - WebGL：uniformMatrix4fv 的 transpose 参数固定传 NO_TRANSPOSE（= GL_FALSE = 0）；WebGL2 不允许传 TRUE，
     否则直接 INVALID_OPERATION。TS 侧 render_webgl20.ts 把这 64 字节还原成 Float32Array 后交给 gl.uniformMatrix4fv。
+    【关键】传给 JS 层的这 64 字节是引擎的行主序矩阵（M11,M12,M13,M14 | M21,... 按行连续）；
+    WebGL 按列主序去读这同一份字节，于是 GLSL 里看到的矩阵恰好就是该行主序矩阵的转置 Mᵀ。
+    这会影响【手写的】Shader矩阵乘法的顺序。Shader 写法: uProjection * position。
+    同理如果传给 JS层的矩阵是列主序，那么 GLSL 里看到的就是矩阵本身（不转置），
+    Shader里就要写成 position * uProjection。
+    （列主序那种情况下 transpose 依然固定传 NO_TRANSPOSE，WebGL2 不允许 TRUE；变的是 CPU 字节布局。）
+    NO_TRANSPOSE 就是告诉 WebGL：别再转置，按你自己的列主序读这串字节即可。
   - WebGPU：queue.writeBuffer 把这 64 字节原样写进 uniform 缓冲，WGSL 的 mat4x4<f32> 按列读取。
   全部 6 个调用点都传 NO_TRANSPOSE：ShaderPropertyApplier.SetMatrix(uProjection)、
   WebGL_ShaderProgram_2D_Full / _Urp / _Instanced 的投影矩阵、WebGL_ShaderProgram_3D 的 uMVP。
 
 四、为什么“不转置”反而是对的
-  GLSL/WGSL 按列主序去读这串行主序字节，读到的矩阵正好是引擎矩阵的转置 Mᵀ。
-  着色器里 uProjection * position = Mᵀ × v，而引擎行向量语义 p × M 与 Mᵀ × v 数学等价，
+  一句话：UniformMatrix4fv 传递给 JS 层的是行主序矩阵，WebGL 按列主序读，
+  刚好得到这个行主序矩阵的转置 Mᵀ。
+  着色器里 uProjection * position = Mᵀ × v，与引擎行向量语义 p × M 数学等价，
   所以平移、旋转、缩放的最终结果一致。
   即：shader 实际拿到的是 Mᵀ，但这个“转置”是靠主序解释差异自然得到的，不是 CPU 另拷一份转置矩阵。
-  若 CPU 真的先转置再传 NO_TRANSPOSE，shader 会拿到 M，在现有 uProjection * position 写法下会算错；
+  若 CPU 真的先转置再传 NO_TRANSPOSE，shader 会拿到 M（未转置的原矩阵），在现有 uProjection * position 写法下会算错；
   除非同时把 shader 改成 position * uProjection（行向量写法）——那是另一套约定，不能只改一边。
 
 VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。

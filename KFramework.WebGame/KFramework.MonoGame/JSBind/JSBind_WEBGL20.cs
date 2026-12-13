@@ -305,12 +305,17 @@ namespace KFramework.MonoGame
         public static partial void Uniform4f(int location, float x, float y, float z, float w);
 
         /// <summary>设置 mat4 uniform（16 个 float 的小端字节流）。</summary>
+        /// <remarks>
+        /// 【关键】传给 JS 层的这 64 字节是引擎的行主序矩阵（M11,M12,M13,M14 | M21,... 按行连续）；
+        /// WebGL 按列主序去读这同一份字节，于是 GLSL 里看到的矩阵恰好就是该行主序矩阵的转置 Mᵀ。
+        /// 这会影响【手写的】Shader矩阵乘法的顺序。Shader 写法: uProjection * position。
+        ///  同理如果传给 JS层的矩阵是列主序，那么 GLSL 里看到的就是矩阵本身（不转置），
+        ///  Shader里就要写成 position * uProjection。
+        ///  （列主序那种情况下 transpose 依然固定传 NO_TRANSPOSE，WebGL2 不允许 TRUE；变的是 CPU 字节布局。）
+        /// </remarks>
         /// <param name="location">uniform location。</param>
-        /// <param name="transpose">
-        /// 固定传 <see cref="NO_TRANSPOSE"/>（GL_FALSE）。WebGL 要求 value 按列主序排列且不允许转置；
-        /// 本引擎把行主序矩阵原样发出，GLSL 按列读到的正是 Mᵀ，与行向量 p×M 等价。
-        /// </param>
-        /// <param name="value">16 个 float 的小端字节流。</param>
+        /// <param name="transpose">固定传 <see cref="NO_TRANSPOSE"/>；原因见上面的 remarks。</param>
+        /// <param name="value">16 个 float 的小端字节流，按引擎行主序摊平。</param>
         [JSImport("uniformMatrix4fv", "render_webgl20")]
         public static partial void UniformMatrix4fv(int location, int transpose,
             [JSMarshalAs<JSType.MemoryView>] Span<byte> value);
