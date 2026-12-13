@@ -823,11 +823,15 @@ public sealed partial class MapControl : MirControl
                         var tex = GetMapTile(index);
                         if (tex == null)
                         {
-                            // 缺失瓦片用土/金马赛克占位（仿原始传奇），不再留黑/留空。
-                            tex = MosaicManager.GetFloorMosaic(TileTexWidth, TileTexHeight);
+                            // 与原版同口径：瓦片没有纹理就什么都不画。
+                            // 原版 MapTile.loadMapTile() 取不到纹理只调 MapLoader.load()，
+                            // 回调 loadComplete(index, null) 后 bitmap.texture 一直是 null，
+                            // egret.Bitmap 无纹理直接跳过绘制——不做任何马赛克/纯色占位，
+                            // 露出地板底色(黑)。这里同样跳过，不再画占位图。
                             // 只把仍在下载的瓦片计入 pending；已确认 404 的由地图瓦片缺失节流挡住，
                             // 否则一张缺失瓦片会让整屏地板永久每帧重烘焙。
                             if (!IsMapTileMissing(index)) pending++;
+                            continue;
                         }
 
                         int tileDrawX = c * TileTexWidth - User.Movement.X * CellWidth + OffSetX * CellWidth - OffSetX + User.OffSetMove.X;
