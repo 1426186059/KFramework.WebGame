@@ -1,6 +1,6 @@
 // 【依赖 C#】由 KFramework.MonoGame.JSBind_Texture 经 [JSImport(module: "texture")] 调用（含 KTX2/Basis 转码）；产物 texture.js 由 SyncJsEngine 复制。
 import { sharedBytesOf } from './custom_data_byte_cache.js';
-import { assert } from './cusotm_func.js';
+import { assert, resolveModuleUrl } from './cusotm_func.js';
 import { getBitmapDecodeFlags, getImageDecodeMethod } from './JSEngineSetting.js';
 import { callWorker } from './JSEngineWorker.js';
 import { mimeFromBytes, bitmapOptions } from './texture_codec.js';
@@ -134,11 +134,13 @@ export function getImageData(seq) {
 // ---------- KTX2（Basis Universal 超压缩）纹理上传 ----------
 // 懒加载官方 Basis Universal 转码器（basis_transcoder.js + .wasm）。
 // 文件随 tsengine 一起复制到 jsengine/deps/ktx2/，路径相对于本模块（deps/ktx2/）。
+// 与 Worker 入口同理：静态资源指纹化部署下明文模块名只有页面 import map 认识，
+// 必须用 resolveModuleUrl（import.meta.resolve）拿带指纹的真实 URL，new URL 会拼出明文名导致 404。
 let _basis = null;
 async function loadBasis() {
     if (_basis)
         return _basis;
-    const jsUrl = new URL('./deps/ktx2/basis_transcoder.js', import.meta.url).href;
+    const jsUrl = resolveModuleUrl('./deps/ktx2/basis_transcoder.js');
     await new Promise((resolve, reject) => {
         const s = document.createElement('script');
         s.src = jsUrl;
@@ -152,6 +154,7 @@ async function loadBasis() {
     const mod = await factory({
         // wasm 与 basis_transcoder.js 同目录（deps/ktx2/），必须相对 jsUrl 解析；
         // 若相对 import.meta.url（本模块 texture.js 在 /jsengine/）会导致 wasm 404。
+        // .wasm 目前不纳入 JS 指纹规则，故沿用 jsUrl 所在目录即可。
         locateFile: (p) => new URL(p, jsUrl).href,
     });
     mod.initializeBasis();
