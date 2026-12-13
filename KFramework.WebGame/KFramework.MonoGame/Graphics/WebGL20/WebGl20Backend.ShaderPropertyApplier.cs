@@ -1,5 +1,6 @@
-using System.Buffers.Binary;
 using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
@@ -60,7 +61,7 @@ namespace KFramework.MonoGame
                             break;
                         case ShaderPropertyType.Matrix:
                             WriteMeshMatrix(property.Matrix, _matrixBuffer);
-                            JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, 0, _matrixBuffer);
+                            JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, JSBind_WEBGL20.NO_TRANSPOSE, _matrixBuffer);
                             break;
                         case ShaderPropertyType.Texture:
                             BindTexture(_jsHandle_location, GetTextureUnit(pair.Key), sampler, property.Texture);
@@ -89,7 +90,7 @@ namespace KFramework.MonoGame
                 int _jsHandle_location = GetUniformLocation(name);
                 if (_jsHandle_location == 0) return;
                 WriteMeshMatrix(value, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, 0, _matrixBuffer);
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, JSBind_WEBGL20.NO_TRANSPOSE, _matrixBuffer);
             }
 
             /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 0 并一直跳过）。</summary>
@@ -143,21 +144,11 @@ namespace KFramework.MonoGame
             }
         }
 
+        /// <summary>行主序原样直发：配合 WebGL 的 <see cref="JSBind_WEBGL20.NO_TRANSPOSE"/>，GLSL 按列读到 Mᵀ，与行向量 p×M 等价；无需逐元素写。</summary>
         private static void WriteMeshMatrix(in Matrix4x4 value, Span<byte> destination)
         {
-            WriteSingle(destination, 0, value.M11); WriteSingle(destination, 1, value.M12);
-            WriteSingle(destination, 2, value.M13); WriteSingle(destination, 3, value.M14);
-            WriteSingle(destination, 4, value.M21); WriteSingle(destination, 5, value.M22);
-            WriteSingle(destination, 6, value.M23); WriteSingle(destination, 7, value.M24);
-            WriteSingle(destination, 8, value.M31); WriteSingle(destination, 9, value.M32);
-            WriteSingle(destination, 10, value.M33); WriteSingle(destination, 11, value.M34);
-            WriteSingle(destination, 12, value.M41); WriteSingle(destination, 13, value.M42);
-            WriteSingle(destination, 14, value.M43); WriteSingle(destination, 15, value.M44);
-        }
-
-        private static void WriteSingle(Span<byte> destination, int index, float value)
-        {
-            BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
+            //C# 的 MemoryMarshal.AsBytes 和 JS 的 Float32Array 在字节序行为上一致——都跟随平台，不做标准化。
+            MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination);
         }
     }
 }

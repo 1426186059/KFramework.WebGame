@@ -1,1 +1,1 @@
-export function assert(r,t){if(!r)throw new Error("[assert] "+t)}
+export function assert(e,r){if(!e)throw new Error("[assert] "+r)}export function resolveModuleUrl(e){const r=import.meta;return"function"==typeof r.resolve?r.resolve(e):new URL(e,import.meta.url).href}

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -174,7 +175,7 @@ void main()
             if (_jsHandle_projectionLocation != 0)
             {
                 WriteMatrix(transform, _matrixBuffer);
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, 0, _matrixBuffer);
+                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, _matrixBuffer);
             }
             // 精灵纹理固定在 0 号单元（与 SpriteBatch / 自定义程序一致）。
             if (_jsHandle_textureLocation != 0)
@@ -198,21 +199,11 @@ void main()
                 count);
         }
 
-        /// <summary>矩阵写法与 WebGL_ShaderProgram_2D_Default 一致（行主序直写 = GLSL 期望的列主序）。</summary>
+        /// <summary>源 <see cref="MatrixLayout.RowMajor"/> 原样直发 = 目标 <see cref="MatrixLayout.ColumnMajor"/>（GLSL 期望）；配合 <see cref="JSBind_WEBGL20.NO_TRANSPOSE"/>，无需逐元素写。</summary>
         private static void WriteMatrix(in Matrix4x4 value, Span<byte> destination)
         {
-            Write(destination, 0, value.M11); Write(destination, 1, value.M12);
-            Write(destination, 2, value.M13); Write(destination, 3, value.M14);
-            Write(destination, 4, value.M21); Write(destination, 5, value.M22);
-            Write(destination, 6, value.M23); Write(destination, 7, value.M24);
-            Write(destination, 8, value.M31); Write(destination, 9, value.M32);
-            Write(destination, 10, value.M33); Write(destination, 11, value.M34);
-            Write(destination, 12, value.M41); Write(destination, 13, value.M42);
-            Write(destination, 14, value.M43); Write(destination, 15, value.M44);
+            MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination);
         }
-
-        private static void Write(Span<byte> destination, int index, float value)
-            => System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
 
         public override void Dispose()
         {

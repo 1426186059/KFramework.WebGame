@@ -1,5 +1,5 @@
-using System.Buffers.Binary;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -814,24 +814,15 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 把矩阵写成 16 个 float 的小端字节流，按【字段原顺序】直写，不转置。
-        /// WGSL 的 mat4x4&lt;f32&gt; 是列主序；"行主序内存原样摊平"恰好等于"转置矩阵的列主序"，
+        /// 把 <see cref="Matrix4x4"/> 的 16 个 float 原始内存直接拷进 uniform 缓冲，不再逐元素写。
+        /// 目标布局显式为 <see cref="MatrixLayout.ColumnMajor"/>：WGSL 的 mat4x4&lt;f32&gt; 按列读取；
+        /// "行主序内存原样摊平"恰好等于"转置矩阵的列主序"，
         /// 而列向量的 v' = Mᵀ × v 与引擎行向量约定的 p' = p × M 等价（与 WebGL 侧同一结论）。
         /// </summary>
         private static void WriteMatrix(in Matrix4x4 value, Span<byte> destination)
         {
-            Write(destination, 0, value.M11); Write(destination, 1, value.M12);
-            Write(destination, 2, value.M13); Write(destination, 3, value.M14);
-            Write(destination, 4, value.M21); Write(destination, 5, value.M22);
-            Write(destination, 6, value.M23); Write(destination, 7, value.M24);
-            Write(destination, 8, value.M31); Write(destination, 9, value.M32);
-            Write(destination, 10, value.M33); Write(destination, 11, value.M34);
-            Write(destination, 12, value.M41); Write(destination, 13, value.M42);
-            Write(destination, 14, value.M43); Write(destination, 15, value.M44);
+            MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in value), 1)).CopyTo(destination);
         }
-
-        private static void Write(Span<byte> destination, int index, float value)
-            => BinaryPrimitives.WriteSingleLittleEndian(destination.Slice(index * 4, 4), value);
 
         /// <summary>
         /// 精灵着色器（WGSL）。与 WebGL 侧的 GLSL WebGL_ShaderProgram_2D_Default 语义一致：

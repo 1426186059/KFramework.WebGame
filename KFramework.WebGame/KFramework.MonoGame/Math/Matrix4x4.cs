@@ -3,6 +3,15 @@ using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
+    /// <summary>矩阵摊平到内存 / uniform 缓冲时使用的主序。</summary>
+    public enum MatrixLayout
+    {
+        /// <summary>按行依次存放：本引擎 Matrix4x4、MonoGame / XNA、System.Numerics。</summary>
+        RowMajor,
+        /// <summary>按列依次存放：GLSL mat4、WGSL mat4x4、WebGL / WebGPU 着色器侧。</summary>
+        ColumnMajor,
+    }
+
     /// <summary>
     /// 行主序（row-major）4x4 矩阵，向量约定与 MonoGame / XNA 完全一致。
     ///
@@ -54,6 +63,7 @@ namespace KFramework.MonoGame
     /// 平移放在【第 4 行】的 <c>M41 / M42 / M43</c>（所以取世界坐标就是取 M41 / M42）；
     /// 变换点用行向量：<see cref="Transform"/> 计算 <c>p' = p × M</c>；
     /// 组合时【先发生的变换在左】：世界矩阵 = 子节点矩阵 × 父节点矩阵。
+    /// 显式主序：本结构体 = <see cref="MatrixLayout.RowMajor"/>；GLSL / WGSL 着色器侧 = <see cref="MatrixLayout.ColumnMajor"/>。
     ///
     /// <para>==================== 四、为什么选它 ====================</para>
     /// 1. 与 MonoGame / XNA 保持一致：本项目的 SpriteBatch、SpriteFont、各类 Draw 重载都是照

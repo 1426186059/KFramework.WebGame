@@ -15,6 +15,13 @@ namespace KFramework.MonoGame
         public const int TRUE = 1;
         public const int NONE = 0;
 
+        // NO_TRANSPOSE = GL_FALSE（0）：告诉 WebGL「value 已经是它要求的列主序，别再转置」。
+        // WebGL 规定 uniformMatrix4fv 的 transpose 必须是 false，传 TRUE 会直接报 INVALID_OPERATION。
+        // 我们上传的字节是 Matrix4x4 的行主序原样（M11,M12,...）；GLSL 按列读到的是它的转置 Mᵀ。
+        // 引擎用行向量 p×M、GLSL 用列向量 Mᵀ×v，两者数学等价，所以这里固定「不转置」才是对的。
+        // 若以后把 Matrix4x4 改成列主序，要同步改 WriteMatrix / 着色器乘法约定，不能单独改这里。
+        public const int NO_TRANSPOSE = 0;
+
         // —— 混合因子（blendFuncSeparate 的源/目标因子） ——
         public const int ZERO = 0;
         public const int ONE = 1;
@@ -298,6 +305,12 @@ namespace KFramework.MonoGame
         public static partial void Uniform4f(int location, float x, float y, float z, float w);
 
         /// <summary>设置 mat4 uniform（16 个 float 的小端字节流）。</summary>
+        /// <param name="location">uniform location。</param>
+        /// <param name="transpose">
+        /// 固定传 <see cref="NO_TRANSPOSE"/>（GL_FALSE）。WebGL 要求 value 按列主序排列且不允许转置；
+        /// 本引擎把行主序矩阵原样发出，GLSL 按列读到的正是 Mᵀ，与行向量 p×M 等价。
+        /// </param>
+        /// <param name="value">16 个 float 的小端字节流。</param>
         [JSImport("uniformMatrix4fv", "render_webgl20")]
         public static partial void UniformMatrix4fv(int location, int transpose,
             [JSMarshalAs<JSType.MemoryView>] Span<byte> value);
