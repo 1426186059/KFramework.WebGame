@@ -1,11 +1,9 @@
 ﻿using Client.MirControls;
-using Client.MirGraphics;
 using Client.MirNetwork;
 using Client.MirObjects;
 using Client.MirScenes.Dialogs;
 using Client.MirSounds;
 using WebGame.Mir2.MonoGame.Client;
-using Effect = Client.MirObjects.Effect;
 namespace Client.MirScenes
 {
     public sealed partial class GameScene : MirScene

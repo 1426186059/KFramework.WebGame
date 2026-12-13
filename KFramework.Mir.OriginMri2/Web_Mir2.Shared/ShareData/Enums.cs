@@ -1238,6 +1238,12 @@ public enum Spell : int
     //Custom
 
     //Map Events
+
+    // 仅用于客户端特效对象（服务端 sc_ObjectSpell 下发，非玩家技能）：
+    // 安全区 / 王城边框光柱，对应 5config.effect[261]（原始传奇 initSafeZone 写死 addEffect(261)）。
+    // 与 困魔咒_13111 分开：13111 是真技能（命中闪光走 skillEffects[1311101]→effect656），
+    // 此前拿它兼职安全区边框，导致客户端无法按配置区分两者。
+    安全区光柱 = 261,
 }
 
 public enum SpellEffect : byte

@@ -684,7 +684,7 @@ namespace Server.MirObjects
                         SpellObject spell = new SpellObject
                         {
                             ExpireTime = long.MaxValue,
-                            Spell = Spell.困魔咒_13111,
+                            Spell = Spell.安全区光柱,
                             TickSpeed = int.MaxValue,
                             CurrentLocation = new Point(x, y),
                             CurrentMap = ConquestMap,
