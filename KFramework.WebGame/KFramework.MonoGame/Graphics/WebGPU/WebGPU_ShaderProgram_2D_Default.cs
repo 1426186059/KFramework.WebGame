@@ -72,15 +72,9 @@ namespace KFramework.MonoGame
             }
             """;
 
-        /// <summary>WGSL 编译出的着色器模块句柄：本程序创建并持有，后端建管线时复用它。</summary>
-        internal int _jsHandle_shaderModule { get; }
-
         internal WebGPU_ShaderProgram_2D_Default(WebGpuBackend backend)
-            : base(backend)
+            : base(backend, WgslSource, "2D")
         {
-            _jsHandle_shaderModule = JSBind_WebGPU.CreateShaderModule(WgslSource);
-            if (_jsHandle_shaderModule == 0)
-                throw new InvalidOperationException("[webgpu] 创建着色器模块失败。");
         }
 
         /// <summary>
@@ -108,7 +102,7 @@ namespace KFramework.MonoGame
                 return;
             }
 
-            int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, Backend.DepthStencil, _jsHandle_shaderModule);
+            int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, Backend.DepthStencil, Backend.Rasterizer, _jsHandle_shaderModule);
             // 逐贴图 ImportSetting.Sampler 优先，为空沿用 SpriteBatch.Begin 的全局采样器。
             SamplerState effectiveSampler = Backend.ResolveSampler(boundTexture);
             int _jsHandle_sampler = Backend.GetOrCreateSampler(effectiveSampler);

@@ -85,7 +85,12 @@ namespace KFramework.MonoGame
 
         private BlendState _blend = null!;
         private SamplerState _sampler = SamplerState.Point;
+        private RasterizerState _rasterizer = RasterizerState.CullNone;
         private Texture2D? _boundTexture;
+
+        // 当前材质由 GraphicsDevice.ApplyMaterial 每批下发一次；_blend / _depthStencil / _rasterizer / _sampler
+        // 都是它的状态快照（管线烘焙用），下一阶段 per-material uniform 也从这里取 Effect 与属性版本号。
+        internal Material? CurrentMaterial { get; private set; }
 
         private bool _frameActive;
         private int _vertexBump;
@@ -103,6 +108,7 @@ namespace KFramework.MonoGame
         internal bool TryGetTexture(Texture2D texture, out int _jsHandle_texture) => _textures.TryGetValue(texture, out _jsHandle_texture);
         internal BlendState Blend => _blend;
         internal DepthStencilState DepthStencil => _depthStencil;
+        internal RasterizerState Rasterizer => _rasterizer;
         internal SamplerState Sampler => _sampler;
 
         /// <summary>
@@ -183,7 +189,11 @@ namespace KFramework.MonoGame
         }
 
         public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
-            => AsWebGPU(program).Apply(projection, material, block);
+        {
+            // 记下当前材质：状态快照由 ApplyRenderStates 先下发，Effect/属性版本留给下一阶段 per-material uniform。
+            CurrentMaterial = material;
+            AsWebGPU(program).Apply(projection, material, block);
+        }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
             => AsWebGPU(program).ApplyMainTexture(texture);
@@ -305,10 +315,10 @@ namespace KFramework.MonoGame
         private DepthStencilState _depthStencil = DepthStencilState.None;
 
         /// <summary>
-        /// 光栅化状态在 WebGPU 里是<b>管线对象的属性</b>，不能像 WebGL 那样随时切换。
-        /// 当前精灵管线固定为「不剔除」（<see cref="CullMode.Off"/>），故这里暂不下发（2D 主链路不受影响）。
+        /// 光栅化状态在 WebGPU 里是<b>管线对象的属性</b>，不能像 WebGL 那样随时切换，
+        /// 故这里只记下当前 Material 的快照，真正生效发生在 GetOrCreatePipeline 建/取管线时。
         /// </summary>
-        public void ApplyRasterizerState(RasterizerState state) { }
+        public void ApplyRasterizerState(RasterizerState state) => _rasterizer = state;
 
         public void ApplyDepthStencilState(DepthStencilState state) => _depthStencil = state;
 
@@ -340,7 +350,8 @@ namespace KFramework.MonoGame
         // 资源：管线 / 采样器 / 绑定组（管线缓存键见 WebGpuBackend.Pipeline.cs）
         // ================================================================
 
-        internal int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil, int _jsHandle_shaderModule)
+        internal int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil,
+                                         RasterizerState rasterizer, int _jsHandle_shaderModule)
         {
             // 模板是深度附件的组成部分：没有附件 / 附件格式不含模板时直接报错，不静默降级。
             if (depthStencil.Stencil.Enabled && !_targetDepthStencilFormat.Contains("stencil", StringComparison.Ordinal))
@@ -352,10 +363,11 @@ namespace KFramework.MonoGame
             // 不能用 Vulkan 那种"指针身份哈希"—— JS/TS 侧没有稳定的指针身份。
             // WebGPU 的管线必须与通道附件严格匹配，故颜色格式 / 采样数 / 是否有深度附件都得进键，
             // 否则切换到不同目标时会因管线与附件不匹配而报错。
-            // 混合运算（BlendOp）与深度状态同样是烘焙进管线的，也必须进键。
+            // 混合运算（BlendOp）、深度状态与剔除模式同样是烘焙进管线的，也必须进键。
+            // 这些字段都是 GraphicsDevice.ApplyMaterial 从当前 Material 下发的状态快照。
             var key = new WebGPUPipelineKey(_jsHandle_shaderModule, _targetFormat, _targetSampleCount,
                                             _jsHandle_depthTarget != 0, _targetDepthStencilFormat,
-                                            depthStencil.Stencil, blend, depth);
+                                            depthStencil.Stencil, blend, rasterizer, depth);
             if (_pipelines.TryGetValue(key, out int _jsHandle_pipeline)) return _jsHandle_pipeline;
 
             // Enabled=false（如 Opaque）：Blend 保持 null，源生成器会忽略该字段，TS 侧不设 blend = 直接覆盖。
@@ -413,7 +425,7 @@ namespace KFramework.MonoGame
                 Primitive = new WebGpuPrimitiveState
                 {
                     Topology = "triangle-list",
-                    CullMode = "none",
+                    CullMode = CullModeName(rasterizer.CullMode),
                     FrontFace = "ccw",
                 },
                 ColorFormat = _targetFormat,
@@ -494,6 +506,14 @@ namespace KFramework.MonoGame
             BlendOp.Min => "min",
             BlendOp.Max => "max",
             _ => "add",
+        };
+
+        /// <summary>材质剔除模式 → WebGPU 的 GPUCullMode 字符串（正面固定 CCW）。</summary>
+        private static string CullModeName(CullMode mode) => mode switch
+        {
+            CullMode.Front => "front",
+            CullMode.Back => "back",
+            _ => "none",
         };
 
         /// <summary>中立比较函数 → WebGPU 的 GPUCompareFunction 字符串。</summary>

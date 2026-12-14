@@ -63,15 +63,9 @@ namespace KFramework.MonoGame
             }
             """;
 
-        /// <summary>WGSL 编译出的着色器模块句柄：本程序创建并持有，建管线时复用它。</summary>
-        internal int _jsHandle_shaderModule { get; }
-
         internal WebGPU_ShaderProgram_3D(WebGpuBackend backend)
-            : base(backend)
+            : base(backend, WgslSource, "3D")
         {
-            _jsHandle_shaderModule = JSBind_WebGPU.CreateShaderModule(WgslSource);
-            if (_jsHandle_shaderModule == 0)
-                throw new InvalidOperationException("[webgpu] 创建 3D 着色器模块失败。");
         }
 
         /// <summary>
@@ -107,7 +101,7 @@ namespace KFramework.MonoGame
 
             JSBind_WebGPU.WriteBuffer(Backend._jsHandle_meshIndexBuffer, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
 
-            int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, DepthStencilState.Default, _jsHandle_shaderModule);
+            int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, DepthStencilState.Default, Backend.Rasterizer, _jsHandle_shaderModule);
             // 与 WebGL 侧一致：逐贴图 ImportSetting.Sampler 优先，未指定才用全局采样器。
             int _jsHandle_sampler = Backend.GetOrCreateSampler(Backend.ResolveSampler(texture));
             int _jsHandle_bindGroup = Backend.GetOrCreateBindGroup(_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, slot);

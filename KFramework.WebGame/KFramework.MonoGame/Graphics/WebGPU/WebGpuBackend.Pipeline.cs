@@ -42,11 +42,13 @@ namespace KFramework.MonoGame
             internal readonly BlendMode SrcAlphaFactor;
             internal readonly BlendMode DstAlphaFactor;
             internal readonly BlendOp AlphaOperation;
+            internal readonly CullMode RasterizerCullMode;
             internal readonly bool DepthWrite;
             internal readonly CompareFunction DepthCompare;
 
             internal WebGPUPipelineKey(int _jsHandle_shaderModule, string colorFormat, int sampleCount, bool hasDepthAttachment,
-                                       string depthStencilFormat, StencilState stencil, BlendState blend, DepthState depth)
+                                       string depthStencilFormat, StencilState stencil, BlendState blend,
+                                       RasterizerState rasterizer, DepthState depth)
             {
                 this._jsHandle_shaderModule = _jsHandle_shaderModule;
                 ColorFormat = colorFormat;
@@ -71,6 +73,7 @@ namespace KFramework.MonoGame
                 SrcAlphaFactor = blend.SourceAlphaBlendFactor;
                 DstAlphaFactor = blend.DestinationAlphaBlendFactor;
                 AlphaOperation = blend.AlphaBlendOperation;
+                RasterizerCullMode = rasterizer.CullMode;
                 DepthWrite = depth.DepthWrite;
                 DepthCompare = depth.DepthCompare;
             }
@@ -98,6 +101,7 @@ namespace KFramework.MonoGame
                 && SrcAlphaFactor == other.SrcAlphaFactor
                 && DstAlphaFactor == other.DstAlphaFactor
                 && AlphaOperation == other.AlphaOperation
+                && RasterizerCullMode == other.RasterizerCullMode
                 && DepthWrite == other.DepthWrite
                 && DepthCompare == other.DepthCompare
                 && string.Equals(ColorFormat, other.ColorFormat, StringComparison.Ordinal);
@@ -131,6 +135,7 @@ namespace KFramework.MonoGame
                     hash = hash * 397 ^ (int)SrcAlphaFactor;
                     hash = hash * 397 ^ (int)DstAlphaFactor;
                     hash = hash * 397 ^ (int)AlphaOperation;
+                    hash = hash * 397 ^ (int)RasterizerCullMode;
                     hash = hash * 397 ^ (DepthWrite ? 1 : 0);
                     hash = hash * 397 ^ (int)DepthCompare;
                     return hash;
