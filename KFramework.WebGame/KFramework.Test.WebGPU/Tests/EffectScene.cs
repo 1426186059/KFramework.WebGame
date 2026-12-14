@@ -65,7 +65,7 @@ namespace KFramework.Test.WebGPU.Tests
             {
                 try
                 {
-                    ShaderEffect effect = Device.CreateShaderEffect(wgsl);
+                    ShaderEffect effect = Device.CreateShaderEffect(WgslPrelude + "\n" + wgsl);
                     effect.Time = 0f;
                     effect.Params = p;
                     _effects.Add(new EffectEntry
@@ -314,8 +314,55 @@ namespace KFramework.Test.WebGPU.Tests
         }
 
         // ============================================================
-        // 8 段 WGSL 片元着色器（前导由 WebGPU_ShaderProgram_2D_Custom 自动拼接：
+        // 标准 2D 精灵完整 WGSL 前导（由本场景自行拼上各效果片元，传出的始终是完整 WGSL 程序；
         // FrameUniform / uTransform / _MainTex / uSampler / VertexOutput / vs_main）
+        // ============================================================
+
+        private const string WgslPrelude = """
+            struct FrameUniform {
+                proj : mat4x4<f32>,
+                uvMatrix : mat4x4<f32>,
+                params : vec4<f32>,
+                tint : vec4<f32>,
+                pulse : f32,
+                orientation : i32,
+                time : f32,
+                padding : f32,
+            };
+
+            @group(0) @binding(0) var<uniform> uTransform : FrameUniform;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
+            @group(0) @binding(2) var uSampler : sampler;
+
+            struct VertexInput {
+                @location(0) position : vec4<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) texCoord : vec2<f32>,
+                @builtin(instance_index) instanceIndex : u32,
+            };
+
+            struct VertexOutput {
+                @builtin(position) clipPosition : vec4<f32>,
+                @location(0) texCoord : vec2<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) @interpolate(flat) instanceIndex : u32,
+            };
+
+            @vertex
+            fn vs_main(input : VertexInput) -> VertexOutput {
+                var output : VertexOutput;
+                var clip : vec4<f32> = uTransform.proj * input.position;
+                clip.z = (clip.z + clip.w) * 0.5;
+                output.clipPosition = clip;
+                output.texCoord = input.texCoord;
+                output.color = input.color;
+                output.instanceIndex = input.instanceIndex;
+                return output;
+            }
+            """;
+
+        // ============================================================
+        // 8 段 WGSL 片元着色器
         // ============================================================
 
         private const string WgslBlur = """

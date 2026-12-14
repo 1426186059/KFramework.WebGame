@@ -1,13 +1,14 @@
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// WebGPU 自定义 2D 精灵着色器：<see cref="GraphicsDevice.CreateShaderEffect"/> 传入的片元源码按 WGSL 编译，
-    /// 顶点复用标准精灵顶点着色器 <c>vs_main</c>（<see cref="WebGPU_ShaderProgram_2D.BasePreludeWgsl"/>）。
+    /// WebGPU 自定义 2D 精灵着色器：外部经 <see cref="GraphicsDevice.CreateShaderEffect"/> 传入的永远是
+    /// <b>完整 WGSL 程序</b>（含 struct 声明、<c>@group/@binding</c> 资源绑定、<c>@vertex vs_main</c> 与
+    /// <c>@fragment fs_main</c>），引擎不再拼任何前导/顶点代码，直接编译整段 WGSL。
     /// <para>
-    /// 片元源码的接口契约：提供 <c>@fragment fn fs_main(input : VertexOutput) -&gt; @location(0) vec4&lt;f32&gt;</c>；
-    /// 可用输入 <c>input.texCoord</c> / <c>input.color</c>，采样 <c>_MainTex</c> + <c>uSampler</c>，
-    /// 读取材质属性 <c>uTransform.time</c> / <c>uTransform.params</c> 等；若引用 <c>uMask</c> /
-    /// <c>uMaskSampler</c>，前导会自动补上 3/4 号绑定并在绑定组里提供两张纹理。
+    /// 顶点输入/输出需与标准精灵契约一致（<c>position</c> / <c>color</c> / <c>texCoord</c> 与
+    /// <c>clipPosition</c> / <c>texCoord</c> / <c>color</c> / <c>instanceIndex</c>）；
+    /// <c>@group(0) @binding(0)</c> 的 uniform 必须含 mat4 字段 <c>proj</c>。
+    /// 是否绑定遮罩纹理由 WGSL 反射结果里是否存在名为 <c>uMask</c> 的绑定决定，不再扫描源码文本。
     /// </para>
     /// <para>
     /// 只有本程序全走动态反射：C# 侧 <see cref="WebGPU_WgslReflection"/> 对 WGSL 反射得到 uniform 结构的字段偏移与大小，
@@ -22,25 +23,26 @@ namespace KFramework.MonoGame
         private readonly WebGpuBackend.ReflectedUniformLayout _layout;
         private readonly WebGpuBackend.ReflectedShaderPropertyApplier _dynamicProperties;
 
-        internal WebGPU_ShaderProgram_2D_Custom(WebGpuBackend backend, string fragmentSource)
-            : this(backend, fragmentSource, UsesMaskBindings(fragmentSource))
+        internal WebGPU_ShaderProgram_2D_Custom(WebGpuBackend backend, string wgslSource)
+            : base(backend, wgslSource, "自定义着色器")
         {
-        }
-
-        private WebGPU_ShaderProgram_2D_Custom(WebGpuBackend backend, string fragmentSource, bool usesMask)
-            : base(backend,
-                   (usesMask ? WebGPU_ShaderProgram_2D.MaskPreludeWgsl : WebGPU_ShaderProgram_2D.BasePreludeWgsl)
-                   + "\n" + fragmentSource,
-                   "自定义着色器")
-        {
-            _usesMask = usesMask;
             _layout = WebGpuBackend.ReflectedUniformLayout.FromReflection(Reflection);
+            _usesMask = HasMaskBinding();
             _dynamicProperties = new WebGpuBackend.ReflectedShaderPropertyApplier(backend, _layout);
         }
 
-        /// <summary>片元源码是否引用遮罩绑定：只看源码文本，避免给未引用的绑定额外塞绑定组条目。</summary>
-        private static bool UsesMaskBindings(string fragmentSource)
-            => fragmentSource.Contains("uMask", System.StringComparison.Ordinal);
+        /// <summary>WGSL 是否声明了 <c>uMask</c> 绑定：看反射结果，不再看源码文本。</summary>
+        private bool HasMaskBinding()
+        {
+            foreach (WebGPU_WgslReflection.BindingInfo binding in Reflection.Bindings)
+            {
+                if (binding.Name == "uMask")
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         protected override bool UsesMaskTexture => _usesMask;
 

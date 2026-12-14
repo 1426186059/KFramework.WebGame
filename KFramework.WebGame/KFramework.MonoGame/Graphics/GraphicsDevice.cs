@@ -285,12 +285,13 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 用一段自定义片元着色器源码创建一个可被 <see cref="SpriteBatch.Begin"/> 使用的 <see cref="ShaderEffect"/>。
+        /// 用自定义着色器源码创建一个可被 <see cref="SpriteBatch.Begin"/> 使用的 <see cref="ShaderEffect"/>。
         /// 返回的效果每帧应写入 <see cref="ShaderEffect.Time"/> / <see cref="ShaderEffect.Params"/>（或任意自定义属性）以驱动动画。
         /// <para>
-        /// 源码语言随后端而定：WebGL2 编译 GLSL ES 3.00；WebGPU 编译 WGSL（提供
-        /// <c>@fragment fn fs_main(input : VertexOutput) -&gt; @location(0) vec4&lt;f32&gt;</c>，顶点与
-        /// <c>uTransform</c> / <c>_MainTex</c> / <c>uSampler</c> 前导由 <see cref="WebGPU_ShaderProgram_2D_Custom"/> 自动补齐）。
+        /// 源码语言与内容随后端而定：
+        /// WebGL2 传入 GLSL ES 3.00 片元着色器源码（顶点由引擎提供）；
+        /// WebGPU 传入<b>完整 WGSL 程序</b>（须包含 struct 声明、<c>@group/@binding</c> 资源、<c>@vertex</c> 与
+        /// <c>@fragment</c> 入口函数），引擎不拼接前导。
         /// </para>
         /// </summary>
         public ShaderEffect CreateShaderEffect(string fragmentSource, string? vertexSource = null)

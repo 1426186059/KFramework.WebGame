@@ -205,14 +205,15 @@ namespace KFramework.MonoGame
         public IShaderProgram CreateShaderProgram() => _default2D;
 
         /// <summary>
-        /// 创建自定义 WGSL 2D 精灵程序：片元源码按 WGSL 编译，顶点与 uniform 布局复用标准精灵契约。
-        /// 与 WebGL 侧一样，<paramref name="vertexSource"/> 被忽略（自定义只换片元，顶点固定为标准精灵顶点）。
+        /// 创建自定义 WGSL 2D 精灵程序。WebGPU 下 <paramref name="fragmentSource"/> 参数承载的是
+        /// <b>完整 WGSL 程序</b>（参数名沿用 WebGL 侧创建接口），引擎不拼接任何前导或顶点着色器；
+        /// <paramref name="vertexSource"/> 被忽略。
         /// </summary>
         public IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource)
         {
             if (string.IsNullOrWhiteSpace(fragmentSource))
             {
-                throw new ArgumentException("自定义 WGSL 片元着色器源码不能为空。", nameof(fragmentSource));
+                throw new ArgumentException("自定义 WGSL 程序源码不能为空。", nameof(fragmentSource));
             }
             var program = new WebGPU_ShaderProgram_2D_Custom(this, fragmentSource);
             _ownedPrograms.Add(program);

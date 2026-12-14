@@ -9,9 +9,9 @@ namespace KFramework.MonoGame
     internal abstract class WebGPU_ShaderProgram_2D : WebGPUShaderProgramBase
     {
         /// <summary>
-        /// 所有 2D 精灵 WGSL 的公共前导：FrameUniform 布局（与手动路径 <see cref="WebGpuBackend.ManualShaderPropertyApplier"/> 严格对齐）、
+        /// 内置默认 2D 精灵 WGSL 的公共前导：FrameUniform 布局（与手动路径 <see cref="WebGpuBackend.ManualShaderPropertyApplier"/> 严格对齐）、
         /// 材质 / 主贴图绑定与标准精灵顶点着色器 vs_main。
-        /// 自定义片元只要提供 <c>@fragment fn fs_main(input : VertexOutput) -> @location(0) vec4&lt;f32&gt;</c> 即可。
+        /// 仅内置默认 2D 程序使用；自定义 WGSL 由外部传入完整程序，不拼接此段。
         /// </summary>
         internal const string UniformBindingsWgsl = """
             struct FrameUniform {
@@ -63,7 +63,6 @@ namespace KFramework.MonoGame
             }
             """;
 
-        internal const string BasePreludeWgsl = UniformBindingsWgsl + "\n" + VertexWgsl;
         internal const string MaskPreludeWgsl = UniformBindingsWgsl + "\n" + MaskBindingsWgsl + "\n" + VertexWgsl;
 
         protected WebGPU_ShaderProgram_2D(WebGpuBackend backend, string wgslSource, string label)

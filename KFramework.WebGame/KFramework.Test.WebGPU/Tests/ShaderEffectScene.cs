@@ -58,7 +58,7 @@ namespace KFramework.Test.WebGPU.Tests
 
             try
             {
-                string source = Device.BackendName == "WebGL2" ? GlslFragmentSource : WgslFragmentSource;
+                string source = Device.BackendName == "WebGL2" ? GlslFragmentSource : WgslCompleteSource;
                 for (int i = 0; i < TileCount; i++)
                 {
                     _effects[i] = Device.CreateShaderEffect(source);
@@ -301,8 +301,51 @@ namespace KFramework.Test.WebGPU.Tests
             return m;
         }
 
-        /// <summary>WebGPU 片元源码：与默认 WGSL 同语义地消费同名 ShaderEffect 属性（前导由自定义程序自动补齐）。</summary>
-        private const string WgslFragmentSource = """
+        /// <summary>WebGPU 自定义着色器由外部传入完整 WGSL 程序（标准 2D 精灵契约 + 遮罩绑定 + 本效果片元）。</summary>
+        private const string WgslCompleteSource = """
+            struct FrameUniform {
+                proj : mat4x4<f32>,
+                uvMatrix : mat4x4<f32>,
+                params : vec4<f32>,
+                tint : vec4<f32>,
+                pulse : f32,
+                orientation : i32,
+                time : f32,
+                padding : f32,
+            };
+
+            @group(0) @binding(0) var<uniform> uTransform : FrameUniform;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
+            @group(0) @binding(2) var uSampler : sampler;
+            @group(0) @binding(3) var uMask : texture_2d<f32>;
+            @group(0) @binding(4) var uMaskSampler : sampler;
+
+            struct VertexInput {
+                @location(0) position : vec4<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) texCoord : vec2<f32>,
+                @builtin(instance_index) instanceIndex : u32,
+            };
+
+            struct VertexOutput {
+                @builtin(position) clipPosition : vec4<f32>,
+                @location(0) texCoord : vec2<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) @interpolate(flat) instanceIndex : u32,
+            };
+
+            @vertex
+            fn vs_main(input : VertexInput) -> VertexOutput {
+                var output : VertexOutput;
+                var clip : vec4<f32> = uTransform.proj * input.position;
+                clip.z = (clip.z + clip.w) * 0.5;
+                output.clipPosition = clip;
+                output.texCoord = input.texCoord;
+                output.color = input.color;
+                output.instanceIndex = input.instanceIndex;
+                return output;
+            }
+
             fn hueShift(c : vec3<f32>, h : f32) -> vec3<f32> {
                 let k = vec3<f32>(0.57735);
                 let a = h * 6.2831853;
