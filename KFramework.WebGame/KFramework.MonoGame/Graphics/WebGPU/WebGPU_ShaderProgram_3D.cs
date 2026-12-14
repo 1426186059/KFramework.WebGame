@@ -104,7 +104,8 @@ namespace KFramework.MonoGame
             int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, DepthStencilState.Default, Backend.Rasterizer, _jsHandle_shaderModule);
             // 与 WebGL 侧一致：逐贴图 ImportSetting.Sampler 优先，未指定才用全局采样器。
             int _jsHandle_sampler = Backend.GetOrCreateSampler(Backend.ResolveSampler(texture));
-            int _jsHandle_bindGroup = Backend.GetOrCreateBindGroup(_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, slot);
+            // 3D WGSL 没有 uMask binding：后两段句柄传 0，绑定组只建投影 / 主贴图 / 采样器三段。
+            int _jsHandle_bindGroup = Backend.GetOrCreateBindGroup(_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, 0, 0, slot);
 
             JSBind_WebGPU.SetPipeline(_jsHandle_pipeline);
             JSBind_WebGPU.SetVertexBuffer(0, Backend._jsHandle_vertexBuffer);

@@ -43,6 +43,18 @@ namespace KFramework.Test.WebGPU.Tests
                 Desc = "A 中转读回验证 WebGPU 的 copyTextureToBuffer+mapAsync 与 WebGL 的 readPixels；B 验证可读纹理同步往返",
                 Factory = static () => new Texture2DScene(),
             },
+            new TestEntry
+            {
+                Name = "自定义 Effect（ShaderEffect.SetXXX）",
+                Desc = "6 个独立效果实例分别演示 SetFloat / SetColor / SetInt / SetMatrix / SetTexture / SetVector，验证材质属性应用到画面",
+                Factory = static () => new ShaderEffectScene(),
+            },
+            new TestEntry
+            {
+                Name = "后效着色器（模糊 / 描边 / 水波 / Metaball / 阴影 / 马赛克 / 反相 / 扫描线）",
+                Desc = "8 个 WGSL 片元着色器经 ShaderEffect 真实编译并套到同一张参考图上；空格键总览⇄单图",
+                Factory = static () => new EffectScene(),
+            },
         ];
     }
 
@@ -81,8 +93,8 @@ namespace KFramework.Test.WebGPU.Tests
                 }
             }
 
-            // 数字键直达（1..3）。Keys 是枚举，不能做 +i 算术，故显式列出。
-            Keys[] digits = [Keys.Digit1, Keys.Digit2, Keys.Digit3];
+            // 数字键直达（1..6）。Keys 是枚举，不能做 +i 算术，故显式列出。
+            Keys[] digits = [Keys.Digit1, Keys.Digit2, Keys.Digit3, Keys.Digit4, Keys.Digit5, Keys.Digit6];
             for (int i = 0; i < TestRegistry.Entries.Count && i < digits.Length; i++)
             {
                 if (Input_KeyBoard.GetKeyDown(digits[i]))

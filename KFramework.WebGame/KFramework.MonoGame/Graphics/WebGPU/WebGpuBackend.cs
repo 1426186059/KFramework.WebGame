@@ -68,10 +68,16 @@ namespace KFramework.MonoGame
         private readonly Dictionary<Texture2D, int> _textures = new();
         private readonly Dictionary<WebGPUPipelineKey, int> _pipelines = new();
         private readonly Dictionary<SamplerState, int> _samplers = new();
-        private readonly Dictionary<(int Pipeline, int Texture, int Sampler, int Slot), int> _bindGroups = new();
+        private readonly Dictionary<(int Pipeline, int Texture, int Sampler, int MaskTexture, int MaskSampler, int Slot), int> _bindGroups = new();
 
         /// <summary>默认 2D 精灵程序：持有 WGSL 着色器模块，精灵批次回放也由它完成（照 WebGL 侧的分工）。</summary>
         private WebGPU_ShaderProgram_2D_Default _default2D = null!;
+
+        /// <summary>最近一次 ApplyProgram 下发的程序：SpriteBatch 回放精灵时用它选管线与绑定组（照 WebGL 当前 program 语义）。</summary>
+        private WebGPU_ShaderProgram_2D? _current2D;
+
+        /// <summary>后端创建的全部 WGSL 程序（默认 / 3D / 自定义），随设备释放统一销毁各自模块。</summary>
+        private readonly List<WebGPUShaderProgramBase> _ownedPrograms = new();
 
         // 顶点 / 索引缓冲供默认 2D 与 3D 程序直接读写（它们负责上传与发起绘制），故为 internal。
         internal int _jsHandle_vertexBuffer;
@@ -88,8 +94,11 @@ namespace KFramework.MonoGame
         private RasterizerState _rasterizer = RasterizerState.CullNone;
         private Texture2D? _boundTexture;
 
+        /// <summary>材质 uMask 纹理（uParams.w 开启时采样）；未设置时 2D 绘制回落到主贴图。</summary>
+        private Texture2D? _boundMaskTexture;
+
         // 当前材质由 GraphicsDevice.ApplyMaterial 每批下发一次；_blend / _depthStencil / _rasterizer / _sampler
-        // 都是它的状态快照（管线烘焙用），下一阶段 per-material uniform 也从这里取 Effect 与属性版本号。
+        // 都是它的状态快照（管线烘焙用）；Effect / Block 属性由 ShaderPropertyApplier 写入 uniform 槽。
         internal Material? CurrentMaterial { get; private set; }
 
         private bool _frameActive;
@@ -105,6 +114,8 @@ namespace KFramework.MonoGame
         // WebGL 侧这些缓冲与 uniform 由 shader 程序自己持有；WebGPU 的缓冲、管线缓存与 uniform 槽由后端统一管理
         // （3D 网格路径共享同一块顶点缓冲与 bump），故以 internal 暴露给默认程序，而非复制一份状态。
         internal Texture2D? BoundTexture => _boundTexture;
+        internal Texture2D? BoundMaskTexture => _boundMaskTexture;
+        internal void BindMaskTexture(Texture2D? texture) => _boundMaskTexture = texture;
         internal bool TryGetTexture(Texture2D texture, out int _jsHandle_texture) => _textures.TryGetValue(texture, out _jsHandle_texture);
         internal BlendState Blend => _blend;
         internal DepthStencilState DepthStencil => _depthStencil;
@@ -156,8 +167,11 @@ namespace KFramework.MonoGame
 
             // 默认精灵程序在构造时编译 WGSL、持有 shader module；建管线时复用它的句柄。
             _default2D = new WebGPU_ShaderProgram_2D_Default(this);
+            _ownedPrograms.Add(_default2D);
+            _current2D = _default2D;
             // 3D 网格程序自带独立的 WGSL 与 shader module，管线缓存按键中的 module 区分。
             _mesh3D = new WebGPU_ShaderProgram_3D(this);
+            _ownedPrograms.Add(_mesh3D);
 
             _jsHandle_indexBuffer = JSBind_WebGPU.CreateBuffer(
                 MaxSpritesPerFrame * IndicesPerSprite * sizeof(ushort),
@@ -179,8 +193,20 @@ namespace KFramework.MonoGame
 
         public IShaderProgram CreateShaderProgram() => _default2D;
 
-        // WebGPU 暂未实现自定义 WGSL 程序，回落默认精灵着色器（ShaderEffect 在 WebGL 下才生效）。
-        public IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource) => _default2D;
+        /// <summary>
+        /// 创建自定义 WGSL 2D 精灵程序：片元源码按 WGSL 编译，顶点与 uniform 布局复用标准精灵契约。
+        /// 与 WebGL 侧一样，<paramref name="vertexSource"/> 被忽略（自定义只换片元，顶点固定为标准精灵顶点）。
+        /// </summary>
+        public IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource)
+        {
+            if (string.IsNullOrWhiteSpace(fragmentSource))
+            {
+                throw new ArgumentException("自定义 WGSL 片元着色器源码不能为空。", nameof(fragmentSource));
+            }
+            var program = new WebGPU_ShaderProgram_2D_Custom(this, fragmentSource);
+            _ownedPrograms.Add(program);
+            return program;
+        }
 
         private static WebGPUShaderProgramBase AsWebGPU(IShaderProgram program)
         {
@@ -190,9 +216,11 @@ namespace KFramework.MonoGame
 
         public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
         {
-            // 记下当前材质：状态快照由 ApplyRenderStates 先下发，Effect/属性版本留给下一阶段 per-material uniform。
+            // 记下当前材质：状态快照由 ApplyRenderStates 先下发，Effect/Block 属性由 applier 写入 uniform。
             CurrentMaterial = material;
-            AsWebGPU(program).Apply(projection, material, block);
+            WebGPUShaderProgramBase gpuProgram = AsWebGPU(program);
+            gpuProgram.Apply(projection, material, block);
+            _current2D = gpuProgram as WebGPU_ShaderProgram_2D;
         }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
@@ -265,6 +293,7 @@ namespace KFramework.MonoGame
             Matrix4x4 identity = Matrix4x4.Identity;
             _nextUniformSlot = 0;
             JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, 0, identity.GetSpan());
+            WriteMaterialDefaults(0);
             _uniformSlot = 0;
             _nextUniformSlot = 1;
             // 0 号槽刚写入单位矩阵，记录下来以便首个批次直接复用它。
@@ -323,7 +352,7 @@ namespace KFramework.MonoGame
         public void ApplyDepthStencilState(DepthStencilState state) => _depthStencil = state;
 
         public void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
-            => _default2D.DrawUserIndexedPrimitives(vertices, start, end);
+            => (_current2D ?? _default2D).DrawUserIndexedPrimitives(vertices, start, end);
 
         /// <summary>
         /// 硬件深度缓冲下的 3D 网格绘制：实现在独立的 <see cref="WebGPU_ShaderProgram_3D"/> 中（自带 WGSL 与 shader module），
@@ -593,27 +622,34 @@ namespace KFramework.MonoGame
             return gpuFormat;
         }
 
-        internal int GetOrCreateBindGroup(int _jsHandle_pipeline, int _jsHandle_texture, int _jsHandle_sampler, int uniformSlot)
+        internal int GetOrCreateBindGroup(int _jsHandle_pipeline, int _jsHandle_texture, int _jsHandle_sampler,
+                                          int _jsHandle_maskTexture, int _jsHandle_maskSampler, int uniformSlot)
         {
-            var key = (_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, uniformSlot);
+            var key = (_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler,
+                       _jsHandle_maskTexture, _jsHandle_maskSampler, uniformSlot);
             if (_bindGroups.TryGetValue(key, out int _jsHandle_bindGroup)) return _jsHandle_bindGroup;
 
-            var descriptor = new WebGpuBindGroupDescriptor
+            var entries = new List<WebGpuBindGroupEntry>
             {
-                Entries =
-                [
-                    new WebGpuBindGroupEntry
-                    {
-                        Binding = 0,
-                        Type = "uniform",                        
-                        _jsHandle_id = _jsHandle_uniformBuffer,
-                        Offset = uniformSlot * UniformSlotStride,
-                        Size = WebGPU_ShaderProgram_2D_Default.TransformSizeInBytes,
-                    },
-                    new WebGpuBindGroupEntry { Binding = 1, Type = "texture", _jsHandle_id = _jsHandle_texture },
-                    new WebGpuBindGroupEntry { Binding = 2, Type = "sampler", _jsHandle_id = _jsHandle_sampler },
-                ],
+                new WebGpuBindGroupEntry
+                {
+                    Binding = 0,
+                    Type = "uniform",
+                    _jsHandle_id = _jsHandle_uniformBuffer,
+                    Offset = uniformSlot * UniformSlotStride,
+                    Size = FrameUniformSizeInBytes,
+                },
+                new WebGpuBindGroupEntry { Binding = 1, Type = "texture", _jsHandle_id = _jsHandle_texture },
+                new WebGpuBindGroupEntry { Binding = 2, Type = "sampler", _jsHandle_id = _jsHandle_sampler },
             };
+            // 3D 程序没有 uMask binding，传 0 表示只建前三段；默认 2D 程序总会带齐材质贴图与采样器。
+            if (_jsHandle_maskTexture != 0)
+            {
+                entries.Add(new WebGpuBindGroupEntry { Binding = 3, Type = "texture", _jsHandle_id = _jsHandle_maskTexture });
+                entries.Add(new WebGpuBindGroupEntry { Binding = 4, Type = "sampler", _jsHandle_id = _jsHandle_maskSampler });
+            }
+
+            var descriptor = new WebGpuBindGroupDescriptor { Entries = entries.ToArray() };
 
             // AOT 源生成序列化：禁止运行时反射，也禁止手工拼 JSON。
             string json = JsonTool.ToJson(descriptor, AppJsonContext.Default.WebGpuBindGroupDescriptor);
@@ -627,9 +663,9 @@ namespace KFramework.MonoGame
         /// 销毁并移除引用指定 GPU 资源的绑定组。绑定组现在跨帧复用，故资源销毁时必须主动失效，
         /// 否则会留下悬空句柄；这里销毁的是 JS 侧 GPUBindGroup，不只是清掉 C# 字典项。
         /// </summary>
-        private void InvalidateBindGroups(Func<(int Pipeline, int Texture, int Sampler, int Slot), bool> predicate)
+        private void InvalidateBindGroups(Func<(int Pipeline, int Texture, int Sampler, int MaskTexture, int MaskSampler, int Slot), bool> predicate)
         {
-            List<(int Pipeline, int Texture, int Sampler, int Slot)> stale = new();
+            List<(int Pipeline, int Texture, int Sampler, int MaskTexture, int MaskSampler, int Slot)> stale = new();
             foreach (var pair in _bindGroups)
             {
                 if (!predicate(pair.Key)) continue;
@@ -651,10 +687,14 @@ namespace KFramework.MonoGame
         /// 这里只在矩阵真的变化时才占新槽 —— 于是槽位消耗从"批次数"降为"投影变化次数"。
         /// </para>
         /// </summary>
-        /// <summary>分配（或复用）一个 uniform 槽位并写入矩阵，返回槽号供建绑定组用。</summary>
-        internal int AllocateTransform(in Matrix4x4 matrix)
+        /// <summary>
+        /// 分配（或复用）一个 uniform 槽位并写入矩阵与中性材质属性，返回槽号供建绑定组用。
+        /// <paramref name="forceNewSlot"/>：带材质属性时必须独占新槽 —— 同帧内多次 writeBuffer 到同一区间，
+        /// 后写的值会覆盖先写的，而所有 draw 都排在帧末 submit 时才执行（见 render_webgpu.ts 的 endFrame）。
+        /// </summary>
+        internal int AllocateTransform(in Matrix4x4 matrix, bool forceNewSlot = false)
         {
-            if (_hasTransform && SameTransform(matrix, _lastTransform)) return _uniformSlot;
+            if (!forceNewSlot && _hasTransform && SameTransform(matrix, _lastTransform)) return _uniformSlot;
 
             if (_nextUniformSlot >= UniformSlotCount)
                 throw new InvalidOperationException(
@@ -664,6 +704,7 @@ namespace KFramework.MonoGame
             _lastTransform = matrix;
             _hasTransform = true;
             JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, _uniformSlot * UniformSlotStride, Unsafe.AsRef(in matrix).GetSpan());
+            WriteMaterialDefaults(_uniformSlot);
             return _uniformSlot;
         }
 
@@ -707,7 +748,7 @@ namespace KFramework.MonoGame
         public void DeleteTexture(Texture2D texture)
         {
             if (!_textures.TryGetValue(texture, out int _jsHandle_texture)) return;
-            InvalidateBindGroups(key => key.Texture == _jsHandle_texture);
+            InvalidateBindGroups(key => key.Texture == _jsHandle_texture || key.MaskTexture == _jsHandle_texture);
             JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
             _textures.Remove(texture);
         }
@@ -777,12 +818,12 @@ namespace KFramework.MonoGame
 
             if (extras.Msaa != 0)
             {
-                InvalidateBindGroups(key => key.Texture == extras.Msaa);
+                InvalidateBindGroups(key => key.Texture == extras.Msaa || key.MaskTexture == extras.Msaa);
                 JSBind_WebGPU.DestroyTexture(extras.Msaa);
             }
             if (extras.Depth != 0)
             {
-                InvalidateBindGroups(key => key.Texture == extras.Depth);
+                InvalidateBindGroups(key => key.Texture == extras.Depth || key.MaskTexture == extras.Depth);
                 JSBind_WebGPU.DestroyTexture(extras.Depth);
             }
             _renderTargetExtras.Remove(renderTarget);
@@ -879,8 +920,9 @@ namespace KFramework.MonoGame
             foreach (int _jsHandle_texture in _textures.Values) JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
             _textures.Clear();
 
-            if (_default2D != null) JSBind_WebGPU.DestroyShaderModule(_default2D._jsHandle_shaderModule);
-            if (_mesh3D != null) JSBind_WebGPU.DestroyShaderModule(_mesh3D._jsHandle_shaderModule);
+            foreach (WebGPUShaderProgramBase program in _ownedPrograms) program.Dispose();
+            _ownedPrograms.Clear();
+            _current2D = null;
             JSBind_WebGPU.DestroyBuffer(_jsHandle_vertexBuffer);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_indexBuffer);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_meshIndexBuffer);

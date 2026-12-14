@@ -36,7 +36,7 @@ namespace KFramework.MonoGame
         public string FragmentSource { get; }
 
         /// <summary>
-        /// 编译好的共享着色器程序（<see cref="IShaderProgram"/>，WebGL = GLSL Program；WebGPU = 默认回落）。
+        /// 编译好的共享着色器程序（<see cref="IShaderProgram"/>，WebGL = GLSL Program；WebGPU = WGSL 模块 + 渲染管线）。
         /// 构造时即用传入的 <see cref="GraphicsDevice"/> 编译一次（只读、非懒编译），之后所有实例共用这一份。
         /// </summary>
         private readonly IShaderProgram _program;
@@ -70,7 +70,6 @@ namespace KFramework.MonoGame
         /// <summary>
         /// 返回编译好的共享着色器程序（构造时即编译完毕，此处只是取出，不进行任何编译）。
         /// 同一 <see cref="Shader"/> 只编译一次；之后所有 <see cref="CreateEffectInstance"/> 都复用这一份。
-        /// <para>当前仅 WebGL 后端真正编译自定义着色器；WebGPU 回落默认精灵着色器（效果不生效，页面照常）。</para>
         /// </summary>
         public IShaderProgram GetProgram() => _program;
 

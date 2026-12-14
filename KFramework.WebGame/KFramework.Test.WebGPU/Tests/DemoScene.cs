@@ -33,7 +33,7 @@ namespace KFramework.Test.WebGPU.Tests
         protected virtual string Description => string.Empty;
 
         /// <summary>底部提示文字。</summary>
-        protected virtual string Hint => "按 1 / 2 / 3 直接切换测试页，Esc 返回总纲";
+        protected virtual string Hint => "按 1..6 直接切换测试页，Esc 返回总纲";
 
         /// <summary>
         /// 页内更新。<b>密封</b>：保证子类的扩展点一定会被调到。
