@@ -65,7 +65,7 @@ namespace KFramework.Test.WebGPU.Tests
             {
                 try
                 {
-                    ShaderEffect effect = Device.CreateShaderEffect(WgslPrelude + "\n" + wgsl);
+                    ShaderEffect effect = Device.CreateShaderEffect(wgsl);
                     effect.Time = 0f;
                     effect.Params = p;
                     _effects.Add(new EffectEntry
@@ -314,11 +314,11 @@ namespace KFramework.Test.WebGPU.Tests
         }
 
         // ============================================================
-        // 标准 2D 精灵完整 WGSL 前导（由本场景自行拼上各效果片元，传出的始终是完整 WGSL 程序；
-        // FrameUniform / uTransform / _MainTex / uSampler / VertexOutput / vs_main）
+        // 8 个完整的 WGSL 着色器程序：每个常量都自带 FrameUniform / 绑定 / 顶点与片元入口，
+        // 直接传给 CreateShaderEffect，不再拼接任何前导常量。
         // ============================================================
 
-        private const string WgslPrelude = """
+        private const string WgslBlur = """
             struct FrameUniform {
                 proj : mat4x4<f32>,
                 uvMatrix : mat4x4<f32>,
@@ -359,13 +359,7 @@ namespace KFramework.Test.WebGPU.Tests
                 output.instanceIndex = input.instanceIndex;
                 return output;
             }
-            """;
 
-        // ============================================================
-        // 8 段 WGSL 片元着色器
-        // ============================================================
-
-        private const string WgslBlur = """
             @fragment
             fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
                 let texel = vec2<f32>(1.0 / uTransform.params.x, 1.0 / uTransform.params.y);
@@ -385,6 +379,47 @@ namespace KFramework.Test.WebGPU.Tests
             """;
 
         private const string WgslGlow = """
+            struct FrameUniform {
+                proj : mat4x4<f32>,
+                uvMatrix : mat4x4<f32>,
+                params : vec4<f32>,
+                tint : vec4<f32>,
+                pulse : f32,
+                orientation : i32,
+                time : f32,
+                padding : f32,
+            };
+
+            @group(0) @binding(0) var<uniform> uTransform : FrameUniform;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
+            @group(0) @binding(2) var uSampler : sampler;
+
+            struct VertexInput {
+                @location(0) position : vec4<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) texCoord : vec2<f32>,
+                @builtin(instance_index) instanceIndex : u32,
+            };
+
+            struct VertexOutput {
+                @builtin(position) clipPosition : vec4<f32>,
+                @location(0) texCoord : vec2<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) @interpolate(flat) instanceIndex : u32,
+            };
+
+            @vertex
+            fn vs_main(input : VertexInput) -> VertexOutput {
+                var output : VertexOutput;
+                var clip : vec4<f32> = uTransform.proj * input.position;
+                clip.z = (clip.z + clip.w) * 0.5;
+                output.clipPosition = clip;
+                output.texCoord = input.texCoord;
+                output.color = input.color;
+                output.instanceIndex = input.instanceIndex;
+                return output;
+            }
+
             @fragment
             fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
                 let texel = vec2<f32>(1.0 / uTransform.params.x, 1.0 / uTransform.params.y);
@@ -406,6 +441,47 @@ namespace KFramework.Test.WebGPU.Tests
             """;
 
         private const string WgslWater = """
+            struct FrameUniform {
+                proj : mat4x4<f32>,
+                uvMatrix : mat4x4<f32>,
+                params : vec4<f32>,
+                tint : vec4<f32>,
+                pulse : f32,
+                orientation : i32,
+                time : f32,
+                padding : f32,
+            };
+
+            @group(0) @binding(0) var<uniform> uTransform : FrameUniform;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
+            @group(0) @binding(2) var uSampler : sampler;
+
+            struct VertexInput {
+                @location(0) position : vec4<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) texCoord : vec2<f32>,
+                @builtin(instance_index) instanceIndex : u32,
+            };
+
+            struct VertexOutput {
+                @builtin(position) clipPosition : vec4<f32>,
+                @location(0) texCoord : vec2<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) @interpolate(flat) instanceIndex : u32,
+            };
+
+            @vertex
+            fn vs_main(input : VertexInput) -> VertexOutput {
+                var output : VertexOutput;
+                var clip : vec4<f32> = uTransform.proj * input.position;
+                clip.z = (clip.z + clip.w) * 0.5;
+                output.clipPosition = clip;
+                output.texCoord = input.texCoord;
+                output.color = input.color;
+                output.instanceIndex = input.instanceIndex;
+                return output;
+            }
+
             @fragment
             fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
                 let amp = uTransform.params.z * 0.01;
@@ -418,6 +494,47 @@ namespace KFramework.Test.WebGPU.Tests
             """;
 
         private const string WgslMetaball = """
+            struct FrameUniform {
+                proj : mat4x4<f32>,
+                uvMatrix : mat4x4<f32>,
+                params : vec4<f32>,
+                tint : vec4<f32>,
+                pulse : f32,
+                orientation : i32,
+                time : f32,
+                padding : f32,
+            };
+
+            @group(0) @binding(0) var<uniform> uTransform : FrameUniform;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
+            @group(0) @binding(2) var uSampler : sampler;
+
+            struct VertexInput {
+                @location(0) position : vec4<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) texCoord : vec2<f32>,
+                @builtin(instance_index) instanceIndex : u32,
+            };
+
+            struct VertexOutput {
+                @builtin(position) clipPosition : vec4<f32>,
+                @location(0) texCoord : vec2<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) @interpolate(flat) instanceIndex : u32,
+            };
+
+            @vertex
+            fn vs_main(input : VertexInput) -> VertexOutput {
+                var output : VertexOutput;
+                var clip : vec4<f32> = uTransform.proj * input.position;
+                clip.z = (clip.z + clip.w) * 0.5;
+                output.clipPosition = clip;
+                output.texCoord = input.texCoord;
+                output.color = input.color;
+                output.instanceIndex = input.instanceIndex;
+                return output;
+            }
+
             @fragment
             fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
                 let p = input.texCoord;
@@ -438,6 +555,47 @@ namespace KFramework.Test.WebGPU.Tests
             """;
 
         private const string WgslShadow = """
+            struct FrameUniform {
+                proj : mat4x4<f32>,
+                uvMatrix : mat4x4<f32>,
+                params : vec4<f32>,
+                tint : vec4<f32>,
+                pulse : f32,
+                orientation : i32,
+                time : f32,
+                padding : f32,
+            };
+
+            @group(0) @binding(0) var<uniform> uTransform : FrameUniform;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
+            @group(0) @binding(2) var uSampler : sampler;
+
+            struct VertexInput {
+                @location(0) position : vec4<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) texCoord : vec2<f32>,
+                @builtin(instance_index) instanceIndex : u32,
+            };
+
+            struct VertexOutput {
+                @builtin(position) clipPosition : vec4<f32>,
+                @location(0) texCoord : vec2<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) @interpolate(flat) instanceIndex : u32,
+            };
+
+            @vertex
+            fn vs_main(input : VertexInput) -> VertexOutput {
+                var output : VertexOutput;
+                var clip : vec4<f32> = uTransform.proj * input.position;
+                clip.z = (clip.z + clip.w) * 0.5;
+                output.clipPosition = clip;
+                output.texCoord = input.texCoord;
+                output.color = input.color;
+                output.instanceIndex = input.instanceIndex;
+                return output;
+            }
+
             @fragment
             fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
                 let off = vec2<f32>(uTransform.params.z, uTransform.params.w);
@@ -447,6 +605,47 @@ namespace KFramework.Test.WebGPU.Tests
             """;
 
         private const string WgslPixelate = """
+            struct FrameUniform {
+                proj : mat4x4<f32>,
+                uvMatrix : mat4x4<f32>,
+                params : vec4<f32>,
+                tint : vec4<f32>,
+                pulse : f32,
+                orientation : i32,
+                time : f32,
+                padding : f32,
+            };
+
+            @group(0) @binding(0) var<uniform> uTransform : FrameUniform;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
+            @group(0) @binding(2) var uSampler : sampler;
+
+            struct VertexInput {
+                @location(0) position : vec4<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) texCoord : vec2<f32>,
+                @builtin(instance_index) instanceIndex : u32,
+            };
+
+            struct VertexOutput {
+                @builtin(position) clipPosition : vec4<f32>,
+                @location(0) texCoord : vec2<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) @interpolate(flat) instanceIndex : u32,
+            };
+
+            @vertex
+            fn vs_main(input : VertexInput) -> VertexOutput {
+                var output : VertexOutput;
+                var clip : vec4<f32> = uTransform.proj * input.position;
+                clip.z = (clip.z + clip.w) * 0.5;
+                output.clipPosition = clip;
+                output.texCoord = input.texCoord;
+                output.color = input.color;
+                output.instanceIndex = input.instanceIndex;
+                return output;
+            }
+
             @fragment
             fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
                 let cells = max(uTransform.params.x, 2.0);
@@ -456,6 +655,47 @@ namespace KFramework.Test.WebGPU.Tests
             """;
 
         private const string WgslInvert = """
+            struct FrameUniform {
+                proj : mat4x4<f32>,
+                uvMatrix : mat4x4<f32>,
+                params : vec4<f32>,
+                tint : vec4<f32>,
+                pulse : f32,
+                orientation : i32,
+                time : f32,
+                padding : f32,
+            };
+
+            @group(0) @binding(0) var<uniform> uTransform : FrameUniform;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
+            @group(0) @binding(2) var uSampler : sampler;
+
+            struct VertexInput {
+                @location(0) position : vec4<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) texCoord : vec2<f32>,
+                @builtin(instance_index) instanceIndex : u32,
+            };
+
+            struct VertexOutput {
+                @builtin(position) clipPosition : vec4<f32>,
+                @location(0) texCoord : vec2<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) @interpolate(flat) instanceIndex : u32,
+            };
+
+            @vertex
+            fn vs_main(input : VertexInput) -> VertexOutput {
+                var output : VertexOutput;
+                var clip : vec4<f32> = uTransform.proj * input.position;
+                clip.z = (clip.z + clip.w) * 0.5;
+                output.clipPosition = clip;
+                output.texCoord = input.texCoord;
+                output.color = input.color;
+                output.instanceIndex = input.instanceIndex;
+                return output;
+            }
+
             @fragment
             fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
                 let c = textureSample(_MainTex, uSampler, input.texCoord) * input.color;
@@ -464,6 +704,47 @@ namespace KFramework.Test.WebGPU.Tests
             """;
 
         private const string WgslScanline = """
+            struct FrameUniform {
+                proj : mat4x4<f32>,
+                uvMatrix : mat4x4<f32>,
+                params : vec4<f32>,
+                tint : vec4<f32>,
+                pulse : f32,
+                orientation : i32,
+                time : f32,
+                padding : f32,
+            };
+
+            @group(0) @binding(0) var<uniform> uTransform : FrameUniform;
+            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
+            @group(0) @binding(2) var uSampler : sampler;
+
+            struct VertexInput {
+                @location(0) position : vec4<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) texCoord : vec2<f32>,
+                @builtin(instance_index) instanceIndex : u32,
+            };
+
+            struct VertexOutput {
+                @builtin(position) clipPosition : vec4<f32>,
+                @location(0) texCoord : vec2<f32>,
+                @location(1) color : vec4<f32>,
+                @location(2) @interpolate(flat) instanceIndex : u32,
+            };
+
+            @vertex
+            fn vs_main(input : VertexInput) -> VertexOutput {
+                var output : VertexOutput;
+                var clip : vec4<f32> = uTransform.proj * input.position;
+                clip.z = (clip.z + clip.w) * 0.5;
+                output.clipPosition = clip;
+                output.texCoord = input.texCoord;
+                output.color = input.color;
+                output.instanceIndex = input.instanceIndex;
+                return output;
+            }
+
             @fragment
             fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
                 let c = textureSample(_MainTex, uSampler, input.texCoord) * input.color;
