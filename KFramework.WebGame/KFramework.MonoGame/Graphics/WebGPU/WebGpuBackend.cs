@@ -27,7 +27,7 @@ namespace KFramework.MonoGame
         internal const int IndicesPerSprite = 6;
 
         /// <summary>uniform 槽位步长：WebGPU 的 minUniformBufferOffsetAlignment = 256。</summary>
-        private const int UniformSlotStride = 256;
+        internal const int UniformSlotStride = 256;
 
         // 槽位只在"清屏开帧"时重置，故一帧内切换 PreserveContents 目标（走 load，不重置）会持续消耗槽位。
         // 传奇那种一帧内多次在画布与离屏之间来回切的用法需要足够余量，256 个（64KB）留足空间。
@@ -98,7 +98,7 @@ namespace KFramework.MonoGame
         private Texture2D? _boundMaskTexture;
 
         // 当前材质由 GraphicsDevice.ApplyMaterial 每批下发一次；_blend / _depthStencil / _rasterizer / _sampler
-        // 都是它的状态快照（管线烘焙用）；Effect / Block 属性由 ShaderPropertyApplier 写入 uniform 槽。
+        // 都是它的状态快照（管线烘焙用）；Effect / Block 属性由手动或反射属性应用器写入 uniform 槽。
         internal Material? CurrentMaterial { get; private set; }
 
         private bool _frameActive;
@@ -109,6 +109,9 @@ namespace KFramework.MonoGame
         // 最近一次写入 uniform 的变换矩阵，用于复用槽位（见 AllocateTransform）。
         private Matrix4x4 _lastTransform;
         private bool _hasTransform;
+        // 自定义 WGSL 走反射布局时的槽位记账：换布局或槽内写过材质覆盖后不复用旧槽。
+        private ReflectedUniformLayout? _lastUniformLayout;
+        private bool _uniformSlotHasOverrides;
 
         // —— 供默认精灵程序回放批次时读取 / 记账的状态 ——
         // WebGL 侧这些缓冲与 uniform 由 shader 程序自己持有；WebGPU 的缓冲、管线缓存与 uniform 槽由后端统一管理
@@ -299,6 +302,8 @@ namespace KFramework.MonoGame
             // 0 号槽刚写入单位矩阵，记录下来以便首个批次直接复用它。
             _lastTransform = identity;
             _hasTransform = true;
+            _lastUniformLayout = null;
+            _uniformSlotHasOverrides = false;
         }
 
         /// <summary>收帧：结束渲染通道并提交命令缓冲。GraphicsDevice.EndFrame 会调用它。</summary>
@@ -315,6 +320,26 @@ namespace KFramework.MonoGame
         public void SetSamplerState(SamplerState state) => _sampler = state;
 
         public void BindTexture(Texture2D texture) => _boundTexture = texture;
+
+        /// <summary>
+        /// 按 ShaderProperties 的纹理属性名绑定到对应槽位：
+        /// <c>_MainTex</c> = 主贴图（null 时保留原绑定），<c>uMask</c> = 遮罩贴图（null 可解绑）。
+        /// </summary>
+        internal void BindTextureProperty(string propertyName, Texture2D? texture)
+        {
+            if (propertyName == ShaderProperties.DefaultMainTextureName)
+            {
+                if (texture is not null)
+                {
+                    BindTexture(texture);
+                }
+                return;
+            }
+            if (propertyName == "uMask")
+            {
+                BindMaskTexture(texture);
+            }
+        }
 
         // ---- 当前渲染目标集合（0 = 画布交换链）----
         // 通道附件在【通道创建时】就固定下来，所以切换目标必须先结束当前通道。
@@ -623,33 +648,25 @@ namespace KFramework.MonoGame
         }
 
         internal int GetOrCreateBindGroup(int _jsHandle_pipeline, int _jsHandle_texture, int _jsHandle_sampler,
-                                          int _jsHandle_maskTexture, int _jsHandle_maskSampler, int uniformSlot)
+                                          int _jsHandle_maskTexture, int _jsHandle_maskSampler, int uniformSlot,
+                                          int uniformSize = FrameUniformSizeInBytes)
         {
             var key = (_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler,
                        _jsHandle_maskTexture, _jsHandle_maskSampler, uniformSlot);
             if (_bindGroups.TryGetValue(key, out int _jsHandle_bindGroup)) return _jsHandle_bindGroup;
 
-            var entries = new List<WebGpuBindGroupEntry>
+            // 绑定组条目由 TS 侧按管线 WGSL 反射布局自动生成，这里只传原始资源句柄。
+            // 3D 程序或未引用 uMask 的自定义 WGSL 没有 3/4 号绑定，传 0 不会被解析。
+            var descriptor = new WebGpuBindGroupDescriptor
             {
-                new WebGpuBindGroupEntry
-                {
-                    Binding = 0,
-                    Type = "uniform",
-                    _jsHandle_id = _jsHandle_uniformBuffer,
-                    Offset = uniformSlot * UniformSlotStride,
-                    Size = FrameUniformSizeInBytes,
-                },
-                new WebGpuBindGroupEntry { Binding = 1, Type = "texture", _jsHandle_id = _jsHandle_texture },
-                new WebGpuBindGroupEntry { Binding = 2, Type = "sampler", _jsHandle_id = _jsHandle_sampler },
+                _jsHandle_uniformBuffer = _jsHandle_uniformBuffer,
+                UniformOffset = uniformSlot * UniformSlotStride,
+                UniformSize = uniformSize,
+                _jsHandle_mainTexture = _jsHandle_texture,
+                _jsHandle_mainSampler = _jsHandle_sampler,
+                _jsHandle_maskTexture = _jsHandle_maskTexture,
+                _jsHandle_maskSampler = _jsHandle_maskSampler,
             };
-            // 3D 程序没有 uMask binding，传 0 表示只建前三段；默认 2D 程序总会带齐材质贴图与采样器。
-            if (_jsHandle_maskTexture != 0)
-            {
-                entries.Add(new WebGpuBindGroupEntry { Binding = 3, Type = "texture", _jsHandle_id = _jsHandle_maskTexture });
-                entries.Add(new WebGpuBindGroupEntry { Binding = 4, Type = "sampler", _jsHandle_id = _jsHandle_maskSampler });
-            }
-
-            var descriptor = new WebGpuBindGroupDescriptor { Entries = entries.ToArray() };
 
             // AOT 源生成序列化：禁止运行时反射，也禁止手工拼 JSON。
             string json = JsonTool.ToJson(descriptor, AppJsonContext.Default.WebGpuBindGroupDescriptor);
@@ -694,6 +711,7 @@ namespace KFramework.MonoGame
         /// </summary>
         internal int AllocateTransform(in Matrix4x4 matrix, bool forceNewSlot = false)
         {
+            _lastUniformLayout = null;
             if (!forceNewSlot && _hasTransform && SameTransform(matrix, _lastTransform)) return _uniformSlot;
 
             if (_nextUniformSlot >= UniformSlotCount)
@@ -703,9 +721,52 @@ namespace KFramework.MonoGame
             _uniformSlot = _nextUniformSlot++;
             _lastTransform = matrix;
             _hasTransform = true;
+            _uniformSlotHasOverrides = false;
             JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, _uniformSlot * UniformSlotStride, Unsafe.AsRef(in matrix).GetSpan());
             WriteMaterialDefaults(_uniformSlot);
             return _uniformSlot;
+        }
+
+        /// <summary>
+        /// 自定义 WGSL（反射布局）专用的槽位分配：按反射字段偏移写入投影矩阵与默认材质值，
+        /// 写入长度取反射结构体总大小。默认 2D / 3D 仍走上面的手动 <see cref="AllocateTransform(in Matrix4x4, bool)"/>。
+        /// </summary>
+        internal int AllocateTransform(in Matrix4x4 matrix, ReflectedUniformLayout layout, bool forceNewSlot = false)
+        {
+            if (!forceNewSlot
+                && _hasTransform
+                && SameTransform(matrix, _lastTransform)
+                && ReferenceEquals(_lastUniformLayout, layout)
+                && !_uniformSlotHasOverrides)
+            {
+                return _uniformSlot;
+            }
+
+            if (_nextUniformSlot >= UniformSlotCount)
+                throw new InvalidOperationException(
+                    $"[webgpu] 单帧 uniform 槽位耗尽（上限 {UniformSlotCount}）：SpriteBatch 的 Begin/End 次数过多，请合并批次。");
+            if (layout.Size <= 0 || layout.Size > UniformSlotStride)
+                throw new InvalidOperationException(
+                    $"[webgpu] 反射 uniform 大小 {layout.Size} 超出单槽容量 {UniformSlotStride}。");
+
+            _uniformSlot = _nextUniformSlot++;
+            _lastTransform = matrix;
+            _hasTransform = true;
+            _lastUniformLayout = layout;
+            _uniformSlotHasOverrides = false;
+
+            Span<byte> bytes = layout.Size <= 1024
+                ? stackalloc byte[layout.Size]
+                : new byte[layout.Size];
+            layout.WriteDefaults(bytes, matrix);
+            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, _uniformSlot * UniformSlotStride, bytes);
+            return _uniformSlot;
+        }
+
+        /// <summary>标记当前 uniform 槽已写入材质属性覆盖值，下次布局复用判断会重新分配槽。</summary>
+        internal void MarkUniformSlotOverrides()
+        {
+            _uniformSlotHasOverrides = true;
         }
 
         /// <summary>逐元素判等（Matrix4x4 未定义 == 运算符，且 Equals 走装箱，不适合每帧数百次的比较）。</summary>

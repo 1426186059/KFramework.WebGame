@@ -16,6 +16,7 @@ namespace KFramework.MonoGame
     [JsonSerializable(typeof(WebGpuPipelineDescriptor))]
     [JsonSerializable(typeof(WebGpuSamplerDescriptor))]
     [JsonSerializable(typeof(WebGpuBindGroupDescriptor))]
+    [JsonSerializable(typeof(WebGpuShaderReflectionDescriptor))]
 
     [JsonSourceGenerationOptions(
         WriteIndented = false,

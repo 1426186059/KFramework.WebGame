@@ -111,6 +111,10 @@ namespace KFramework.MonoGame
         [JSImport("destroyShaderModule", "render_webgpu")]
         public static partial void DestroyShaderModule(int id);
 
+        /// <summary>取 shader module 的 WGSL 反射信息（uniform 成员布局 JSON，字段对齐 WebGpuShaderReflectionDescriptor）。</summary>
+        [JSImport("getShaderReflection", "render_webgpu")]
+        public static partial string GetShaderReflection(int id);
+
 
 
         /// <summary>创建 GPURenderPipeline。descriptorJson 为原生 WebGPU 描述对象的 JSON 字符串（见 render_webgpu.ts 注释）。返回整数句柄。</summary>

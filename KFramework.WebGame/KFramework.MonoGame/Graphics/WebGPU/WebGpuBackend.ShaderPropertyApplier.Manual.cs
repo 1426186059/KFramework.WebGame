@@ -4,11 +4,11 @@ using System.Runtime.InteropServices;
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// WebGPU 后端 —— 通用材质属性应用器（照 WebGL2 的 <see cref="WebGl20Backend.ShaderPropertyApplier"/> 移植）。
+    /// WebGPU 后端 —— 手动固定布局的材质属性应用器（照 WebGL2 的 <see cref="WebGl20Backend.ShaderPropertyApplier"/> 移植）。
     /// <para>
-    /// WebGPU 没有 <c>getUniformLocation</c>：管线布局从 WGSL 推导，uniform 成员偏移由着色器声明决定。
-    /// 因此这里把「属性名 → 偏移」固化在后端布局里（与内置 WGSL 的 <c>FrameUniform</c> 一一对应），
-    /// 着色器里没有声明的属性同样被忽略（同 WebGL / Unity 行为）。
+    /// 只服务默认 2D / 3D 程序：它们共用前导里的 <c>FrameUniform</c> 固定结构，
+    /// 因此这里把「属性名 → 偏移」固化在后端布局里。自定义 WGSL 走反射布局，见
+    /// <c>WebGpuBackend.ShaderPropertyApplier.Reflected.cs</c>。
     /// </para>
     /// <para>
     /// 数值属性写进当前 uniform 槽（投影矩阵之后的 112 字节区域）；纹理属性不占这段字节，
@@ -61,10 +61,10 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// WebGPU 通用材质属性应用器：把 <see cref="ShaderProperties"/>（Effect 默认值 / Block 覆盖值）
-        /// 写进当前 uniform 槽，或把纹理属性记到后端供 bind group 使用。
+        /// 手动路径的材质属性应用器：把 <see cref="ShaderProperties"/>（Effect 默认值 / Block 覆盖值）
+        /// 写进当前 uniform 槽的固定偏移，或把纹理属性记到后端供 bind group 使用。
         /// </summary>
-        internal sealed class ShaderPropertyApplier
+        internal sealed class ManualShaderPropertyApplier
         {
             private readonly WebGpuBackend _backend;
             private int _uniformSlot;
@@ -81,9 +81,7 @@ namespace KFramework.MonoGame
                     { "uTime", (104, ShaderPropertyType.Float) },
                 };
 
-            private const string MaskTexturePropertyName = "uMask";
-
-            internal ShaderPropertyApplier(WebGpuBackend backend)
+            internal ManualShaderPropertyApplier(WebGpuBackend backend)
             {
                 _backend = backend ?? throw new ArgumentNullException(nameof(backend));
             }
@@ -104,43 +102,34 @@ namespace KFramework.MonoGame
 
                 foreach (KeyValuePair<string, ShaderProperty> pair in source.Properties)
                 {
-                    if (pair.Key == ShaderProperties.DefaultMainTextureName)
+                    ShaderProperty property = pair.Value;
+                    int offset = 0;
+                    if (property.Type != ShaderPropertyType.Texture)
                     {
-                        if (pair.Value.Type == ShaderPropertyType.Texture && pair.Value.Texture is not null)
-                        {
-                            _backend.BindTexture(pair.Value.Texture);
-                        }
-                        continue;
-                    }
-                    if (pair.Key == MaskTexturePropertyName)
-                    {
-                        if (pair.Value.Type == ShaderPropertyType.Texture)
-                        {
-                            _backend.BindMaskTexture(pair.Value.Texture);
-                        }
-                        continue;
-                    }
-                    if (!UniformLayout.TryGetValue(pair.Key, out (int Offset, ShaderPropertyType Type) slot)) continue;
-
-                    int offset = _uniformSlot * WebGpuBackend.UniformSlotStride
+                        if (!UniformLayout.TryGetValue(pair.Key, out (int Offset, ShaderPropertyType Type) slot)) continue;
+                        offset = _uniformSlot * WebGpuBackend.UniformSlotStride
                                  + UniformTransformSizeInBytes + slot.Offset;
-                    switch (pair.Value.Type)
+                    }
+
+                    switch (property.Type)
                     {
+                        case ShaderPropertyType.Texture:
+                            _backend.BindTextureProperty(pair.Key, property.Texture);
+                            break;
                         case ShaderPropertyType.Float:
-                            WriteFloat(offset, pair.Value.Float);
+                            WriteFloat(offset, property.Float);
                             break;
                         case ShaderPropertyType.Int:
-                            WriteInt(offset, pair.Value.Int);
+                            WriteInt(offset, property.Int);
                             break;
                         case ShaderPropertyType.Vector:
                         case ShaderPropertyType.Color:
-                            WriteVector(offset, pair.Value.Vector);
+                            WriteVector(offset, property.Vector);
                             break;
                         case ShaderPropertyType.Matrix:
-                            WriteMatrix(offset, pair.Value.Matrix);
+                            WriteMatrix(offset, property.Matrix);
                             break;
                         default:
-                            // Texture 属性只认 _MainTex / uMask，其余纹理属性没有对应 binding。
                             break;
                     }
                 }
@@ -180,7 +169,7 @@ namespace KFramework.MonoGame
                 => JSBind_WebGPU.WriteBuffer(_backend._jsHandle_uniformBuffer, offset, bytes);
         }
 
-        /// <summary>给新分配的 uniform 槽写入中性材质属性，避免着色器读到上一帧残留值。</summary>
+        /// <summary>给新分配的 uniform 槽写入中性材质属性，避免着色器读到上一帧残留值（默认/3D 手动布局用）。</summary>
         internal void WriteMaterialDefaults(int uniformSlot)
         {
             FrameUniformMaterial defaults = FrameUniformMaterial.Neutral;

@@ -187,32 +187,79 @@ namespace KFramework.MonoGame
     }
 
     /// <summary>
-    /// <c>render_webgpu.ts</c> 的 <c>createBindGroup</c> 描述对象 DTO。
-    /// 字段名对齐 TS 侧读取的 entries；每条 entry 的 id 是 GPU 对象整数句柄。
+    /// TS 侧 <c>getShaderReflection</c> 返回的着色器反射描述 DTO（只含 uniform 成员布局）。
+    /// 仅在 <see cref="WebGPU_ShaderProgram_2D_Custom"/> 构造时解析一次，用来代替固定布局表。
     /// </summary>
-    internal sealed class WebGpuBindGroupDescriptor
+    internal sealed class WebGpuShaderReflectionDescriptor
     {
-        [JsonPropertyName("entries")]
-        public WebGpuBindGroupEntry[] Entries { get; set; } = Array.Empty<WebGpuBindGroupEntry>();
+        [JsonPropertyName("uniforms")]
+        public WebGpuUniformDescriptor[] Uniforms { get; set; } = Array.Empty<WebGpuUniformDescriptor>();
     }
 
-    /// <summary>绑定组条目：uniform / texture / sampler 三类资源的绑定槽位与句柄。</summary>
-    internal sealed class WebGpuBindGroupEntry
+    /// <summary>一个 <c>@group/@binding var&lt;uniform&gt;</c> 变量的反射信息。</summary>
+    internal sealed class WebGpuUniformDescriptor
     {
+        [JsonPropertyName("group")]
+        public int Group { get; set; }
+
         [JsonPropertyName("binding")]
         public int Binding { get; set; }
 
-        [JsonPropertyName("type")]
-        public string Type { get; set; } = string.Empty;
+        [JsonPropertyName("name")]
+        public string Name { get; set; } = string.Empty;
 
-        [JsonPropertyName("id")]
-        public int _jsHandle_id { get; set; }
-
-        // 仅 uniform 条目填写；null 会被源生成器忽略，TS 侧走 0 / 整段默认值。
-        [JsonPropertyName("offset")]
-        public int? Offset { get; set; }
+        [JsonPropertyName("typeName")]
+        public string TypeName { get; set; } = string.Empty;
 
         [JsonPropertyName("size")]
-        public int? Size { get; set; }
+        public int Size { get; set; }
+
+        [JsonPropertyName("fields")]
+        public WebGpuUniformFieldDescriptor[] Fields { get; set; } = Array.Empty<WebGpuUniformFieldDescriptor>();
+    }
+
+    /// <summary>uniform struct 的单个顶层成员：名字、反射算出的字节偏移、类型大小与种类。</summary>
+    internal sealed class WebGpuUniformFieldDescriptor
+    {
+        [JsonPropertyName("name")]
+        public string Name { get; set; } = string.Empty;
+
+        [JsonPropertyName("offset")]
+        public int Offset { get; set; }
+
+        [JsonPropertyName("size")]
+        public int Size { get; set; }
+
+        [JsonPropertyName("kind")]
+        public string Kind { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// <c>render_webgpu.ts</c> 的 <c>createBindGroup</c> 描述对象 DTO。
+    /// 绑定组条目不再由 C# 手写：TS 侧按管线的 WGSL 反射布局逐条解析资源，
+    /// 这里只提供原始资源句柄（uniform 缓冲 + 槽位、主 / 遮罩贴图与采样器）。
+    /// </summary>
+    internal sealed class WebGpuBindGroupDescriptor
+    {
+        [JsonPropertyName("uniformBuffer")]
+        public int _jsHandle_uniformBuffer { get; set; }
+
+        [JsonPropertyName("uniformOffset")]
+        public int UniformOffset { get; set; }
+
+        [JsonPropertyName("uniformSize")]
+        public int UniformSize { get; set; }
+
+        [JsonPropertyName("mainTexture")]
+        public int _jsHandle_mainTexture { get; set; }
+
+        [JsonPropertyName("mainSampler")]
+        public int _jsHandle_mainSampler { get; set; }
+
+        [JsonPropertyName("maskTexture")]
+        public int _jsHandle_maskTexture { get; set; }
+
+        [JsonPropertyName("maskSampler")]
+        public int _jsHandle_maskSampler { get; set; }
     }
 }

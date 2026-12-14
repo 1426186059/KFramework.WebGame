@@ -9,7 +9,7 @@ namespace KFramework.MonoGame
     internal abstract class WebGPU_ShaderProgram_2D : WebGPUShaderProgramBase
     {
         /// <summary>
-        /// 所有 2D 精灵 WGSL 的公共前导：FrameUniform 布局（与 <see cref="WebGpuBackend.ShaderPropertyApplier"/> 严格对齐）、
+        /// 所有 2D 精灵 WGSL 的公共前导：FrameUniform 布局（与手动路径 <see cref="WebGpuBackend.ManualShaderPropertyApplier"/> 严格对齐）、
         /// 材质 / 主贴图绑定与标准精灵顶点着色器 vs_main。
         /// 自定义片元只要提供 <c>@fragment fn fs_main(input : VertexOutput) -> @location(0) vec4&lt;f32&gt;</c> 即可。
         /// </summary>
@@ -74,6 +74,9 @@ namespace KFramework.MonoGame
         /// <summary>本程序的 WGSL 是否声明并使用 uMask / uMaskSampler（决定绑定组要不要带 3/4 号条目）。</summary>
         protected virtual bool UsesMaskTexture => true;
 
+        /// <summary>绑定组里 uniform 缓冲声明的字节数：默认 2D 用手动固定布局，自定义 WGSL 用反射得到的大小。</summary>
+        protected virtual int UniformBufferSize => WebGpuBackend.FrameUniformSizeInBytes;
+
         /// <summary>
         /// 把一段精灵顶点上传并发起索引绘制（照 WebGL 侧 <see cref="WebGL_ShaderProgram_2D_Default.DrawUserIndexedPrimitives"/> 的分工）。
         /// <para>
@@ -116,7 +119,7 @@ namespace KFramework.MonoGame
 
             int _jsHandle_bindGroup = Backend.GetOrCreateBindGroup(
                 _jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler,
-                _jsHandle_maskTexture, _jsHandle_maskSampler, Backend.UniformSlot);
+                _jsHandle_maskTexture, _jsHandle_maskSampler, Backend.UniformSlot, UniformBufferSize);
 
             if (Backend.VertexBump + vRun > WebGpuBackend.MaxSpritesPerFrame * WebGpuBackend.VerticesPerSprite)
                 throw new InvalidOperationException(
