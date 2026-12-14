@@ -10,7 +10,7 @@ namespace KFramework.MonoGame
     /// <see cref="Capacity"/> / <see cref="Draw"/> / <see cref="DrawSegment"/>；其余走基类默认实现。
     /// </para>
     /// </summary>
-    internal abstract partial class WebGLShaderProgramBase
+    public abstract partial class WebGLShaderProgramBase
     {
         protected static int AlignUp(int value, int alignment)
         {

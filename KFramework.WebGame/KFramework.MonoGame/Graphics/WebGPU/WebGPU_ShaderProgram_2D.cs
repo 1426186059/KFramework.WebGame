@@ -6,7 +6,7 @@ namespace KFramework.MonoGame
     /// WebGPU 2D 精灵着色器程序公共基类：默认精灵程序与自定义 WGSL 程序共享同一套顶点契约、
     /// 绑定组布局与索引绘制回放（照 WebGL 侧「同一份片元 + 标准精灵顶点」的约定）。
     /// </summary>
-    internal abstract class WebGPU_ShaderProgram_2D : WebGPUShaderProgramBase
+    public abstract class WebGPU_ShaderProgram_2D : WebGPUShaderProgramBase
     {
         /// <summary>
         /// 内置默认 2D 精灵 WGSL 的公共前导：FrameUniform 布局（与手动路径 <see cref="WebGpuBackend.ManualShaderPropertyApplier"/> 严格对齐）、
@@ -65,7 +65,7 @@ namespace KFramework.MonoGame
 
         internal const string MaskPreludeWgsl = UniformBindingsWgsl + "\n" + MaskBindingsWgsl + "\n" + VertexWgsl;
 
-        protected WebGPU_ShaderProgram_2D(WebGpuBackend backend, string wgslSource, string label)
+        internal WebGPU_ShaderProgram_2D(WebGpuBackend backend, string wgslSource, string label)
             : base(backend, wgslSource, label)
         {
         }

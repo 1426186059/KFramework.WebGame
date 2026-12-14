@@ -10,7 +10,7 @@ namespace KFramework.MonoGame
     /// <see cref="Capacity"/> / <see cref="Draw"/> / <see cref="DrawSegment"/>；其余走基类默认实现。
     /// </para>
     /// </summary>
-    internal abstract partial class WebGLShaderProgramBase
+    public abstract partial class WebGLShaderProgramBase
     {
         /// <summary>
         /// 创建并配置本程序自己的 VAO 布局（VAO + VBO/IBO + 顶点属性）。

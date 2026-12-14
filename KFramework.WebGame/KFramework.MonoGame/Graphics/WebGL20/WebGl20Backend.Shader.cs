@@ -57,11 +57,6 @@ namespace KFramework.MonoGame
             return _default2D;
         }
 
-        public IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource)
-        {
-            return new WebGL_ShaderProgram_2D_Custom(fragmentSource);
-        }
-
         private static WebGLShaderProgramBase AsWebGL(IShaderProgram program)
         {
             return program as WebGLShaderProgramBase

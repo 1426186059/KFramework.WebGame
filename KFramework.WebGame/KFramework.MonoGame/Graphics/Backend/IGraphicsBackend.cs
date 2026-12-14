@@ -99,15 +99,6 @@ namespace KFramework.MonoGame
         /// <summary>创建本后端的精灵程序（须在 <see cref="Initialize"/> 之后调用）。</summary>
         IShaderProgram CreateShaderProgram();
 
-        /// <summary>
-        /// 用自定义着色器源码创建精灵程序。
-        /// WebGL2 传入 GLSL ES 3.00 片元着色器源码（<paramref name="vertexSource"/> 被忽略）；
-        /// WebGPU 传入<b>完整 WGSL 程序</b>（含 struct、@group/@binding、@vertex 与 @fragment，引擎不拼前导），
-        /// 源码走 <paramref name="fragmentSource"/> 参数。
-        /// 自定义程序支持材质属性对应的 uniform，详见 <see cref="ShaderEffect"/>。
-        /// </summary>
-        IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource);
-
         // ---- 着色器程序操作转发（IShaderProgram 是标记接口，实际操作由后端按自己的基类分派）----
 
         /// <summary>绑定程序并应用投影矩阵 / Effect / Block（上层只见标记接口，由后端转发到自己的基类）。</summary>

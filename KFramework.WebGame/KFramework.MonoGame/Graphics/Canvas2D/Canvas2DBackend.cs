@@ -70,11 +70,6 @@ namespace KFramework.MonoGame
 
         public IShaderProgram CreateShaderProgram() => _default2D;
 
-        /// <summary>Canvas2D 没有可编程管线，无法编译自定义着色器。</summary>
-        public IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource)
-            => throw new NotSupportedException(
-                $"渲染后端「{Name}」不支持自定义着色器（Canvas2D 没有可编程管线）：请改用 WebGL2 / WebGPU 后端。");
-
         private static Canvas2DShaderProgramBase AsCanvas2D(IShaderProgram program)
         {
             return program as Canvas2DShaderProgramBase

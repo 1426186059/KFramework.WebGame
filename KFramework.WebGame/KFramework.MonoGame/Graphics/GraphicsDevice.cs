@@ -296,7 +296,15 @@ namespace KFramework.MonoGame
         /// </summary>
         public ShaderEffect CreateShaderEffect(string fragmentSource, string? vertexSource = null)
         {
-            IShaderProgram program = Backend.CreateCustomShaderProgram(vertexSource ?? string.Empty, fragmentSource);
+            // 自定义程序按后端类型直接实例化公开的具体程序类（后端接口不放通用的创建方法：
+            // WebGL 传 GLSL 片元、WebGPU 传完整 WGSL，两边签名语义不同）。
+            IShaderProgram program = Backend switch
+            {
+                WebGl20Backend => new WebGL_ShaderProgram_2D_Custom(fragmentSource),
+                WebGpuBackend => new WebGPU_ShaderProgram_2D_Custom(this, fragmentSource),
+                _ => throw new NotSupportedException(
+                    $"渲染后端「{Backend.Name}」不支持自定义着色器（Canvas2D 没有可编程管线）：请改用 WebGL2 / WebGPU 后端。"),
+            };
             // 源码一并存进效果：GpuInstanceBatch / UrpBatch 要拿它去创建"它们那一路"的程序
             //（顶点输入不同，不能复用这个普通精灵程序）。
             return new ShaderEffect(Backend, program, fragmentSource);

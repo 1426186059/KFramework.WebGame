@@ -8,10 +8,10 @@ namespace KFramework.MonoGame
     /// 自定义 WGSL（<see cref="WebGPU_ShaderProgram_2D_Custom"/>）重写 <see cref="Apply"/> 走反射布局。
     /// 实例化 / URP 尚未接入（后端能力查询返回 false，不会走到这里）。
     /// </summary>
-    internal abstract class WebGPUShaderProgramBase : IShaderProgram, IDisposable
+    public abstract class WebGPUShaderProgramBase : IShaderProgram, IDisposable
     {
-        protected readonly WebGpuBackend Backend;
-        protected readonly WebGpuBackend.ManualShaderPropertyApplier ManualProperties;
+        internal readonly WebGpuBackend Backend;
+        internal readonly WebGpuBackend.ManualShaderPropertyApplier ManualProperties;
 
         /// <summary>材质全局采样器，Apply 时记住，供 ApplyMainTexture 回退。</summary>
         protected SamplerState MaterialSampler = SamplerState.Point;
@@ -24,7 +24,7 @@ namespace KFramework.MonoGame
 
         private bool _disposed;
 
-        protected WebGPUShaderProgramBase(WebGpuBackend backend, string wgslSource, string label)
+        internal WebGPUShaderProgramBase(WebGpuBackend backend, string wgslSource, string label)
         {
             Backend = backend ?? throw new ArgumentNullException(nameof(backend));
             ManualProperties = new WebGpuBackend.ManualShaderPropertyApplier(Backend);

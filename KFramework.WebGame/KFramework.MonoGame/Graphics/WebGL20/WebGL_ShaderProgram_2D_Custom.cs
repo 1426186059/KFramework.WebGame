@@ -9,7 +9,7 @@ namespace KFramework.MonoGame
     /// 保证链接器分配相同槽位。需要独立顶点布局的程序（Instanced / URP）才自己 CreateVertexArray。
     /// </para>
     /// </summary>
-    internal sealed class WebGL_ShaderProgram_2D_Custom : WebGLShaderProgramBase
+    public sealed class WebGL_ShaderProgram_2D_Custom : WebGLShaderProgramBase
     {
         private const string VertexSource = @"#version 300 es
 // 顶点输入对齐 Unity 精灵着色器的 appdata_t：aPosition ↔ float4 vertex : POSITION，
@@ -35,7 +35,7 @@ void main()
     vInstanceID = gl_InstanceID;
 }";
 
-        internal WebGL_ShaderProgram_2D_Custom(string fragmentSource)
+        public WebGL_ShaderProgram_2D_Custom(string fragmentSource)
             : base(VertexSource, fragmentSource, "自定义着色器")
         {
         }

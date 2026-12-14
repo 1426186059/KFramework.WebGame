@@ -10,11 +10,11 @@ namespace KFramework.MonoGame
     /// <see cref="Capacity"/> / <see cref="Draw"/> / <see cref="DrawSegment"/>；其余走基类默认实现。
     /// </para>
     /// </summary>
-    internal abstract partial class WebGLShaderProgramBase : IShaderProgram, IDisposable
+    public abstract partial class WebGLShaderProgramBase : IShaderProgram, IDisposable
     {
         protected bool isDisposed;
         protected readonly int _jsHandle_program;
-        protected readonly WebGl20Backend.ShaderPropertyApplier Properties;
+        internal readonly WebGl20Backend.ShaderPropertyApplier Properties;
 
         /// <summary>材质全局采样器，Apply 时记住，供 ApplyMainTexture 回退。</summary>
         protected SamplerState MaterialSampler = SamplerState.Point;
