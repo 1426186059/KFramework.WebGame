@@ -89,7 +89,10 @@ namespace KFramework.MonoGame
             }
 
             /// <summary>绑定本次 Apply 使用的 uniform 槽号。</summary>
-            internal void SetCurrentSlot(int uniformSlot) => _uniformSlot = uniformSlot;
+            internal void SetCurrentSlot(int uniformSlot)
+            {
+                _uniformSlot = uniformSlot;
+            }
 
             /// <summary>
             /// 应用一份属性表：Effect 先写、Block 后覆盖（同名以块为准）。着色器里没有的属性忽略。
