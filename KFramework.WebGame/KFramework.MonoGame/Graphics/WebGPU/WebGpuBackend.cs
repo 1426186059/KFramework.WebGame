@@ -64,8 +64,8 @@ namespace KFramework.MonoGame
         internal static readonly int MaxSpritesPerFrame = GraphicsDevice.MaxBatchSize * 4;
 
         // 后端自有资源表：领域对象 → GPU 句柄。
-        // （WebGL 后端把 JSObject 直接存在 Texture2D.Handle 里；WebGPU 用整数句柄，故在后端自己建表。）
-        private readonly Dictionary<Texture2D, int> _textures = new();
+        // （纹理句柄直接存在 Texture2D._jsHandle_texture 上，这里仅保留句柄集合供设备统一释放。）
+        private readonly HashSet<int> _textureHandles = new();
         private readonly Dictionary<WebGPUPipelineKey, int> _pipelines = new();
         private readonly Dictionary<SamplerState, int> _samplers = new();
         private readonly Dictionary<(int Pipeline, int Texture, int Sampler, int MaskTexture, int MaskSampler, int Slot), int> _bindGroups = new();
@@ -127,7 +127,6 @@ namespace KFramework.MonoGame
         internal Texture2D? BoundTexture => _boundTexture;
         internal Texture2D? BoundMaskTexture => _boundMaskTexture;
         internal void BindMaskTexture(Texture2D? texture) => _boundMaskTexture = texture;
-        internal bool TryGetTexture(Texture2D texture, out int _jsHandle_texture) => _textures.TryGetValue(texture, out _jsHandle_texture);
         internal BlendState Blend => _blend;
         internal DepthStencilState DepthStencil => _depthStencil;
         internal RasterizerState Rasterizer => _rasterizer;
@@ -358,7 +357,7 @@ namespace KFramework.MonoGame
         /// <summary>当前深度附件的 WebGPU 格式；空串表示本通道没有深度 / 模板附件。</summary>
         private string _targetDepthStencilFormat = string.Empty;
 
-        /// <summary>离屏渲染目标的额外附件（多重采样颜色 / 深度 / 深度格式）；颜色纹理本身走 _textures。</summary>
+        /// <summary>离屏渲染目标的额外附件（多重采样颜色 / 深度 / 深度格式）；颜色纹理句柄在 Texture2D._jsHandle_texture。</summary>
         private readonly Dictionary<IRenderTarget, (int Msaa, int Depth, string DepthFormat)> _renderTargetExtras = new();
 
         /// <summary>当前深度/模板状态。WebGPU 里它是管线的烘焙属性，故先记下来，建管线时一起编进去。</summary>
@@ -790,12 +789,13 @@ namespace KFramework.MonoGame
             int _jsHandle_texture = JSBind_WebGPU.CreateTexture(width, height, SurfaceFormatToWebGpu(format), 1,
                 type == Texture2D.SurfaceType.RenderTarget ? 0x01 : 0);
             if (_jsHandle_texture == 0) throw new InvalidOperationException("[webgpu] 创建纹理失败。");
-            _textures[texture] = _jsHandle_texture;
+            texture._jsHandle_texture = _jsHandle_texture;
+            _textureHandles.Add(_jsHandle_texture);
         }
 
         /// <summary>整张上传（origin 为 0,0）。</summary>
         public void SetTextureData(Texture2D texture, int level, Span<byte> bytes)
-            => JSBind_WebGPU.UploadTexture(RequireTexture(texture), bytes,
+            => JSBind_WebGPU.UploadTexture(texture._jsHandle_texture, bytes,
                 0, 0, texture.Width, texture.Height, SurfaceFormatToWebGpu(texture.Format));
 
         /// <summary>
@@ -803,21 +803,17 @@ namespace KFramework.MonoGame
         /// —— SpriteFont 的字形图集正是靠它逐块填充的，这里是 2D 文本渲染的必经路径。
         /// </summary>
         public void SetTextureData(Texture2D texture, int level, Rectangle rect, Span<byte> bytes)
-            => JSBind_WebGPU.UploadTexture(RequireTexture(texture), bytes,
+            => JSBind_WebGPU.UploadTexture(texture._jsHandle_texture, bytes,
                 rect.X, rect.Y, rect.Width, rect.Height, SurfaceFormatToWebGpu(texture.Format));
 
         public void DeleteTexture(Texture2D texture)
         {
-            if (!_textures.TryGetValue(texture, out int _jsHandle_texture)) return;
+            int _jsHandle_texture = texture._jsHandle_texture;
+            if (_jsHandle_texture == 0) return;
             InvalidateBindGroups(key => key.Texture == _jsHandle_texture || key.MaskTexture == _jsHandle_texture);
             JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
-            _textures.Remove(texture);
-        }
-
-        private int RequireTexture(Texture2D texture)
-        {
-            if (_textures.TryGetValue(texture, out int _jsHandle_texture)) return _jsHandle_texture;
-            throw new InvalidOperationException("[webgpu] 纹理尚未在 WebGPU 后端创建。");
+            _textureHandles.Remove(_jsHandle_texture);
+            texture._jsHandle_texture = 0;
         }
 
 
@@ -904,7 +900,7 @@ namespace KFramework.MonoGame
         {
             var first = (IRenderTarget)bindings[0].RenderTarget!;
 
-            int color = RequireTexture((Texture2D)first);
+            int color = first._jsHandle_texture;
             _renderTargetExtras.TryGetValue(first, out (int Msaa, int Depth, string DepthFormat) extras);
 
             if (extras.Msaa != 0)
@@ -978,8 +974,8 @@ namespace KFramework.MonoGame
             foreach (int _jsHandle_pipeline in _pipelines.Values) JSBind_WebGPU.DestroyPipeline(_jsHandle_pipeline);
             _pipelines.Clear();
 
-            foreach (int _jsHandle_texture in _textures.Values) JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
-            _textures.Clear();
+            foreach (int _jsHandle_texture in _textureHandles) JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
+            _textureHandles.Clear();
 
             foreach (WebGPUShaderProgramBase program in _ownedPrograms) program.Dispose();
             _ownedPrograms.Clear();

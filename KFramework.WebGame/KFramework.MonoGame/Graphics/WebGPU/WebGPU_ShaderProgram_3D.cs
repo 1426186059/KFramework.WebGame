@@ -83,10 +83,11 @@ namespace KFramework.MonoGame
                 throw new InvalidOperationException($"[webgpu] 3D 索引超出容量（上限 {WebGpuBackend.MeshIndexCapacity}）。");
 
             Backend.EnsureFrameActive();
-            if (texture is null || !Backend.TryGetTexture(texture, out int _jsHandle_texture))
+            if (texture is null || texture._jsHandle_texture == 0)
             {
                 return;
             }
+            int _jsHandle_texture = texture._jsHandle_texture;
 
             int slot = Backend.AllocateTransform(mvp);
 

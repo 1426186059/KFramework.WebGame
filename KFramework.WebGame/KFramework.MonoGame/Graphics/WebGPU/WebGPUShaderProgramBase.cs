@@ -84,11 +84,12 @@ namespace KFramework.MonoGame
             Backend.EnsureFrameActive();
 
             Texture2D? boundTexture = Backend.BoundTexture;
-            if (boundTexture is null || !Backend.TryGetTexture(boundTexture, out int _jsHandle_texture))
+            if (boundTexture is null || boundTexture._jsHandle_texture == 0)
             {
                 // 没有绑定纹理就无从采样，跳过（WebGL 侧会绑到 0 号纹理，行为不同但 2D 链路必先绑纹理）。
                 return;
             }
+            int _jsHandle_texture = boundTexture._jsHandle_texture;
 
             int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, Backend.DepthStencil, Backend.Rasterizer, _jsHandle_shaderModule);
             // 逐贴图 ImportSetting.Sampler 优先，为空沿用 SpriteBatch.Begin 的全局采样器。
@@ -101,7 +102,8 @@ namespace KFramework.MonoGame
             {
                 // uMask 未设置时用主贴图占位（uParams.w=0 时着色器不会用到它的颜色）。
                 Texture2D maskTexture = Backend.BoundMaskTexture ?? boundTexture;
-                if (!Backend.TryGetTexture(maskTexture, out _jsHandle_maskTexture)) _jsHandle_maskTexture = _jsHandle_texture;
+                _jsHandle_maskTexture = maskTexture._jsHandle_texture;
+                if (_jsHandle_maskTexture == 0) _jsHandle_maskTexture = _jsHandle_texture;
                 _jsHandle_maskSampler = Backend.GetOrCreateSampler(Backend.ResolveSampler(maskTexture));
             }
 
