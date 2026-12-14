@@ -10,7 +10,7 @@ namespace KFramework.MonoGame
     /// <c>uMaskSampler</c>，前导会自动补上 3/4 号绑定并在绑定组里提供两张纹理。
     /// </para>
     /// <para>
-    /// 只有本程序全走动态反射：构造时向 TS 反射层取 WGSL uniform 结构的字段偏移与大小，
+    /// 只有本程序全走动态反射：C# 侧 <see cref="WebGPU_WgslReflection"/> 对 WGSL 反射得到 uniform 结构的字段偏移与大小，
     /// 材质属性和默认值按反射结果写入；默认 2D / 3D 程序仍使用手动固定布局。
     /// </para>
     /// </summary>
@@ -34,7 +34,7 @@ namespace KFramework.MonoGame
                    "自定义着色器")
         {
             _usesMask = usesMask;
-            _layout = WebGpuBackend.ReflectedUniformLayout.FromShaderModule(_jsHandle_shaderModule);
+            _layout = WebGpuBackend.ReflectedUniformLayout.FromReflection(Reflection);
             _dynamicProperties = new WebGpuBackend.ReflectedShaderPropertyApplier(backend, _layout);
         }
 

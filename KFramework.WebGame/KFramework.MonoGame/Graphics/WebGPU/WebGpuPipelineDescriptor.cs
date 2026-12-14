@@ -39,6 +39,9 @@ namespace KFramework.MonoGame
 
         [JsonPropertyName("depthStencil")]
         public WebGpuDepthStencilState? DepthStencil { get; set; }
+
+        [JsonPropertyName("bindGroupLayouts")]
+        public WebGpuBindGroupLayoutDescriptor[] BindGroupLayouts { get; set; } = Array.Empty<WebGpuBindGroupLayoutDescriptor>();
     }
 
     /// <summary>顶点阶段：入口函数与顶点缓冲布局数组。</summary>
@@ -187,56 +190,90 @@ namespace KFramework.MonoGame
     }
 
     /// <summary>
-    /// TS 侧 <c>getShaderReflection</c> 返回的着色器反射描述 DTO（只含 uniform 成员布局）。
-    /// 仅在 <see cref="WebGPU_ShaderProgram_2D_Custom"/> 构造时解析一次，用来代替固定布局表。
+    /// 一个 <c>@group(n)</c> 的绑定组布局描述（由 C# 侧 WGSL 反射生成，见 <see cref="WebGPU_WgslReflection"/>）。
+    /// 数组下标即 group 下标；TS 侧据此创建并缓存 <c>GPUBindGroupLayout</c>，不再解析 WGSL。
     /// </summary>
-    internal sealed class WebGpuShaderReflectionDescriptor
+    internal sealed class WebGpuBindGroupLayoutDescriptor
     {
-        [JsonPropertyName("uniforms")]
-        public WebGpuUniformDescriptor[] Uniforms { get; set; } = Array.Empty<WebGpuUniformDescriptor>();
+        [JsonPropertyName("entries")]
+        public WebGpuBindGroupLayoutEntryDescriptor[] Entries { get; set; } = Array.Empty<WebGpuBindGroupLayoutEntryDescriptor>();
     }
 
-    /// <summary>一个 <c>@group/@binding var&lt;uniform&gt;</c> 变量的反射信息。</summary>
-    internal sealed class WebGpuUniformDescriptor
+    /// <summary>
+    /// 单条绑定组布局条目：绑定号 / 阶段可见性位掩码 / WGSL 变量名 / 资源种类，
+    /// 以及对应种类的 WebGPU 布局参数（buffer / texture / sampler / storageTexture 四选一）。
+    /// <c>name</c> 与 <c>kind</c> 让 TS 侧建绑定组时按 WGSL 变量名选资源（如 <c>_MainTex</c> / <c>uMask</c>）。
+    /// </summary>
+    internal sealed class WebGpuBindGroupLayoutEntryDescriptor
     {
-        [JsonPropertyName("group")]
-        public int Group { get; set; }
-
         [JsonPropertyName("binding")]
         public int Binding { get; set; }
 
+        [JsonPropertyName("visibility")]
+        public int Visibility { get; set; }
+
         [JsonPropertyName("name")]
         public string Name { get; set; } = string.Empty;
-
-        [JsonPropertyName("typeName")]
-        public string TypeName { get; set; } = string.Empty;
-
-        [JsonPropertyName("size")]
-        public int Size { get; set; }
-
-        [JsonPropertyName("fields")]
-        public WebGpuUniformFieldDescriptor[] Fields { get; set; } = Array.Empty<WebGpuUniformFieldDescriptor>();
-    }
-
-    /// <summary>uniform struct 的单个顶层成员：名字、反射算出的字节偏移、类型大小与种类。</summary>
-    internal sealed class WebGpuUniformFieldDescriptor
-    {
-        [JsonPropertyName("name")]
-        public string Name { get; set; } = string.Empty;
-
-        [JsonPropertyName("offset")]
-        public int Offset { get; set; }
-
-        [JsonPropertyName("size")]
-        public int Size { get; set; }
 
         [JsonPropertyName("kind")]
         public string Kind { get; set; } = string.Empty;
+
+        [JsonPropertyName("buffer")]
+        public WebGpuBufferBindingLayoutDescriptor? Buffer { get; set; }
+
+        [JsonPropertyName("texture")]
+        public WebGpuTextureBindingLayoutDescriptor? Texture { get; set; }
+
+        [JsonPropertyName("sampler")]
+        public WebGpuSamplerBindingLayoutDescriptor? Sampler { get; set; }
+
+        [JsonPropertyName("storageTexture")]
+        public WebGpuStorageTextureBindingLayoutDescriptor? StorageTexture { get; set; }
+    }
+
+    /// <summary>缓冲绑定布局：uniform / read-only-storage / storage。</summary>
+    internal sealed class WebGpuBufferBindingLayoutDescriptor
+    {
+        [JsonPropertyName("type")]
+        public string Type { get; set; } = "uniform";
+    }
+
+    /// <summary>纹理绑定布局：采样类型 / 视图维度 / 是否多重采样。</summary>
+    internal sealed class WebGpuTextureBindingLayoutDescriptor
+    {
+        [JsonPropertyName("sampleType")]
+        public string SampleType { get; set; } = "float";
+
+        [JsonPropertyName("viewDimension")]
+        public string ViewDimension { get; set; } = "2d";
+
+        [JsonPropertyName("multisampled")]
+        public bool Multisampled { get; set; }
+    }
+
+    /// <summary>采样器绑定布局：filtering / non-filtering / comparison。</summary>
+    internal sealed class WebGpuSamplerBindingLayoutDescriptor
+    {
+        [JsonPropertyName("type")]
+        public string Type { get; set; } = "filtering";
+    }
+
+    /// <summary>存储纹理绑定布局：访问模式 / 格式 / 视图维度。</summary>
+    internal sealed class WebGpuStorageTextureBindingLayoutDescriptor
+    {
+        [JsonPropertyName("access")]
+        public string Access { get; set; } = "write-only";
+
+        [JsonPropertyName("format")]
+        public string Format { get; set; } = "rgba8unorm";
+
+        [JsonPropertyName("viewDimension")]
+        public string ViewDimension { get; set; } = "2d";
     }
 
     /// <summary>
     /// <c>render_webgpu.ts</c> 的 <c>createBindGroup</c> 描述对象 DTO。
-    /// 绑定组条目不再由 C# 手写：TS 侧按管线的 WGSL 反射布局逐条解析资源，
+    /// 绑定组条目不再由 C# 手写：TS 侧按管线描述里 C# 反射生成的布局条目逐条解析资源，
     /// 这里只提供原始资源句柄（uniform 缓冲 + 槽位、主 / 遮罩贴图与采样器）。
     /// </summary>
     internal sealed class WebGpuBindGroupDescriptor

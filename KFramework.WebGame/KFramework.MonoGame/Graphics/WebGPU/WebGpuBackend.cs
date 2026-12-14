@@ -69,6 +69,14 @@ namespace KFramework.MonoGame
         private readonly Dictionary<WebGPUPipelineKey, int> _pipelines = new();
         private readonly Dictionary<SamplerState, int> _samplers = new();
         private readonly Dictionary<(int Pipeline, int Texture, int Sampler, int MaskTexture, int MaskSampler, int Slot), int> _bindGroups = new();
+        // shader module 句柄 → C# 侧 WGSL 反射结果（建管线时生成绑定组布局）。
+        private readonly Dictionary<int, WebGPU_WgslReflection.Reflection> _shaderReflections = new();
+
+        internal void RegisterShaderReflection(int _jsHandle_shaderModule, WebGPU_WgslReflection.Reflection reflection)
+            => _shaderReflections[_jsHandle_shaderModule] = reflection;
+
+        internal void UnregisterShaderReflection(int _jsHandle_shaderModule)
+            => _shaderReflections.Remove(_jsHandle_shaderModule);
 
         /// <summary>默认 2D 精灵程序：持有 WGSL 着色器模块，精灵批次回放也由它完成（照 WebGL 侧的分工）。</summary>
         private WebGPU_ShaderProgram_2D_Default _default2D = null!;
@@ -466,10 +474,14 @@ namespace KFramework.MonoGame
                 };
             }
 
+            if (!_shaderReflections.TryGetValue(_jsHandle_shaderModule, out WebGPU_WgslReflection.Reflection? reflection))
+                throw new InvalidOperationException("[webgpu] 管线缺少着色器模块的 WGSL 反射结果（着色器程序是否已销毁）。");
+
             var descriptor = new WebGpuPipelineDescriptor
             {
                 _jsHandle_vertexShader = _jsHandle_shaderModule,
                 _jsHandle_fragmentShader = _jsHandle_shaderModule,
+                BindGroupLayouts = reflection.BuildBindGroupLayoutDescriptors(),
                 Vertex = new WebGpuVertexState
                 {
                     EntryPoint = "vs_main",
@@ -655,7 +667,7 @@ namespace KFramework.MonoGame
                        _jsHandle_maskTexture, _jsHandle_maskSampler, uniformSlot);
             if (_bindGroups.TryGetValue(key, out int _jsHandle_bindGroup)) return _jsHandle_bindGroup;
 
-            // 绑定组条目由 TS 侧按管线 WGSL 反射布局自动生成，这里只传原始资源句柄。
+            // 绑定组条目由 TS 侧按管线描述里 C# 反射生成的布局条目自动解析资源，这里只传原始资源句柄。
             // 3D 程序或未引用 uMask 的自定义 WGSL 没有 3/4 号绑定，传 0 不会被解析。
             var descriptor = new WebGpuBindGroupDescriptor
             {
@@ -983,6 +995,7 @@ namespace KFramework.MonoGame
 
             foreach (WebGPUShaderProgramBase program in _ownedPrograms) program.Dispose();
             _ownedPrograms.Clear();
+            _shaderReflections.Clear();
             _current2D = null;
             JSBind_WebGPU.DestroyBuffer(_jsHandle_vertexBuffer);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_indexBuffer);

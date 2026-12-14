@@ -19,15 +19,20 @@ namespace KFramework.MonoGame
         /// <summary>WGSL 编译出的着色器模块句柄：基类统一创建，后端建管线时复用。</summary>
         internal readonly int _jsHandle_shaderModule;
 
+        /// <summary>C# 侧对 WGSL 源码的反射结果（绑定组布局 + uniform 成员布局），后端建管线与自定义程序写属性共用。</summary>
+        internal readonly WebGPU_WgslReflection.Reflection Reflection;
+
         private bool _disposed;
 
         protected WebGPUShaderProgramBase(WebGpuBackend backend, string wgslSource, string label)
         {
             Backend = backend ?? throw new ArgumentNullException(nameof(backend));
             ManualProperties = new WebGpuBackend.ManualShaderPropertyApplier(Backend);
+            Reflection = WebGPU_WgslReflection.Reflect(wgslSource);
             _jsHandle_shaderModule = JSBind_WebGPU.CreateShaderModule(wgslSource);
             if (_jsHandle_shaderModule == 0)
                 throw new InvalidOperationException($"[webgpu] 创建 {label} 着色器模块失败。");
+            Backend.RegisterShaderReflection(_jsHandle_shaderModule, Reflection);
         }
 
         /// <summary>写投影矩阵 + Effect 默认属性 + Block 覆盖属性（同名以块为准，照 WebGL 侧调用顺序）。</summary>
@@ -58,6 +63,7 @@ namespace KFramework.MonoGame
                 return;
             }
             _disposed = true;
+            Backend.UnregisterShaderReflection(_jsHandle_shaderModule);
             JSBind_WebGPU.DestroyShaderModule(_jsHandle_shaderModule);
         }
     }

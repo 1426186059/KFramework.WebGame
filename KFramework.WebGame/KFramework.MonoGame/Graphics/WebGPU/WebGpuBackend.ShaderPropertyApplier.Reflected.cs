@@ -7,13 +7,14 @@ namespace KFramework.MonoGame
     /// WebGPU 后端 —— 反射布局的材质属性应用器（只服务 <see cref="WebGPU_ShaderProgram_2D_Custom"/>）。
     /// <para>
     /// 手动固定布局在 <c>WebGpuBackend.ShaderPropertyApplier.Manual.cs</c>；本文件不依赖
-    /// <c>FrameUniformMaterial</c> / <c>UniformLayout</c>，字段偏移与大小全部来自 TS 对 WGSL 的反射结果。
+    /// <c>FrameUniformMaterial</c> / <c>UniformLayout</c>，字段偏移与大小全部来自 C# 侧
+    /// <see cref="WebGPU_WgslReflection"/> 对 WGSL 的反射结果。
     /// </para>
     /// </summary>
     internal sealed partial class WebGpuBackend
     {
         /// <summary>
-        /// 自定义 WGSL 的反射 uniform 布局：字段偏移与总大小完全来自 TS 对 WGSL 的反射结果。
+        /// 自定义 WGSL 的反射 uniform 布局：字段偏移与总大小完全来自 WGSL 反射结果。
         /// </summary>
         internal sealed class ReflectedUniformLayout
         {
@@ -47,19 +48,17 @@ namespace KFramework.MonoGame
             }
 
             /// <summary>
-            /// 从 shader module 的 WGSL 反射结果构建布局。使用 <c>@group(0) @binding(0)</c> 的 uniform 变量。
+            /// 从 WGSL 反射结果构建布局。使用 <c>@group(0) @binding(0)</c> 的 uniform 变量。
             /// </summary>
-            internal static ReflectedUniformLayout FromShaderModule(int _jsHandle_shaderModule)
+            internal static ReflectedUniformLayout FromReflection(WebGPU_WgslReflection.Reflection reflection)
             {
-                string json = JSBind_WebGPU.GetShaderReflection(_jsHandle_shaderModule);
-                WebGpuShaderReflectionDescriptor? reflection = JsonTool.FromJson(json, AppJsonContext.Default.WebGpuShaderReflectionDescriptor);
                 if (reflection?.Uniforms is null)
                 {
                     throw new InvalidOperationException("[webgpu] 自定义 WGSL 反射结果为空。");
                 }
 
-                WebGpuUniformDescriptor? uniform = null;
-                foreach (WebGpuUniformDescriptor candidate in reflection.Uniforms)
+                WebGPU_WgslReflection.UniformInfo? uniform = null;
+                foreach (WebGPU_WgslReflection.UniformInfo candidate in reflection.Uniforms)
                 {
                     if (candidate is not null && candidate.Group == 0 && candidate.Binding == 0)
                     {
@@ -83,7 +82,7 @@ namespace KFramework.MonoGame
                 }
 
                 var fields = new Dictionary<string, Field>(StringComparer.Ordinal);
-                foreach (WebGpuUniformFieldDescriptor reflected in uniform.Fields)
+                foreach (WebGPU_WgslReflection.StructField reflected in uniform.Fields)
                 {
                     if (reflected is null || string.IsNullOrEmpty(reflected.Name)) continue;
                     if (reflected.Offset < 0 || reflected.Size < 0 || reflected.Offset + reflected.Size > uniform.Size)
