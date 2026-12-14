@@ -11,7 +11,7 @@ namespace KFramework.MonoGame
     /// </para>
     /// <para>
     /// 顶点缓冲 / uniform 槽仍由后端统一管理（3D 与 2D 共享同一块顶点缓冲，靠 bump 分区），
-    /// 索引缓冲由后端单独创建（<see cref="WebGpuBackend.MeshIndexBufferHandle"/>），本程序负责上传与发起绘制。
+    /// 索引缓冲由后端单独创建（<see cref="WebGpuBackend._jsHandle_meshIndexBuffer"/>），本程序负责上传与发起绘制。
     /// </para>
     /// </summary>
     internal sealed class WebGPU_ShaderProgram_3D : WebGPUShaderProgramBase
@@ -63,13 +63,13 @@ namespace KFramework.MonoGame
             """;
 
         /// <summary>WGSL 编译出的着色器模块句柄：本程序创建并持有，建管线时复用它。</summary>
-        internal int ShaderModuleHandle { get; }
+        internal int _jsHandle_shaderModule { get; }
 
         internal WebGPU_ShaderProgram_3D(WebGpuBackend backend)
             : base(backend)
         {
-            ShaderModuleHandle = JSBind_WebGPU.CreateShaderModule(WgslSource);
-            if (ShaderModuleHandle == 0)
+            _jsHandle_shaderModule = JSBind_WebGPU.CreateShaderModule(WgslSource);
+            if (_jsHandle_shaderModule == 0)
                 throw new InvalidOperationException("[webgpu] 创建 3D 着色器模块失败。");
         }
 
@@ -88,7 +88,7 @@ namespace KFramework.MonoGame
                 throw new InvalidOperationException($"[webgpu] 3D 索引超出容量（上限 {WebGpuBackend.MeshIndexCapacity}）。");
 
             Backend.EnsureFrameActive();
-            if (texture is null || !Backend.TryGetTexture(texture, out int textureHandle))
+            if (texture is null || !Backend.TryGetTexture(texture, out int _jsHandle_texture))
             {
                 return;
             }
@@ -100,20 +100,21 @@ namespace KFramework.MonoGame
                 throw new InvalidOperationException(
                     $"[webgpu] 单帧顶点超出容量（上限 {WebGpuBackend.MaxSpritesPerFrame * WebGpuBackend.VerticesPerSprite} 个）。");
             int baseVertex = Backend.VertexBump;
-            JSBind_WebGPU.WriteBuffer(Backend.VertexBufferHandle, baseVertex * WebGpuBackend.VertexSizeInBytes,
+            JSBind_WebGPU.WriteBuffer(Backend._jsHandle_vertexBuffer, baseVertex * WebGpuBackend.VertexSizeInBytes,
                 MemoryMarshal.AsBytes(vertices.AsSpan()));
             Backend.VertexBump += vRun;
 
-            JSBind_WebGPU.WriteBuffer(Backend.MeshIndexBufferHandle, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
+            JSBind_WebGPU.WriteBuffer(Backend._jsHandle_meshIndexBuffer, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
 
-            int pipeline = Backend.GetOrCreatePipeline(Backend.Blend, DepthStencilState.Default, ShaderModuleHandle);
-            int sampler = Backend.GetOrCreateSampler(Backend.Sampler);
-            int bindGroup = Backend.GetOrCreateBindGroup(pipeline, textureHandle, sampler, slot);
+            int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, DepthStencilState.Default, _jsHandle_shaderModule);
+            // 与 WebGL 侧一致：逐贴图 ImportSetting.Sampler 优先，未指定才用全局采样器。
+            int _jsHandle_sampler = Backend.GetOrCreateSampler(Backend.ResolveSampler(texture));
+            int _jsHandle_bindGroup = Backend.GetOrCreateBindGroup(_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, slot);
 
-            JSBind_WebGPU.SetPipeline(pipeline);
-            JSBind_WebGPU.SetVertexBuffer(0, Backend.VertexBufferHandle);
-            JSBind_WebGPU.SetIndexBuffer(Backend.MeshIndexBufferHandle, "uint16");
-            JSBind_WebGPU.SetBindGroup(0, bindGroup);
+            JSBind_WebGPU.SetPipeline(_jsHandle_pipeline);
+            JSBind_WebGPU.SetVertexBuffer(0, Backend._jsHandle_vertexBuffer);
+            JSBind_WebGPU.SetIndexBuffer(Backend._jsHandle_meshIndexBuffer, "uint16");
+            JSBind_WebGPU.SetBindGroup(0, _jsHandle_bindGroup);
             JSBind_WebGPU.DrawIndexed(indices.Length, 1, 0, baseVertex);
         }
     }

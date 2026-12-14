@@ -14,10 +14,10 @@ namespace KFramework.MonoGame
     internal sealed class WebGpuPipelineDescriptor
     {
         [JsonPropertyName("vertexShader")]
-        public int VertexShader { get; set; }
+        public int _jsHandle_vertexShader { get; set; }
 
         [JsonPropertyName("fragmentShader")]
-        public int FragmentShader { get; set; }
+        public int _jsHandle_fragmentShader { get; set; }
 
         [JsonPropertyName("vertex")]
         public WebGpuVertexState? Vertex { get; set; }

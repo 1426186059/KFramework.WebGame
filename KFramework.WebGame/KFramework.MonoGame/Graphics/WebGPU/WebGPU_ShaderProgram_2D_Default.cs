@@ -96,13 +96,13 @@ namespace KFramework.MonoGame
         };
 
         /// <summary>WGSL 编译出的着色器模块句柄：本程序创建并持有，后端建管线时复用它。</summary>
-        internal int ShaderModuleHandle { get; }
+        internal int _jsHandle_shaderModule { get; }
 
         internal WebGPU_ShaderProgram_2D_Default(WebGpuBackend backend)
             : base(backend)
         {
-            ShaderModuleHandle = JSBind_WebGPU.CreateShaderModule(WgslSource);
-            if (ShaderModuleHandle == 0)
+            _jsHandle_shaderModule = JSBind_WebGPU.CreateShaderModule(WgslSource);
+            if (_jsHandle_shaderModule == 0)
                 throw new InvalidOperationException("[webgpu] 创建着色器模块失败。");
         }
 
@@ -125,17 +125,17 @@ namespace KFramework.MonoGame
             Backend.EnsureFrameActive();
 
             Texture2D? boundTexture = Backend.BoundTexture;
-            if (boundTexture is null || !Backend.TryGetTexture(boundTexture, out int texture))
+            if (boundTexture is null || !Backend.TryGetTexture(boundTexture, out int _jsHandle_texture))
             {
                 // 没有绑定纹理就无从采样，跳过（WebGL 侧会绑到 0 号纹理，行为不同但 2D 链路必先绑纹理）。
                 return;
             }
 
-            int pipeline = Backend.GetOrCreatePipeline(Backend.Blend, Backend.DepthStencil, ShaderModuleHandle);
+            int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, Backend.DepthStencil, _jsHandle_shaderModule);
             // 逐贴图 ImportSetting.Sampler 优先，为空沿用 SpriteBatch.Begin 的全局采样器。
-            SamplerState effectiveSampler = boundTexture.ImportSetting.ResolveSampler(Backend.Sampler);
-            int sampler = Backend.GetOrCreateSampler(effectiveSampler);
-            int bindGroup = Backend.GetOrCreateBindGroup(pipeline, texture, sampler, Backend.UniformSlot);
+            SamplerState effectiveSampler = Backend.ResolveSampler(boundTexture);
+            int _jsHandle_sampler = Backend.GetOrCreateSampler(effectiveSampler);
+            int _jsHandle_bindGroup = Backend.GetOrCreateBindGroup(_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, Backend.UniformSlot);
 
             if (Backend.VertexBump + vRun > WebGpuBackend.MaxSpritesPerFrame * WebGpuBackend.VerticesPerSprite)
                 throw new InvalidOperationException(
@@ -143,14 +143,14 @@ namespace KFramework.MonoGame
 
             int baseVertex = Backend.VertexBump;
             JSBind_WebGPU.WriteBuffer(
-                Backend.VertexBufferHandle,
+                Backend._jsHandle_vertexBuffer,
                 baseVertex * WebGpuBackend.VertexSizeInBytes,
                 MemoryMarshal.AsBytes(vertices.AsSpan(start, vRun)));
 
-            JSBind_WebGPU.SetPipeline(pipeline);
-            JSBind_WebGPU.SetVertexBuffer(0, Backend.VertexBufferHandle);
-            JSBind_WebGPU.SetIndexBuffer(Backend.IndexBufferHandle, "uint16");
-            JSBind_WebGPU.SetBindGroup(0, bindGroup);
+            JSBind_WebGPU.SetPipeline(_jsHandle_pipeline);
+            JSBind_WebGPU.SetVertexBuffer(0, Backend._jsHandle_vertexBuffer);
+            JSBind_WebGPU.SetIndexBuffer(Backend._jsHandle_indexBuffer, "uint16");
+            JSBind_WebGPU.SetBindGroup(0, _jsHandle_bindGroup);
             JSBind_WebGPU.DrawIndexed(vRun / WebGpuBackend.VerticesPerSprite * WebGpuBackend.IndicesPerSprite, 1, 0, baseVertex);
 
             Backend.VertexBump += vRun;

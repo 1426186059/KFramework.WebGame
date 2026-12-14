@@ -70,13 +70,14 @@ namespace KFramework.MonoGame
         /// <summary>默认 2D 精灵程序：持有 WGSL 着色器模块，精灵批次回放也由它完成（照 WebGL 侧的分工）。</summary>
         private WebGPU_ShaderProgram_2D_Default _default2D = null!;
 
-        private int _jsHandle_vertexBuffer;
-        private int _jsHandle_indexBuffer;
+        // 顶点 / 索引缓冲供默认 2D 与 3D 程序直接读写（它们负责上传与发起绘制），故为 internal。
+        internal int _jsHandle_vertexBuffer;
+        internal int _jsHandle_indexBuffer;
         private int _jsHandle_uniformBuffer;
 
         // —— 3D 网格绘制路径（与 2D 精灵批次隔离：独立 shader module + 索引缓冲 + 深度状态）——
         private WebGPU_ShaderProgram_3D _mesh3D = null!;
-        private int _jsHandle_meshIndexBuffer;
+        internal int _jsHandle_meshIndexBuffer;
         internal const int MeshIndexCapacity = 128 * 1024;
 
         private BlendState _blend = null!;
@@ -96,14 +97,18 @@ namespace KFramework.MonoGame
         // WebGL 侧这些缓冲与 uniform 由 shader 程序自己持有；WebGPU 的缓冲、管线缓存与 uniform 槽由后端统一管理
         // （3D 网格路径共享同一块顶点缓冲与 bump），故以 internal 暴露给默认程序，而非复制一份状态。
         internal Texture2D? BoundTexture => _boundTexture;
-        internal bool TryGetTexture(Texture2D texture, out int handle) => _textures.TryGetValue(texture, out handle);
+        internal bool TryGetTexture(Texture2D texture, out int _jsHandle_texture) => _textures.TryGetValue(texture, out _jsHandle_texture);
         internal BlendState Blend => _blend;
         internal DepthStencilState DepthStencil => _depthStencil;
         internal SamplerState Sampler => _sampler;
+
+        /// <summary>
+        /// 逐贴图解析采样器：ImportSetting.Sampler 优先，为空回退到 SpriteBatch.Begin 的全局采样器。
+        /// 与 WebGL 侧 <c>ApplyMainTexture</c> 的 <c>texture.ImportSetting.ResolveSampler(...)</c> 语义一致；
+        /// WebGPU 的采样器是独立对象，去重由 <see cref="GetOrCreateSampler"/> 的缓存完成，无需写回纹理状态。
+        /// </summary>
+        internal SamplerState ResolveSampler(Texture2D texture) => texture.ImportSetting.ResolveSampler(_sampler);
         internal int UniformSlot => _uniformSlot;
-        internal int VertexBufferHandle => _jsHandle_vertexBuffer;
-        internal int IndexBufferHandle => _jsHandle_indexBuffer;
-        internal int MeshIndexBufferHandle => _jsHandle_meshIndexBuffer;
         internal int VertexBump { get => _vertexBump; set => _vertexBump = value; }
 
         public string Name => "WebGPU";
@@ -318,7 +323,7 @@ namespace KFramework.MonoGame
         // 资源：管线 / 采样器 / 绑定组（管线缓存键见 WebGpuBackend.Pipeline.cs）
         // ================================================================
 
-        internal int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil, int shaderModule)
+        internal int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil, int _jsHandle_shaderModule)
         {
             // 模板尚未接入 WebGPU 后端：需要把 RT 深度格式换成 depth24plus-stencil8，
             // 并在 beginRenderPass 里补上 stencilAttachment / stencilClearValue。与其静默失效，宁可报错。
@@ -332,7 +337,7 @@ namespace KFramework.MonoGame
             // WebGPU 的管线必须与通道附件严格匹配，故颜色格式 / 采样数 / 是否有深度附件都得进键，
             // 否则切换到不同目标时会因管线与附件不匹配而报错。
             // 混合运算（BlendOp）与深度状态同样是烘焙进管线的，也必须进键。
-            var key = new WebGPUPipelineKey(shaderModule, _targetFormat, _targetSampleCount, _jsHandle_depthTarget != 0, blend, depth);
+            var key = new WebGPUPipelineKey(_jsHandle_shaderModule, _targetFormat, _targetSampleCount, _jsHandle_depthTarget != 0, blend, depth);
             if (_pipelines.TryGetValue(key, out int _jsHandle_pipeline)) return _jsHandle_pipeline;
 
             // Enabled=false（如 Opaque）：Blend 保持 null，源生成器会忽略该字段，TS 侧不设 blend = 直接覆盖。
@@ -358,8 +363,8 @@ namespace KFramework.MonoGame
 
             var descriptor = new WebGpuPipelineDescriptor
             {
-                VertexShader = shaderModule,
-                FragmentShader = shaderModule,
+                _jsHandle_vertexShader = _jsHandle_shaderModule,
+                _jsHandle_fragmentShader = _jsHandle_shaderModule,
                 Vertex = new WebGpuVertexState
                 {
                     EntryPoint = "vs_main",
@@ -753,8 +758,8 @@ namespace KFramework.MonoGame
             foreach (int _jsHandle_texture in _textures.Values) JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
             _textures.Clear();
 
-            if (_default2D != null) JSBind_WebGPU.DestroyShaderModule(_default2D.ShaderModuleHandle);
-            if (_mesh3D != null) JSBind_WebGPU.DestroyShaderModule(_mesh3D.ShaderModuleHandle);
+            if (_default2D != null) JSBind_WebGPU.DestroyShaderModule(_default2D._jsHandle_shaderModule);
+            if (_mesh3D != null) JSBind_WebGPU.DestroyShaderModule(_mesh3D._jsHandle_shaderModule);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_vertexBuffer);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_indexBuffer);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_meshIndexBuffer);
