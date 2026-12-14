@@ -324,6 +324,16 @@ function blendFactor(v: unknown): GPUBlendFactor {
 function blendOp(v: unknown): GPUBlendOperation {
     return (typeof v === 'string' ? v : 'add') as GPUBlendOperation;
 }
+/** C# 传来的模板面描述 → WebGPU 的 GPUStencilState（枚举名已由 C# 侧映射成原生值）。 */
+function buildStencilState(s: JsonObject | undefined): GPUStencilFaceState {
+    return {
+        compare: s?.compare ?? 'always',
+        passOp: s?.passOp ?? 'keep',
+        failOp: s?.failOp ?? 'keep',
+        depthFailOp: s?.zFailOp ?? 'keep',
+    };
+}
+
 function buildBlend(b: JsonObject): GPUBlendState {
     return {
         color: {
@@ -387,11 +397,20 @@ export function createPipeline(descriptorJson: string): number {
     };
 
     if (desc?.depthStencil) {
-        pipelineDesc.depthStencil = {
-            format: desc.depthStencil.format ?? 'depth24plus',
-            depthWriteEnabled: desc.depthStencil.depthWriteEnabled ?? true,
-            depthCompare: desc.depthStencil.depthCompare ?? 'less',
+        const ds = desc.depthStencil;
+        const depthState: GPUDepthStencilState = {
+            format: ds.format ?? 'depth24plus',
+            depthWriteEnabled: ds.depthWriteEnabled ?? true,
+            depthCompare: ds.depthCompare ?? 'less',
         };
+        if (ds.stencilFront || ds.stencilBack) {
+            depthState.stencilFront = buildStencilState(ds.stencilFront);
+            depthState.stencilBack = buildStencilState(ds.stencilBack);
+            depthState.stencilReadMask = ds.stencilReadMask ?? 0xFF;
+            depthState.stencilWriteMask = ds.stencilWriteMask ?? 0xFF;
+            // stencilReference 不属于管线：由 beginFrame 通过 pass.setStencilReference 下发。
+        }
+        pipelineDesc.depthStencil = depthState;
     }
 
     try {
@@ -408,13 +427,13 @@ export function destroyPipeline(id: number): void { webgpuPipelineHandles.delete
 
 /**
  * 用管线（layout:'auto' 推导的绑定组布局）创建 GPUBindGroup。
- * entries: [{ binding, type:'uniform'|'texture'|'sampler', id, offset?, size? }]
+ * descriptor: { entries: [{ binding, type:'uniform'|'texture'|'sampler', id, offset?, size? }] }
  *   - uniform: 取 buffers[id]（offset/size 默认 0 / 整段）
  *   - texture: 取 textures[id].createView()
  *   - sampler: 取 samplers[id]
  */
-export function createBindGroup(pipelineId: number, groupIndex: number, entriesJson: string): number {
-    const entries = parseJson(entriesJson);
+export function createBindGroup(pipelineId: number, groupIndex: number, descriptorJson: string): number {
+    const desc = parseJson(descriptorJson);
     const pipe = webgpuPipelineHandles.get(pipelineId);
     if (!pipe || !device) { console.error('[webgpu] createBindGroup: pipeline 缺失'); return 0; }
     let layout: GPUBindGroupLayout;
@@ -424,7 +443,7 @@ export function createBindGroup(pipelineId: number, groupIndex: number, entriesJ
         console.error('[webgpu] getBindGroupLayout 失败:', e);
         return 0;
     }
-    const gpuEntries = (entries ?? []).map((e: JsonObject) => {
+    const gpuEntries = (desc?.entries ?? []).map((e: JsonObject) => {
         if (e.type === 'texture') {
             const tex = webgpuTextureHandles.get(e.id);
             return { binding: e.binding | 0, resource: tex?.createView() };
@@ -591,8 +610,8 @@ export function destroySampler(id: number): void { webgpuSamplerHandles.delete(i
  *   —— 切换渲染目标后继续绘制时必须用 1：目标切换会结束当前通道，若新通道再走 clear，
  *      就会擦掉已经画好的部分。传奇那种「画布 ↔ 多个离屏 RT 来回切换做合成」的模式正是靠 load 保住内容。
  */
-export function beginFrame(r: number, g: number, b: number, a: number, depthClear: number,
-                           colorTarget: number, resolveTarget: number, depthTarget: number,
+export function beginFrame(r: number, g: number, b: number, a: number, depthClear: number, stencilClear: number,
+                           stencilReference: number, colorTarget: number, resolveTarget: number, depthTarget: number,
                            loadMode: number): void {
     if (!device || !context) { console.error('[webgpu] 未初始化'); return; }
     encoder = device.createCommandEncoder();
@@ -651,15 +670,24 @@ export function beginFrame(r: number, g: number, b: number, a: number, depthClea
     else if (depthClear >= 0 && depthTexture) depthView = depthTexture.createView();
 
     if (depthView) {
-        passDesc.depthStencilAttachment = {
+        const attachment: GPURenderPassDepthStencilAttachment = {
             view: depthView,
             depthClearValue: depthClear >= 0 ? depthClear : 1,
             depthLoadOp: load ? 'load' : 'clear',
             depthStoreOp: 'store',
         };
+        // 附件带模板面时必须同时给 stencilLoadOp / stencilStoreOp，否则设备校验失败。
+        if (stencilClear >= 0) {
+            attachment.stencilClearValue = stencilClear;
+            attachment.stencilLoadOp = load ? 'load' : 'clear';
+            attachment.stencilStoreOp = 'store';
+        }
+        passDesc.depthStencilAttachment = attachment;
     }
 
     pass = encoder.beginRenderPass(passDesc);
+    // 参考值是通道状态（不是管线字段）：模板启用时下发，Replace 操作写入的就是它。
+    if (stencilReference >= 0) pass.setStencilReference(stencilReference);
     passIsCanvas = toCanvas;
     curPipeline = null;
 }

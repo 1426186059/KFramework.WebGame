@@ -57,6 +57,9 @@ namespace KFramework.MonoGame
         /// <summary>深度附件格式（通道的 depthStencil 与管线的 depthStencil 必须一致）。</summary>
         private const string RtDepthFormat = "depth24plus";
 
+        /// <summary>深度 + 模板附件格式：DepthFormat.Depth24Stencil8 用，二者共用同一张纹理。</summary>
+        private const string RtDepthStencilFormat = "depth24plus-stencil8";
+
         /// <summary>单帧顶点容量（按精灵数）。uint16 索引上限决定了不能超过 16384 个精灵。</summary>
         internal static readonly int MaxSpritesPerFrame = GraphicsDevice.MaxBatchSize * 4;
 
@@ -219,9 +222,18 @@ namespace KFramework.MonoGame
         {
             if (_frameActive) EndFrame();
 
+            // depthClear / stencilClear < 0 → TS 侧不带对应的 load/store 操作（2D 精灵通道没有深度附件）。
+            // 通道附件的格式必须与管线描述一致，故这里按当前深度附件的格式决定要不要带模板操作。
+            // 注意 stencilClear 表示"附件带模板面"，不是"当前状态启用了模板"：
+            // 即使 Stencil.Enabled=false，只要附件格式含 stencil，WebGPU 通道也必须给 stencilLoadOp/StoreOp，
+            // 否则设备校验失败；是否真正启用模板由管线的 stencilFront/Back 与 setStencilReference 决定。
+            bool hasStencil = _targetDepthStencilFormat.Contains("stencil", StringComparison.Ordinal);
+            StencilState stencil = _depthStencil.Stencil;
             JSBind_WebGPU.BeginFrame(
                 clearColor.R / 255f, clearColor.G / 255f, clearColor.B / 255f, clearColor.A / 255f,
-                _jsHandle_depthTarget != 0 ? 1f : -1f,   // depthClear < 0 → 不带深度附件（2D 精灵不需要）
+                _jsHandle_depthTarget != 0 ? 1f : -1f,
+                hasStencil ? 0f : -1f,
+                hasStencil && stencil.Enabled ? stencil.Reference : -1,
                 _jsHandle_colorTarget, _jsHandle_resolveTarget, _jsHandle_depthTarget,
                 clear ? 0 : 1);                 // 0 = clear，1 = load
 
@@ -281,8 +293,11 @@ namespace KFramework.MonoGame
         /// <summary>画布 MSAA 采样数（切回画布时恢复用）。</summary>
         private int _canvasSampleCount = 1;
 
-        /// <summary>离屏渲染目标的额外附件（多重采样颜色 + 深度）；颜色纹理本身走 _textures。</summary>
-        private readonly Dictionary<IRenderTarget, (int Msaa, int Depth)> _renderTargetExtras = new();
+        /// <summary>当前深度附件的 WebGPU 格式；空串表示本通道没有深度 / 模板附件。</summary>
+        private string _targetDepthStencilFormat = string.Empty;
+
+        /// <summary>离屏渲染目标的额外附件（多重采样颜色 / 深度 / 深度格式）；颜色纹理本身走 _textures。</summary>
+        private readonly Dictionary<IRenderTarget, (int Msaa, int Depth, string DepthFormat)> _renderTargetExtras = new();
 
         /// <summary>当前深度/模板状态。WebGPU 里它是管线的烘焙属性，故先记下来，建管线时一起编进去。</summary>
         private DepthStencilState _depthStencil = DepthStencilState.None;
@@ -325,11 +340,10 @@ namespace KFramework.MonoGame
 
         internal int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil, int _jsHandle_shaderModule)
         {
-            // 模板尚未接入 WebGPU 后端：需要把 RT 深度格式换成 depth24plus-stencil8，
-            // 并在 beginRenderPass 里补上 stencilAttachment / stencilClearValue。与其静默失效，宁可报错。
-            if (depthStencil.Stencil.Enabled)
-                throw new NotSupportedException(
-                    "[webgpu] 模板缓冲尚未接入 WebGPU 后端（需 depth24plus-stencil8 格式 + 通道的模板附件）。当前请用 WebGL 后端。");
+            // 模板是深度附件的组成部分：没有附件 / 附件格式不含模板时直接报错，不静默降级。
+            if (depthStencil.Stencil.Enabled && !_targetDepthStencilFormat.Contains("stencil", StringComparison.Ordinal))
+                throw new InvalidOperationException(
+                    "[webgpu] 模板测试需要带模板附件的渲染目标（DepthFormat.Depth24Stencil8），当前目标没有模板附件。");
 
             DepthState depth = depthStencil.Depth;
             // PSO 缓存键 = 完整状态的内容键（照 DX12 的 PipelineStateManager：对管线描述做内容哈希）。
@@ -337,7 +351,9 @@ namespace KFramework.MonoGame
             // WebGPU 的管线必须与通道附件严格匹配，故颜色格式 / 采样数 / 是否有深度附件都得进键，
             // 否则切换到不同目标时会因管线与附件不匹配而报错。
             // 混合运算（BlendOp）与深度状态同样是烘焙进管线的，也必须进键。
-            var key = new WebGPUPipelineKey(_jsHandle_shaderModule, _targetFormat, _targetSampleCount, _jsHandle_depthTarget != 0, blend, depth);
+            var key = new WebGPUPipelineKey(_jsHandle_shaderModule, _targetFormat, _targetSampleCount,
+                                            _jsHandle_depthTarget != 0, _targetDepthStencilFormat,
+                                            depthStencil.Stencil, blend, depth);
             if (_pipelines.TryGetValue(key, out int _jsHandle_pipeline)) return _jsHandle_pipeline;
 
             // Enabled=false（如 Opaque）：Blend 保持 null，源生成器会忽略该字段，TS 侧不设 blend = 直接覆盖。
@@ -358,6 +374,27 @@ namespace KFramework.MonoGame
                         DstFactor = BlendModeName(blend.DestinationAlphaBlendFactor),
                         Operation = BlendOpName(blend.AlphaBlendOperation),
                     },
+                };
+            }
+
+            StencilState stencil = depthStencil.Stencil;
+            WebGpuStencilState? stencilFront = null;
+            WebGpuStencilState? stencilBack = null;
+            if (stencil.Enabled)
+            {
+                stencilFront = new WebGpuStencilState
+                {
+                    Compare = CompareFunctionName(stencil.CompareFunctionFront),
+                    PassOp = StencilOpName(stencil.PassOperationFront),
+                    FailOp = StencilOpName(stencil.FailOperationFront),
+                    ZFailOp = StencilOpName(stencil.ZFailOperationFront),
+                };
+                stencilBack = new WebGpuStencilState
+                {
+                    Compare = CompareFunctionName(stencil.CompareFunctionBack),
+                    PassOp = StencilOpName(stencil.PassOperationBack),
+                    FailOp = StencilOpName(stencil.FailOperationBack),
+                    ZFailOp = StencilOpName(stencil.ZFailOperationBack),
                 };
             }
 
@@ -385,9 +422,13 @@ namespace KFramework.MonoGame
                 DepthStencil = _jsHandle_depthTarget != 0
                     ? new WebGpuDepthStencilState
                     {
-                        Format = RtDepthFormat,
+                        Format = _targetDepthStencilFormat,
                         DepthWriteEnabled = depth.DepthWrite,
                         DepthCompare = CompareFunctionName(depth.DepthCompare),
+                        StencilFront = stencilFront,
+                        StencilBack = stencilBack,
+                        StencilReadMask = stencil.ReadMask,
+                        StencilWriteMask = stencil.WriteMask,
                     }
                     : null,
             };
@@ -466,6 +507,19 @@ namespace KFramework.MonoGame
             _ => "always",     // Always 与 Disabled
         };
 
+        /// <summary>中立模板操作 → WebGPU 的 GPUStencilOperation 字符串。</summary>
+        private static string StencilOpName(StencilOp op) => op switch
+        {
+            StencilOp.Zero => "zero",
+            StencilOp.Replace => "replace",
+            StencilOp.IncrementSaturate => "increment-saturate",
+            StencilOp.DecrementSaturate => "decrement-saturate",
+            StencilOp.Invert => "invert",
+            StencilOp.IncrementWrap => "increment-wrap",
+            StencilOp.DecrementWrap => "decrement-wrap",
+            _ => "keep",
+        };
+
         private static string FilterName(TextureFilter filter)
             => filter == TextureFilter.Point ? "nearest" : "linear";
 
@@ -474,6 +528,7 @@ namespace KFramework.MonoGame
             => format switch
             {
                 DepthFormat.None => string.Empty,
+                DepthFormat.Depth24Stencil8 => RtDepthStencilFormat,
                 _ => RtDepthFormat,
             };
 
@@ -521,13 +576,26 @@ namespace KFramework.MonoGame
             var key = (_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, uniformSlot);
             if (_bindGroups.TryGetValue(key, out int _jsHandle_bindGroup)) return _jsHandle_bindGroup;
 
-            string entries = "[{\"binding\":0,\"type\":\"uniform\",\"id\":" + _jsHandle_uniformBuffer +
-                             ",\"offset\":" + (uniformSlot * UniformSlotStride) +
-                             ",\"size\":" + WebGPU_ShaderProgram_2D_Default.TransformSizeInBytes + "}" +
-                             ",{\"binding\":1,\"type\":\"texture\",\"id\":" + _jsHandle_texture + "}" +
-                             ",{\"binding\":2,\"type\":\"sampler\",\"id\":" + _jsHandle_sampler + "}]";
+            var descriptor = new WebGpuBindGroupDescriptor
+            {
+                Entries =
+                [
+                    new WebGpuBindGroupEntry
+                    {
+                        Binding = 0,
+                        Type = "uniform",
+                        _jsHandle_id = _jsHandle_uniformBuffer,
+                        Offset = uniformSlot * UniformSlotStride,
+                        Size = WebGPU_ShaderProgram_2D_Default.TransformSizeInBytes,
+                    },
+                    new WebGpuBindGroupEntry { Binding = 1, Type = "texture", _jsHandle_id = _jsHandle_texture },
+                    new WebGpuBindGroupEntry { Binding = 2, Type = "sampler", _jsHandle_id = _jsHandle_sampler },
+                ],
+            };
 
-            _jsHandle_bindGroup = JSBind_WebGPU.CreateBindGroup(_jsHandle_pipeline, 0, entries);
+            // AOT 源生成序列化：禁止运行时反射，也禁止手工拼 JSON。
+            string json = JsonTool.ToJson(descriptor, AppJsonContext.Default.WebGpuBindGroupDescriptor);
+            _jsHandle_bindGroup = JSBind_WebGPU.CreateBindGroup(_jsHandle_pipeline, 0, json);
             if (_jsHandle_bindGroup == 0) throw new InvalidOperationException("[webgpu] 创建绑定组失败。");
             _bindGroups[key] = _jsHandle_bindGroup;
             return _jsHandle_bindGroup;
@@ -658,12 +726,12 @@ namespace KFramework.MonoGame
                 if (_jsHandle_depth == 0) throw new InvalidOperationException("[webgpu] 创建深度附件失败。");
             }
 
-            _renderTargetExtras[renderTarget] = (_jsHandle_msaa, _jsHandle_depth);
+            _renderTargetExtras[renderTarget] = (_jsHandle_msaa, _jsHandle_depth, depthName);
         }
 
         public void DeleteRenderTarget(IRenderTarget renderTarget)
         {
-            if (!_renderTargetExtras.TryGetValue(renderTarget, out (int Msaa, int Depth) extras)) return;
+            if (!_renderTargetExtras.TryGetValue(renderTarget, out (int Msaa, int Depth, string DepthFormat) extras)) return;
 
             if (extras.Msaa != 0) JSBind_WebGPU.DestroyTexture(extras.Msaa);
             if (extras.Depth != 0) JSBind_WebGPU.DestroyTexture(extras.Depth);
@@ -685,7 +753,7 @@ namespace KFramework.MonoGame
             var first = (IRenderTarget)bindings[0].RenderTarget!;
 
             int color = RequireTexture((Texture2D)first);
-            _renderTargetExtras.TryGetValue(first, out (int Msaa, int Depth) extras);
+            _renderTargetExtras.TryGetValue(first, out (int Msaa, int Depth, string DepthFormat) extras);
 
             if (extras.Msaa != 0)
             {
@@ -698,6 +766,7 @@ namespace KFramework.MonoGame
                 _jsHandle_resolveTarget = 0;
             }
             _jsHandle_depthTarget = extras.Depth;
+            _targetDepthStencilFormat = extras.DepthFormat;
 
             _targetFormat = RtColorFormat;
             _targetSampleCount = first.MultiSampleCount > 0 ? first.MultiSampleCount : 1;
@@ -712,6 +781,8 @@ namespace KFramework.MonoGame
             _jsHandle_colorTarget = 0;
             _jsHandle_resolveTarget = 0;
             _jsHandle_depthTarget = 0;
+            // 画布通道目前不带深度附件（depthClear < 0），故也没有模板附件。
+            _targetDepthStencilFormat = string.Empty;
             _targetFormat = _canvasFormat;
             _targetSampleCount = _canvasSampleCount;
 

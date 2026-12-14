@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// WebGPU 跨 JS 边界的描述对象 DTO 集合（管线 / 采样器）。
+    /// WebGPU 跨 JS 边界的描述对象 DTO 集合（管线 / 采样器 / 绑定组）。
     /// <para>
     /// 跨 JS 边界的 JSON 一律由 <see cref="AppJsonContext"/>（AOT 源生成器）序列化，
     /// 不再手工拼字符串：字段名用 <see cref="JsonPropertyNameAttribute"/> 显式对齐 TS 侧的 camelCase 契约。
@@ -131,6 +131,36 @@ namespace KFramework.MonoGame
 
         [JsonPropertyName("depthCompare")]
         public string DepthCompare { get; set; } = string.Empty;
+
+        // 模板：WebGPU 把这些字段烘焙进管线的 depthStencil 状态（与 depth 共用同一附件）。
+
+        [JsonPropertyName("stencilFront")]
+        public WebGpuStencilState? StencilFront { get; set; }
+
+        [JsonPropertyName("stencilBack")]
+        public WebGpuStencilState? StencilBack { get; set; }
+
+        [JsonPropertyName("stencilReadMask")]
+        public int StencilReadMask { get; set; } = 0xFF;
+
+        [JsonPropertyName("stencilWriteMask")]
+        public int StencilWriteMask { get; set; } = 0xFF;
+    }
+
+    /// <summary>单个面（front / back）的模板比较与三种结果操作，值为 WebGPU 原生枚举名。</summary>
+    internal sealed class WebGpuStencilState
+    {
+        [JsonPropertyName("compare")]
+        public string Compare { get; set; } = string.Empty;
+
+        [JsonPropertyName("passOp")]
+        public string PassOp { get; set; } = string.Empty;
+
+        [JsonPropertyName("failOp")]
+        public string FailOp { get; set; } = string.Empty;
+
+        [JsonPropertyName("zFailOp")]
+        public string ZFailOp { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -154,5 +184,35 @@ namespace KFramework.MonoGame
 
         [JsonPropertyName("mipmapFilter")]
         public string MipmapFilter { get; set; } = "nearest";
+    }
+
+    /// <summary>
+    /// <c>render_webgpu.ts</c> 的 <c>createBindGroup</c> 描述对象 DTO。
+    /// 字段名对齐 TS 侧读取的 entries；每条 entry 的 id 是 GPU 对象整数句柄。
+    /// </summary>
+    internal sealed class WebGpuBindGroupDescriptor
+    {
+        [JsonPropertyName("entries")]
+        public WebGpuBindGroupEntry[] Entries { get; set; } = Array.Empty<WebGpuBindGroupEntry>();
+    }
+
+    /// <summary>绑定组条目：uniform / texture / sampler 三类资源的绑定槽位与句柄。</summary>
+    internal sealed class WebGpuBindGroupEntry
+    {
+        [JsonPropertyName("binding")]
+        public int Binding { get; set; }
+
+        [JsonPropertyName("type")]
+        public string Type { get; set; } = string.Empty;
+
+        [JsonPropertyName("id")]
+        public int _jsHandle_id { get; set; }
+
+        // 仅 uniform 条目填写；null 会被源生成器忽略，TS 侧走 0 / 整段默认值。
+        [JsonPropertyName("offset")]
+        public int? Offset { get; set; }
+
+        [JsonPropertyName("size")]
+        public int? Size { get; set; }
     }
 }

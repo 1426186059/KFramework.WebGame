@@ -20,6 +20,21 @@ namespace KFramework.MonoGame
             internal readonly string ColorFormat;
             internal readonly int SampleCount;
             internal readonly bool HasDepthAttachment;
+
+            /// <summary>深度附件格式（depth24plus / depth24plus-stencil8）也进键：二者管线不可混用。</summary>
+            internal readonly string DepthStencilFormat;
+            internal readonly bool StencilEnabled;
+            internal readonly byte StencilReadMask;
+            internal readonly byte StencilWriteMask;
+            internal readonly CompareFunction StencilCompareFront;
+            internal readonly StencilOp StencilPassFront;
+            internal readonly StencilOp StencilFailFront;
+            internal readonly StencilOp StencilZFailFront;
+            internal readonly CompareFunction StencilCompareBack;
+            internal readonly StencilOp StencilPassBack;
+            internal readonly StencilOp StencilFailBack;
+            internal readonly StencilOp StencilZFailBack;
+
             internal readonly bool BlendEnabled;
             internal readonly BlendMode SrcColorFactor;
             internal readonly BlendMode DstColorFactor;
@@ -31,12 +46,24 @@ namespace KFramework.MonoGame
             internal readonly CompareFunction DepthCompare;
 
             internal WebGPUPipelineKey(int _jsHandle_shaderModule, string colorFormat, int sampleCount, bool hasDepthAttachment,
-                                       BlendState blend, DepthState depth)
+                                       string depthStencilFormat, StencilState stencil, BlendState blend, DepthState depth)
             {
                 this._jsHandle_shaderModule = _jsHandle_shaderModule;
                 ColorFormat = colorFormat;
                 SampleCount = sampleCount;
                 HasDepthAttachment = hasDepthAttachment;
+                DepthStencilFormat = depthStencilFormat;
+                StencilEnabled = stencil.Enabled;
+                StencilReadMask = stencil.ReadMask;
+                StencilWriteMask = stencil.WriteMask;
+                StencilCompareFront = stencil.CompareFunctionFront;
+                StencilPassFront = stencil.PassOperationFront;
+                StencilFailFront = stencil.FailOperationFront;
+                StencilZFailFront = stencil.ZFailOperationFront;
+                StencilCompareBack = stencil.CompareFunctionBack;
+                StencilPassBack = stencil.PassOperationBack;
+                StencilFailBack = stencil.FailOperationBack;
+                StencilZFailBack = stencil.ZFailOperationBack;
                 BlendEnabled = blend.Enabled;
                 SrcColorFactor = blend.SourceColorBlendFactor;
                 DstColorFactor = blend.DestinationColorBlendFactor;
@@ -52,6 +79,18 @@ namespace KFramework.MonoGame
                 => _jsHandle_shaderModule == other._jsHandle_shaderModule
                 && SampleCount == other.SampleCount
                 && HasDepthAttachment == other.HasDepthAttachment
+                && string.Equals(DepthStencilFormat, other.DepthStencilFormat, StringComparison.Ordinal)
+                && StencilEnabled == other.StencilEnabled
+                && StencilReadMask == other.StencilReadMask
+                && StencilWriteMask == other.StencilWriteMask
+                && StencilCompareFront == other.StencilCompareFront
+                && StencilPassFront == other.StencilPassFront
+                && StencilFailFront == other.StencilFailFront
+                && StencilZFailFront == other.StencilZFailFront
+                && StencilCompareBack == other.StencilCompareBack
+                && StencilPassBack == other.StencilPassBack
+                && StencilFailBack == other.StencilFailBack
+                && StencilZFailBack == other.StencilZFailBack
                 && BlendEnabled == other.BlendEnabled
                 && SrcColorFactor == other.SrcColorFactor
                 && DstColorFactor == other.DstColorFactor
@@ -73,6 +112,18 @@ namespace KFramework.MonoGame
                     hash = hash * 397 ^ _jsHandle_shaderModule;
                     hash = hash * 397 ^ SampleCount;
                     hash = hash * 397 ^ (HasDepthAttachment ? 1 : 0);
+                    hash = hash * 397 ^ (DepthStencilFormat is null ? 0 : StringComparer.Ordinal.GetHashCode(DepthStencilFormat));
+                    hash = hash * 397 ^ (StencilEnabled ? 1 : 0);
+                    hash = hash * 397 ^ StencilReadMask;
+                    hash = hash * 397 ^ StencilWriteMask;
+                    hash = hash * 397 ^ (int)StencilCompareFront;
+                    hash = hash * 397 ^ (int)StencilPassFront;
+                    hash = hash * 397 ^ (int)StencilFailFront;
+                    hash = hash * 397 ^ (int)StencilZFailFront;
+                    hash = hash * 397 ^ (int)StencilCompareBack;
+                    hash = hash * 397 ^ (int)StencilPassBack;
+                    hash = hash * 397 ^ (int)StencilFailBack;
+                    hash = hash * 397 ^ (int)StencilZFailBack;
                     hash = hash * 397 ^ (BlendEnabled ? 1 : 0);
                     hash = hash * 397 ^ (int)SrcColorFactor;
                     hash = hash * 397 ^ (int)DstColorFactor;

@@ -123,9 +123,9 @@ namespace KFramework.MonoGame
 
 
 
-        /// <summary>用管线（layout:'auto' 推导）创建 GPUBindGroup。entriesJson 为描述对象的 JSON 字符串。返回整数句柄。</summary>
+        /// <summary>用管线（layout:'auto' 推导）创建 GPUBindGroup。descriptorJson 为描述对象的 JSON 字符串（见 render_webgpu.ts 注释）。返回整数句柄。</summary>
         [JSImport("createBindGroup", "render_webgpu")]
-        public static partial int CreateBindGroup(int pipelineId, int groupIndex, string entriesJson);
+        public static partial int CreateBindGroup(int pipelineId, int groupIndex, string descriptorJson);
 
         /// <summary>销毁绑定组。</summary>
         [JSImport("destroyBindGroup", "render_webgpu")]
@@ -167,6 +167,8 @@ namespace KFramework.MonoGame
         /// 开帧：建立命令编码器并 begin 一个渲染通道。
         /// </summary>
         /// <param name="depthClear">深度清屏值；&lt; 0 表示不带深度附件。</param>
+        /// <param name="stencilClear">模板清屏值；&lt; 0 表示附件不带模板面（不设 stencil load/store）。</param>
+        /// <param name="stencilReference">模板参考值；&lt; 0 表示本通道不用模板，不下发 setStencilReference。</param>
         /// <param name="colorTarget">颜色附件句柄；0 = 画布交换链。</param>
         /// <param name="resolveTarget">
         /// 解析目标句柄（多重采样时必填）：渲染进 colorTarget，通道结束时自动解析到这里。
@@ -178,8 +180,8 @@ namespace KFramework.MonoGame
         /// 切换渲染目标会结束当前通道，之后继续绘制<b>必须</b>用 1，否则会擦掉已画好的部分。
         /// </param>
         [JSImport("beginFrame", "render_webgpu")]
-        public static partial void BeginFrame(float r, float g, float b, float a, float depthClear,
-            int colorTarget, int resolveTarget, int depthTarget, int loadMode);
+        public static partial void BeginFrame(float r, float g, float b, float a, float depthClear, float stencilClear,
+            int stencilReference, int colorTarget, int resolveTarget, int depthTarget, int loadMode);
 
         /// <summary>绑定渲染管线。</summary>
         [JSImport("setPipeline", "render_webgpu")]
