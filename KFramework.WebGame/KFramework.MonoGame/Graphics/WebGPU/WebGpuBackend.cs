@@ -405,7 +405,7 @@ namespace KFramework.MonoGame
                 Vertex = new WebGpuVertexState
                 {
                     EntryPoint = "vs_main",
-                    Buffers = WebGPU_ShaderProgram_2D_Default.VertexLayouts,
+                    Buffers = WebGPUVertexLayoutSet.PositionColorTexture,
                 },
                 Fragment = new WebGpuFragmentState { EntryPoint = "fs_main" },
                 Primitive = new WebGpuPrimitiveState
@@ -583,7 +583,7 @@ namespace KFramework.MonoGame
                     new WebGpuBindGroupEntry
                     {
                         Binding = 0,
-                        Type = "uniform",
+                        Type = "uniform",                        
                         _jsHandle_id = _jsHandle_uniformBuffer,
                         Offset = uniformSlot * UniformSlotStride,
                         Size = WebGPU_ShaderProgram_2D_Default.TransformSizeInBytes,

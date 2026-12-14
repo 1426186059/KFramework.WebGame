@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// WebGPU 的默认 2D 精灵着色器程序：WGSL 源码、顶点布局、Transform uniform 布局、着色器模块
-    /// 以及精灵批次的回放（DrawUserIndexedPrimitives）都归本类持有。
+    /// WebGPU 的默认 2D 精灵着色器程序：WGSL 源码、Transform uniform 布局、着色器模块
+    /// 以及精灵批次的回放（DrawUserIndexedPrimitives）都归本类持有；顶点布局统一在 <see cref="WebGPUVertexLayoutSet"/>。
     /// <para>
     /// 语义与 WebGL 侧的 <see cref="WebGL_ShaderProgram_2D_Default"/> 一致：
     /// 顶点为 位置(float4)+颜色+UV，片元 = 纹理采样 × 顶点色；投影矩阵由基类 <see cref="WebGPUShaderProgramBase.Apply"/>
@@ -71,29 +71,6 @@ namespace KFramework.MonoGame
                 return textureSample(_MainTex, uSampler, input.texCoord) * input.color;
             }
             """;
-
-        /// <summary>
-        /// 顶点布局，与 VertexPositionColorTexture 严格对应（步长 28 字节：0 位置 / 16 颜色 / 20 UV）。
-        /// <para>
-        /// 格式名必须用 WebGPU 的 <c>GPUVertexFormat</c> 枚举值：颜色是 4 个【无符号归一化字节】，
-        /// 对应 <c>unorm8x4</c>（不是 wgpu / Dawn 里的 <c>uchar4norm</c>，那个名字在浏览器会直接报
-        /// "not a valid enum value of type GPUVertexFormat"）。
-        /// </para>
-        /// </summary>
-        internal static readonly WebGpuVertexBufferLayout[] VertexLayouts =
-        {
-            new WebGpuVertexBufferLayout
-            {
-                ArrayStride = 28,
-                StepMode = "vertex",
-                Attributes = new[]
-                {
-                    new WebGpuVertexAttribute { ShaderLocation = 0, Offset = 0, Format = "float32x4" },
-                    new WebGpuVertexAttribute { ShaderLocation = 1, Offset = 16, Format = "unorm8x4" },
-                    new WebGpuVertexAttribute { ShaderLocation = 2, Offset = 20, Format = "float32x2" },
-                },
-            },
-        };
 
         /// <summary>WGSL 编译出的着色器模块句柄：本程序创建并持有，后端建管线时复用它。</summary>
         internal int _jsHandle_shaderModule { get; }

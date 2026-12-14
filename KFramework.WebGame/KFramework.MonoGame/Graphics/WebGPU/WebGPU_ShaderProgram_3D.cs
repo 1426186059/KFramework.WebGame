@@ -6,8 +6,9 @@ namespace KFramework.MonoGame
     /// <summary>
     /// WebGPU 的 3D 网格着色器程序：自带独立的 WGSL 与 shader module，与默认 2D 精灵程序完全分离。
     /// <para>
-    /// 顶点布局与 <see cref="VertexPositionColorTexture"/> 一致（position float4 / color unorm8x4 / uv float32x2，步长 28），
-    /// 片元 = 纹理 × 逐顶点颜色。3D 与 2D 的管线由各自的 shader module 区分（见 WebGPUPipelineKey.ShaderModule）。
+    /// 顶点布局取 <see cref="WebGPUVertexLayoutSet.PositionColorTexture"/>（与 <see cref="VertexPositionColorTexture"/> 一致：
+    /// position float4 / color unorm8x4 / uv float32x2，步长 28），片元 = 纹理 × 逐顶点颜色。
+    /// 3D 与 2D 的管线由各自的 shader module 区分（见 WebGPUPipelineKey.ShaderModule）。
     /// </para>
     /// <para>
     /// 顶点缓冲 / uniform 槽仍由后端统一管理（3D 与 2D 共享同一块顶点缓冲，靠 bump 分区），
