@@ -11,6 +11,7 @@ import {
     webglShaderHandles, webglProgramHandles, webglLocationHandles, webglBufferHandles,
     webglVaoHandles, webglFramebufferHandles, webglRenderbufferHandles, webglTextureHandles,
 } from './js_handle.js';
+import { assert, error } from './cusotm_func.js';
 
 // ============ 模块级字段（本模块持有的全部可变状态，集中放在文件开头便于一眼看全）============
 
@@ -55,20 +56,17 @@ function gpu(): WebGL2RenderingContext {
     return gl;
 }
 
-/** 设置是否启用 MSAA（必须在 initContext 之前调用，上下文建好后改无效）。 */
-export function setAntialias(enabled: boolean): void {
-    contextAttributes.antialias = !!enabled;
-}
-
 /**
- * 设置画布上下文属性（alpha / premultipliedAlpha / preserveDrawingBuffer / depth / stencil /
- * powerPreference / desynchronized）。必须在 initContext 之前调用 —— getContext 之后这些属性不可改。
- * 对应 C# WebGLContextSetting，由 WebGl20Backend.InitializeAsync 下发；默认参数即引擎历史写死值。
+ * 一次性设置 WebGL2 上下文属性（antialias / alpha / premultipliedAlpha / preserveDrawingBuffer /
+ * depth / stencil / powerPreference / desynchronized）。
+ * 必须在 initContext 之前调用 —— getContext 之后这些属性不可改。
+ * 对应 C# EngineInitSetting.WebGLSetting，由 WebGl20Backend.InitializeAsync 下发。
  */
-export function setCanvasContext(
-    alpha: boolean, premultipliedAlpha: boolean, preserveDrawingBuffer: boolean,
+export function setWebGLContext(
+    antialias: boolean, alpha: boolean, premultipliedAlpha: boolean, preserveDrawingBuffer: boolean,
     depth: boolean, stencil: boolean, powerPreference: string, desynchronized: boolean,
 ): void {
+    contextAttributes.antialias = !!antialias;
     contextAttributes.alpha = !!alpha;
     contextAttributes.premultipliedAlpha = !!premultipliedAlpha;
     contextAttributes.preserveDrawingBuffer = !!preserveDrawingBuffer;
@@ -87,7 +85,7 @@ export function getAntialias(): boolean {
 export function initContext(): boolean {
     const element = getCanvas();
     if (!element) {
-        console.error('[gl] 无法创建或找到画布元素');
+        error('[gl] 无法创建或找到画布元素');
         return false;
     }
 
@@ -95,7 +93,7 @@ export function initContext(): boolean {
     gl = canvas.getContext('webgl2', contextAttributes);
 
     if (!gl) {
-        console.error('[gl] 当前浏览器不支持 WebGL 2.0');
+        error('[gl] 当前浏览器不支持 WebGL 2.0');
         return false;
     }
 
@@ -104,12 +102,12 @@ export function initContext(): boolean {
     const c = canvas; // 闭包捕获非 null 引用，避开 TS 对“可能为 null”的窄化报错
     c.addEventListener('webglcontextlost', (e: Event) => {
         e.preventDefault();
-        console.error('[gl] WebGL 上下文已丢失，渲染将暂停（刷新页面可恢复）。');
+        error('[gl] WebGL 上下文已丢失，渲染将暂停（刷新页面可恢复）。');
     });
     c.addEventListener('webglcontextrestored', () => {
         console.log('[gl] WebGL 上下文已恢复。');
     });
-
+    
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     return true;
 }

@@ -10,15 +10,15 @@ namespace KFramework.MonoGame
 
         public Task InitializeAsync(bool antialias)
         {
-            JSBind_WEBGL20.SetAntialias(antialias);
-            var contexSetting = Game.Current?.EngineInitSetting.WebGL ?? new EngineInitSetting.WebGLSetting();
-            JSBind_WEBGL20.SetCanvasContext(
-                contexSetting.Alpha,
-                contexSetting.PremultipliedAlpha,
-                contexSetting.PreserveDrawingBuffer,
-                contexSetting.Depth,
-                contexSetting.Stencil,
-                contexSetting.PowerPreference ?? "high-performance", canvas.Desynchronized);
+            var contextSetting = Game.Current?.EngineInitSetting.WebGL ?? new EngineInitSetting.WebGLSetting();
+            JSBind_WEBGL20.SetWebGLContext(
+                antialias,
+                contextSetting.Alpha,
+                contextSetting.PremultipliedAlpha,
+                contextSetting.PreserveDrawingBuffer,
+                contextSetting.Depth,
+                contextSetting.Stencil,
+                contextSetting.PowerPreference ?? "high-performance", contextSetting.Desynchronized);
 
             if (!JSBind_WEBGL20.InitContext())
             {

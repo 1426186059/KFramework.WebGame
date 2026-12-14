@@ -43,16 +43,14 @@ function gpu() {
         throw new Error('[gl] WebGL2 上下文尚未初始化');
     return gl;
 }
-/** 设置是否启用 MSAA（必须在 initContext 之前调用，上下文建好后改无效）。 */
-export function setAntialias(enabled) {
-    contextAttributes.antialias = !!enabled;
-}
 /**
- * 设置画布上下文属性（alpha / premultipliedAlpha / preserveDrawingBuffer / depth / stencil /
- * powerPreference / desynchronized）。必须在 initContext 之前调用 —— getContext 之后这些属性不可改。
- * 对应 C# WebGLContextSetting，由 WebGl20Backend.InitializeAsync 下发；默认参数即引擎历史写死值。
+ * 一次性设置 WebGL2 上下文属性（antialias / alpha / premultipliedAlpha / preserveDrawingBuffer /
+ * depth / stencil / powerPreference / desynchronized）。
+ * 必须在 initContext 之前调用 —— getContext 之后这些属性不可改。
+ * 对应 C# EngineInitSetting.WebGLSetting，由 WebGl20Backend.InitializeAsync 下发。
  */
-export function setCanvasContext(alpha, premultipliedAlpha, preserveDrawingBuffer, depth, stencil, powerPreference, desynchronized) {
+export function setWebGLContext(antialias, alpha, premultipliedAlpha, preserveDrawingBuffer, depth, stencil, powerPreference, desynchronized) {
+    contextAttributes.antialias = !!antialias;
     contextAttributes.alpha = !!alpha;
     contextAttributes.premultipliedAlpha = !!premultipliedAlpha;
     contextAttributes.preserveDrawingBuffer = !!preserveDrawingBuffer;
