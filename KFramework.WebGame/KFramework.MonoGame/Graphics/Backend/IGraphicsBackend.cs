@@ -24,8 +24,12 @@ namespace KFramework.MonoGame
         /// 创建上下文与常驻资源（缓冲、VAO、着色器程序等）。
         /// WebGPU 的初始化是异步的（requestAdapter / requestDevice），故统一返回 Task；
         /// WebGL 后端同步完成，返回的是已完成的 Task。
+        /// <para>
+        /// 抗锯齿 / 多重采样属于后端专属的启动期设置（WebGLSetting.Antialias /
+        /// WebGPUSetting.Multisampling / Canvas2DSetting.Antialias），由各后端自行读取，故这里不再传参。
+        /// </para>
         /// </summary>
-        Task InitializeAsync(bool antialias);
+        Task InitializeAsync();
 
         int MaxTextureSize { get; }
         string Renderer { get; }

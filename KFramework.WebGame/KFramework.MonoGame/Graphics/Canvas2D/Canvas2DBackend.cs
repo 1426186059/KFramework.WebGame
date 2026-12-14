@@ -48,8 +48,9 @@ namespace KFramework.MonoGame
 
         public string Renderer { get; private set; } = string.Empty;
 
-        public Task InitializeAsync(bool antialias)
+        public Task InitializeAsync()
         {
+            bool antialias = Game.Current?.EngineInitSetting.Canvas2D.Antialias ?? false;
             if (!JSBind_Canvas2D.Init(antialias))
                 throw new InvalidOperationException(
                     "无法创建 Canvas2D 上下文（画布可能已被其它上下文类型占用）。");

@@ -8,11 +8,11 @@ namespace KFramework.MonoGame
         public bool NeedsOffscreenYFlip => true;
         public void EndFrame() { }
 
-        public Task InitializeAsync(bool antialias)
+        public Task InitializeAsync()
         {
             var contextSetting = Game.Current?.EngineInitSetting.WebGL ?? new EngineInitSetting.WebGLSetting();
             JSBind_WEBGL20.SetWebGLContext(
-                antialias,
+                contextSetting.Antialias,
                 contextSetting.Alpha,
                 contextSetting.PremultipliedAlpha,
                 contextSetting.PreserveDrawingBuffer,

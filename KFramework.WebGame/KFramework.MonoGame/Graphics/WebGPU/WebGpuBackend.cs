@@ -21,10 +21,10 @@ namespace KFramework.MonoGame
     /// 这些是步骤④的内容，先保证屏幕直绘的主链路可用。
     /// </para>
     /// </summary>
-    internal sealed class WebGpuBackend : IGraphicsBackend
+    internal sealed partial class WebGpuBackend : IGraphicsBackend
     {
-        private const int VerticesPerSprite = 4;
-        private const int IndicesPerSprite = 6;
+        internal const int VerticesPerSprite = 4;
+        internal const int IndicesPerSprite = 6;
 
         /// <summary>uniform 槽位步长：WebGPU 的 minUniformBufferOffsetAlignment = 256。</summary>
         private const int UniformSlotStride = 256;
@@ -33,10 +33,7 @@ namespace KFramework.MonoGame
         // 传奇那种一帧内多次在画布与离屏之间来回切的用法需要足够余量，256 个（64KB）留足空间。
         private const int UniformSlotCount = 256;
 
-        /// <summary>mat4x4&lt;f32&gt; 的字节数。</summary>
-        private const int TransformSizeInBytes = 64;
-
-        private static readonly int VertexSizeInBytes = VertexPositionColorTexture.SizeInBytes; // 28
+        internal static readonly int VertexSizeInBytes = VertexPositionColorTexture.SizeInBytes; // 28
 
         /// <summary>
         /// WebGPU 后端的实例化尚未接入（需要另一套「带实例属性」的 WGSL 与管线，stepMode=instance 的第二根顶点缓冲），
@@ -61,16 +58,18 @@ namespace KFramework.MonoGame
         private const string RtDepthFormat = "depth24plus";
 
         /// <summary>单帧顶点容量（按精灵数）。uint16 索引上限决定了不能超过 16384 个精灵。</summary>
-        private static readonly int MaxSpritesPerFrame = GraphicsDevice.MaxBatchSize * 4;
+        internal static readonly int MaxSpritesPerFrame = GraphicsDevice.MaxBatchSize * 4;
 
         // 后端自有资源表：领域对象 → GPU 句柄。
         // （WebGL 后端把 JSObject 直接存在 Texture2D.Handle 里；WebGPU 用整数句柄，故在后端自己建表。）
         private readonly Dictionary<Texture2D, int> _textures = new();
-        private readonly Dictionary<string, int> _pipelines = new();
-        private readonly Dictionary<string, int> _samplers = new();
+        private readonly Dictionary<WebGPUPipelineKey, int> _pipelines = new();
+        private readonly Dictionary<SamplerState, int> _samplers = new();
         private readonly Dictionary<(int Pipeline, int Texture, int Sampler, int Slot), int> _bindGroups = new();
 
-        private int _jsHandle_shaderModule;
+        /// <summary>默认 2D 精灵程序：持有 WGSL 着色器模块，精灵批次回放也由它完成（照 WebGL 侧的分工）。</summary>
+        private WebGPU_ShaderProgram_2D_Default _default2D = null!;
+
         private int _jsHandle_vertexBuffer;
         private int _jsHandle_indexBuffer;
         private int _jsHandle_uniformBuffer;
@@ -92,6 +91,19 @@ namespace KFramework.MonoGame
         private Matrix4x4 _lastTransform;
         private bool _hasTransform;
 
+        // —— 供默认精灵程序回放批次时读取 / 记账的状态 ——
+        // WebGL 侧这些缓冲与 uniform 由 shader 程序自己持有；WebGPU 的缓冲、管线缓存与 uniform 槽由后端统一管理
+        // （3D 网格路径共享同一块顶点缓冲与 bump），故以 internal 暴露给默认程序，而非复制一份状态。
+        internal Texture2D? BoundTexture => _boundTexture;
+        internal bool TryGetTexture(Texture2D texture, out int handle) => _textures.TryGetValue(texture, out handle);
+        internal BlendState Blend => _blend;
+        internal DepthStencilState DepthStencil => _depthStencil;
+        internal SamplerState Sampler => _sampler;
+        internal int UniformSlot => _uniformSlot;
+        internal int VertexBufferHandle => _jsHandle_vertexBuffer;
+        internal int IndexBufferHandle => _jsHandle_indexBuffer;
+        internal int VertexBump { get => _vertexBump; set => _vertexBump = value; }
+
         public string Name => "WebGPU";
 
         /// <summary>WebGPU 的附件与纹理原点都在左上，与屏幕一致，离屏渲染<b>不需要</b>额外翻转（详见接口注释）。</summary>
@@ -101,7 +113,7 @@ namespace KFramework.MonoGame
 
         public string Renderer { get; private set; } = string.Empty;
 
-        public async Task InitializeAsync(bool antialias)
+        public async Task InitializeAsync()
         {
             var setting = Game.Current?.EngineInitSetting.WebGPU ?? new EngineInitSetting.WebGPUSetting();
             int sampleCount = Math.Max(1, setting.Multisampling);
@@ -126,8 +138,8 @@ namespace KFramework.MonoGame
             _canvasSampleCount = sampleCount;
             _targetSampleCount = _canvasSampleCount;
 
-            _jsHandle_shaderModule = JSBind_WebGPU.CreateShaderModule(WgslSource);
-            if (_jsHandle_shaderModule == 0) throw new InvalidOperationException("[webgpu] 创建着色器模块失败。");
+            // 默认精灵程序在构造时编译 WGSL、持有 shader module；建管线时复用它的句柄。
+            _default2D = new WebGPU_ShaderProgram_2D_Default(this);
 
             _jsHandle_indexBuffer = JSBind_WebGPU.CreateBuffer(
                 MaxSpritesPerFrame * IndicesPerSprite * sizeof(ushort),
@@ -147,11 +159,10 @@ namespace KFramework.MonoGame
                 JSBind_WebGPU.BUFFER_USAGE_UNIFORM | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
         }
 
-        public IShaderProgram CreateShaderProgram() => new WebGPU_ShaderProgram_2D_Default(this);
+        public IShaderProgram CreateShaderProgram() => _default2D;
 
         // WebGPU 暂未实现自定义 WGSL 程序，回落默认精灵着色器（ShaderEffect 在 WebGL 下才生效）。
-        public IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource)
-            => new WebGPU_ShaderProgram_2D_Default(this);
+        public IShaderProgram CreateCustomShaderProgram(string vertexSource, string fragmentSource) => _default2D;
 
         private static WebGPUShaderProgramBase AsWebGPU(IShaderProgram program)
         {
@@ -276,40 +287,7 @@ namespace KFramework.MonoGame
         public void ApplyDepthStencilState(DepthStencilState state) => _depthStencil = state;
 
         public void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
-        {
-            int vRun = end - start;
-            if (vRun <= 0) return;
-
-            EnsureFrameActive();
-
-            if (_boundTexture is null || !_textures.TryGetValue(_boundTexture, out int _jsHandle_texture))
-                return; // 没有绑定纹理就无从采样，跳过（WebGL 侧会绑到 0 号纹理，行为不同但 2D 链路必先绑纹理）
-
-            int _jsHandle_pipeline = GetOrCreatePipeline(_blend, _depthStencil);
-            // 逐贴图 ImportSetting.Sampler 优先，为空沿用 SpriteBatch.Begin 的全局 _sampler。
-            SamplerState effectiveSampler = _boundTexture.ImportSetting.ResolveSampler(_sampler);
-            int _jsHandle_sampler = GetOrCreateSampler(effectiveSampler);
-            int _jsHandle_bindGroup = GetOrCreateBindGroup(_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, _uniformSlot);
-
-            if (_vertexBump + vRun > MaxSpritesPerFrame * VerticesPerSprite)
-                throw new InvalidOperationException(
-                    $"[webgpu] 单帧顶点超出容量：上限 {MaxSpritesPerFrame} 个精灵，已用 {_vertexBump / VerticesPerSprite} 个。");
-
-            int baseVertex = _vertexBump;
-            JSBind_WebGPU.WriteBuffer(
-                _jsHandle_vertexBuffer,
-                baseVertex * VertexSizeInBytes,
-                MemoryMarshal.AsBytes(vertices.AsSpan(start, vRun)));
-
-            JSBind_WebGPU.SetPipeline(_jsHandle_pipeline);
-            JSBind_WebGPU.SetVertexBuffer(0, _jsHandle_vertexBuffer);
-            JSBind_WebGPU.SetIndexBuffer(_jsHandle_indexBuffer, "uint16");
-            JSBind_WebGPU.SetBindGroup(0, _jsHandle_bindGroup);
-            // firstIndex 恒为 0：静态索引以"每个四边形内部编号"为基准，靠 baseVertex 偏移到本批次顶点区间。
-            JSBind_WebGPU.DrawIndexed(vRun / VerticesPerSprite * IndicesPerSprite, 1, 0, baseVertex);
-
-            _vertexBump += vRun;
-        }
+            => _default2D.DrawUserIndexedPrimitives(vertices, start, end);
 
         /// <summary>
         /// 硬件深度缓冲下的 3D 网格绘制（WebGPU）：复用现有精灵管线的顶点布局（position/color/uv）
@@ -335,7 +313,7 @@ namespace KFramework.MonoGame
             Matrix4x4 mvpGpu = mvp * zFix;
 
             int slot = _nextUniformSlot++;
-            if (slot * UniformSlotStride + TransformSizeInBytes > UniformSlotCount * UniformSlotStride)
+            if (slot * UniformSlotStride + WebGPU_ShaderProgram_2D_Default.TransformSizeInBytes > UniformSlotCount * UniformSlotStride)
                 throw new InvalidOperationException("[webgpu] 3D 绘制的 uniform 槽位超出容量。");
 
             JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, slot * UniformSlotStride, mvpGpu.GetSpan());
@@ -359,7 +337,7 @@ namespace KFramework.MonoGame
             JSBind_WebGPU.DrawIndexed(indices.Length, 1, 0, baseVertex);
         }
 
-        private void EnsureFrameActive()
+        internal void EnsureFrameActive()
         {
             if (_frameActive) return;
 
@@ -374,10 +352,10 @@ namespace KFramework.MonoGame
 
 
         // ================================================================
-        // 资源：管线 / 采样器 / 绑定组
+        // 资源：管线 / 采样器 / 绑定组（管线缓存键见 WebGpuBackend.Pipeline.cs）
         // ================================================================
 
-        private int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil)
+        internal int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil)
         {
             // 模板尚未接入 WebGPU 后端：需要把 RT 深度格式换成 depth24plus-stencil8，
             // 并在 beginRenderPass 里补上 stencilAttachment / stencilClearValue。与其静默失效，宁可报错。
@@ -391,63 +369,92 @@ namespace KFramework.MonoGame
             // WebGPU 的管线必须与通道附件严格匹配，故颜色格式 / 采样数 / 是否有深度附件都得进键，
             // 否则切换到不同目标时会因管线与附件不匹配而报错。
             // 混合运算（BlendOp）与深度状态同样是烘焙进管线的，也必须进键。
-            string key = _targetFormat + "|" + _targetSampleCount + "|" + (_jsHandle_depthTarget != 0 ? "d" : "-") + "|"
-                + blend.Enabled + "|"
-                + blend.SourceColorBlendFactor + "|" + blend.DestinationColorBlendFactor + "|" + blend.ColorBlendOperation + "|"
-                + blend.SourceAlphaBlendFactor + "|" + blend.DestinationAlphaBlendFactor + "|" + blend.AlphaBlendOperation + "|"
-                + depth.DepthWrite + "|" + depth.DepthCompare;
+            var key = new WebGPUPipelineKey(_targetFormat, _targetSampleCount, _jsHandle_depthTarget != 0, blend, depth);
             if (_pipelines.TryGetValue(key, out int _jsHandle_pipeline)) return _jsHandle_pipeline;
 
-            // Enabled=false（如 Opaque）：WebGPU 管线不带 blend 字段 = 直接覆盖，等价于关闭混合。
-            string blendField = blend.Enabled
-                ? ",\"blend\":{\"color\":{\"srcFactor\":\"" + BlendModeName(blend.SourceColorBlendFactor) +
-                  "\",\"dstFactor\":\"" + BlendModeName(blend.DestinationColorBlendFactor) +
-                  "\",\"operation\":\"" + BlendOpName(blend.ColorBlendOperation) +
-                  "\"},\"alpha\":{\"srcFactor\":\"" + BlendModeName(blend.SourceAlphaBlendFactor) +
-                  "\",\"dstFactor\":\"" + BlendModeName(blend.DestinationAlphaBlendFactor) +
-                  "\",\"operation\":\"" + BlendOpName(blend.AlphaBlendOperation) +
-                  "\"}}"
-                : string.Empty;
+            // Enabled=false（如 Opaque）：Blend 保持 null，源生成器会忽略该字段，TS 侧不设 blend = 直接覆盖。
+            WebGpuBlendState? blendState = null;
+            if (blend.Enabled)
+            {
+                blendState = new WebGpuBlendState
+                {
+                    Color = new WebGpuBlendComponent
+                    {
+                        SrcFactor = BlendModeName(blend.SourceColorBlendFactor),
+                        DstFactor = BlendModeName(blend.DestinationColorBlendFactor),
+                        Operation = BlendOpName(blend.ColorBlendOperation),
+                    },
+                    Alpha = new WebGpuBlendComponent
+                    {
+                        SrcFactor = BlendModeName(blend.SourceAlphaBlendFactor),
+                        DstFactor = BlendModeName(blend.DestinationAlphaBlendFactor),
+                        Operation = BlendOpName(blend.AlphaBlendOperation),
+                    },
+                };
+            }
 
-            string json = "{\"vertexShader\":" + _jsHandle_shaderModule +
-                          ",\"fragmentShader\":" + _jsHandle_shaderModule +
-                          ",\"vertex\":{\"entryPoint\":\"vs_main\",\"buffers\":" + VertexLayoutJson + "}" +
-                          ",\"fragment\":{\"entryPoint\":\"fs_main\"}" +
-                          ",\"primitive\":{\"topology\":\"triangle-list\",\"cullMode\":\"none\",\"frontFace\":\"ccw\"}" +
-                          ",\"colorFormat\":\"" + _targetFormat + "\"" +
-                          ",\"sampleCount\":" + _targetSampleCount +
-                          (_jsHandle_depthTarget != 0
-                              // 深度测试关闭时用 always 比较 + 禁止写入，等价于 GL 的 disable(DEPTH_TEST)；
-                              // WebGPU 没有独立的深度开关，只能这样表达。
-                              ? ",\"depthStencil\":{\"format\":\"" + RtDepthFormat +
-                                "\",\"depthWriteEnabled\":" + (depth.DepthWrite ? "true" : "false") +
-                                ",\"depthCompare\":\"" + CompareFunctionName(depth.DepthCompare) + "\"}"
-                              : string.Empty) +
-                          blendField + "}";
+            var descriptor = new WebGpuPipelineDescriptor
+            {
+                VertexShader = _default2D.ShaderModuleHandle,
+                FragmentShader = _default2D.ShaderModuleHandle,
+                Vertex = new WebGpuVertexState
+                {
+                    EntryPoint = "vs_main",
+                    Buffers = WebGPU_ShaderProgram_2D_Default.VertexLayouts,
+                },
+                Fragment = new WebGpuFragmentState { EntryPoint = "fs_main" },
+                Primitive = new WebGpuPrimitiveState
+                {
+                    Topology = "triangle-list",
+                    CullMode = "none",
+                    FrontFace = "ccw",
+                },
+                ColorFormat = _targetFormat,
+                SampleCount = _targetSampleCount,
+                Blend = blendState,
+                // 深度测试关闭时用 always 比较 + 禁止写入，等价于 GL 的 disable(DEPTH_TEST)；
+                // WebGPU 没有独立的深度开关，只能这样表达。
+                DepthStencil = _jsHandle_depthTarget != 0
+                    ? new WebGpuDepthStencilState
+                    {
+                        Format = RtDepthFormat,
+                        DepthWriteEnabled = depth.DepthWrite,
+                        DepthCompare = CompareFunctionName(depth.DepthCompare),
+                    }
+                    : null,
+            };
 
+            // AOT 源生成序列化：禁止运行时反射，也禁止手工拼 JSON。
+            string json = JsonTool.ToJson(descriptor, AppJsonContext.Default.WebGpuPipelineDescriptor);
             _jsHandle_pipeline = JSBind_WebGPU.CreatePipeline(json);
             if (_jsHandle_pipeline == 0) throw new InvalidOperationException("[webgpu] 创建渲染管线失败。");
             _pipelines[key] = _jsHandle_pipeline;
             return _jsHandle_pipeline;
         }
 
-        private int GetOrCreateSampler(SamplerState sampler)
+        internal int GetOrCreateSampler(SamplerState sampler)
         {
             if (sampler is null)
                 throw new InvalidOperationException("[webgpu] 采样器状态未设置：材质或后端未下发 SamplerState。");
 
-            string key = sampler.MinFilter + "|" + sampler.MagFilter + "|" + sampler.WrapMode;
-            if (_samplers.TryGetValue(key, out int _jsHandle_sampler)) return _jsHandle_sampler;
+            // SamplerState 是只读状态对象，直接用实例身份作缓存键（静态单例 Point / Linear / LinearWrap
+            // 复用同一个句柄），不再为每个查询拼接内容字符串。
+            if (_samplers.TryGetValue(sampler, out int _jsHandle_sampler)) return _jsHandle_sampler;
 
-            string json = "{\"magFilter\":\"" + FilterName(sampler.MagFilter) +
-                          "\",\"minFilter\":\"" + FilterName(sampler.MinFilter) +
-                          "\",\"addressU\":\"" + AddressName(sampler.WrapMode) +
-                          "\",\"addressV\":\"" + AddressName(sampler.WrapMode) +
-                          "\",\"mipmapFilter\":\"nearest\"}";
+            string address = AddressName(sampler.WrapMode);
+            var descriptor = new WebGpuSamplerDescriptor
+            {
+                MagFilter = FilterName(sampler.MagFilter),
+                MinFilter = FilterName(sampler.MinFilter),
+                AddressU = address,
+                AddressV = address,
+                MipmapFilter = "nearest",
+            };
 
+            string json = JsonTool.ToJson(descriptor, AppJsonContext.Default.WebGpuSamplerDescriptor);
             _jsHandle_sampler = JSBind_WebGPU.CreateSampler(json);
             if (_jsHandle_sampler == 0) throw new InvalidOperationException("[webgpu] 创建采样器失败。");
-            _samplers[key] = _jsHandle_sampler;
+            _samplers[sampler] = _jsHandle_sampler;
             return _jsHandle_sampler;
         }
 
@@ -541,14 +548,14 @@ namespace KFramework.MonoGame
             return gpuFormat;
         }
 
-        private int GetOrCreateBindGroup(int _jsHandle_pipeline, int _jsHandle_texture, int _jsHandle_sampler, int uniformSlot)
+        internal int GetOrCreateBindGroup(int _jsHandle_pipeline, int _jsHandle_texture, int _jsHandle_sampler, int uniformSlot)
         {
             var key = (_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, uniformSlot);
             if (_bindGroups.TryGetValue(key, out int _jsHandle_bindGroup)) return _jsHandle_bindGroup;
 
             string entries = "[{\"binding\":0,\"type\":\"uniform\",\"id\":" + _jsHandle_uniformBuffer +
                              ",\"offset\":" + (uniformSlot * UniformSlotStride) +
-                             ",\"size\":" + TransformSizeInBytes + "}" +
+                             ",\"size\":" + WebGPU_ShaderProgram_2D_Default.TransformSizeInBytes + "}" +
                              ",{\"binding\":1,\"type\":\"texture\",\"id\":" + _jsHandle_texture + "}" +
                              ",{\"binding\":2,\"type\":\"sampler\",\"id\":" + _jsHandle_sampler + "}]";
 
@@ -781,7 +788,7 @@ namespace KFramework.MonoGame
             foreach (int _jsHandle_texture in _textures.Values) JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
             _textures.Clear();
 
-            JSBind_WebGPU.DestroyShaderModule(_jsHandle_shaderModule);
+            if (_default2D != null) JSBind_WebGPU.DestroyShaderModule(_default2D.ShaderModuleHandle);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_vertexBuffer);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_indexBuffer);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_uniformBuffer);
@@ -809,84 +816,6 @@ namespace KFramework.MonoGame
             return data;
         }
 
-        /// <summary>
-        /// 精灵着色器（WGSL）。与 WebGL 侧的 GLSL WebGL_ShaderProgram_2D_Default 语义一致：
-        /// 顶点 = 位置(float4)+颜色+UV，片元 = 纹理采样 × 顶点色。
-        /// </summary>
-        private const string WgslSource = """
-            struct Transform {
-                proj : mat4x4<f32>,
-            };
-
-            @group(0) @binding(0) var<uniform> uTransform : Transform;
-            @group(0) @binding(1) var _MainTex : texture_2d<f32>;
-            @group(0) @binding(2) var uSampler : sampler;
-
-            // 顶点输入对齐 Unity 精灵着色器的 appdata_t：position ↔ float4 vertex : POSITION，
-            // color ↔ float4 color : COLOR，texCoord ↔ float2 texcoord : TEXCOORD0。
-            struct VertexInput {
-                @location(0) position : vec4<f32>,
-                @location(1) color : vec4<f32>,
-                @location(2) texCoord : vec2<f32>,
-                // UNITY_VERTEX_INPUT_INSTANCE_ID 在 WGSL 里的等价物：实例号是内置输入，不占顶点布局。
-                @builtin(instance_index) instanceIndex : u32,
-            };
-
-            struct VertexOutput {
-                @builtin(position) clipPosition : vec4<f32>,
-                @location(0) texCoord : vec2<f32>,
-                @location(1) color : vec4<f32>,
-                @location(2) @interpolate(flat) instanceIndex : u32,
-            };
-
-            @vertex
-            fn vs_main(input : VertexInput) -> VertexOutput {
-                var output : VertexOutput;
-                // 位置自带 w = 1，直接就是裁剪空间齐次坐标（照 D3D9 的 XYZRHW）。
-                var clip : vec4<f32> = uTransform.proj * input.position;
-                // 【WebGPU 与 WebGL 的裁剪空间差异】
-                // WebGL 的 NDC z ∈ [-1,1]，WebGPU 的 NDC z ∈ [0,1]。
-                // 而本引擎的投影矩阵是按 OpenGL 约定生成的：CreateOrthographicScreen(w,h)
-                // = CreateOrthographicOffCenter(0, w, h, 0, 0, 1)，其中 M33=-2、M43=-1，
-                // 精灵 z=0 按行向量约定算出 z_ndc = 0*(-2) + 1*(-1) = -1。
-                // 这个值在 WebGL 下正好落在近裁剪面上（可见），但在 WebGPU 下 < 0 会被引擎直接裁掉 ——
-                // 症状是「不报任何错误、画面全黑」。故这里做标准换算 [-1,1] → [0,1]：(z + w) / 2。
-                clip.z = (clip.z + clip.w) * 0.5;
-                output.clipPosition = clip;
-                output.texCoord = input.texCoord;
-                output.color = input.color;
-                output.instanceIndex = input.instanceIndex;
-                return output;
-            }
-
-            @fragment
-            fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
-                return textureSample(_MainTex, uSampler, input.texCoord) * input.color;
-            }
-            """;
-
-        /// <summary>
-        /// 顶点布局，与 VertexPositionColorTexture 严格对应（步长 28 字节：0 位置 / 16 颜色 / 20 UV）。
-        /// <para>
-        /// 格式名必须用 WebGPU 的 <c>GPUVertexFormat</c> 枚举值：颜色是 4 个【无符号归一化字节】，
-        /// 对应 <c>unorm8x4</c>（不是 wgpu / Dawn 里的 <c>uchar4norm</c>，那个名字在浏览器会直接报
-        /// "not a valid enum value of type GPUVertexFormat"）。
-        /// </para>
-        /// </summary>
-        private const string VertexLayoutJson =
-            "[{\"arrayStride\":28,\"stepMode\":\"vertex\",\"attributes\":[" +
-            "{\"shaderLocation\":0,\"offset\":0,\"format\":\"float32x4\"}," +
-            "{\"shaderLocation\":1,\"offset\":16,\"format\":\"unorm8x4\"}," +
-            "{\"shaderLocation\":2,\"offset\":20,\"format\":\"float32x2\"}]}]";
-
-        /// <summary>WebGPU 的精灵程序：Apply 时把投影矩阵写进一个新的 uniform 槽位。</summary>
-        private sealed class WebGPU_ShaderProgram_2D_Default : WebGPUShaderProgramBase
-        {
-            internal WebGPU_ShaderProgram_2D_Default(WebGpuBackend backend)
-                : base(backend)
-            {
-            }
-        }
     }
 
 }

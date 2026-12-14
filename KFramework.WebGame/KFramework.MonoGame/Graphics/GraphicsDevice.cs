@@ -175,7 +175,7 @@ namespace KFramework.MonoGame
 
 
         public GraphicsDevice(bool antialias = false)
-            : this(CreateInitializedBackend(new WebGl20Backend(), antialias), antialias)
+            : this(CreateInitializedBackend(new WebGl20Backend()), antialias)
         {
         }
 
@@ -184,7 +184,7 @@ namespace KFramework.MonoGame
         /// WebGPU 的初始化是异步的，必须走 <see cref="CreateAsync(GraphicsBackendKind, bool, bool)"/>。
         /// </summary>
         public GraphicsDevice(bool antialias, GraphicsBackendKind backend)
-            : this(CreateInitializedBackend(CreateBackend(backend), antialias), antialias)
+            : this(CreateInitializedBackend(CreateBackend(backend)), antialias)
         {
         }
 
@@ -225,7 +225,7 @@ namespace KFramework.MonoGame
                 try
                 {
                     var webgpu = new WebGpuBackend();
-                    await webgpu.InitializeAsync(antialias).ConfigureAwait(false);
+                    await webgpu.InitializeAsync().ConfigureAwait(false);
                     return new GraphicsDevice(webgpu, antialias);
                 }
                 catch (Exception ex) when (allowFallback)
@@ -236,7 +236,7 @@ namespace KFramework.MonoGame
             }
 
             IGraphicsBackend created = CreateBackend(backend);
-            await created.InitializeAsync(antialias).ConfigureAwait(false);
+            await created.InitializeAsync().ConfigureAwait(false);
             return new GraphicsDevice(created, antialias);
         }
 
@@ -244,9 +244,9 @@ namespace KFramework.MonoGame
         /// 同步初始化后端（仅供 WebGL 构造函数使用）：WebGL 的 InitializeAsync 返回的是已完成的 Task，
         /// 因此这里不会真正阻塞。WebGPU 必须走 <see cref="CreateAsync"/>。
         /// </summary>
-        private static IGraphicsBackend CreateInitializedBackend(IGraphicsBackend backend, bool antialias)
+        private static IGraphicsBackend CreateInitializedBackend(IGraphicsBackend backend)
         {
-            backend.InitializeAsync(antialias).GetAwaiter().GetResult();
+            backend.InitializeAsync().GetAwaiter().GetResult();
             return backend;
         }
 

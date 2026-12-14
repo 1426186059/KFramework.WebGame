@@ -18,6 +18,9 @@ export function assert(cond, msg) {
     if (!cond)
         throw new Error('[assert] ' + msg);
 }
+export function error(msg) {
+    throw new Error('[Exception] ' + msg);
+}
 /**
  * 解析模块 URL：静态资源指纹化部署下，明文模块名只有页面 index.html 的 import map 认识
  * （映射到 xxx.<指纹>.js）。new URL 不走 import map，会拼出明文名 → 404；

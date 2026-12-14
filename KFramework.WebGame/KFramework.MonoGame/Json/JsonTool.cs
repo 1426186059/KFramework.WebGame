@@ -12,6 +12,10 @@ namespace KFramework.MonoGame
     [JsonSerializable(typeof(List<AssetBundleEntry>))]
     [JsonSerializable(typeof(List<string>))]
 
+    // WebGPU 跨 JS 边界的描述对象（AOT 下必须走源生成，禁止反射序列化）。
+    [JsonSerializable(typeof(WebGpuPipelineDescriptor))]
+    [JsonSerializable(typeof(WebGpuSamplerDescriptor))]
+
     [JsonSourceGenerationOptions(
         WriteIndented = false,
         PropertyNameCaseInsensitive = true,
