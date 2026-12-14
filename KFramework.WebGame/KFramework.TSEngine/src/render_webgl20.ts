@@ -11,7 +11,7 @@ import {
     webglShaderHandles, webglProgramHandles, webglLocationHandles, webglBufferHandles,
     webglVaoHandles, webglFramebufferHandles, webglRenderbufferHandles, webglTextureHandles,
 } from './js_handle.js';
-import { assert, error } from './cusotm_func.js';
+import { error } from './cusotm_func.js';
 
 // ============ 模块级字段（本模块持有的全部可变状态，集中放在文件开头便于一眼看全）============
 
