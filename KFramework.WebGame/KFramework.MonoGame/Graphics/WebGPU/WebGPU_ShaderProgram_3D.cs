@@ -11,12 +11,17 @@ namespace KFramework.MonoGame
     /// 3D 与 2D 的管线由各自的 shader module 区分（见 WebGPUPipelineKey.ShaderModule）。
     /// </para>
     /// <para>
-    /// 顶点缓冲 / uniform 槽仍由后端统一管理（3D 与 2D 共享同一块顶点缓冲，靠 bump 分区），
-    /// 索引缓冲由后端单独创建（<see cref="WebGpuBackend._jsHandle_meshIndexBuffer"/>），本程序负责上传与发起绘制。
+    /// 顶点缓冲 / uniform 槽仍由后端统一管理（3D 与 2D 共享同一块顶点缓冲，靠 bump 分区）；
+    /// 本程序独占的网格索引缓冲由本类自行创建、上传与释放。
     /// </para>
     /// </summary>
     internal sealed class WebGPU_ShaderProgram_3D : WebGPUShaderProgramBase
     {
+        /// <summary>3D 单次网格索引容量（uint16 索引条数）。</summary>
+        private const int MeshIndexCapacity = 128 * 1024;
+
+        private int _jsHandle_meshIndexBuffer;
+
         /// <summary>
         /// 3D 网格着色器（WGSL）。
         /// <para>
@@ -66,6 +71,11 @@ namespace KFramework.MonoGame
         internal WebGPU_ShaderProgram_3D(WebGpuBackend backend)
             : base(backend, WgslSource, "3D")
         {
+            _jsHandle_meshIndexBuffer = JSBind_WebGPU.CreateBuffer(
+                MeshIndexCapacity * sizeof(ushort),
+                JSBind_WebGPU.BUFFER_USAGE_INDEX | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
+            if (_jsHandle_meshIndexBuffer == 0)
+                throw new InvalidOperationException("[webgpu] 创建 3D 索引缓冲失败。");
         }
 
         /// <summary>
@@ -79,8 +89,8 @@ namespace KFramework.MonoGame
             {
                 return;
             }
-            if (indices.Length > WebGpuBackend.MeshIndexCapacity)
-                throw new InvalidOperationException($"[webgpu] 3D 索引超出容量（上限 {WebGpuBackend.MeshIndexCapacity}）。");
+            if (indices.Length > MeshIndexCapacity)
+                throw new InvalidOperationException($"[webgpu] 3D 索引超出容量（上限 {MeshIndexCapacity}）。");
 
             Backend.EnsureFrameActive();
             if (texture is null || texture._jsHandle_texture == 0)
@@ -100,7 +110,7 @@ namespace KFramework.MonoGame
                 MemoryMarshal.AsBytes(vertices.AsSpan()));
             Backend.VertexBump += vRun;
 
-            JSBind_WebGPU.WriteBuffer(Backend._jsHandle_meshIndexBuffer, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
+            JSBind_WebGPU.WriteBuffer(_jsHandle_meshIndexBuffer, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
 
             int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, DepthStencilState.Default, Backend.Rasterizer, _jsHandle_shaderModule);
             // 与 WebGL 侧一致：逐贴图 ImportSetting.Sampler 优先，未指定才用全局采样器。
@@ -110,9 +120,19 @@ namespace KFramework.MonoGame
 
             JSBind_WebGPU.SetPipeline(_jsHandle_pipeline);
             JSBind_WebGPU.SetVertexBuffer(0, Backend._jsHandle_vertexBuffer);
-            JSBind_WebGPU.SetIndexBuffer(Backend._jsHandle_meshIndexBuffer, "uint16");
+            JSBind_WebGPU.SetIndexBuffer(_jsHandle_meshIndexBuffer, "uint16");
             JSBind_WebGPU.SetBindGroup(0, _jsHandle_bindGroup);
             JSBind_WebGPU.DrawIndexed(indices.Length, 1, 0, baseVertex);
+        }
+
+        public override void Dispose()
+        {
+            if (_jsHandle_meshIndexBuffer != 0)
+            {
+                JSBind_WebGPU.DestroyBuffer(_jsHandle_meshIndexBuffer);
+                _jsHandle_meshIndexBuffer = 0;
+            }
+            base.Dispose();
         }
     }
 }

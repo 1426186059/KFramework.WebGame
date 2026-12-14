@@ -68,7 +68,7 @@ namespace KFramework.MonoGame
         /// 把一段精灵顶点上传并发起索引绘制（照 WebGL 侧 <see cref="WebGL_ShaderProgram_2D_Default.DrawUserIndexedPrimitives"/> 的分工）；
         /// 默认 2D 与自定义 2D 程序共用（3D 网格程序不走此路径）。
         /// <para>
-        /// WebGPU 的顶点缓冲 / 索引缓冲 / uniform 槽由后端统一管理（3D 网格路径也要共享同一块顶点缓冲），
+        /// WebGPU 的 2D 顶点 / 索引缓冲与 uniform 槽由后端统一管理（3D 网格路径也共享同一块顶点缓冲），
         /// 因此这里通过 <see cref="Backend"/> 读取状态与记账，实际的 JSBind 下发与 DrawIndexed 由本程序完成。
         /// 静态索引以"每个四边形内部编号"为基准，靠 baseVertex 偏移到本批次顶点区间。
         /// </para>

@@ -1,6 +1,3 @@
-using System.Numerics;
-using System.Runtime.InteropServices;
-
 namespace KFramework.MonoGame
 {
 
@@ -22,21 +19,6 @@ namespace KFramework.MonoGame
     /// </summary>
     internal sealed partial class WebGpuBackend : IGraphicsBackend
     {
-        internal const int VerticesPerSprite = 4;
-        internal const int IndicesPerSprite = 6;
-
-        /// <summary>uniform 槽位步长：WebGPU 的 minUniformBufferOffsetAlignment = 256。</summary>
-        internal const int UniformSlotStride = 256;
-
-        // 槽位只在"清屏开帧"时重置，故一帧内切换 PreserveContents 目标（走 load，不重置）会持续消耗槽位。
-        // 传奇那种一帧内多次在画布与离屏之间来回切的用法需要足够余量，256 个（64KB）留足空间。
-        private const int UniformSlotCount = 256;
-
-        internal static readonly int VertexSizeInBytes = VertexPositionColorTexture.SizeInBytes; // 28
-
-        /// <summary>单帧顶点容量（按精灵数）。uint16 索引上限决定了不能超过 16384 个精灵。</summary>
-        internal static readonly int MaxSpritesPerFrame = GraphicsDevice.MaxBatchSize * 4;
-
         private BlendState _blend = null!;
         private SamplerState _sampler = SamplerState.Point;
         private RasterizerState _rasterizer = RasterizerState.CullNone;
@@ -46,13 +28,11 @@ namespace KFramework.MonoGame
         internal Material? CurrentMaterial { get; private set; }
 
         private bool _frameActive;
-        private int _vertexBump;
 
         internal BlendState Blend => _blend;
         internal DepthStencilState DepthStencil => _depthStencil;
         internal RasterizerState Rasterizer => _rasterizer;
         internal SamplerState Sampler => _sampler;
-        internal int VertexBump { get => _vertexBump; set => _vertexBump = value; }
 
         public string Name => "WebGPU";
 
@@ -96,22 +76,7 @@ namespace KFramework.MonoGame
             _mesh3D = new WebGPU_ShaderProgram_3D(this);
             _ownedPrograms.Add(_mesh3D);
 
-            _jsHandle_indexBuffer = JSBind_WebGPU.CreateBuffer(
-                MaxSpritesPerFrame * IndicesPerSprite * sizeof(ushort),
-                JSBind_WebGPU.BUFFER_USAGE_INDEX | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
-            JSBind_WebGPU.WriteBuffer(_jsHandle_indexBuffer, 0, BuildQuadIndices(MaxSpritesPerFrame));
-
-            _jsHandle_meshIndexBuffer = JSBind_WebGPU.CreateBuffer(
-                MeshIndexCapacity * sizeof(ushort),
-                JSBind_WebGPU.BUFFER_USAGE_INDEX | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
-
-            _jsHandle_vertexBuffer = JSBind_WebGPU.CreateBuffer(
-                MaxSpritesPerFrame * VerticesPerSprite * VertexSizeInBytes,
-                JSBind_WebGPU.BUFFER_USAGE_VERTEX | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
-
-            _jsHandle_uniformBuffer = JSBind_WebGPU.CreateBuffer(
-                UniformSlotCount * UniformSlotStride,
-                JSBind_WebGPU.BUFFER_USAGE_UNIFORM | JSBind_WebGPU.BUFFER_USAGE_COPY_DST);
+            CreateSharedBuffers();
         }
 
         // ================================================================
@@ -165,18 +130,8 @@ namespace KFramework.MonoGame
             // 矩阵内容会在 AllocateTransform 中重写，因此槽号相同的组可以直接复用。
             // 资源销毁时的失效由 InvalidateBindGroups 负责，Dispose 时统一销毁。
 
-            // 槽位重置；先占 0 号槽写单位矩阵，避免未 Apply 就绘制时取到无效槽位。
-            Matrix4x4 identity = Matrix4x4.Identity;
-            _nextUniformSlot = 0;
-            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, 0, identity.GetSpan());
-            WriteMaterialDefaults(0);
-            _uniformSlot = 0;
-            _nextUniformSlot = 1;
-            // 0 号槽刚写入单位矩阵，记录下来以便首个批次直接复用它。
-            _lastTransform = identity;
-            _hasTransform = true;
-            _lastUniformLayout = null;
-            _uniformSlotHasOverrides = false;
+            // 槽位重置与 0 号槽初始化归 Shader partial 的共享 uniform 缓冲管理。
+            ResetUniformSlots();
         }
 
         /// <summary>收帧：结束渲染通道并提交命令缓冲。GraphicsDevice.EndFrame 会调用它。</summary>
@@ -255,32 +210,7 @@ namespace KFramework.MonoGame
             _ownedPrograms.Clear();
             _shaderReflections.Clear();
             _current2D = null;
-            JSBind_WebGPU.DestroyBuffer(_jsHandle_vertexBuffer);
-            JSBind_WebGPU.DestroyBuffer(_jsHandle_indexBuffer);
-            JSBind_WebGPU.DestroyBuffer(_jsHandle_meshIndexBuffer);
-            JSBind_WebGPU.DestroyBuffer(_jsHandle_uniformBuffer);
-        }
-
-        /// <summary>
-        /// 静态四边形索引，与 <see cref="WebGl20Backend"/> 完全一致：
-        /// 顶点顺序 TL,TR,BL,BR，两个三角形绕向相同 —— 三角1 = (0,1,2)，三角2 = (1,3,2)。
-        /// </summary>
-        private static byte[] BuildQuadIndices(int spriteCount)
-        {
-            byte[] data = new byte[spriteCount * IndicesPerSprite * sizeof(ushort)];
-            Span<ushort> indices = MemoryMarshal.Cast<byte, ushort>(data.AsSpan());
-            for (int i = 0; i < spriteCount; i++)
-            {
-                int v = i * VerticesPerSprite;
-                int o = i * IndicesPerSprite;
-                indices[o + 0] = (ushort)(v + 0);
-                indices[o + 1] = (ushort)(v + 1);
-                indices[o + 2] = (ushort)(v + 2);
-                indices[o + 3] = (ushort)(v + 1);
-                indices[o + 4] = (ushort)(v + 3);
-                indices[o + 5] = (ushort)(v + 2);
-            }
-            return data;
+            DisposeSharedBuffers();
         }
     }
 }
