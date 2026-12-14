@@ -43,6 +43,15 @@ const _cacheTexels = new ByteCache(2048, 32 * 1024 * 1024); // queue.writeTextur
 let encoder = null;
 let pass = null;
 let curPipeline = null;
+// 单个通道内的绑定状态缓存：句柄单调递增不会复用，所以按 id 比较即可。
+// beginFrame 开新通道时全部重置（WebGPU 的通道状态不跨 pass 继承）。
+let curPipelineId = -1;
+let curVertexSlot = -1;
+let curVertexBufferId = -1;
+let curIndexBufferId = -1;
+let curIndexFormat = '';
+let curBindGroupIndex = -1;
+let curBindGroupId = -1;
 // MemoryView → Uint8Array 的转换统一走 ByteCache（见 custom_data_byte_cache.ts），
 // 按用途分流到 _cacheBuffer / _cacheTexels。
 // 把 C# 侧序列化好的描述对象（JSON 字符串）解析回 JS 对象。
@@ -670,28 +679,56 @@ export function beginFrame(r, g, b, a, depthClear, stencilClear, stencilReferenc
     if (stencilReference >= 0)
         pass.setStencilReference(stencilReference);
     passIsCanvas = toCanvas;
+    // 新通道的 WebGPU 绑定状态全部清空：下面的缓存只在单个通道内有效。
     curPipeline = null;
+    curPipelineId = -1;
+    curVertexSlot = -1;
+    curVertexBufferId = -1;
+    curIndexBufferId = -1;
+    curIndexFormat = '';
+    curBindGroupIndex = -1;
+    curBindGroupId = -1;
 }
 export function setPipeline(id) {
+    if (id === curPipelineId && curPipeline)
+        return;
     curPipeline = webgpuPipelineHandles.get(id) ?? null;
+    curPipelineId = id;
     if (curPipeline && pass)
         pass.setPipeline(curPipeline);
 }
 export function setVertexBuffer(slot, id) {
-    const buf = webgpuBufferHandles.get(id);
-    if (buf && pass)
-        pass.setVertexBuffer(slot | 0, buf);
-}
-export function setIndexBuffer(id, type) {
+    const s = slot | 0;
+    if (s === curVertexSlot && id === curVertexBufferId)
+        return;
     const buf = webgpuBufferHandles.get(id);
     if (!buf || !pass)
         return;
-    pass.setIndexBuffer(buf, type === 'uint32' ? 'uint32' : 'uint16');
+    pass.setVertexBuffer(s, buf);
+    curVertexSlot = s;
+    curVertexBufferId = id;
+}
+export function setIndexBuffer(id, type) {
+    const fmt = type === 'uint32' ? 'uint32' : 'uint16';
+    if (id === curIndexBufferId && fmt === curIndexFormat)
+        return;
+    const buf = webgpuBufferHandles.get(id);
+    if (!buf || !pass)
+        return;
+    pass.setIndexBuffer(buf, fmt);
+    curIndexBufferId = id;
+    curIndexFormat = fmt;
 }
 export function setBindGroup(group, id) {
+    const g = group | 0;
+    if (g === curBindGroupIndex && id === curBindGroupId)
+        return;
     const bg = webgpuBindGroupHandles.get(id);
-    if (bg && pass)
-        pass.setBindGroup(group | 0, bg);
+    if (!bg || !pass)
+        return;
+    pass.setBindGroup(g, bg);
+    curBindGroupIndex = g;
+    curBindGroupId = id;
 }
 export function draw(vertexCount, instanceCount) {
     if (!pass || !curPipeline)

@@ -247,7 +247,9 @@ namespace KFramework.MonoGame
             // 一重置就会让本批次退回 0 号槽（单位矩阵），画面整体塌进右上角（看着像黑屏）。
             if (!clear) return;
 
-            _bindGroups.Clear();
+            // 绑定组跨帧复用：这里不再 Clear。uniform 槽号按帧重置，但绑定组引用的是同一块缓冲的同一区间，
+            // 矩阵内容会在 AllocateTransform 中重写，因此槽号相同的组可以直接复用。
+            // 资源销毁时的失效由 InvalidateBindGroups 负责，Dispose 时统一销毁。
 
             // 槽位重置；先占 0 号槽写单位矩阵，避免未 Apply 就绘制时取到无效槽位。
             Matrix4x4 identity = Matrix4x4.Identity;
@@ -602,6 +604,25 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
+        /// 销毁并移除引用指定 GPU 资源的绑定组。绑定组现在跨帧复用，故资源销毁时必须主动失效，
+        /// 否则会留下悬空句柄；这里销毁的是 JS 侧 GPUBindGroup，不只是清掉 C# 字典项。
+        /// </summary>
+        private void InvalidateBindGroups(Func<(int Pipeline, int Texture, int Sampler, int Slot), bool> predicate)
+        {
+            List<(int Pipeline, int Texture, int Sampler, int Slot)> stale = new();
+            foreach (var pair in _bindGroups)
+            {
+                if (!predicate(pair.Key)) continue;
+                JSBind_WebGPU.DestroyBindGroup(pair.Value);
+                stale.Add(pair.Key);
+            }
+            foreach (var key in stale)
+            {
+                _bindGroups.Remove(key);
+            }
+        }
+
+        /// <summary>
         /// 分配 uniform 槽位并写入矩阵（由精灵程序的 Apply 调用）。
         /// <para>
         /// 【矩阵相同则复用槽位】同一渲染目标、同一视口下，一帧内大量 <c>SpriteBatch.Begin/End</c>
@@ -666,6 +687,7 @@ namespace KFramework.MonoGame
         public void DeleteTexture(Texture2D texture)
         {
             if (!_textures.TryGetValue(texture, out int _jsHandle_texture)) return;
+            InvalidateBindGroups(key => key.Texture == _jsHandle_texture);
             JSBind_WebGPU.DestroyTexture(_jsHandle_texture);
             _textures.Remove(texture);
         }
@@ -733,8 +755,16 @@ namespace KFramework.MonoGame
         {
             if (!_renderTargetExtras.TryGetValue(renderTarget, out (int Msaa, int Depth, string DepthFormat) extras)) return;
 
-            if (extras.Msaa != 0) JSBind_WebGPU.DestroyTexture(extras.Msaa);
-            if (extras.Depth != 0) JSBind_WebGPU.DestroyTexture(extras.Depth);
+            if (extras.Msaa != 0)
+            {
+                InvalidateBindGroups(key => key.Texture == extras.Msaa);
+                JSBind_WebGPU.DestroyTexture(extras.Msaa);
+            }
+            if (extras.Depth != 0)
+            {
+                InvalidateBindGroups(key => key.Texture == extras.Depth);
+                JSBind_WebGPU.DestroyTexture(extras.Depth);
+            }
             _renderTargetExtras.Remove(renderTarget);
         }
 
