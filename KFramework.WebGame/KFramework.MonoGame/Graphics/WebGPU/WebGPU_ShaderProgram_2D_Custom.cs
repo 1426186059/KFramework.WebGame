@@ -15,7 +15,7 @@ namespace KFramework.MonoGame
     /// 材质属性和默认值按反射结果写入；默认 2D / 3D 程序仍使用手动固定布局。
     /// </para>
     /// </summary>
-    public sealed class WebGPU_ShaderProgram_2D_Custom : WebGPU_ShaderProgram_2D
+    public sealed class WebGPU_ShaderProgram_2D_Custom : WebGPUShaderProgramBase
     {
         private readonly bool _usesMask;
 

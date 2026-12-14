@@ -82,7 +82,7 @@ namespace KFramework.MonoGame
         private WebGPU_ShaderProgram_2D_Default _default2D = null!;
 
         /// <summary>最近一次 ApplyProgram 下发的程序：SpriteBatch 回放精灵时用它选管线与绑定组（照 WebGL 当前 program 语义）。</summary>
-        private WebGPU_ShaderProgram_2D? _current2D;
+        private WebGPUShaderProgramBase? _current2D;
 
         /// <summary>后端创建的全部 WGSL 程序（默认 / 3D / 自定义），随设备释放统一销毁各自模块。</summary>
         private readonly List<WebGPUShaderProgramBase> _ownedPrograms = new();
@@ -219,7 +219,7 @@ namespace KFramework.MonoGame
             CurrentMaterial = material;
             WebGPUShaderProgramBase gpuProgram = AsWebGPU(program);
             gpuProgram.Apply(projection, material, block);
-            _current2D = gpuProgram as WebGPU_ShaderProgram_2D;
+            _current2D = gpuProgram is WebGPU_ShaderProgram_2D_Default or WebGPU_ShaderProgram_2D_Custom ? gpuProgram : null;
         }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
