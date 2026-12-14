@@ -222,15 +222,15 @@ namespace KFramework.MonoGame
         // 资源：管线 / 采样器 / 绑定组（管线缓存键见 WebGpuBackend.Pipeline.cs）
         // ================================================================
 
-        internal int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil,
-                                         RasterizerState rasterizer, int _jsHandle_shaderModule)
+        internal int GetOrCreatePipeline(int _jsHandle_shaderModule)
         {
+            // 管线状态直接取后端当前快照（GraphicsDevice 已通过 SetBlendState / ApplyDepthStencilState / ApplyRasterizerState 下发）。
             // 模板是深度附件的组成部分：没有附件 / 附件格式不含模板时直接报错，不静默降级。
-            if (depthStencil.Stencil.Enabled && !_targetDepthStencilFormat.Contains("stencil", StringComparison.Ordinal))
+            if (_depthStencil.Stencil.Enabled && !_targetDepthStencilFormat.Contains("stencil", StringComparison.Ordinal))
                 throw new InvalidOperationException(
                     "[webgpu] 模板测试需要带模板附件的渲染目标（DepthFormat.Depth24Stencil8），当前目标没有模板附件。");
 
-            DepthState depth = depthStencil.Depth;
+            DepthState depth = _depthStencil.Depth;
             // PSO 缓存键 = 完整状态的内容键（照 DX12 的 PipelineStateManager：对管线描述做内容哈希）。
             // 不能用 Vulkan 那种"指针身份哈希"—— JS/TS 侧没有稳定的指针身份。
             // WebGPU 的管线必须与通道附件严格匹配，故颜色格式 / 采样数 / 是否有深度附件都得进键，
@@ -239,31 +239,31 @@ namespace KFramework.MonoGame
             // 这些字段都是 GraphicsDevice.ApplyMaterial 从当前 Material 下发的状态快照。
             var key = new WebGPUPipelineKey(_jsHandle_shaderModule, _targetFormat, _targetSampleCount,
                                             _jsHandle_depthTarget != 0, _targetDepthStencilFormat,
-                                            depthStencil.Stencil, blend, rasterizer, depth);
+                                            _depthStencil.Stencil, _blend, _rasterizer, depth);
             if (_pipelines.TryGetValue(key, out int _jsHandle_pipeline)) return _jsHandle_pipeline;
 
             // Enabled=false（如 Opaque）：Blend 保持 null，源生成器会忽略该字段，TS 侧不设 blend = 直接覆盖。
             WebGpuBlendState? blendState = null;
-            if (blend.Enabled)
+            if (_blend.Enabled)
             {
                 blendState = new WebGpuBlendState
                 {
                     Color = new WebGpuBlendComponent
                     {
-                        SrcFactor = BlendModeName(blend.SourceColorBlendFactor),
-                        DstFactor = BlendModeName(blend.DestinationColorBlendFactor),
-                        Operation = BlendOpName(blend.ColorBlendOperation),
+                        SrcFactor = BlendModeName(_blend.SourceColorBlendFactor),
+                        DstFactor = BlendModeName(_blend.DestinationColorBlendFactor),
+                        Operation = BlendOpName(_blend.ColorBlendOperation),
                     },
                     Alpha = new WebGpuBlendComponent
                     {
-                        SrcFactor = BlendModeName(blend.SourceAlphaBlendFactor),
-                        DstFactor = BlendModeName(blend.DestinationAlphaBlendFactor),
-                        Operation = BlendOpName(blend.AlphaBlendOperation),
+                        SrcFactor = BlendModeName(_blend.SourceAlphaBlendFactor),
+                        DstFactor = BlendModeName(_blend.DestinationAlphaBlendFactor),
+                        Operation = BlendOpName(_blend.AlphaBlendOperation),
                     },
                 };
             }
 
-            StencilState stencil = depthStencil.Stencil;
+            StencilState stencil = _depthStencil.Stencil;
             WebGpuStencilState? stencilFront = null;
             WebGpuStencilState? stencilBack = null;
             if (stencil.Enabled)
@@ -301,7 +301,7 @@ namespace KFramework.MonoGame
                 Primitive = new WebGpuPrimitiveState
                 {
                     Topology = "triangle-list",
-                    CullMode = CullModeName(rasterizer.CullMode),
+                    CullMode = CullModeName(_rasterizer.CullMode),
                     FrontFace = "ccw",
                 },
                 ColorFormat = _targetFormat,

@@ -29,11 +29,6 @@ namespace KFramework.MonoGame
 
         private bool _frameActive;
 
-        internal BlendState Blend => _blend;
-        internal DepthStencilState DepthStencil => _depthStencil;
-        internal RasterizerState Rasterizer => _rasterizer;
-        internal SamplerState Sampler => _sampler;
-
         public string Name => "WebGPU";
 
         /// <summary>WebGPU 的附件与纹理原点都在左上，与屏幕一致，离屏渲染<b>不需要</b>额外翻转（详见接口注释）。</summary>

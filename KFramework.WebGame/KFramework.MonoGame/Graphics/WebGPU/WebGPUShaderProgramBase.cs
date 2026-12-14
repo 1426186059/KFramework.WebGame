@@ -91,7 +91,7 @@ namespace KFramework.MonoGame
             }
             int _jsHandle_texture = boundTexture._jsHandle_texture;
 
-            int _jsHandle_pipeline = Backend.GetOrCreatePipeline(Backend.Blend, Backend.DepthStencil, Backend.Rasterizer, _jsHandle_shaderModule);
+            int _jsHandle_pipeline = Backend.GetOrCreatePipeline(_jsHandle_shaderModule);
             // 逐贴图 ImportSetting.Sampler 优先，为空沿用 SpriteBatch.Begin 的全局采样器。
             SamplerState effectiveSampler = Backend.ResolveSampler(boundTexture);
             int _jsHandle_sampler = Backend.GetOrCreateSampler(effectiveSampler);
