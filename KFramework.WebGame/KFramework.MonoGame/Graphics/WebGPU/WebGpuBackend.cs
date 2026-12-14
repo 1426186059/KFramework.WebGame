@@ -74,9 +74,10 @@ namespace KFramework.MonoGame
         private int _jsHandle_indexBuffer;
         private int _jsHandle_uniformBuffer;
 
-        // —— 3D 网格绘制路径（与 2D 精灵批次隔离，自带 MVP 顶点着色器 + 深度缓冲）——
+        // —— 3D 网格绘制路径（与 2D 精灵批次隔离：独立 shader module + 索引缓冲 + 深度状态）——
+        private WebGPU_ShaderProgram_3D _mesh3D = null!;
         private int _jsHandle_meshIndexBuffer;
-        private const int MeshIndexCapacity = 128 * 1024;
+        internal const int MeshIndexCapacity = 128 * 1024;
 
         private BlendState _blend = null!;
         private SamplerState _sampler = SamplerState.Point;
@@ -102,6 +103,7 @@ namespace KFramework.MonoGame
         internal int UniformSlot => _uniformSlot;
         internal int VertexBufferHandle => _jsHandle_vertexBuffer;
         internal int IndexBufferHandle => _jsHandle_indexBuffer;
+        internal int MeshIndexBufferHandle => _jsHandle_meshIndexBuffer;
         internal int VertexBump { get => _vertexBump; set => _vertexBump = value; }
 
         public string Name => "WebGPU";
@@ -140,6 +142,8 @@ namespace KFramework.MonoGame
 
             // 默认精灵程序在构造时编译 WGSL、持有 shader module；建管线时复用它的句柄。
             _default2D = new WebGPU_ShaderProgram_2D_Default(this);
+            // 3D 网格程序自带独立的 WGSL 与 shader module，管线缓存按键中的 module 区分。
+            _mesh3D = new WebGPU_ShaderProgram_3D(this);
 
             _jsHandle_indexBuffer = JSBind_WebGPU.CreateBuffer(
                 MaxSpritesPerFrame * IndicesPerSprite * sizeof(ushort),
@@ -290,52 +294,11 @@ namespace KFramework.MonoGame
             => _default2D.DrawUserIndexedPrimitives(vertices, start, end);
 
         /// <summary>
-        /// 硬件深度缓冲下的 3D 网格绘制（WebGPU）：复用现有精灵管线的顶点布局（position/color/uv）
-        /// 与深度状态，把 MVP 当作 uTransform 喂入，即可让 WGSL 的 <c>uTransform.proj * input.position</c>
-        /// 完成 3D 投影。本引擎投影按 OpenGL 约定产出 NDC z ∈ [-1,1]，WebGPU 需 z ∈ [0,1]，故在 MVP 后乘 z 修正矩阵。
-        /// 与 2D 精灵批次完全隔离（独立索引缓冲 + 独立顶点区间）。
+        /// 硬件深度缓冲下的 3D 网格绘制：实现在独立的 <see cref="WebGPU_ShaderProgram_3D"/> 中（自带 WGSL 与 shader module），
+        /// 这里只做接口转发，与 WebGL 侧的 <c>_mesh3D.DrawPrimitives3D</c> 分工一致。
         /// </summary>
         public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
-        {
-            if (vertices == null || vertices.Length == 0 || indices == null || indices.Length == 0) return;
-            if (indices.Length > MeshIndexCapacity)
-                throw new InvalidOperationException($"[webgpu] 3D 索引超出容量（上限 {MeshIndexCapacity}）。");
-
-            EnsureFrameActive();
-            if (texture is null || !_textures.TryGetValue(texture, out int _jsHandle_texture)) return;
-
-            // NDC z 修正：把 clip.z 映射成 0.5*z + 0.5*w（行主序：第 3 行 M33=0.5 / M34=0.5）。
-            // 本引擎投影按 OpenGL 约定产出 NDC z ∈ [-1,1]，而 WebGPU 需要 NDC z ∈ [0,1]，故作此修正。
-            Matrix4x4 zFix = new Matrix4x4
-            {
-                M11 = 1f, M22 = 1f, M33 = 0.5f, M34 = 0.5f, M44 = 1f
-            };
-            Matrix4x4 mvpGpu = mvp * zFix;
-
-            int slot = _nextUniformSlot++;
-            if (slot * UniformSlotStride + WebGPU_ShaderProgram_2D_Default.TransformSizeInBytes > UniformSlotCount * UniformSlotStride)
-                throw new InvalidOperationException("[webgpu] 3D 绘制的 uniform 槽位超出容量。");
-
-            JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, slot * UniformSlotStride, mvpGpu.GetSpan());
-
-            int vRun = vertices.Length;
-            if (_vertexBump + vRun > MaxSpritesPerFrame * VerticesPerSprite)
-                throw new InvalidOperationException($"[webgpu] 单帧顶点超出容量（上限 {MaxSpritesPerFrame * VerticesPerSprite} 个）。");
-            int baseVertex = _vertexBump;
-            JSBind_WebGPU.WriteBuffer(_jsHandle_vertexBuffer, baseVertex * VertexSizeInBytes, MemoryMarshal.AsBytes(vertices.AsSpan()));
-            _vertexBump += vRun;
-
-            JSBind_WebGPU.WriteBuffer(_jsHandle_meshIndexBuffer, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
-
-            int _jsHandle_pipeline = GetOrCreatePipeline(_blend, DepthStencilState.Default);
-            int _jsHandle_sampler = GetOrCreateSampler(_sampler);
-            int _jsHandle_bindGroup = GetOrCreateBindGroup(_jsHandle_pipeline, _jsHandle_texture, _jsHandle_sampler, slot);
-            JSBind_WebGPU.SetPipeline(_jsHandle_pipeline);
-            JSBind_WebGPU.SetVertexBuffer(0, _jsHandle_vertexBuffer);
-            JSBind_WebGPU.SetIndexBuffer(_jsHandle_meshIndexBuffer, "uint16");
-            JSBind_WebGPU.SetBindGroup(0, _jsHandle_bindGroup);
-            JSBind_WebGPU.DrawIndexed(indices.Length, 1, 0, baseVertex);
-        }
+            => _mesh3D.DrawPrimitives3D(vertices, indices, mvp, texture);
 
         internal void EnsureFrameActive()
         {
@@ -355,7 +318,7 @@ namespace KFramework.MonoGame
         // 资源：管线 / 采样器 / 绑定组（管线缓存键见 WebGpuBackend.Pipeline.cs）
         // ================================================================
 
-        internal int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil)
+        internal int GetOrCreatePipeline(BlendState blend, DepthStencilState depthStencil, int shaderModule)
         {
             // 模板尚未接入 WebGPU 后端：需要把 RT 深度格式换成 depth24plus-stencil8，
             // 并在 beginRenderPass 里补上 stencilAttachment / stencilClearValue。与其静默失效，宁可报错。
@@ -369,7 +332,7 @@ namespace KFramework.MonoGame
             // WebGPU 的管线必须与通道附件严格匹配，故颜色格式 / 采样数 / 是否有深度附件都得进键，
             // 否则切换到不同目标时会因管线与附件不匹配而报错。
             // 混合运算（BlendOp）与深度状态同样是烘焙进管线的，也必须进键。
-            var key = new WebGPUPipelineKey(_targetFormat, _targetSampleCount, _jsHandle_depthTarget != 0, blend, depth);
+            var key = new WebGPUPipelineKey(shaderModule, _targetFormat, _targetSampleCount, _jsHandle_depthTarget != 0, blend, depth);
             if (_pipelines.TryGetValue(key, out int _jsHandle_pipeline)) return _jsHandle_pipeline;
 
             // Enabled=false（如 Opaque）：Blend 保持 null，源生成器会忽略该字段，TS 侧不设 blend = 直接覆盖。
@@ -395,8 +358,8 @@ namespace KFramework.MonoGame
 
             var descriptor = new WebGpuPipelineDescriptor
             {
-                VertexShader = _default2D.ShaderModuleHandle,
-                FragmentShader = _default2D.ShaderModuleHandle,
+                VertexShader = shaderModule,
+                FragmentShader = shaderModule,
                 Vertex = new WebGpuVertexState
                 {
                     EntryPoint = "vs_main",
@@ -574,9 +537,10 @@ namespace KFramework.MonoGame
         /// 这里只在矩阵真的变化时才占新槽 —— 于是槽位消耗从"批次数"降为"投影变化次数"。
         /// </para>
         /// </summary>
-        internal void AllocateTransform(in Matrix4x4 matrix)
+        /// <summary>分配（或复用）一个 uniform 槽位并写入矩阵，返回槽号供建绑定组用。</summary>
+        internal int AllocateTransform(in Matrix4x4 matrix)
         {
-            if (_hasTransform && SameTransform(matrix, _lastTransform)) return;
+            if (_hasTransform && SameTransform(matrix, _lastTransform)) return _uniformSlot;
 
             if (_nextUniformSlot >= UniformSlotCount)
                 throw new InvalidOperationException(
@@ -586,6 +550,7 @@ namespace KFramework.MonoGame
             _lastTransform = matrix;
             _hasTransform = true;
             JSBind_WebGPU.WriteBuffer(_jsHandle_uniformBuffer, _uniformSlot * UniformSlotStride, Unsafe.AsRef(in matrix).GetSpan());
+            return _uniformSlot;
         }
 
         /// <summary>逐元素判等（Matrix4x4 未定义 == 运算符，且 Equals 走装箱，不适合每帧数百次的比较）。</summary>
@@ -789,8 +754,10 @@ namespace KFramework.MonoGame
             _textures.Clear();
 
             if (_default2D != null) JSBind_WebGPU.DestroyShaderModule(_default2D.ShaderModuleHandle);
+            if (_mesh3D != null) JSBind_WebGPU.DestroyShaderModule(_mesh3D.ShaderModuleHandle);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_vertexBuffer);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_indexBuffer);
+            JSBind_WebGPU.DestroyBuffer(_jsHandle_meshIndexBuffer);
             JSBind_WebGPU.DestroyBuffer(_jsHandle_uniformBuffer);
         }
 

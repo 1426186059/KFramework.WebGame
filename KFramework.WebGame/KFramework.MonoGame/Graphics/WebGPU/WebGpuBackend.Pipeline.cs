@@ -15,6 +15,8 @@ namespace KFramework.MonoGame
         /// </summary>
         private readonly struct WebGPUPipelineKey : IEquatable<WebGPUPipelineKey>
         {
+            // 2D 精灵与 3D 网格各有独立 shader module，管线描述把它们烘焙进去，故必须进键，否则会互相串用。
+            internal readonly int ShaderModule;
             internal readonly string ColorFormat;
             internal readonly int SampleCount;
             internal readonly bool HasDepthAttachment;
@@ -28,9 +30,10 @@ namespace KFramework.MonoGame
             internal readonly bool DepthWrite;
             internal readonly CompareFunction DepthCompare;
 
-            internal WebGPUPipelineKey(string colorFormat, int sampleCount, bool hasDepthAttachment,
+            internal WebGPUPipelineKey(int shaderModule, string colorFormat, int sampleCount, bool hasDepthAttachment,
                                        BlendState blend, DepthState depth)
             {
+                ShaderModule = shaderModule;
                 ColorFormat = colorFormat;
                 SampleCount = sampleCount;
                 HasDepthAttachment = hasDepthAttachment;
@@ -46,7 +49,8 @@ namespace KFramework.MonoGame
             }
 
             public bool Equals(WebGPUPipelineKey other)
-                => SampleCount == other.SampleCount
+                => ShaderModule == other.ShaderModule
+                && SampleCount == other.SampleCount
                 && HasDepthAttachment == other.HasDepthAttachment
                 && BlendEnabled == other.BlendEnabled
                 && SrcColorFactor == other.SrcColorFactor
@@ -66,6 +70,7 @@ namespace KFramework.MonoGame
                 unchecked
                 {
                     int hash = ColorFormat is null ? 0 : StringComparer.Ordinal.GetHashCode(ColorFormat);
+                    hash = hash * 397 ^ ShaderModule;
                     hash = hash * 397 ^ SampleCount;
                     hash = hash * 397 ^ (HasDepthAttachment ? 1 : 0);
                     hash = hash * 397 ^ (BlendEnabled ? 1 : 0);

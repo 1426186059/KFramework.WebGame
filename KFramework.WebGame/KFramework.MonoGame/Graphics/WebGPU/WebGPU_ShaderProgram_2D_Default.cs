@@ -131,7 +131,7 @@ namespace KFramework.MonoGame
                 return;
             }
 
-            int pipeline = Backend.GetOrCreatePipeline(Backend.Blend, Backend.DepthStencil);
+            int pipeline = Backend.GetOrCreatePipeline(Backend.Blend, Backend.DepthStencil, ShaderModuleHandle);
             // 逐贴图 ImportSetting.Sampler 优先，为空沿用 SpriteBatch.Begin 的全局采样器。
             SamplerState effectiveSampler = boundTexture.ImportSetting.ResolveSampler(Backend.Sampler);
             int sampler = Backend.GetOrCreateSampler(effectiveSampler);
