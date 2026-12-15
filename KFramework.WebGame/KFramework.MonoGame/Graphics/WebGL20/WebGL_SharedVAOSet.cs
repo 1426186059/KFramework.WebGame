@@ -17,8 +17,8 @@ namespace KFramework.MonoGame
     {
         private static WebGL_VAO_2D? _shared2D;
         private static WebGL_VAO_3D? _shared3D;
-        private static WebGL_VAO_Urp? _sharedUrp;
-        private static WebGL_VAO_GpuInstance? _sharedGpuInstance;
+        private static WebGL_VAO_2D_URP? _sharedUrp;
+        private static WebGL_VAO_2D_GpuInstance? _sharedGpuInstance;
 
         /// <summary>取共享的 2D 精灵 VAO（默认 / 完整 2D 程序复用）。</summary>
         internal static WebGL_VAO_2D Get2D() => _shared2D ??= new WebGL_VAO_2D();
@@ -27,12 +27,12 @@ namespace KFramework.MonoGame
         internal static WebGL_VAO_3D Get3D() => _shared3D ??= new WebGL_VAO_3D();
 
         /// <summary>取共享的 URP 单位四边形 VAO（所有 URP 程序复用）。</summary>
-        internal static WebGL_VAO_Urp GetUrp() => _sharedUrp ??= new WebGL_VAO_Urp();
+        internal static WebGL_VAO_2D_URP GetUrp() => _sharedUrp ??= new WebGL_VAO_2D_URP();
 
         /// <summary>取共享的 GPU 实例 VAO（所有实例化程序复用），并保证放得下 capacity 条实例。</summary>
-        internal static WebGL_VAO_GpuInstance GetGpuInstance(int capacity)
+        internal static WebGL_VAO_2D_GpuInstance GetGpuInstance(int capacity)
         {
-            WebGL_VAO_GpuInstance vao = _sharedGpuInstance ??= new WebGL_VAO_GpuInstance(capacity);
+            WebGL_VAO_2D_GpuInstance vao = _sharedGpuInstance ??= new WebGL_VAO_2D_GpuInstance(capacity);
             vao.EnsureCapacity(capacity);
             return vao;
         }

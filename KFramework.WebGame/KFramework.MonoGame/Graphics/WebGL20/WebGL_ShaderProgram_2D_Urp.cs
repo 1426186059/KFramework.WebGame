@@ -104,7 +104,7 @@ void main()
 
         private readonly int _jsHandle_projectionLocation;
         private readonly int _jsHandle_textureLocation;
-        private readonly WebGL_VAO_Urp _vao;
+        private readonly WebGL_VAO_2D_URP _vao;
 
         /// <summary>每条逐物体记录的实际占位（96 向上取整到 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>）。</summary>
         private readonly int _stride;

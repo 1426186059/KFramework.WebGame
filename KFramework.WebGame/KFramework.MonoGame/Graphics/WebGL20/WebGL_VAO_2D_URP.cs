@@ -6,14 +6,14 @@ namespace KFramework.MonoGame
     /// URP（SRP-Batcher）VAO：单位四边形逐顶点属性 location 0=aQuadPos / 1=aQuadUv，步长 16。
     /// 逐物体/逐材质数据走 UBO，不属于 VAO。
     /// </summary>
-    internal sealed class WebGL_VAO_Urp : WebGL_VAO_Base
+    internal sealed class WebGL_VAO_2D_URP : WebGL_VAO_Base
     {
         private bool isDisposed;
         private int _jsHandle_vertexArray;
         private int _jsHandle_vertexBuffer;
         private int _jsHandle_indexBuffer;
 
-        internal WebGL_VAO_Urp()
+        internal WebGL_VAO_2D_URP()
         {
             CreateVAOLayout();
         }

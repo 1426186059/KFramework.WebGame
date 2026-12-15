@@ -70,7 +70,7 @@ void main()
 
         private readonly int _jsHandle_projectionLocation;
         private readonly int _jsHandle_textureLocation;
-        private readonly WebGL_VAO_GpuInstance _vao;
+        private readonly WebGL_VAO_2D_GpuInstance _vao;
 
         public override int Capacity { get; protected set; }
 

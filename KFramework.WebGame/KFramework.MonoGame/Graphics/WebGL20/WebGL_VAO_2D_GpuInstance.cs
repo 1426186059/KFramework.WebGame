@@ -10,7 +10,7 @@ namespace KFramework.MonoGame
     /// 生命周期也归 WebGL_SharedVAOSet，单个程序不得释放。
     /// </para>
     /// </summary>
-    internal sealed class WebGL_VAO_GpuInstance : WebGL_VAO_Base
+    internal sealed class WebGL_VAO_2D_GpuInstance : WebGL_VAO_Base
     {
         private bool isDisposed;
         private int _jsHandle_vertexArray;
@@ -21,7 +21,7 @@ namespace KFramework.MonoGame
         internal int Capacity { get; private set; }
         internal int InstanceBufferHandle => _jsHandle_instanceBuffer;
 
-        internal WebGL_VAO_GpuInstance(int capacity)
+        internal WebGL_VAO_2D_GpuInstance(int capacity)
         {
             Capacity = Math.Max(capacity, 1);
             CreateVAOLayout();
