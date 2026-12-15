@@ -237,10 +237,21 @@ namespace KFramework.MonoGame
             // 否则切换到不同目标时会因管线与附件不匹配而报错。
             // 混合运算（BlendOp）、深度状态与剔除模式同样是烘焙进管线的，也必须进键。
             // 这些字段都是 GraphicsDevice.ApplyMaterial 从当前 Material 下发的状态快照。
-            var key = new WebGPUPipelineKey(_jsHandle_shaderModule, _targetFormat, _targetSampleCount,
-                                            _jsHandle_depthTarget != 0, _targetDepthStencilFormat,
-                                            _depthStencil.Stencil, _blend, _rasterizer, depth);
-            if (_pipelines.TryGetValue(key, out int _jsHandle_pipeline)) return _jsHandle_pipeline;
+            var key = new WebGPUPipelineKey(
+                _jsHandle_shaderModule,
+                _targetFormat,
+                _targetSampleCount,
+                 _jsHandle_depthTarget != 0, 
+                 _targetDepthStencilFormat,
+                 _depthStencil.Stencil, 
+                 _blend, 
+                 _rasterizer, 
+                 depth);
+
+            if (_pipelines.TryGetValue(key, out int _jsHandle_pipeline))
+            {
+                return _jsHandle_pipeline;
+            }
 
             // Enabled=false（如 Opaque）：Blend 保持 null，源生成器会忽略该字段，TS 侧不设 blend = 直接覆盖。
             WebGpuBlendState? blendState = null;
