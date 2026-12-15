@@ -47,8 +47,11 @@ namespace KFramework.MonoGame
         public int Capacity => _impl is null ? 0 : _device.Backend.GetProgramCapacity(_impl);
         public int InstanceCount => _entries.Count;
         
-        public void Begin(Material material, SpriteSortMode sortMode = SpriteSortMode.Deferred,
-                          Matrix4x4? transformMatrix = null, Matrix4x4? projection = null)
+        public void Begin(
+            Material material, 
+            SpriteSortMode sortMode = SpriteSortMode.Deferred,
+            Matrix4x4? transformMatrix = null, 
+            Matrix4x4? projection = null)
         {
             if (_begun)
             {
