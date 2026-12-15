@@ -65,7 +65,7 @@ namespace KFramework.MonoGame
         protected virtual int UniformBufferSize => WebGpuBackend.FrameUniformSizeInBytes;
 
         /// <summary>
-        /// 把一段精灵顶点上传并发起索引绘制（照 WebGL 侧 <see cref="WebGL_ShaderProgram_2D_Default.DrawUserIndexedPrimitives"/> 的分工）；
+        /// 把一段精灵顶点上传并发起索引绘制（照 WebGL 侧 <see cref="WebGL_ShaderProgram_2D_Default.Draw2D_Default"/> 的分工）；
         /// 默认 2D 与自定义 2D 程序共用（3D 网格程序不走此路径）。
         /// <para>
         /// WebGPU 的 2D 顶点 / 索引缓冲与 uniform 槽由后端统一管理（3D 网格路径也共享同一块顶点缓冲），

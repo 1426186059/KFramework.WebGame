@@ -269,7 +269,7 @@ namespace KFramework.MonoGame
         /// 未下发过 2D 程序时回落到默认 2D 程序。
         /// </summary>
         public void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
-            => (_current2D ?? _default2D).DrawUserIndexedPrimitives(vertices, start, end);
+            => (_current2D ?? _default2D).Draw2D_Default(vertices, start, end);
 
 
         // ============ 纹理资源（原 Texture2D.Web.cs 的平台层） ============

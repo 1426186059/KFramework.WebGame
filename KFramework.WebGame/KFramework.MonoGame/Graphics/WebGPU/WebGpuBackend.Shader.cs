@@ -131,7 +131,7 @@ namespace KFramework.MonoGame
 
         /// <summary>
         /// 硬件深度缓冲下的 3D 网格绘制：实现在独立的 <see cref="WebGPU_ShaderProgram_3D"/> 中（自带 WGSL 与 shader module），
-        /// 这里只做接口转发，与 WebGL 侧的 <c>_mesh3D.DrawPrimitives3D</c> 分工一致。
+        /// 这里只做接口转发，与 WebGL 侧的 <c>_mesh3D.Draw3D_Default</c> 分工一致。
         /// </summary>
         public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
             => _mesh3D.DrawPrimitives3D(vertices, indices, mvp, texture);

@@ -127,7 +127,7 @@ void main()
                    "URP 着色器")
         {
             Capacity = InitialCapacity;
-            _vao = WebGL_SharedVAOSet.GetUrp();
+            _vao = WebGL_SharedVAOSet.Get2DURP();
 
             _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
             _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
@@ -163,7 +163,7 @@ void main()
                           $"offsetAlignment={alignment} → 每条记录占位 {_stride} 字节（数据 {UrpDrawData.SizeInBytes} 字节）| capacity={Capacity}");
         }
 
-        public override int DrawSegment(
+        public override int Draw2D_URP(
             in Matrix4x4 projection, 
             Span<UrpDrawData> draws, 
             int count,

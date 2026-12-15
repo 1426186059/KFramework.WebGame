@@ -75,7 +75,7 @@ namespace KFramework.MonoGame
         {
             WebGLShaderProgramBase glProgram = AsWebGL(program);
             glProgram.Apply(projection, material, block);
-            // 只有走 2D 精灵顶点布局的程序才接管 DrawUserIndexedPrimitives；3D / URP / 实例化各有自己的绘制入口。
+            // 只有走 2D 精灵顶点布局的程序才接管 Draw2D_Default；3D / URP / 实例化各有自己的绘制入口。
             _current2D = glProgram is WebGL_ShaderProgram_2D_Default
                               or WebGL_ShaderProgram_2D_Custom
                               or WebGL_ShaderProgram_2D_Full
@@ -93,11 +93,11 @@ namespace KFramework.MonoGame
             => AsWebGL(program).Capacity;
 
         public void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
-            => AsWebGL(program).Draw(transform, instances, count, texture);
+            => AsWebGL(program).Draw2D_GpuInstance(transform, instances, count, texture);
 
         public int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
                                   Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
-            => AsWebGL(program).DrawSegment(projection, draws, count, texture, materialColor, uploadMaterial);
+            => AsWebGL(program).Draw2D_URP(projection, draws, count, texture, materialColor, uploadMaterial);
 
         /// <summary>WebGL2 支持 SRP-Batcher 式的 UBO 绘制（uniform buffer + bindBufferRange）。</summary>
         public bool SupportsUrpBatching
@@ -125,6 +125,6 @@ namespace KFramework.MonoGame
 
         /// <summary>3D 网格绘制转发给 3D Shader：绘制实现与自有缓冲都在 Shader 内部。</summary>
         public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
-            => _mesh3D.DrawPrimitives3D(vertices, indices, mvp, texture);
+            => _mesh3D.Draw3D_Default(vertices, indices, mvp, texture);
     }
 }

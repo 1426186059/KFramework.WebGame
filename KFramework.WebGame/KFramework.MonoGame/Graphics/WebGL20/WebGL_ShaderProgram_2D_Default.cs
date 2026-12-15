@@ -4,7 +4,7 @@ namespace KFramework.MonoGame
     /// WebGL 2D 的默认着色器程序（GLSL ES 3.00）：SpriteBatch 未指定自定义 Effect 时用它。
     /// 顶点为 位置(float4)+颜色+UV，片元做一次纹理采样与颜色相乘。
     /// <para>
-    /// 通过 <see cref="WebGL_SharedVAOSet"/> 共享 <see cref="WebGL_VAO_2D"/>（VAO + VBO + IBO）：绘制走 <c>DrawUserIndexedPrimitives</c> 时由它绑定。
+    /// 通过 <see cref="WebGL_SharedVAOSet"/> 共享 <see cref="WebGL_VAO_2D"/>（VAO + VBO + IBO）：绘制走 <c>Draw2D_Default</c> 时由它绑定。
     /// Custom / Full 顶点布局与本程序相同，复用同一份共享 VAO 的属性状态。
     /// </para>
     /// </summary>
@@ -71,7 +71,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 把一段精灵顶点上传到本程序的 VBO 并发起索引绘制（照 MonoGame 的 DrawUserIndexedPrimitives）。
+        /// 把一段精灵顶点上传到本程序的 VBO 并发起索引绘制（照 MonoGame 的 DrawUserIndexedPrimitives，本引擎方法名为 Draw2D_Default）。
         /// 索引来自 CreateVAOLayout 里建好的静态 ELEMENT_ARRAY_BUFFER（已绑进本 VAO）。
         /// <para>
         /// 索引缓冲存的是 [0, MaxBatchSize*4) 的绝对下标：第 i 个四边形占 6 个索引，起始字节 i*6*2。
@@ -80,7 +80,7 @@ namespace KFramework.MonoGame
         /// 多纹理切批后后面的 run 不会串到前一批的几何。
         /// </para>
         /// </summary>
-        internal override void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
+        internal override void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
         {
             _vao.DrawRange(vertices, start, end);
         }

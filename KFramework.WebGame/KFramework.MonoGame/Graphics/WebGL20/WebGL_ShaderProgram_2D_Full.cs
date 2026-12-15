@@ -75,7 +75,7 @@ namespace KFramework.MonoGame
 
         /// <summary>
         /// 画一段精灵顶点：上传 [start, end) 到自己的 VBO，用自己的 VAO 与索引绘制。
-        /// 索引缓冲存 MaxBatchSize 个四边形的绝对下标，与 WebGL_ShaderProgram_2D_Default.DrawUserIndexedPrimitives 同法。
+        /// 索引缓冲存 MaxBatchSize 个四边形的绝对下标，与 WebGL_ShaderProgram_2D_Default.Draw2D_Default 同法。
         /// </summary>
         internal void DrawBatch(in Matrix4x4 projection, VertexPositionColorTexture[] vertices,
                                 int start, int end, Texture2D texture)
@@ -122,6 +122,14 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
 
+            _vao.DrawRange(vertices, start, end);
+        }
+
+        /// <summary>
+        /// 用本程序的共享 2D VAO 回放精灵顶点。投影 / 主贴图已由 ApplyProgram / ApplyMainTexture 下发。
+        /// </summary>
+        internal override void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
+        {
             _vao.DrawRange(vertices, start, end);
         }
 

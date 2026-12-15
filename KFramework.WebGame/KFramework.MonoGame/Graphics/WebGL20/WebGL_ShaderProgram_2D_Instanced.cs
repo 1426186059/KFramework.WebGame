@@ -79,14 +79,14 @@ void main()
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "实例化着色器")
         {
-            _vao = WebGL_SharedVAOSet.GetGpuInstance(capacity > 0 ? capacity : 256);
+            _vao = WebGL_SharedVAOSet.Get2DGpuInstance(capacity > 0 ? capacity : 256);
             Capacity = _vao.Capacity;
 
             _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
             _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
         }
 
-        public override void Draw(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+        public override void Draw2D_GpuInstance(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
         {
             if (count <= 0) return;
 

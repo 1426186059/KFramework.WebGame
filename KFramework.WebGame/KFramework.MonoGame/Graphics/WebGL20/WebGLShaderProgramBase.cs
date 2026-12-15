@@ -7,7 +7,7 @@ namespace KFramework.MonoGame
     /// 提供 <see cref="IShaderProgram"/> 标记之外所有 WebGL 程序共用的操作。
     /// <para>
     /// 默认程序 / 自定义程序只重写 <see cref="IsAnimated"/>；实例化 / URP 程序重写
-    /// <see cref="Capacity"/> / <see cref="Draw"/> / <see cref="DrawSegment"/>；其余走基类默认实现。
+    /// <see cref="Capacity"/> / <see cref="Draw2D_GpuInstance"/> / <see cref="Draw2D_URP"/>；其余走基类默认实现。
     /// </para>
     /// </summary>
     public abstract partial class WebGLShaderProgramBase : IShaderProgram, IDisposable
@@ -46,30 +46,33 @@ namespace KFramework.MonoGame
             Properties.ApplyMainTexture(texture, MaterialSampler);
         }
 
-        /// <summary>
-        /// 2D 精灵批次的顶点回放：由当前激活的程序驱动（见 <see cref="WebGl20Backend"/> 的 _current2D）。
-        /// 默认走共享 2D VAO 的 DrawRange；Default 用自己的 VAO 字段重写，Custom / Full 沿用本默认实现
-        /// —— 三者顶点布局相同，共用同一份共享 VAO。
-        /// </summary>
-        internal virtual void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
-        {
-            WebGL_SharedVAOSet.Get2D().DrawRange(vertices, start, end);
-        }
-
         /// <summary>默认程序/自定义程序没有容量概念；实例化/URP 程序重写（可带 set）。</summary>
         public virtual int Capacity { get; protected set; }
 
+
+        internal virtual void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
+        {
+            throw new NotSupportedException("当前 WebGL 着色器程序不支持 2D 精灵批次绘制。");
+        }
+
         /// <summary>GPU 实例化程序重写；其它程序不支持。</summary>
-        public virtual void Draw(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+        public virtual void Draw2D_GpuInstance(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 GPU 实例化绘制。");
         }
 
         /// <summary>URP 程序重写；其它程序不支持。</summary>
-        public virtual int DrawSegment(in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
+        public virtual int Draw2D_URP(in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
                                        Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 URP 批量绘制。");
+        }
+
+        /// <summary>3D 网格程序重写；其它程序不支持。</summary>
+        internal virtual void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices,
+                                              Matrix4x4 mvp, Texture2D texture)
+        {
+            throw new NotSupportedException("当前 WebGL 着色器程序不支持 3D 网格绘制。");
         }
     }
 }
