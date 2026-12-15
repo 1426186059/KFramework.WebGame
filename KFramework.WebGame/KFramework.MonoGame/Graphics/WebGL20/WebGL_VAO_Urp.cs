@@ -34,7 +34,7 @@ namespace KFramework.MonoGame
             BindAttribute(0, 2, JSBind_WEBGL20.FLOAT, false, 16, 0, 0);
             BindAttribute(1, 2, JSBind_WEBGL20.FLOAT, false, 16, 8, 0);
 
-            Unbind();
+            UnBind();
         }
 
         public void Bind()
@@ -42,7 +42,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
         }
 
-        public void Unbind()
+        public void UnBind()
         {
             JSBind_WEBGL20.BindVertexArray(0);
         }

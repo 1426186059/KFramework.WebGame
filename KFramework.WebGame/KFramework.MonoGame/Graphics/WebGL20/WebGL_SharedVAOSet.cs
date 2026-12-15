@@ -37,6 +37,26 @@ namespace KFramework.MonoGame
             return vao;
         }
 
+        private static WebGL_VAO_Base? Current;
+
+        public static void Bind(WebGL_VAO_Base vao)
+        {
+            if (Current != vao)
+            {
+                Current = vao;
+                Current.Bind();
+            }
+        }
+
+        public static void UnBind(WebGL_VAO_Base vao)
+        {
+            if (Current != null)
+            {
+                Current.UnBind();
+                Current = null;
+            }
+        }
+
         /// <summary>释放全部共享 VAO 并清空引用，以便下次取用时重建。</summary>
         internal static void Dispose()
         {
@@ -48,6 +68,7 @@ namespace KFramework.MonoGame
             _shared3D = null;
             _sharedUrp = null;
             _sharedGpuInstance = null;
+            Current = null;
         }
     }
 }

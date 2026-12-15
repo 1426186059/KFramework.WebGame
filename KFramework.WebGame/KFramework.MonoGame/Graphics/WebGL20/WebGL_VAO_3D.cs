@@ -44,7 +44,7 @@ namespace KFramework.MonoGame
             BindAttribute(1, 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16, 0);
             BindAttribute(2, 2, JSBind_WEBGL20.FLOAT, false, stride, 20, 0);
 
-            Unbind();
+            UnBind();
         }
 
         public void Bind()
@@ -52,7 +52,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
         }
 
-        public void Unbind()
+        public void UnBind()
         {
             JSBind_WEBGL20.BindVertexArray(0);
         }
@@ -60,7 +60,7 @@ namespace KFramework.MonoGame
         /// <summary>上传顶点与索引并发起一次索引绘制。</summary>
         internal void DrawMesh(VertexPositionColorTexture[] vertices, ushort[] indices)
         {
-            Bind();
+            WebGL_SharedVAOSet.Bind(this);
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);
             JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0,
                 MemoryMarshal.AsBytes(vertices.AsSpan()));

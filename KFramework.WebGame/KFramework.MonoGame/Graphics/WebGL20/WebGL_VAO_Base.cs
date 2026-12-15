@@ -13,6 +13,6 @@ namespace KFramework.MonoGame
         void Bind();
 
         /// <summary>解绑 VAO（绑回默认 VAO 0）。</summary>
-        void Unbind();
+        void UnBind();
     }
 }

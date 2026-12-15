@@ -104,7 +104,7 @@ void main()
             // 所以同一个 draw 里每个实例都能取纹理的不同子区域、各有自己的变换。
             _vao.EnsureCapacity(count);
             Capacity = _vao.Capacity;
-            _vao.Bind();
+            WebGL_SharedVAOSet.Bind(_vao);
             _vao.BindInstanceBuffer();
             JSBind_WEBGL20.BufferSubData(
                 JSBind_WEBGL20.ARRAY_BUFFER, 0,

@@ -190,7 +190,7 @@ void main()
             }
             UploadPerDraw(draws, count);
 
-            _vao.Bind();
+            WebGL_SharedVAOSet.Bind(_vao);
 
             for (int i = 0; i < count; i++)
             {

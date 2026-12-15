@@ -56,7 +56,7 @@ namespace KFramework.MonoGame
             BindAttribute(7, 4, JSBind_WEBGL20.FLOAT, false, stride,
                 Marshal.OffsetOf<GpuInstance>(nameof(GpuInstance.UvRect)).ToInt32(), 1);
 
-            Unbind();
+            UnBind();
         }
 
         public void Bind()
@@ -64,7 +64,7 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
         }
 
-        public void Unbind()
+        public void UnBind()
         {
             JSBind_WEBGL20.BindVertexArray(0);
         }
