@@ -9,15 +9,15 @@ namespace KFramework.MonoGame
     /// <para>顶点布局与 <see cref="VertexPositionColorTexture"/> 严格一致：
     /// position(vec4)@0 / color(unorm8x4)@16 / uv(vec2)@20，步长 28。</para>
     /// <para>片元 = 纹理 × 逐顶点颜色。当纹理用 1×1 白图时，结果即为逐顶点 Lambert 色。</para>
-    /// <para>与 <see cref="WebGL_ShaderProgram_2D_Full"/> 一样自带 VAO + VBO + IBO，不复用共享精灵 VAO。</para>
+    /// <para>通过 <see cref="WebGL_SharedVAOSet"/> 共享独立的 3D VAO + VBO + IBO，不与 2D 精灵 VAO 混用。</para>
     /// </summary>
     internal sealed class WebGL_ShaderProgram_3D : WebGLShaderProgramBase
     {
         private const string VertexSource = """
             #version 300 es
-            in vec4 aPosition;
-            in vec4 aColor;
-            in vec2 aTexCoord;
+            layout(location = 0) in vec4 aPosition;
+            layout(location = 1) in vec4 aColor;
+            layout(location = 2) in vec2 aTexCoord;
 
             uniform mat4 uMVP;
 
@@ -45,56 +45,16 @@ namespace KFramework.MonoGame
             }
             """;
 
-        /// <summary>3D 网格顶点 / 索引缓冲容量，上传前校验用。</summary>
-        private const int MeshVertexBufferCapacity = 64 * 1024 * VertexPositionColorTexture.SizeInBytes;
-        private const int MeshIndexBufferCapacity = 128 * 1024 * sizeof(ushort);
-
         private readonly int _jsHandle_mvpLocation;
         private readonly int _jsHandle_textureLocation;
-
-        // 在 CreateVAOLayout() 里赋值（非构造函数体），所以不能 readonly。
-        private int _jsHandle_vertexArray;
-        private int _jsHandle_vertexBuffer;
-        private int _jsHandle_indexBuffer;
+        private readonly WebGL_VAO_3D _vao;
 
         internal WebGL_ShaderProgram_3D()
             : base(VertexSource, FragmentSource, "3D 着色器")
         {
             _jsHandle_mvpLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uMVP");
             _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
-
-            CreateVAOLayout();
-        }
-
-        /// <summary>
-        /// 创建并配置本程序自己的 VAO 布局：动态顶点缓冲 + 动态索引缓冲，以及 aPosition / aColor / aTexCoord 属性。
-        /// <para>
-        /// 顺序约束（与 <see cref="WebGL_ShaderProgram_2D_Full.CreateVAOLayout"/> 相同）：
-        /// 1. 先 CreateVertexArray + BindVertexArray，ELEMENT_ARRAY_BUFFER 与属性配置才会记进自己的 VAO（不是默认 VAO）。
-        /// 2. vertexAttribPointer 必须在 ARRAY_BUFFER 绑定之后，才会捕获到正确的 vertexBuffer。
-        /// </para>
-        /// </summary>
-        protected override void CreateVAOLayout()
-        {
-            _jsHandle_vertexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _jsHandle_indexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
-
-            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
-
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);
-            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ARRAY_BUFFER, MeshVertexBufferCapacity, JSBind_WEBGL20.DYNAMIC_DRAW);
-
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
-            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, MeshIndexBufferCapacity, JSBind_WEBGL20.DYNAMIC_DRAW);
-
-            int stride = VertexPositionColorTexture.SizeInBytes;
-            BindVertexAttribute("aPosition", 4, JSBind_WEBGL20.FLOAT, false, stride, 0);
-            BindVertexAttribute("aColor", 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16);
-            BindVertexAttribute("aTexCoord", 2, JSBind_WEBGL20.FLOAT, false, stride, 20);
-
-            // 收尾：解绑 VAO，避免污染其它绘制。
-            JSBind_WEBGL20.BindVertexArray(0);
+            _vao = WebGL_SharedVAOSet.Get3D();
         }
 
         /// <summary>
@@ -105,10 +65,10 @@ namespace KFramework.MonoGame
         internal void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
         {
             if (vertices == null || vertices.Length == 0 || indices == null || indices.Length == 0) return;
-            if (vertices.Length * VertexPositionColorTexture.SizeInBytes > MeshVertexBufferCapacity)
-                throw new InvalidOperationException($"[webgl20] 3D 顶点超出容量（上限 {MeshVertexBufferCapacity / VertexPositionColorTexture.SizeInBytes} 个）。");
-            if (indices.Length > MeshIndexBufferCapacity / sizeof(ushort))
-                throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {MeshIndexBufferCapacity / sizeof(ushort)} 个）。");
+            if (vertices.Length > _vao.MaxVertexCount)
+                throw new InvalidOperationException($"[webgl20] 3D 顶点超出容量（上限 {_vao.MaxVertexCount} 个）。");
+            if (indices.Length > _vao.MaxIndexCount)
+                throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {_vao.MaxIndexCount} 个）。");
 
             JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
             JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
@@ -118,22 +78,14 @@ namespace KFramework.MonoGame
             if (_jsHandle_textureLocation != 0)
                 JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
 
-            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(vertices.AsSpan()));
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, 0, MemoryMarshal.AsBytes(indices.AsSpan()));
-            JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, indices.Length, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
+            _vao.DrawMesh(vertices, indices);
         }
+
         public override void Dispose()
         {
             if (isDisposed) return;
-            isDisposed = true;
-
-            JSBind_WEBGL20.DeleteBuffer(_jsHandle_vertexBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
-            JSBind_WEBGL20.DeleteVertexArray(_jsHandle_vertexArray);
-            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
+            // VAO 由 WebGL_SharedVAOSet 共享持有，统一在后端 Dispose 时释放；这里只释放本程序。
+            base.Dispose();
         }
     }
 }

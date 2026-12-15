@@ -29,24 +29,14 @@ namespace KFramework.MonoGame
     /// </summary>
     internal sealed class WebGL_ShaderProgram_2D_Instanced : WebGLShaderProgramBase
     {
-        /// <summary>单位四边形（逐顶点，divisor=0）：位置 0~1 + UV 0~1，16 字节/顶点。</summary>
-        private const int QuadVertexBytes = 16;
-
-        /// <summary>逐实例属性（divisor=1）的步长（= <see cref="GpuInstance.SizeInBytes"/>）。</summary>
-        private const int InstanceStride = GpuInstance.SizeInBytes;
-
-        // 逐实例字段的偏移直接问结构体本身，避免"改了字段顺序忘了改这里"（历史上踩过两次）。
-        private static readonly int TintOffset = (int)Marshal.OffsetOf<GpuInstance>(nameof(GpuInstance.Tint));
-        private static readonly int UvRectOffset = (int)Marshal.OffsetOf<GpuInstance>(nameof(GpuInstance.UvRect));
-
         private const string VertexSource = 
 @"#version 300 es
-in vec2 aQuadPos;           // 单位四边形 (0,0)-(1,1)，逐顶点（divisor = 0）
-in vec2 aQuadUv;
-// 逐实例：对象→世界矩阵（照 Unity 的 unity_ObjectToWorld）。GLSL 的 mat4 属性占 4 个连续槽位（每列一个 vec4）。
-in mat4 aObjectToWorld;
-in vec4 aTint;              // 逐实例：颜色
-in vec4 aUvRect;            // 逐实例：UV 矩形（xy = 起点，zw = 尺寸）
+layout(location = 0) in vec2 aQuadPos;           // 单位四边形 (0,0)-(1,1)，逐顶点（divisor = 0）
+layout(location = 1) in vec2 aQuadUv;
+// 逐实例：对象→世界矩阵（照 Unity 的 unity_ObjectToWorld）。GLSL 的 mat4 属性占 4 个连续槽位（location 2~5）。
+layout(location = 2) in mat4 aObjectToWorld;
+layout(location = 6) in vec4 aTint;              // 逐实例：颜色
+layout(location = 7) in vec4 aUvRect;            // 逐实例：UV 矩形（xy = 起点，zw = 尺寸）
 uniform mat4 uProjection;
 // ---- 顶点 → 片元的 varying 接口 ----
 // 【契约】必须与 WebGL_ShaderProgram_2D_Default / _Custom / _Urp 声明完全一致，
@@ -78,14 +68,9 @@ void main()
     fragColor = texture(_MainTex, vTexCoord) * vColor;
 }";
 
-        // 在 CreateVAOLayout() 里赋值（非构造函数体），所以不能 readonly。
-        private int _jsHandle_vertexArray;
-        private int _jsHandle_quadBuffer;
-        private int _jsHandle_indexBuffer;
-        private int _jsHandle_instanceBuffer;
-
         private readonly int _jsHandle_projectionLocation;
         private readonly int _jsHandle_textureLocation;
+        private readonly WebGL_VAO_GpuInstance _vao;
 
         public override int Capacity { get; protected set; }
 
@@ -94,75 +79,11 @@ void main()
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "实例化着色器")
         {
-            Capacity = capacity > 0 ? capacity : 256;
+            _vao = WebGL_SharedVAOSet.GetGpuInstance(capacity > 0 ? capacity : 256);
+            Capacity = _vao.Capacity;
 
             _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
             _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
-
-            CreateVAOLayout();
-        }
-
-        /// <summary>
-        /// 创建并配置本程序自己的 VAO 布局：单位四边形顶点缓冲、索引缓冲、逐实例缓冲，
-        /// 以及逐顶点属性（aQuadPos / aQuadUv，divisor=0）与逐实例属性（divisor=1）。
-        /// <para>
-        /// 顺序约束（与 <see cref="WebGL_ShaderProgram_2D_Full.CreateVAOLayout"/> 相同）：
-        /// 1. 先 CreateVertexArray + BindVertexArray，ELEMENT_ARRAY_BUFFER 与属性配置才会记进自己的 VAO（不是默认 VAO）。
-        /// 2. vertexAttribPointer（BindVertexAttribute）必须在 ARRAY_BUFFER 绑定之后，才会捕获到正确的缓冲。
-        /// </para>
-        /// </summary>
-        protected override void CreateVAOLayout()
-        {
-            _jsHandle_quadBuffer = JSBind_WEBGL20.CreateBuffer();
-            _jsHandle_indexBuffer = JSBind_WEBGL20.CreateBuffer();
-            _jsHandle_instanceBuffer = JSBind_WEBGL20.CreateBuffer();
-            _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
-
-            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
-
-            //_jsHandle_quadBuffer 的 4 个顶点不会溢出，
-            //因为逐实例属性根本不去动它；而逐顶点属性每个实例都重新从它开头读，是设计如此。
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_quadBuffer);
-            JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ARRAY_BUFFER, BuildUnitQuad(), JSBind_WEBGL20.STATIC_DRAW);
-
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
-            JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildQuadIndices(), JSBind_WEBGL20.STATIC_DRAW);
-
-            // 逐顶点属性（divisor = 0，WebGL2 里 divisor 的默认值就是 0，这里显式写出来便于对照）
-            BindVertexAttribute("aQuadPos", 2, JSBind_WEBGL20.FLOAT, false, QuadVertexBytes, 0, 0);
-            BindVertexAttribute("aQuadUv", 2, JSBind_WEBGL20.FLOAT, false, QuadVertexBytes, 8, 0);
-
-            // 逐实例属性（divisor = 1：每个实例推进一条记录）
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_instanceBuffer);
-            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ARRAY_BUFFER, Capacity * InstanceStride, JSBind_WEBGL20.DYNAMIC_DRAW);
-
-            // 逐实例矩阵：Unity 的 unity_ObjectToWorld 等价物（偏移 0，占 4 个槽位）
-            BindMatrixAttribute("aObjectToWorld", InstanceStride, 0, 1);
-            BindVertexAttribute("aTint", 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, InstanceStride, TintOffset, 1);
-            BindVertexAttribute("aUvRect", 4, JSBind_WEBGL20.FLOAT, false, InstanceStride, UvRectOffset, 1);
-
-            // 收尾：把顶点数组解绑，避免污染其它绘制（SpriteBatch 每次绘制都会绑自己的 VAO）。
-            JSBind_WEBGL20.BindVertexArray(0);
-        }
-
-        /// <summary>单位四边形：4 个顶点（位置 0~1 + UV 0~1），顺序与索引配合。</summary>
-        private static byte[] BuildUnitQuad()
-        {
-            float[] data =
-            [
-                0f, 0f, 0f, 0f,
-                1f, 0f, 1f, 0f,
-                0f, 1f, 0f, 1f,
-                1f, 1f, 1f, 1f,
-            ];
-            return System.Runtime.InteropServices.MemoryMarshal.AsBytes(data.AsSpan()).ToArray();
-        }
-
-        /// <summary>两个三角形：0,1,2 / 1,3,2（与 <see cref="SpriteBatch"/> 的四边形剖分一致）。</summary>
-        private static byte[] BuildQuadIndices()
-        {
-            ushort[] indices = [0, 1, 2, 1, 3, 2];
-            return System.Runtime.InteropServices.MemoryMarshal.AsBytes(indices.AsSpan()).ToArray();
         }
 
         public override void Draw(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
@@ -181,30 +102,21 @@ void main()
 
             // UV 矩形与逐实例矩阵都不走 uniform：它们随实例数据一起进缓冲（GpuInstance.UvRect / ObjectToWorld），
             // 所以同一个 draw 里每个实例都能取纹理的不同子区域、各有自己的变换。
-            JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_instanceBuffer);
-            
+            _vao.EnsureCapacity(count);
+            Capacity = _vao.Capacity;
+            _vao.Bind();
+            _vao.BindInstanceBuffer();
             JSBind_WEBGL20.BufferSubData(
                 JSBind_WEBGL20.ARRAY_BUFFER, 0,
                 MemoryMarshal.AsBytes(instances.Slice(0, count)));
-            JSBind_WEBGL20.DrawElementsInstanced(
-                JSBind_WEBGL20.TRIANGLES, 
-                6, 
-                JSBind_WEBGL20.UNSIGNED_SHORT, 
-                0, 
-                count);
+            _vao.DrawInstanced(count);
         }
 
         public override void Dispose()
         {
             if (isDisposed) return;
-            isDisposed = true;
-
-            JSBind_WEBGL20.DeleteBuffer(_jsHandle_quadBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_jsHandle_indexBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_jsHandle_instanceBuffer);
-            JSBind_WEBGL20.DeleteVertexArray(_jsHandle_vertexArray);
-            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
+            // VAO 由 WebGL_SharedVAOSet 共享持有，统一在后端 Dispose 时释放；这里只释放本程序。
+            base.Dispose();
         }
     }
 }

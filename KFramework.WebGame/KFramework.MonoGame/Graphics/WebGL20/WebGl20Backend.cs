@@ -28,10 +28,8 @@ namespace KFramework.MonoGame
             MaxTextureSize = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.MAX_TEXTURE_SIZE);
             Renderer = JSBind_WEBGL20.GetParameterString(JSBind_WEBGL20.RENDERER);
 
-            // 默认 2D 程序（自带精灵 VAO + 缓冲 + 属性配置；Custom / ShaderEffect 复用它的 VAO）
+            // 默认 2D / 3D 程序从 WebGL_SharedVAOSet 取共享 VAO（每种类型全局只建一份）。
             _default2D = new WebGL_ShaderProgram_2D_Default();
-
-            // 3D 网格程序（自带 VAO + 缓冲 + 属性配置，与 2D 精灵批次完全隔离）
             _mesh3D = new WebGL_ShaderProgram_3D();
 
             // 与 MonoGame 一致：正面 = 逆时针（CCW），供 3D 渲染使用。
@@ -384,6 +382,9 @@ namespace KFramework.MonoGame
 
             _default2D.Dispose();
             _mesh3D.Dispose();
+
+            // 共享 VAO 集合最后统一释放（各 Shader 的 Dispose 不再碰 VAO）。
+            WebGL_SharedVAOSet.Dispose();
         }
 
     }

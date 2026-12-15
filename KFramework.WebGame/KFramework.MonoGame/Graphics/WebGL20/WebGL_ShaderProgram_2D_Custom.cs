@@ -16,9 +16,9 @@ namespace KFramework.MonoGame
 // aColor ↔ float4 color : COLOR，aTexCoord ↔ float2 texcoord : TEXCOORD0。
 // 声明顺序必须与 WebGl20Backend.ConfigureAttributes 的槽位顺序一致（位置 → 颜色 → UV），
 // 否则链接期分配到的属性位置会与后端配置好的 VAO 槽位错开。
-in vec4 aPosition;
-in vec4 aColor;
-in vec2 aTexCoord;
+layout(location = 0) in vec4 aPosition;
+layout(location = 1) in vec4 aColor;
+layout(location = 2) in vec2 aTexCoord;
 uniform mat4 uProjection;
 // ---- 顶点 → 片元的 varying 接口 ----
 // 【契约】必须与 WebGL_ShaderProgram_2D_Default / _Instanced / _Urp 声明完全一致，

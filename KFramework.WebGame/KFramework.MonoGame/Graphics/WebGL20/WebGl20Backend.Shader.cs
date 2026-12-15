@@ -9,8 +9,10 @@ namespace KFramework.MonoGame
     {
         private WebGL_ShaderProgram_2D_Default _default2D = null!;
 
-        // —— 3D 网格绘制路径（与 2D 精灵批次完全隔离；VAO / 缓冲 / 属性由 Shader 自己持有）——
+        // —— 3D 网格绘制路径（与 2D 精灵批次完全隔离）——
         private WebGL_ShaderProgram_3D _mesh3D = null!;
+
+        // 各 Shader 从 WebGL_SharedVAOSet 取共享 VAO（每种类型全局一份，与 program 解耦）。
 
         /// <summary>
         /// 创建并链接一个 GLSL program：编译顶点/片元 → 附加 → 链接 → 校验 → 释放中间 shader。
@@ -100,7 +102,7 @@ namespace KFramework.MonoGame
             return new WebGL_ShaderProgram_2D_Urp(fragmentSource);
         }
 
-        /// <summary>创建 GPU 实例化程序。</summary>
+        /// <summary>创建 GPU 实例化程序（VAO 由程序自己持有）。</summary>
         public IShaderProgram CreateGpuInstanceProgram(string? fragmentSource, int capacity)
         {
             return new WebGL_ShaderProgram_2D_Instanced(fragmentSource, capacity);
