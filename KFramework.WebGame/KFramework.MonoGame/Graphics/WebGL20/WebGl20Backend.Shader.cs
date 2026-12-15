@@ -9,6 +9,12 @@ namespace KFramework.MonoGame
     {
         private WebGL_ShaderProgram_2D_Default _default2D = null!;
 
+        /// <summary>
+        /// 最近一次 ApplyProgram 下发的 2D 程序：SpriteBatch 回放精灵时由它自己的方法驱动绘制，
+        /// 不再写死 _default2D（照 WebGPU 后端 _current2D 的语义）。非 2D 程序记为 null，回落到默认程序。
+        /// </summary>
+        private WebGLShaderProgramBase? _current2D;
+
         // —— 3D 网格绘制路径（与 2D 精灵批次完全隔离）——
         private WebGL_ShaderProgram_3D _mesh3D = null!;
 
@@ -66,7 +72,16 @@ namespace KFramework.MonoGame
         }
 
         public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
-            => AsWebGL(program).Apply(projection, material, block);
+        {
+            WebGLShaderProgramBase glProgram = AsWebGL(program);
+            glProgram.Apply(projection, material, block);
+            // 只有走 2D 精灵顶点布局的程序才接管 DrawUserIndexedPrimitives；3D / URP / 实例化各有自己的绘制入口。
+            _current2D = glProgram is WebGL_ShaderProgram_2D_Default
+                              or WebGL_ShaderProgram_2D_Custom
+                              or WebGL_ShaderProgram_2D_Full
+                ? glProgram
+                : null;
+        }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
             => AsWebGL(program).ApplyMainTexture(texture);

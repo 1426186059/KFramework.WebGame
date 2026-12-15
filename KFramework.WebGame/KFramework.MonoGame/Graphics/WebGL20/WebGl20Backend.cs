@@ -265,10 +265,11 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 把若干顶点上传并发起一次索引绘制。实现在默认 2D 程序里（它持有精灵 VAO / VBO / IBO），本处只做接口转发。
+        /// 把若干顶点上传并发起一次索引绘制：由最近 ApplyProgram 下发的 2D 程序驱动（不是写死默认程序），
+        /// 未下发过 2D 程序时回落到默认 2D 程序。
         /// </summary>
         public void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
-            => _default2D.DrawUserIndexedPrimitives(vertices, start, end);
+            => (_current2D ?? _default2D).DrawUserIndexedPrimitives(vertices, start, end);
 
 
         // ============ 纹理资源（原 Texture2D.Web.cs 的平台层） ============
@@ -385,6 +386,8 @@ namespace KFramework.MonoGame
 
             // 共享 VAO 集合最后统一释放（各 Shader 的 Dispose 不再碰 VAO）。
             WebGL_SharedVAOSet.Dispose();
+
+            _current2D = null;
         }
 
     }

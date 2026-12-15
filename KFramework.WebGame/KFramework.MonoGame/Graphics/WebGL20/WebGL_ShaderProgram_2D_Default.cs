@@ -80,7 +80,7 @@ namespace KFramework.MonoGame
         /// 多纹理切批后后面的 run 不会串到前一批的几何。
         /// </para>
         /// </summary>
-        internal void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
+        internal override void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
         {
             _vao.DrawRange(vertices, start, end);
         }

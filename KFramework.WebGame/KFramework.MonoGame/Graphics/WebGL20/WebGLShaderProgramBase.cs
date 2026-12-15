@@ -46,6 +46,16 @@ namespace KFramework.MonoGame
             Properties.ApplyMainTexture(texture, MaterialSampler);
         }
 
+        /// <summary>
+        /// 2D 精灵批次的顶点回放：由当前激活的程序驱动（见 <see cref="WebGl20Backend"/> 的 _current2D）。
+        /// 默认走共享 2D VAO 的 DrawRange；Default 用自己的 VAO 字段重写，Custom / Full 沿用本默认实现
+        /// —— 三者顶点布局相同，共用同一份共享 VAO。
+        /// </summary>
+        internal virtual void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
+        {
+            WebGL_SharedVAOSet.Get2D().DrawRange(vertices, start, end);
+        }
+
         /// <summary>默认程序/自定义程序没有容量概念；实例化/URP 程序重写（可带 set）。</summary>
         public virtual int Capacity { get; protected set; }
 
