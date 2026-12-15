@@ -46,8 +46,11 @@ namespace KFramework.MonoGame
         //与投影矩阵相乘后作为整批顶点的变换下发（批内不变，见 GraphicsDevice.CreateSpriteProjection）。
         //projection：自定义投影矩阵（如透视矩阵），null = 使用默认正交屏幕投影（CreateSpriteProjection）；
         //传透视矩阵即可让本批 2D 精灵走透视渲染（近大远小），但需自行保证深度/相机关系正确。
-        public void Begin(Material material, SpriteSortMode sortMode = SpriteSortMode.Deferred,
-                          Matrix4x4? transformMatrix = null, Matrix4x4? projection = null)
+        public void Begin(
+            Material material, 
+            SpriteSortMode sortMode = SpriteSortMode.Deferred,
+            Matrix4x4? transformMatrix = null, 
+            Matrix4x4? projection = null)
         {
             BeginInternal(material, sortMode, transformMatrix, projection);
         }
