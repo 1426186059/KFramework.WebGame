@@ -14,22 +14,5 @@ namespace KFramework.MonoGame
         {
             return alignment <= 1 ? value : (value + alignment - 1) / alignment * alignment;
         }
-
-        /// <summary>
-        /// 按属性名查 location 并绑定顶点属性（历史写法：顶点源码不固定 location，靠名字解析槽位）。
-        /// </summary>
-        protected void BindVertexAttribute(string name, int size, int type, bool normalized, int stride, int offset, int divisor = 0)
-        {
-            int _location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
-            if (_location < 0)
-            {
-                return;
-            }
-
-            JSBind_WEBGL20.EnableVertexAttribArray(_location);
-            JSBind_WEBGL20.VertexAttribPointer(_location, size, type, normalized, stride, offset);
-            JSBind_WEBGL20.VertexAttribDivisor(_location, divisor);
-        }
-
     }
 }
