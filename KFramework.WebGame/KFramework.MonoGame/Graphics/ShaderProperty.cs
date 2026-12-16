@@ -32,8 +32,9 @@ namespace KFramework.MonoGame
 
     /// <summary>
     /// 一条着色器属性的值：按 <see cref="Type"/> 取对应字段（与 Unity 的材质属性一样只存值，
-    /// 名字/类型对不对得上由具体着色器决定）。声明为 readonly struct 以避免每条属性一次堆分配，
-    /// 并让 <c>in</c> 传参不产生防御性拷贝。
+    /// 名字/类型对不对得上由具体着色器决定）。声明为 sealed class：<see cref="Type"/> 构造后只读，
+    /// 其余值字段可原地更新；<see cref="ShaderProperties"/> 的 Set 会按名字复用实例，
+    /// 只有属性不存在或类型变化时才新建，读取热路径只传引用、不会复制整条属性（含矩阵）。
     /// <para>
     /// 每个构造函数对应 <see cref="ShaderProperties"/> 上的一个 Set 方法（类型也据此推出），
     /// 省掉"先设 <see cref="Type"/> 再填字段"的样板：<c>new ShaderProperty(1.5f)</c> /
@@ -41,25 +42,47 @@ namespace KFramework.MonoGame
     /// 只用到某一个字段时，其余字段由 <c>this()</c> 链零初始化（<see cref="Texture"/> 为 null）。
     /// </para>
     /// </summary>
-    public readonly struct ShaderProperty
+    public sealed class ShaderProperty
     {
-        /// <summary>本条属性的类型（决定用哪个 uniform 接口下发）。</summary>
+        /// <summary>无参构造：仅给各构造函数链做零初始化用；Type 只读，其余字段后续可更新。</summary>
+        private ShaderProperty()
+        {
+        }
+
+        /// <summary>按类型新建一条空属性，值由 ShaderProperties.Set 原地填入（避免每次覆盖都分配）。</summary>
+        internal ShaderProperty(ShaderPropertyType type)
+            : this()
+        {
+            Type = type;
+        }
+
+        /// <summary>本条属性的类型（决定用哪个 uniform 接口下发；构造后不再变化）。</summary>
         public readonly ShaderPropertyType Type;
 
         /// <summary>float 值（<see cref="ShaderPropertyType.Float"/>）。</summary>
-        public readonly float Float;
+        public float Float;
 
         /// <summary>int 值（<see cref="ShaderPropertyType.Int"/>）。</summary>
-        public readonly int Int;
+        public int Int;
 
         /// <summary>vec4 值（<see cref="ShaderPropertyType.Vector"/> / <see cref="ShaderPropertyType.Color"/>，后者为 0~1）。</summary>
-        public readonly Vector4 Vector;
+        public Vector4 Vector;
 
         /// <summary>mat4 值（<see cref="ShaderPropertyType.Matrix"/>）。</summary>
-        public readonly Matrix4x4 Matrix;
+        public Matrix4x4 Matrix;
 
         /// <summary>纹理（<see cref="ShaderPropertyType.Texture"/>）；设为 null 表示解绑该采样器。</summary>
-        public readonly Texture2D? Texture;
+        public Texture2D? Texture;
+
+        /// <summary>把另一条同类型属性的值复制进本实例（Type 只读，调用方需保证类型一致）。</summary>
+        internal void CopyValuesFrom(ShaderProperty source)
+        {
+            Float = source.Float;
+            Int = source.Int;
+            Vector = source.Vector;
+            Matrix = source.Matrix;
+            Texture = source.Texture;
+        }
 
         /// <summary>float 属性（与 <see cref="ShaderProperties.SetFloat"/> 等价）。</summary>
         public ShaderProperty(float value)

@@ -139,8 +139,10 @@ namespace KFramework.MonoGame
 
             _impl = ResolveProgram(material?.Effect?.FragmentSource);
             if (_impl is null)
+            {
                 throw new NotSupportedException(
                     $"后端「{_device.Backend.Name}」尚未接入 SRP-Batcher 式的 UBO 绘制。");
+            }
 
             _sortMode = mParam.sortMode;
             _transform = mParam.WorldToCameraMatrix ?? Matrix4x4.Identity;

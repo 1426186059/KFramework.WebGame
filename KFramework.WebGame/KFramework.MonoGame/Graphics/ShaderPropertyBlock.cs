@@ -50,14 +50,16 @@ namespace KFramework.MonoGame
             ClearProperties();
         }
 
-        /// <summary>从另一个块整体拷贝（先清空再逐条覆盖）。</summary>
+        /// <summary>从另一个块整体拷贝（先清空再逐条覆盖；复制值，不与源块共享可变实例）。</summary>
         public void CopyFrom(ShaderPropertyBlock source)
         {
             ArgumentNullException.ThrowIfNull(source);
 
             ClearProperties();
             foreach (KeyValuePair<string, ShaderProperty> pair in source.Properties)
+            {
                 Set(pair.Key, pair.Value);
+            }
         }
     }
 }
