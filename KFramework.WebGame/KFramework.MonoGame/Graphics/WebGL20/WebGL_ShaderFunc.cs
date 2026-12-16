@@ -5,6 +5,7 @@ using System.Text;
 
 namespace KFramework.MonoGame
 {
+    //WebGL Shader 通用静态方法
     internal static class WebGL_ShaderFunc
     {
         public static int CreateProgram(string vertexSource, string fragmentSource, string label)
