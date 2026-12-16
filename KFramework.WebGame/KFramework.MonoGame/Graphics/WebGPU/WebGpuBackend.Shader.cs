@@ -126,7 +126,7 @@ namespace KFramework.MonoGame
                                   Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
             => throw new NotSupportedException("WebGPU 后端尚未接入 URP 批量绘制。");
 
-        public void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
+        public void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
             => (_current2D ?? _default2D).DrawUserIndexedPrimitives(vertices, start, end);
 
         /// <summary>

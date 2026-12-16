@@ -261,7 +261,7 @@ namespace KFramework.MonoGame
         private void FlushVertexArray(int start, int end)
         {
             if (start == end) return;
-            _device.DrawUserIndexedPrimitives(_vertexArray, start, end);
+            _device.Draw2D_Default(_vertexArray, start, end);
         }
 
 

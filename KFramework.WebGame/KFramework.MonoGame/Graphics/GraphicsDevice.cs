@@ -600,11 +600,11 @@ namespace KFramework.MonoGame
         /// 每调用一次累加一次 DrawCount；PrimitiveCount 同步累加（每个四边形 = 2 三角形）。
         /// SpriteCount 由 <see cref="SpriteBatch"/> 提交时整批累加一次，这里不再加。
         /// </summary>
-        internal void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
+        internal void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
         {
             int vRun = end - start;
             if (vRun <= 0) return;
-            Backend.DrawUserIndexedPrimitives(vertices, start, end);
+            Backend.Draw2D_Default(vertices, start, end);
             _metrics._drawCount++;
             _metrics._primitiveCount += vRun / 2;
         }

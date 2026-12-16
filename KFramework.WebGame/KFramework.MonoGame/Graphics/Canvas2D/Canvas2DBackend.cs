@@ -205,7 +205,7 @@ namespace KFramework.MonoGame
 
         // ============ 绘制 ============
 
-        public void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
+        public void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
         {
             if (end - start <= 0) return;
             JSBind_Canvas2D.DrawBatch(MemoryMarshal.AsBytes(vertices.AsSpan()), start, end);

@@ -64,6 +64,15 @@ namespace KFramework.MonoGame
             return new WebGL_ShaderProgram_2D_GpuInstance(fragmentSource, capacity);
         }
 
+        /// <summary>
+        /// 把若干顶点上传并发起一次索引绘制：由最近 ApplyProgram 下发的 2D 程序驱动（不是写死默认程序），
+        /// 未下发过 2D 程序时回落到默认 2D 程序。
+        /// </summary>
+        public void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
+        {
+            CurrentShaderProgram?.Draw2D_Default(vertices, start, end);
+        }
+
         public void DrawPrimitives3D(
             VertexPositionColorTexture[] vertices, 
             ushort[] indices, 
