@@ -176,7 +176,7 @@ namespace KFramework.MonoGame
                 for (int offset = 0; offset < runLength; offset += capacity)
                 {
                     int count = Math.Min(capacity, runLength - offset);
-                    _device.DrawGpuInstances(
+                    _device.Draw2D_GpuInstance(
                         _impl, 
                         transform, 
                         _scratch.AsSpan(offset, count), 

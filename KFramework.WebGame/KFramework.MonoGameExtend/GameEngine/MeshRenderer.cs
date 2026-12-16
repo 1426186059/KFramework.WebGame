@@ -102,7 +102,7 @@ namespace KFramework.MonoGameExtend
             }
 
             ushort[] idx = ConvertIndices(Mesh.Indices);
-            device.DrawPrimitives3D(verts, idx, mvp, tex);
+            device.Draw3D_Default(verts, idx, mvp, tex);
         }
 
         /// <summary>
@@ -127,7 +127,7 @@ namespace KFramework.MonoGameExtend
             EmitLine(verts, idx, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 6f), new Vector3(0f, 1f, 0f), 0.1f, new Color(90, 130, 230));
 
             if (verts.Count > 0)
-                device.DrawPrimitives3D(verts.ToArray(), idx.ToArray(), mvp, tex);
+                device.Draw3D_Default(verts.ToArray(), idx.ToArray(), mvp, tex);
         }
 
         private static void EmitLine(List<VertexPositionColorTexture> verts, List<ushort> idx, Vector3 a, Vector3 b, Vector3 perp, float halfW, Color c)

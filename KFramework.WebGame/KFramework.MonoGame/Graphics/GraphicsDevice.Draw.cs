@@ -218,89 +218,8 @@ namespace KFramework.MonoGame
 
             // 但这条路的"程序 / uniform / 投影"不由本方法下发（实例化 / URP 的程序各自管理自己的程序与 VAO），
             // 所以材质身份作废：下一次 ApplyMaterial 必须完整下发（含 UseProgram），
-            // 否则会延续上一个程序绘制 —— 与 DrawGpuInstances / DrawUrpSegment 末尾那处作废同一个道理。
+            // 否则会延续上一个程序绘制 —— 与 Draw2D_GpuInstance / Draw2D_URP 末尾那处作废同一个道理。
             _appliedMaterial = null!;
-        }
-
-        /// <summary>
-        /// 把若干顶点上传并发起一次索引绘制（照 MonoGame 的 DrawUserIndexedPrimitives）。
-        /// 顶点缓冲 / 索引缓冲的绑定与上传由后端负责。
-        /// 每调用一次累加一次 DrawCount；PrimitiveCount 同步累加（每个四边形 = 2 三角形）。
-        /// SpriteCount 由 <see cref="SpriteBatch"/> 提交时整批累加一次，这里不再加。
-        /// </summary>
-        internal void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
-        {
-            int vRun = end - start;
-            if (vRun <= 0) return;
-            Backend.Draw2D_Default(vertices, start, end);
-            _metrics._drawCount++;
-            _metrics._primitiveCount += vRun / 2;
-        }
-
-        /// <summary>
-        /// 硬件深度缓冲下的 3D 网格绘制：上传顶点（position + 逐顶点 color + uv）与索引，
-        /// 按 <paramref name="mvp"/> 投影并启用深度测试，由 GPU 做遮挡（不再用画家算法做排序）。
-        /// <para>
-        /// 调用前无需设置深度状态：本方法会把 <see cref="DepthStencilState"/> 设为
-        /// <see cref="DepthStencilState.Default"/>（启用深度写入 + LessEqual）。
-        /// 绘制后请由调用方把 <see cref="DepthStencilState"/> 复位为 <see cref="DepthStencilState.None"/>
-        /// （2D 精灵默认关闭深度）。
-        /// </para>
-        /// <para>与 2D 精灵批次完全隔离：绘制绕过了 ApplyMaterial 的去重缓存，故会一并作废缓存。</para>
-        /// </summary>
-        public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
-        {
-            if (vertices == null || indices == null) return;
-
-            // 启用深度测试（写入 + LessEqual）
-            if (_depthStencilState != DepthStencilState.Default)
-            {
-                _depthStencilState = DepthStencilState.Default;
-                ApplyDepthStencilState();
-            }
-
-            ApplyMaterial_MainTexture(texture);
-            Backend.DrawPrimitives3D(vertices, indices, mvp, texture);
-
-            _metrics._drawCount++;
-            _metrics._primitiveCount += indices.Length / 3;
-
-            // 3D 路径绕过了 ApplyMaterial 的「材质级去重」缓存，必须作废，否则紧接着的 SpriteBatch
-            // 会因为"材质/变换都没变"被短路而不重新 UseProgram，导致后续 2D 内容错用 3D 程序绘制。
-            _appliedEffect = null!;
-            _appliedEffectPropertiesVersion = -1;
-            _appliedMaterial = null!;
-        }
-
-        /// <summary>
-        /// 实例化绘制（GPU 实例化路径）：绑定本段纹理 → 后端发起一次实例化绘制 → 计入渲染统计。
-        /// 渲染状态（混合 / 深度 / 剔除 / 采样）已在 <see cref="GpuInstanceBatch.Begin"/> 里下发过一次
-        /// （见 <see cref="ApplyRenderStates"/>），这里只处理批内唯一会变的东西 —— 纹理。
-        /// <para>
-        /// 与 <see cref="DrawUserIndexedPrimitives"/> 的区别：这里一份数据（<see cref="GpuInstance"/>）对应一个实例，
-        /// 每个实例都算 1 个精灵、2 个三角形、而整批只算 1 次 DrawCall。
-        /// </para>
-        /// </summary>
-        internal void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform,
-                                       Span<GpuInstance> instances, int count, Texture2D texture)
-        {
-            ArgumentNullException.ThrowIfNull(program);
-            if (count <= 0) return;
-
-            ApplyMaterial_MainTexture(texture);
-
-            Backend.DrawGpuInstances(program, transform, instances, count, texture);
-
-            // 实例化程序会自己 UseProgram / 绑定自己的 VAO，绕过了 ApplyMaterial 维护的「材质级去重」缓存。
-            // 这里必须把缓存作废，否则紧接着的 SpriteBatch 批次会因为"材质/变换都没变"被去重短路，
-            // 从而不重新 UseProgram —— 于是后续精灵继续用着实例化程序绘制，表现是"实例化之后的文字/精灵全都不显示"。
-            _appliedEffect = null!;
-            _appliedEffectPropertiesVersion = -1;
-            _appliedMaterial = null!;
-
-            _metrics._drawCount++;
-            _metrics._primitiveCount += count * 2;
-            _metrics._spriteCount += count;
         }
 
         /// <summary>
@@ -324,16 +243,40 @@ namespace KFramework.MonoGame
                 : Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
         }
 
-        /// <summary>
-        /// SRP-Batcher 式的一段绘制（见 <see cref="UrpBatch"/>）：绑定本段纹理 →
-        /// 后端"整段上传逐物体常量 + 逐个 drawElements（每次只重绑一次 UBO 范围）" → 计入渲染统计。
-        /// 渲染状态已在 <see cref="UrpBatch.Begin"/> 里下发过一次（见 <see cref="ApplyRenderStates"/>）。
-        /// <para>
-        /// 统计口径与其它路径一致：每个物体算 1 个精灵、2 个三角形，而 <b>DrawCall 就是物体数</b>
-        /// —— SRP Batcher 本来就不减少 DrawCall，它省的是每次 draw 前的状态与数据上传。
-        /// </para>
-        /// </summary>
-        internal int DrawUrpSegment(IShaderProgram program, in Matrix4x4 transform,
+        internal void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
+        {
+            int vRun = end - start;
+            if (vRun <= 0) return;
+            Backend.Draw2D_Default(vertices, start, end);
+            _metrics._drawCount++;
+            _metrics._primitiveCount += vRun / 2;
+        }
+
+        internal void Draw2D_GpuInstance(IShaderProgram program, in Matrix4x4 transform,
+                               Span<GpuInstance> instances, int count, Texture2D texture)
+        {
+            ArgumentNullException.ThrowIfNull(program);
+            if (count <= 0) return;
+
+            ApplyMaterial_MainTexture(texture);
+
+            Backend.DrawGpuInstances(program, transform, instances, count, texture);
+
+            // 实例化程序会自己 UseProgram / 绑定自己的 VAO，绕过了 ApplyMaterial 维护的「材质级去重」缓存。
+            // 这里必须把缓存作废，否则紧接着的 SpriteBatch 批次会因为"材质/变换都没变"被去重短路，
+            // 从而不重新 UseProgram —— 于是后续精灵继续用着实例化程序绘制，表现是"实例化之后的文字/精灵全都不显示"。
+            _appliedEffect = null!;
+            _appliedEffectPropertiesVersion = -1;
+            _appliedMaterial = null!;
+
+            _metrics._drawCount++;
+            _metrics._primitiveCount += count * 2;
+            _metrics._spriteCount += count;
+        }
+
+
+
+        internal int Draw2D_URP(IShaderProgram program, in Matrix4x4 transform,
                                     Span<UrpDrawData> draws, int count, Texture2D texture,
                                     in Vector4 materialColor, bool uploadMaterial)
         {
@@ -355,6 +298,30 @@ namespace KFramework.MonoGame
             _metrics._primitiveCount += drawCalls * 2;
             _metrics._spriteCount += drawCalls;
             return drawCalls;
+        }
+
+        public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
+        {
+            if (vertices == null || indices == null) return;
+
+            // 启用深度测试（写入 + LessEqual）
+            if (_depthStencilState != DepthStencilState.Default)
+            {
+                _depthStencilState = DepthStencilState.Default;
+                ApplyDepthStencilState();
+            }
+
+            ApplyMaterial_MainTexture(texture);
+            Backend.DrawPrimitives3D(vertices, indices, mvp, texture);
+
+            _metrics._drawCount++;
+            _metrics._primitiveCount += indices.Length / 3;
+
+            // 3D 路径绕过了 ApplyMaterial 的「材质级去重」缓存，必须作废，否则紧接着的 SpriteBatch
+            // 会因为"材质/变换都没变"被短路而不重新 UseProgram，导致后续 2D 内容错用 3D 程序绘制。
+            _appliedEffect = null!;
+            _appliedEffectPropertiesVersion = -1;
+            _appliedMaterial = null!;
         }
     }
 }
