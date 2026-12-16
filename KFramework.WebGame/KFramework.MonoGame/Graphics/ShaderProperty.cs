@@ -36,22 +36,14 @@ namespace KFramework.MonoGame
     /// 其余值字段可原地更新；<see cref="ShaderProperties"/> 的 Set 会按名字复用实例，
     /// 只有属性不存在或类型变化时才新建，读取热路径只传引用、不会复制整条属性（含矩阵）。
     /// <para>
-    /// 每个构造函数对应 <see cref="ShaderProperties"/> 上的一个 Set 方法（类型也据此推出），
-    /// 省掉"先设 <see cref="Type"/> 再填字段"的样板：<c>new ShaderProperty(1.5f)</c> /
-    /// <c>new ShaderProperty(color)</c> / <c>new ShaderProperty(matrix)</c> / <c>new ShaderProperty(tex)</c> …
-    /// 只用到某一个字段时，其余字段由 <c>this()</c> 链零初始化（<see cref="Texture"/> 为 null）。
+    /// 实例由 <see cref="ShaderProperties"/> 按名字复用：不存在或类型变化时只创建一个确定 Type 的空壳，
+    /// 值由对应的 SetXXX 原地填入；因此不再需要按 float / int / 向量 / 矩阵 / 纹理分别重载的构造函数。
     /// </para>
     /// </summary>
     public sealed class ShaderProperty
     {
-        /// <summary>无参构造：仅给各构造函数链做零初始化用；Type 只读，其余字段后续可更新。</summary>
-        private ShaderProperty()
-        {
-        }
-
-        /// <summary>按类型新建一条空属性，值由 ShaderProperties.Set 原地填入（避免每次覆盖都分配）。</summary>
+        /// <summary>按类型新建一条空属性，值由 ShaderProperties 的 SetXXX 原地填入（避免每次覆盖都分配）。</summary>
         internal ShaderProperty(ShaderPropertyType type)
-            : this()
         {
             Type = type;
         }
@@ -84,76 +76,5 @@ namespace KFramework.MonoGame
             Texture = source.Texture;
         }
 
-        /// <summary>float 属性（与 <see cref="ShaderProperties.SetFloat"/> 等价）。</summary>
-        public ShaderProperty(float value)
-            : this()
-        {
-            Type = ShaderPropertyType.Float;
-            Float = value;
-        }
-
-        /// <summary>int 属性（与 <see cref="ShaderProperties.SetInt"/> 等价）。</summary>
-        public ShaderProperty(int value)
-            : this()
-        {
-            Type = ShaderPropertyType.Int;
-            Int = value;
-        }
-
-        /// <summary>bool 属性：按 int 下发（true = 1，false = 0）—— 照 Unity 用 int 设布尔开关。</summary>
-        public ShaderProperty(bool value)
-            : this()
-        {
-            Type = ShaderPropertyType.Int;
-            Int = value ? 1 : 0;
-        }
-
-        /// <summary>vec4 属性（与 <see cref="ShaderProperties.SetVector(string, Vector4)"/> 等价）。</summary>
-        public ShaderProperty(in Vector4 value)
-            : this()
-        {
-            Type = ShaderPropertyType.Vector;
-            Vector = value;
-        }
-
-        /// <summary>vec3 属性：w 补 0（与 <see cref="ShaderProperties.SetVector(string, Vector3)"/> 等价）。</summary>
-        public ShaderProperty(in Vector3 value)
-            : this()
-        {
-            Type = ShaderPropertyType.Vector;
-            Vector = new Vector4(value.X, value.Y, value.Z, 0f);
-        }
-
-        /// <summary>vec2 属性：z / w 补 0。</summary>
-        public ShaderProperty(in Vector2 value)
-            : this()
-        {
-            Type = ShaderPropertyType.Vector;
-            Vector = new Vector4(value.X, value.Y, 0f, 0f);
-        }
-
-        /// <summary>颜色属性：0~255 的 <see cref="Color"/> 归一化成 0~1 的 vec4（与 <see cref="ShaderProperties.SetColor"/> 等价）。</summary>
-        public ShaderProperty(in Color value)
-            : this()
-        {
-            Type = ShaderPropertyType.Color;
-            Vector = new Vector4(value.R / 255f, value.G / 255f, value.B / 255f, value.A / 255f);
-        }
-
-        /// <summary>mat4 属性（与 <see cref="ShaderProperties.SetMatrix"/> 等价）。</summary>
-        public ShaderProperty(in Matrix4x4 value)
-            : this()
-        {
-            Type = ShaderPropertyType.Matrix;
-            Matrix = value;
-        }
-
-        /// <summary>纹理属性（与 <see cref="ShaderProperties.SetTexture"/> 等价）；传 null 表示解绑该采样器。</summary>
-        public ShaderProperty(Texture2D? value)
-            : this()
-        {
-            Type = ShaderPropertyType.Texture;
-            Texture = value;
-        }
     }
 }
