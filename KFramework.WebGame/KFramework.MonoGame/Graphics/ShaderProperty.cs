@@ -32,7 +32,8 @@ namespace KFramework.MonoGame
 
     /// <summary>
     /// 一条着色器属性的值：按 <see cref="Type"/> 取对应字段（与 Unity 的材质属性一样只存值，
-    /// 名字/类型对不对得上由具体着色器决定）。声明为 struct 以避免每条属性一次堆分配。
+    /// 名字/类型对不对得上由具体着色器决定）。声明为 readonly struct 以避免每条属性一次堆分配，
+    /// 并让 <c>in</c> 传参不产生防御性拷贝。
     /// <para>
     /// 每个构造函数对应 <see cref="ShaderProperties"/> 上的一个 Set 方法（类型也据此推出），
     /// 省掉"先设 <see cref="Type"/> 再填字段"的样板：<c>new ShaderProperty(1.5f)</c> /
@@ -40,25 +41,25 @@ namespace KFramework.MonoGame
     /// 只用到某一个字段时，其余字段由 <c>this()</c> 链零初始化（<see cref="Texture"/> 为 null）。
     /// </para>
     /// </summary>
-    public struct ShaderProperty
+    public readonly struct ShaderProperty
     {
         /// <summary>本条属性的类型（决定用哪个 uniform 接口下发）。</summary>
-        public ShaderPropertyType Type;
+        public readonly ShaderPropertyType Type;
 
         /// <summary>float 值（<see cref="ShaderPropertyType.Float"/>）。</summary>
-        public float Float;
+        public readonly float Float;
 
         /// <summary>int 值（<see cref="ShaderPropertyType.Int"/>）。</summary>
-        public int Int;
+        public readonly int Int;
 
         /// <summary>vec4 值（<see cref="ShaderPropertyType.Vector"/> / <see cref="ShaderPropertyType.Color"/>，后者为 0~1）。</summary>
-        public Vector4 Vector;
+        public readonly Vector4 Vector;
 
         /// <summary>mat4 值（<see cref="ShaderPropertyType.Matrix"/>）。</summary>
-        public Matrix4x4 Matrix;
+        public readonly Matrix4x4 Matrix;
 
         /// <summary>纹理（<see cref="ShaderPropertyType.Texture"/>）；设为 null 表示解绑该采样器。</summary>
-        public Texture2D? Texture;
+        public readonly Texture2D? Texture;
 
         /// <summary>float 属性（与 <see cref="ShaderProperties.SetFloat"/> 等价）。</summary>
         public ShaderProperty(float value)
@@ -85,7 +86,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>vec4 属性（与 <see cref="ShaderProperties.SetVector(string, Vector4)"/> 等价）。</summary>
-        public ShaderProperty(Vector4 value)
+        public ShaderProperty(in Vector4 value)
             : this()
         {
             Type = ShaderPropertyType.Vector;
@@ -93,7 +94,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>vec3 属性：w 补 0（与 <see cref="ShaderProperties.SetVector(string, Vector3)"/> 等价）。</summary>
-        public ShaderProperty(Vector3 value)
+        public ShaderProperty(in Vector3 value)
             : this()
         {
             Type = ShaderPropertyType.Vector;
@@ -101,7 +102,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>vec2 属性：z / w 补 0。</summary>
-        public ShaderProperty(Vector2 value)
+        public ShaderProperty(in Vector2 value)
             : this()
         {
             Type = ShaderPropertyType.Vector;
@@ -109,7 +110,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>颜色属性：0~255 的 <see cref="Color"/> 归一化成 0~1 的 vec4（与 <see cref="ShaderProperties.SetColor"/> 等价）。</summary>
-        public ShaderProperty(Color value)
+        public ShaderProperty(in Color value)
             : this()
         {
             Type = ShaderPropertyType.Color;
@@ -117,7 +118,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>mat4 属性（与 <see cref="ShaderProperties.SetMatrix"/> 等价）。</summary>
-        public ShaderProperty(Matrix4x4 value)
+        public ShaderProperty(in Matrix4x4 value)
             : this()
         {
             Type = ShaderPropertyType.Matrix;

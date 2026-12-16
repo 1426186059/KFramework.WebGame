@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
@@ -67,7 +69,7 @@ namespace KFramework.MonoGame
             => Set(name, new ShaderProperty(value));
 
         /// <summary>设置 mat4 属性（对应着色器里的 uniform mat4）。</summary>
-        public void SetMatrix(string name, Matrix4x4 value)
+        public void SetMatrix(string name, in Matrix4x4 value)
             => Set(name, new ShaderProperty(value));
 
         /// <summary>设置纹理属性（对应着色器里的 uniform sampler2D）；传 null 表示解绑该采样器。</summary>
@@ -93,31 +95,36 @@ namespace KFramework.MonoGame
         /// <summary>取属性类型；没设过抛 <see cref="KeyNotFoundException"/>（同 Unity 取不存在的属性会报错）。</summary>
         public ShaderPropertyType GetPropertyType(string name)
         {
-            return Get(name).Type;
+            ref readonly ShaderProperty property = ref Get(name);
+            return property.Type;
         }
 
         /// <summary>取 float 属性。</summary>
         public float GetFloat(string name)
         {
-            return Get(name).Float;
+            ref readonly ShaderProperty property = ref Get(name);
+            return property.Float;
         }
 
         /// <summary>取 int 属性。</summary>
         public int GetInt(string name)
         {
-            return Get(name).Int;
+            ref readonly ShaderProperty property = ref Get(name);
+            return property.Int;
         }
 
         /// <summary>取 vec4 属性。</summary>
         public Vector4 GetVector(string name)
         {
-            return Get(name).Vector;
+            ref readonly ShaderProperty property = ref Get(name);
+            return property.Vector;
         }
 
         /// <summary>取颜色属性（存的是 0~1，这里还原成 0~255 的 <see cref="Color"/>）。</summary>
         public Color GetColor(string name)
         {
-            Vector4 v = Get(name).Vector;
+            ref readonly ShaderProperty property = ref Get(name);
+            Vector4 v = property.Vector;
             return new Color((byte)Math.Clamp(v.X * 255f, 0f, 255f),
                              (byte)Math.Clamp(v.Y * 255f, 0f, 255f),
                              (byte)Math.Clamp(v.Z * 255f, 0f, 255f),
@@ -127,13 +134,15 @@ namespace KFramework.MonoGame
         /// <summary>取 mat4 属性。</summary>
         public Matrix4x4 GetMatrix(string name)
         {
-            return Get(name).Matrix;
+            ref readonly ShaderProperty property = ref Get(name);
+            return property.Matrix;
         }
 
         /// <summary>取纹理属性。</summary>
         public Texture2D? GetTexture(string name)
         {
-            return Get(name).Texture;
+            ref readonly ShaderProperty property = ref Get(name);
+            return property.Texture;
         }
 
         /// <summary>清空全部属性（渲染状态等其它内容不动）。</summary>
@@ -145,7 +154,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>写入一条属性并推进版本号（同名覆盖，照 Unity 的后设覆盖先设）。</summary>
-        protected void Set(string name, ShaderProperty property)
+        protected void Set(string name, in ShaderProperty property)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             _properties ??= new Dictionary<string, ShaderProperty>(StringComparer.Ordinal);
@@ -153,11 +162,18 @@ namespace KFramework.MonoGame
             PropertiesVersion++;
         }
 
-        /// <summary>按名取属性，没设过就抛异常（内部读取路径）。</summary>
-        private ShaderProperty Get(string name)
+        /// <summary>
+        /// 按名取属性，没设过就抛异常（内部读取路径）。
+        /// 返回字典槽位的只读引用，避免把整条属性（含矩阵字段）按值复制；调用方读完即走，不跨写入持有。
+        /// </summary>
+        private ref readonly ShaderProperty Get(string name)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
-            if (_properties is not null && _properties.TryGetValue(name, out ShaderProperty property)) return property;
+            if (_properties is not null)
+            {
+                ref ShaderProperty property = ref CollectionsMarshal.GetValueRefOrNullRef(_properties, name);
+                if (!Unsafe.IsNullRef(ref property)) return ref property;
+            }
             throw new KeyNotFoundException($"没有名为「{name}」的属性（先用 SetFloat / SetVector / SetColor / SetMatrix / SetTexture 设置）。");
         }
     }
