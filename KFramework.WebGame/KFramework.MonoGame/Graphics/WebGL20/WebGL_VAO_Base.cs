@@ -8,10 +8,8 @@ namespace KFramework.MonoGame
     {
         /// <summary>创建 VAO / 缓冲并配置顶点属性。</summary>
         void CreateVAOLayout();
-
         /// <summary>绑定本 VAO。</summary>
         void Bind();
-
         /// <summary>解绑 VAO（绑回默认 VAO 0）。</summary>
         void UnBind();
     }

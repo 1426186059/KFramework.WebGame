@@ -37,9 +37,9 @@ namespace KFramework.MonoGame
                 BuildQuadIndices(GraphicsDevice.MaxBatchSize), JSBind_WEBGL20.STATIC_DRAW);
 
             int stride = VertexPositionColorTexture.SizeInBytes;
-            BindAttribute(0, 4, JSBind_WEBGL20.FLOAT, false, stride, 0, 0);
-            BindAttribute(1, 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16, 0);
-            BindAttribute(2, 2, JSBind_WEBGL20.FLOAT, false, stride, 20, 0);
+            WebGL_VAO_Func.BindAttribute(0, 4, JSBind_WEBGL20.FLOAT, false, stride, 0, 0);
+            WebGL_VAO_Func.BindAttribute(1, 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride, 16, 0);
+            WebGL_VAO_Func.BindAttribute(2, 2, JSBind_WEBGL20.FLOAT, false, stride, 20, 0);
 
             UnBind();
         }
@@ -72,13 +72,6 @@ namespace KFramework.MonoGame
                 vRun / 4 * 6,
                 JSBind_WEBGL20.UNSIGNED_SHORT,
                 (start / 4) * 6 * 2);
-        }
-
-        private static void BindAttribute(int location, int size, int type, bool normalized, int stride, int offset, int divisor)
-        {
-            JSBind_WEBGL20.EnableVertexAttribArray(location);
-            JSBind_WEBGL20.VertexAttribPointer(location, size, type, normalized, stride, offset);
-            JSBind_WEBGL20.VertexAttribDivisor(location, divisor);
         }
 
         private static byte[] BuildQuadIndices(int batchSize)

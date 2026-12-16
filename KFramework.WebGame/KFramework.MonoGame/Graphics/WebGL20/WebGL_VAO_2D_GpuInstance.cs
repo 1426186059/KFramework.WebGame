@@ -42,18 +42,18 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildUnitQuadIndices(), JSBind_WEBGL20.STATIC_DRAW);
 
-            BindAttribute(0, 2, JSBind_WEBGL20.FLOAT, false, 16, 0, 0);
-            BindAttribute(1, 2, JSBind_WEBGL20.FLOAT, false, 16, 8, 0);
+            WebGL_VAO_Func.BindAttribute(0, 2, JSBind_WEBGL20.FLOAT, false, 16, 0, 0);
+            WebGL_VAO_Func.BindAttribute(1, 2, JSBind_WEBGL20.FLOAT, false, 16, 8, 0);
 
             int stride = GpuInstance.SizeInBytes;
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_instanceBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ARRAY_BUFFER, Capacity * stride, JSBind_WEBGL20.DYNAMIC_DRAW);
 
             // mat4 占 4 个连续 location（2~5），每列 16 字节；GLSL 按列读，行主序直发即等价 p×M。
-            BindMatrixAttribute(2, stride, Marshal.OffsetOf<GpuInstance>(nameof(GpuInstance.ObjectToWorld)).ToInt32(), 1);
-            BindAttribute(6, 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride,
+            WebGL_VAO_Func.BindMatrixAttribute(2, stride, Marshal.OffsetOf<GpuInstance>(nameof(GpuInstance.ObjectToWorld)).ToInt32(), 1);
+            WebGL_VAO_Func.BindAttribute(6, 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, stride,
                 Marshal.OffsetOf<GpuInstance>(nameof(GpuInstance.Tint)).ToInt32(), 1);
-            BindAttribute(7, 4, JSBind_WEBGL20.FLOAT, false, stride,
+            WebGL_VAO_Func.BindAttribute(7, 4, JSBind_WEBGL20.FLOAT, false, stride,
                 Marshal.OffsetOf<GpuInstance>(nameof(GpuInstance.UvRect)).ToInt32(), 1);
 
             UnBind();
@@ -88,21 +88,6 @@ namespace KFramework.MonoGame
         internal void DrawInstanced(int count)
         {
             JSBind_WEBGL20.DrawElementsInstanced(JSBind_WEBGL20.TRIANGLES, 6, JSBind_WEBGL20.UNSIGNED_SHORT, 0, count);
-        }
-
-        private static void BindAttribute(int location, int size, int type, bool normalized, int stride, int offset, int divisor)
-        {
-            JSBind_WEBGL20.EnableVertexAttribArray(location);
-            JSBind_WEBGL20.VertexAttribPointer(location, size, type, normalized, stride, offset);
-            JSBind_WEBGL20.VertexAttribDivisor(location, divisor);
-        }
-
-        private static void BindMatrixAttribute(int location, int stride, int offset, int divisor)
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                BindAttribute(location + i, 4, JSBind_WEBGL20.FLOAT, false, stride, offset + i * 16, divisor);
-            }
         }
 
         private static byte[] BuildUnitQuad()

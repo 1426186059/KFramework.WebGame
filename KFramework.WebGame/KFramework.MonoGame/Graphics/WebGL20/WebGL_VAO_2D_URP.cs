@@ -31,8 +31,8 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildUnitQuadIndices(), JSBind_WEBGL20.STATIC_DRAW);
 
-            BindAttribute(0, 2, JSBind_WEBGL20.FLOAT, false, 16, 0, 0);
-            BindAttribute(1, 2, JSBind_WEBGL20.FLOAT, false, 16, 8, 0);
+            WebGL_VAO_Func.BindAttribute(0, 2, JSBind_WEBGL20.FLOAT, false, 16, 0, 0);
+            WebGL_VAO_Func.BindAttribute(1, 2, JSBind_WEBGL20.FLOAT, false, 16, 8, 0);
 
             UnBind();
         }
@@ -51,13 +51,6 @@ namespace KFramework.MonoGame
         internal void DrawQuad()
         {
             JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, 6, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
-        }
-
-        private static void BindAttribute(int location, int size, int type, bool normalized, int stride, int offset, int divisor)
-        {
-            JSBind_WEBGL20.EnableVertexAttribArray(location);
-            JSBind_WEBGL20.VertexAttribPointer(location, size, type, normalized, stride, offset);
-            JSBind_WEBGL20.VertexAttribDivisor(location, divisor);
         }
 
         private static byte[] BuildUnitQuad()
