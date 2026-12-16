@@ -67,7 +67,7 @@ namespace KFramework.MonoGame
             {
                 mUniformProperties.MergeFrom(overrideblock);
             }
-            Properties.ApplyProperties(mUniformProperties, sampler);
+            UniformApplier.ApplyProperties(mUniformProperties, sampler);
         }
 
         public virtual bool IsAnimated => false;
@@ -77,14 +77,14 @@ namespace KFramework.MonoGame
         {
             // 主图也写入同一张表；采样器去重留在 BindTexture 内部。
             mUniformProperties.SetTexture(ShaderProperties.DefaultMainTextureName, texture);
-            Properties.ApplyProperties(mUniformProperties, MaterialSampler);
+            UniformApplier.ApplyProperties(mUniformProperties, MaterialSampler);
         }
 
         /// <summary>写固定矩阵 uniform：写入本程序唯一属性表，按 bDirty 决定是否调用 WebGL。</summary>
         protected void ApplyUniformMatrix(string name, in Matrix4x4 value)
         {
             mUniformProperties.SetMatrix(name, value);
-            Properties.ApplyProperties(mUniformProperties, MaterialSampler);
+            UniformApplier.ApplyProperties(mUniformProperties, MaterialSampler);
         }
 
         /// <summary>默认程序/自定义程序没有容量概念；实例化/URP 程序重写（可带 set）。</summary>
