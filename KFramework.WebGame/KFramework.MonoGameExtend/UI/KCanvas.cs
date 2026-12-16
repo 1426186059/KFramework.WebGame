@@ -149,7 +149,7 @@ namespace KFramework.MonoGameExtend
             }
             _batchParam.sortMode = SpriteSortMode.Deferred;
             _batchParam.WorldToCameraMatrix = Matrix4x4.Identity;
-            _batchParam.projection = null;
+            _batchParam.CameraToClipSpaceMatrix = null;
             batch.Begin(_defaultMaterial, _batchParam);
             _currentMat = _defaultMaterial;
             _began = true;
@@ -209,7 +209,7 @@ namespace KFramework.MonoGameExtend
             if (_scissorActive) { Mask.ClearScissor(KSceneMgr.Game.GraphicsDevice); _scissorActive = false; }
             _batchParam.sortMode = SpriteSortMode.Deferred;
             _batchParam.WorldToCameraMatrix = Matrix4x4.Identity;
-            _batchParam.projection = null;
+            _batchParam.CameraToClipSpaceMatrix = null;
             batch.Begin(mat, _batchParam);
             _currentMat = mat;
             _began = true;

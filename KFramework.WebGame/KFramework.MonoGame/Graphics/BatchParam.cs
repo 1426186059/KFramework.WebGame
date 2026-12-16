@@ -7,14 +7,15 @@ namespace KFramework.MonoGame
     {
         public SpriteSortMode sortMode = SpriteSortMode.Deferred;
 
-        /// <summary>相机矩阵（世界 → 屏幕），null = 单位矩阵。</summary>
+        //世界到相机空间矩阵，null = 单位矩阵。</summary>
         public Matrix4x4? WorldToCameraMatrix;
 
-        /// <summary>自定义投影矩阵（如透视），null = 使用设备默认正交屏幕投影。</summary>
-        public Matrix4x4? projection;
+        //相机到裁剪平面空间矩阵, 自定义投影矩阵（如透视），null = 使用设备默认正交屏幕投影。</summary>
+        public Matrix4x4? CameraToClipSpaceMatrix;
 
         //通用纹理采样状态（对应 Unity Texture2D 的 FilterMode / WrapMode / SamplerState）。
         //如果Texture2D纹理本身有 采样状态，会代替本字段。
         public SamplerState Sampler = SamplerState.Point;
+
     }
 }

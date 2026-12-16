@@ -44,12 +44,12 @@ namespace KFramework.MonoGame
 
         //这是本引擎的主力API，允许直接传入材质（Material）对象。
         //本 API 只做 CPU 合批（逐顶点路径）；GPU 实例化请用 GpuInstanceBatch（另一条独立的路）。
-        //mParam 打包排序模式、Camera 矩阵（WorldToCameraMatrix）、投影矩阵（projection）与全局采样器（Sampler）：
-        //WorldToCameraMatrix 就是世界 → 屏幕的变换，null = 单位矩阵；projection 为 null 时用默认正交屏幕投影；
+        //mParam 打包排序模式、世界 → 相机矩阵（WorldToCameraMatrix）、相机 → 裁剪空间矩阵（CameraToClipSpaceMatrix）与全局采样器（Sampler）：
+        //WorldToCameraMatrix 为 null 时用单位矩阵；CameraToClipSpaceMatrix 为 null 时用默认正交屏幕投影；
         //Sampler 为 null 不可用（BatchParam.Sampler 默认 SamplerState.Point），逐贴图 ImportSetting.Sampler 仍优先。
         public void Begin(Material material, BatchParam mParam)
         {
-            BeginInternal(material, mParam.sortMode, mParam.WorldToCameraMatrix, mParam.projection, mParam.Sampler);
+            BeginInternal(material, mParam.sortMode, mParam.WorldToCameraMatrix, mParam.CameraToClipSpaceMatrix, mParam.Sampler);
         }
 
         //这是老API，后续不再推荐使用，建议改用上面的 Begin(Material, BatchParam) 版本。
@@ -72,13 +72,13 @@ namespace KFramework.MonoGame
 
             _cache_Param.sortMode = sortMode;
             _cache_Param.WorldToCameraMatrix = WorldToCameraMatrix;
-            _cache_Param.projection = null;
+            _cache_Param.CameraToClipSpaceMatrix = null;
             _cache_Param.Sampler = samplerState ?? SamplerState.Point;
             Begin(_cache_Mat, _cache_Param);
         }
 
         private void BeginInternal(Material material, SpriteSortMode sortMode, Matrix4x4? WorldToCameraMatrix,
-                                   Matrix4x4? projection, SamplerState sampler)
+                                   Matrix4x4? CameraToClipSpaceMatrix, SamplerState sampler)
         {
             if (_beginCalled)
             {
@@ -92,7 +92,7 @@ namespace KFramework.MonoGame
             _sortMode = sortMode;
    
             _cameraMatrix = WorldToCameraMatrix ?? Matrix4x4.Identity;
-            _projection = projection ?? _device.CreateSpriteProjection();
+            _projection = CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
             _cameraProjectionMatrix = _cameraMatrix * _projection;
 
             _beginCalled = true;

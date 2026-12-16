@@ -21,7 +21,7 @@ namespace KFramework.MonoGameExtend
             Material mat = Material ?? (_defaultMaterial ??= new Material());
             _renderParam.sortMode = SortMode;
             _renderParam.WorldToCameraMatrix = World_To_Camera_Projection_Matrix;
-            _renderParam.projection = null;
+            _renderParam.CameraToClipSpaceMatrix = null;
             batch.Begin(mat, _renderParam);
 
             PreDraw?.Invoke(batch);
@@ -82,7 +82,7 @@ namespace KFramework.MonoGameExtend
                 Material preDrawMat = Material ?? (_defaultMaterial ??= new Material());
                 _renderParam.sortMode = SortMode;
                 _renderParam.WorldToCameraMatrix = view;
-                _renderParam.projection = null;
+                _renderParam.CameraToClipSpaceMatrix = null;
                 batch.Begin(preDrawMat, _renderParam);
                 PreDraw(batch);
                 batch.End();
@@ -100,7 +100,7 @@ namespace KFramework.MonoGameExtend
                     if (opened) batch.End();
                     _renderParam.sortMode = SortMode;
                     _renderParam.WorldToCameraMatrix = view;
-                    _renderParam.projection = null;
+                    _renderParam.CameraToClipSpaceMatrix = null;
                     batch.Begin(mat, _renderParam);
                     currentMat = mat;
                     opened = true;
