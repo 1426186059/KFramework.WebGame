@@ -27,7 +27,7 @@ namespace KFramework.MonoGame
     /// 要按物体覆盖 uniform 请走 <see cref="SpriteBatch"/> 或 <see cref="UrpBatch"/>。
     /// </para>
     /// </summary>
-    internal sealed class WebGL_ShaderProgram_2D_Instanced : WebGLShaderProgramBase
+    internal sealed class WebGL_ShaderProgram_2D_GpuInstance : WebGLShaderProgramBase
     {
         private const string VertexSource = 
 @"#version 300 es
@@ -74,7 +74,7 @@ void main()
 
         public override int Capacity { get; protected set; }
 
-        internal WebGL_ShaderProgram_2D_Instanced(string? fragmentSource, int capacity)
+        internal WebGL_ShaderProgram_2D_GpuInstance(string? fragmentSource, int capacity)
             : base(VertexSource,
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "实例化着色器")
