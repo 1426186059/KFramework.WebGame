@@ -8,21 +8,9 @@ namespace KFramework.MonoGame
     internal sealed partial class WebGl20Backend
     {
         private WebGL_ShaderProgram_2D_Default _default2D = null!;
-
-        /// <summary>
-        /// 最近一次 ApplyProgram 下发的 2D 程序：SpriteBatch 回放精灵时由它自己的方法驱动绘制，
-        /// 不再写死 _default2D（照 WebGPU 后端 CurrentShaderProgram 的语义）。非 2D 程序记为 null，回落到默认程序。
-        /// </summary>
         private WebGLShaderProgramBase? CurrentShaderProgram;
-
-        // —— 3D 网格绘制路径（与 2D 精灵批次完全隔离）——
         private WebGL_ShaderProgram_3D _mesh3D = null!;
-  
-
-        public IShaderProgram CreateShaderProgram()
-        {
-            return _default2D;
-        }
+ 
 
         private static WebGLShaderProgramBase AsWebGL(IShaderProgram program)
         {
@@ -57,6 +45,11 @@ namespace KFramework.MonoGame
         public bool SupportsGpuInstancing
         {
             get { return true; }
+        }
+
+        public IShaderProgram CreateShaderProgram()
+        {
+            return _default2D;
         }
 
         /// <summary>创建 SRP-Batcher 式程序：逐物体缓冲按需增长，不需要容量参数。</summary>
