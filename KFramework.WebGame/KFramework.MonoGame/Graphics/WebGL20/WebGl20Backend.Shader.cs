@@ -3,7 +3,7 @@ using System.Numerics;
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// WebGL2 后端 —— Shader 程序创建、顶点属性配置与 3D 网格程序。
+    /// WebGL2 后端 —— 绘制调用
     /// </summary>
     internal sealed partial class WebGl20Backend
     {
