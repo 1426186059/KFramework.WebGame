@@ -5,7 +5,7 @@ using System.Text;
 
 namespace KFramework.MonoGame
 {
-    internal static class WebGL_VAO_Func
+    internal static class WebGL_VAOFunc
     {
         public static void BindVertexAttribute(
             int _jsHandle_program,

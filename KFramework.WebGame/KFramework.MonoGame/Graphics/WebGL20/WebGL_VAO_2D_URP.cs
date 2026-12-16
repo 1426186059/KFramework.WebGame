@@ -31,8 +31,8 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, _jsHandle_indexBuffer);
             JSBind_WEBGL20.BufferData(JSBind_WEBGL20.ELEMENT_ARRAY_BUFFER, BuildUnitQuadIndices(), JSBind_WEBGL20.STATIC_DRAW);
 
-            WebGL_VAO_Func.BindAttribute(0, 2, JSBind_WEBGL20.FLOAT, false, 16, 0, 0);
-            WebGL_VAO_Func.BindAttribute(1, 2, JSBind_WEBGL20.FLOAT, false, 16, 8, 0);
+            WebGL_VAOFunc.BindAttribute(0, 2, JSBind_WEBGL20.FLOAT, false, 16, 0, 0);
+            WebGL_VAOFunc.BindAttribute(1, 2, JSBind_WEBGL20.FLOAT, false, 16, 8, 0);
 
             UnBind();
         }
