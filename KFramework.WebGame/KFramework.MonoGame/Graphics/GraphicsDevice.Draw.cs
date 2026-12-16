@@ -125,8 +125,8 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 按「材质内容 + 变换」下发渲染状态。与上次完全一致则整体跳过（省去 blend / depth / rasterizer /
-        /// 着色器切换与矩阵上传这一串跨 JS 调用）。材质正是 Unity 的 Material：打包效果 + 采样/混合/深度/剔除状态。
+        /// 按「材质内容 + 变换」逐项下发渲染状态：只调用真正变化的后端 setter，不再一处变化整组重刷。
+        /// 着色器 / uniform / 投影仍交给 <c>Backend.ApplyProgram</c>，其 WebGL 实现已按 bDirty 只写变化属性。
         /// <para>
         /// <b>调用时机</b>：一个批（Begin/End）只有一个材质，所以 <see cref="SpriteBatch"/> 在
         /// <b>提交前（<c>FlushBatch</c>）</b>调它一次即可，批内每段不再重复调用 —— 不在 <c>Begin</c> 里调：
@@ -148,32 +148,57 @@ namespace KFramework.MonoGame
             ShaderEffect effect = material.Effect!;
             IShaderProgram program = effect.Program;
 
-            // 动画效果每帧都要重灌 uTime / 自定义参数，不做材质去重短路。
+            // 动画效果每帧都要重灌 uTime / 自定义参数，不参与逐项去重短路。
             bool animated = effect.IsAnimated;
-            // 效果自带属性（PropertiesVersion 变了）、每次绘制的属性覆盖块（换实例或改值）都必须重发，
-            // 故把它们一起并进去重键。
-            bool sameProperties = ReferenceEquals(_appliedMaterial, material)
-                                  && _appliedEffectPropertiesVersion == effect.PropertiesVersion
-                                  && ReferenceEquals(_appliedPropertyBlock, properties)
-                                  && _appliedBlockVersion == (properties?.PropertiesVersion ?? -1);
+            bool propertiesChanged = !ReferenceEquals(_appliedMaterial, material)
+                                  || _appliedEffectPropertiesVersion != effect.PropertiesVersion
+                                  || !ReferenceEquals(_appliedPropertyBlock, properties)
+                                  || _appliedBlockVersion != (properties?.PropertiesVersion ?? -1);
+            bool programChanged = !ReferenceEquals(_appliedEffect, program);
+            bool transformChanged = !_appliedTransform.Equals(transform);
+            bool samplerChanged = !ReferenceEquals(_appliedSampler, sampler);
+            bool blendChanged = !ReferenceEquals(_appliedBlend, material.Blend);
+            bool depthChanged = !ReferenceEquals(_appliedDepth, material.DepthStencil);
+            bool rasterizerChanged = !ReferenceEquals(_appliedRasterizer, material.Rasterizer);
+
             if (!animated
-                && sameProperties
-                && ReferenceEquals(_appliedBlend, material.Blend)
-                && ReferenceEquals(_appliedSampler, sampler)
-                && ReferenceEquals(_appliedDepth, material.DepthStencil)
-                && ReferenceEquals(_appliedRasterizer, material.Rasterizer)
-                && ReferenceEquals(_appliedEffect, program)
-                && _appliedTransform.Equals(transform))
+                && !propertiesChanged
+                && !programChanged
+                && !transformChanged
+                && !samplerChanged
+                && !blendChanged
+                && !depthChanged
+                && !rasterizerChanged)
             {
                 return;
             }
 
             // 着色器程序真的换了才算一次切换（照 MonoGame 用 dirty 标志：只在真正下发时计数）。
             // 本引擎顶点 / 片元是同一个 program 对象（WebGL 单一 program、WebGPU 单一 pipeline），故两个计数一起加。
-            if (!ReferenceEquals(_appliedEffect, program))
+            if (programChanged)
             {
                 _metrics._vertexShaderCount++;
                 _metrics._pixelShaderCount++;
+            }
+
+            if (blendChanged)
+            {
+                SetBlendState(material.Blend);
+            }
+            if (depthChanged)
+            {
+                _depthStencilState = material.DepthStencil;
+                ApplyDepthStencilState();
+            }
+            if (rasterizerChanged)
+            {
+                _rasterizerState = material.Rasterizer;
+                ApplyRasterizerState();
+            }
+            if (samplerChanged)
+            {
+                _samplerState = sampler;
+                Backend.SetSamplerState(sampler);
             }
 
             _appliedBlend = material.Blend;
@@ -187,8 +212,11 @@ namespace KFramework.MonoGame
             _appliedPropertyBlock = properties;
             _appliedBlockVersion = properties?.PropertiesVersion ?? -1;
 
-            ApplyRenderStates(material, sampler);
-            Backend.ApplyProgram(program, transform, material, properties, sampler);
+            // 采样器也要进 ApplyProgram：WebGL 程序要记住批次采样器，供 ApplyMainTexture 回退。
+            if (animated || propertiesChanged || programChanged || transformChanged || samplerChanged)
+            {
+                Backend.ApplyProgram(program, transform, material, properties, sampler);
+            }
         }
 
         /// <summary>
