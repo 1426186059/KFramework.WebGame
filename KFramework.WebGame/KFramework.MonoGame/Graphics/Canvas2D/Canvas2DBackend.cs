@@ -105,12 +105,12 @@ namespace KFramework.MonoGame
             return 0;
         }
 
-        public void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+        public void Draw2D_GpuInstance(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
         {
             throw new NotSupportedException("Canvas2D 后端不支持 GPU 实例化绘制。");
         }
 
-        public int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
+        public int Draw2D_URP(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
                                   Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
             => throw new NotSupportedException("Canvas2D 后端不支持 URP 批量绘制。");
 
@@ -252,7 +252,7 @@ namespace KFramework.MonoGame
         /// Canvas2D 后端不支持硬件 3D 网格（无深度缓冲、无 GPU 三角光栅化），故为空实现。
         /// 需要真 3D 时请使用 WebGL / WebGPU 后端（编辑器固定走 WebGL20）。
         /// </summary>
-        public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
+        public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
         {
         }
 

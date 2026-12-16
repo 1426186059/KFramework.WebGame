@@ -142,12 +142,12 @@ namespace KFramework.MonoGame
             return 0;
         }
 
-        public void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+        public void Draw2D_GpuInstance(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
         {
             throw new NotSupportedException("WebGPU 后端尚未接入 GPU 实例化绘制。");
         }
 
-        public int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
+        public int Draw2D_URP(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
                                   Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
             => throw new NotSupportedException("WebGPU 后端尚未接入 URP 批量绘制。");
 
@@ -160,7 +160,7 @@ namespace KFramework.MonoGame
         /// 硬件深度缓冲下的 3D 网格绘制：实现在独立的 <see cref="WebGPU_ShaderProgram_3D"/> 中（自带 WGSL 与 shader module），
         /// 这里只做接口转发，与 WebGL 侧的 <c>_mesh3D.Draw3D_Default</c> 分工一致。
         /// </summary>
-        public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
+        public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
         {
             _mesh3D.DrawPrimitives3D(vertices, indices, mvp, texture);
         }

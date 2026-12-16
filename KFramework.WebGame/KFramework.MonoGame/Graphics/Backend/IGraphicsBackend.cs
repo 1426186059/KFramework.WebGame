@@ -86,7 +86,7 @@ namespace KFramework.MonoGame
         // ============ 绘制 ============
 
         void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end);
-        void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture);
+        void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture);
 
         // ============ 精灵着色器程序 ============
 
@@ -112,13 +112,13 @@ namespace KFramework.MonoGame
 
         bool SupportsGpuInstancing { get; }
         IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity);
-        void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture);
+        void Draw2D_GpuInstance(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture);
 
         // ============ SRP Batcher 式（uniform buffer）============
 
         bool SupportsUrpBatching { get; }
         IShaderProgram? CreateUrpProgram(string? fragmentSource);
-        int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
+        int Draw2D_URP(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
                    Texture2D texture, in Vector4 materialColor, bool uploadMaterial);
 
 

@@ -73,7 +73,7 @@ namespace KFramework.MonoGame
             CurrentShaderProgram?.Draw2D_Default(vertices, start, end);
         }
 
-        public void DrawPrimitives3D(
+        public void Draw3D_Default(
             VertexPositionColorTexture[] vertices, 
             ushort[] indices, 
             Matrix4x4 mvp, 
@@ -82,7 +82,7 @@ namespace KFramework.MonoGame
             _mesh3D.Draw3D_Default(vertices, indices, mvp, texture);
         }
 
-        public void DrawGpuInstances(
+        public void Draw2D_GpuInstance(
             IShaderProgram program, 
             in Matrix4x4 transform, 
             Span<GpuInstance> instances, 
@@ -92,7 +92,7 @@ namespace KFramework.MonoGame
             AsWebGLShaderProgram(program).Draw2D_GpuInstance(transform, instances, count, texture);
         }
 
-        public int DrawUrpSegment(
+        public int Draw2D_URP(
             IShaderProgram program, 
             in Matrix4x4 projection, 
             Span<UrpDrawData> draws, 

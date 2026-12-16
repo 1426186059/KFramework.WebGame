@@ -260,7 +260,7 @@ namespace KFramework.MonoGame
 
             ApplyMaterial_MainTexture(texture);
 
-            Backend.DrawGpuInstances(program, transform, instances, count, texture);
+            Backend.Draw2D_GpuInstance(program, transform, instances, count, texture);
 
             // 实例化程序会自己 UseProgram / 绑定自己的 VAO，绕过了 ApplyMaterial 维护的「材质级去重」缓存。
             // 这里必须把缓存作废，否则紧接着的 SpriteBatch 批次会因为"材质/变换都没变"被去重短路，
@@ -285,7 +285,7 @@ namespace KFramework.MonoGame
 
             ApplyMaterial_MainTexture(texture);
 
-            int drawCalls = Backend.DrawUrpSegment(program, transform, draws, count, texture, materialColor, uploadMaterial);
+            int drawCalls = Backend.Draw2D_URP(program, transform, draws, count, texture, materialColor, uploadMaterial);
 
             // 与实例化路径同理：URP 程序自己 UseProgram / 绑自己的 VAO / 改 UBO 绑定，
             // 绕过了 ApplyMaterial 的「材质级去重」缓存 —— 必须作废，否则紧接着的 SpriteBatch 批次
@@ -312,7 +312,7 @@ namespace KFramework.MonoGame
             }
 
             ApplyMaterial_MainTexture(texture);
-            Backend.DrawPrimitives3D(vertices, indices, mvp, texture);
+            Backend.Draw3D_Default(vertices, indices, mvp, texture);
 
             _metrics._drawCount++;
             _metrics._primitiveCount += indices.Length / 3;
