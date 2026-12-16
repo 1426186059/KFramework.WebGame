@@ -7,7 +7,9 @@ namespace KFramework.MonoGame
     {
         public void SetSamplerState(SamplerState state)
         {
-            //这里不需要设置采样状态，采样状态在创建渲染目标纹理时已经设置过了，普通贴图在Shader中会自动设置采样状态
+            // WebGL2 的采样参数写在纹理对象上（无独立 sampler 对象），没有"全局采样器状态"可设：
+            // 纹理创建时（CreateTexture）已按逐贴图 Sampler 初始化，shader 绑定主/材质贴图时
+            // （ShaderUniformApplier.BindTexture）会按 SpriteBatch.Begin 的全局采样器覆盖。
         }
 
         internal static int ToGLFilter(TextureFilter filter)
@@ -25,6 +27,21 @@ namespace KFramework.MonoGame
             };
         }
 
+        /// <summary>
+        /// 把采样器（过滤 + 寻址）下发到当前已绑定的纹理对象。创建纹理时与 shader 绑定纹理时共用同一套下发逻辑，
+        /// 保证「普通贴图创建即有采样设置」，不依赖绘制时的惰性分支。
+        /// </summary>
+        internal static void ApplyTextureSampler(SamplerState sampler)
+        {
+            int minFilter = ToGLFilter(sampler.MinFilter);
+            int magFilter = ToGLFilter(sampler.MagFilter);
+            int wrap = ToGLAddressMode(sampler.WrapMode);
+            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, minFilter);
+            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, magFilter);
+            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, wrap);
+            JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, wrap);
+        }
+
         public void BindTexture(Texture2D texture)
         {
             JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
@@ -37,6 +54,16 @@ namespace KFramework.MonoGame
         {
             texture._jsHandle_texture = JSBind_WEBGL20.CreateTexture();
 
+            // 【关键】gl.createTexture 只分配纹理对象、不带任何采样参数，默认 MIN_FILTER 是
+            // NEAREST_MIPMAP_LINEAR（无 mipmap 时纹理不完整、采样为黑）；所有纹理必须在创建时
+            // 就写入采样参数，不能依赖绘制阶段惰性下发（3D / 实例化 / URP 路径的 SetSamplerState
+            // 在 WebGL 后端是空实现，那些纹理永远走不到惰性分支）。
+            // 绑定后下发，并把该采样器记为「已应用」初值：绘制时若全局采样器恰好相同就跳过重复设置。
+            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
+            SamplerState initialSampler = texture.ImportSetting.Sampler ?? SamplerState.Point;
+            ApplyTextureSampler(initialSampler);
+            texture._appliedSampler = initialSampler;
+
             // 渲染目标（照 MonoGame 的 RenderTarget2D.PlatformConstruct）：内容由 GPU 绘制产生，
             // 这里只把存储分配出来（传 null 像素），否则 FBO 挂的是一张没有存储的不完整纹理。
             if (type == Texture2D.SurfaceType.RenderTarget)
@@ -46,17 +73,6 @@ namespace KFramework.MonoGame
                     throw new ArgumentException("渲染目标不支持压缩格式。", nameof(format));
                 }
 
-                //这里 只有渲染目标，应该设置纹理采样，普通贴图在Shader中会自动设置采样状态
-                JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
-                SamplerState sampler = (texture.ImportSetting ?? TextureImportSetting.Default).Sampler ?? SamplerState.Point;
-                int minFilter = ToGLFilter(sampler.MinFilter);
-                int magFilter = ToGLFilter(sampler.MagFilter);
-                int wrap = ToGLAddressMode(sampler.WrapMode);
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, minFilter);
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, magFilter);
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, wrap);
-                JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, wrap);
-
                 JSBind_WEBGL20.TexImage2DStorage(
                     JSBind_WEBGL20.TEXTURE_2D,
                     0,
@@ -65,9 +81,7 @@ namespace KFramework.MonoGame
                     height,
                     JSBind_WEBGL20.RGBA,
                     JSBind_WEBGL20.UNSIGNED_BYTE);
-
             }
-
         }
 
         public void SetTextureData(Texture2D texture, int level, Span<byte> bytes)

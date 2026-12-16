@@ -128,10 +128,7 @@ namespace KFramework.MonoGame
                     SamplerState effectiveSampler = texture.ImportSetting.ResolveSampler(sampler);
                     if (!ReferenceEquals(texture._appliedSampler, effectiveSampler))
                     {
-                        JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MIN_FILTER, ToGLFilter(effectiveSampler.MinFilter));
-                        JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_MAG_FILTER, ToGLFilter(effectiveSampler.MagFilter));
-                        JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_S, ToGLAddressMode(effectiveSampler.WrapMode));
-                        JSBind_WEBGL20.TexParameteri(JSBind_WEBGL20.TEXTURE_2D, JSBind_WEBGL20.TEXTURE_WRAP_T, ToGLAddressMode(effectiveSampler.WrapMode));
+                        ApplyTextureSampler(effectiveSampler);
                         texture._appliedSampler = effectiveSampler;
                     }
                 }
