@@ -21,7 +21,7 @@ namespace KFramework.MonoGame
 
         protected WebGLShaderProgramBase(string vertexSource, string fragmentSource, string label)
         {
-            _jsHandle_program = WebGl20Backend.CreateProgram(vertexSource, fragmentSource, label);
+            _jsHandle_program = WebGL_ShaderFunc.CreateProgram(vertexSource, fragmentSource, label);
             Properties = new WebGl20Backend.ShaderUniformApplier(_jsHandle_program);
         }
 
