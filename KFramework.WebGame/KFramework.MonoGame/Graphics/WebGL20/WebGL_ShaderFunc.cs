@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using System.Text;
-
-namespace KFramework.MonoGame
+﻿namespace KFramework.MonoGame
 {
     //WebGL Shader 通用静态方法
     internal static class WebGL_ShaderFunc
