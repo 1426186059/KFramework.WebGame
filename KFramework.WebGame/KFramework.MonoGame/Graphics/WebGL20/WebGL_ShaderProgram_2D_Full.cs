@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -54,8 +53,6 @@ namespace KFramework.MonoGame
         private int _jsHandle_vertexArray;
         private int _jsHandle_vertexBuffer;
         private int _jsHandle_indexBuffer;
-        private readonly int _jsHandle_projectionLocation;
-        private readonly int _jsHandle_textureLocation;
 
         private int ProgramHandle => _jsHandle_program;
 
@@ -64,9 +61,6 @@ namespace KFramework.MonoGame
         private WebGL_ShaderProgram_2D_Full()
             : base(VertexSource, FragmentSource, "完整 2D 着色器")
         {
-            _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
-            _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
-
             CreateVAOLayout();
         }
 
@@ -152,15 +146,8 @@ namespace KFramework.MonoGame
 
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
 
-            if (_jsHandle_projectionLocation != 0)
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, Unsafe.AsRef(in projection).GetSpan());
-            if (_jsHandle_textureLocation != 0)
-            {
-                JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
-            }
-
-            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
+            ApplyUniformMatrix("uProjection", projection);
+            ApplyMainTexture(texture);
 
             JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_vertexBuffer);

@@ -2,7 +2,7 @@ using System.Numerics;
 
 namespace KFramework.MonoGame
 {
-    public abstract class ShaderProperties
+    public class ShaderProperties
     {
         /// <summary>主贴图属性名（照 Unity shader 的 _MainTex）：所有 shader 的主贴图 sampler 统一用这个名字。</summary>
         public const string DefaultMainTextureName = "_MainTex";
@@ -171,6 +171,32 @@ namespace KFramework.MonoGame
             PropertiesVersion++;
         }
 
+        /// <summary>把另一张属性表合并进来：值不同或本槽已脏才复制并置脏，供渲染层按脏标记下发。</summary>
+        internal void CopyFrom(ShaderProperties source)
+        {
+            foreach (KeyValuePair<string, ShaderProperty> pair in source.Properties)
+            {
+                ShaderProperty property = pair.Value;
+                ShaderProperty target = GetOrCreate(pair.Key, property.Type);
+                if (target == property && !target.bDirty)
+                {
+                    continue;
+                }
+                target.CopyValuesFrom(property);
+                PropertiesVersion++;
+            }
+        }
+
+        /// <summary>把全部属性置脏：切换程序时强制全量重灌。</summary>
+        internal void MarkAllDirty()
+        {
+            foreach (ShaderProperty property in _properties.Values)
+            {
+                property.bDirty = true;
+            }
+            PropertiesVersion++;
+        }
+
         /// <summary>写入一条属性并推进版本号（同名覆盖；值复制进已有实例，不共享可变对象）。</summary>
         protected void Set(string name, ShaderProperty property)
         {
@@ -184,7 +210,7 @@ namespace KFramework.MonoGame
         /// 按名取（或新建）指定类型的槽位：存在且同类型就复用，只有不存在或类型变化才 New。
         /// 写入路径由调用方在写完值后推进版本号；读取路径建默认槽不推进。
         /// </summary>
-        private ShaderProperty GetOrCreate(string name, ShaderPropertyType type)
+        internal ShaderProperty GetOrCreate(string name, ShaderPropertyType type)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             if (_properties.TryGetValue(name, out ShaderProperty? property) && property.Type == type)

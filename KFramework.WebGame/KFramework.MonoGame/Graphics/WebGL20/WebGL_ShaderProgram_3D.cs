@@ -45,15 +45,11 @@ namespace KFramework.MonoGame
             }
             """;
 
-        private readonly int _jsHandle_mvpLocation;
-        private readonly int _jsHandle_textureLocation;
         private readonly WebGL_VAO_3D _vao;
 
         internal WebGL_ShaderProgram_3D()
             : base(VertexSource, FragmentSource, "3D 着色器")
         {
-            _jsHandle_mvpLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uMVP");
-            _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
             _vao = WebGL_SharedVAOSet.Get3D();
         }
 
@@ -70,13 +66,9 @@ namespace KFramework.MonoGame
             if (indices.Length > _vao.MaxIndexCount)
                 throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {_vao.MaxIndexCount} 个）。");
 
-            JSBind_WEBGL20.ActiveTexture(JSBind_WEBGL20.TEXTURE0);
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
-            if (_jsHandle_mvpLocation != 0)
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_mvpLocation, JSBind_WEBGL20.NO_TRANSPOSE, mvp.GetSpan());
-            if (_jsHandle_textureLocation != 0)
-                JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
+            ApplyUniformMatrix("uMVP", mvp);
+            ApplyMainTexture(texture);
 
             _vao.DrawMesh(vertices, indices);
         }

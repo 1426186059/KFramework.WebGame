@@ -49,5 +49,45 @@ namespace KFramework.MonoGame
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 3D 网格绘制。");
         }
+
+
+
+
+        /// <summary>绑定本程序，写投影矩阵 + Effect 默认属性 + Block 覆盖属性。</summary>
+        public virtual void Apply(
+            Matrix4x4 projection,
+            Material material,
+            ShaderPropertyBlock? overrideblock,
+            SamplerState sampler)
+        {
+            MaterialSampler = sampler;
+            ApplyUniformMatrix("uProjection", projection);
+            mUniformProperties.CopyFrom(material.Effect!);
+            if (overrideblock != null)
+            {
+                mUniformProperties.CopyFrom(overrideblock);
+            }
+            Properties.ApplyProperties(mUniformProperties, sampler);
+        }
+
+        public virtual bool IsAnimated => false;
+
+
+        public virtual void ApplyMainTexture(Texture2D texture)
+        {
+            // 主图也写入同一张表；采样器去重留在 BindTexture 内部。
+            mUniformProperties.SetTexture(ShaderProperties.DefaultMainTextureName, texture);
+            Properties.ApplyProperties(mUniformProperties, MaterialSampler);
+        }
+
+        /// <summary>写固定矩阵 uniform：写入本程序唯一属性表，按 bDirty 决定是否调用 WebGL。</summary>
+        protected void ApplyUniformMatrix(string name, in Matrix4x4 value)
+        {
+            mUniformProperties.SetMatrix(name, value);
+            Properties.ApplyProperties(mUniformProperties, MaterialSampler);
+        }
+
+        /// <summary>默认程序/自定义程序没有容量概念；实例化/URP 程序重写（可带 set）。</summary>
+        public virtual int Capacity { get; protected set; }
     }
 }

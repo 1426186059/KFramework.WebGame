@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -102,8 +101,6 @@ void main()
         private int _jsHandle_perDrawBuffer;
         private int _jsHandle_materialBuffer;
 
-        private readonly int _jsHandle_projectionLocation;
-        private readonly int _jsHandle_textureLocation;
         private readonly WebGL_VAO_2D_URP _vao;
 
         /// <summary>每条逐物体记录的实际占位（96 向上取整到 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>）。</summary>
@@ -128,9 +125,6 @@ void main()
         {
             Capacity = InitialCapacity;
             _vao = WebGL_SharedVAOSet.Get2DURP();
-
-            _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
-            _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
 
             // GLSL ES 3.00 的 uniform block 没有 layout(binding = N)：绑定点必须显式指定（一次即可）。
             int perDrawBlock = JSBind_WEBGL20.GetUniformBlockIndex(_jsHandle_program, "UnityPerDraw");
@@ -176,12 +170,8 @@ void main()
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
 
             // 逐帧数据：一段只设一次（不是逐物体）。
-            if (_jsHandle_projectionLocation != 0)
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, Unsafe.AsRef(in projection).GetSpan());
-            if (_jsHandle_textureLocation != 0)
-            {
-                JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
-            }
+            ApplyUniformMatrix("uProjection", projection);
+            ApplyMainTexture(texture);
 
             // 逐材质常量：材质/值变了才上传（这就是 SRP Batcher 的"每材质一份常驻常量缓冲"）。
             if (uploadMaterial)

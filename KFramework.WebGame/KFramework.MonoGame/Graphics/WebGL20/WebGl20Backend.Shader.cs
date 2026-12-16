@@ -18,10 +18,22 @@ namespace KFramework.MonoGame
                 ?? throw new InvalidOperationException($"[webgl20] 期望 WebGL 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
         }
 
+        private void BindShaderProgram(IShaderProgram program)
+        {
+            WebGLShaderProgramBase glProgram = AsWebGLShaderProgram(program);
+            if (CurrentShaderProgram != glProgram)
+            {
+                CurrentShaderProgram = glProgram;
+                CurrentShaderProgram.BindProgram();
+                CurrentShaderProgram.mUniformProperties.MarkAllDirty();
+            }
+        }
+
+        /// <summary>IGraphicsBackend 接口入口：由传入的程序决定绑定哪份 program。</summary>
         public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
         {
-            CurrentShaderProgram = AsWebGLShaderProgram(program);
-            CurrentShaderProgram.Apply(projection, material, block, sampler);
+            BindShaderProgram(program);
+            CurrentShaderProgram!.Apply(projection, material, block, sampler);
         }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)

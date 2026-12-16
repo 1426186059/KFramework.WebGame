@@ -80,5 +80,59 @@ namespace KFramework.MonoGame
             bDirty = true;
         }
 
+        /// <summary>按值判等：先比 Type，再按 Type 取对应字段比较（纹理按引用）。脏标记不参与比较。</summary>
+        public static bool operator ==(ShaderProperty? a, ShaderProperty? b)
+        {
+            if (ReferenceEquals(a, b)) return true;
+            if (a is null || b is null) return false;
+            if (a.Type != b.Type) return false;
+
+            switch (a.Type)
+            {
+                case ShaderPropertyType.Int:
+                    return a.Int == b.Int;
+                case ShaderPropertyType.Vector:
+                case ShaderPropertyType.Color:
+                    return a.Vector == b.Vector;
+                case ShaderPropertyType.Matrix:
+                    return a.Matrix == b.Matrix;
+                case ShaderPropertyType.Texture:
+                    return ReferenceEquals(a.Texture, b.Texture);
+                default:
+                    return a.Float == b.Float;
+            }
+        }
+
+        /// <summary>按值不等：== 的取反。</summary>
+        public static bool operator !=(ShaderProperty? a, ShaderProperty? b)
+        {
+            return !(a == b);
+        }
+
+        /// <summary>按值判等（与 == 一致）。</summary>
+        public override bool Equals(object? obj)
+        {
+            return this == (obj as ShaderProperty);
+        }
+
+        /// <summary>哈希：按 Type 取对应值字段（与 == 使用的字段一致）。</summary>
+        public override int GetHashCode()
+        {
+            switch (Type)
+            {
+                case ShaderPropertyType.Int:
+                    return Int.GetHashCode();
+                case ShaderPropertyType.Vector:
+                case ShaderPropertyType.Color:
+                    return Vector.GetHashCode();
+                case ShaderPropertyType.Matrix:
+                    return Matrix.GetHashCode();
+                case ShaderPropertyType.Texture:
+                    return Texture?.GetHashCode() ?? 0;
+                default:
+                    return Float.GetHashCode();
+            }
+        }
+
     }
 }

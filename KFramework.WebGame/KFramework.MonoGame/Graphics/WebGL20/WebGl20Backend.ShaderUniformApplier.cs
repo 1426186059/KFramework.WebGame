@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Runtime.CompilerServices;
 
 namespace KFramework.MonoGame
 {
@@ -34,20 +33,26 @@ namespace KFramework.MonoGame
             }
 
             /// <summary>
-            /// 应用一份属性表：先 Effect 默认值、后 Block 覆盖值（同名以块为准）。
+            /// 应用本 program 的唯一属性表：只下发 bDirty 的属性，写完清脏。
+            /// 值比较由 ShaderProperties 的 SetXXX / CopyFrom 在写入时完成；切换 program 时整表置脏强制重灌。
             /// 着色器里不存在的属性会被忽略（同 Unity），shader 只需要声明自己用到的 uniform。
             /// </summary>
-            internal void ApplyProperties(ShaderProperties source, SamplerState sampler)
+            internal void ApplyProperties(ShaderProperties properties, SamplerState sampler)
             {
-                IReadOnlyDictionary<string, ShaderProperty> properties = source.Properties;
-                if (properties.Count == 0) return;
+                IReadOnlyDictionary<string, ShaderProperty> values = properties.Properties;
+                if (values.Count == 0) return;
 
-                foreach (KeyValuePair<string, ShaderProperty> pair in properties)
+                foreach (KeyValuePair<string, ShaderProperty> pair in values)
                 {
-                    int _jsHandle_location = GetUniformLocation(pair.Key);
-                    if (_jsHandle_location == 0) continue;
-
                     ShaderProperty property = pair.Value;
+                    if (!property.bDirty) continue;
+                    int _jsHandle_location = GetUniformLocation(pair.Key);
+                    if (_jsHandle_location == 0)
+                    {
+                        property.bDirty = false;
+                        continue;
+                    }
+
                     switch (property.Type)
                     {
                         case ShaderPropertyType.Int:
@@ -67,26 +72,9 @@ namespace KFramework.MonoGame
                             JSBind_WEBGL20.Uniform1f(_jsHandle_location, property.Float);
                             break;
                     }
+
+                    property.bDirty = false;
                 }
-            }
-
-            /// <summary>
-            /// 应用主贴图（_MainTex）：与材质贴图走同一个分配器；逐贴图采样器优先，未指定时用调用方给的回退采样器。
-            /// 采样参数写在纹理对象上（WebGL2 无独立 sampler），同一张纹理 + 同一采样器只发一次。
-            /// </summary>
-            internal void ApplyMainTexture(Texture2D texture, SamplerState sampler)
-            {
-                int _jsHandle_location = GetUniformLocation(ShaderProperties.DefaultMainTextureName);
-                if (_jsHandle_location == 0) return;
-                BindTexture(_jsHandle_location, GetTextureUnit(ShaderProperties.DefaultMainTextureName), sampler, texture);
-            }
-
-            /// <summary>写矩阵型 uniform（uProjection / uMVP 等）：直接把矩阵自身的字节视图发给 JS。</summary>
-            internal void SetMatrix(string name, in Matrix4x4 value)
-            {
-                int _jsHandle_location = GetUniformLocation(name);
-                if (_jsHandle_location == 0) return;
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, JSBind_WEBGL20.NO_TRANSPOSE, Unsafe.AsRef(in value).GetSpan());
             }
 
             /// <summary>取属性的 uniform location（首次查询后缓存；着色器里没有则缓存 0 并一直跳过）。</summary>

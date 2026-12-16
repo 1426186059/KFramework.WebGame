@@ -32,8 +32,8 @@ in Matrix4x4 value 里的 in 是 只读引用传参，C# 7.2 起支持。
     （列主序那种情况下 transpose 依然固定传 NO_TRANSPOSE，WebGL2 不允许 TRUE；变的是 CPU 字节布局。）
     NO_TRANSPOSE 就是告诉 WebGL：别再转置，按你自己的列主序读这串字节即可。
   - WebGPU：queue.writeBuffer 把这 64 字节原样写进 uniform 缓冲，WGSL 的 mat4x4<f32> 按列读取。
-  全部 6 个调用点都传 NO_TRANSPOSE：ShaderUniformApplier.SetMatrix(uProjection)、
-  WebGL_ShaderProgram_2D_Full / _Urp / _Instanced 的投影矩阵、WebGL_ShaderProgram_3D 的 uMVP。
+  矩阵 uniform 统一经 ShaderUniformApplier.ApplyProperties 发给 WebGL（值不同才发）：
+  mUniformProperties 里的 uProjection / uMVP，以及材质 Block 合并进来的矩阵属性。
 
 四、为什么“不转置”反而是对的
   一句话：UniformMatrix4fv 传递给 JS 层的是行主序矩阵，WebGL 按列主序读，

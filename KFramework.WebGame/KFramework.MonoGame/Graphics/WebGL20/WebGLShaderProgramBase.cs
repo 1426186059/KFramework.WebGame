@@ -13,8 +13,15 @@ namespace KFramework.MonoGame
     public abstract partial class WebGLShaderProgramBase : IShaderProgram, IDisposable
     {
         protected bool isDisposed;
-        protected readonly int _jsHandle_program;
+        public readonly int _jsHandle_program;
         internal readonly WebGl20Backend.ShaderUniformApplier Properties;
+        /// <summary>本程序唯一的 uniform 属性表：固定 uniform、材质、Block 合并于此，按 bDirty 决定是否下发。</summary>
+        internal readonly ShaderProperties mUniformProperties;
+        /// <summary>
+        /// 当前已绑定的 GLSL program 句柄（WebGL 是全局状态，所有程序实例共享）。
+        /// -1 表示尚未绑定任何程序，确保第一次调用一定切换。
+        /// </summary>
+        private static int s_currentProgramHandle = -1;
 
         /// <summary>批次全局采样器（来自 BatchParam），Apply 时记住，供 ApplyMainTexture 回退。</summary>
         protected SamplerState MaterialSampler = SamplerState.Point;
@@ -23,31 +30,14 @@ namespace KFramework.MonoGame
         {
             _jsHandle_program = WebGL_ShaderFunc.CreateProgram(vertexSource, fragmentSource, label);
             Properties = new WebGl20Backend.ShaderUniformApplier(_jsHandle_program);
+            mUniformProperties = new ShaderProperties();
         }
-
-        public virtual bool IsAnimated => false;
-
-        /// <summary>绑定本程序，写投影矩阵 + Effect 默认属性 + Block 覆盖属性。</summary>
-        public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
+        
+        //使用这个Shader程序
+        public void BindProgram()
         {
-            MaterialSampler = sampler;
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
-            Properties.SetMatrix("uProjection", projection);
-            Properties.ApplyProperties(material.Effect!, sampler);
-            if (block is not null)
-            {
-                Properties.ApplyProperties(block, sampler);
-            }
         }
-
-        /// <summary>应用主贴图（_MainTex），走通用属性应用器。</summary>
-        public virtual void ApplyMainTexture(Texture2D texture)
-        {
-            Properties.ApplyMainTexture(texture, MaterialSampler);
-        }
-
-        /// <summary>默认程序/自定义程序没有容量概念；实例化/URP 程序重写（可带 set）。</summary>
-        public virtual int Capacity { get; protected set; }
 
     }
 }

@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -68,8 +67,6 @@ void main()
     fragColor = texture(_MainTex, vTexCoord) * vColor;
 }";
 
-        private readonly int _jsHandle_projectionLocation;
-        private readonly int _jsHandle_textureLocation;
         private readonly WebGL_VAO_2D_GpuInstance _vao;
 
         public override int Capacity { get; protected set; }
@@ -81,9 +78,6 @@ void main()
         {
             _vao = WebGL_SharedVAOSet.Get2DGpuInstance(capacity > 0 ? capacity : 256);
             Capacity = _vao.Capacity;
-
-            _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
-            _jsHandle_textureLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "_MainTex");
         }
 
         public override void Draw2D_GpuInstance(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
@@ -92,13 +86,8 @@ void main()
 
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
 
-            if (_jsHandle_projectionLocation != 0)
-                JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_projectionLocation, JSBind_WEBGL20.NO_TRANSPOSE, Unsafe.AsRef(in transform).GetSpan());
-            // 精灵纹理固定在 0 号单元（与 SpriteBatch / 自定义程序一致）。
-            if (_jsHandle_textureLocation != 0)
-            {
-                JSBind_WEBGL20.Uniform1i(_jsHandle_textureLocation, 0);
-            }
+            ApplyUniformMatrix("uProjection", transform);
+            ApplyMainTexture(texture);
 
             // UV 矩形与逐实例矩阵都不走 uniform：它们随实例数据一起进缓冲（GpuInstance.UvRect / ObjectToWorld），
             // 所以同一个 draw 里每个实例都能取纹理的不同子区域、各有自己的变换。
