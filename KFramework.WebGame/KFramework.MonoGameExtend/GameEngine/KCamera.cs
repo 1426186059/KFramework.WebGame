@@ -15,7 +15,7 @@ namespace KFramework.MonoGameExtend
         public Color BackgroundColor = Color.CornflowerBlue;
 
         // ===================== 自动合批（v1）：把「渲染目标 + 清屏 + Begin/End」绑成一个单元 =====================
-        // 对标 Unity：Camera.targetTexture（null=画布）、camera.depth（渲染顺序）、相机矩阵即 Begin 的 transformMatrix。
+        // 对标 Unity：Camera.targetTexture（null=画布）、camera.depth（渲染顺序）、相机矩阵即 Begin 的 WorldToCameraMatrix。
         // 具体渲染入口见 KCamera.Render.cs（Render / RenderAuto / RenderRoot / RenderScene）。
 
         /// <summary>渲染目标；null = 画布（屏幕）。切目标 + 清屏 + Begin/End 全部由渲染入口自动完成，
@@ -44,6 +44,7 @@ namespace KFramework.MonoGameExtend
         public uint CullingMask = ~0u;
 
         private Material? _defaultMaterial;
+        private readonly BatchParam _renderParam = new BatchParam();
 
         // 当前实际屏幕尺寸
         public Vector2 ScreenResolution { get; private set; }
@@ -134,7 +135,7 @@ namespace KFramework.MonoGameExtend
 
         /// <summary>
         /// 世界 → 相机（视图）投影矩阵：在 <see cref="World_To_Camera_Matrix"/> 之上叠加正交投影（视口缩放 + 居中偏移），
-        /// 直接喂给 <see cref="SpriteBatch.Begin"/> 当 transformMatrix（最终的裁剪空间 / 屏幕投影由 SpriteBatch 内部完成）。
+        /// 直接喂给 <see cref="SpriteBatch.Begin"/> 当 WorldToCameraMatrix（最终的裁剪空间 / 屏幕投影由 SpriteBatch 内部完成）。
         /// 缩放系数取自【当前渲染目标】的视口尺寸（RT 或 屏幕）：渲染到 RT 时自动按 RT 大小适配、
         /// 渲染到屏幕时按屏幕尺寸适配。即「视图 + 正交投影」的组合矩阵（对标 Unity worldToCameraMatrix × 正交 projection）。
         /// </summary>
@@ -143,7 +144,7 @@ namespace KFramework.MonoGameExtend
             get
             {
                 // 世界 → 相机（视图）矩阵：先相机平移、旋转，再叠加正交投影（视口缩放 + 居中偏移）。
-                // 直接作为 SpriteBatch.Begin 的 transformMatrix；最终裁剪空间 / 屏幕投影由 SpriteBatch 内部完成。
+                // 直接作为 SpriteBatch.Begin 的 WorldToCameraMatrix；最终裁剪空间 / 屏幕投影由 SpriteBatch 内部完成。
                 var viewport = KSceneMgr.Game.GraphicsDevice.Viewport;
                 float scaleCoef = viewport.Height / (OrthographicSize * 2f);
                 // 相机是「中心点」坐标系（对标 Unity 正交相机：相机位置 = 视图中心），

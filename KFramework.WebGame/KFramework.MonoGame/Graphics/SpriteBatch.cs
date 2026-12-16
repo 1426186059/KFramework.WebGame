@@ -9,6 +9,8 @@ namespace KFramework.MonoGame
         private Matrix4x4 _projection;
         private Material _material = null!;
         private readonly Material _cache_Mat = new Material();
+        private readonly BatchParam _cache_Param = new BatchParam();
+        private SamplerState _sampler = SamplerState.Point;
         private bool _beginCalled;
 
         private SpriteBatchItem[] _batchItemList;
@@ -42,41 +44,41 @@ namespace KFramework.MonoGame
 
         //这是本引擎的主力API，允许直接传入材质（Material）对象。
         //本 API 只做 CPU 合批（逐顶点路径）；GPU 实例化请用 GpuInstanceBatch（另一条独立的路）。
-        //transformMatrix 就是 Camera（相机）矩阵：世界 → 屏幕的变换，null = 单位矩阵；
-        //与投影矩阵相乘后作为整批顶点的变换下发（批内不变，见 GraphicsDevice.CreateSpriteProjection）。
-        //projection：自定义投影矩阵（如透视矩阵），null = 使用默认正交屏幕投影（CreateSpriteProjection）；
-        //传透视矩阵即可让本批 2D 精灵走透视渲染（近大远小），但需自行保证深度/相机关系正确。
-        public void Begin(
-            Material material, 
-            SpriteSortMode sortMode = SpriteSortMode.Deferred,
-            Matrix4x4? transformMatrix = null, 
-            Matrix4x4? projection = null)
+        //mParam 打包排序模式、Camera 矩阵（WorldToCameraMatrix）、投影矩阵（projection）与全局采样器（Sampler）：
+        //WorldToCameraMatrix 就是世界 → 屏幕的变换，null = 单位矩阵；projection 为 null 时用默认正交屏幕投影；
+        //Sampler 为 null 不可用（BatchParam.Sampler 默认 SamplerState.Point），逐贴图 ImportSetting.Sampler 仍优先。
+        public void Begin(Material material, BatchParam mParam)
         {
-            BeginInternal(material, sortMode, transformMatrix, projection);
+            BeginInternal(material, mParam.sortMode, mParam.WorldToCameraMatrix, mParam.projection, mParam.Sampler);
         }
 
-        //这是老API，后续不再推荐使用，建议改用上面的 Begin(Material, ...) 版本。
+        //这是老API，后续不再推荐使用，建议改用上面的 Begin(Material, BatchParam) 版本。
         //这个API 是对齐 MonoGame,不再增加新字段和删除字段。不要修改任何参数签名，避免破坏兼容性。 
-        //transformMatrix：同上面的主力 API —— 就是 Camera（相机）矩阵（世界 → 屏幕），null = 单位矩阵。
+        //WorldToCameraMatrix：同上面的主力 API —— 就是 Camera（相机）矩阵（世界 → 屏幕），null = 单位矩阵。
         public void Begin(SpriteSortMode sortMode = SpriteSortMode.Deferred,
                           BlendState? blendState = null,
                           SamplerState? samplerState = null,
                           DepthStencilState? depthStencilState = null,
                           RasterizerState? rasterizerState = null,
                           ShaderEffect? effect = null,
-                          Matrix4x4? transformMatrix = null)
+                          Matrix4x4? WorldToCameraMatrix = null)
         {
-            // 复用本批材质快照 _cache_Mat（避免每次 Begin 都 new），填好参数后交给 BeginInternal。
+            // 复用材质/参数快照，避免每次 Begin 都 new；采样器已归 BatchParam，不再属于 Material。
             _cache_Mat.Reset();
             _cache_Mat.Effect = effect;
             _cache_Mat.Blend = blendState ?? BlendState.DefaultBlend;
-            _cache_Mat.Sampler = samplerState ?? SamplerState.Point;
             _cache_Mat.DepthStencil = depthStencilState ?? DepthStencilState.None;
             _cache_Mat.Rasterizer = rasterizerState ?? RasterizerState.CullNone;
-            BeginInternal(_cache_Mat, sortMode, transformMatrix, null);
+
+            _cache_Param.sortMode = sortMode;
+            _cache_Param.WorldToCameraMatrix = WorldToCameraMatrix;
+            _cache_Param.projection = null;
+            _cache_Param.Sampler = samplerState ?? SamplerState.Point;
+            Begin(_cache_Mat, _cache_Param);
         }
 
-        private void BeginInternal(Material material, SpriteSortMode sortMode, Matrix4x4? transformMatrix, Matrix4x4? projection = null)
+        private void BeginInternal(Material material, SpriteSortMode sortMode, Matrix4x4? WorldToCameraMatrix,
+                                   Matrix4x4? projection, SamplerState sampler)
         {
             if (_beginCalled)
             {
@@ -85,10 +87,11 @@ namespace KFramework.MonoGame
 
             material.Effect ??= ShaderEffect.Default;
             _material = material;
+            _sampler = sampler;
 
             _sortMode = sortMode;
    
-            _cameraMatrix = transformMatrix ?? Matrix4x4.Identity;
+            _cameraMatrix = WorldToCameraMatrix ?? Matrix4x4.Identity;
             _projection = projection ?? _device.CreateSpriteProjection();
             _cameraProjectionMatrix = _cameraMatrix * _projection;
 
@@ -147,7 +150,7 @@ namespace KFramework.MonoGame
             // 重复调用由 GraphicsDevice 按「材质内容 + 变换」去重（命中则只做几次引用比较）。
             // _blockApplied 归零：ApplyMaterial(..., null) 之后状态已回到材质默认值，
             // 块"待还原"的标记必须同步清掉，否则后面的不带块段会多走一次还原路径。
-            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null);
+            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null, _sampler);
             _blockApplied = false;
 
             switch (_sortMode)
@@ -198,12 +201,12 @@ namespace KFramework.MonoGame
                         //   2) 纹理：每段必然不同（分段键之一）。
                         if (block is not null)
                         {
-                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, block);
+                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, block, _sampler);
                             _blockApplied = true;
                         }
                         else if (_blockApplied)
                         {
-                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null);
+                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null, _sampler);
                             _blockApplied = false;
                         }
 

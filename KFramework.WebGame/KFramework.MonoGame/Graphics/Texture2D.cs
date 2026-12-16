@@ -134,7 +134,7 @@ namespace KFramework.MonoGame
                 // 走到这里必然是帧外的 await 读回路径，不会与正在进行的 Begin / End 撞车。
                 // Game 尚未建立时（纯设备级调用）兜底自建一把。
                 var batch = Game.SpriteBatch;
-                batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp, transformMatrix: Matrix4x4.Identity);
+                batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.PointClamp, WorldToCameraMatrix: Matrix4x4.Identity);
                 batch.Draw(this, new Rectangle(0, 0, rect.Width, rect.Height), rect, Color.White);
                 batch.End();
 

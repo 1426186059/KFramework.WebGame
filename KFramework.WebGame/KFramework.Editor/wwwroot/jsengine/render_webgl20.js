@@ -7,6 +7,7 @@
 import { getCanvas } from './html_canvas.js';
 import { ByteCache } from './custom_data_byte_cache.js';
 import { webglShaderHandles, webglProgramHandles, webglLocationHandles, webglBufferHandles, webglVaoHandles, webglFramebufferHandles, webglRenderbufferHandles, webglTextureHandles, } from './js_handle.js';
+import { error } from './cusotm_func.js';
 // ============ 模块级字段（本模块持有的全部可变状态，集中放在文件开头便于一眼看全）============
 let canvas = null;
 let gl = null;
@@ -67,13 +68,13 @@ export function getAntialias() {
 export function initContext() {
     const element = getCanvas();
     if (!element) {
-        console.error('[gl] 无法创建或找到画布元素');
+        error('[gl] 无法创建或找到画布元素');
         return false;
     }
     canvas = element;
     gl = canvas.getContext('webgl2', contextAttributes);
     if (!gl) {
-        console.error('[gl] 当前浏览器不支持 WebGL 2.0');
+        error('[gl] 当前浏览器不支持 WebGL 2.0');
         return false;
     }
     // 上下文丢失 / 恢复日志：丢失时 preventDefault 以便浏览器能派发 restored 事件（本框架不自动重建资源，
@@ -81,7 +82,7 @@ export function initContext() {
     const c = canvas; // 闭包捕获非 null 引用，避开 TS 对“可能为 null”的窄化报错
     c.addEventListener('webglcontextlost', (e) => {
         e.preventDefault();
-        console.error('[gl] WebGL 上下文已丢失，渲染将暂停（刷新页面可恢复）。');
+        error('[gl] WebGL 上下文已丢失，渲染将暂停（刷新页面可恢复）。');
     });
     c.addEventListener('webglcontextrestored', () => {
         console.log('[gl] WebGL 上下文已恢复。');

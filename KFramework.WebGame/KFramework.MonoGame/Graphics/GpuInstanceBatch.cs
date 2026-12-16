@@ -47,11 +47,7 @@ namespace KFramework.MonoGame
         public int Capacity => _impl is null ? 0 : _device.Backend.GetProgramCapacity(_impl);
         public int InstanceCount => _entries.Count;
         
-        public void Begin(
-            Material material, 
-            SpriteSortMode sortMode = SpriteSortMode.Deferred,
-            Matrix4x4? transformMatrix = null, 
-            Matrix4x4? projection = null)
+        public void Begin(Material material, BatchParam mParam)
         {
             if (_begun)
             {
@@ -65,13 +61,13 @@ namespace KFramework.MonoGame
                 throw new NotSupportedException($"后端「{_device.Backend.Name}」尚未接入 GPU 实例化。");
             }
 
-            _sortMode = sortMode;
-            _transform = transformMatrix ?? Matrix4x4.Identity;
+            _sortMode = mParam.sortMode;
+            _transform = mParam.WorldToCameraMatrix ?? Matrix4x4.Identity;
             // projection：自定义投影矩阵（如透视），null = 默认正交屏幕投影（CreateSpriteProjection）
-            _projection = projection ?? _device.CreateSpriteProjection();
+            _projection = mParam.projection ?? _device.CreateSpriteProjection();
             _transformProjection = _transform * _projection;
 
-            _device.ApplyRenderStates(_material);
+            _device.ApplyRenderStates(_material, mParam.Sampler);
             _entries.Clear();
 
             _begun = true;

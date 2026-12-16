@@ -38,9 +38,14 @@ namespace KFramework.Example.Mario
         private static readonly Material s_levelMaterial = new Material
         {
             Blend = BlendState.NonPremultiplied,
-            Sampler = SamplerState.PointClamp,
             DepthStencil = DepthStencilState.None,
             Rasterizer = RasterizerState.CullNone,
+        };
+
+        private static readonly BatchParam s_levelBatchParam = new BatchParam
+        {
+            sortMode = SpriteSortMode.Deferred,
+            Sampler = SamplerState.PointClamp,
         };
 
         private StartScreen mStartScreen;
@@ -496,13 +501,11 @@ namespace KFramework.Example.Mario
             Matrix4x4 viewMatrix = mPlayer.World_To_View_Matrix;
             var mSpriteBatch = KSceneMgr.SpriteBatch;
             // 复用共享材质：相机静止时 ApplyMaterial 会整体短路，不再重复下发跨 JS 状态。
-            mSpriteBatch.Begin(
-                s_levelMaterial,
-                // 暂保持 Deferred：目前所有精灵的 layerDepth 均为 0，
-                // 若切到 Texture 会退化为"只按纹理分组"，导致敌人/道具/粒子被地形遮挡。
-                // 待给各类对象设置 layerDepth（或改为按类别分组 Begin/End）后再切换，见说明。
-                SpriteSortMode.Deferred,
-                viewMatrix);
+            // s_levelBatchParam.sortMode 暂保持 Deferred：目前所有精灵的 layerDepth 均为 0，
+            // 若切到 Texture 会退化为"只按纹理分组"，导致敌人/道具/粒子被地形遮挡。
+            // 待给各类对象设置 layerDepth（或改为按类别分组 Begin/End）后再切换，见说明。
+            s_levelBatchParam.WorldToCameraMatrix = viewMatrix;
+            mSpriteBatch.Begin(s_levelMaterial, s_levelBatchParam);
 
             DrawLevel();
             mSpriteBatch.End();

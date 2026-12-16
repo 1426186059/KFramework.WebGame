@@ -101,8 +101,8 @@ namespace KFramework.MonoGame
 
         // ---- 着色器程序操作转发（IShaderProgram 是标记接口，实际操作由后端按自己的基类分派）----
 
-        /// <summary>绑定程序并应用投影矩阵 / Effect / Block（上层只见标记接口，由后端转发到自己的基类）。</summary>
-        void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block);
+        /// <summary>绑定程序并应用投影矩阵 / Effect / Block / 批次采样器（上层只见标记接口，由后端转发到自己的基类）。</summary>
+        void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler);
 
         /// <summary>应用主贴图（_MainTex）。</summary>
         void ApplyMainTexture(IShaderProgram program, Texture2D texture);

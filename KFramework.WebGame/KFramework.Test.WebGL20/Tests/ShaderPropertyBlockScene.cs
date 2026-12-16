@@ -93,7 +93,6 @@ namespace KFramework.Test.WebGL20.Tests
             _material = new Material
             {
                 Blend = BlendState.NonPremultiplied,
-                Sampler = SamplerState.Point,
             };
         }
 
@@ -150,7 +149,7 @@ namespace KFramework.Test.WebGL20.Tests
         /// <summary>按当前方式提交 24 个精灵（逐精灵颜色不同，差异来源按方式决定）。</summary>
         private void Submit(SubmitMode mode)
         {
-            Batch.Begin(_material!);
+            Batch.Begin(_material!, new BatchParam());
 
             // 共用块：整批只设一次值（版本号不变）；逐精灵模式则在循环里改值（版本号每笔都变）。
             if (mode == SubmitMode.SharedBlock)

@@ -102,12 +102,12 @@ namespace KFramework.MonoGame
                 ?? throw new InvalidOperationException($"[webgpu] 期望 WebGPU 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
         }
 
-        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
         {
             // 记下当前材质：状态快照由 ApplyRenderStates 先下发，Effect/Block 属性由 applier 写入 uniform。
             CurrentMaterial = material;
             WebGPUShaderProgramBase gpuProgram = AsWebGPU(program);
-            gpuProgram.Apply(projection, material, block);
+            gpuProgram.Apply(projection, material, block, sampler);
             _current2D = gpuProgram is WebGPU_ShaderProgram_2D_Default or WebGPU_ShaderProgram_2D_Custom ? gpuProgram : null;
         }
 

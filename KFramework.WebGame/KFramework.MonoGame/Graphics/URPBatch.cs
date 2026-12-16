@@ -47,7 +47,7 @@ namespace KFramework.MonoGame
     /// <code>
     /// using var urp = new UrpBatch(Device);
     /// urp.MaterialColor = new Vector4(1f, 0.9f, 0.8f, 1f);   // 材质常量：一段只传一次
-    /// urp.Begin(material);                                  // 材质（含 Material.Effect 自定义着色器）/ 排序 / 相机矩阵
+    /// urp.Begin(material, new BatchParam());                // 材质 + 排序 / 相机矩阵 / 采样器批参数
     /// for (int i = 0; i &lt; 512; i++)
     ///     urp.Draw(atlas, targetRect, sourceRect, tint, rotation, origin, scale, SpriteEffects.None, layerDepth);
     /// int drawCalls = urp.End();                            // = 512（不降 DrawCall），材质上传仍只有 1 次
@@ -118,20 +118,13 @@ namespace KFramework.MonoGame
         public int ObjectCount => _entries.Count;
 
         /// <summary>
-        /// 开一批（与 <see cref="SpriteBatch.Begin(Material, SpriteSortMode, Matrix4x4?)"/> 对应）：
-        /// 材质、渲染顺序与相机矩阵都在这里给。
+        /// 开一批（与 <see cref="SpriteBatch.Begin(Material, BatchParam)"/> 对应）：
+        /// 材质、渲染顺序、相机矩阵与采样器都在这里给。
         /// </summary>
-        /// <param name="material">材质（混合 / 采样 / 深度 / 剔除状态 + <see cref="Material.Effect"/> 自定义着色器）；
-        /// 为 null 时用精灵默认状态与内置片元着色器。逐材质常量请用 <see cref="MaterialColor"/>（它进 <c>UnityPerMaterial</c> 常量块）。</param>
-        /// <param name="sortMode">渲染顺序（<see cref="SpriteSortMode"/>）：Deferred = 保持 Draw 调用顺序；
-        /// Texture = 按纹理排序（让同纹理的物体连在一起，减少绑定切换）；FrontToBack / BackToFront = 按 layerDepth 排序。</param>
-        /// <param name="transformMatrix">相机矩阵（世界 → 屏幕的变换），null = 单位矩阵；与投影矩阵相乘后下发。</param>
-        /// <param name="projection">自定义投影矩阵（如透视），null = 使用默认正交屏幕投影（CreateSpriteProjection）。与 transformMatrix 组合为本批下发矩阵；传透视矩阵即可让 2D 走透视渲染。</param>
-        public void Begin(
-            Material? material = null, 
-            SpriteSortMode sortMode = SpriteSortMode.Deferred,
-            Matrix4x4? transformMatrix = null, 
-            Matrix4x4? projection = null)
+        /// <param name="material">材质（混合 / 深度 / 剔除状态 + <see cref="Material.Effect"/> 自定义着色器）；
+        /// 逐材质常量请用 <see cref="MaterialColor"/>（它进 <c>UnityPerMaterial</c> 常量块）。采样器已移到 <see cref="BatchParam.Sampler"/>。</param>
+        /// <param name="mParam">批参数：排序模式、相机矩阵、投影矩阵与全局采样器。</param>
+        public void Begin(Material material, BatchParam mParam)
         {
             if (_begun) throw new InvalidOperationException("上一次 Begin 还没有对应的 End。");
 
@@ -140,7 +133,6 @@ namespace KFramework.MonoGame
             {
                 _material.Effect = material.Effect;
                 _material.Blend = material.Blend;
-                _material.Sampler = material.Sampler;
                 _material.DepthStencil = material.DepthStencil;
                 _material.Rasterizer = material.Rasterizer;
             }
@@ -150,11 +142,11 @@ namespace KFramework.MonoGame
                 throw new NotSupportedException(
                     $"后端「{_device.Backend.Name}」尚未接入 SRP-Batcher 式的 UBO 绘制。");
 
-            _sortMode = sortMode;
-            _transform = transformMatrix ?? Matrix4x4.Identity;
-            _projection = projection ?? _device.CreateSpriteProjection();
+            _sortMode = mParam.sortMode;
+            _transform = mParam.WorldToCameraMatrix ?? Matrix4x4.Identity;
+            _projection = mParam.projection ?? _device.CreateSpriteProjection();
             _transformProjection = _transform * _projection;
-            _device.ApplyRenderStates(_material);
+            _device.ApplyRenderStates(_material, mParam.Sampler);
             _entries.Clear();
             _begun = true;
         }

@@ -19,7 +19,10 @@ namespace KFramework.MonoGameExtend
 
             var batch = KSceneMgr.SpriteBatch;
             Material mat = Material ?? (_defaultMaterial ??= new Material());
-            batch.Begin(mat, SortMode, World_To_Camera_Projection_Matrix);
+            _renderParam.sortMode = SortMode;
+            _renderParam.WorldToCameraMatrix = World_To_Camera_Projection_Matrix;
+            _renderParam.projection = null;
+            batch.Begin(mat, _renderParam);
 
             PreDraw?.Invoke(batch);
             draw(batch);
@@ -76,7 +79,11 @@ namespace KFramework.MonoGameExtend
             // 前置绘制（如把离屏 RT 合成回屏幕）：在独立的前置批里完成
             if (PreDraw != null)
             {
-                batch.Begin(Material ?? (_defaultMaterial ??= new Material()), SortMode, view);
+                Material preDrawMat = Material ?? (_defaultMaterial ??= new Material());
+                _renderParam.sortMode = SortMode;
+                _renderParam.WorldToCameraMatrix = view;
+                _renderParam.projection = null;
+                batch.Begin(preDrawMat, _renderParam);
                 PreDraw(batch);
                 batch.End();
             }
@@ -91,7 +98,10 @@ namespace KFramework.MonoGameExtend
                 if (!opened || !ReferenceEquals(mat, currentMat))
                 {
                     if (opened) batch.End();
-                    batch.Begin(mat, SortMode, view);
+                    _renderParam.sortMode = SortMode;
+                    _renderParam.WorldToCameraMatrix = view;
+                    _renderParam.projection = null;
+                    batch.Begin(mat, _renderParam);
                     currentMat = mat;
                     opened = true;
                 }

@@ -16,7 +16,7 @@ namespace KFramework.MonoGame
         protected readonly int _jsHandle_program;
         internal readonly WebGl20Backend.ShaderUniformApplier Properties;
 
-        /// <summary>材质全局采样器，Apply 时记住，供 ApplyMainTexture 回退。</summary>
+        /// <summary>批次全局采样器（来自 BatchParam），Apply 时记住，供 ApplyMainTexture 回退。</summary>
         protected SamplerState MaterialSampler = SamplerState.Point;
 
         protected WebGLShaderProgramBase(string vertexSource, string fragmentSource, string label)
@@ -28,15 +28,15 @@ namespace KFramework.MonoGame
         public virtual bool IsAnimated => false;
 
         /// <summary>绑定本程序，写投影矩阵 + Effect 默认属性 + Block 覆盖属性。</summary>
-        public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+        public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
         {
-            MaterialSampler = material.Sampler;
+            MaterialSampler = sampler;
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
             Properties.SetMatrix("uProjection", projection);
-            Properties.ApplyProperties(material.Effect!, material.Sampler);
+            Properties.ApplyProperties(material.Effect!, sampler);
             if (block is not null)
             {
-                Properties.ApplyProperties(block, material.Sampler);
+                Properties.ApplyProperties(block, sampler);
             }
         }
 

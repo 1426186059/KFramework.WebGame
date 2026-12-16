@@ -15,12 +15,6 @@ namespace KFramework.MonoGame
         /// <summary>光栅化状态（对应 Unity 的 Cull 命令）。</summary>
         public RasterizerState Rasterizer;
 
-        //通用纹理采样状态（对应 Unity Texture2D 的 FilterMode / WrapMode / SamplerState）。
-        //如果Texture2D纹理本身有 采样状态，会代替本字段。
-        public SamplerState Sampler;
-
-
-
         public Material() 
         {
             Reset();
@@ -33,7 +27,6 @@ namespace KFramework.MonoGame
             Blend = BlendState.DefaultBlend;
             DepthStencil = DepthStencilState.None;
             Rasterizer = RasterizerState.CullNone;
-            Sampler = SamplerState.Point;
         }
     }
 }

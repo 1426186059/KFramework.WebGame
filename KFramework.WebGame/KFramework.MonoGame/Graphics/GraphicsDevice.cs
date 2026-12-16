@@ -513,7 +513,8 @@ namespace KFramework.MonoGame
         internal void ApplyMaterial(
             Material material, 
             Matrix4x4 transform, 
-            ShaderPropertyBlock? properties)
+            ShaderPropertyBlock? properties,
+            SamplerState sampler)
         {
             // SpriteBatch.Begin 已把空效果落到设备默认效果，这里直接取。
             ShaderEffect effect = material.Effect!;
@@ -530,7 +531,7 @@ namespace KFramework.MonoGame
             if (!animated
                 && sameProperties
                 && ReferenceEquals(_appliedBlend, material.Blend)
-                && ReferenceEquals(_appliedSampler, material.Sampler)
+                && ReferenceEquals(_appliedSampler, sampler)
                 && ReferenceEquals(_appliedDepth, material.DepthStencil)
                 && ReferenceEquals(_appliedRasterizer, material.Rasterizer)
                 && ReferenceEquals(_appliedEffect, program)
@@ -548,7 +549,7 @@ namespace KFramework.MonoGame
             }
 
             _appliedBlend = material.Blend;
-            _appliedSampler = material.Sampler;
+            _appliedSampler = sampler;
             _appliedDepth = material.DepthStencil;
             _appliedRasterizer = material.Rasterizer;
             _appliedEffect = program;
@@ -558,8 +559,8 @@ namespace KFramework.MonoGame
             _appliedPropertyBlock = properties;
             _appliedBlockVersion = properties?.PropertiesVersion ?? -1;
 
-            ApplyRenderStates(material);
-            Backend.ApplyProgram(program, transform, material, properties);
+            ApplyRenderStates(material, sampler);
+            Backend.ApplyProgram(program, transform, material, properties, sampler);
         }
 
         /// <summary>
@@ -570,20 +571,20 @@ namespace KFramework.MonoGame
         /// —— 它们各自的着色器程序由自己的程序对象管理，不走 <see cref="ApplyMaterial"/>。
         /// </para>
         /// </summary>
-        internal void ApplyRenderStates(Material material)
+        internal void ApplyRenderStates(Material material, SamplerState sampler)
         {
             SetBlendState(material.Blend);      // 内部按引用去重：状态没变就不发跨 JS 调用
             _depthStencilState = material.DepthStencil;
             ApplyDepthStencilState();
             _rasterizerState = material.Rasterizer;
             ApplyRasterizerState();
-            _samplerState = material.Sampler;
-            Backend.SetSamplerState(material.Sampler);
+            _samplerState = sampler;
+            Backend.SetSamplerState(sampler);
 
             // 记下"设备上此刻的渲染状态来自哪个材质"：这几项本就是 ApplyMaterial 去重键的一部分，
             // 与实际下发值保持一致，后续 ApplyMaterial 才不会误判成"状态没变"而跳过。
             _appliedBlend = material.Blend;
-            _appliedSampler = material.Sampler;
+            _appliedSampler = sampler;
             _appliedDepth = material.DepthStencil;
             _appliedRasterizer = material.Rasterizer;
 

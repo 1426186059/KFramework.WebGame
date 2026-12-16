@@ -18,10 +18,10 @@ namespace KFramework.MonoGame
                 ?? throw new InvalidOperationException($"[webgl20] 期望 WebGL 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
         }
 
-        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
         {
             CurrentShaderProgram = AsWebGLShaderProgram(program);
-            CurrentShaderProgram.Apply(projection, material, block);
+            CurrentShaderProgram.Apply(projection, material, block, sampler);
         }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)

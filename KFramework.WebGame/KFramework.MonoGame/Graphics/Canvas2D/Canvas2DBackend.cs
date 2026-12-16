@@ -76,8 +76,8 @@ namespace KFramework.MonoGame
                 ?? throw new InvalidOperationException($"[canvas2d] 期望 Canvas2D 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
         }
 
-        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
-            => AsCanvas2D(program).Apply(projection, material, block);
+        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
+            => AsCanvas2D(program).Apply(projection, material, block, sampler);
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
             => AsCanvas2D(program).ApplyMainTexture(texture);

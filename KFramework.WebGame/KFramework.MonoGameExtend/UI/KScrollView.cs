@@ -39,7 +39,6 @@ namespace KFramework.MonoGameExtend
         public override Material BatchMaterial => _scissorMaterial ??= new Material
         {
             Blend = BlendState.NonPremultiplied,
-            Sampler = SamplerState.PointClamp,
             DepthStencil = DepthStencilState.None,
             Rasterizer = new RasterizerState { CullMode = CullMode.Off, ScissorTestEnable = true },
         };

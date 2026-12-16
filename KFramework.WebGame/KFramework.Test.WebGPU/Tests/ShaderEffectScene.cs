@@ -122,7 +122,7 @@ namespace KFramework.Test.WebGPU.Tests
                 ConfigureMaterial(i, _effects[i], t, _tiles[i].Contains(Input_Mouse.Position));
 
                 // 每格独立材质 + 独立效果实例，故各自 Begin/End，属性值互不串味。
-                batch.Begin(material);
+                batch.Begin(material, new BatchParam());
                 batch.Draw(_chart!, _tiles[i], null, Color.White);
                 batch.End();
             }

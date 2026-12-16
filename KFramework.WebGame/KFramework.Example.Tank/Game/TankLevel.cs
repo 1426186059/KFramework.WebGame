@@ -621,7 +621,7 @@ namespace KFramework.Example.Tank
         public new void Draw()
         {
             var batch = KSceneMgr.SpriteBatch;
-            batch.Begin(transformMatrix: Matrix4x4.Identity,
+            batch.Begin(WorldToCameraMatrix: Matrix4x4.Identity,
                         sortMode: SpriteSortMode.Deferred,
                         samplerState: SamplerState.PointClamp,
                         blendState: BlendState.NonPremultiplied);

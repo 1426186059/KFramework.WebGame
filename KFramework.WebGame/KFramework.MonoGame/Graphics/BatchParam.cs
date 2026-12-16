@@ -1,5 +1,3 @@
-using System.Numerics;
-
 namespace KFramework.MonoGame
 {
     /// <summary>
@@ -10,7 +8,7 @@ namespace KFramework.MonoGame
         public SpriteSortMode sortMode = SpriteSortMode.Deferred;
 
         /// <summary>相机矩阵（世界 → 屏幕），null = 单位矩阵。</summary>
-        public Matrix4x4? transformMatrix;
+        public Matrix4x4? WorldToCameraMatrix;
 
         /// <summary>自定义投影矩阵（如透视），null = 使用设备默认正交屏幕投影。</summary>
         public Matrix4x4? projection;

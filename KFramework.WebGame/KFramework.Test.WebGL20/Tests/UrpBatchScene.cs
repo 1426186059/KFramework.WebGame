@@ -77,7 +77,6 @@ namespace KFramework.Test.WebGL20.Tests
             _material = new Material
             {
                 Blend = BlendState.NonPremultiplied,
-                Sampler = SamplerState.Point,
             };
 
             try
@@ -180,7 +179,7 @@ namespace KFramework.Test.WebGL20.Tests
             var origin = new Vector2(chart.Width / 2f, chart.Height / 2f);
             int side = (int)MathF.Round(size);
 
-            _urp!.Begin(_material);
+            _urp!.Begin(_material, new BatchParam());
             for (int i = 0; i < count; i++)
             {
                 int c = i % cols;

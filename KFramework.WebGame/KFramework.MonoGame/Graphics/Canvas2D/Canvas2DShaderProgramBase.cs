@@ -18,7 +18,7 @@ namespace KFramework.MonoGame
         /// </summary>
         public virtual bool IsAnimated => true;
 
-        public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+        public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
         {
             int w = Math.Max(1, Backend.ViewportWidth);
             int h = Math.Max(1, Backend.ViewportHeight);
