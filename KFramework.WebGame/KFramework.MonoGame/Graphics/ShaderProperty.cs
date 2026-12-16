@@ -66,6 +66,9 @@ namespace KFramework.MonoGame
         /// <summary>纹理（<see cref="ShaderPropertyType.Texture"/>）；设为 null 表示解绑该采样器。</summary>
         public Texture2D? Texture;
 
+        /// <summary>脏标记：值被写入后置 true；新建即为 true。供上层按需读取。</summary>
+        public bool bDirty = true;
+
         /// <summary>把另一条同类型属性的值复制进本实例（Type 只读，调用方需保证类型一致）。</summary>
         internal void CopyValuesFrom(ShaderProperty source)
         {
@@ -74,6 +77,7 @@ namespace KFramework.MonoGame
             Vector = source.Vector;
             Matrix = source.Matrix;
             Texture = source.Texture;
+            bDirty = true;
         }
 
     }

@@ -296,5 +296,41 @@ namespace KFramework.MonoGame
         {
             return new(p.X * M11 + p.Y * M21 + M41, p.X * M12 + p.Y * M22 + M42);
         }
+
+        /// <summary>逐元素判等：16 个分量全部相等才相等。</summary>
+        public static bool operator ==(Matrix4x4 a, Matrix4x4 b)
+        {
+            return a.M11 == b.M11 && a.M12 == b.M12 && a.M13 == b.M13 && a.M14 == b.M14
+                && a.M21 == b.M21 && a.M22 == b.M22 && a.M23 == b.M23 && a.M24 == b.M24
+                && a.M31 == b.M31 && a.M32 == b.M32 && a.M33 == b.M33 && a.M34 == b.M34
+                && a.M41 == b.M41 && a.M42 == b.M42 && a.M43 == b.M43 && a.M44 == b.M44;
+        }
+
+        /// <summary>逐元素不等：任一分量不等即不等。</summary>
+        public static bool operator !=(Matrix4x4 a, Matrix4x4 b)
+        {
+            return !(a == b);
+        }
+
+        /// <summary>按值判等（与 <see cref="operator =="> 一致，避免走默认的反射装箱比较）。</summary>
+        public override bool Equals(object? obj)
+        {
+            return obj is Matrix4x4 other && this == other;
+        }
+
+        /// <summary>哈希：16 个 float 两两按位打包成 8 个 long，一次 Combine 得到哈希。</summary>
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(
+                PackHash(M11, M12), PackHash(M13, M14), PackHash(M21, M22), PackHash(M23, M24),
+                PackHash(M31, M32), PackHash(M33, M34), PackHash(M41, M42), PackHash(M43, M44));
+        }
+
+        /// <summary>把两个 float 的位模式拼进一个 long（高位前一个、低位后一个）。</summary>
+        private static long PackHash(float a, float b)
+        {
+            return ((long)(uint)BitConverter.SingleToInt32Bits(a) << 32)
+                 | (uint)BitConverter.SingleToInt32Bits(b);
+        }
     }
 }

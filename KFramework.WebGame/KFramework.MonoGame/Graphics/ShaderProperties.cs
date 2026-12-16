@@ -25,52 +25,75 @@ namespace KFramework.MonoGame
             get { return _properties is null || _properties.Count == 0; }
         }
 
-        /// <summary>设置 float 属性（对应着色器里的 uniform float）。</summary>
+        /// <summary>设置 float 属性（对应着色器里的 uniform float）。值未变且不脏时不标脏、不推进版本。</summary>
         public void SetFloat(string name, float value)
         {
-            GetOrCreate(name, ShaderPropertyType.Float).Float = value;
-            PropertiesVersion++;
+            ShaderProperty property = GetOrCreate(name, ShaderPropertyType.Float);
+            if (property.Float == value && !property.bDirty) return;
+            property.Float = value;
+            MarkDirty(property);
         }
 
-        /// <summary>设置 int 属性（对应着色器里的 uniform int / bool / 枚举）。</summary>
+        /// <summary>设置 int 属性（对应着色器里的 uniform int / bool / 枚举）。值未变且不脏时不标脏、不推进版本。</summary>
         public void SetInt(string name, int value)
         {
-            GetOrCreate(name, ShaderPropertyType.Int).Int = value;
-            PropertiesVersion++;
+            ShaderProperty property = GetOrCreate(name, ShaderPropertyType.Int);
+            if (property.Int == value && !property.bDirty) return;
+            property.Int = value;
+            MarkDirty(property);
         }
 
-        /// <summary>设置 vec4 属性（对应着色器里的 uniform vec4）。</summary>
+        /// <summary>设置 vec4 属性（对应着色器里的 uniform vec4）。值未变且不脏时不标脏、不推进版本。</summary>
         public void SetVector(string name, Vector4 value)
         {
-            GetOrCreate(name, ShaderPropertyType.Vector).Vector = value;
-            PropertiesVersion++;
+            ShaderProperty property = GetOrCreate(name, ShaderPropertyType.Vector);
+            if (property.Vector == value && !property.bDirty) return;
+            property.Vector = value;
+            MarkDirty(property);
         }
 
-        /// <summary>设置 vec3 属性（对应着色器里的 uniform vec3；w 补 0）。</summary>
+        /// <summary>设置 vec3 属性（对应着色器里的 uniform vec3；w 补 0）。值未变且不脏时不标脏、不推进版本。</summary>
         public void SetVector(string name, Vector3 value)
         {
-            GetOrCreate(name, ShaderPropertyType.Vector).Vector = new Vector4(value.X, value.Y, value.Z, 0f);
-            PropertiesVersion++;
+            ShaderProperty property = GetOrCreate(name, ShaderPropertyType.Vector);
+            Vector4 packed = new(value.X, value.Y, value.Z, 0f);
+            if (property.Vector == packed && !property.bDirty) return;
+            property.Vector = packed;
+            MarkDirty(property);
         }
 
-        /// <summary>设置颜色属性：0~255 的 <see cref="Color"/> 会归一化成 0~1 的 vec4 下发（照 Unity 的 SetColor）。</summary>
+        /// <summary>设置颜色属性：0~255 的 <see cref="Color"/> 会归一化成 0~1 的 vec4 下发（照 Unity 的 SetColor）。值未变且不脏时不标脏。</summary>
         public void SetColor(string name, Color value)
         {
-            GetOrCreate(name, ShaderPropertyType.Color).Vector = new Vector4(value.R / 255f, value.G / 255f, value.B / 255f, value.A / 255f);
-            PropertiesVersion++;
+            ShaderProperty property = GetOrCreate(name, ShaderPropertyType.Color);
+            Vector4 packed = new(value.R / 255f, value.G / 255f, value.B / 255f, value.A / 255f);
+            if (property.Vector == packed && !property.bDirty) return;
+            property.Vector = packed;
+            MarkDirty(property);
         }
 
-        /// <summary>设置 mat4 属性（对应着色器里的 uniform mat4）。</summary>
+        /// <summary>设置 mat4 属性（对应着色器里的 uniform mat4）。值未变且不脏时不标脏、不推进版本。</summary>
         public void SetMatrix(string name, in Matrix4x4 value)
         {
-            GetOrCreate(name, ShaderPropertyType.Matrix).Matrix = value;
-            PropertiesVersion++;
+            ShaderProperty property = GetOrCreate(name, ShaderPropertyType.Matrix);
+            if (property.Matrix == value && !property.bDirty) return;
+            property.Matrix = value;
+            MarkDirty(property);
         }
 
-        /// <summary>设置纹理属性（对应着色器里的 uniform sampler2D）；传 null 表示解绑该采样器。</summary>
+        /// <summary>设置纹理属性（对应着色器里的 uniform sampler2D）；传 null 表示解绑该采样器。引用未变且不脏时不标脏。</summary>
         public void SetTexture(string name, Texture2D? value)
         {
-            GetOrCreate(name, ShaderPropertyType.Texture).Texture = value;
+            ShaderProperty property = GetOrCreate(name, ShaderPropertyType.Texture);
+            if (ReferenceEquals(property.Texture, value) && !property.bDirty) return;
+            property.Texture = value;
+            MarkDirty(property);
+        }
+
+        /// <summary>把一条属性标记为脏并推进版本号，供渲染层按下发撤销脏标记。</summary>
+        private void MarkDirty(ShaderProperty property)
+        {
+            property.bDirty = true;
             PropertiesVersion++;
         }
 
