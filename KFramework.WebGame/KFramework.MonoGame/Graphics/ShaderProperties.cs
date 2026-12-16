@@ -4,24 +4,6 @@ using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
-    /// <summary>
-    /// 着色器属性表（uniform 的「名字 → 值」集合），两处持有者的共用基类：
-    /// <see cref="ShaderEffect"/>（效果自带的值，可被多个材质共用）与
-    /// <see cref="ShaderPropertyBlock"/>（每一次绘制的临时覆盖值）。
-    /// 对应 Unity 里 Material / MaterialPropertyBlock 提供的那组
-    /// SetFloat / SetInt / SetVector / SetColor / SetMatrix / SetTexture / HasProperty / GetXXX。
-    /// <para>
-    /// 两者按用途与优先级区分（越靠"这一次绘制"越优先）：
-    /// ShaderEffect 上是「这个效果的默认材质属性」→ Block 上是「这一次绘制临时覆盖的值」。
-    /// 绘制时先发效果的默认值、再发块里的覆盖值（同名以块为准，照 Unity 的 SetPropertyBlock），
-    /// 因此一份共享效果 + 一个重复使用的 Block 就能画出 N 种外观，而不必给每个实例 new 一个效果。
-    /// </para>
-    /// <para>
-    /// 属性值按名字索引（<see cref="StringComparer.Ordinal"/>），名字要与着色器里声明的 uniform 完全一致；
-    /// 名字在着色器里不存在时绘制时会被忽略（同 Unity）。每次增删改都会推进 <see cref="PropertiesVersion"/>，
-    /// 供渲染层判断「内容变了、材质去重短路要失效」。
-    /// </para>
-    /// </summary>
     public abstract class ShaderProperties
     {
         /// <summary>主贴图属性名（照 Unity shader 的 _MainTex）：所有 shader 的主贴图 sampler 统一用这个名字。</summary>
