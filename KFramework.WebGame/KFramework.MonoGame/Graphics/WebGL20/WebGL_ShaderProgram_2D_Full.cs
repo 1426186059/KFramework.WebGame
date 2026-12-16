@@ -99,9 +99,9 @@ namespace KFramework.MonoGame
                 MaxVertices * VertexPositionColorTexture.SizeInBytes, JSBind_WEBGL20.DYNAMIC_DRAW);
 
             // 属性配置：此时 ARRAY_BUFFER 绑的是自己的 VBO，vertexAttribPointer 会把它捕获进当前 VAO。
-            WebGL_VAOFunc.BindVertexAttribute("aPosition", 4, JSBind_WEBGL20.FLOAT, false, VertexPositionColorTexture.SizeInBytes, 0);
-            WebGL_VAOFunc.BindVertexAttribute("aColor", 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, VertexPositionColorTexture.SizeInBytes, 16);
-            WebGL_VAOFunc.BindVertexAttribute("aTexCoord", 2, JSBind_WEBGL20.FLOAT, false, VertexPositionColorTexture.SizeInBytes, 20);
+            WebGL_VAOFunc.BindVertexAttribute(_jsHandle_program, "aPosition", 4, JSBind_WEBGL20.FLOAT, false, VertexPositionColorTexture.SizeInBytes, 0);
+            WebGL_VAOFunc.BindVertexAttribute(_jsHandle_program, "aColor", 4, JSBind_WEBGL20.UNSIGNED_BYTE, true, VertexPositionColorTexture.SizeInBytes, 16);
+            WebGL_VAOFunc.BindVertexAttribute(_jsHandle_program, "aTexCoord", 2, JSBind_WEBGL20.FLOAT, false, VertexPositionColorTexture.SizeInBytes, 20);
 
             // 索引缓冲：绑定发生在 VAO 已绑定之后，记进自己的 VAO（不是默认 VAO）。
             _jsHandle_indexBuffer = JSBind_WEBGL20.CreateBuffer();
