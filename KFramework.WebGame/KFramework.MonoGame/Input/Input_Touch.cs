@@ -330,7 +330,10 @@ namespace KFramework.MonoGame
 
         public static int TouchCount => _frame.Count;
 
-        public static KTouch GetTouch(int index) => _frame[index];
+        public static KTouch GetTouch(int index)
+        {
+            return _frame[index];
+        }
 
         public static bool TryGetTouchById(int id, out KTouch touch)
         {

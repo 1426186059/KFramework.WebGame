@@ -44,7 +44,10 @@ namespace KFramework.MonoGame
 
 
 
-        public int GetError() => JSBind_WEBGL20.GetError();
+        public int GetError()
+        {
+            return JSBind_WEBGL20.GetError();
+        }
 
         // 记录当前视口尺寸：glScissor 用左下原点，需据此把"屏幕左上原点"的裁剪矩形翻转到 GL 坐标。
         private int _viewportWidth, _viewportHeight;
@@ -74,7 +77,9 @@ namespace KFramework.MonoGame
 
         /// <summary>读像素。WebGL 的帧缓冲原点在左下，故这里做 Y 换算（上层按左上原点传入）。</summary>
         public void ReadPixel(int x, int y, int viewportHeight, Span<byte> rgba)
-            => JSBind_WEBGL20.ReadPixel(x, viewportHeight - 1 - y, rgba);
+        {
+            JSBind_WEBGL20.ReadPixel(x, viewportHeight - 1 - y, rgba);
+        }
 
         public Task ReadPixels(int x, int y, int width, int height, byte[] rgba)
         {
@@ -104,31 +109,37 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>中立混合因子 → GL 常量（GL 常量只应出现在后端里，公共状态类保持后端无关）。</summary>
-        private static int ToGLBlendMode(BlendMode mode) => mode switch
+        private static int ToGLBlendMode(BlendMode mode)
         {
-            BlendMode.Zero => JSBind_WEBGL20.ZERO,
-            BlendMode.One => JSBind_WEBGL20.ONE,
-            BlendMode.DstColor => JSBind_WEBGL20.DST_COLOR,
-            BlendMode.SrcColor => JSBind_WEBGL20.SRC_COLOR,
-            BlendMode.OneMinusDstColor => JSBind_WEBGL20.ONE_MINUS_DST_COLOR,
-            BlendMode.SrcAlpha => JSBind_WEBGL20.SRC_ALPHA,
-            BlendMode.OneMinusSrcColor => JSBind_WEBGL20.ONE_MINUS_SRC_COLOR,
-            BlendMode.DstAlpha => JSBind_WEBGL20.DST_ALPHA,
-            BlendMode.OneMinusDstAlpha => JSBind_WEBGL20.ONE_MINUS_DST_ALPHA,
-            BlendMode.SrcAlphaSaturate => JSBind_WEBGL20.SRC_ALPHA_SATURATE,
-            BlendMode.OneMinusSrcAlpha => JSBind_WEBGL20.ONE_MINUS_SRC_ALPHA,
-            _ => JSBind_WEBGL20.ONE,
-        };
+            return mode switch
+            {
+                BlendMode.Zero => JSBind_WEBGL20.ZERO,
+                BlendMode.One => JSBind_WEBGL20.ONE,
+                BlendMode.DstColor => JSBind_WEBGL20.DST_COLOR,
+                BlendMode.SrcColor => JSBind_WEBGL20.SRC_COLOR,
+                BlendMode.OneMinusDstColor => JSBind_WEBGL20.ONE_MINUS_DST_COLOR,
+                BlendMode.SrcAlpha => JSBind_WEBGL20.SRC_ALPHA,
+                BlendMode.OneMinusSrcColor => JSBind_WEBGL20.ONE_MINUS_SRC_COLOR,
+                BlendMode.DstAlpha => JSBind_WEBGL20.DST_ALPHA,
+                BlendMode.OneMinusDstAlpha => JSBind_WEBGL20.ONE_MINUS_DST_ALPHA,
+                BlendMode.SrcAlphaSaturate => JSBind_WEBGL20.SRC_ALPHA_SATURATE,
+                BlendMode.OneMinusSrcAlpha => JSBind_WEBGL20.ONE_MINUS_SRC_ALPHA,
+                _ => JSBind_WEBGL20.ONE,
+            };
+        }
 
         /// <summary>中立混合运算 → GL 混合方程常量。</summary>
-        private static int ToGLBlendOp(BlendOp op) => op switch
+        private static int ToGLBlendOp(BlendOp op)
         {
-            BlendOp.Sub => JSBind_WEBGL20.BLEND_FUNC_SUBTRACT,
-            BlendOp.RevSub => JSBind_WEBGL20.BLEND_FUNC_REVERSE_SUBTRACT,
-            BlendOp.Min => JSBind_WEBGL20.BLEND_FUNC_MIN,
-            BlendOp.Max => JSBind_WEBGL20.BLEND_FUNC_MAX,
-            _ => JSBind_WEBGL20.BLEND_FUNC_ADD,
-        };
+            return op switch
+            {
+                BlendOp.Sub => JSBind_WEBGL20.BLEND_FUNC_SUBTRACT,
+                BlendOp.RevSub => JSBind_WEBGL20.BLEND_FUNC_REVERSE_SUBTRACT,
+                BlendOp.Min => JSBind_WEBGL20.BLEND_FUNC_MIN,
+                BlendOp.Max => JSBind_WEBGL20.BLEND_FUNC_MAX,
+                _ => JSBind_WEBGL20.BLEND_FUNC_ADD,
+            };
+        }
 
         /// <summary>
         /// 把光栅化状态下发给 WebGL。
@@ -219,29 +230,35 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>中立模板操作 → GL 常量。</summary>
-        private static int ToGLStencilOp(StencilOp op) => op switch
+        private static int ToGLStencilOp(StencilOp op)
         {
-            StencilOp.Zero => JSBind_WEBGL20.ZERO,
-            StencilOp.Replace => JSBind_WEBGL20.STENCIL_REPLACE,
-            StencilOp.IncrementSaturate => JSBind_WEBGL20.STENCIL_INCR,
-            StencilOp.DecrementSaturate => JSBind_WEBGL20.STENCIL_DECR,
-            StencilOp.Invert => JSBind_WEBGL20.STENCIL_INVERT,
-            StencilOp.IncrementWrap => JSBind_WEBGL20.STENCIL_INCR_WRAP,
-            StencilOp.DecrementWrap => JSBind_WEBGL20.STENCIL_DECR_WRAP,
-            _ => JSBind_WEBGL20.STENCIL_KEEP,
-        };
+            return op switch
+            {
+                StencilOp.Zero => JSBind_WEBGL20.ZERO,
+                StencilOp.Replace => JSBind_WEBGL20.STENCIL_REPLACE,
+                StencilOp.IncrementSaturate => JSBind_WEBGL20.STENCIL_INCR,
+                StencilOp.DecrementSaturate => JSBind_WEBGL20.STENCIL_DECR,
+                StencilOp.Invert => JSBind_WEBGL20.STENCIL_INVERT,
+                StencilOp.IncrementWrap => JSBind_WEBGL20.STENCIL_INCR_WRAP,
+                StencilOp.DecrementWrap => JSBind_WEBGL20.STENCIL_DECR_WRAP,
+                _ => JSBind_WEBGL20.STENCIL_KEEP,
+            };
+        }
 
-        private static int ToGLCompareFunction(CompareFunction func) => func switch
+        private static int ToGLCompareFunction(CompareFunction func)
         {
-            CompareFunction.Never => JSBind_WEBGL20.NEVER,
-            CompareFunction.Less => JSBind_WEBGL20.LESS,
-            CompareFunction.Equal => JSBind_WEBGL20.EQUAL,
-            CompareFunction.LessEqual => JSBind_WEBGL20.LEQUAL,
-            CompareFunction.Greater => JSBind_WEBGL20.GREATER,
-            CompareFunction.NotEqual => JSBind_WEBGL20.NOTEQUAL,
-            CompareFunction.GreaterEqual => JSBind_WEBGL20.GEQUAL,
-            _ => JSBind_WEBGL20.ALWAYS,     // Always 与 Disabled
-        };
+            return func switch
+            {
+                CompareFunction.Never => JSBind_WEBGL20.NEVER,
+                CompareFunction.Less => JSBind_WEBGL20.LESS,
+                CompareFunction.Equal => JSBind_WEBGL20.EQUAL,
+                CompareFunction.LessEqual => JSBind_WEBGL20.LEQUAL,
+                CompareFunction.Greater => JSBind_WEBGL20.GREATER,
+                CompareFunction.NotEqual => JSBind_WEBGL20.NOTEQUAL,
+                CompareFunction.GreaterEqual => JSBind_WEBGL20.GEQUAL,
+                _ => JSBind_WEBGL20.ALWAYS,     // Always 与 Disabled
+            };
+        }
 
 
         public void Dispose()

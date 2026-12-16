@@ -40,11 +40,15 @@ namespace KFramework.MonoGame
         /// <summary>DOM 控制键转发（Backspace / 方向键 / Home / End / Enter / Esc / Tab 等）。先汇聚到 Input_IME 以事件分发，避免直接耦合 TextBox。</summary>
         [JSExport]
         public static void OnKeyDown(string key, bool ctrl, bool shift, bool alt)
-            => Input_IME.RouteKeyDown(key, ctrl, shift, alt);
+        {
+            Input_IME.RouteKeyDown(key, ctrl, shift, alt);
+        }
 
         /// <summary>DOM 原生编辑结果回传（含光标位置）。先汇聚到 Input_IME 以事件分发，引擎按 DOM 光标采纳文本。</summary>
         [JSExport]
         public static void OnDomValue(string value, int selStart, int selEnd, bool composing)
-            => Input_IME.RouteDomValue(value, selStart, selEnd, composing);
+        {
+            Input_IME.RouteDomValue(value, selStart, selEnd, composing);
+        }
     }
 }

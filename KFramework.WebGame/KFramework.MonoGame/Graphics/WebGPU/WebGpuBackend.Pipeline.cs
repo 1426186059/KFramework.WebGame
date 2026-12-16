@@ -79,34 +79,39 @@ namespace KFramework.MonoGame
             }
 
             public bool Equals(WebGPUPipelineKey other)
-                => _jsHandle_shaderModule == other._jsHandle_shaderModule
-                && SampleCount == other.SampleCount
-                && HasDepthAttachment == other.HasDepthAttachment
-                && string.Equals(DepthStencilFormat, other.DepthStencilFormat, StringComparison.Ordinal)
-                && StencilEnabled == other.StencilEnabled
-                && StencilReadMask == other.StencilReadMask
-                && StencilWriteMask == other.StencilWriteMask
-                && StencilCompareFront == other.StencilCompareFront
-                && StencilPassFront == other.StencilPassFront
-                && StencilFailFront == other.StencilFailFront
-                && StencilZFailFront == other.StencilZFailFront
-                && StencilCompareBack == other.StencilCompareBack
-                && StencilPassBack == other.StencilPassBack
-                && StencilFailBack == other.StencilFailBack
-                && StencilZFailBack == other.StencilZFailBack
-                && BlendEnabled == other.BlendEnabled
-                && SrcColorFactor == other.SrcColorFactor
-                && DstColorFactor == other.DstColorFactor
-                && ColorOperation == other.ColorOperation
-                && SrcAlphaFactor == other.SrcAlphaFactor
-                && DstAlphaFactor == other.DstAlphaFactor
-                && AlphaOperation == other.AlphaOperation
-                && RasterizerCullMode == other.RasterizerCullMode
-                && DepthWrite == other.DepthWrite
-                && DepthCompare == other.DepthCompare
-                && string.Equals(ColorFormat, other.ColorFormat, StringComparison.Ordinal);
+            {
+                return _jsHandle_shaderModule == other._jsHandle_shaderModule
+                    && SampleCount == other.SampleCount
+                    && HasDepthAttachment == other.HasDepthAttachment
+                    && string.Equals(DepthStencilFormat, other.DepthStencilFormat, StringComparison.Ordinal)
+                    && StencilEnabled == other.StencilEnabled
+                    && StencilReadMask == other.StencilReadMask
+                    && StencilWriteMask == other.StencilWriteMask
+                    && StencilCompareFront == other.StencilCompareFront
+                    && StencilPassFront == other.StencilPassFront
+                    && StencilFailFront == other.StencilFailFront
+                    && StencilZFailFront == other.StencilZFailFront
+                    && StencilCompareBack == other.StencilCompareBack
+                    && StencilPassBack == other.StencilPassBack
+                    && StencilFailBack == other.StencilFailBack
+                    && StencilZFailBack == other.StencilZFailBack
+                    && BlendEnabled == other.BlendEnabled
+                    && SrcColorFactor == other.SrcColorFactor
+                    && DstColorFactor == other.DstColorFactor
+                    && ColorOperation == other.ColorOperation
+                    && SrcAlphaFactor == other.SrcAlphaFactor
+                    && DstAlphaFactor == other.DstAlphaFactor
+                    && AlphaOperation == other.AlphaOperation
+                    && RasterizerCullMode == other.RasterizerCullMode
+                    && DepthWrite == other.DepthWrite
+                    && DepthCompare == other.DepthCompare
+                    && string.Equals(ColorFormat, other.ColorFormat, StringComparison.Ordinal);
+            }
 
-            public override bool Equals(object? obj) => obj is WebGPUPipelineKey other && Equals(other);
+            public override bool Equals(object? obj)
+            {
+                return obj is WebGPUPipelineKey other && Equals(other);
+            }
 
             public override int GetHashCode()
             {

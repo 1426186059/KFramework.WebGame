@@ -67,10 +67,22 @@ namespace KFramework.MonoGame
             }
         }
 
-        internal void RaiseOpened() => Opened?.Invoke();
+        internal void RaiseOpened()
+        {
+            Opened?.Invoke();
+        }
 
-        internal void RaiseMessage(byte[] data) => MessageReceived?.Invoke(data);
-        internal void RaiseClosed(int code) => Closed?.Invoke(code);
-        internal void RaiseError(string message) => Error?.Invoke(message);
+        internal void RaiseMessage(byte[] data)
+        {
+            MessageReceived?.Invoke(data);
+        }
+        internal void RaiseClosed(int code)
+        {
+            Closed?.Invoke(code);
+        }
+        internal void RaiseError(string message)
+        {
+            Error?.Invoke(message);
+        }
     }
 }

@@ -18,7 +18,10 @@ namespace KFramework.MonoGame
         // （3D 网格路径共享同一块顶点缓冲与 bump），故以 internal 暴露给默认程序，而非复制一份状态。
         internal Texture2D? BoundTexture => _boundTexture;
         internal Texture2D? BoundMaskTexture => _boundMaskTexture;
-        internal void BindMaskTexture(Texture2D? texture) => _boundMaskTexture = texture;
+        internal void BindMaskTexture(Texture2D? texture)
+        {
+            _boundMaskTexture = texture;
+        }
 
 
         /// <summary>
@@ -26,9 +29,15 @@ namespace KFramework.MonoGame
         /// 与 WebGL 侧 <c>ApplyMainTexture</c> 的 <c>texture.ImportSetting.ResolveSampler(...)</c> 语义一致；
         /// WebGPU 的采样器是独立对象，去重由 <see cref="GetOrCreateSampler"/> 的缓存完成，无需写回纹理状态。
         /// </summary>
-        internal SamplerState ResolveSampler(Texture2D texture) => texture.ImportSetting.ResolveSampler(_sampler);
+        internal SamplerState ResolveSampler(Texture2D texture)
+        {
+            return texture.ImportSetting.ResolveSampler(_sampler);
+        }
 
-        public void BindTexture(Texture2D texture) => _boundTexture = texture;
+        public void BindTexture(Texture2D texture)
+        {
+            _boundTexture = texture;
+        }
 
         /// <summary>
         /// 按 ShaderProperties 的纹理属性名绑定到对应槽位：
@@ -100,16 +109,20 @@ namespace KFramework.MonoGame
 
         /// <summary>整张上传（origin 为 0,0）。</summary>
         public void SetTextureData(Texture2D texture, int level, Span<byte> bytes)
-            => JSBind_WebGPU.UploadTexture(texture._jsHandle_texture, bytes,
-                0, 0, texture.Width, texture.Height, SurfaceFormatToWebGpu(texture.Format));
+        {
+            JSBind_WebGPU.UploadTexture(texture._jsHandle_texture, bytes,
+                    0, 0, texture.Width, texture.Height, SurfaceFormatToWebGpu(texture.Format));
+        }
 
         /// <summary>
         /// 区域上传。WebGPU 的 queue.writeTexture 原生支持写入原点，故子区域直接走 origin 即可
         /// —— SpriteFont 的字形图集正是靠它逐块填充的，这里是 2D 文本渲染的必经路径。
         /// </summary>
         public void SetTextureData(Texture2D texture, int level, Rectangle rect, Span<byte> bytes)
-            => JSBind_WebGPU.UploadTexture(texture._jsHandle_texture, bytes,
-                rect.X, rect.Y, rect.Width, rect.Height, SurfaceFormatToWebGpu(texture.Format));
+        {
+            JSBind_WebGPU.UploadTexture(texture._jsHandle_texture, bytes,
+                    rect.X, rect.Y, rect.Width, rect.Height, SurfaceFormatToWebGpu(texture.Format));
+        }
 
         public void DeleteTexture(Texture2D texture)
         {

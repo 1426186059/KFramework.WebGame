@@ -22,6 +22,9 @@ namespace KFramework.MonoGame
             set => _states[index] = value;
         }
 
-        public void Clear() => Array.Clear(_states, 0, _states.Length);
+        public void Clear()
+        {
+            Array.Clear(_states, 0, _states.Length);
+        }
     }
 }

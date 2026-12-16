@@ -10,7 +10,9 @@ namespace KFramework.MonoGame
         /// 这里只做转发，使纹理的平台操作与渲染后端解耦。</para>
         /// </summary>
         private void PlatformConstruct(int width, int height, bool mipmap, SurfaceFormat format, SurfaceType type)
-            => graphicsDevice.Backend.CreateTexture(this, width, height, mipmap, format, type);
+        {
+            graphicsDevice.Backend.CreateTexture(this, width, height, mipmap, format, type);
+        }
 
         /// <summary>把上传像素字节按区域并入 mip0 的 CPU 副本（满层则整体替换）。仅 level 0 保留副本；
         /// readable 为 false 时不保留任何副本；readable 为 true 时构造已禁止压缩格式，故此处无需处理压缩分支。</summary>

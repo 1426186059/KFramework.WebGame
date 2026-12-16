@@ -50,13 +50,21 @@ namespace KFramework.MonoGame
         }
 
         /// <inheritdoc />
-        public override bool Equals(object? obj) => obj is DisplayMode other && this == other;
+        public override bool Equals(object? obj)
+        {
+            return obj is DisplayMode other && this == other;
+        }
 
         /// <inheritdoc />
-        public override int GetHashCode() => width.GetHashCode() ^ height.GetHashCode() ^ format.GetHashCode();
+        public override int GetHashCode()
+        {
+            return width.GetHashCode() ^ height.GetHashCode() ^ format.GetHashCode();
+        }
 
         /// <inheritdoc />
         public override string ToString()
-            => "{Width:" + width + " Height:" + height + " Format:" + Format + " AspectRatio:" + AspectRatio + "}";
+        {
+            return "{Width:" + width + " Height:" + height + " Format:" + Format + " AspectRatio:" + AspectRatio + "}";
+        }
     }
 }

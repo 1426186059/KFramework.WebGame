@@ -151,7 +151,10 @@ namespace KFramework.MonoGame
             return new Vector2(Math.Max(maxWidth, width), LineHeight * lines);
         }
 
-        public Vector2 MeasureString(char ch) => new Vector2(GetGlyph(ch).Advance + _letterSpacing, LineHeight);
+        public Vector2 MeasureString(char ch)
+        {
+            return new Vector2(GetGlyph(ch).Advance + _letterSpacing, LineHeight);
+        }
 
         public Vector2 MeasureString(ReadOnlySpan<char> text)
         {
@@ -338,6 +341,9 @@ namespace KFramework.MonoGame
             }
         }
 
-        public void Dispose() => _atlas.Dispose();
+        public void Dispose()
+        {
+            _atlas.Dispose();
+        }
     }
 }

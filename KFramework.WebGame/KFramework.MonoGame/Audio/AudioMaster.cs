@@ -37,6 +37,9 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>浏览器要求用户手势后才能启动音频上下文，请在首次点击/按键时调用。</summary>
-        public static void Unlock() => JSBind_Audio.Unlock();
+        public static void Unlock()
+        {
+            JSBind_Audio.Unlock();
+        }
     }
 }

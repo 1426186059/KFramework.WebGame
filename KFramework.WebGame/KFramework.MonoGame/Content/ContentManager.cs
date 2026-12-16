@@ -55,13 +55,19 @@ namespace KFramework.MonoGame
         public IReadOnlyList<string> LoadedBundles => _manager.LoadedBundles;
 
         public Task<bool> HasBundleCacheAsync(string bundleFile, CancellationToken cancellationToken = default)
-            => _manager.IsBundleCachedAsync(bundleFile, cancellationToken);
+        {
+            return _manager.IsBundleCachedAsync(bundleFile, cancellationToken);
+        }
         
         public AssetBundle? GetBundle(string bundleName, bool strict = true)
-            => _manager.GetBundle(bundleName, strict);
+        {
+            return _manager.GetBundle(bundleName, strict);
+        }
 
         public bool TryGetBundle(string bundleName, out AssetBundle? bundle, bool strict = true)
-            => _manager.TryGetBundle(bundleName, out bundle, strict);
+        {
+            return _manager.TryGetBundle(bundleName, out bundle, strict);
+        }
 
         
         public async Task LoadManifestAsync(CancellationToken cancellationToken = default)
@@ -93,7 +99,10 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>卸载一个已加载的 Bundle（释放其 zip 流；正在使用的纹理/字节请自行管理）。</summary>
-        public void UnloadBundle(string bundleName) => _manager.UnloadBundle(bundleName);
+        public void UnloadBundle(string bundleName)
+        {
+            _manager.UnloadBundle(bundleName);
+        }
         
         private string ResolveRooted(string path)
         { 

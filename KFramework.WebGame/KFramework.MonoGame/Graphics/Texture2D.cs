@@ -157,7 +157,10 @@ namespace KFramework.MonoGame
 
 
         /// <summary>上传 RGBA8 像素数据到整张纹理。</summary>
-        public void SetData(byte[] rgba) => SetData(rgba, 0, 0, width, height);
+        public void SetData(byte[] rgba)
+        {
+            SetData(rgba, 0, 0, width, height);
+        }
 
         /// <summary>更新纹理的局部区域（用于动态字形图集等）。</summary>
         public void SetData(byte[] rgba, int x, int y, int w, int h)

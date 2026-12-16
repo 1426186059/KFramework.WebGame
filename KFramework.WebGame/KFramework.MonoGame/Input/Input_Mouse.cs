@@ -215,7 +215,10 @@ namespace KFramework.MonoGame
         /// <summary>横向滚轮 —— 浏览器不支持，恒为 0</summary>
         public static int HorizontalScrollDelta => 0;
 
-        public static bool GetButton(MouseButton button) => _btnNew[(int)button];
+        public static bool GetButton(MouseButton button)
+        {
+            return _btnNew[(int)button];
+        }
 
         public static bool GetButtonDown(MouseButton button)
         {
@@ -245,7 +248,9 @@ namespace KFramework.MonoGame
 
         /// <summary>是否在指定区域内</summary>
         public static bool IsInside(int width, int height)
-            => _x >= 0 && _x < width && _y >= 0 && _y < height;
+        {
+            return _x >= 0 && _x < width && _y >= 0 && _y < height;
+        }
 
         /// <summary>设置鼠标位置 —— 浏览器不允许脚本移动光标，空实现</summary>
         public static void SetPosition(int x, int y)

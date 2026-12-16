@@ -65,13 +65,18 @@ namespace KFramework.MonoGame
 
         /// <summary>按名查找已登记的着色器（没找到返回 null，照 Unity 的 <c>Shader.Find</c>）。</summary>
         public static Shader? Find(string name)
-            => name is null ? null : (Registry.TryGetValue(name, out Shader? s) ? s : null);
+        {
+            return name is null ? null : (Registry.TryGetValue(name, out Shader? s) ? s : null);
+        }
 
         /// <summary>
         /// 返回编译好的共享着色器程序（构造时即编译完毕，此处只是取出，不进行任何编译）。
         /// 同一 <see cref="Shader"/> 只编译一次；之后所有 <see cref="CreateEffectInstance"/> 都复用这一份。
         /// </summary>
-        public IShaderProgram GetProgram() => _program;
+        public IShaderProgram GetProgram()
+        {
+            return _program;
+        }
 
         /// <summary>
         /// 产出一个"带自己 uniform 字典"的 <see cref="ShaderEffect"/>，但<b>共用</b> <see cref="GetProgram"/> 编译好的程序。
@@ -123,6 +128,9 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>释放本着色器持有的共享程序（会删掉被所有实例共用的 GL/WGSL 程序）。</summary>
-        public void Dispose() => _program.Dispose();
+        public void Dispose()
+        {
+            _program.Dispose();
+        }
     }
 }

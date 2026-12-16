@@ -40,19 +40,23 @@ namespace KFramework.MonoGame
 
         /// <summary>DepthFormat → WebGPU 的 GPUTextureFormat；None 返回空串（不建深度附件）。</summary>
         private static string DepthFormatName(DepthFormat format)
-            => format switch
-            {
-                DepthFormat.None => string.Empty,
-                DepthFormat.Depth24Stencil8 => RtDepthStencilFormat,
-                _ => RtDepthFormat,
-            };
+        {
+            return format switch
+                {
+                    DepthFormat.None => string.Empty,
+                    DepthFormat.Depth24Stencil8 => RtDepthStencilFormat,
+                    _ => RtDepthFormat,
+                };
+        }
 
         // ================================================================
         // 读像素
         // ================================================================
 
         public void ReadPixel(int x, int y, int viewportHeight, Span<byte> rgba)
-            => throw new NotSupportedException("WebGPU 后端暂不支持读像素（步骤④）。");
+        {
+            throw new NotSupportedException("WebGPU 后端暂不支持读像素（步骤④）。");
+        }
 
         public async Task ReadPixels(int x, int y, int width, int height, byte[] rgba)
         {

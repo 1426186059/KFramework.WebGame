@@ -42,7 +42,9 @@ namespace KFramework.MonoGame
         /// 取 <paramref name="origin"/> = 半个尺寸 —— 即"单位四边形居中到 <paramref name="center"/>、按 size 缩放、绕中心旋转"。
         /// </summary>
         public static Matrix4x4 CreateObjectToWorld(Vector2 center, Vector2 size, float rotation)
-            => CreateObjectToWorld(center, new Vector2(size.X * 0.5f, size.Y * 0.5f), size, rotation);
+        {
+            return CreateObjectToWorld(center, new Vector2(size.X * 0.5f, size.Y * 0.5f), size, rotation);
+        }
 
         /// <summary>
         /// 通用「对象→世界」矩阵：<b>语义与 <see cref="SpriteBatch.Draw(Texture2D, Vector2, Rectangle?, Color, float, Vector2, Vector2, SpriteEffects, float, ShaderPropertyBlock?)"/> 完全一致</b>

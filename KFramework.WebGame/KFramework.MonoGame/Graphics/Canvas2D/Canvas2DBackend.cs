@@ -64,11 +64,20 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>Canvas2D 无需收帧：浏览器会把画布内容按 rAF 直接合成。</summary>
-        public void EndFrame() => JSBind_Canvas2D.EndFrame();
+        public void EndFrame()
+        {
+            JSBind_Canvas2D.EndFrame();
+        }
 
-        public int GetError() => JSBind_Canvas2D.GetError();
+        public int GetError()
+        {
+            return JSBind_Canvas2D.GetError();
+        }
 
-        public IShaderProgram CreateShaderProgram() => _default2D;
+        public IShaderProgram CreateShaderProgram()
+        {
+            return _default2D;
+        }
 
         private static Canvas2DShaderProgramBase AsCanvas2D(IShaderProgram program)
         {
@@ -77,18 +86,29 @@ namespace KFramework.MonoGame
         }
 
         public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
-            => AsCanvas2D(program).Apply(projection, material, block, sampler);
+        {
+            AsCanvas2D(program).Apply(projection, material, block, sampler);
+        }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
-            => AsCanvas2D(program).ApplyMainTexture(texture);
+        {
+            AsCanvas2D(program).ApplyMainTexture(texture);
+        }
 
         public bool IsProgramAnimated(IShaderProgram program)
-            => AsCanvas2D(program).IsAnimated;
+        {
+            return AsCanvas2D(program).IsAnimated;
+        }
 
-        public int GetProgramCapacity(IShaderProgram program) => 0;
+        public int GetProgramCapacity(IShaderProgram program)
+        {
+            return 0;
+        }
 
         public void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
-            => throw new NotSupportedException("Canvas2D 后端不支持 GPU 实例化绘制。");
+        {
+            throw new NotSupportedException("Canvas2D 后端不支持 GPU 实例化绘制。");
+        }
 
         public int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
                                   Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
@@ -96,11 +116,17 @@ namespace KFramework.MonoGame
 
         public bool SupportsGpuInstancing => false;
 
-        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity) => null;
+        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity)
+        {
+            return null;
+        }
 
         public bool SupportsUrpBatching => false;
 
-        public IShaderProgram? CreateUrpProgram(string? fragmentSource) => null;
+        public IShaderProgram? CreateUrpProgram(string? fragmentSource)
+        {
+            return null;
+        }
 
         // ============ 视口 / 裁剪 / 清屏 / 读像素 ============
 
@@ -121,11 +147,15 @@ namespace KFramework.MonoGame
         }
 
         public void Clear(Color color)
-            => JSBind_Canvas2D.Clear(color.R / 255f, color.G / 255f, color.B / 255f, color.A / 255f);
+        {
+            JSBind_Canvas2D.Clear(color.R / 255f, color.G / 255f, color.B / 255f, color.A / 255f);
+        }
 
         /// <summary>读像素：Canvas2D 原点在左上，与上层一致，故不需要 WebGL 那样的 Y 换算。</summary>
         public void ReadPixel(int x, int y, int viewportHeight, Span<byte> rgba)
-            => JSBind_Canvas2D.ReadPixel(x, y, rgba);
+        {
+            JSBind_Canvas2D.ReadPixel(x, y, rgba);
+        }
 
         public Task ReadPixels(int x, int y, int width, int height, byte[] rgba)
         {
@@ -170,13 +200,17 @@ namespace KFramework.MonoGame
         /// （<see cref="BlendState.Multiply"/>，D3D9 固定管线写法）的结果都是"目标色乘以源色"。
         /// </summary>
         private static bool IsMultiply(BlendState s)
-            => (s.SourceColorBlendFactor == BlendMode.DstColor && s.DestinationColorBlendFactor == BlendMode.Zero)
-            || (s.SourceColorBlendFactor == BlendMode.Zero && s.DestinationColorBlendFactor == BlendMode.SrcColor);
+        {
+            return (s.SourceColorBlendFactor == BlendMode.DstColor && s.DestinationColorBlendFactor == BlendMode.Zero)
+                || (s.SourceColorBlendFactor == BlendMode.Zero && s.DestinationColorBlendFactor == BlendMode.SrcColor);
+        }
 
         /// <summary>加色：<c>SrcAlpha+One</c>（按源 alpha 加权）与 <c>One+One</c>（整亮度相加）都归到 <c>lighter</c>。</summary>
         private static bool IsAdditive(BlendState s)
-            => s.DestinationColorBlendFactor == BlendMode.One
-            && (s.SourceColorBlendFactor == BlendMode.SrcAlpha || s.SourceColorBlendFactor == BlendMode.One);
+        {
+            return s.DestinationColorBlendFactor == BlendMode.One
+                && (s.SourceColorBlendFactor == BlendMode.SrcAlpha || s.SourceColorBlendFactor == BlendMode.One);
+        }
 
         /// <summary>裁剪开关在这里生效（Canvas2D 无"裁剪测试"标志，只能真的上 / 撤 clip）；剔除与 Canvas2D 无关。</summary>
         public void ApplyRasterizerState(RasterizerState state)
@@ -201,7 +235,10 @@ namespace KFramework.MonoGame
             JSBind_Canvas2D.SetSampler(linear);
         }
 
-        public void BindTexture(Texture2D texture) => JSBind_Canvas2D.BindTexture(texture._jsHandle_texture);
+        public void BindTexture(Texture2D texture)
+        {
+            JSBind_Canvas2D.BindTexture(texture._jsHandle_texture);
+        }
 
         // ============ 绘制 ============
 
@@ -252,7 +289,10 @@ namespace KFramework.MonoGame
             JSBind_Canvas2D.UploadSubTexture(texture._jsHandle_texture, level, rect.X, rect.Y, rect.Width, rect.Height, bytes);
         }
 
-        public void DeleteTexture(Texture2D texture) => JSBind_Canvas2D.DeleteTexture(texture._jsHandle_texture);
+        public void DeleteTexture(Texture2D texture)
+        {
+            JSBind_Canvas2D.DeleteTexture(texture._jsHandle_texture);
+        }
 
         // ============ 渲染目标平台层 ============
         //
@@ -277,7 +317,9 @@ namespace KFramework.MonoGame
 
         /// <summary>释放渲染目标：把它的离屏 canvas 从目标表与纹理表一并摘掉。</summary>
         public void DeleteRenderTarget(IRenderTarget renderTarget)
-            => JSBind_Canvas2D.DeleteRenderTarget(renderTarget._jsHandle_texture);
+        {
+            JSBind_Canvas2D.DeleteRenderTarget(renderTarget._jsHandle_texture);
+        }
 
         /// <summary>
         /// 绑定渲染目标组合，并返回首个目标（契约要求：上层用它取 <c>Width</c> / <c>Height</c> / usage，
@@ -294,7 +336,10 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>切回默认目标（主画布）。</summary>
-        public void ApplyDefaultRenderTarget() => JSBind_Canvas2D.BindRenderTarget(-1);
+        public void ApplyDefaultRenderTarget()
+        {
+            JSBind_Canvas2D.BindRenderTarget(-1);
+        }
 
         /// <summary>
         /// 多重采样解析：Canvas2D 没有 MSAA，而渲染目标本身就是一块可采样的 canvas（内容即结果），

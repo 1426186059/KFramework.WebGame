@@ -43,7 +43,10 @@ namespace KFramework.MonoGame
                 _length += text.Length;
             }
 
-            private static void AppendSep() => AppendRaw(ConcatStr.AsSpan());
+            private static void AppendSep()
+            {
+                AppendRaw(ConcatStr.AsSpan());
+            }
 
             [Conditional(MacroConst.DEBUG)]
             [Conditional(MacroConst.PrintLog)]

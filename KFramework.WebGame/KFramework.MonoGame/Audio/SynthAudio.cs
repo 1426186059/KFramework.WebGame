@@ -68,13 +68,20 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>浏览器要求用户手势后才能启动音频上下文，请在首次点击/按键时调用。</summary>
-        public static void Unlock() => AudioMaster.Unlock();
+        public static void Unlock()
+        {
+            AudioMaster.Unlock();
+        }
 
         private static void Tone(string type, float from, float to, float duration, float volume, float delay)
-            => JSBind_Audio.PlayTone(type, from, to, duration, volume, delay);
+        {
+            JSBind_Audio.PlayTone(type, from, to, duration, volume, delay);
+        }
 
         private static void Noise(float duration, float volume, float cutoffFrom, float cutoffTo)
-            => JSBind_Audio.PlayNoise(duration, volume, cutoffFrom, cutoffTo);
+        {
+            JSBind_Audio.PlayNoise(duration, volume, cutoffFrom, cutoffTo);
+        }
     }
 
 }

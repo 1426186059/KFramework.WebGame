@@ -83,11 +83,15 @@ namespace KFramework.MonoGame
 
         /// <summary>从 .fnt 文本 + 单张图集页构造（图集页纹理由调用方自行加载）。</summary>
         public static BitmapFont FromFnt(string fntText, Texture2D page, TextureImportSetting atlasImportSetting = null)
-            => new(BmFontData.Parse(fntText), page, atlasImportSetting);
+        {
+            return new(BmFontData.Parse(fntText), page, atlasImportSetting);
+        }
 
         /// <summary>从 .fnt 文本 + 多张图集页构造。</summary>
         public static BitmapFont FromFnt(string fntText, IReadOnlyList<Texture2D> pages, TextureImportSetting atlasImportSetting = null)
-            => new(BmFontData.Parse(fntText), pages, atlasImportSetting);
+        {
+            return new(BmFontData.Parse(fntText), pages, atlasImportSetting);
+        }
 
         /// <summary>
         /// 从已加载的 AssetBundle 取 .fnt 描述与图集页纹理构造美术字。
@@ -144,7 +148,10 @@ namespace KFramework.MonoGame
             return new Vector2(Math.Max(maxWidth, width), LineHeight * lines);
         }
 
-        public Vector2 MeasureString(char ch) => new Vector2(GetGlyph(ch).Advance + _data.GetKerning('\0', ch), LineHeight);
+        public Vector2 MeasureString(char ch)
+        {
+            return new Vector2(GetGlyph(ch).Advance + _data.GetKerning('\0', ch), LineHeight);
+        }
 
         public Vector2 MeasureString(ReadOnlySpan<char> text)
         {

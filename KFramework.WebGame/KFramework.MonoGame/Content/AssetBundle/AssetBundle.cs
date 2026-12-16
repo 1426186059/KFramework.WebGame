@@ -63,11 +63,15 @@ namespace KFramework.MonoGame
 
         /// <summary>从字节数组加载（对应 Unity AssetBundle.LoadFromMemory）。</summary>
         public static AssetBundle LoadFromMemory(byte[] bytes)
-            => new(new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read, leaveOpen: false));
+        {
+            return new(new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read, leaveOpen: false));
+        }
 
         /// <summary>从流加载（对应 Unity AssetBundle.LoadFromStream）。流由调用方管理。</summary>
         public static AssetBundle LoadFromStream(Stream stream)
-            => new(new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true));
+        {
+            return new(new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true));
+        }
 
         // 严格：按包内相对路径精确匹配；宽松：Path 包含关键字（不区分大小写）的第一个匹配。
         private AssetBundleEntry? FindEntry(string name, bool strict)
@@ -104,12 +108,17 @@ namespace KFramework.MonoGame
         public string[] GetAllAssetNames() => _byPath.Keys.ToArray();
 
         /// <summary>是否包含某资源（对应 Unity Contains，仅精确路径）。</summary>
-        public bool Contains(string name) => _byPath.ContainsKey(name);
+        public bool Contains(string name)
+        {
+            return _byPath.ContainsKey(name);
+        }
 
         /// <summary>取某资源的元信息（路径 / 类型 / 大小 / crc / 哈希 / 像素尺寸）。
         /// <paramref name="strict"/> 为 true 时按精确路径匹配；为 false 时按关键字（Path 包含）匹配首个资源。</summary>
         public AssetBundleEntry? GetAssetInfo(string name, bool strict = true)
-            => FindEntry(name, strict);
+        {
+            return FindEntry(name, strict);
+        }
 
         // ============ 同步资源取出（包已驻留内存后即时，对齐 Unity AssetBundle.LoadAsset 同步语义） ============
         // 真正的异步只发生在 ContentManager.LoadBundleAsync（拉包）；取资源本身不依赖网络，因此为同步。
@@ -117,7 +126,10 @@ namespace KFramework.MonoGame
 
         /// <summary>同步读取文本原文（UTF-8，去 BOM）。
         /// <paramref name="strict"/> 为 true 时按精确路径匹配；为 false 时按关键字（Path 包含）匹配首个资源。</summary>
-        public string LoadText(string name, bool strict = true) => ContentFunc.DecodeUtf8(LoadAsset(name, strict));
+        public string LoadText(string name, bool strict = true)
+        {
+            return ContentFunc.DecodeUtf8(LoadAsset(name, strict));
+        }
 
         /// <summary>同步取一张整图纹理（图集请改用 <see cref="KFramework.MonoGameExtend.SpriteSheetLoader"/> 加载）。
         /// <paramref name="strict"/> 为 true 时按精确路径匹配；为 false 时按关键字（Path 包含）匹配首个纹理。
@@ -210,7 +222,10 @@ namespace KFramework.MonoGame
         public IReadOnlyList<string> AssetNames => Content.Entries.Select(e => e.Path).ToArray();
 
         /// <summary>卸载（对应 Unity Unload，本库即关闭 zip 流）。</summary>
-        public void Unload(bool unloadAllLoadedObjects = true) => Dispose();
+        public void Unload(bool unloadAllLoadedObjects = true)
+        {
+            Dispose();
+        }
 
         public void Dispose()
         {

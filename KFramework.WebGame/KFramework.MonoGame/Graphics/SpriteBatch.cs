@@ -381,13 +381,16 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>排序键：照 MonoGame。Texture 模式用 Texture.SortingKey（纹理内在序号），前后排序用 layerDepth。</summary>
-        private float SortKeyFor(Texture2D texture, float layerDepth) => _sortMode switch
+        private float SortKeyFor(Texture2D texture, float layerDepth)
         {
-            SpriteSortMode.Texture => texture.SortingKey,
-            SpriteSortMode.FrontToBack => layerDepth,
-            SpriteSortMode.BackToFront => -layerDepth,
-            _ => 0f,
-        };
+            return _sortMode switch
+            {
+                SpriteSortMode.Texture => texture.SortingKey,
+                SpriteSortMode.FrontToBack => layerDepth,
+                SpriteSortMode.BackToFront => -layerDepth,
+                _ => 0f,
+            };
+        }
 
         /// <summary>
         /// UV 计算（含图集 Bounds 偏移与翻转）。
@@ -423,7 +426,9 @@ namespace KFramework.MonoGame
 
 
         public void DrawString(IFont font, string text, Vector2 position, Color color)
-            => font.Draw(this, text, position, color, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+        {
+            font.Draw(this, text, position, color, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+        }
 
         public void DrawString(IFont font, string text, Vector2 position, Color color,
                                float rotation, Vector2 origin, float scale, float layerDepth = 0f)

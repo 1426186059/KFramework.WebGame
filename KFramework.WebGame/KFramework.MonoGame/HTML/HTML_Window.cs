@@ -10,19 +10,34 @@
         public static float DevicePixelRatio = 1.0f;
 
         /// <summary>设置页面标题（浏览器标签页文字）。</summary>
-        public static void SetTitle(string title) => JSBind_HTML_Window.SetTitle(title);
+        public static void SetTitle(string title)
+        {
+            JSBind_HTML_Window.SetTitle(title);
+        }
 
         /// <summary>读取地址栏查询参数（?key=value 中的 value）。</summary>
-        public static string GetQueryParameter(string name) => JSBind_HTML_Window.GetQueryParameter(name);
+        public static string GetQueryParameter(string name)
+        {
+            return JSBind_HTML_Window.GetQueryParameter(name);
+        }
 
         /// <summary>当前是否移动端（触屏优先设备）。</summary>
-        public static bool IsMobile() => JSBind_HTML_Window.IsMobile();
+        public static bool IsMobile()
+        {
+            return JSBind_HTML_Window.IsMobile();
+        }
 
         /// <summary>页面基址（document.baseURI），用于把内容包的相对路径拼成绝对 URL。</summary>
-        public static string GetBaseUri() => JSBind_HTML_Window.GetBaseUri();
+        public static string GetBaseUri()
+        {
+            return JSBind_HTML_Window.GetBaseUri();
+        }
 
         /// <summary>在浏览器中打开一个 URL（新标签）。</summary>
-        public static void OpenUrl(string url) => JSBind_HTML_Window.OpenUrl(url);
+        public static void OpenUrl(string url)
+        {
+            JSBind_HTML_Window.OpenUrl(url);
+        }
 
         /// <summary>读 HTML 页面尺寸（innerWidth / innerHeight），常用于画布居中。</summary>
         public static Point GetPageSize()

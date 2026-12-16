@@ -22,6 +22,9 @@ namespace KFramework.MonoGame
             set => _textures[index] = value;
         }
 
-        public void Clear() => Array.Clear(_textures, 0, _textures.Length);
+        public void Clear()
+        {
+            Array.Clear(_textures, 0, _textures.Length);
+        }
     }
 }

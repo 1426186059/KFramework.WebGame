@@ -25,7 +25,10 @@ namespace KFramework.MonoGame
         /// 加载内容（异步）。宿主在 <c>Game.LoadContentAsync</c> 之后、主循环启动之前 await 它，
         /// 需要下载 / 反序列化内容包的组件重写这里即可；默认什么都不做。
         /// </summary>
-        public virtual Task LoadContentAsync() => Task.CompletedTask;
+        public virtual Task LoadContentAsync()
+        {
+            return Task.CompletedTask;
+        }
 
         public virtual void Update(GameTime gameTime) { }
     }

@@ -39,10 +39,16 @@ namespace KFramework.MonoGame
         public static Vector3 right => UnitX;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public float Length() => MathF.Sqrt(X * X + Y * Y + Z * Z);
+        public float Length()
+        {
+            return MathF.Sqrt(X * X + Y * Y + Z * Z);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public float LengthSquared() => X * X + Y * Y + Z * Z;
+        public float LengthSquared()
+        {
+            return X * X + Y * Y + Z * Z;
+        }
 
         public void Normalize()
         {
@@ -57,59 +63,112 @@ namespace KFramework.MonoGame
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Distance(Vector3 a, Vector3 b) => (a - b).Length();
+        public static float Distance(Vector3 a, Vector3 b)
+        {
+            return (a - b).Length();
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Dot(Vector3 a, Vector3 b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+        public static float Dot(Vector3 a, Vector3 b)
+        {
+            return a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+        }
 
         public static Vector3 Cross(Vector3 a, Vector3 b)
-            => new(a.Y * b.Z - a.Z * b.Y,
-                   a.Z * b.X - a.X * b.Z,
-                   a.X * b.Y - a.Y * b.X);
+        {
+            return new(a.Y * b.Z - a.Z * b.Y,
+                       a.Z * b.X - a.X * b.Z,
+                       a.X * b.Y - a.Y * b.X);
+        }
 
         public static Vector3 Lerp(Vector3 a, Vector3 b, float t)
-            => new(MathHelper.Lerp(a.X, b.X, t),
-                   MathHelper.Lerp(a.Y, b.Y, t),
-                   MathHelper.Lerp(a.Z, b.Z, t));
+        {
+            return new(MathHelper.Lerp(a.X, b.X, t),
+                       MathHelper.Lerp(a.Y, b.Y, t),
+                       MathHelper.Lerp(a.Z, b.Z, t));
+        }
 
         /// <summary>
         /// Unity 的 LerpPrecise：先算 (1 - t) * a 再与 t * b 相加，
         /// 比 a + (b - a) * t 在端点处更精确（t=1 时能精确得到 b）。
         /// </summary>
         public static Vector3 LerpPrecise(Vector3 a, Vector3 b, float t)
-            => new((1f - t) * a.X + t * b.X,
-                   (1f - t) * a.Y + t * b.Y,
-                   (1f - t) * a.Z + t * b.Z);
+        {
+            return new((1f - t) * a.X + t * b.X,
+                       (1f - t) * a.Y + t * b.Y,
+                       (1f - t) * a.Z + t * b.Z);
+        }
 
         public static Vector3 Clamp(Vector3 v, Vector3 min, Vector3 max)
-            => new(MathHelper.Clamp(v.X, min.X, max.X),
-                   MathHelper.Clamp(v.Y, min.Y, max.Y),
-                   MathHelper.Clamp(v.Z, min.Z, max.Z));
+        {
+            return new(MathHelper.Clamp(v.X, min.X, max.X),
+                       MathHelper.Clamp(v.Y, min.Y, max.Y),
+                       MathHelper.Clamp(v.Z, min.Z, max.Z));
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector3 operator +(Vector3 a, Vector3 b) => new(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+        public static Vector3 operator +(Vector3 a, Vector3 b)
+        {
+            return new(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector3 operator -(Vector3 a, Vector3 b) => new(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+        public static Vector3 operator -(Vector3 a, Vector3 b)
+        {
+            return new(a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector3 operator -(Vector3 v) => new(-v.X, -v.Y, -v.Z);
+        public static Vector3 operator -(Vector3 v)
+        {
+            return new(-v.X, -v.Y, -v.Z);
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector3 operator *(Vector3 v, float s) => new(v.X * s, v.Y * s, v.Z * s);
+        public static Vector3 operator *(Vector3 v, float s)
+        {
+            return new(v.X * s, v.Y * s, v.Z * s);
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector3 operator *(float s, Vector3 v) => new(v.X * s, v.Y * s, v.Z * s);
+        public static Vector3 operator *(float s, Vector3 v)
+        {
+            return new(v.X * s, v.Y * s, v.Z * s);
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector3 operator *(Vector3 a, Vector3 b) => new(a.X * b.X, a.Y * b.Y, a.Z * b.Z);
+        public static Vector3 operator *(Vector3 a, Vector3 b)
+        {
+            return new(a.X * b.X, a.Y * b.Y, a.Z * b.Z);
+        }
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector3 operator /(Vector3 v, float s) => new(v.X / s, v.Y / s, v.Z / s);
+        public static Vector3 operator /(Vector3 v, float s)
+        {
+            return new(v.X / s, v.Y / s, v.Z / s);
+        }
 
         public static bool operator ==(Vector3 a, Vector3 b) => a.X == b.X && a.Y == b.Y && a.Z == b.Z;
         public static bool operator !=(Vector3 a, Vector3 b) => !(a == b);
 
-        public static implicit operator Vector3(Vector2 v) => new(v.X, v.Y, 0f);
-        public static implicit operator Vector2(Vector3 v) => new(v.X, v.Y);
+        public static implicit operator Vector3(Vector2 v)
+        {
+            return new(v.X, v.Y, 0f);
+        }
+        public static implicit operator Vector2(Vector3 v)
+        {
+            return new(v.X, v.Y);
+        }
 
-        public bool Equals(Vector3 other) => X == other.X && Y == other.Y && Z == other.Z;
-        public override bool Equals(object? obj) => obj is Vector3 v && Equals(v);
-        public override int GetHashCode() => HashCode.Combine(X, Y, Z);
-        public override string ToString() => $"({X}, {Y}, {Z})";
+        public bool Equals(Vector3 other)
+        {
+            return X == other.X && Y == other.Y && Z == other.Z;
+        }
+        public override bool Equals(object? obj)
+        {
+            return obj is Vector3 v && Equals(v);
+        }
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(X, Y, Z);
+        }
+        public override string ToString()
+        {
+            return $"({X}, {Y}, {Z})";
+        }
     }
 }

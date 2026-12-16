@@ -10,13 +10,16 @@ namespace KFramework.MonoGame
         /// </summary>
         /// <param name="interval">呈现间隔。</param>
         /// <returns>Immediate = 0，One = 1，Two = 2，Default = -1（自适应 vsync）。</returns>
-        public static int ToSwapInterval(this PresentInterval interval) => interval switch
+        public static int ToSwapInterval(this PresentInterval interval)
         {
-            PresentInterval.Immediate => 0,
-            PresentInterval.One => 1,
-            PresentInterval.Two => 2,
-            _ => -1,
-        };
+            return interval switch
+            {
+                PresentInterval.Immediate => 0,
+                PresentInterval.One => 1,
+                PresentInterval.Two => 2,
+                _ => -1,
+            };
+        }
 
         /// <summary>
         /// 转成浏览器主循环的「每几个垂直同步画一帧」（≥ 1）。

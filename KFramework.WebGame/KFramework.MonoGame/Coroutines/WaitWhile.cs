@@ -6,6 +6,9 @@ namespace KFramework.MonoGame
     public sealed class WaitWhile : YieldInstruction
     {
         public System.Func<bool> Predicate { get; }
-        public WaitWhile(System.Func<bool> predicate) => Predicate = predicate;
+        public WaitWhile(System.Func<bool> predicate)
+        {
+            Predicate = predicate;
+        }
     }
 }

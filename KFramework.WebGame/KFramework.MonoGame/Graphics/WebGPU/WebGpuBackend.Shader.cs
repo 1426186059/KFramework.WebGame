@@ -15,7 +15,10 @@ namespace KFramework.MonoGame
         /// </summary>
         public bool SupportsGpuInstancing => false;
 
-        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity) => null;
+        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity)
+        {
+            return null;
+        }
 
         /// <summary>
         /// WebGPU 侧的 SRP-Batcher 式绘制尚未接入（需要另一套「带 dynamic offset 的 uniform buffer」的 WGSL 与管线绑定），
@@ -23,7 +26,10 @@ namespace KFramework.MonoGame
         /// </summary>
         public bool SupportsUrpBatching => false;
 
-        public IShaderProgram? CreateUrpProgram(string? fragmentSource) => null;
+        public IShaderProgram? CreateUrpProgram(string? fragmentSource)
+        {
+            return null;
+        }
 
         private readonly Dictionary<WebGPUPipelineKey, int> _pipelines = new();
         private readonly Dictionary<SamplerState, int> _samplers = new();
@@ -32,10 +38,14 @@ namespace KFramework.MonoGame
         private readonly Dictionary<int, WebGPU_WgslReflection.Reflection> _shaderReflections = new();
 
         internal void RegisterShaderReflection(int _jsHandle_shaderModule, WebGPU_WgslReflection.Reflection reflection)
-            => _shaderReflections[_jsHandle_shaderModule] = reflection;
+        {
+            _shaderReflections[_jsHandle_shaderModule] = reflection;
+        }
 
         internal void UnregisterShaderReflection(int _jsHandle_shaderModule)
-            => _shaderReflections.Remove(_jsHandle_shaderModule);
+        {
+            _shaderReflections.Remove(_jsHandle_shaderModule);
+        }
 
         /// <summary>默认 2D 精灵程序：持有 WGSL 着色器模块，精灵批次回放也由它完成（照 WebGL 侧的分工）。</summary>
         private WebGPU_ShaderProgram_2D_Default _default2D = null!;
@@ -91,10 +101,16 @@ namespace KFramework.MonoGame
 
         internal int UniformSlot => _uniformSlot;
 
-        public IShaderProgram CreateShaderProgram() => _default2D;
+        public IShaderProgram CreateShaderProgram()
+        {
+            return _default2D;
+        }
 
         /// <summary>把程序登记进后端归属表，随设备统一释放（自定义 WGSL 程序构造时调用）。</summary>
-        internal void OwnProgram(WebGPUShaderProgramBase program) => _ownedPrograms.Add(program);
+        internal void OwnProgram(WebGPUShaderProgramBase program)
+        {
+            _ownedPrograms.Add(program);
+        }
 
         private static WebGPUShaderProgramBase AsWebGPU(IShaderProgram program)
         {
@@ -112,29 +128,42 @@ namespace KFramework.MonoGame
         }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
-            => AsWebGPU(program).ApplyMainTexture(texture);
+        {
+            AsWebGPU(program).ApplyMainTexture(texture);
+        }
 
         public bool IsProgramAnimated(IShaderProgram program)
-            => AsWebGPU(program).IsAnimated;
+        {
+            return AsWebGPU(program).IsAnimated;
+        }
 
-        public int GetProgramCapacity(IShaderProgram program) => 0;
+        public int GetProgramCapacity(IShaderProgram program)
+        {
+            return 0;
+        }
 
         public void DrawGpuInstances(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
-            => throw new NotSupportedException("WebGPU 后端尚未接入 GPU 实例化绘制。");
+        {
+            throw new NotSupportedException("WebGPU 后端尚未接入 GPU 实例化绘制。");
+        }
 
         public int DrawUrpSegment(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
                                   Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
             => throw new NotSupportedException("WebGPU 后端尚未接入 URP 批量绘制。");
 
         public void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
-            => (_current2D ?? _default2D).DrawUserIndexedPrimitives(vertices, start, end);
+        {
+            (_current2D ?? _default2D).DrawUserIndexedPrimitives(vertices, start, end);
+        }
 
         /// <summary>
         /// 硬件深度缓冲下的 3D 网格绘制：实现在独立的 <see cref="WebGPU_ShaderProgram_3D"/> 中（自带 WGSL 与 shader module），
         /// 这里只做接口转发，与 WebGL 侧的 <c>_mesh3D.Draw3D_Default</c> 分工一致。
         /// </summary>
         public void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
-            => _mesh3D.DrawPrimitives3D(vertices, indices, mvp, texture);
+        {
+            _mesh3D.DrawPrimitives3D(vertices, indices, mvp, texture);
+        }
 
         // ================================================================
         // 共享 GPU 缓冲：创建 / 释放 / uniform 槽位重置
@@ -369,76 +398,95 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>中立混合因子 → WebGPU 的 GPUBlendFactor 字符串。</summary>
-        private static string BlendModeName(BlendMode mode) => mode switch
+        private static string BlendModeName(BlendMode mode)
         {
-            BlendMode.Zero => "zero",
-            BlendMode.One => "one",
-            BlendMode.DstColor => "dst",
-            BlendMode.SrcColor => "src",
-            BlendMode.OneMinusDstColor => "one-minus-dst",
-            BlendMode.SrcAlpha => "src-alpha",
-            BlendMode.OneMinusSrcColor => "one-minus-src",
-            BlendMode.DstAlpha => "dst-alpha",
-            BlendMode.OneMinusDstAlpha => "one-minus-dst-alpha",
-            BlendMode.SrcAlphaSaturate => "src-alpha-saturated",
-            BlendMode.OneMinusSrcAlpha => "one-minus-src-alpha",
-            _ => "one",
-        };
+            return mode switch
+            {
+                BlendMode.Zero => "zero",
+                BlendMode.One => "one",
+                BlendMode.DstColor => "dst",
+                BlendMode.SrcColor => "src",
+                BlendMode.OneMinusDstColor => "one-minus-dst",
+                BlendMode.SrcAlpha => "src-alpha",
+                BlendMode.OneMinusSrcColor => "one-minus-src",
+                BlendMode.DstAlpha => "dst-alpha",
+                BlendMode.OneMinusDstAlpha => "one-minus-dst-alpha",
+                BlendMode.SrcAlphaSaturate => "src-alpha-saturated",
+                BlendMode.OneMinusSrcAlpha => "one-minus-src-alpha",
+                _ => "one",
+            };
+        }
 
         /// <summary>中立混合运算 → WebGPU 的 GPUBlendOperation 字符串。</summary>
-        private static string BlendOpName(BlendOp op) => op switch
+        private static string BlendOpName(BlendOp op)
         {
-            BlendOp.Sub => "subtract",
-            BlendOp.RevSub => "reverse-subtract",
-            BlendOp.Min => "min",
-            BlendOp.Max => "max",
-            _ => "add",
-        };
+            return op switch
+            {
+                BlendOp.Sub => "subtract",
+                BlendOp.RevSub => "reverse-subtract",
+                BlendOp.Min => "min",
+                BlendOp.Max => "max",
+                _ => "add",
+            };
+        }
 
         /// <summary>材质剔除模式 → WebGPU 的 GPUCullMode 字符串（正面固定 CCW）。</summary>
-        private static string CullModeName(CullMode mode) => mode switch
+        private static string CullModeName(CullMode mode)
         {
-            CullMode.Front => "front",
-            CullMode.Back => "back",
-            _ => "none",
-        };
+            return mode switch
+            {
+                CullMode.Front => "front",
+                CullMode.Back => "back",
+                _ => "none",
+            };
+        }
 
         /// <summary>中立比较函数 → WebGPU 的 GPUCompareFunction 字符串。</summary>
-        private static string CompareFunctionName(CompareFunction func) => func switch
+        private static string CompareFunctionName(CompareFunction func)
         {
-            CompareFunction.Never => "never",
-            CompareFunction.Less => "less",
-            CompareFunction.Equal => "equal",
-            CompareFunction.LessEqual => "less-equal",
-            CompareFunction.Greater => "greater",
-            CompareFunction.NotEqual => "not-equal",
-            CompareFunction.GreaterEqual => "greater-equal",
-            _ => "always",     // Always 与 Disabled
-        };
+            return func switch
+            {
+                CompareFunction.Never => "never",
+                CompareFunction.Less => "less",
+                CompareFunction.Equal => "equal",
+                CompareFunction.LessEqual => "less-equal",
+                CompareFunction.Greater => "greater",
+                CompareFunction.NotEqual => "not-equal",
+                CompareFunction.GreaterEqual => "greater-equal",
+                _ => "always",     // Always 与 Disabled
+            };
+        }
 
         /// <summary>中立模板操作 → WebGPU 的 GPUStencilOperation 字符串。</summary>
-        private static string StencilOpName(StencilOp op) => op switch
+        private static string StencilOpName(StencilOp op)
         {
-            StencilOp.Zero => "zero",
-            StencilOp.Replace => "replace",
-            StencilOp.IncrementSaturate => "increment-saturate",
-            StencilOp.DecrementSaturate => "decrement-saturate",
-            StencilOp.Invert => "invert",
-            StencilOp.IncrementWrap => "increment-wrap",
-            StencilOp.DecrementWrap => "decrement-wrap",
-            _ => "keep",
-        };
+            return op switch
+            {
+                StencilOp.Zero => "zero",
+                StencilOp.Replace => "replace",
+                StencilOp.IncrementSaturate => "increment-saturate",
+                StencilOp.DecrementSaturate => "decrement-saturate",
+                StencilOp.Invert => "invert",
+                StencilOp.IncrementWrap => "increment-wrap",
+                StencilOp.DecrementWrap => "decrement-wrap",
+                _ => "keep",
+            };
+        }
 
         private static string FilterName(TextureFilter filter)
-            => filter == TextureFilter.Point ? "nearest" : "linear";
+        {
+            return filter == TextureFilter.Point ? "nearest" : "linear";
+        }
 
         private static string AddressName(TextureAddressMode mode)
-            => mode switch
-            {
-                TextureAddressMode.Wrap => "repeat",
-                TextureAddressMode.Mirror => "mirror-repeat",
-                _ => "clamp-to-edge",
-            };
+        {
+            return mode switch
+                {
+                    TextureAddressMode.Wrap => "repeat",
+                    TextureAddressMode.Mirror => "mirror-repeat",
+                    _ => "clamp-to-edge",
+                };
+        }
 
         internal int GetOrCreateBindGroup(int _jsHandle_pipeline, int _jsHandle_texture, int _jsHandle_sampler,
                                           int _jsHandle_maskTexture, int _jsHandle_maskSampler, int uniformSlot,
@@ -564,9 +612,11 @@ namespace KFramework.MonoGame
 
         /// <summary>逐元素判等（Matrix4x4 未定义 == 运算符，且 Equals 走装箱，不适合每帧数百次的比较）。</summary>
         private static bool SameTransform(in Matrix4x4 a, in Matrix4x4 b)
-            => a.M11 == b.M11 && a.M12 == b.M12 && a.M13 == b.M13 && a.M14 == b.M14
-            && a.M21 == b.M21 && a.M22 == b.M22 && a.M23 == b.M23 && a.M24 == b.M24
-            && a.M31 == b.M31 && a.M32 == b.M32 && a.M33 == b.M33 && a.M34 == b.M34
-            && a.M41 == b.M41 && a.M42 == b.M42 && a.M43 == b.M43 && a.M44 == b.M44;
+        {
+            return a.M11 == b.M11 && a.M12 == b.M12 && a.M13 == b.M13 && a.M14 == b.M14
+                && a.M21 == b.M21 && a.M22 == b.M22 && a.M23 == b.M23 && a.M24 == b.M24
+                && a.M31 == b.M31 && a.M32 == b.M32 && a.M33 == b.M33 && a.M34 == b.M34
+                && a.M41 == b.M41 && a.M42 == b.M42 && a.M43 == b.M43 && a.M44 == b.M44;
+        }
     }
 }

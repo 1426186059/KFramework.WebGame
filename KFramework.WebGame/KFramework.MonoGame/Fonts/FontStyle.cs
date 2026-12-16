@@ -67,19 +67,24 @@ namespace KFramework.MonoGame
         }
 
         public static int ClampWeight(int weight)
-            => weight < MinWeight ? MinWeight : weight > MaxWeight ? MaxWeight : weight;
-
-        private static string StretchToCss(FontStretch stretch) => stretch switch
         {
-            FontStretch.UltraCondensed => "ultra-condensed",
-            FontStretch.ExtraCondensed => "extra-condensed",
-            FontStretch.Condensed => "condensed",
-            FontStretch.SemiCondensed => "semi-condensed",
-            FontStretch.SemiExpanded => "semi-expanded",
-            FontStretch.Expanded => "expanded",
-            FontStretch.ExtraExpanded => "extra-expanded",
-            FontStretch.UltraExpanded => "ultra-expanded",
-            _ => "normal",
-        };
+            return weight < MinWeight ? MinWeight : weight > MaxWeight ? MaxWeight : weight;
+        }
+
+        private static string StretchToCss(FontStretch stretch)
+        {
+            return stretch switch
+            {
+                FontStretch.UltraCondensed => "ultra-condensed",
+                FontStretch.ExtraCondensed => "extra-condensed",
+                FontStretch.Condensed => "condensed",
+                FontStretch.SemiCondensed => "semi-condensed",
+                FontStretch.SemiExpanded => "semi-expanded",
+                FontStretch.Expanded => "expanded",
+                FontStretch.ExtraExpanded => "extra-expanded",
+                FontStretch.UltraExpanded => "ultra-expanded",
+                _ => "normal",
+            };
+        }
     }
 }

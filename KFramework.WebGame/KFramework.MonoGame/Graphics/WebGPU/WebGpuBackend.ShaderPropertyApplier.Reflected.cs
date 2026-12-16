@@ -233,7 +233,9 @@ namespace KFramework.MonoGame
             }
 
             private void Write(int offset, Span<byte> bytes)
-                => JSBind_WebGPU.WriteBuffer(_backend._jsHandle_uniformBuffer, offset, bytes);
+            {
+                JSBind_WebGPU.WriteBuffer(_backend._jsHandle_uniformBuffer, offset, bytes);
+            }
         }
     }
 }

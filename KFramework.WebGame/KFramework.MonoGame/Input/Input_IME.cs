@@ -42,11 +42,15 @@ namespace KFramework.MonoGame
 
         /// <summary>由 JSBind_Input_IME.OnKeyDown 调用：把控制键以事件形式转发给订阅方。</summary>
         internal static void RouteKeyDown(string key, bool ctrl, bool shift, bool alt)
-            => KeyDown?.Invoke(key, ctrl, shift, alt);
+        {
+            KeyDown?.Invoke(key, ctrl, shift, alt);
+        }
 
         /// <summary>由 JSBind_Input_IME.OnDomValue 调用：把文本编辑结果以事件形式转发给订阅方。</summary>
         internal static void RouteDomValue(string value, int selStart, int selEnd, bool composing)
-            => DomValue?.Invoke(value, selStart, selEnd, composing);
+        {
+            DomValue?.Invoke(value, selStart, selEnd, composing);
+        }
 
         public static void Update()
         {

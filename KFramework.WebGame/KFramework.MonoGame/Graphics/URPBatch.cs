@@ -282,13 +282,16 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>排序键：与 <see cref="SpriteBatch"/> 一致。Texture 模式用 Texture.SortingKey，前后排序用 layerDepth。</summary>
-        private float SortKeyFor(Texture2D texture, float layerDepth) => _sortMode switch
+        private float SortKeyFor(Texture2D texture, float layerDepth)
         {
-            SpriteSortMode.Texture => texture.SortingKey,
-            SpriteSortMode.FrontToBack => layerDepth,
-            SpriteSortMode.BackToFront => -layerDepth,
-            _ => 0f,
-        };
+            return _sortMode switch
+            {
+                SpriteSortMode.Texture => texture.SortingKey,
+                SpriteSortMode.FrontToBack => layerDepth,
+                SpriteSortMode.BackToFront => -layerDepth,
+                _ => 0f,
+            };
+        }
 
         /// <summary>物体排序：先按排序键，键相同再按原始次序（等价于稳定排序）。</summary>
         private static int CompareEntries(Entry a, Entry b)

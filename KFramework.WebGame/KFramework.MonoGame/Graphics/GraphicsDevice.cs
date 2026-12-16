@@ -189,14 +189,17 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>按后端种类创建实例（只 new，不初始化）。</summary>
-        private static IGraphicsBackend CreateBackend(GraphicsBackendKind kind) => kind switch
+        private static IGraphicsBackend CreateBackend(GraphicsBackendKind kind)
         {
-            GraphicsBackendKind.Canvas2D => new Canvas2DBackend(),
-            GraphicsBackendKind.WebGL20 => new WebGl20Backend(),
-            GraphicsBackendKind.WebGPU => throw new InvalidOperationException(
-                "WebGPU 的初始化是异步的（requestAdapter / requestDevice），请使用 GraphicsDevice.CreateAsync。"),
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "未知的渲染后端。"),
-        };
+            return kind switch
+            {
+                GraphicsBackendKind.Canvas2D => new Canvas2DBackend(),
+                GraphicsBackendKind.WebGL20 => new WebGl20Backend(),
+                GraphicsBackendKind.WebGPU => throw new InvalidOperationException(
+                    "WebGPU 的初始化是异步的（requestAdapter / requestDevice），请使用 GraphicsDevice.CreateAsync。"),
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "未知的渲染后端。"),
+            };
+        }
 
         /// <summary>
         /// 异步创建图形设备：优先 WebGPU，不可用时回落 WebGL 2.0。
@@ -209,8 +212,10 @@ namespace KFramework.MonoGame
         /// <param name="antialias">是否启用 MSAA。</param>
         /// <param name="preferWebGpu">true（默认）：先试 WebGPU，失败则回落 WebGL 2.0。</param>
         public static async Task<GraphicsDevice> CreateAsync(bool antialias = false, bool preferWebGpu = true)
-            => await CreateAsync(preferWebGpu ? GraphicsBackendKind.WebGPU : GraphicsBackendKind.WebGL20, antialias)
-                     .ConfigureAwait(false);
+        {
+            return await CreateAsync(preferWebGpu ? GraphicsBackendKind.WebGPU : GraphicsBackendKind.WebGL20, antialias)
+                         .ConfigureAwait(false);
+        }
 
         /// <summary>
         /// 按指定后端<b>异步</b>创建图形设备（统一入口：WebGPU 的初始化本来就是异步的）。
@@ -855,15 +860,22 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>渲染目标等内部资源用的排序键（照 MonoGame 的 sorting key 分配）。</summary>
-        internal ulong NextSortingKey() => _sortingKeySource++;
+        internal ulong NextSortingKey()
+        {
+            return _sortingKeySource++;
+        }
 
         /// <summary>创建一张空的 RGBA8 纹理（便捷重载）。</summary>
         public Texture2D CreateTexture(int width, int height)
-            => CreateTexture(width, height, new byte[width * height * 4], TextureImportSetting.Default);
+        {
+            return CreateTexture(width, height, new byte[width * height * 4], TextureImportSetting.Default);
+        }
 
         /// <summary>创建一张空的 RGBA8 纹理并指定逐贴图导入设置（便捷重载，避免调用方多传 byte[]）。</summary>
         public Texture2D CreateTexture(int width, int height, TextureImportSetting importSetting)
-            => CreateTexture(width, height, new byte[width * height * 4], importSetting);
+        {
+            return CreateTexture(width, height, new byte[width * height * 4], importSetting);
+        }
 
         /// <summary>
         /// 创建纹理：格式、过滤、寻址、mipmap、可读写、颜色空间全由逐贴图 <see cref="TextureImportSetting"/> 决定

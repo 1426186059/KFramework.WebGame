@@ -193,13 +193,16 @@ namespace KFramework.MonoGame
             return draws;
         }
 
-        private float SortKeyFor(Texture2D texture, float layerDepth) => _sortMode switch
+        private float SortKeyFor(Texture2D texture, float layerDepth)
         {
-            SpriteSortMode.Texture => texture.SortingKey,
-            SpriteSortMode.FrontToBack => layerDepth,
-            SpriteSortMode.BackToFront => -layerDepth,
-            _ => 0f,
-        };
+            return _sortMode switch
+            {
+                SpriteSortMode.Texture => texture.SortingKey,
+                SpriteSortMode.FrontToBack => layerDepth,
+                SpriteSortMode.BackToFront => -layerDepth,
+                _ => 0f,
+            };
+        }
 
         private static int CompareEntries(Entry a, Entry b)
         {

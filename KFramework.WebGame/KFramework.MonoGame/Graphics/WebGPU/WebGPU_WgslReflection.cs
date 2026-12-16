@@ -152,16 +152,19 @@ namespace KFramework.MonoGame
                 return entry;
             }
 
-            private static string KindName(BindingKind kind) => kind switch
+            private static string KindName(BindingKind kind)
             {
-                BindingKind.Uniform => "uniform",
-                BindingKind.StorageRead => "storage-read",
-                BindingKind.StorageReadWrite => "storage-read-write",
-                BindingKind.Texture => "texture",
-                BindingKind.Sampler => "sampler",
-                BindingKind.StorageTexture => "storage-texture",
-                _ => "texture",
-            };
+                return kind switch
+                {
+                    BindingKind.Uniform => "uniform",
+                    BindingKind.StorageRead => "storage-read",
+                    BindingKind.StorageReadWrite => "storage-read-write",
+                    BindingKind.Texture => "texture",
+                    BindingKind.Sampler => "sampler",
+                    BindingKind.StorageTexture => "storage-texture",
+                    _ => "texture",
+                };
+            }
         }
 
         private const int StageVertex = 1;

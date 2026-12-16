@@ -55,11 +55,15 @@ namespace KFramework.MonoGame
 
         /// <summary>把纹理数据读入数组（照 MonoGame）。</summary>
         public void GetData<T>(int level, Rectangle? rect, T[] data, int startIndex, int elementCount) where T : struct
-            => GetData(level, 0, rect, data, startIndex, elementCount);
+        {
+            GetData(level, 0, rect, data, startIndex, elementCount);
+        }
 
         /// <summary>把纹理数据读入数组（照 MonoGame）。</summary>
         public void GetData<T>(T[] data, int startIndex, int elementCount) where T : struct
-            => GetData(0, null, data, startIndex, elementCount);
+        {
+            GetData(0, null, data, startIndex, elementCount);
+        }
 
         /// <summary>把纹理数据读入数组（照 MonoGame）。</summary>
         public void GetData<T>(T[] data) where T : struct

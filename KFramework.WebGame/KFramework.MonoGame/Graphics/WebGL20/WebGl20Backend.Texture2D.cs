@@ -11,14 +11,19 @@ namespace KFramework.MonoGame
         }
 
         internal static int ToGLFilter(TextureFilter filter)
-            => filter == TextureFilter.Point ? JSBind_WEBGL20.NEAREST : JSBind_WEBGL20.LINEAR;
-
-        internal static int ToGLAddressMode(TextureAddressMode mode) => mode switch
         {
-            TextureAddressMode.Wrap => JSBind_WEBGL20.REPEAT,
-            TextureAddressMode.Mirror => JSBind_WEBGL20.MIRRORED_REPEAT,
-            _ => JSBind_WEBGL20.CLAMP_TO_EDGE,
-        };
+            return filter == TextureFilter.Point ? JSBind_WEBGL20.NEAREST : JSBind_WEBGL20.LINEAR;
+        }
+
+        internal static int ToGLAddressMode(TextureAddressMode mode)
+        {
+            return mode switch
+            {
+                TextureAddressMode.Wrap => JSBind_WEBGL20.REPEAT,
+                TextureAddressMode.Mirror => JSBind_WEBGL20.MIRRORED_REPEAT,
+                _ => JSBind_WEBGL20.CLAMP_TO_EDGE,
+            };
+        }
 
         public void BindTexture(Texture2D texture)
         {
@@ -125,7 +130,9 @@ namespace KFramework.MonoGame
         }
 
         public void DeleteTexture(Texture2D texture)
-            => JSBind_WEBGL20.DeleteTexture(texture._jsHandle_texture);
+        {
+            JSBind_WEBGL20.DeleteTexture(texture._jsHandle_texture);
+        }
     }
 
     /// <summary>
@@ -155,24 +162,27 @@ namespace KFramework.MonoGame
         /// <see cref="SurfaceFormat"/>（后端中立枚举）→ GL 内部格式常量。
         /// WebGL2 的 compressedTexImage2D 的 internalFormat 即取此值；未压缩（<see cref="SurfaceFormat.Color"/>）返回 RGBA8。
         /// </summary>
-        public static int ToInternalFormat(SurfaceFormat format) => format switch
+        public static int ToInternalFormat(SurfaceFormat format)
         {
-            SurfaceFormat.Color => RGBA8,
-            SurfaceFormat.Dxt1 => COMPRESSED_RGBA_S3TC_DXT1_EXT,
-            SurfaceFormat.Dxt3 => COMPRESSED_RGBA_S3TC_DXT3_EXT,
-            SurfaceFormat.Dxt5 => COMPRESSED_RGBA_S3TC_DXT5_EXT,
-            SurfaceFormat.Bc7 => COMPRESSED_RGBA_BPTC_UNORM_EXT,
-            SurfaceFormat.Astc4X4 => COMPRESSED_RGBA_ASTC_4X4_KHR,
-            SurfaceFormat.Astc5X5 => COMPRESSED_RGBA_ASTC_5X5_KHR,
-            SurfaceFormat.Astc6X6 => COMPRESSED_RGBA_ASTC_6X6_KHR,
-            SurfaceFormat.Astc8X8 => COMPRESSED_RGBA_ASTC_8X8_KHR,
-            SurfaceFormat.Astc10X10 => COMPRESSED_RGBA_ASTC_10X10_KHR,
-            SurfaceFormat.Astc12X12 => COMPRESSED_RGBA_ASTC_12X12_KHR,
-            SurfaceFormat.Etc2Rgb8 => COMPRESSED_RGB8_ETC2,
-            SurfaceFormat.Etc2Rgba8 => COMPRESSED_RGBA8_ETC2_EAC,
-            SurfaceFormat.PvrtcRgba2Bpp => COMPRESSED_RGBA_PVRTC_2BPPV1_IMG,
-            SurfaceFormat.PvrtcRgba4Bpp => COMPRESSED_RGBA_PVRTC_4BPPV1_IMG,
-            _ => RGBA8,
-        };
+            return format switch
+            {
+                SurfaceFormat.Color => RGBA8,
+                SurfaceFormat.Dxt1 => COMPRESSED_RGBA_S3TC_DXT1_EXT,
+                SurfaceFormat.Dxt3 => COMPRESSED_RGBA_S3TC_DXT3_EXT,
+                SurfaceFormat.Dxt5 => COMPRESSED_RGBA_S3TC_DXT5_EXT,
+                SurfaceFormat.Bc7 => COMPRESSED_RGBA_BPTC_UNORM_EXT,
+                SurfaceFormat.Astc4X4 => COMPRESSED_RGBA_ASTC_4X4_KHR,
+                SurfaceFormat.Astc5X5 => COMPRESSED_RGBA_ASTC_5X5_KHR,
+                SurfaceFormat.Astc6X6 => COMPRESSED_RGBA_ASTC_6X6_KHR,
+                SurfaceFormat.Astc8X8 => COMPRESSED_RGBA_ASTC_8X8_KHR,
+                SurfaceFormat.Astc10X10 => COMPRESSED_RGBA_ASTC_10X10_KHR,
+                SurfaceFormat.Astc12X12 => COMPRESSED_RGBA_ASTC_12X12_KHR,
+                SurfaceFormat.Etc2Rgb8 => COMPRESSED_RGB8_ETC2,
+                SurfaceFormat.Etc2Rgba8 => COMPRESSED_RGBA8_ETC2_EAC,
+                SurfaceFormat.PvrtcRgba2Bpp => COMPRESSED_RGBA_PVRTC_2BPPV1_IMG,
+                SurfaceFormat.PvrtcRgba4Bpp => COMPRESSED_RGBA_PVRTC_4BPPV1_IMG,
+                _ => RGBA8,
+            };
+        }
     }
 }

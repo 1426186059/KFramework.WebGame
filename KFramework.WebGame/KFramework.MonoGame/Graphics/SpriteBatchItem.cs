@@ -81,7 +81,10 @@ namespace KFramework.MonoGame
             vertexBR.TexCoord = texCoordBR;
         }
 
-        public int CompareTo(SpriteBatchItem other) => SortKey.CompareTo(other.SortKey);
+        public int CompareTo(SpriteBatchItem other)
+        {
+            return SortKey.CompareTo(other.SortKey);
+        }
 
         public ShaderPropertyBlock UsedPropertyBlock => Properties ?? DefaultShaderPropertyBlock;
 

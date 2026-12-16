@@ -47,7 +47,9 @@ namespace KFramework.MonoGame
         // —— 以下为选区高亮绘制：选区是独立于光标的关注点，故放在本渲染器而非 Pen 内 ——
 
         private static float Measure(IFont font, string s)
-            => (font != null && !string.IsNullOrEmpty(s)) ? font.MeasureString(s).X : 0f;
+        {
+            return (font != null && !string.IsNullOrEmpty(s)) ? font.MeasureString(s).X : 0f;
+        }
 
         private static Texture2D _whitePixel;
         private static Texture2D WhitePixel(GraphicsDevice device)

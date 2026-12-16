@@ -71,8 +71,10 @@ namespace KFramework.MonoGame
         }
 
         public override string ToString()
-            => $"Clear: {_clearCount}   Draw: {_drawCount}   Prim: {_primitiveCount}   Sprite: {_spriteCount}\n"
-             + $"Texture: {_textureCount}   RenderTarget: {_targetCount}   VS: {_vertexShaderCount}   PS: {_pixelShaderCount}\n"
-             + $"GC: {_gcCount}   Alloc: {FormatBytes(_gcAllocated)}";
+        {
+            return $"Clear: {_clearCount}   Draw: {_drawCount}   Prim: {_primitiveCount}   Sprite: {_spriteCount}\n"
+                 + $"Texture: {_textureCount}   RenderTarget: {_targetCount}   VS: {_vertexShaderCount}   PS: {_pixelShaderCount}\n"
+                 + $"GC: {_gcCount}   Alloc: {FormatBytes(_gcAllocated)}";
+        }
     }
 }

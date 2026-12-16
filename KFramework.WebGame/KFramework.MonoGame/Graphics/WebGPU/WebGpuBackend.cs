@@ -82,7 +82,10 @@ namespace KFramework.MonoGame
         /// 开帧并清屏。WebGPU 没有独立的 clear：clearValue 必须在 beginRenderPass 时给出，
         /// 所以本方法即"开帧"。若上一帧的通道还开着，先提交掉。
         /// </summary>
-        public void Clear(Color color) => BeginPass(color, clear: true);
+        public void Clear(Color color)
+        {
+            BeginPass(color, clear: true);
+        }
 
         /// <summary>
         /// 开一个通道。
@@ -138,9 +141,15 @@ namespace KFramework.MonoGame
             _vertexBump = 0;
         }
 
-        public void SetBlendState(BlendState state) => _blend = state;
+        public void SetBlendState(BlendState state)
+        {
+            _blend = state;
+        }
 
-        public void SetSamplerState(SamplerState state) => _sampler = state;
+        public void SetSamplerState(SamplerState state)
+        {
+            _sampler = state;
+        }
 
         /// <summary>当前深度/模板状态。WebGPU 里它是管线的烘焙属性，故先记下来，建管线时一起编进去。</summary>
         private DepthStencilState _depthStencil = DepthStencilState.None;
@@ -149,9 +158,15 @@ namespace KFramework.MonoGame
         /// 光栅化状态在 WebGPU 里是<b>管线对象的属性</b>，不能像 WebGL 那样随时切换，
         /// 故这里只记下当前 Material 的快照，真正生效发生在 GetOrCreatePipeline 建/取管线时。
         /// </summary>
-        public void ApplyRasterizerState(RasterizerState state) => _rasterizer = state;
+        public void ApplyRasterizerState(RasterizerState state)
+        {
+            _rasterizer = state;
+        }
 
-        public void ApplyDepthStencilState(DepthStencilState state) => _depthStencil = state;
+        public void ApplyDepthStencilState(DepthStencilState state)
+        {
+            _depthStencil = state;
+        }
 
         internal void EnsureFrameActive()
         {
@@ -172,7 +187,10 @@ namespace KFramework.MonoGame
             // 因此"不启用裁剪"的行为天然正确；要支持真正的裁剪矩形需另加 setScissorRect 绑定（待办）。
         }
 
-        public int GetError() => 0;
+        public int GetError()
+        {
+            return 0;
+        }
 
         /// <summary>
         /// 设置视口。

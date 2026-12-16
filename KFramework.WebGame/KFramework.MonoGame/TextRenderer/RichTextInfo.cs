@@ -33,8 +33,14 @@ namespace KFramework.MonoGame
             _links.Clear();
         }
 
-        internal void AddCharacter(RichCharacterInfo c) => _characters.Add(c);
-        internal void AddLine(RichLineInfo l) => _lines.Add(l);
+        internal void AddCharacter(RichCharacterInfo c)
+        {
+            _characters.Add(c);
+        }
+        internal void AddLine(RichLineInfo l)
+        {
+            _lines.Add(l);
+        }
 
         internal int AddLink(RichLinkInfo l)
         {

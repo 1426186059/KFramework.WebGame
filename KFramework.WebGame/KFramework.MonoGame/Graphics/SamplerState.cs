@@ -40,7 +40,9 @@ namespace KFramework.MonoGame
 
         /// <summary>按给定过滤/寻址创建自定义采样器。</summary>
         public static SamplerState Create(TextureFilter minFilter, TextureFilter magFilter, TextureAddressMode wrapMode)
-            => new(minFilter, magFilter, wrapMode);
+        {
+            return new(minFilter, magFilter, wrapMode);
+        }
 
         /// <summary>最近邻采样，像素风游戏的首选，放大后不模糊。</summary>
         public static readonly SamplerState Point =

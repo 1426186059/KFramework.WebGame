@@ -26,7 +26,9 @@ namespace KFramework.MonoGame
         public IReadOnlyList<string> LoadedBundles => _bundles.Keys.ToArray();
 
         public async Task<bool> IsBundleCachedAsync(string file, CancellationToken cancellationToken = default)
-            => await mCacheInstance.GetSizeAsync(file).ConfigureAwait(false) > 0;
+        {
+            return await mCacheInstance.GetSizeAsync(file).ConfigureAwait(false) > 0;
+        }
 
         private string ResolveRooted(string path)
         {

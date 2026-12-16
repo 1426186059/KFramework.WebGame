@@ -9,7 +9,10 @@ namespace KFramework.MonoGame
         private int _jsHandle_instance;
         private bool _disposed;
 
-        internal SoundEffectInstance(int instanceId) => _jsHandle_instance = instanceId;
+        internal SoundEffectInstance(int instanceId)
+        {
+            _jsHandle_instance = instanceId;
+        }
 
         public bool IsLooped { get; set; }
         public float Volume { get; set; } = 1f;

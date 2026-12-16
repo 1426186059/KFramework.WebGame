@@ -87,9 +87,14 @@ namespace KFramework.MonoGame
 
         /// <summary>取两个字之间的字距调整量（像素）；未定义返回 0。</summary>
         public int GetKerning(int first, int second)
-            => _kernings.TryGetValue(KerningKey(first, second), out int amount) ? amount : 0;
+        {
+            return _kernings.TryGetValue(KerningKey(first, second), out int amount) ? amount : 0;
+        }
 
-        private static long KerningKey(int first, int second) => ((long)first << 32) | (uint)second;
+        private static long KerningKey(int first, int second)
+        {
+            return ((long)first << 32) | (uint)second;
+        }
 
         /// <summary>
         /// 解析 .fnt 内容：自动识别 XML（<c>&lt;font&gt;</c>）与纯文本（BMFont 默认导出）两种格式。
@@ -213,7 +218,9 @@ namespace KFramework.MonoGame
         }
 
         private static int XmlInt(XElement e, string name)
-            => int.TryParse(e.Attribute(name)?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) ? v : 0;
+        {
+            return int.TryParse(e.Attribute(name)?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int v) ? v : 0;
+        }
 
         private static Dictionary<string, string> ParseAttrs(string line)
         {
@@ -224,9 +231,13 @@ namespace KFramework.MonoGame
         }
 
         private static string Attr(Dictionary<string, string> attrs, string name)
-            => attrs.TryGetValue(name, out string? v) ? v : string.Empty;
+        {
+            return attrs.TryGetValue(name, out string? v) ? v : string.Empty;
+        }
 
         private static int AttrInt(Dictionary<string, string> attrs, string name, IFormatProvider? provider = null)
-            => int.TryParse(Attr(attrs, name), NumberStyles.Integer, provider ?? CultureInfo.InvariantCulture, out int v) ? v : 0;
+        {
+            return int.TryParse(Attr(attrs, name), NumberStyles.Integer, provider ?? CultureInfo.InvariantCulture, out int v) ? v : 0;
+        }
     }
 }

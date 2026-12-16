@@ -36,18 +36,29 @@ namespace KFramework.MonoGame
         public bool IsEmpty => Width == 0 && Height == 0;
 
         public bool Contains(int x, int y)
-            => x >= X && x < X + Width && y >= Y && y < Y + Height;
+        {
+            return x >= X && x < X + Width && y >= Y && y < Y + Height;
+        }
 
-        public bool Contains(Point p) => Contains(p.X, p.Y);
+        public bool Contains(Point p)
+        {
+            return Contains(p.X, p.Y);
+        }
 
         public bool Contains(Vector2 p)
-            => p.X >= X && p.X < X + Width && p.Y >= Y && p.Y < Y + Height;
+        {
+            return p.X >= X && p.X < X + Width && p.Y >= Y && p.Y < Y + Height;
+        }
 
         public bool Contains(Rectangle other)
-            => X <= other.X && other.Right <= Right && Y <= other.Y && other.Bottom <= Bottom;
+        {
+            return X <= other.X && other.Right <= Right && Y <= other.Y && other.Bottom <= Bottom;
+        }
 
         public bool Intersects(Rectangle other)
-            => X < other.Right && Right > other.X && Y < other.Bottom && Bottom > other.Y;
+        {
+            return X < other.Right && Right > other.X && Y < other.Bottom && Bottom > other.Y;
+        }
 
         public static Rectangle Intersect(Rectangle a, Rectangle b)
         {
@@ -75,9 +86,21 @@ namespace KFramework.MonoGame
             => a.X == b.X && a.Y == b.Y && a.Width == b.Width && a.Height == b.Height;
         public static bool operator !=(Rectangle a, Rectangle b) => !(a == b);
 
-        public bool Equals(Rectangle other) => this == other;
-        public override bool Equals(object? obj) => obj is Rectangle r && Equals(r);
-        public override int GetHashCode() => HashCode.Combine(X, Y, Width, Height);
-        public override string ToString() => $"({X}, {Y}, {Width}, {Height})";
+        public bool Equals(Rectangle other)
+        {
+            return this == other;
+        }
+        public override bool Equals(object? obj)
+        {
+            return obj is Rectangle r && Equals(r);
+        }
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(X, Y, Width, Height);
+        }
+        public override string ToString()
+        {
+            return $"({X}, {Y}, {Width}, {Height})";
+        }
     }
 }

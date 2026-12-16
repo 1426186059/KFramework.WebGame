@@ -10,17 +10,38 @@ namespace KFramework.MonoGame
 
         public static Point Zero => default;
 
-        public static Point operator +(Point a, Point b) => new(a.X + b.X, a.Y + b.Y);
-        public static Point operator -(Point a, Point b) => new(a.X - b.X, a.Y - b.Y);
+        public static Point operator +(Point a, Point b)
+        {
+            return new(a.X + b.X, a.Y + b.Y);
+        }
+        public static Point operator -(Point a, Point b)
+        {
+            return new(a.X - b.X, a.Y - b.Y);
+        }
 
-        public Vector2 ToVector2() => new(X, Y);
+        public Vector2 ToVector2()
+        {
+            return new(X, Y);
+        }
 
         public static bool operator ==(Point a, Point b) => a.X == b.X && a.Y == b.Y;
         public static bool operator !=(Point a, Point b) => !(a == b);
 
-        public bool Equals(Point other) => X == other.X && Y == other.Y;
-        public override bool Equals(object? obj) => obj is Point p && Equals(p);
-        public override int GetHashCode() => HashCode.Combine(X, Y);
-        public override string ToString() => $"({X}, {Y})";
+        public bool Equals(Point other)
+        {
+            return X == other.X && Y == other.Y;
+        }
+        public override bool Equals(object? obj)
+        {
+            return obj is Point p && Equals(p);
+        }
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(X, Y);
+        }
+        public override string ToString()
+        {
+            return $"({X}, {Y})";
+        }
     }
 }

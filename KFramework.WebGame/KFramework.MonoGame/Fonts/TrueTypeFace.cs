@@ -585,10 +585,14 @@ namespace KFramework.MonoGame
         }
 
         private static void WriteU16(byte[] buffer, int offset, ushort value)
-            => BinaryPrimitives.WriteUInt16BigEndian(buffer.AsSpan(offset, 2), value);
+        {
+            BinaryPrimitives.WriteUInt16BigEndian(buffer.AsSpan(offset, 2), value);
+        }
 
         private static void WriteU32(byte[] buffer, int offset, uint value)
-            => BinaryPrimitives.WriteUInt32BigEndian(buffer.AsSpan(offset, 4), value);
+        {
+            BinaryPrimitives.WriteUInt32BigEndian(buffer.AsSpan(offset, 4), value);
+        }
 
 
 
@@ -623,7 +627,10 @@ namespace KFramework.MonoGame
             return BinaryPrimitives.ReadUInt32BigEndian(_data.AsSpan(offset));
         }
 
-        private float F2Dot14(int offset) => I16(offset) / 16384f;
+        private float F2Dot14(int offset)
+        {
+            return I16(offset) / 16384f;
+        }
 
     }
 }

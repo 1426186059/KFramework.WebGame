@@ -55,7 +55,10 @@ namespace KFramework.MonoGame
         /// 该格式是否为 GPU 压缩格式（照 MonoGame 的 <c>SurfaceFormat.IsCompressedFormat</c>）。
         /// 本子集里只有 <see cref="SurfaceFormat.Color"/> 是未压缩的 RGBA8。
         /// </summary>
-        public static bool IsCompressed(this SurfaceFormat format) => format != SurfaceFormat.Color;
+        public static bool IsCompressed(this SurfaceFormat format)
+        {
+            return format != SurfaceFormat.Color;
+        }
 
         /// <summary>
         /// 返回该格式下给定宽高预期的字节数（用于在上传前校验 data 长度，对应 MonoGame 的块大小校验）。
@@ -104,7 +107,10 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>是否为 GPU 压缩格式（照 MonoGame 的 SurfaceFormat.IsCompressedFormat）。</summary>
-        public static bool IsCompressedFormat(this SurfaceFormat format) => format.IsCompressed();
+        public static bool IsCompressedFormat(this SurfaceFormat format)
+        {
+            return format.IsCompressed();
+        }
 
         /// <summary>返回压缩格式的块尺寸（照 MonoGame 的 SurfaceFormat.GetBlockSize）。未压缩返回 0,0。</summary>
         public static void GetBlockSize(this SurfaceFormat format, out int blockWidth, out int blockHeight)

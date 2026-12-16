@@ -56,9 +56,11 @@ namespace KFramework.MonoGame
         }
 
         private static float YOf(int lineIndex, bool multiline, float lineH, RectangleF bounds)
-            => multiline
-                ? (lineIndex * lineH + 2f)
-                : System.Math.Max(0f, (bounds.Height - lineH) / 2f);
+        {
+            return multiline
+                    ? (lineIndex * lineH + 2f)
+                    : System.Math.Max(0f, (bounds.Height - lineH) / 2f);
+        }
 
         /// <summary>
         /// 计算光标位置（相对 bounds 左上角）。对齐 UGUI <c>GenerateCaret</c>：

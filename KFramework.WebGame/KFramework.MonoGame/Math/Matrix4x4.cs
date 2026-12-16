@@ -128,7 +128,9 @@ namespace KFramework.MonoGame
 
         /// <summary>2D 游戏最常用的投影：原点左上，Y 向下，1 单位 = 1 像素。</summary>
         public static Matrix4x4 CreateOrthographicScreen(float width, float height)
-            => CreateOrthographicOffCenter(0f, width, height, 0f, 0f, 1f);
+        {
+            return CreateOrthographicOffCenter(0f, width, height, 0f, 0f, 1f);
+        }
 
         /// <summary>
         /// 透视投影矩阵（行向量约定，裁剪空间 z ∈ [-1, 1]，与 WebGL 一致）。对标 MonoGame / XNA 的
@@ -154,28 +156,36 @@ namespace KFramework.MonoGame
         }
 
         public static Matrix4x4 CreateScale(float scaleX, float scaleY)
-            => new() { M11 = scaleX, M22 = scaleY, M33 = 1f, M44 = 1f };
+        {
+            return new() { M11 = scaleX, M22 = scaleY, M33 = 1f, M44 = 1f };
+        }
 
         /// <summary>
         /// 平移矩阵。行向量约定：平移放在第 4 行 M41 / M42 / M43（与 MonoGame 一致）。
         /// </summary>
         public static Matrix4x4 CreateTranslation(float x, float y, float z = 0f)
-            => new() { M11 = 1f, M22 = 1f, M33 = 1f, M44 = 1f, M41 = x, M42 = y, M43 = z };
+        {
+            return new() { M11 = 1f, M22 = 1f, M33 = 1f, M44 = 1f, M41 = x, M42 = y, M43 = z };
+        }
 
         /// <summary>
         /// 先缩放后平移（等价于 CreateScale × CreateTranslation），2D 屏幕适配（letterbox / 居中）最常用。
         /// 行向量约定下平移同样落在第 4 行。
         /// </summary>
         public static Matrix4x4 CreateScaleTranslation(float scaleX, float scaleY, float translateX, float translateY)
-            => new()
-            {
-                M11 = scaleX, M22 = scaleY, M33 = 1f, M44 = 1f,
-                M41 = translateX, M42 = translateY
-            };
+        {
+            return new()
+                {
+                    M11 = scaleX, M22 = scaleY, M33 = 1f, M44 = 1f,
+                    M41 = translateX, M42 = translateY
+                };
+        }
 
         /// <summary>三轴缩放（2D 场景下 z 传 1 即可）。</summary>
         public static Matrix4x4 CreateScale(float scaleX, float scaleY, float scaleZ)
-            => new() { M11 = scaleX, M22 = scaleY, M33 = scaleZ, M44 = 1f };
+        {
+            return new() { M11 = scaleX, M22 = scaleY, M33 = scaleZ, M44 = 1f };
+        }
 
         /// <summary>
         /// 绕 Z 轴旋转（2D 旋转）。行向量约定下第 1 行是 (c, s)、第 2 行是 (-s, c)，
@@ -252,34 +262,39 @@ namespace KFramework.MonoGame
         /// 标准矩阵乘法 C = A × B（C[r][c] = Σ A[r][k] · B[k][c]）。
         /// 行向量约定下意为"先应用 A、再应用 B"，因此组合父子变换时应写作"子 × 父"。
         /// </summary>
-        public static Matrix4x4 operator *(Matrix4x4 a, Matrix4x4 b) => new()
+        public static Matrix4x4 operator *(Matrix4x4 a, Matrix4x4 b)
         {
-            M11 = a.M11 * b.M11 + a.M12 * b.M21 + a.M13 * b.M31 + a.M14 * b.M41,
-            M12 = a.M11 * b.M12 + a.M12 * b.M22 + a.M13 * b.M32 + a.M14 * b.M42,
-            M13 = a.M11 * b.M13 + a.M12 * b.M23 + a.M13 * b.M33 + a.M14 * b.M43,
-            M14 = a.M11 * b.M14 + a.M12 * b.M24 + a.M13 * b.M34 + a.M14 * b.M44,
-
-            M21 = a.M21 * b.M11 + a.M22 * b.M21 + a.M23 * b.M31 + a.M24 * b.M41,
-            M22 = a.M21 * b.M12 + a.M22 * b.M22 + a.M23 * b.M32 + a.M24 * b.M42,
-            M23 = a.M21 * b.M13 + a.M22 * b.M23 + a.M23 * b.M33 + a.M24 * b.M43,
-            M24 = a.M21 * b.M14 + a.M22 * b.M24 + a.M23 * b.M34 + a.M24 * b.M44,
-
-            M31 = a.M31 * b.M11 + a.M32 * b.M21 + a.M33 * b.M31 + a.M34 * b.M41,
-            M32 = a.M31 * b.M12 + a.M32 * b.M22 + a.M33 * b.M32 + a.M34 * b.M42,
-            M33 = a.M31 * b.M13 + a.M32 * b.M23 + a.M33 * b.M33 + a.M34 * b.M43,
-            M34 = a.M31 * b.M14 + a.M32 * b.M24 + a.M33 * b.M34 + a.M34 * b.M44,
-
-            M41 = a.M41 * b.M11 + a.M42 * b.M21 + a.M43 * b.M31 + a.M44 * b.M41,
-            M42 = a.M41 * b.M12 + a.M42 * b.M22 + a.M43 * b.M32 + a.M44 * b.M42,
-            M43 = a.M41 * b.M13 + a.M42 * b.M23 + a.M43 * b.M33 + a.M44 * b.M43,
-            M44 = a.M41 * b.M14 + a.M42 * b.M24 + a.M43 * b.M34 + a.M44 * b.M44,
-        };
+            return new()
+            {
+                M11 = a.M11 * b.M11 + a.M12 * b.M21 + a.M13 * b.M31 + a.M14 * b.M41,
+                M12 = a.M11 * b.M12 + a.M12 * b.M22 + a.M13 * b.M32 + a.M14 * b.M42,
+                M13 = a.M11 * b.M13 + a.M12 * b.M23 + a.M13 * b.M33 + a.M14 * b.M43,
+                M14 = a.M11 * b.M14 + a.M12 * b.M24 + a.M13 * b.M34 + a.M14 * b.M44,
+    
+                M21 = a.M21 * b.M11 + a.M22 * b.M21 + a.M23 * b.M31 + a.M24 * b.M41,
+                M22 = a.M21 * b.M12 + a.M22 * b.M22 + a.M23 * b.M32 + a.M24 * b.M42,
+                M23 = a.M21 * b.M13 + a.M22 * b.M23 + a.M23 * b.M33 + a.M24 * b.M43,
+                M24 = a.M21 * b.M14 + a.M22 * b.M24 + a.M23 * b.M34 + a.M24 * b.M44,
+    
+                M31 = a.M31 * b.M11 + a.M32 * b.M21 + a.M33 * b.M31 + a.M34 * b.M41,
+                M32 = a.M31 * b.M12 + a.M32 * b.M22 + a.M33 * b.M32 + a.M34 * b.M42,
+                M33 = a.M31 * b.M13 + a.M32 * b.M23 + a.M33 * b.M33 + a.M34 * b.M43,
+                M34 = a.M31 * b.M14 + a.M32 * b.M24 + a.M33 * b.M34 + a.M34 * b.M44,
+    
+                M41 = a.M41 * b.M11 + a.M42 * b.M21 + a.M43 * b.M31 + a.M44 * b.M41,
+                M42 = a.M41 * b.M12 + a.M42 * b.M22 + a.M43 * b.M32 + a.M44 * b.M42,
+                M43 = a.M41 * b.M13 + a.M42 * b.M23 + a.M43 * b.M33 + a.M44 * b.M43,
+                M44 = a.M41 * b.M14 + a.M42 * b.M24 + a.M43 * b.M34 + a.M44 * b.M44,
+            };
+        }
 
         /// <summary>
         /// 变换一个点。行向量约定：p' = p × M（与 MonoGame 的 Vector2.Transform 一致）。
         /// 即取第 1 列 / 第 2 列与点做线性组合，再加第 4 行的平移 M41 / M42。
         /// </summary>
         public Vector2 Transform(Vector2 p)
-            => new(p.X * M11 + p.Y * M21 + M41, p.X * M12 + p.Y * M22 + M42);
+        {
+            return new(p.X * M11 + p.Y * M21 + M41, p.X * M12 + p.Y * M22 + M42);
+        }
     }
 }

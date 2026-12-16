@@ -57,7 +57,10 @@ namespace KFramework.MonoGame
         internal int Handle => _jsHandle_sound;
 
         /// <summary>一次性播放。未解码或缓冲缺失时返回 false。</summary>
-        public bool Play() => Play(1f, 1f, 0f);
+        public bool Play()
+        {
+            return Play(1f, 1f, 0f);
+        }
 
         /// <summary>底层音频缓冲是否已在浏览器侧解码完成（实时查询，兼容 <see cref="FromBytes"/> 的异步解码）。</summary>
         private bool IsReady => _loaded || JSBind_Audio.IsLoaded(_jsHandle_sound);
@@ -90,6 +93,9 @@ namespace KFramework.MonoGame
             return new SoundEffectInstance(_jsHandle_instance);
         }
 
-        public void Dispose() => JSBind_Audio.ReleaseBuffer(_jsHandle_sound);
+        public void Dispose()
+        {
+            JSBind_Audio.ReleaseBuffer(_jsHandle_sound);
+        }
     }
 }

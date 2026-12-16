@@ -33,15 +33,22 @@ namespace KFramework.MonoGame
             Packages = packages;
         }
 
-        public string Serialize() => JsonSerializer.Serialize(this, AppJsonContext.Default.AssetBundleManifest);
+        public string Serialize()
+        {
+            return JsonSerializer.Serialize(this, AppJsonContext.Default.AssetBundleManifest);
+        }
 
         public static AssetBundleManifest Parse(Stream stream)
-            => JsonSerializer.Deserialize(stream, AppJsonContext.Default.AssetBundleManifest)
-               ?? throw new InvalidDataException("version.manifest 解析失败");
+        {
+            return JsonSerializer.Deserialize(stream, AppJsonContext.Default.AssetBundleManifest)
+                   ?? throw new InvalidDataException("version.manifest 解析失败");
+        }
 
         public static AssetBundleManifest Parse(string json)
-            => JsonSerializer.Deserialize(json, AppJsonContext.Default.AssetBundleManifest)
-               ?? throw new InvalidDataException("version.manifest 解析失败");
+        {
+            return JsonSerializer.Deserialize(json, AppJsonContext.Default.AssetBundleManifest)
+                   ?? throw new InvalidDataException("version.manifest 解析失败");
+        }
 
         public BundlePackage? FindPackage(string name, bool strict = true)
         {
@@ -67,7 +74,9 @@ namespace KFramework.MonoGame
             => Packages.Select(p => p.Name).ToArray();
 
         public string? GetAssetBundleHash(string bundleName)
-            => FindPackage(bundleName)?.Hash;
+        {
+            return FindPackage(bundleName)?.Hash;
+        }
 
         public string[] GetDirectDependencies(string bundleName)
         {

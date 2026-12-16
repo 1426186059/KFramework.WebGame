@@ -61,7 +61,10 @@ namespace KFramework.MonoGame
         /// Web 上能力集由 WebGL2 固定，恒为 true。
         /// </summary>
         /// <param name="graphicsProfile">要查询的图形能力等级。</param>
-        public bool IsProfileSupported(GraphicsProfile graphicsProfile) => true;
+        public bool IsProfileSupported(GraphicsProfile graphicsProfile)
+        {
+            return true;
+        }
 
         /// <summary>
         /// 仅为 XNA 兼容性保留（照 MonoGame：本类不持有非托管资源，什么都不做）。

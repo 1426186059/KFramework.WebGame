@@ -166,7 +166,9 @@ namespace KFramework.MonoGame
             }
 
             private void Write(int offset, Span<byte> bytes)
-                => JSBind_WebGPU.WriteBuffer(_backend._jsHandle_uniformBuffer, offset, bytes);
+            {
+                JSBind_WebGPU.WriteBuffer(_backend._jsHandle_uniformBuffer, offset, bytes);
+            }
         }
 
         /// <summary>给新分配的 uniform 槽写入中性材质属性，避免着色器读到上一帧残留值（默认/3D 手动布局用）。</summary>

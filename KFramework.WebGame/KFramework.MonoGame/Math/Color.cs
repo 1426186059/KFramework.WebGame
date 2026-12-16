@@ -86,31 +86,56 @@ namespace KFramework.MonoGame
 
         /// <summary>线性插值，用于闪烁/淡入淡出。</summary>
         public static Color Lerp(Color a, Color b, float t)
-            => new((byte)MathHelper.Lerp(a.R, b.R, t),
-                   (byte)MathHelper.Lerp(a.G, b.G, t),
-                   (byte)MathHelper.Lerp(a.B, b.B, t),
-                   (byte)MathHelper.Lerp(a.A, b.A, t));
+        {
+            return new((byte)MathHelper.Lerp(a.R, b.R, t),
+                       (byte)MathHelper.Lerp(a.G, b.G, t),
+                       (byte)MathHelper.Lerp(a.B, b.B, t),
+                       (byte)MathHelper.Lerp(a.A, b.A, t));
+        }
 
         /// <summary>Unity 风格的精确插值（颜色分量精度无差别，转发到 <see cref="Lerp"/>）。</summary>
-        public static Color LerpPrecise(Color a, Color b, float t) => Lerp(a, b, t);
+        public static Color LerpPrecise(Color a, Color b, float t)
+        {
+            return Lerp(a, b, t);
+        }
 
-        public Color WithAlpha(byte a) => new(R, G, B, a);
+        public Color WithAlpha(byte a)
+        {
+            return new(R, G, B, a);
+        }
 
         /// <summary>按 0..1 系数调整亮度。</summary>
         public Color Multiply(float factor)
-            => new((byte)MathHelper.Clamp(R * factor, 0, 255),
-                   (byte)MathHelper.Clamp(G * factor, 0, 255),
-                   (byte)MathHelper.Clamp(B * factor, 0, 255), A);
+        {
+            return new((byte)MathHelper.Clamp(R * factor, 0, 255),
+                       (byte)MathHelper.Clamp(G * factor, 0, 255),
+                       (byte)MathHelper.Clamp(B * factor, 0, 255), A);
+        }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Color operator *(Color c, float f) => c.Multiply(f);
+        public static Color operator *(Color c, float f)
+        {
+            return c.Multiply(f);
+        }
 
         public static bool operator ==(Color a, Color b) => a.PackedValue == b.PackedValue;
         public static bool operator !=(Color a, Color b) => !(a == b);
 
-        public bool Equals(Color other) => PackedValue == other.PackedValue;
-        public override bool Equals(object? obj) => obj is Color c && Equals(c);
-        public override int GetHashCode() => (int)PackedValue;
-        public override string ToString() => $"#{PackedValue:X8}";
+        public bool Equals(Color other)
+        {
+            return PackedValue == other.PackedValue;
+        }
+        public override bool Equals(object? obj)
+        {
+            return obj is Color c && Equals(c);
+        }
+        public override int GetHashCode()
+        {
+            return (int)PackedValue;
+        }
+        public override string ToString()
+        {
+            return $"#{PackedValue:X8}";
+        }
     }
 }

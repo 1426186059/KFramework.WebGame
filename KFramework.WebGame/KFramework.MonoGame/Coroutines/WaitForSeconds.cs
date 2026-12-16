@@ -4,6 +4,9 @@ namespace KFramework.MonoGame
     public sealed class WaitForSeconds : YieldInstruction
     {
         public float Seconds { get; }
-        public WaitForSeconds(float seconds) => Seconds = seconds < 0f ? 0f : seconds;
+        public WaitForSeconds(float seconds)
+        {
+            Seconds = seconds < 0f ? 0f : seconds;
+        }
     }
 }

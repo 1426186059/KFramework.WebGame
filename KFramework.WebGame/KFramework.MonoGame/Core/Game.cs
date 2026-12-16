@@ -128,10 +128,15 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>结束主循环。</summary>
-        public void Exit() => _exitSignal.TrySetResult();
+        public void Exit()
+        {
+            _exitSignal.TrySetResult();
+        }
 
         public void SetFrameInterval(int framesPerPresent)
-            => _frameInterval = Math.Max(1, framesPerPresent);
+        {
+            _frameInterval = Math.Max(1, framesPerPresent);
+        }
 
         internal void TickFrame(double timestampMs)
         {
