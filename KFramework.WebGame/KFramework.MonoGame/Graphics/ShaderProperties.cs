@@ -27,11 +27,8 @@ namespace KFramework.MonoGame
         /// <summary>主贴图属性名（照 Unity shader 的 _MainTex）：所有 shader 的主贴图 sampler 统一用这个名字。</summary>
         public const string DefaultMainTextureName = "_MainTex";
 
-        /// <summary>空的属性表：没设过任何属性时 <see cref="Properties"/> 返回它（避免每次分配）。</summary>
-        private static readonly Dictionary<string, ShaderProperty> EmptyProperties = new();
-
         /// <summary>属性表（按需分配：没调过 SetXXX 就不会有字典）。</summary>
-        private Dictionary<string, ShaderProperty>? _properties;
+        private readonly Dictionary<string, ShaderProperty> _properties = new();
 
         /// <summary>属性版本号：每次属性增删改 +1，供渲染层判断内容有没有变。</summary>
         public int PropertiesVersion { get; private set; }
@@ -39,7 +36,7 @@ namespace KFramework.MonoGame
         /// <summary>当前的属性表（只读视图；没设过属性时为空表）。</summary>
         public IReadOnlyDictionary<string, ShaderProperty> Properties
         {
-            get { return _properties ?? EmptyProperties; }
+            get { return _properties; }
         }
 
         /// <summary>是否一条属性都没设（照 Unity 的 MaterialPropertyBlock.isEmpty）。</summary>
@@ -157,7 +154,6 @@ namespace KFramework.MonoGame
         protected void Set(string name, in ShaderProperty property)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
-            _properties ??= new Dictionary<string, ShaderProperty>(StringComparer.Ordinal);
             _properties[name] = property;
             PropertiesVersion++;
         }
