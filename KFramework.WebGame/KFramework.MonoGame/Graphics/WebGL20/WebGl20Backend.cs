@@ -248,8 +248,9 @@ namespace KFramework.MonoGame
         /// 未下发过 2D 程序时回落到默认 2D 程序。
         /// </summary>
         public void DrawUserIndexedPrimitives(VertexPositionColorTexture[] vertices, int start, int end)
-            => (_current2D ?? _default2D).Draw2D_Default(vertices, start, end);
-
+        {
+            CurrentShaderProgram?.Draw2D_Default(vertices, start, end);
+        }
 
         public void Dispose()
         {
@@ -263,8 +264,7 @@ namespace KFramework.MonoGame
 
             // 共享 VAO 集合最后统一释放（各 Shader 的 Dispose 不再碰 VAO）。
             WebGL_SharedVAOSet.Dispose();
-
-            _current2D = null;
+            CurrentShaderProgram = null;
         }
 
     }
