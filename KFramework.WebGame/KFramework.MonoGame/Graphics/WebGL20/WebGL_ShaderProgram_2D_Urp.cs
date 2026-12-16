@@ -167,8 +167,6 @@ void main()
         {
             if (count <= 0) return 0;
 
-            JSBind_WEBGL20.UseProgram(_jsHandle_program);
-
             // 逐帧数据：一段只设一次（不是逐物体）。
             ApplyUniformMatrix("uProjection", projection);
             ApplyMainTexture(texture);

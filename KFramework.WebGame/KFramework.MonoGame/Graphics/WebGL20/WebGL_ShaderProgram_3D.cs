@@ -66,7 +66,6 @@ namespace KFramework.MonoGame
             if (indices.Length > _vao.MaxIndexCount)
                 throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {_vao.MaxIndexCount} 个）。");
 
-            JSBind_WEBGL20.UseProgram(_jsHandle_program);
             ApplyUniformMatrix("uMVP", mvp);
             ApplyMainTexture(texture);
 

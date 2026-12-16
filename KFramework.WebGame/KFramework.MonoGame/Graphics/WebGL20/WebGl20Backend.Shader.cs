@@ -37,8 +37,10 @@ namespace KFramework.MonoGame
         }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
-        { 
-            AsWebGLShaderProgram(program).ApplyMainTexture(texture);
+        {
+            WebGLShaderProgramBase glProgram = AsWebGLShaderProgram(program);
+            BindShaderProgram(glProgram);
+            glProgram.ApplyMainTexture(texture);
         }
 
         public bool IsProgramAnimated(IShaderProgram program)
@@ -82,7 +84,9 @@ namespace KFramework.MonoGame
         /// </summary>
         public void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
         {
-            CurrentShaderProgram?.Draw2D_Default(vertices, start, end);
+            WebGLShaderProgramBase program = CurrentShaderProgram ?? _default2D;
+            BindShaderProgram(program);
+            program.Draw2D_Default(vertices, start, end);
         }
 
         public void Draw3D_Default(
@@ -91,6 +95,7 @@ namespace KFramework.MonoGame
             Matrix4x4 mvp, 
             Texture2D texture)
         {
+            BindShaderProgram(_mesh3D);
             _mesh3D.Draw3D_Default(vertices, indices, mvp, texture);
         }
 
@@ -101,7 +106,9 @@ namespace KFramework.MonoGame
             int count, 
             Texture2D texture)
         {
-            AsWebGLShaderProgram(program).Draw2D_GpuInstance(transform, instances, count, texture);
+            WebGLShaderProgramBase glProgram = AsWebGLShaderProgram(program);
+            BindShaderProgram(glProgram);
+            glProgram.Draw2D_GpuInstance(transform, instances, count, texture);
         }
 
         public int Draw2D_URP(
@@ -113,7 +120,9 @@ namespace KFramework.MonoGame
             in Vector4 materialColor, 
             bool uploadMaterial)
         {
-            return AsWebGLShaderProgram(program).Draw2D_URP(projection, draws, count, texture, materialColor, uploadMaterial);
+            WebGLShaderProgramBase glProgram = AsWebGLShaderProgram(program);
+            BindShaderProgram(glProgram);
+            return glProgram.Draw2D_URP(projection, draws, count, texture, materialColor, uploadMaterial);
         }
 
     }

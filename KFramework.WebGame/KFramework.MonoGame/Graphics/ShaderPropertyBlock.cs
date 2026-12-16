@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace KFramework.MonoGame
 {
@@ -44,22 +43,19 @@ namespace KFramework.MonoGame
     /// </summary>
     public sealed class ShaderPropertyBlock : ShaderProperties
     {
-        /// <summary>清空全部属性（重复使用同一个块时先清再设）。</summary>
+        /// <summary>清空全部属性值（复用实例，不产生 GC）。</summary>
         public void Clear()
         {
             ClearProperties();
         }
 
-        /// <summary>从另一个块整体拷贝（先清空再逐条覆盖；复制值，不与源块共享可变实例）。</summary>
+        /// <summary>从另一个块整体拷贝（先原地清空再逐条覆盖；复制值，不与源块共享可变实例）。</summary>
         public void CopyFrom(ShaderPropertyBlock source)
         {
             ArgumentNullException.ThrowIfNull(source);
 
             ClearProperties();
-            foreach (KeyValuePair<string, ShaderProperty> pair in source.Properties)
-            {
-                Set(pair.Key, pair.Value);
-            }
+            MergeFrom(source);
         }
     }
 }

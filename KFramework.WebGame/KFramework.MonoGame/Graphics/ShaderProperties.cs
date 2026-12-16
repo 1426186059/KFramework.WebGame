@@ -19,7 +19,7 @@ namespace KFramework.MonoGame
             get { return _properties; }
         }
 
-        /// <summary>是否一条属性都没设（照 Unity 的 MaterialPropertyBlock.isEmpty）。</summary>
+        /// <summary>是否从未分配过属性槽（ClearProperties 只清值不清槽，清完仍为 false）。</summary>
         public bool IsEmpty
         {
             get { return _properties is null || _properties.Count == 0; }
@@ -163,16 +163,19 @@ namespace KFramework.MonoGame
             return GetOrCreate(name, ShaderPropertyType.Texture).Texture;
         }
 
-        /// <summary>清空全部属性（渲染状态等其它内容不动）。</summary>
+        /// <summary>原地清空全部属性的值：字典条目与 ShaderProperty 实例都复用，只清值并置脏，不产生分配。</summary>
         public void ClearProperties()
         {
-            if (_properties is null || _properties.Count == 0) return;
-            _properties.Clear();
+            if (_properties.Count == 0) return;
+            foreach (ShaderProperty property in _properties.Values)
+            {
+                property.Reset();
+            }
             PropertiesVersion++;
         }
 
         /// <summary>把另一张属性表合并进来：值不同或本槽已脏才复制并置脏，供渲染层按脏标记下发。</summary>
-        internal void CopyFrom(ShaderProperties source)
+        internal void MergeFrom(ShaderProperties source)
         {
             foreach (KeyValuePair<string, ShaderProperty> pair in source.Properties)
             {

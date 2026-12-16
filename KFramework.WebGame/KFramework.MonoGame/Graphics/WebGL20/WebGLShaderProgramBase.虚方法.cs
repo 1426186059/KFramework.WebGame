@@ -62,10 +62,10 @@ namespace KFramework.MonoGame
         {
             MaterialSampler = sampler;
             ApplyUniformMatrix("uProjection", projection);
-            mUniformProperties.CopyFrom(material.Effect!);
+            mUniformProperties.MergeFrom(material.Effect!);
             if (overrideblock != null)
             {
-                mUniformProperties.CopyFrom(overrideblock);
+                mUniformProperties.MergeFrom(overrideblock);
             }
             Properties.ApplyProperties(mUniformProperties, sampler);
         }

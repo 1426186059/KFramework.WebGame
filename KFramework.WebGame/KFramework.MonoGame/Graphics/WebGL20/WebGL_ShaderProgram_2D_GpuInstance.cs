@@ -84,8 +84,6 @@ void main()
         {
             if (count <= 0) return;
 
-            JSBind_WEBGL20.UseProgram(_jsHandle_program);
-
             ApplyUniformMatrix("uProjection", transform);
             ApplyMainTexture(texture);
 

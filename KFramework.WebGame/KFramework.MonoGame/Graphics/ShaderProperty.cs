@@ -69,6 +69,17 @@ namespace KFramework.MonoGame
         /// <summary>脏标记：值被写入后置 true；新建即为 true。供上层按需读取。</summary>
         public bool bDirty = true;
 
+        /// <summary>原地重置为默认值：保留 Type 和实例本身，只清值并置脏，避免 Clear 后重新 new 造成 GC。</summary>
+        internal void Reset()
+        {
+            Float = 0f;
+            Int = 0;
+            Vector = default;
+            Matrix = default;
+            Texture = null;
+            bDirty = true;
+        }
+
         /// <summary>把另一条同类型属性的值复制进本实例（Type 只读，调用方需保证类型一致）。</summary>
         internal void CopyValuesFrom(ShaderProperty source)
         {
