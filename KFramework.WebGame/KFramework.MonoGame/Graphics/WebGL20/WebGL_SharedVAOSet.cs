@@ -1,18 +1,6 @@
 namespace KFramework.MonoGame
 {
-    /// <summary>
-    /// WebGL VAO 共享集合：每种顶点布局全局只建一份，同类 Shader 复用。
-    /// <para>
-    /// VAO 保存的是顶点属性状态与 VBO/IBO 句柄，与具体 GLSL program 无关；
-    /// DrawRange / DrawMesh / DrawQuad / DrawInstanced 等绘制方法也定义在 VAO 里，
-    /// Shader 只负责 UseProgram、设 uniform、绑纹理，再调用 VAO 的绘制方法。
-    /// </para>
-    /// <para>
-    /// 生命周期由 WebGl20Backend 统一持有：后端 Dispose 时调用 <see cref="Dispose"/> 一次性释放；
-    /// 单个 Shader 的 Dispose 不得释放 VAO（其它 Shader 还在用）。释放后置空引用，
-    /// 下次取用时重建，以适配上下文重建场景。
-    /// </para>
-    /// </summary>
+    // WebGL VAO 共享集合：每种顶点布局全局只建一份，同类 Shader 复用。
     internal static class WebGL_SharedVAOSet
     {
         private static WebGL_VAO_2D? _shared2D;
