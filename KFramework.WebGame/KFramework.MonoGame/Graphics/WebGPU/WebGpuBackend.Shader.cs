@@ -162,7 +162,7 @@ namespace KFramework.MonoGame
         /// </summary>
         public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
         {
-            _mesh3D.DrawPrimitives3D(vertices, indices, mvp, texture);
+            _mesh3D.Draw3D_Default(vertices, indices, mvp, texture);
         }
 
         // ================================================================

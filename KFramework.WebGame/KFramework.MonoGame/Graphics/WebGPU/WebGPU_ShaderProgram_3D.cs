@@ -82,7 +82,7 @@ namespace KFramework.MonoGame
         /// 硬件深度缓冲下的 3D 网格绘制：上传顶点与索引，把 MVP 写入本程序的 uniform 槽后发起 DrawIndexed。
         /// 与 2D 精灵批次共享顶点缓冲但用 bump 分区，索引走独立的 mesh 索引缓冲。
         /// </summary>
-        internal void DrawPrimitives3D(VertexPositionColorTexture[] vertices, ushort[] indices,
+        internal void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices,
                                        Matrix4x4 mvp, Texture2D texture)
         {
             if (vertices == null || vertices.Length == 0 || indices == null || indices.Length == 0)
