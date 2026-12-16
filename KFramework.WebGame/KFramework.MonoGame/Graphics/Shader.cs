@@ -29,8 +29,8 @@ namespace KFramework.MonoGame
         /// <summary>着色器名 / 路径（照 Unity 的 "Custom/MyShader" 这类资源路径，仅作查找键与可读性）。</summary>
         public string Name { get; }
 
-        /// <summary>顶点着色器源码（为 null 时回落到 <see cref="ShaderEffect.DefaultVertexSource"/> 标准精灵顶点）。</summary>
-        public string VertexSource { get; }
+        /// <summary>顶点着色器源码（可选；null = 由当前渲染后端提供自己的默认顶点程序，跨后端不共享顶点源码）。</summary>
+        public string? VertexSource { get; }
 
         /// <summary>片元着色器源码（自定义后效的真正逻辑所在）。</summary>
         public string FragmentSource { get; }
@@ -51,13 +51,13 @@ namespace KFramework.MonoGame
         /// 构造并登记一个着色器，并立即用 <paramref name="device"/> 把顶点/片元源码编译成共享程序（只读、非懒编译）。
         /// </summary>
         /// <param name="name">着色器名 / 路径（查找键）。</param>
-        /// <param name="vertexSource">顶点着色器源码（null = 用标准精灵顶点 <see cref="ShaderEffect.DefaultVertexSource"/>）。</param>
+        /// <param name="vertexSource">可选的顶点着色器源码；null = 由当前后端使用自己的默认顶点程序。</param>
         /// <param name="fragmentSource">片元着色器源码（必填，自定义后效逻辑）。</param>
         /// <param name="device">用于编译着色器的图形设备（必须已就绪）。</param>
         public Shader(string name, string? vertexSource, string fragmentSource, GraphicsDevice device)
         {
             Name = name ?? throw new ArgumentNullException(nameof(name));
-            VertexSource = vertexSource ?? ShaderEffect.DefaultVertexSource;
+            VertexSource = vertexSource;
             FragmentSource = fragmentSource ?? throw new ArgumentNullException(nameof(fragmentSource));
             Registry[name] = this;
             _program = device.CreateShaderEffect(FragmentSource, VertexSource).Program;

@@ -28,31 +28,6 @@ namespace KFramework.MonoGame
         /// </summary>
         public static ShaderEffect Default { get; internal set; } = null!;
 
-        /// <summary>标准精灵顶点着色器源码（aPosition / aColor / aTexCoord + uProjection）。自定义片元着色器复用它以保证顶点属性位置与默认一致。</summary>
-        public const string DefaultVertexSource = @"
-#version 300 es
-// 顶点输入对齐 Unity 精灵着色器的 appdata_t：aPosition ↔ float4 vertex : POSITION，
-// aColor ↔ float4 color : COLOR，aTexCoord ↔ float2 texcoord : TEXCOORD0。
-in vec4 aPosition;
-in vec4 aColor;
-in vec2 aTexCoord;
-uniform mat4 uProjection;
-// ---- 顶点 → 片元的 varying 接口 ----
-// 【契约】本引擎所有顶点源（本常量 / WebGL_ShaderProgram_2D_Default / _Custom / _Instanced / _Urp）
-// 必须声明完全相同的这组 varying。片元源码只认这组名字，于是「一份片元 + 不同顶点路径」才能都编过
-//（这也是 Unity 用一个 shader 兼顾传统与实例化的等价物）。
-out vec2 vTexCoord;
-out vec4 vColor;
-// UNITY_VERTEX_INPUT_INSTANCE_ID 在 GLSL 里的等价物：实例号是内置输入，不占顶点布局。
-flat out int vInstanceID;
-void main()
-{
-    gl_Position = uProjection * aPosition;
-    vTexCoord = aTexCoord;
-    vColor = aColor;
-    vInstanceID = gl_InstanceID;
-}";
-
         /// <summary>底层的后端着色器程序（WebGL = GLSL Program，WebGPU = WGSL 模块 + 渲染管线）。</summary>
         public IShaderProgram Program { get; }
 
