@@ -10,6 +10,12 @@ namespace KFramework.MonoGame
     /// </summary>
     public abstract partial class WebGLShaderProgramBase
     {
+        protected virtual void CreateVAOLayout()
+        {
+            // 默认程序 / 自定义程序不创建 VAO，走共享 2D VAO 回放顶点。
+            // 但这个方法仍然保留给子类（如实例化 / URP 程序）创建自己的 VAO。
+        }
+
         public virtual void Dispose()
         {
             if (isDisposed) return;

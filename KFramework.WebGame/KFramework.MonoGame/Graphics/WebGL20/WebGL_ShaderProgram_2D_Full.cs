@@ -3,19 +3,9 @@ using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
-    /// <summary>
-    /// 完整 2D 精灵着色器：自带 VAO + 顶点缓冲 + 索引缓冲，不复用 WebGl20Backend 的共享精灵 VAO。
-    /// <para>
-    /// 与 <see cref="WebGL_ShaderProgram_2D_Custom"/> 的区别：Custom 不建 VAO，靠共享 VAO 里
-    /// ConfigureAttributes() 配好的槽位；本类自己 CreateVertexArray()，顶点属性按名字 GetAttribLocation
-    /// 查出来后配进自己的 VAO，因此不依赖"三份顶点源码同序声明"那个隐式契约。
-    /// </para>
-    /// <para>
-    /// 顶点布局与 SpriteBatch 一致（<see cref="VertexPositionColorTexture"/>，28 字节：
-    /// 位置 FLOAT4@0 / 颜色 UNSIGNED_BYTE4 归一化@16 / UV FLOAT2@20）。
-    /// </para>
-    /// </summary>
-    internal sealed class WebGL_ShaderProgram_2D_Full : WebGLShaderProgramBase
+    //这只是个样例模板类，仅供参考和阅读，不对外公开。
+    //外部要用请用 WebGL_ShaderProgram_2D_Custom / _Instanced / _Urp。
+    sealed class WebGL_ShaderProgram_2D_Full : WebGLShaderProgramBase
     {
         private const string VertexSource = """
             #version 300 es
@@ -67,9 +57,11 @@ namespace KFramework.MonoGame
         private readonly int _jsHandle_projectionLocation;
         private readonly int _jsHandle_textureLocation;
 
-        internal int ProgramHandle => _jsHandle_program;
+        private int ProgramHandle => _jsHandle_program;
 
-        internal WebGL_ShaderProgram_2D_Full()
+        //这只是个模板类，仅供参考和阅读，不对外公开。
+        //外部要用请用 WebGL_ShaderProgram_2D_Custom / _Instanced / _Urp。
+        private WebGL_ShaderProgram_2D_Full()
             : base(VertexSource, FragmentSource, "完整 2D 着色器")
         {
             _jsHandle_projectionLocation = JSBind_WEBGL20.GetUniformLocation(_jsHandle_program, "uProjection");
@@ -93,7 +85,7 @@ namespace KFramework.MonoGame
         /// ARRAY_BUFFER 本身是全局绑定、不属于 VAO，但为了让上面的捕获正确，仍在 VAO 绑定之后再绑它。
         /// </para>
         /// </summary>
-        private void CreateVAOLayout()
+        protected override void CreateVAOLayout()
         {
             // 先建 VAO 并绑定：接下来的 ELEMENT_ARRAY_BUFFER 绑定与属性配置才会记进它自己。
             _jsHandle_vertexArray = JSBind_WEBGL20.CreateVertexArray();
@@ -119,22 +111,6 @@ namespace KFramework.MonoGame
 
             // 收尾解绑，避免污染其它绘制路径。
             JSBind_WEBGL20.BindVertexArray(0);
-        }
-
-        /// <summary>
-        /// 按属性名查 location 并绑定顶点属性（历史写法：顶点源码不固定 location，靠名字解析槽位）。
-        /// </summary>
-        private void BindVertexAttribute(string name, int size, int type, bool normalized, int stride, int offset, int divisor = 0)
-        {
-            int _location = JSBind_WEBGL20.GetAttribLocation(_jsHandle_program, name);
-            if (_location < 0)
-            {
-                return;
-            }
-
-            JSBind_WEBGL20.EnableVertexAttribArray(_location);
-            JSBind_WEBGL20.VertexAttribPointer(_location, size, type, normalized, stride, offset);
-            JSBind_WEBGL20.VertexAttribDivisor(_location, divisor);
         }
 
         /// <summary>
