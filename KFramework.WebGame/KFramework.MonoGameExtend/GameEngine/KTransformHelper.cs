@@ -1,5 +1,3 @@
-using KFramework.MonoGame;
-
 namespace KFramework.MonoGameExtend
 {
     public static class KTransformHelper

@@ -94,50 +94,50 @@ namespace KFramework.MonoGame
             return false;
         }
 
-        /// <summary>取属性类型；没设过抛 <see cref="KeyNotFoundException"/>（同 Unity 取不存在的属性会报错）。</summary>
+        /// <summary>取属性类型；没设过时返回 Float（只查询，不建槽）。</summary>
         public ShaderPropertyType GetPropertyType(string name)
         {
-            return Get(name).Type;
+            return TryGetProperty(name, out ShaderProperty property) ? property.Type : ShaderPropertyType.Float;
         }
 
-        /// <summary>取 float 属性。</summary>
+        /// <summary>取 float 属性；没设过时按 Float 建槽并返回 0。</summary>
         public float GetFloat(string name)
         {
-            return Get(name).Float;
+            return GetOrCreate(name, ShaderPropertyType.Float).Float;
         }
 
-        /// <summary>取 int 属性。</summary>
+        /// <summary>取 int 属性；没设过时按 Int 建槽并返回 0。</summary>
         public int GetInt(string name)
         {
-            return Get(name).Int;
+            return GetOrCreate(name, ShaderPropertyType.Int).Int;
         }
 
-        /// <summary>取 vec4 属性。</summary>
+        /// <summary>取 vec4 属性；没设过时按 Vector 建槽并返回零向量。</summary>
         public Vector4 GetVector(string name)
         {
-            return Get(name).Vector;
+            return GetOrCreate(name, ShaderPropertyType.Vector).Vector;
         }
 
-        /// <summary>取颜色属性（存的是 0~1，这里还原成 0~255 的 <see cref="Color"/>）。</summary>
+        /// <summary>取颜色属性（存的是 0~1，这里还原成 0~255 的 <see cref="Color"/>）；没设过时按 Color 建槽并返回黑色。</summary>
         public Color GetColor(string name)
         {
-            Vector4 v = Get(name).Vector;
+            Vector4 v = GetOrCreate(name, ShaderPropertyType.Color).Vector;
             return new Color((byte)Math.Clamp(v.X * 255f, 0f, 255f),
                              (byte)Math.Clamp(v.Y * 255f, 0f, 255f),
                              (byte)Math.Clamp(v.Z * 255f, 0f, 255f),
                              (byte)Math.Clamp(v.W * 255f, 0f, 255f));
         }
 
-        /// <summary>取 mat4 属性。</summary>
+        /// <summary>取 mat4 属性；没设过时按 Matrix 建槽并返回零矩阵。</summary>
         public Matrix4x4 GetMatrix(string name)
         {
-            return Get(name).Matrix;
+            return GetOrCreate(name, ShaderPropertyType.Matrix).Matrix;
         }
 
-        /// <summary>取纹理属性。</summary>
+        /// <summary>取纹理属性；没设过时按 Texture 建槽并返回 null。</summary>
         public Texture2D? GetTexture(string name)
         {
-            return Get(name).Texture;
+            return GetOrCreate(name, ShaderPropertyType.Texture).Texture;
         }
 
         /// <summary>清空全部属性（渲染状态等其它内容不动）。</summary>
@@ -157,7 +157,10 @@ namespace KFramework.MonoGame
             PropertiesVersion++;
         }
 
-        /// <summary>按名字取（或新建）指定类型的属性槽位：存在且同类型就复用，只有不存在或类型变化才 New。</summary>
+        /// <summary>
+        /// 按名取（或新建）指定类型的槽位：存在且同类型就复用，只有不存在或类型变化才 New。
+        /// 写入路径由调用方在写完值后推进版本号；读取路径建默认槽不推进。
+        /// </summary>
         private ShaderProperty GetOrCreate(string name, ShaderPropertyType type)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -168,14 +171,6 @@ namespace KFramework.MonoGame
             property = new ShaderProperty(type);
             _properties[name] = property;
             return property;
-        }
-
-        /// <summary>按名取属性，没设过就抛异常（内部读取路径）；class 只传引用，不会复制整条属性。</summary>
-        private ShaderProperty Get(string name)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(name);
-            if (_properties.TryGetValue(name, out ShaderProperty? property)) return property;
-            throw new KeyNotFoundException($"没有名为「{name}」的属性（先用 SetFloat / SetVector / SetColor / SetMatrix / SetTexture 设置）。");
         }
     }
 }
