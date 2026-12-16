@@ -17,7 +17,7 @@ namespace KFramework.MonoGame
         /// 贴图属性名 → 纹理单元缓存（主贴图 _MainTex 与材质贴图共用同一个分配器，都按属性名分配）。
         /// </para>
         /// </summary>
-        internal sealed class ShaderPropertyApplier
+        internal sealed class ShaderUniformApplier
         {
             private readonly int _jsHandle_program;
             private readonly Dictionary<string, int> _UniformLocationsDic = new(StringComparer.Ordinal);
@@ -28,7 +28,7 @@ namespace KFramework.MonoGame
             private const int FirstTextureUnit = 0;
             private int _nextTextureUnit = FirstTextureUnit;
 
-            internal ShaderPropertyApplier(int _jsHandle_program)
+            internal ShaderUniformApplier(int _jsHandle_program)
             {
                 this._jsHandle_program = _jsHandle_program;
             }

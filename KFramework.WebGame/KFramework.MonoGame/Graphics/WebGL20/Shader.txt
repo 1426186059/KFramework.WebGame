@@ -1,3 +1,7 @@
+VBO（Vertex Buffer Object，顶点缓冲区对象）：用于在显存中存储顶点数据（如位置、颜色、法线）的缓冲区对象。
+EBO/IBO（Element / Index Buffer Object，图元索引缓冲区对象）：存储顶点索引数据的缓冲区，用于复用顶点，减少数据冗余。
+UBO（Uniform Buffer Object，统一缓冲区对象）：专门用于存储和传递 uniform 变量数据的缓冲区对象，可让多个着色器共享同一组常量数据。
+
 uniform 就是“一次绘制调用内，对所有顶点和片段都相同的全局只读参数”。
 UBO 全称是 Uniform Buffer Object，中文叫“统一缓冲区对象”。
 in Matrix4x4 value 里的 in 是 只读引用传参，C# 7.2 起支持。
@@ -28,7 +32,7 @@ in Matrix4x4 value 里的 in 是 只读引用传参，C# 7.2 起支持。
     （列主序那种情况下 transpose 依然固定传 NO_TRANSPOSE，WebGL2 不允许 TRUE；变的是 CPU 字节布局。）
     NO_TRANSPOSE 就是告诉 WebGL：别再转置，按你自己的列主序读这串字节即可。
   - WebGPU：queue.writeBuffer 把这 64 字节原样写进 uniform 缓冲，WGSL 的 mat4x4<f32> 按列读取。
-  全部 6 个调用点都传 NO_TRANSPOSE：ShaderPropertyApplier.SetMatrix(uProjection)、
+  全部 6 个调用点都传 NO_TRANSPOSE：ShaderUniformApplier.SetMatrix(uProjection)、
   WebGL_ShaderProgram_2D_Full / _Urp / _Instanced 的投影矩阵、WebGL_ShaderProgram_3D 的 uMVP。
 
 四、为什么“不转置”反而是对的

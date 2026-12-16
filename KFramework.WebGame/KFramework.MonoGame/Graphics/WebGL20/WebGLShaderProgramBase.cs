@@ -14,7 +14,7 @@ namespace KFramework.MonoGame
     {
         protected bool isDisposed;
         protected readonly int _jsHandle_program;
-        internal readonly WebGl20Backend.ShaderPropertyApplier Properties;
+        internal readonly WebGl20Backend.ShaderUniformApplier Properties;
 
         /// <summary>材质全局采样器，Apply 时记住，供 ApplyMainTexture 回退。</summary>
         protected SamplerState MaterialSampler = SamplerState.Point;
@@ -22,7 +22,7 @@ namespace KFramework.MonoGame
         protected WebGLShaderProgramBase(string vertexSource, string fragmentSource, string label)
         {
             _jsHandle_program = WebGl20Backend.CreateProgram(vertexSource, fragmentSource, label);
-            Properties = new WebGl20Backend.ShaderPropertyApplier(_jsHandle_program);
+            Properties = new WebGl20Backend.ShaderUniformApplier(_jsHandle_program);
         }
 
         public virtual bool IsAnimated => false;
