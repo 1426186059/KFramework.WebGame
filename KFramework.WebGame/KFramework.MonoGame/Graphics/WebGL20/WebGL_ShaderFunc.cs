@@ -73,5 +73,10 @@
                 BindAttribute(location + i, 4, JSBind_WEBGL20.FLOAT, false, stride, offset + i * 16, divisor);
             }
         }
+
+        public static int AlignUp(int value, int alignment)
+        {
+            return alignment <= 1 ? value : (value + alignment - 1) / alignment * alignment;
+        }
     }
 }

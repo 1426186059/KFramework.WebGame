@@ -49,30 +49,5 @@ namespace KFramework.MonoGame
         /// <summary>默认程序/自定义程序没有容量概念；实例化/URP 程序重写（可带 set）。</summary>
         public virtual int Capacity { get; protected set; }
 
-
-        internal virtual void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
-        {
-            throw new NotSupportedException("当前 WebGL 着色器程序不支持 2D 精灵批次绘制。");
-        }
-
-        /// <summary>GPU 实例化程序重写；其它程序不支持。</summary>
-        public virtual void Draw2D_GpuInstance(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
-        {
-            throw new NotSupportedException("当前 WebGL 着色器程序不支持 GPU 实例化绘制。");
-        }
-
-        /// <summary>URP 程序重写；其它程序不支持。</summary>
-        public virtual int Draw2D_URP(in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
-                                       Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
-        {
-            throw new NotSupportedException("当前 WebGL 着色器程序不支持 URP 批量绘制。");
-        }
-
-        /// <summary>3D 网格程序重写；其它程序不支持。</summary>
-        internal virtual void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices,
-                                              Matrix4x4 mvp, Texture2D texture)
-        {
-            throw new NotSupportedException("当前 WebGL 着色器程序不支持 3D 网格绘制。");
-        }
     }
 }

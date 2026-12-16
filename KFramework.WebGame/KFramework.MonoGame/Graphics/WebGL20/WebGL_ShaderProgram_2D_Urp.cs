@@ -145,8 +145,8 @@ void main()
             // 对齐要求：bindBufferRange 的偏移必须是 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的整数倍。
             int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
             if (alignment <= 0) alignment = 256;   // 实现没给就按最常见的 256 保守处理
-            _stride = AlignUp(UrpDrawData.SizeInBytes, alignment);
-            _materialSize = AlignUp(MaterialBlockBytes, alignment);
+            _stride = WebGL_ShaderFunc.AlignUp(UrpDrawData.SizeInBytes, alignment);
+            _materialSize = WebGL_ShaderFunc.AlignUp(MaterialBlockBytes, alignment);
             _staging = new byte[Capacity * _stride];
 
             // UBO 逐程序持有：顶点缓冲/索引/VAO 已在 WebGL_VAO_Urp 里建好并复用。

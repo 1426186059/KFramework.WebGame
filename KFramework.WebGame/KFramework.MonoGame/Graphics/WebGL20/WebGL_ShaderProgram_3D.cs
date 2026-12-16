@@ -62,7 +62,7 @@ namespace KFramework.MonoGame
         /// 按 <paramref name="mvp"/> 投影并启用深度测试。与 2D 精灵批次完全隔离（独立程序 / 缓冲 / VAO）。
         /// 绘制前上层必须已把 <c>DepthStencilState</c> 设为启用深度（如 <c>DepthStencilState.Default</c>）。
         /// </summary>
-        internal override void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
+        public override void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
         {
             if (vertices == null || vertices.Length == 0 || indices == null || indices.Length == 0) return;
             if (vertices.Length > _vao.MaxVertexCount)

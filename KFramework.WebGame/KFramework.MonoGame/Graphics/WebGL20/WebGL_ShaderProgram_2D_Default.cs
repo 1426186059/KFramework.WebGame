@@ -80,7 +80,7 @@ namespace KFramework.MonoGame
         /// 多纹理切批后后面的 run 不会串到前一批的几何。
         /// </para>
         /// </summary>
-        internal override void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
+        public override void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
         {
             _vao.DrawRange(vertices, start, end);
         }
