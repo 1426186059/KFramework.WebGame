@@ -112,7 +112,7 @@ namespace KFramework.MonoGame
         {
             ArgumentNullException.ThrowIfNull(material);
 
-            ShaderEffect effect = material.Effect ?? _defaultEffect;
+            ShaderEffect effect = material.Effect ?? _defaultGpuInstanceEffect;
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);
@@ -136,7 +136,7 @@ namespace KFramework.MonoGame
         {
             ArgumentNullException.ThrowIfNull(material);
 
-            ShaderEffect effect = material.Effect ?? _defaultEffect;
+            ShaderEffect effect = material.Effect ?? _defaultUrpEffect;
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);

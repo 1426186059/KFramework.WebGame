@@ -6,7 +6,9 @@ namespace KFramework.MonoGame
         public string Renderer { get; private set; } = string.Empty;
         public string Name => "WebGL2";
         public bool NeedsOffscreenYFlip => true;
-        private ShaderEffect _defaultEffect = null!;
+        private readonly ShaderEffect _defaultEffect = null!;
+        private readonly ShaderEffect _defaultGpuInstanceEffect = null!;
+        private readonly ShaderEffect _defaultUrpEffect = null!;
         public void EndFrame() { }
 
         public Task InitializeAsync()
@@ -33,6 +35,8 @@ namespace KFramework.MonoGame
             _default2D = new WebGL_ShaderProgram_2D_Default();
             _mesh3D = new WebGL_ShaderProgram_3D();
             _defaultEffect = new ShaderEffect(this, _default2D);
+            _defaultGpuInstanceEffect = new ShaderEffect(this, new WebGL_ShaderProgram_2D_GpuInstance(null, GraphicsDevice.MaxBatchSize));
+            _defaultUrpEffect = new ShaderEffect(this, new WebGL_ShaderProgram_2D_Urp(null));
 
             // 与 MonoGame 一致：正面 = 逆时针（CCW），供 3D 渲染使用。
             // 注意：本后端的正交投影会翻转 Y，2D 精灵四边形在窗口空间是顺时针绕序，
@@ -285,6 +289,8 @@ namespace KFramework.MonoGame
 
             _default2D.Dispose();
             _mesh3D.Dispose();
+            _defaultGpuInstanceEffect.Dispose();
+            _defaultUrpEffect.Dispose();
 
             // 共享 VAO 集合最后统一释放（各 Shader 的 Dispose 不再碰 VAO）。
             WebGL_SharedVAOSet.Dispose();
