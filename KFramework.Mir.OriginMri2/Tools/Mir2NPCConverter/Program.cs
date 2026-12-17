@@ -153,6 +153,8 @@ public static class Program
 
             var placements = placementsByNpc.TryGetValue(id, out var pl) ? pl : new List<NPCPlacementOut>();
             var first = placements.FirstOrDefault(q => q.MapId > 0);
+            // MapIndex 给客户端 NPC 链接提示查地图名用，必须指向当前服务器地图表里真实存在的摆放地图，否则客户端会请求不存在的地图。
+            var firstResolved = placements.FirstOrDefault(q => q.MapResolved);
             if (first != null) { withPlacement++; if (first.MapResolved) resolvedPlacement++; }
 
             long model = GetLong(o, "model") ?? 0;
@@ -196,7 +198,7 @@ public static class Program
                 FileName = "",
                 Name = name,
                 NameUI = name,
-                MapIndex = first?.MapId ?? 0,
+                MapIndex = firstResolved?.MapId ?? 0,
                 Location = new PointOut { X = first?.X ?? 0, Y = first?.Y ?? 0 },
                 Image = (ushort)model,
                 OriginSettings = settings

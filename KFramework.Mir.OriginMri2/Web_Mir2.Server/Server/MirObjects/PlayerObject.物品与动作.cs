@@ -3285,7 +3285,11 @@ namespace Server.MirObjects
         }
         public void RequestMapInfo(int mapIndex)
         {
-            var info = Envir.GetMapInfo(mapIndex);
+            MapInfoRunItem info = Envir.GetMapInfo(mapIndex);
+            if (info == null)
+            {
+                throw new System.InvalidOperationException($"[地图信息] 请求的地图索引 {mapIndex} 在服务端地图配置中不存在。");
+            }
             CheckMapInfo(info);
         }
         public void TeleportToNPC(uint objectID)

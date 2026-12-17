@@ -233,7 +233,7 @@ namespace Client.MirScenes.Dialogs
         public void SetTargetMap(int MapIndex)
         {
             // 禁止通过大地图跳转到其它地图：只允许查看当前所在地图。
-            if (MapIndex != GameScene.Scene.MapControl.Index) return;
+            if (MapIndex <= 0 || MapIndex != GameScene.Scene.MapControl.Index) return;
 
             TargetMapIndex = MapIndex;
             CurrentRecord = null;

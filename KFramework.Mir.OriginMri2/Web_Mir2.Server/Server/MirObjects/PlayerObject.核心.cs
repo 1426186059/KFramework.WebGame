@@ -960,7 +960,10 @@ namespace Server.MirObjects
             if (Connection.SentMapInfo.Contains(mapInfo)) return;
 
             var map = Envir.GetMap(mapInfo.Index);
-            if (map == null) return;
+            if (map == null)
+            {
+                throw new System.InvalidOperationException($"[地图信息] 地图索引 {mapInfo.Index} 在运行期地图列表中不存在。");
+            }
 
             var info = new ClientMapInfo()
             {
