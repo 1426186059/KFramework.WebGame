@@ -58,13 +58,14 @@ namespace KFramework.MonoGame
             Texture2D mainTexture,
             Matrix4x4 projection,
             Material material,
+            ShaderEffect effect,
             ShaderPropertyBlock? overrideblock)
         {
             SetBatchSampler(material);
             ApplyMainTexture(mainTexture);
             ApplyMainMVPMatrix(projection);
 
-            mUniformProperties.MergeFrom(material.Effect!);
+            mUniformProperties.MergeFrom(effect);
             if (overrideblock != null)
             {
                 mUniformProperties.MergeFrom(overrideblock);

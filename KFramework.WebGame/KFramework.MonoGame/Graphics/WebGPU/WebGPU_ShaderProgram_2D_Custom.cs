@@ -69,9 +69,8 @@ namespace KFramework.MonoGame
         /// 自定义程序完全按 WGSL 反射布局分配 uniform 槽并应用 Effect / Block 属性；
         /// 默认 2D / 3D 继承基类的手动布局路径。
         /// </summary>
-        public override void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+        public override void Apply(Matrix4x4 projection, Material material, ShaderEffect effect, ShaderPropertyBlock? block)
         {
-            ShaderEffect effect = material.Effect!;
             bool hasProperties = !effect.IsEmpty || (block is not null && !block.IsEmpty);
             int slot = Backend.AllocateTransform(projection, _layout, forceNewSlot: hasProperties);
 

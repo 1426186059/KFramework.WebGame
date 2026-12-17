@@ -16,18 +16,12 @@ namespace KFramework.MonoGame
     /// 需要"每个物体不同"时用 <see cref="ShaderPropertyBlock"/> 覆盖，或各自创建效果实例。
     /// </para>
     /// <para>
-    /// 传 null（或不设置 <see cref="Material.Effect"/>）时回落到 <see cref="ShaderEffect.Default"/>。
+    /// 传 null（或不设置 <see cref="Material.Effect"/>）时由各渲染后端用自身的默认效果兜底。
     /// 自定义效果由 <see cref="GraphicsDevice.CreateShaderEffect"/> 创建。
     /// </para>
     /// </summary>
     public sealed class ShaderEffect : ShaderProperties, IDisposable
     {
-        /// <summary>
-        /// 设备默认效果：由 <see cref="GraphicsDevice"/> 在后端就绪时创建并写入
-        /// （WebGL = 默认 2D GLSL 程序，WebGPU = 默认 WGSL 管线）。<see cref="Material.Effect"/> 为 null 时用它。
-        /// </summary>
-        public static ShaderEffect Default { get; internal set; } = null!;
-
         /// <summary>底层的后端着色器程序（WebGL = GLSL Program，WebGPU = WGSL 模块 + 渲染管线）。</summary>
         public IShaderProgram Program { get; }
 
@@ -36,7 +30,7 @@ namespace KFramework.MonoGame
         /// <para>
         /// 用途：<see cref="GpuInstanceBatch"/> / <see cref="UrpBatch"/> 需要"用户这份片元 + 它们各自的顶点着色器"
         /// （实例化 / UBO 两条路的顶点输入与 SpriteBatch 不同），所以要从效果里取回源码，创建对应种类的程序。
-        /// 为 null 表示这是后端内置的默认程序（如 <see cref="Default"/>），批处理就用各自内置的默认片元着色器。
+        /// 为 null 表示这是后端内置的默认程序，批处理就用各自内置的默认片元着色器。
         /// </para>
         /// </summary>
         public string? FragmentSource { get; }

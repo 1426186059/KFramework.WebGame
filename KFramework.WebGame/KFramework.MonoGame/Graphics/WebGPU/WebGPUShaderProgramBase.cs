@@ -37,9 +37,8 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>写投影矩阵 + Effect 默认属性 + Block 覆盖属性（同名以块为准，照 WebGL 侧调用顺序）。</summary>
-        public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
+        public virtual void Apply(Matrix4x4 projection, Material material, ShaderEffect effect, ShaderPropertyBlock? block)
         {
-            ShaderEffect effect = material.Effect!;
             bool hasProperties = !effect.IsEmpty || (block is not null && !block.IsEmpty);
             int slot = Backend.AllocateTransform(projection, forceNewSlot: hasProperties);
 

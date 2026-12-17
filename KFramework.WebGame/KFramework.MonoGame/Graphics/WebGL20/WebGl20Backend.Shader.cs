@@ -78,9 +78,8 @@ namespace KFramework.MonoGame
             ShaderPropertyBlock? block = null)
         {
             ArgumentNullException.ThrowIfNull(material);
-            ArgumentNullException.ThrowIfNull(material.Effect);
 
-            ShaderEffect effect = material.Effect ?? ShaderEffect.Default;
+            ShaderEffect effect = material.Effect ?? _defaultEffect;
             IShaderProgram program = effect.Program;
 
             SetBlendState(material.Blend);
@@ -89,7 +88,7 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             BindShaderProgram(program);
-            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, block);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, effect, block);
             CurrentShaderProgram!.Draw2D_Default(vertices, start, end);
         }
 
@@ -112,7 +111,8 @@ namespace KFramework.MonoGame
             int count)
         {
             ArgumentNullException.ThrowIfNull(material);
-            ArgumentNullException.ThrowIfNull(material.Effect);
+
+            ShaderEffect effect = material.Effect ?? _defaultEffect;
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);
@@ -120,7 +120,7 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             BindShaderProgram(program);
-            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, null);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, effect, null);
             CurrentShaderProgram!.Draw2D_GpuInstance(instances, count);
         }
 
@@ -135,7 +135,8 @@ namespace KFramework.MonoGame
             bool uploadMaterial)
         {
             ArgumentNullException.ThrowIfNull(material);
-            ArgumentNullException.ThrowIfNull(material.Effect);
+
+            ShaderEffect effect = material.Effect ?? _defaultEffect;
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);
@@ -143,7 +144,7 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             BindShaderProgram(program);
-            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, null);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, effect, null);
             CurrentShaderProgram!.Draw2D_URP(draws, count, materialColor, uploadMaterial);
         }
 

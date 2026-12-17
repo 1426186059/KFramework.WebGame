@@ -225,10 +225,6 @@ namespace KFramework.MonoGame
             MaxTextureSize = Backend.MaxTextureSize;
             Renderer = Backend.Renderer;
 
-            // 设备默认效果写进静态字段（<see cref="ShaderEffect.Default"/>）：材质没指定效果时由程序自己去取它，
-            // 因此本类不再持有该字段。
-            ShaderEffect.Default = new ShaderEffect(Backend, Backend.CreateShaderProgram());
-
             ApplyCanvasSize(true);
 
             // 照 MonoGame：绘制前把状态强制下发一次，保证 2D 绘制不受外部遗留状态影响。

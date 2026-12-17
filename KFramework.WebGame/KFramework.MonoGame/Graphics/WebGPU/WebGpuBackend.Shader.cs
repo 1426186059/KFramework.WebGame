@@ -147,7 +147,7 @@ namespace KFramework.MonoGame
             ShaderPropertyBlock? block = null)
         {
             ArgumentNullException.ThrowIfNull(material);
-            ShaderEffect effect = material.Effect ?? ShaderEffect.Default;
+            ShaderEffect effect = material.Effect ?? _defaultEffect;
             WebGPUShaderProgramBase gpuProgram = AsWebGPU(effect.Program);
 
             SetBlendState(material.Blend);
@@ -156,7 +156,7 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             CurrentMaterial = material;
-            gpuProgram.Apply(transform, material, block);
+            gpuProgram.Apply(transform, material, effect, block);
             _current2D = gpuProgram is WebGPU_ShaderProgram_2D_Default or WebGPU_ShaderProgram_2D_Custom ? gpuProgram : null;
             gpuProgram.ApplyMainTexture(mainTexture);
             (_current2D ?? _default2D).DrawUserIndexedPrimitives(vertices, start, end);
