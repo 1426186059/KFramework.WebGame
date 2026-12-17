@@ -85,21 +85,21 @@ namespace KFramework.MonoGame
 
         // ============ 绘制 ============
 
-        void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end);
+        /// <summary>一次 2D 绘制：后端从材质取渲染状态与采样器，应用投影 / 属性块 / 主纹理后提交顶点。</summary>
+        void Draw2D_Default(
+            Material material,
+            Texture2D mainTexture,
+            Matrix4x4 transform,
+            VertexPositionColorTexture[] vertices,
+            int start,
+            int end,
+            ShaderPropertyBlock? block = null);
         void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture);
 
         // ============ 精灵着色器程序 ============
 
         /// <summary>创建本后端的精灵程序（须在 <see cref="Initialize"/> 之后调用）。</summary>
         IShaderProgram CreateShaderProgram();
-
-        // ---- 着色器程序操作转发（IShaderProgram 是标记接口，实际操作由后端按自己的基类分派）----
-
-        /// <summary>绑定程序并应用投影矩阵 / Effect / Block；采样器由 material.BatchParam.Sampler 提供。</summary>
-        void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block);
-
-        /// <summary>应用主贴图（_MainTex）。</summary>
-        void ApplyMainTexture(IShaderProgram program, Texture2D texture);
 
         /// <summary>程序是否每帧需要重新 Apply（如 Canvas2D 的模块级变换）。</summary>
         bool IsProgramAnimated(IShaderProgram program);

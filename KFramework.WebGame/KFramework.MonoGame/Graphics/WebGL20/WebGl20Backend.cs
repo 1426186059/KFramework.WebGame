@@ -52,6 +52,10 @@ namespace KFramework.MonoGame
         // 记录当前视口尺寸：glScissor 用左下原点，需据此把"屏幕左上原点"的裁剪矩形翻转到 GL 坐标。
         private int _viewportWidth, _viewportHeight;
 
+        private BlendState? _appliedBlend;
+        private DepthStencilState? _appliedDepthStencil;
+        private RasterizerState? _appliedRasterizer;
+
         public void SetViewport(int x, int y, int width, int height)
         {
             _viewportWidth = width;
@@ -89,6 +93,9 @@ namespace KFramework.MonoGame
 
         public void SetBlendState(BlendState state)
         {
+            if (ReferenceEquals(_appliedBlend, state)) return;
+            _appliedBlend = state;
+
             if (state.Enabled)
             {
                 // BLEND 开：下发因子 + 混合方程（RGB 与 Alpha 各一条方程）。
@@ -149,6 +156,9 @@ namespace KFramework.MonoGame
         /// </summary>
         public void ApplyRasterizerState(RasterizerState state)
         {
+            if (ReferenceEquals(_appliedRasterizer, state)) return;
+            _appliedRasterizer = state;
+
             switch (state.CullMode)
             {
                 case CullMode.Off:
@@ -180,6 +190,9 @@ namespace KFramework.MonoGame
         /// </summary>
         public void ApplyDepthStencilState(DepthStencilState state)
         {
+            if (ReferenceEquals(_appliedDepthStencil, state)) return;
+            _appliedDepthStencil = state;
+
             ApplyDepth(state.Depth);
             ApplyStencil(state.Stencil);
         }

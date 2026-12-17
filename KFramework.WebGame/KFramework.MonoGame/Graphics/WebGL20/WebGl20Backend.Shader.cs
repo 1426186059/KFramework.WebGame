@@ -29,20 +29,6 @@ namespace KFramework.MonoGame
             }
         }
 
-        /// <summary>IGraphicsBackend 接口入口：由传入的程序决定绑定哪份 program。</summary>
-        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
-        {
-            BindShaderProgram(program);
-            CurrentShaderProgram!.Apply(projection, material, block);
-        }
-
-        public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
-        {
-            WebGLShaderProgramBase glProgram = AsWebGLShaderProgram(program);
-            BindShaderProgram(glProgram);
-            glProgram.ApplyMainTexture(texture);
-        }
-
         public bool IsProgramAnimated(IShaderProgram program)
         { 
             return AsWebGLShaderProgram(program).IsAnimated;
@@ -79,14 +65,30 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 把若干顶点上传并发起一次索引绘制：由最近 ApplyProgram 下发的 2D 程序驱动（不是写死默认程序），
-        /// 未下发过 2D 程序时回落到默认 2D 程序。
+        /// 一次 2D 绘制：材质状态、投影、属性块与主纹理都随顶点一起传入，由后端统一应用后再提交 draw call。
+        /// 状态 setter 内部按引用去重；着色器程序与 uniform 由 <see cref="ApplyProgram"/> 负责。
         /// </summary>
-        public void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
+        public void Draw2D_Default(
+            Material material,
+            Texture2D mainTexture,
+            Matrix4x4 transform,
+            VertexPositionColorTexture[] vertices,
+            int start,
+            int end,
+            ShaderPropertyBlock? block = null)
         {
-            WebGLShaderProgramBase program = CurrentShaderProgram ?? _default2D;
+            ArgumentNullException.ThrowIfNull(material);
+            ShaderEffect effect = material.Effect ?? ShaderEffect.Default;
+            IShaderProgram program = effect.Program;
+
+            SetBlendState(material.Blend);
+            ApplyDepthStencilState(material.DepthStencil);
+            ApplyRasterizerState(material.Rasterizer);
+            SetSamplerState(material.BatchParam.Sampler);
+
             BindShaderProgram(program);
-            program.Draw2D_Default(vertices, start, end);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, block);
+            CurrentShaderProgram!.Draw2D_Default(vertices, start, end);
         }
 
         public void Draw3D_Default(

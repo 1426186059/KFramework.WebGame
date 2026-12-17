@@ -19,9 +19,6 @@ namespace KFramework.MonoGame
         /// <summary>本批的「世界 → 屏幕」矩阵（= 相机矩阵 × 投影）：批内不变，开批时算一次。</summary>
         private Matrix4x4 _cameraProjectionMatrix;
 
-        /// <summary>设备上此刻是否挂着某个属性块的 uniform 值（为 true 时，遇不带块的段要先把材质默认值发回去）。</summary>
-        private bool _blockApplied;
-
         /// <summary>逐顶点数组（提交前把绘制项展开成四边形写在这里，再整段上传）。</summary>
         private VertexPositionColorTexture[] _vertexArray;
         
@@ -116,37 +113,21 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 提交当前累积的绘制：下发材质 → 排序 → 按「纹理 + 属性块」切段 → 把段内绘制项展开成四边形顶点 →
-        /// 整段一次 <c>drawElements</c>；精灵总数累加到渲染统计。
+        /// 提交当前累积的绘制：排序 → 按「纹理 + 属性块」切段 → 把段内绘制项展开成四边形顶点 →
+        /// 连同材质 / 投影 / 属性块 / 纹理一次性交给后端绘制；精灵总数累加到渲染统计。
         /// <para>
-        /// <b>材质在提交这一刻下发</b>（而不是 <see cref="BeginInternal"/> 里）：空批不白设状态；
-        /// 且批进行中途若发生过 <c>Clear</c>（切渲染目标清屏 → <see cref="GraphicsDevice.InvalidateMaterialCache"/>，
-        /// 后端会重置 uniform 槽位）或块段残留，提交前的这一刻也能把状态拉回确定值。
-        /// <b>不设 dirty 标志</b>是有意的：<see cref="GraphicsDevice.ApplyMaterial"/> 自身按
-        /// 「材质内容 + 变换」去重，重复调用只做几次引用比较；一旦用标志跳过，上面那种中途失效就会漏掉。
+        /// 状态与纹理绑定都由后端在 <see cref="GraphicsDevice.Draw2D_Default"/> 里统一处理，
+        /// 本方法不再预先调用 <c>ApplyMaterial</c> / <c>ApplyMaterial_MainTexture</c>。
+        /// 空批不调用后端；后端会按材质内容与状态做引用级去重。
         /// </para>
         /// <para>
-        /// <b>每段只换纹理</b>：材质状态 / 效果程序 / uProjection / 材质属性都是批内不变的，上面统一下发
-        /// 一次即可，不必每段重复 —— 这正是"一个批一个材质"的红利（不打图集时"一张图一段"，
-        /// 若每段都重设一遍状态，开销就按精灵数走了）。
-        /// </para>
-        /// <para>
-        /// 例外是<b>属性块</b>：块是可变 uniform，值必须逐段生效 —— 带块的段下发块值（盖住材质默认值），
-        /// 之后遇到不带块的段要把材质默认值发回去（<see cref="_blockApplied"/>）。
         /// 分批键 = 纹理引用 + 属性块（引用 + 版本号），所以块一变（含"同一个块被改过"）就另起一段；
-        /// 带块的绘制会在 <see cref="Draw"/> 里当场调用它，因此这里通常是「一段不带块 + 末尾一个带块项」。
+        /// 每段把自己的块（可能为 null，代表恢复材质默认值）连同纹理传给后端。
         /// </para>
         /// </summary>
         private void FlushBatch()
         {
             if (_batchItemCount == 0) return;
-
-            // ---- 材质：批内不变，提交前下发一次 ----
-            // 重复调用由 GraphicsDevice 按「材质内容 + 变换」去重（命中则只做几次引用比较）。
-            // _blockApplied 归零：ApplyMaterial(..., null) 之后状态已回到材质默认值，
-            // 块"待还原"的标记必须同步清掉，否则后面的不带块段会多走一次还原路径。
-            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null);
-            _blockApplied = false;
 
             switch (_sortMode)
             {
@@ -183,29 +164,13 @@ namespace KFramework.MonoGame
                         || !ReferenceEquals(item.Properties, block)
                         || item.BlockVersion != blockVersion)
                     {
-                        FlushVertexArray(startIndex, index);
+                        FlushVertexArray(startIndex, index, _material, _cameraProjectionMatrix, tex!, block);
 
                         tex = item.Texture;
                         block = item.Properties;
                         blockVersion = item.BlockVersion;
                         startIndex = index;
                         batchStarted = true;
-
-                        // 材质状态 / 效果 / 投影已在 Begin 里下发过（批内不变），这里只处理"变的"：
-                        //   1) 属性块：块值必须逐段下发；块结束后要还原材质默认值（否则后续精灵会沿用块值）；
-                        //   2) 纹理：每段必然不同（分段键之一）。
-                        if (block is not null)
-                        {
-                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, block);
-                            _blockApplied = true;
-                        }
-                        else if (_blockApplied)
-                        {
-                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null);
-                            _blockApplied = false;
-                        }
-
-                        _device.ApplyMaterial_MainTexture(tex!);
                     }
 
                     _vertexArray[index] = item.vertexTL;
@@ -217,7 +182,7 @@ namespace KFramework.MonoGame
                     item.Properties = null;
                 }
 
-                FlushVertexArray(startIndex, index);
+                FlushVertexArray(startIndex, index, _material, _cameraProjectionMatrix, tex!, block);
                 batchCount -= numBatchesToProcess;
             }
 
@@ -252,11 +217,11 @@ namespace KFramework.MonoGame
             _vertexArray = new VertexPositionColorTexture[Math.Max(needed, 4 * GraphicsDevice.MaxBatchSize)];
         }
 
-        /// <summary>把顶点数组的一段交给设备绘制（一次 draw call）。</summary>
-        private void FlushVertexArray(int start, int end)
+        /// <summary>把一段顶点连同本段材质 / 投影 / 属性块 / 纹理一次性交给设备后端绘制。</summary>
+        private void FlushVertexArray(int start, int end, Material material, Matrix4x4 transform, Texture2D texture, ShaderPropertyBlock? block)
         {
             if (start == end) return;
-            _device.Draw2D_Default(_vertexArray, start, end);
+            _device.Draw2D_Default(_vertexArray, start, end, material, transform, block, texture);
         }
 
 

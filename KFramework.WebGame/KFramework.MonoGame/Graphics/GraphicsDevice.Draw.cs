@@ -102,122 +102,18 @@ namespace KFramework.MonoGame
         /// </summary>
         internal void ApplyMaterial_MainTexture(Texture2D texture)
         {
-            if (_appliedEffect is not null)
+            // 2D 精灵路径已由 Backend.Draw2D_Default 统一绑定主纹理；这里只服务 GpuInstance / URP / 3D 路径。
+            Backend.BindTexture(texture);
+            SamplerState effectiveSampler = texture.ImportSetting.ResolveSampler(_samplerState);
+            if (!ReferenceEquals(texture._appliedSampler, effectiveSampler))
             {
-                // 2D 精灵路径：实际 GPU 绑定由当前 program 统一处理（逐贴图采样器优先）。
-                Backend.ApplyMainTexture(_appliedEffect, texture);
-            }
-            else
-            {
-                // 3D / 实例化 / URP 路径绕过了 ApplyMaterial（_appliedEffect 为空），直接走后端绑定。
-                Backend.BindTexture(texture);
-                SamplerState effectiveSampler = texture.ImportSetting.ResolveSampler(_samplerState);
-                if (!ReferenceEquals(texture._appliedSampler, effectiveSampler))
-                {
-                    Backend.SetSamplerState(effectiveSampler);
-                    texture._appliedSampler = effectiveSampler;
-                }
+                Backend.SetSamplerState(effectiveSampler);
+                texture._appliedSampler = effectiveSampler;
             }
 
             Textures[0] = texture;
             _metrics._textureCount++;   // 照 MonoGame 的 TextureCollection：真正下发纹理绑定时计数
             SamplerStates[0] = texture.ImportSetting.Sampler ?? _samplerState;
-        }
-
-        /// <summary>
-        /// 按「材质内容 + 变换」逐项下发渲染状态：只调用真正变化的后端 setter，不再一处变化整组重刷。
-        /// 着色器 / uniform / 投影仍交给 <c>Backend.ApplyProgram</c>，其 WebGL 实现已按 bDirty 只写变化属性。
-        /// <para>
-        /// <b>调用时机</b>：一个批（Begin/End）只有一个材质，所以 <see cref="SpriteBatch"/> 在
-        /// <b>提交前（<c>FlushBatch</c>）</b>调它一次即可，批内每段不再重复调用 —— 不在 <c>Begin</c> 里调：
-        /// 空批就不必白设状态，且批中途若发生 <c>Clear</c>（会让本类的去重缓存失效、后端重置 uniform 槽位），
-        /// 提交那一刻仍能把状态拉回确定值。
-        /// 只有「带属性块」的段才需要再调一次（块值必须逐段生效，块结束后还要再用
-        /// <paramref name="properties"/> = null 调一次把材质默认值发回去）。
-        /// <see cref="GpuInstanceBatch"/> / <see cref="UrpBatch"/> 走的是 <see cref="ApplyRenderStates"/>，
-        /// 它们各自的着色器程序不由本方法管理。
-        /// </para>
-        /// </summary>
-        internal void ApplyMaterial(
-            Material material, 
-            Matrix4x4 transform, 
-            ShaderPropertyBlock? properties)
-        {
-            SamplerState sampler = material.BatchParam.Sampler;
-
-            // SpriteBatch.Begin 已把空效果落到设备默认效果，这里直接取。
-            ShaderEffect effect = material.Effect!;
-            IShaderProgram program = effect.Program;
-
-            // 动画效果每帧都要重灌 uTime / 自定义参数，不参与逐项去重短路。
-            bool animated = effect.IsAnimated;
-            bool propertiesChanged = !ReferenceEquals(_appliedMaterial, material)
-                                  || _appliedEffectPropertiesVersion != effect.PropertiesVersion
-                                  || !ReferenceEquals(_appliedPropertyBlock, properties)
-                                  || _appliedBlockVersion != (properties?.PropertiesVersion ?? -1);
-            bool programChanged = !ReferenceEquals(_appliedEffect, program);
-            bool transformChanged = !_appliedTransform.Equals(transform);
-            bool samplerChanged = !ReferenceEquals(_appliedSampler, sampler);
-            bool blendChanged = !ReferenceEquals(_appliedBlend, material.Blend);
-            bool depthChanged = !ReferenceEquals(_appliedDepth, material.DepthStencil);
-            bool rasterizerChanged = !ReferenceEquals(_appliedRasterizer, material.Rasterizer);
-
-            if (!animated
-                && !propertiesChanged
-                && !programChanged
-                && !transformChanged
-                && !samplerChanged
-                && !blendChanged
-                && !depthChanged
-                && !rasterizerChanged)
-            {
-                return;
-            }
-
-            // 着色器程序真的换了才算一次切换（照 MonoGame 用 dirty 标志：只在真正下发时计数）。
-            // 本引擎顶点 / 片元是同一个 program 对象（WebGL 单一 program、WebGPU 单一 pipeline），故两个计数一起加。
-            if (programChanged)
-            {
-                _metrics._vertexShaderCount++;
-                _metrics._pixelShaderCount++;
-            }
-
-            if (blendChanged)
-            {
-                SetBlendState(material.Blend);
-            }
-            if (depthChanged)
-            {
-                _depthStencilState = material.DepthStencil;
-                ApplyDepthStencilState();
-            }
-            if (rasterizerChanged)
-            {
-                _rasterizerState = material.Rasterizer;
-                ApplyRasterizerState();
-            }
-            if (samplerChanged)
-            {
-                _samplerState = sampler;
-                Backend.SetSamplerState(sampler);
-            }
-
-            _appliedBlend = material.Blend;
-            _appliedSampler = sampler;
-            _appliedDepth = material.DepthStencil;
-            _appliedRasterizer = material.Rasterizer;
-            _appliedEffect = program;
-            _appliedEffectPropertiesVersion = effect.PropertiesVersion;
-            _appliedTransform = transform;
-            _appliedMaterial = material;
-            _appliedPropertyBlock = properties;
-            _appliedBlockVersion = properties?.PropertiesVersion ?? -1;
-
-            // 采样器也要进 ApplyProgram：WebGL 程序要记住批次采样器，供 ApplyMainTexture 回退。
-            if (animated || propertiesChanged || programChanged || transformChanged || samplerChanged)
-            {
-                Backend.ApplyProgram(program, transform, material, properties);
-            }
         }
 
         /// <summary>
@@ -274,11 +170,18 @@ namespace KFramework.MonoGame
                 : Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
         }
 
-        internal void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
+        internal void Draw2D_Default(
+            VertexPositionColorTexture[] vertices,
+            int start,
+            int end,
+            Material material,
+            Matrix4x4 transform,
+            ShaderPropertyBlock? block,
+            Texture2D texture)
         {
             int vRun = end - start;
             if (vRun <= 0) return;
-            Backend.Draw2D_Default(vertices, start, end);
+            Backend.Draw2D_Default(material, texture, transform, vertices, start, end, block);
             _metrics._drawCount++;
             _metrics._primitiveCount += vRun / 2;
         }

@@ -118,20 +118,6 @@ namespace KFramework.MonoGame
                 ?? throw new InvalidOperationException($"[webgpu] 期望 WebGPU 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
         }
 
-        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
-        {
-            // 记下当前材质：状态快照由 ApplyRenderStates 先下发，Effect/Block 属性由 applier 写入 uniform。
-            CurrentMaterial = material;
-            WebGPUShaderProgramBase gpuProgram = AsWebGPU(program);
-            gpuProgram.Apply(projection, material, block);
-            _current2D = gpuProgram is WebGPU_ShaderProgram_2D_Default or WebGPU_ShaderProgram_2D_Custom ? gpuProgram : null;
-        }
-
-        public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
-        {
-            AsWebGPU(program).ApplyMainTexture(texture);
-        }
-
         public bool IsProgramAnimated(IShaderProgram program)
         {
             return AsWebGPU(program).IsAnimated;
@@ -151,8 +137,28 @@ namespace KFramework.MonoGame
                                   Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
             => throw new NotSupportedException("WebGPU 后端尚未接入 URP 批量绘制。");
 
-        public void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
+        public void Draw2D_Default(
+            Material material,
+            Texture2D mainTexture,
+            Matrix4x4 transform,
+            VertexPositionColorTexture[] vertices,
+            int start,
+            int end,
+            ShaderPropertyBlock? block = null)
         {
+            ArgumentNullException.ThrowIfNull(material);
+            ShaderEffect effect = material.Effect ?? ShaderEffect.Default;
+            WebGPUShaderProgramBase gpuProgram = AsWebGPU(effect.Program);
+
+            SetBlendState(material.Blend);
+            ApplyDepthStencilState(material.DepthStencil);
+            ApplyRasterizerState(material.Rasterizer);
+            SetSamplerState(material.BatchParam.Sampler);
+
+            CurrentMaterial = material;
+            gpuProgram.Apply(transform, material, block);
+            _current2D = gpuProgram is WebGPU_ShaderProgram_2D_Default or WebGPU_ShaderProgram_2D_Custom ? gpuProgram : null;
+            gpuProgram.ApplyMainTexture(mainTexture);
             (_current2D ?? _default2D).DrawUserIndexedPrimitives(vertices, start, end);
         }
 

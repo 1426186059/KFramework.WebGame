@@ -54,12 +54,14 @@ namespace KFramework.MonoGame
 
 
         /// <summary>绑定本程序，写投影矩阵 + Effect 默认属性 + Block 覆盖属性。</summary>
-        public virtual void Apply(
+        public virtual void ApplyShaderUniform(
+            Texture2D mainTexture,
             Matrix4x4 projection,
             Material material,
             ShaderPropertyBlock? overrideblock)
         {
             SetBatchSampler(material);
+            ApplyMainTexture(mainTexture);
             ApplyMainMVPMatrix(projection);
             mUniformProperties.MergeFrom(material.Effect!);
             if (overrideblock != null)
@@ -72,7 +74,7 @@ namespace KFramework.MonoGame
         public virtual bool IsAnimated => false;
 
 
-        public virtual void ApplyMainTexture(Texture2D texture)
+        protected virtual void ApplyMainTexture(Texture2D texture)
         {
             // 主图也写入同一张表；采样器去重留在 BindTexture 内部。
             mUniformProperties.SetTexture(ShaderProperties.DefaultMainTextureName, texture);

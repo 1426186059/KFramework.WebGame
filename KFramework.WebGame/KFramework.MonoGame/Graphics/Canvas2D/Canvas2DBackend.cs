@@ -32,6 +32,9 @@ namespace KFramework.MonoGame
 
         private bool _scissorEnabled;
 
+        private BlendState? _appliedBlend;
+        private SamplerState? _appliedSampler;
+
         /// <summary>当前视口尺寸（投影换算要用，见 <see cref="Canvas2DShaderProgram.Apply"/>）。</summary>
         internal int ViewportWidth { get; private set; }
         internal int ViewportHeight { get; private set; }
@@ -83,16 +86,6 @@ namespace KFramework.MonoGame
         {
             return program as Canvas2DShaderProgramBase
                 ?? throw new InvalidOperationException($"[canvas2d] 期望 Canvas2D 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
-        }
-
-        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
-        {
-            AsCanvas2D(program).Apply(projection, material, block);
-        }
-
-        public void ApplyMainTexture(IShaderProgram program, Texture2D texture)
-        {
-            AsCanvas2D(program).ApplyMainTexture(texture);
         }
 
         public bool IsProgramAnimated(IShaderProgram program)
@@ -182,6 +175,9 @@ namespace KFramework.MonoGame
         /// </summary>
         public void SetBlendState(BlendState state)
         {
+            if (ReferenceEquals(_appliedBlend, state)) return;
+            _appliedBlend = state;
+
             int kind;
             if (!state.Enabled)
                 kind = 0;
@@ -231,6 +227,9 @@ namespace KFramework.MonoGame
         /// <summary>采样方式：线性任一（放大 / 缩小）即开 imageSmoothing，否则最近邻。</summary>
         public void SetSamplerState(SamplerState state)
         {
+            if (ReferenceEquals(_appliedSampler, state)) return;
+            _appliedSampler = state;
+
             bool linear = state.MinFilter == TextureFilter.Linear || state.MagFilter == TextureFilter.Linear;
             JSBind_Canvas2D.SetSampler(linear);
         }
@@ -242,9 +241,26 @@ namespace KFramework.MonoGame
 
         // ============ 绘制 ============
 
-        public void Draw2D_Default(VertexPositionColorTexture[] vertices, int start, int end)
+        public void Draw2D_Default(
+            Material material,
+            Texture2D mainTexture,
+            Matrix4x4 transform,
+            VertexPositionColorTexture[] vertices,
+            int start,
+            int end,
+            ShaderPropertyBlock? block = null)
         {
             if (end - start <= 0) return;
+            ArgumentNullException.ThrowIfNull(material);
+            ShaderEffect effect = material.Effect ?? ShaderEffect.Default;
+            Canvas2DShaderProgramBase program = AsCanvas2D(effect.Program);
+
+            SetBlendState(material.Blend);
+            ApplyRasterizerState(material.Rasterizer);
+            SetSamplerState(material.BatchParam.Sampler);
+
+            program.Apply(transform, material, block);
+            program.ApplyMainTexture(mainTexture);
             JSBind_Canvas2D.DrawBatch(MemoryMarshal.AsBytes(vertices.AsSpan()), start, end);
         }
 
