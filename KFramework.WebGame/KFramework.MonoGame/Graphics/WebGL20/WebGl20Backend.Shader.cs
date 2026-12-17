@@ -98,33 +98,49 @@ namespace KFramework.MonoGame
             Texture2D texture)
         {
             BindShaderProgram(_mesh3D);
-            _mesh3D.Draw3D_Default(vertices, indices, mvp, texture);
+            CurrentShaderProgram.Draw3D_Default(vertices, indices, mvp, texture);
         }
 
         public void Draw2D_GpuInstance(
-            IShaderProgram program, 
-            in Matrix4x4 transform, 
-            Span<GpuInstance> instances, 
-            int count, 
-            Texture2D texture)
+            Material material,
+            Texture2D mainTexture,
+            IShaderProgram program,
+            in Matrix4x4 transform,
+            Span<GpuInstance> instances,
+            int count)
         {
-            WebGLShaderProgramBase glProgram = AsWebGLShaderProgram(program);
-            BindShaderProgram(glProgram);
-            glProgram.Draw2D_GpuInstance(transform, instances, count, texture);
+            ArgumentNullException.ThrowIfNull(material);
+
+            SetBlendState(material.Blend);
+            ApplyDepthStencilState(material.DepthStencil);
+            ApplyRasterizerState(material.Rasterizer);
+            SetSamplerState(material.BatchParam.Sampler);
+
+            BindShaderProgram(program);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, null);
+            CurrentShaderProgram!.Draw2D_GpuInstance(instances, count);
         }
 
-        public int Draw2D_URP(
-            IShaderProgram program, 
-            in Matrix4x4 projection, 
-            Span<UrpDrawData> draws, 
+        public void Draw2D_URP(
+            Material material,
+            Texture2D mainTexture,
+            IShaderProgram program,
+            in Matrix4x4 transform,
+            Span<UrpDrawData> draws,
             int count,
-            Texture2D texture, 
-            in Vector4 materialColor, 
+            in Vector4 materialColor,
             bool uploadMaterial)
         {
-            WebGLShaderProgramBase glProgram = AsWebGLShaderProgram(program);
-            BindShaderProgram(glProgram);
-            return glProgram.Draw2D_URP(projection, draws, count, texture, materialColor, uploadMaterial);
+            ArgumentNullException.ThrowIfNull(material);
+
+            SetBlendState(material.Blend);
+            ApplyDepthStencilState(material.DepthStencil);
+            ApplyRasterizerState(material.Rasterizer);
+            SetSamplerState(material.BatchParam.Sampler);
+
+            BindShaderProgram(program);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, null);
+            CurrentShaderProgram!.Draw2D_URP(draws, count, materialColor, uploadMaterial);
         }
 
     }

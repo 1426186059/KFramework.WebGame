@@ -112,14 +112,27 @@ namespace KFramework.MonoGame
 
         bool SupportsGpuInstancing { get; }
         IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity);
-        void Draw2D_GpuInstance(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture);
+        void Draw2D_GpuInstance(
+            Material material,
+            Texture2D mainTexture,
+            IShaderProgram program,
+            in Matrix4x4 transform,
+            Span<GpuInstance> instances,
+            int count);
 
         // ============ SRP Batcher 式（uniform buffer）============
 
         bool SupportsUrpBatching { get; }
         IShaderProgram? CreateUrpProgram(string? fragmentSource);
-        int Draw2D_URP(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
-                   Texture2D texture, in Vector4 materialColor, bool uploadMaterial);
+        void Draw2D_URP(
+            Material material,
+            Texture2D mainTexture,
+            IShaderProgram program,
+            in Matrix4x4 transform,
+            Span<UrpDrawData> draws,
+            int count,
+            in Vector4 materialColor,
+            bool uploadMaterial);
 
 
         // ============ 纹理资源（由 Texture2D 的平台层调用） ============

@@ -146,7 +146,6 @@ namespace KFramework.MonoGame
             _transform = param.WorldToCameraMatrix ?? Matrix4x4.Identity;
             _projection = param.CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
             _transformProjection = _transform * _projection;
-            _device.ApplyRenderStates(_material);
             _entries.Clear();
             _begun = true;
         }
@@ -268,8 +267,9 @@ namespace KFramework.MonoGame
                     _scratch[i] = _entries[start + i].Data;
                 }
                 // 逐物体缓冲在后端按需增长，所以这里不分块：一段一次性上传 + N 次 drawElements。
-                draws += _device.Draw2D_URP(_impl, transform, _scratch.AsSpan(0, runLength), runLength,
-                                                texture, color, uploadMaterial);
+                _device.Draw2D_URP(_material, texture, _impl, transform, _scratch.AsSpan(0, runLength), runLength,
+                                   color, uploadMaterial);
+                draws += runLength;
                 uploadMaterial = false;   // 材质常量整批只传一次，后续段共用同一份常驻缓冲
 
                 start = end;

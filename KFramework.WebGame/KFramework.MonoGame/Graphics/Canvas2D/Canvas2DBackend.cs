@@ -98,13 +98,13 @@ namespace KFramework.MonoGame
             return 0;
         }
 
-        public void Draw2D_GpuInstance(IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+        public void Draw2D_GpuInstance(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count)
         {
             throw new NotSupportedException("Canvas2D 后端不支持 GPU 实例化绘制。");
         }
 
-        public int Draw2D_URP(IShaderProgram program, in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
-                                  Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
+        public void Draw2D_URP(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, Span<UrpDrawData> draws, int count,
+                                  in Vector4 materialColor, bool uploadMaterial)
             => throw new NotSupportedException("Canvas2D 后端不支持 URP 批量绘制。");
 
         public bool SupportsGpuInstancing => false;

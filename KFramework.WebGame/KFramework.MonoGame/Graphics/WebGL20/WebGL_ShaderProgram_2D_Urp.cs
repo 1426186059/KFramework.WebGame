@@ -166,20 +166,15 @@ void main()
                           $"offsetAlignment={alignment} → 每条记录占位 {_stride} 字节（数据 {UrpDrawData.SizeInBytes} 字节）| capacity={Capacity}");
         }
 
-        public override int Draw2D_URP(
-            in Matrix4x4 projection, 
-            Span<UrpDrawData> draws, 
+        public override void Draw2D_URP(
+            Span<UrpDrawData> draws,
             int count,
-            Texture2D texture, 
-            in Vector4 materialColor, 
+            in Vector4 materialColor,
             bool uploadMaterial)
         {
-            if (count <= 0) return 0;
+            if (count <= 0) return;
 
-            // 逐帧数据：一段只设一次（不是逐物体）。
-            ApplyMainMVPMatrix(projection);
-            ApplyMainTexture(texture);
-
+            // 逐帧数据（投影矩阵 / 主纹理）已由 ApplyShaderUniform 下发，这里只负责逐物体与逐材质常量缓冲。
             // 逐材质常量：调用方标记变化且 Shader 侧确认值也变了才上传（SRP Batcher 的常驻常量缓冲）。
             if (uploadMaterial && (!_materialUploaded || materialColor != _uploadedMaterialColor))
             {
@@ -203,8 +198,6 @@ void main()
 
                 _vao.DrawQuad();
             }
-
-            return count;
         }
 
         /// <summary>

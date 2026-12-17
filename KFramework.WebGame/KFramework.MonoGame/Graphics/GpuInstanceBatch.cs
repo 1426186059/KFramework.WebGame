@@ -70,7 +70,6 @@ namespace KFramework.MonoGame
             _projection = param.CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
             _transformProjection = _transform * _projection;
 
-            _device.ApplyRenderStates(_material);
             _entries.Clear();
 
             _begun = true;
@@ -180,11 +179,12 @@ namespace KFramework.MonoGame
                 {
                     int count = Math.Min(capacity, runLength - offset);
                     _device.Draw2D_GpuInstance(
-                        _impl, 
-                        transform, 
-                        _scratch.AsSpan(offset, count), 
-                        count, 
-                        texture);
+                        _material,
+                        texture,
+                        _impl,
+                        transform,
+                        _scratch.AsSpan(offset, count),
+                        count);
 
                     draws++;
                 }

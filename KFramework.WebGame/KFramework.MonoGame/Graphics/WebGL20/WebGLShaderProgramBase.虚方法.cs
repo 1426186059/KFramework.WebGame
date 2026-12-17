@@ -30,15 +30,15 @@ namespace KFramework.MonoGame
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 2D 精灵批次绘制。");
         }
 
-        /// <summary>GPU 实例化程序重写；其它程序不支持。</summary>
-        public virtual void Draw2D_GpuInstance(in Matrix4x4 transform, Span<GpuInstance> instances, int count, Texture2D texture)
+        /// <summary>GPU 实例化程序重写；其它程序不支持。uniform 统一由 <see cref="ApplyShaderUniform"/> 下发。</summary>
+        public virtual void Draw2D_GpuInstance(Span<GpuInstance> instances, int count)
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 GPU 实例化绘制。");
         }
 
-        /// <summary>URP 程序重写；其它程序不支持。</summary>
-        public virtual int Draw2D_URP(in Matrix4x4 projection, Span<UrpDrawData> draws, int count,
-                                       Texture2D texture, in Vector4 materialColor, bool uploadMaterial)
+        /// <summary>URP 程序重写；其它程序不支持。uniform 统一由 <see cref="ApplyShaderUniform"/> 下发。</summary>
+        public virtual void Draw2D_URP(Span<UrpDrawData> draws, int count,
+                                       in Vector4 materialColor, bool uploadMaterial)
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 URP 批量绘制。");
         }
@@ -63,6 +63,7 @@ namespace KFramework.MonoGame
             SetBatchSampler(material);
             ApplyMainTexture(mainTexture);
             ApplyMainMVPMatrix(projection);
+
             mUniformProperties.MergeFrom(material.Effect!);
             if (overrideblock != null)
             {
@@ -89,7 +90,7 @@ namespace KFramework.MonoGame
         }
 
         //设置批处理 通用 贴图采样器
-        private void SetBatchSampler(Material material)
+        internal void SetBatchSampler(Material material)
         {
             SamplerState sampler = material.BatchParam.Sampler;
             if (ReferenceEquals(MaterialSampler, sampler)) return;

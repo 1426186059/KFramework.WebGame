@@ -82,27 +82,6 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 只下发渲染状态（混合 / 深度 / 剔除 / 采样），<b>不动着色器程序与 uniform</b>。
-        /// <para>
-        /// 供 <see cref="GpuInstanceBatch"/> / <see cref="UrpBatch"/> 在 <c>Begin</c> 里调用一次：
-        /// 一个批只有一个材质，这些状态在整批内不变，所以不必每段（甚至每个物体）前重复下发
-        /// —— 它们各自的着色器程序由自己的程序对象管理，不走上方的 2D 绘制入口。
-        /// </para>
-        /// </summary>
-        internal void ApplyRenderStates(Material material)
-        {
-            SamplerState sampler = material.BatchParam.Sampler;
-
-            SetBlendState(material.Blend);
-            _depthStencilState = material.DepthStencil;
-            ApplyDepthStencilState();
-            _rasterizerState = material.Rasterizer;
-            ApplyRasterizerState();
-            _samplerState = sampler;
-            Backend.SetSamplerState(sampler);
-        }
-
-        /// <summary>
         /// 精灵类绘制共用的默认投影矩阵（<see cref="SpriteBatch"/> / <see cref="GpuInstanceBatch"/> / <see cref="UrpBatch"/> 三家一致）；
         /// 各 Begin 也可传入自定义投影（如透视矩阵）覆盖本默认，使 2D 批绘制也能走透视渲染。
         /// <para>
@@ -139,15 +118,23 @@ namespace KFramework.MonoGame
             _metrics._primitiveCount += vRun / 2;
         }
 
-        internal void Draw2D_GpuInstance(IShaderProgram program, in Matrix4x4 transform,
-                               Span<GpuInstance> instances, int count, Texture2D texture)
+        internal void Draw2D_GpuInstance(
+            Material material,
+            Texture2D texture,
+            IShaderProgram program,
+            in Matrix4x4 transform,
+            Span<GpuInstance> instances,
+            int count)
         {
+            ArgumentNullException.ThrowIfNull(material);
             ArgumentNullException.ThrowIfNull(program);
             if (count <= 0) return;
 
-            ApplyMaterial_MainTexture(texture);
+            Backend.Draw2D_GpuInstance(material, texture, program, transform, instances, count);
 
-            Backend.Draw2D_GpuInstance(program, transform, instances, count, texture);
+            Textures[0] = texture;
+            _metrics._textureCount++;
+            SamplerStates[0] = texture.ImportSetting.Sampler ?? material.BatchParam.Sampler;
 
             _metrics._drawCount++;
             _metrics._primitiveCount += count * 2;
@@ -156,21 +143,29 @@ namespace KFramework.MonoGame
 
 
 
-        internal int Draw2D_URP(IShaderProgram program, in Matrix4x4 transform,
-                                    Span<UrpDrawData> draws, int count, Texture2D texture,
-                                    in Vector4 materialColor, bool uploadMaterial)
+        internal void Draw2D_URP(
+            Material material,
+            Texture2D texture,
+            IShaderProgram program,
+            in Matrix4x4 transform,
+            Span<UrpDrawData> draws,
+            int count,
+            in Vector4 materialColor,
+            bool uploadMaterial)
         {
+            ArgumentNullException.ThrowIfNull(material);
             ArgumentNullException.ThrowIfNull(program);
-            if (count <= 0) return 0;
+            if (count <= 0) return;
 
-            ApplyMaterial_MainTexture(texture);
+            Backend.Draw2D_URP(material, texture, program, transform, draws, count, materialColor, uploadMaterial);
 
-            int drawCalls = Backend.Draw2D_URP(program, transform, draws, count, texture, materialColor, uploadMaterial);
+            Textures[0] = texture;
+            _metrics._textureCount++;
+            SamplerStates[0] = texture.ImportSetting.Sampler ?? material.BatchParam.Sampler;
 
-            _metrics._drawCount += drawCalls;
-            _metrics._primitiveCount += drawCalls * 2;
-            _metrics._spriteCount += drawCalls;
-            return drawCalls;
+            _metrics._drawCount += count;
+            _metrics._primitiveCount += count * 2;
+            _metrics._spriteCount += count;
         }
 
         public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
