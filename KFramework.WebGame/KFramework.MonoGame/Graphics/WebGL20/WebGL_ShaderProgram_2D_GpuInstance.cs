@@ -92,10 +92,7 @@ void main()
             _vao.EnsureCapacity(count);
             Capacity = _vao.Capacity;
             WebGL_SharedVAOSet.Bind(_vao);
-            _vao.BindInstanceBuffer();
-            JSBind_WEBGL20.BufferSubData(
-                JSBind_WEBGL20.ARRAY_BUFFER, 0,
-                MemoryMarshal.AsBytes(instances.Slice(0, count)));
+            _vao.UploadInstances(MemoryMarshal.AsBytes(instances.Slice(0, count)));
             _vao.DrawInstanced(count);
         }
 

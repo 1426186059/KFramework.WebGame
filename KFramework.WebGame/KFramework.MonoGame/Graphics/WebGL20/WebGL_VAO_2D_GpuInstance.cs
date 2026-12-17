@@ -18,6 +18,10 @@ namespace KFramework.MonoGame
         private int _jsHandle_indexBuffer;
         private int _jsHandle_instanceBuffer;
 
+        /// <summary>上一次真正上传过的实例字节；整段一致时跳过 BufferSubData。</summary>
+        private byte[] _uploadedInstances = Array.Empty<byte>();
+        private int _uploadedInstanceBytes = -1;
+
         internal int Capacity { get; private set; }
         internal int InstanceBufferHandle => _jsHandle_instanceBuffer;
 
@@ -76,12 +80,33 @@ namespace KFramework.MonoGame
             Capacity = Math.Max(count, Capacity * 2);
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_instanceBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.ARRAY_BUFFER, Capacity * GpuInstance.SizeInBytes, JSBind_WEBGL20.DYNAMIC_DRAW);
+            // 底层实例缓冲已重新分配，上传镜像作废。
+            _uploadedInstanceBytes = -1;
         }
 
         /// <summary>把实例缓冲绑到 ARRAY_BUFFER，供 Shader 上传实例数据。</summary>
         internal void BindInstanceBuffer()
         {
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.ARRAY_BUFFER, _jsHandle_instanceBuffer);
+        }
+
+        /// <summary>上传逐实例数据：字节与上次完全一致时不调用 BufferSubData。</summary>
+        internal void UploadInstances(Span<byte> instances)
+        {
+            if (_uploadedInstanceBytes == instances.Length
+                && instances.SequenceEqual(_uploadedInstances.AsSpan(0, instances.Length)))
+            {
+                return;
+            }
+
+            BindInstanceBuffer();
+            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.ARRAY_BUFFER, 0, instances);
+            if (_uploadedInstances.Length < instances.Length)
+            {
+                _uploadedInstances = new byte[instances.Length];
+            }
+            instances.CopyTo(_uploadedInstances);
+            _uploadedInstanceBytes = instances.Length;
         }
 
         /// <summary>按共享 VAO 的单位四边形索引发起一次实例化绘制。</summary>

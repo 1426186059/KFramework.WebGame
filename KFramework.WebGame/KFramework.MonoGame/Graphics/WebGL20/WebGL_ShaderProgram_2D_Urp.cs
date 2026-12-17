@@ -109,6 +109,14 @@ void main()
         /// <summary>逐物体常量的上传暂存（按 <see cref="_stride"/> 摆位，整段一次上传）；容量不够时整块换新。</summary>
         private byte[] _staging;
 
+        /// <summary>上一次真正上传过的逐物体字节；整段一致时跳过 BufferSubData。</summary>
+        private byte[] _uploadedStaging;
+        private int _uploadedPerDrawBytes = -1;
+
+        /// <summary>逐材质常量块上一次上传的颜色（UBO 是逐程序持有的，故可跨批次去重）。</summary>
+        private Vector4 _uploadedMaterialColor;
+        private bool _materialUploaded;
+
         /// <summary>逐材质常量的上传暂存。</summary>
         private readonly byte[] _materialBytes = new byte[MaterialBlockBytes];
 
@@ -142,6 +150,7 @@ void main()
             _stride = WebGL_ShaderFunc.AlignUp(UrpDrawData.SizeInBytes, alignment);
             _materialSize = WebGL_ShaderFunc.AlignUp(MaterialBlockBytes, alignment);
             _staging = new byte[Capacity * _stride];
+            _uploadedStaging = new byte[_staging.Length];
 
             // UBO 逐程序持有：顶点缓冲/索引/VAO 已在 WebGL_VAO_Urp 里建好并复用。
             _jsHandle_perDrawBuffer = JSBind_WEBGL20.CreateBuffer();
@@ -171,10 +180,12 @@ void main()
             ApplyUniformMatrix("uProjection", projection);
             ApplyMainTexture(texture);
 
-            // 逐材质常量：材质/值变了才上传（这就是 SRP Batcher 的"每材质一份常驻常量缓冲"）。
-            if (uploadMaterial)
+            // 逐材质常量：调用方标记变化且 Shader 侧确认值也变了才上传（SRP Batcher 的常驻常量缓冲）。
+            if (uploadMaterial && (!_materialUploaded || materialColor != _uploadedMaterialColor))
             {
                 UploadMaterial(materialColor);
+                _materialUploaded = true;
+                _uploadedMaterialColor = materialColor;
             }
             UploadPerDraw(draws, count);
 
@@ -198,7 +209,8 @@ void main()
 
         /// <summary>
         /// 上传整段逐物体常量：记录本来是 96 字节紧排的，而每条必须摆到 <c>i × _stride</c>（对齐后），
-        /// 所以在暂存里逐条搬到位，再整段一次 <c>bufferSubData</c> —— 绝不逐物体上传。
+        /// 所以在暂存里逐条搬到位，再整段一次 <c>bufferSubData</c> —— 绝不逐物体上传；
+        /// 与上次上传字节完全一致时整段跳过。
         /// </summary>
         private void UploadPerDraw(Span<UrpDrawData> draws, int count)
         {
@@ -211,8 +223,18 @@ void main()
                 packed.Slice(i * UrpDrawData.SizeInBytes, UrpDrawData.SizeInBytes)
                       .CopyTo(staging.Slice(i * _stride, UrpDrawData.SizeInBytes));
 
+            int byteCount = count * _stride;
+            Span<byte> active = staging.Slice(0, byteCount);
+            if (_uploadedPerDrawBytes == byteCount
+                && active.SequenceEqual(_uploadedStaging.AsSpan(0, byteCount)))
+            {
+                return;
+            }
+
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, staging[..(count * _stride)]);
+            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, active);
+            active.CopyTo(_uploadedStaging);
+            _uploadedPerDrawBytes = byteCount;
         }
 
         /// <summary>
@@ -225,6 +247,9 @@ void main()
 
             Capacity = Math.Max(count, Capacity * 2);
             _staging = new byte[Capacity * _stride];
+            // 底层 UBO 已重新分配，上传镜像作废，下一次必须整段重传。
+            _uploadedStaging = new byte[_staging.Length];
+            _uploadedPerDrawBytes = -1;
 
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, Capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
