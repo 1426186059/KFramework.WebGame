@@ -91,7 +91,7 @@ namespace KFramework.MonoGame
         }
 
         //设置批处理 通用 贴图采样器
-        internal void SetBatchSampler(Material material)
+        protected void SetBatchSampler(Material material)
         {
             SamplerState sampler = material.BatchParam.Sampler;
             if (ReferenceEquals(MaterialSampler, sampler)) return;
