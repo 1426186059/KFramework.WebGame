@@ -126,8 +126,8 @@ void main()
         /// <summary>逐物体缓冲当前能放的物体数（不够就按 2 倍增长，调用方不需要关心）。</summary>
         public override int Capacity { get; protected set; }
 
-        internal WebGL_ShaderProgram_2D_Urp(string? fragmentSource)
-            : base(VertexSource,
+        internal WebGL_ShaderProgram_2D_Urp(WebGl20Backend backend, string? fragmentSource)
+            : base(backend, VertexSource,
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "URP 着色器")
         {

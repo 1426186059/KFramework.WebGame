@@ -71,8 +71,8 @@ void main()
 
         public override int Capacity { get; protected set; }
 
-        internal WebGL_ShaderProgram_2D_GpuInstance(string? fragmentSource, int capacity)
-            : base(VertexSource,
+        internal WebGL_ShaderProgram_2D_GpuInstance(WebGl20Backend backend, string? fragmentSource, int capacity)
+            : base(backend, VertexSource,
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "实例化着色器")
         {

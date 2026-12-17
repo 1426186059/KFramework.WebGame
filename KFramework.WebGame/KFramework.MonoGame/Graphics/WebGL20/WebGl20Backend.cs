@@ -32,11 +32,11 @@ namespace KFramework.MonoGame
             Renderer = JSBind_WEBGL20.GetParameterString(JSBind_WEBGL20.RENDERER);
 
             // 默认 2D / 3D 程序从 WebGL_SharedVAOSet 取共享 VAO（每种类型全局只建一份）。
-            _default2D = new WebGL_ShaderProgram_2D_Default();
-            _mesh3D = new WebGL_ShaderProgram_3D();
+            _default2D = new WebGL_ShaderProgram_2D_Default(this);
+            _mesh3D = new WebGL_ShaderProgram_3D(this);
             _defaultEffect = new ShaderEffect(this, _default2D);
-            _defaultGpuInstanceEffect = new ShaderEffect(this, new WebGL_ShaderProgram_2D_GpuInstance(null, GraphicsDevice.MaxBatchSize));
-            _defaultUrpEffect = new ShaderEffect(this, new WebGL_ShaderProgram_2D_Urp(null));
+            _defaultGpuInstanceEffect = new ShaderEffect(this, new WebGL_ShaderProgram_2D_GpuInstance(this, null, GraphicsDevice.MaxBatchSize));
+            _defaultUrpEffect = new ShaderEffect(this, new WebGL_ShaderProgram_2D_Urp(this, null));
 
             // 与 MonoGame 一致：正面 = 逆时针（CCW），供 3D 渲染使用。
             // 注意：本后端的正交投影会翻转 Y，2D 精灵四边形在窗口空间是顺时针绕序，

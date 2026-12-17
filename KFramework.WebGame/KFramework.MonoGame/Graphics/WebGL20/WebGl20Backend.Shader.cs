@@ -56,12 +56,12 @@ namespace KFramework.MonoGame
 
         public IShaderProgram CreateUrpProgram(string? fragmentSource)
         {
-            return new WebGL_ShaderProgram_2D_Urp(fragmentSource);
+            return new WebGL_ShaderProgram_2D_Urp(this, fragmentSource);
         }
 
         public IShaderProgram CreateGpuInstanceProgram(string? fragmentSource, int capacity)
         {
-            return new WebGL_ShaderProgram_2D_GpuInstance(fragmentSource, capacity);
+            return new WebGL_ShaderProgram_2D_GpuInstance(this, fragmentSource, capacity);
         }
 
         /// <summary>

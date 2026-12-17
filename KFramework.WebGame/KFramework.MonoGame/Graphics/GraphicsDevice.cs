@@ -253,7 +253,7 @@ namespace KFramework.MonoGame
             // WebGL 传 GLSL 片元、WebGPU 传完整 WGSL，两边签名语义不同）。
             IShaderProgram program = Backend switch
             {
-                WebGl20Backend => new WebGL_ShaderProgram_2D_Custom(fragmentSource),
+                WebGl20Backend => new WebGL_ShaderProgram_2D_Custom(this, fragmentSource),
                 WebGpuBackend => new WebGPU_ShaderProgram_2D_Custom(this, fragmentSource),
                 _ => throw new NotSupportedException(
                     $"渲染后端「{Backend.Name}」不支持自定义着色器（Canvas2D 没有可编程管线）：请改用 WebGL2 / WebGPU 后端。"),

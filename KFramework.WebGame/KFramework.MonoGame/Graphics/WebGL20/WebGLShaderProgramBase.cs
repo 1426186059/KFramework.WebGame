@@ -10,6 +10,7 @@ namespace KFramework.MonoGame
     /// </summary>
     public abstract partial class WebGLShaderProgramBase : IShaderProgram, IDisposable
     {
+        internal readonly WebGl20Backend Backend;
         protected bool isDisposed;
         public readonly int _jsHandle_program;
         /// <summary>本程序唯一的 uniform 属性表：固定 uniform、材质、Block 合并于此，按 bDirty 决定是否下发。</summary>
@@ -18,8 +19,9 @@ namespace KFramework.MonoGame
         /// <summary>批次全局采样器（来自 BatchParam），Apply 时记住，供纹理绑定与回退使用。</summary>
         protected SamplerState MaterialSampler = SamplerState.Point;
 
-        protected WebGLShaderProgramBase(string vertexSource, string fragmentSource, string label)
+        internal WebGLShaderProgramBase(WebGl20Backend backend, string vertexSource, string fragmentSource, string label)
         {
+            Backend = backend ?? throw new ArgumentNullException(nameof(backend));
             _jsHandle_program = WebGL_ShaderFunc.CreateProgram(vertexSource, fragmentSource, label);
             mUniformProperties = new ShaderProperties();
         }

@@ -58,8 +58,8 @@ namespace KFramework.MonoGame
 
         //这只是个模板类，仅供参考和阅读，不对外公开。
         //外部要用请用 WebGL_ShaderProgram_2D_Custom / _Instanced / _Urp。
-        private WebGL_ShaderProgram_2D_Full()
-            : base(VertexSource, FragmentSource, "完整 2D 着色器")
+        private WebGL_ShaderProgram_2D_Full(WebGl20Backend backend)
+            : base(backend, VertexSource, FragmentSource, "完整 2D 着色器")
         {
             CreateVAOLayout();
         }

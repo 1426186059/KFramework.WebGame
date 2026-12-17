@@ -47,8 +47,8 @@ namespace KFramework.MonoGame
 
         private readonly WebGL_VAO_3D _vao;
 
-        internal WebGL_ShaderProgram_3D()
-            : base(VertexSource, FragmentSource, "3D 着色器")
+        internal WebGL_ShaderProgram_3D(WebGl20Backend backend)
+            : base(backend, VertexSource, FragmentSource, "3D 着色器")
         {
             _vao = WebGL_SharedVAOSet.Get3D();
         }
