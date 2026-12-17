@@ -86,6 +86,7 @@ namespace KFramework.MonoGame
             ApplyAllUniform();
         }
 
+        //设置批处理 通用 贴图采样器
         private void SetBatchSampler(Material material)
         {
             SamplerState sampler = material.BatchParam.Sampler;
