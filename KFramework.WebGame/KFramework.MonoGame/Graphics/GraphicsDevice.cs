@@ -15,27 +15,14 @@ namespace KFramework.MonoGame
         /// <summary>渲染后端（WebGL 2.0 / WebGPU 二选一）。所有平台层调用都经它下发，本类不再直接碰具体图形 API。</summary>
         internal readonly IGraphicsBackend Backend;
 
-        // 初值必须为 null：SetBlendState 用引用相等做短路，若初值就等于目标值，
-        // 首次调用会被跳过，glBlendFunc 永远不下发（表现为画面全黑）。
+        // 设备层只保存「当前期望 / 当前对外可见」的逻辑状态（MonoGame 兼容属性）。
+        // 真正的"已下发到 GPU 的状态"去重缓存放在各后端内部：只有后端知道如何映射与何时真正需要重发
+        // （WebGL 下发 GL 状态；Canvas2D 映射 2D 上下文；WebGPU 把状态烘焙进管线对象）。
         private BlendState _blendState = null!;
         private SamplerState _samplerState = null!;
         private RasterizerState _rasterizerState = null!;
         private DepthStencilState _depthStencilState = null!;
         private ulong _sortingKeySource = 1;
-
-        // 材质级状态去重缓存：ApplyMaterial 按「材质内容 + 变换」短路，相同配置不重复跨 JS 下发。
-        private BlendState _appliedBlend = null!;
-        private SamplerState _appliedSampler = null!;
-        private DepthStencilState _appliedDepth = null!;
-        private RasterizerState _appliedRasterizer = null!;
-        private IShaderProgram _appliedEffect = null!;
-        // 效果自带属性（ShaderEffect.SetFloat / Time / Params 等）也要并进去重键：改了值必须重发。
-        private int _appliedEffectPropertiesVersion = -1;
-        private Matrix4x4 _appliedTransform = Matrix4x4.Identity;
-        private Material _appliedMaterial = null!;
-        // 每次绘制的属性覆盖块（ShaderPropertyBlock）：按「块实例 + 块的属性版本号」判断有没有变。
-        private ShaderPropertyBlock? _appliedPropertyBlock;
-        private int _appliedBlockVersion = -1;
 
 
 

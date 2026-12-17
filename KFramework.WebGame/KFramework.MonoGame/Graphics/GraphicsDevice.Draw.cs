@@ -21,48 +21,13 @@ namespace KFramework.MonoGame
             // 那会把本帧已累积的 sprite / draw / primitive 计数全部抹掉，度量退化成"最后一次 Clear 之后"。
             _metrics._clearCount++;
 
-            // 【必须与后端的新通道同步失效材质去重缓存】
-            // 开新通道（Backend.Clear → BeginPass）时后端会重置 uniform 槽位编号，并把 0 号槽
-            // 回填成单位矩阵、让"当前槽"重新指向它。而上方 ApplyMaterial 是按「材质内容 + 变换」
-            // 去重的：缓存里留着上一帧的值，就会判定"配置和上次一样"而直接跳过 effect.Apply ——
-            // 本批次的 draw 于是仍旧绑在 0 号槽上，也就是【用单位矩阵代替正交投影】。
-            // 精灵坐标被当成 NDC 原样送出，几乎全部落在 [-1,1] 之外被裁掉：
-            // 离屏 RT 变成一块纯背景色的死矩形，画布上也只残留下零星内容。
-            // 这里同步清掉去重标记，保证每个新通道都真正下发一次状态与变换矩阵。
-            //
-            // 【这不是 MonoGame 的做法，MonoGame 里没有也不需要这一步】
-            // MonoGame 的 SpriteBatch 在提交前（End → Setup()，仅 Immediate 模式在 Begin）【全量下发】
-            // 混合 / 深度 / 剔除 / 采样与 _spritePass，且原生 GL / DX 调用便宜，所以不存在
-            // "缓存以为没变、实际状态已经变了"的裂缝，它的 Clear 里自然没有东西要失效。
-            // 本引擎为省 Web/WASM 的跨 JS 调用引入了 ApplyMaterial 去重，又让后端用"槽位"管理 uniform，
-            // 两者叠加才产生这条裂缝 —— 这句是本引擎特有的必要配套。
-            // 将来若砍掉去重缓存（回到每批全量下发），这句与 ApplyMaterial 里那组 _appliedXxx 可一起删除。
-            InvalidateMaterialCache();
-
             Backend.Clear(color);
-        }
-        /// <summary>
-        /// 让下一次 <see cref="ApplyMaterial"/> 必定完整下发（只失效去重标记，不改真状态）。
-        /// 用于"后端侧的状态已被重置、而本类的去重缓存还以为没变"的场合（见 <see cref="Clear"/>）。
-        /// </summary>
-        private void InvalidateMaterialCache()
-        {
-            _appliedBlend = null!;
-            _appliedSampler = null!;
-            _appliedDepth = null!;
-            _appliedRasterizer = null!;
-            _appliedEffect = null!;
-            _appliedEffectPropertiesVersion = -1;
-            _appliedTransform = Matrix4x4.Identity;
-            _appliedMaterial = null!;
-            _appliedPropertyBlock = null;
-            _appliedBlockVersion = -1;
         }
 
         internal void SetBlendState(BlendState state)
         {
-            if (ReferenceEquals(_blendState, state)) return;
             _blendState = state;
+            // 去重由后端做：设备层只记录逻辑状态，避免和后端的已应用状态各存一份。
             Backend.SetBlendState(state);
         }
 
@@ -121,32 +86,20 @@ namespace KFramework.MonoGame
         /// <para>
         /// 供 <see cref="GpuInstanceBatch"/> / <see cref="UrpBatch"/> 在 <c>Begin</c> 里调用一次：
         /// 一个批只有一个材质，这些状态在整批内不变，所以不必每段（甚至每个物体）前重复下发
-        /// —— 它们各自的着色器程序由自己的程序对象管理，不走 <see cref="ApplyMaterial"/>。
+        /// —— 它们各自的着色器程序由自己的程序对象管理，不走上方的 2D 绘制入口。
         /// </para>
         /// </summary>
         internal void ApplyRenderStates(Material material)
         {
             SamplerState sampler = material.BatchParam.Sampler;
 
-            SetBlendState(material.Blend);      // 内部按引用去重：状态没变就不发跨 JS 调用
+            SetBlendState(material.Blend);
             _depthStencilState = material.DepthStencil;
             ApplyDepthStencilState();
             _rasterizerState = material.Rasterizer;
             ApplyRasterizerState();
             _samplerState = sampler;
             Backend.SetSamplerState(sampler);
-
-            // 记下"设备上此刻的渲染状态来自哪个材质"：这几项本就是 ApplyMaterial 去重键的一部分，
-            // 与实际下发值保持一致，后续 ApplyMaterial 才不会误判成"状态没变"而跳过。
-            _appliedBlend = material.Blend;
-            _appliedSampler = sampler;
-            _appliedDepth = material.DepthStencil;
-            _appliedRasterizer = material.Rasterizer;
-
-            // 但这条路的"程序 / uniform / 投影"不由本方法下发（实例化 / URP 的程序各自管理自己的程序与 VAO），
-            // 所以材质身份作废：下一次 ApplyMaterial 必须完整下发（含 UseProgram），
-            // 否则会延续上一个程序绘制 —— 与 Draw2D_GpuInstance / Draw2D_URP 末尾那处作废同一个道理。
-            _appliedMaterial = null!;
         }
 
         /// <summary>
@@ -196,13 +149,6 @@ namespace KFramework.MonoGame
 
             Backend.Draw2D_GpuInstance(program, transform, instances, count, texture);
 
-            // 实例化程序会自己 UseProgram / 绑定自己的 VAO，绕过了 ApplyMaterial 维护的「材质级去重」缓存。
-            // 这里必须把缓存作废，否则紧接着的 SpriteBatch 批次会因为"材质/变换都没变"被去重短路，
-            // 从而不重新 UseProgram —— 于是后续精灵继续用着实例化程序绘制，表现是"实例化之后的文字/精灵全都不显示"。
-            _appliedEffect = null!;
-            _appliedEffectPropertiesVersion = -1;
-            _appliedMaterial = null!;
-
             _metrics._drawCount++;
             _metrics._primitiveCount += count * 2;
             _metrics._spriteCount += count;
@@ -220,13 +166,6 @@ namespace KFramework.MonoGame
             ApplyMaterial_MainTexture(texture);
 
             int drawCalls = Backend.Draw2D_URP(program, transform, draws, count, texture, materialColor, uploadMaterial);
-
-            // 与实例化路径同理：URP 程序自己 UseProgram / 绑自己的 VAO / 改 UBO 绑定，
-            // 绕过了 ApplyMaterial 的「材质级去重」缓存 —— 必须作废，否则紧接着的 SpriteBatch 批次
-            // 会因为"材质/变换都没变"被短路，不重新 UseProgram，画面会整个错掉。
-            _appliedEffect = null!;
-            _appliedEffectPropertiesVersion = -1;
-            _appliedMaterial = null!;
 
             _metrics._drawCount += drawCalls;
             _metrics._primitiveCount += drawCalls * 2;
@@ -250,12 +189,6 @@ namespace KFramework.MonoGame
 
             _metrics._drawCount++;
             _metrics._primitiveCount += indices.Length / 3;
-
-            // 3D 路径绕过了 ApplyMaterial 的「材质级去重」缓存，必须作废，否则紧接着的 SpriteBatch
-            // 会因为"材质/变换都没变"被短路而不重新 UseProgram，导致后续 2D 内容错用 3D 程序绘制。
-            _appliedEffect = null!;
-            _appliedEffectPropertiesVersion = -1;
-            _appliedMaterial = null!;
         }
     }
 }
