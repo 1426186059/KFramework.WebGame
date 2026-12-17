@@ -40,7 +40,7 @@ namespace KFramework.MonoGame
         internal int ViewportHeight { get; private set; }
 
         public string Name => "Canvas2D";
-        private ShaderEffect _defaultEffect = null!;
+        private readonly ShaderEffect _defaultEffect;
 
         /// <summary>
         /// 恒为 false：Canvas2D 的坐标原点在左上、Y 向下，离屏目标（另一块 canvas）与主画布完全同构，
@@ -52,7 +52,7 @@ namespace KFramework.MonoGame
 
         public string Renderer { get; private set; } = string.Empty;
 
-        public Task InitializeAsync()
+        public Canvas2DBackend()
         {
             bool antialias = Game.Current?.EngineInitSetting.Canvas2D.Antialias ?? false;
             if (!JSBind_Canvas2D.Init(antialias))
@@ -63,8 +63,11 @@ namespace KFramework.MonoGame
             MaxTextureSize = JSBind_Canvas2D.GetMaxTextureSize();
             _default2D = new Canvas2DShaderProgram(this);
             _defaultEffect = new ShaderEffect(this, _default2D);
+        }
 
-            // Canvas2D 的初始化是同步的，返回已完成的 Task（与 WebGPU 的异步签名统一）。
+        public Task InitializeAsync()
+        {
+            // 初始化已在构造函数中同步完成（Canvas2D 上下文创建是同步的）。
             return Task.CompletedTask;
         }
 

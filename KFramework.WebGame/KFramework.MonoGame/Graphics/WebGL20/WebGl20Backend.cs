@@ -6,12 +6,12 @@ namespace KFramework.MonoGame
         public string Renderer { get; private set; } = string.Empty;
         public string Name => "WebGL2";
         public bool NeedsOffscreenYFlip => true;
-        private readonly ShaderEffect _defaultEffect = null!;
-        private readonly ShaderEffect _defaultGpuInstanceEffect = null!;
-        private readonly ShaderEffect _defaultUrpEffect = null!;
+        private readonly ShaderEffect _defaultEffect;
+        private readonly ShaderEffect _defaultGpuInstanceEffect;
+        private readonly ShaderEffect _defaultUrpEffect;
         public void EndFrame() { }
 
-        public Task InitializeAsync()
+        public WebGl20Backend()
         {
             var contextSetting = Game.Current?.EngineInitSetting.WebGL ?? new EngineInitSetting.WebGLSetting();
             JSBind_WEBGL20.SetWebGLContext(
@@ -43,8 +43,11 @@ namespace KFramework.MonoGame
             // 若按 CCW 正面 + 背面剔除会把所有精灵判为背面而整批剔除（表现为“啥都不渲染”），
             // 因此 2D 精灵管线默认用 CullNone 关闭剔除（见 SpriteBatch）。
             JSBind_WEBGL20.FrontFace(JSBind_WEBGL20.CCW);
+        }
 
-            // WebGL 初始化是同步的，故返回已完成的 Task（与 WebGPU 的异步初始化统一签名）。
+        public Task InitializeAsync()
+        {
+            // 初始化已在构造函数中同步完成（WebGL 上下文创建是同步的）。
             return Task.CompletedTask;
         }
 
