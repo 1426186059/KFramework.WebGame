@@ -101,13 +101,15 @@ namespace Client.MirGraphics
 
         private static KFramework.MonoGame.Material BuildMaterial(KFramework.MonoGame.BlendState blend, KFramework.MonoGame.SamplerState sampler)
         {
-            return new KFramework.MonoGame.Material
+            var material = new KFramework.MonoGame.Material
             {
                 Blend = blend,
-                Sampler = sampler,
                 DepthStencil = KFramework.MonoGame.DepthStencilState.None,
                 Rasterizer = KFramework.MonoGame.RasterizerState.CullNone,
             };
+            material.BatchParam.sortMode = KFramework.MonoGame.SpriteSortMode.Deferred;
+            material.BatchParam.Sampler = sampler;
+            return material;
         }
 
         /// <summary>全局材质：固定最近邻 Point，保证文字/精灵锐利（线性采样会让字形发糊）。</summary>
@@ -124,7 +126,7 @@ namespace Client.MirGraphics
         /// <summary>UI 放大图专用材质；UISampler 变更时自动重建。</summary>
         private static KFramework.MonoGame.Material GetUIMaterial(KFramework.MonoGame.BlendState blend)
         {
-            if (!_uiMaterials.TryGetValue(blend, out var mat) || !ReferenceEquals(mat.Sampler, UISampler))
+            if (!_uiMaterials.TryGetValue(blend, out var mat) || !ReferenceEquals(mat.BatchParam.Sampler, UISampler))
             {
                 mat = BuildMaterial(blend, UISampler);
                 _uiMaterials[blend] = mat;
@@ -135,7 +137,7 @@ namespace Client.MirGraphics
         /// <summary>地图瓦片专用材质；MapSampler 变更时自动重建，与全局 Point 材质隔离。</summary>
         private static KFramework.MonoGame.Material GetMapMaterial(KFramework.MonoGame.BlendState blend)
         {
-            if (!_mapMaterials.TryGetValue(blend, out var mat) || !ReferenceEquals(mat.Sampler, MapSampler))
+            if (!_mapMaterials.TryGetValue(blend, out var mat) || !ReferenceEquals(mat.BatchParam.Sampler, MapSampler))
             {
                 mat = BuildMaterial(blend, MapSampler);
                 _mapMaterials[blend] = mat;
@@ -263,11 +265,11 @@ void main()
                 m = new KFramework.MonoGame.Material
                 {
                     Blend = baseMaterial.Blend,
-                    Sampler = baseMaterial.Sampler,
                     DepthStencil = baseMaterial.DepthStencil,
                     Rasterizer = baseMaterial.Rasterizer,
                     Effect = effect,
                 };
+                m.BatchParam.CopyFrom(baseMaterial.BatchParam);
                 _effectMaterials[key] = m;
             }
             return m;
@@ -284,7 +286,9 @@ void main()
             }
 
             Batch.AutoEndBatch();   // 安全收掉旧批（未开批则为 no-op，= 原版 Sprite.Flush 的"提交不收批"语义）
-            Batch.Begin(material, KFramework.MonoGame.SpriteSortMode.Deferred, transform);
+            material.BatchParam.sortMode = KFramework.MonoGame.SpriteSortMode.Deferred;
+            material.BatchParam.WorldToCameraMatrix = transform;
+            Batch.Begin(material);
             _batchMaterial = material;
             _batchTransform = transform;
             if (material.Effect != null) _appliedEffectVersion = _effectVersion;
@@ -400,7 +404,9 @@ void main()
             if (!sameMaterial)
             {
                 Batch.AutoEndBatch();
-                Batch.Begin(material, KFramework.MonoGame.SpriteSortMode.Deferred, RenderTransform);
+                material.BatchParam.sortMode = KFramework.MonoGame.SpriteSortMode.Deferred;
+                material.BatchParam.WorldToCameraMatrix = RenderTransform;
+                Batch.Begin(material);
                 _batchMaterial = material;
                 _batchTransform = RenderTransform;
                 if (material.Effect != null) _appliedEffectVersion = _effectVersion;
