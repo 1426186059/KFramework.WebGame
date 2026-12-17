@@ -44,7 +44,6 @@ namespace KFramework.MonoGameExtend
         public uint CullingMask = ~0u;
 
         private Material? _defaultMaterial;
-        private readonly BatchParam _renderParam = new BatchParam();
 
         // 当前实际屏幕尺寸
         public Vector2 ScreenResolution { get; private set; }

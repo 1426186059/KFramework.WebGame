@@ -57,7 +57,6 @@ namespace KFramework.MonoGameExtend
         // 自动合批：普通控件沿用当前批材质；显式 BatchMaterial 的节点（如 KScrollView 的 scissor 材质）会切到独立批，画完子树再恢复。
         private Material _defaultMaterial;
         private Material _currentMat;
-        private readonly BatchParam _batchParam = new BatchParam { Sampler = SamplerState.PointClamp };
         private bool _began;
         private bool _scissorActive;
 
@@ -147,10 +146,9 @@ namespace KFramework.MonoGameExtend
                     Rasterizer = RasterizerState.CullNone,
                 };
             }
-            _defaultMaterial.BatchParam = _batchParam;
-            _batchParam.sortMode = SpriteSortMode.Deferred;
-            _batchParam.WorldToCameraMatrix = Matrix4x4.Identity;
-            _batchParam.CameraToClipSpaceMatrix = null;
+            _defaultMaterial.BatchParam.sortMode = SpriteSortMode.Deferred;
+            _defaultMaterial.BatchParam.WorldToCameraMatrix = Matrix4x4.Identity;
+            _defaultMaterial.BatchParam.CameraToClipSpaceMatrix = null;
             batch.Begin(_defaultMaterial);
             _currentMat = _defaultMaterial;
             _began = true;
@@ -208,10 +206,9 @@ namespace KFramework.MonoGameExtend
             var batch = KSceneMgr.SpriteBatch;
             batch.AutoEndBatch(); // 提交当前段（切批：紧接 Begin 新材质即可）
             if (_scissorActive) { Mask.ClearScissor(KSceneMgr.Game.GraphicsDevice); _scissorActive = false; }
-            mat.BatchParam = _batchParam;
-            _batchParam.sortMode = SpriteSortMode.Deferred;
-            _batchParam.WorldToCameraMatrix = Matrix4x4.Identity;
-            _batchParam.CameraToClipSpaceMatrix = null;
+            mat.BatchParam.sortMode = SpriteSortMode.Deferred;
+            mat.BatchParam.WorldToCameraMatrix = Matrix4x4.Identity;
+            mat.BatchParam.CameraToClipSpaceMatrix = null;
             batch.Begin(mat);
             _currentMat = mat;
             _began = true;

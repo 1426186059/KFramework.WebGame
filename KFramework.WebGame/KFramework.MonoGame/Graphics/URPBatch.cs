@@ -126,7 +126,6 @@ namespace KFramework.MonoGame
         {
             if (_begun) throw new InvalidOperationException("上一次 Begin 还没有对应的 End。");
             ArgumentNullException.ThrowIfNull(material);
-            material.BatchParam ??= new BatchParam();
             BatchParam param = material.BatchParam;
 
             _material.Reset();

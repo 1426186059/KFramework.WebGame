@@ -19,10 +19,9 @@ namespace KFramework.MonoGameExtend
 
             var batch = KSceneMgr.SpriteBatch;
             Material mat = Material ?? (_defaultMaterial ??= new Material());
-            mat.BatchParam = _renderParam;
-            _renderParam.sortMode = SortMode;
-            _renderParam.WorldToCameraMatrix = World_To_Camera_Projection_Matrix;
-            _renderParam.CameraToClipSpaceMatrix = null;
+            mat.BatchParam.sortMode = SortMode;
+            mat.BatchParam.WorldToCameraMatrix = World_To_Camera_Projection_Matrix;
+            mat.BatchParam.CameraToClipSpaceMatrix = null;
             batch.Begin(mat);
 
             PreDraw?.Invoke(batch);
@@ -81,10 +80,9 @@ namespace KFramework.MonoGameExtend
             if (PreDraw != null)
             {
                 Material preDrawMat = Material ?? (_defaultMaterial ??= new Material());
-                preDrawMat.BatchParam = _renderParam;
-                _renderParam.sortMode = SortMode;
-                _renderParam.WorldToCameraMatrix = view;
-                _renderParam.CameraToClipSpaceMatrix = null;
+                preDrawMat.BatchParam.sortMode = SortMode;
+                preDrawMat.BatchParam.WorldToCameraMatrix = view;
+                preDrawMat.BatchParam.CameraToClipSpaceMatrix = null;
                 batch.Begin(preDrawMat);
                 PreDraw(batch);
                 batch.End();
@@ -100,10 +98,9 @@ namespace KFramework.MonoGameExtend
                 if (!opened || !ReferenceEquals(mat, currentMat))
                 {
                     if (opened) batch.End();
-                    mat.BatchParam = _renderParam;
-                    _renderParam.sortMode = SortMode;
-                    _renderParam.WorldToCameraMatrix = view;
-                    _renderParam.CameraToClipSpaceMatrix = null;
+                    mat.BatchParam.sortMode = SortMode;
+                    mat.BatchParam.WorldToCameraMatrix = view;
+                    mat.BatchParam.CameraToClipSpaceMatrix = null;
                     batch.Begin(mat);
                     currentMat = mat;
                     opened = true;

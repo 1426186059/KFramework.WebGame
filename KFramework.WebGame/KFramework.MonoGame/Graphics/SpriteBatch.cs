@@ -81,7 +81,6 @@ namespace KFramework.MonoGame
             }
 
             ArgumentNullException.ThrowIfNull(material);
-            material.BatchParam ??= BatchParam.Default;
             BatchParam param = material.BatchParam;
 
             material.Effect ??= ShaderEffect.Default;
