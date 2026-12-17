@@ -1,5 +1,3 @@
-using System.Numerics;
-
 namespace KFramework.MonoGame
 {
     /// <summary>
@@ -14,17 +12,15 @@ namespace KFramework.MonoGame
     {
         protected bool isDisposed;
         public readonly int _jsHandle_program;
-        internal readonly WebGl20Backend.ShaderUniformApplier UniformApplier;
         /// <summary>本程序唯一的 uniform 属性表：固定 uniform、材质、Block 合并于此，按 bDirty 决定是否下发。</summary>
         internal readonly ShaderProperties mUniformProperties;
 
-        /// <summary>批次全局采样器（来自 BatchParam），Apply 时记住，供 ApplyMainTexture 回退。</summary>
+        /// <summary>批次全局采样器（来自 BatchParam），Apply 时记住，供纹理绑定与回退使用。</summary>
         protected SamplerState MaterialSampler = SamplerState.Point;
 
         protected WebGLShaderProgramBase(string vertexSource, string fragmentSource, string label)
         {
             _jsHandle_program = WebGL_ShaderFunc.CreateProgram(vertexSource, fragmentSource, label);
-            UniformApplier = new WebGl20Backend.ShaderUniformApplier(_jsHandle_program);
             mUniformProperties = new ShaderProperties();
         }
         

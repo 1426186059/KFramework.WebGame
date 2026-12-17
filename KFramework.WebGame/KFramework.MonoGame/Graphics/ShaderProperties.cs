@@ -7,6 +7,9 @@ namespace KFramework.MonoGame
         /// <summary>主贴图属性名（照 Unity shader 的 _MainTex）：所有 shader 的主贴图 sampler 统一用这个名字。</summary>
         public const string DefaultMainTextureName = "_MainTex";
 
+        /// <summary>主 MVP 矩阵 uniform 名：所有 WebGL shader 的主矩阵统一用这个名字。</summary>
+        public const string DefaultMainMVPMatrixName = "uProjection";
+
         /// <summary>属性表（按需分配：没调过 SetXXX 就不会有字典）。</summary>
         private readonly Dictionary<string, ShaderProperty> _properties = new();
 
@@ -190,7 +193,7 @@ namespace KFramework.MonoGame
             }
         }
 
-        /// <summary>把全部属性置脏：切换程序时强制全量重灌。</summary>
+        /// <summary>把全部属性置脏：切换程序或采样器变化时强制全量重灌。</summary>
         internal void MarkAllDirty()
         {
             foreach (ShaderProperty property in _properties.Values)

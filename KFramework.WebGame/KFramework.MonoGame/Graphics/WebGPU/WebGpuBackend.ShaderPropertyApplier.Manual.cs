@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// WebGPU 后端 —— 手动固定布局的材质属性应用器（照 WebGL2 的 <see cref="WebGl20Backend.ShaderUniformApplier"/> 移植）。
+    /// WebGPU 后端 —— 手动固定布局的材质属性应用器（照 WebGL2 的 <see cref="WebGLShaderProgramBase"/> 移植）。
     /// <para>
     /// 只服务默认 2D / 3D 程序：它们共用前导里的 <c>FrameUniform</c> 固定结构，
     /// 因此这里把「属性名 → 偏移」固化在后端布局里。自定义 WGSL 走反射布局，见

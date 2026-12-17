@@ -84,7 +84,7 @@ void main()
         {
             if (count <= 0) return;
 
-            ApplyUniformMatrix("uProjection", transform);
+            ApplyMainMVPMatrix(transform);
             ApplyMainTexture(texture);
 
             // UV 矩形与逐实例矩阵都不走 uniform：它们随实例数据一起进缓冲（GpuInstance.UvRect / ObjectToWorld），

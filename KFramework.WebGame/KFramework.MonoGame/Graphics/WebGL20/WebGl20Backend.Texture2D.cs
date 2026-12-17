@@ -9,7 +9,7 @@ namespace KFramework.MonoGame
         {
             // WebGL2 的采样参数写在纹理对象上（无独立 sampler 对象），没有"全局采样器状态"可设：
             // 纹理创建时（CreateTexture）已按逐贴图 Sampler 初始化，shader 绑定主/材质贴图时
-            // （ShaderUniformApplier.BindTexture）会按 SpriteBatch.Begin 的全局采样器覆盖。
+            // （WebGLShaderProgramBase.BindTexture）会按 material.BatchParam.Sampler 覆盖。
         }
 
         internal static int ToGLFilter(TextureFilter filter)

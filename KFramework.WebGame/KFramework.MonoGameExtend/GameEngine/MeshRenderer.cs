@@ -62,7 +62,7 @@ namespace KFramework.MonoGameExtend
         {
             if (Mesh == null || Mesh.Vertices == null || Mesh.Indices == null) return;
 
-            // 行向量约定（与着色器 gl_Position = uMVP * aPosition 一致）：
+            // 行向量约定（与着色器 gl_Position = uProjection * aPosition 一致）：
             // 模型变换必须「先缩放 → 再绕自身中心（模型原点）旋转 → 最后平移到世界位置」。
             // 行向量下 t*r*s 会变成「先平移再绕世界原点旋转」的公转效果，所以这里显式按此顺序做，
             // 彻底绕开矩阵乘法顺序歧义（也避开 Transform/XFormDir 当前的列向量实现）。

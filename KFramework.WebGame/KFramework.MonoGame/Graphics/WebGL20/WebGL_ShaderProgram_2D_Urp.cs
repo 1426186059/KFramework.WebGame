@@ -177,7 +177,7 @@ void main()
             if (count <= 0) return 0;
 
             // 逐帧数据：一段只设一次（不是逐物体）。
-            ApplyUniformMatrix("uProjection", projection);
+            ApplyMainMVPMatrix(projection);
             ApplyMainTexture(texture);
 
             // 逐材质常量：调用方标记变化且 Shader 侧确认值也变了才上传（SRP Batcher 的常驻常量缓冲）。

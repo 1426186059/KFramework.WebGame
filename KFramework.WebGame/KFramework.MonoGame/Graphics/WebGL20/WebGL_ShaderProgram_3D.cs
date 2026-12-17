@@ -19,14 +19,14 @@ namespace KFramework.MonoGame
             layout(location = 1) in vec4 aColor;
             layout(location = 2) in vec2 aTexCoord;
 
-            uniform mat4 uMVP;
+            uniform mat4 uProjection;
 
             out vec2 vTexCoord;
             out vec4 vColor;
 
             void main()
             {
-                gl_Position = uMVP * aPosition;
+                gl_Position = uProjection * aPosition;
                 vTexCoord = aTexCoord;
                 vColor = aColor;
             }
@@ -66,7 +66,7 @@ namespace KFramework.MonoGame
             if (indices.Length > _vao.MaxIndexCount)
                 throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {_vao.MaxIndexCount} 个）。");
 
-            ApplyUniformMatrix("uMVP", mvp);
+            ApplyMainMVPMatrix(mvp);
             ApplyMainTexture(texture);
 
             _vao.DrawMesh(vertices, indices);

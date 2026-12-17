@@ -146,7 +146,7 @@ namespace KFramework.MonoGame
 
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
 
-            ApplyUniformMatrix("uProjection", projection);
+            ApplyMainMVPMatrix(projection);
             ApplyMainTexture(texture);
 
             JSBind_WEBGL20.BindVertexArray(_jsHandle_vertexArray);
