@@ -178,7 +178,7 @@ namespace KFramework.Test.WebGL20.Tests
 
             long t0 = Stopwatch.GetTimestamp();
 
-            _instances!.Begin(_material, new BatchParam());
+            _instances!.Begin(_material);
             for (int i = 0; i < count; i++)
             {
                 int c = i % cols;

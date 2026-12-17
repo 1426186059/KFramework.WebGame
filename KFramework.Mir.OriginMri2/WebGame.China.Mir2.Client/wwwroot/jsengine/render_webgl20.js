@@ -7,6 +7,7 @@
 import { getCanvas } from './html_canvas.js';
 import { ByteCache } from './custom_data_byte_cache.js';
 import { webglShaderHandles, webglProgramHandles, webglLocationHandles, webglBufferHandles, webglVaoHandles, webglFramebufferHandles, webglRenderbufferHandles, webglTextureHandles, } from './js_handle.js';
+import { error } from './cusotm_func.js';
 // ============ 模块级字段（本模块持有的全部可变状态，集中放在文件开头便于一眼看全）============
 let canvas = null;
 let gl = null;
@@ -43,16 +44,14 @@ function gpu() {
         throw new Error('[gl] WebGL2 上下文尚未初始化');
     return gl;
 }
-/** 设置是否启用 MSAA（必须在 initContext 之前调用，上下文建好后改无效）。 */
-export function setAntialias(enabled) {
-    contextAttributes.antialias = !!enabled;
-}
 /**
- * 设置画布上下文属性（alpha / premultipliedAlpha / preserveDrawingBuffer / depth / stencil /
- * powerPreference / desynchronized）。必须在 initContext 之前调用 —— getContext 之后这些属性不可改。
- * 对应 C# WebGLContextSetting，由 WebGl20Backend.InitializeAsync 下发；默认参数即引擎历史写死值。
+ * 一次性设置 WebGL2 上下文属性（antialias / alpha / premultipliedAlpha / preserveDrawingBuffer /
+ * depth / stencil / powerPreference / desynchronized）。
+ * 必须在 initContext 之前调用 —— getContext 之后这些属性不可改。
+ * 对应 C# EngineInitSetting.WebGLSetting，由 WebGl20Backend.InitializeAsync 下发。
  */
-export function setCanvasContext(alpha, premultipliedAlpha, preserveDrawingBuffer, depth, stencil, powerPreference, desynchronized) {
+export function setWebGLContext(antialias, alpha, premultipliedAlpha, preserveDrawingBuffer, depth, stencil, powerPreference, desynchronized) {
+    contextAttributes.antialias = !!antialias;
     contextAttributes.alpha = !!alpha;
     contextAttributes.premultipliedAlpha = !!premultipliedAlpha;
     contextAttributes.preserveDrawingBuffer = !!preserveDrawingBuffer;
@@ -69,13 +68,13 @@ export function getAntialias() {
 export function initContext() {
     const element = getCanvas();
     if (!element) {
-        console.error('[gl] 无法创建或找到画布元素');
+        error('[gl] 无法创建或找到画布元素');
         return false;
     }
     canvas = element;
     gl = canvas.getContext('webgl2', contextAttributes);
     if (!gl) {
-        console.error('[gl] 当前浏览器不支持 WebGL 2.0');
+        error('[gl] 当前浏览器不支持 WebGL 2.0');
         return false;
     }
     // 上下文丢失 / 恢复日志：丢失时 preventDefault 以便浏览器能派发 restored 事件（本框架不自动重建资源，
@@ -83,7 +82,7 @@ export function initContext() {
     const c = canvas; // 闭包捕获非 null 引用，避开 TS 对“可能为 null”的窄化报错
     c.addEventListener('webglcontextlost', (e) => {
         e.preventDefault();
-        console.error('[gl] WebGL 上下文已丢失，渲染将暂停（刷新页面可恢复）。');
+        error('[gl] WebGL 上下文已丢失，渲染将暂停（刷新页面可恢复）。');
     });
     c.addEventListener('webglcontextrestored', () => {
         console.log('[gl] WebGL 上下文已恢复。');
@@ -237,8 +236,8 @@ export function uniform4f(location, x, y, z, w) {
     if (loc)
         gpu().uniform4f(loc, x, y, z, w);
 }
-// 矩阵固定为 16 个 float（64 字节）：直接把 MemoryView 拷进复用的缓冲再还原成 Float32Array，
-// 省掉一次中间分配 + 一次 set 拷贝（缓冲见文件开头）。
+// 矩阵固定为 16 个 float（64 字节）：C# 侧直接传 Matrix4x4 自身的字节视图，
+// 这里必须当场拷进复用缓冲再还原成 Float32Array —— MemoryView 只在本次 JSImport 调用期间有效。
 export function uniformMatrix4fv(location, transpose, value) {
     // C# 侧以 16 个 float 的小端字节流传入，这里还原成 Float32Array。
     let matrix;
@@ -252,8 +251,8 @@ export function uniformMatrix4fv(location, transpose, value) {
             return;
         if (n === 64) {
             // 唯一实际会用到的尺寸：复用 Float32Array 视图，不必每次 new。
-            // 【必须连 byteOffset 一起比对】C# 侧传进来的是托管数组（WebGL_ShaderProgram_2D_Default._matrixBuffer = new byte[64]），
-            // 只在本次 JSImport 调用期间被固定，GC 一搬动它，下次的指针就变了；
+            // 【必须连 byteOffset 一起比对】传入的 MemoryView 可能指向托管数组，也可能指向栈上结构体；
+            // 两者都只在本次 JSImport 调用期间被固定，GC 一搬动，下次的指针就变了。
             // 只比 .buffer 会让视图一直盯着【第一次的地址】，之后每次上传读的都是那块已经被释放/挪走的内存
             // —— 表现是投影矩阵逐渐变成垃圾（≈全 0），顶点全退化，整屏只剩清屏色（Release 下尤其明显，
             // 因为 GC 行为与 Debug 不同，且各 app 的分配节奏不同）。

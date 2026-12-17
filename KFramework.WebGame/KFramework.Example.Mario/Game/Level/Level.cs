@@ -505,7 +505,8 @@ namespace KFramework.Example.Mario
             // 若切到 Texture 会退化为"只按纹理分组"，导致敌人/道具/粒子被地形遮挡。
             // 待给各类对象设置 layerDepth（或改为按类别分组 Begin/End）后再切换，见说明。
             s_levelBatchParam.WorldToCameraMatrix = viewMatrix;
-            mSpriteBatch.Begin(s_levelMaterial, s_levelBatchParam);
+            s_levelMaterial.BatchParam = s_levelBatchParam;
+            mSpriteBatch.Begin(s_levelMaterial);
 
             DrawLevel();
             mSpriteBatch.End();

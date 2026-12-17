@@ -147,10 +147,11 @@ namespace KFramework.MonoGameExtend
                     Rasterizer = RasterizerState.CullNone,
                 };
             }
+            _defaultMaterial.BatchParam = _batchParam;
             _batchParam.sortMode = SpriteSortMode.Deferred;
             _batchParam.WorldToCameraMatrix = Matrix4x4.Identity;
             _batchParam.CameraToClipSpaceMatrix = null;
-            batch.Begin(_defaultMaterial, _batchParam);
+            batch.Begin(_defaultMaterial);
             _currentMat = _defaultMaterial;
             _began = true;
             _scissorActive = false;
@@ -207,10 +208,11 @@ namespace KFramework.MonoGameExtend
             var batch = KSceneMgr.SpriteBatch;
             batch.AutoEndBatch(); // 提交当前段（切批：紧接 Begin 新材质即可）
             if (_scissorActive) { Mask.ClearScissor(KSceneMgr.Game.GraphicsDevice); _scissorActive = false; }
+            mat.BatchParam = _batchParam;
             _batchParam.sortMode = SpriteSortMode.Deferred;
             _batchParam.WorldToCameraMatrix = Matrix4x4.Identity;
             _batchParam.CameraToClipSpaceMatrix = null;
-            batch.Begin(mat, _batchParam);
+            batch.Begin(mat);
             _currentMat = mat;
             _began = true;
             _scissorActive = mat?.Rasterizer?.ScissorTestEnable == true;

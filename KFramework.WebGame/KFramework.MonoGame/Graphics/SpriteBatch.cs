@@ -42,17 +42,14 @@ namespace KFramework.MonoGame
 
         public GraphicsDevice GraphicsDevice => _device;
 
-        //这是本引擎的主力API，允许直接传入材质（Material）对象。
+        //这是本引擎的主力 API：排序 / 相机矩阵 / 投影 / 采样器都在 Material.BatchParam 里。
         //本 API 只做 CPU 合批（逐顶点路径）；GPU 实例化请用 GpuInstanceBatch（另一条独立的路）。
-        //mParam 打包排序模式、世界 → 相机矩阵（WorldToCameraMatrix）、相机 → 裁剪空间矩阵（CameraToClipSpaceMatrix）与全局采样器（Sampler）：
-        //WorldToCameraMatrix 为 null 时用单位矩阵；CameraToClipSpaceMatrix 为 null 时用默认正交屏幕投影；
-        //Sampler 为 null 不可用（BatchParam.Sampler 默认 SamplerState.Point），逐贴图 ImportSetting.Sampler 仍优先。
-        public void Begin(Material material, BatchParam mParam)
+        public void Begin(Material material)
         {
-            BeginInternal(material, mParam.sortMode, mParam.WorldToCameraMatrix, mParam.CameraToClipSpaceMatrix, mParam.Sampler);
+            BeginInternal(material);
         }
 
-        //这是老API，后续不再推荐使用，建议改用上面的 Begin(Material, BatchParam) 版本。
+        //这是老 API，后续不再推荐使用，建议改用 Begin(Material)（批参数在 Material.BatchParam 里）。
         //这个API 是对齐 MonoGame,不再增加新字段和删除字段。不要修改任何参数签名，避免破坏兼容性。 
         //WorldToCameraMatrix：同上面的主力 API —— 就是 Camera（相机）矩阵（世界 → 屏幕），null = 单位矩阵。
         public void Begin(SpriteSortMode sortMode = SpriteSortMode.Deferred,
@@ -63,7 +60,7 @@ namespace KFramework.MonoGame
                           ShaderEffect? effect = null,
                           Matrix4x4? WorldToCameraMatrix = null)
         {
-            // 复用材质/参数快照，避免每次 Begin 都 new；采样器已归 BatchParam，不再属于 Material。
+            // 复用材质/参数快照，避免每次 Begin 都 new；采样器在 Material.BatchParam 里。
             _cache_Mat.Reset();
             _cache_Mat.Effect = effect;
             _cache_Mat.Blend = blendState ?? BlendState.DefaultBlend;
@@ -74,25 +71,28 @@ namespace KFramework.MonoGame
             _cache_Param.WorldToCameraMatrix = WorldToCameraMatrix;
             _cache_Param.CameraToClipSpaceMatrix = null;
             _cache_Param.Sampler = samplerState ?? SamplerState.Point;
-            Begin(_cache_Mat, _cache_Param);
+            _cache_Mat.BatchParam = _cache_Param;
+            Begin(_cache_Mat);
         }
 
-        private void BeginInternal(Material material, SpriteSortMode sortMode, Matrix4x4? WorldToCameraMatrix,
-                                   Matrix4x4? CameraToClipSpaceMatrix, SamplerState sampler)
+        private void BeginInternal(Material material)
         {
             if (_beginCalled)
             {
                 throw new InvalidOperationException("上一次 Begin 还没有对应的 End。");
             }
 
+            ArgumentNullException.ThrowIfNull(material);
+            material.BatchParam ??= new BatchParam();
+            BatchParam param = material.BatchParam;
+
             material.Effect ??= ShaderEffect.Default;
             _material = material;
-            _sampler = sampler;
+            _sampler = param.Sampler;
 
-            _sortMode = sortMode;
-   
-            _cameraMatrix = WorldToCameraMatrix ?? Matrix4x4.Identity;
-            _projection = CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
+            _sortMode = param.sortMode;
+            _cameraMatrix = param.WorldToCameraMatrix ?? Matrix4x4.Identity;
+            _projection = param.CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
             _cameraProjectionMatrix = _cameraMatrix * _projection;
 
             _beginCalled = true;

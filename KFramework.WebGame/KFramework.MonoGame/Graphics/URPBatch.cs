@@ -47,7 +47,8 @@ namespace KFramework.MonoGame
     /// <code>
     /// using var urp = new UrpBatch(Device);
     /// urp.MaterialColor = new Vector4(1f, 0.9f, 0.8f, 1f);   // 材质常量：一段只传一次
-    /// urp.Begin(material, new BatchParam());                // 材质 + 排序 / 相机矩阵 / 采样器批参数
+    /// material.BatchParam.sortMode = SpriteSortMode.Deferred; // 批参数现在是材质的一部分
+    /// urp.Begin(material);
     /// for (int i = 0; i &lt; 512; i++)
     ///     urp.Draw(atlas, targetRect, sourceRect, tint, rotation, origin, scale, SpriteEffects.None, layerDepth);
     /// int drawCalls = urp.End();                            // = 512（不降 DrawCall），材质上传仍只有 1 次
@@ -118,37 +119,35 @@ namespace KFramework.MonoGame
         public int ObjectCount => _entries.Count;
 
         /// <summary>
-        /// 开一批（与 <see cref="SpriteBatch.Begin(Material, BatchParam)"/> 对应）：
-        /// 材质、渲染顺序、相机矩阵与采样器都在这里给。
+        /// 开一批：材质、排序、相机矩阵与采样器都从 <paramref name="material"/> 取
+        /// （批参数在 <see cref="Material.BatchParam"/> 里）。
         /// </summary>
-        /// <param name="material">材质（混合 / 深度 / 剔除状态 + <see cref="Material.Effect"/> 自定义着色器）；
-        /// 逐材质常量请用 <see cref="MaterialColor"/>（它进 <c>UnityPerMaterial</c> 常量块）。采样器已移到 <see cref="BatchParam.Sampler"/>。</param>
-        /// <param name="mParam">批参数：排序模式、相机矩阵、投影矩阵与全局采样器。</param>
-        public void Begin(Material material, BatchParam mParam)
+        public void Begin(Material material)
         {
             if (_begun) throw new InvalidOperationException("上一次 Begin 还没有对应的 End。");
+            ArgumentNullException.ThrowIfNull(material);
+            material.BatchParam ??= new BatchParam();
+            BatchParam param = material.BatchParam;
 
             _material.Reset();
-            if (material is not null)
-            {
-                _material.Effect = material.Effect;
-                _material.Blend = material.Blend;
-                _material.DepthStencil = material.DepthStencil;
-                _material.Rasterizer = material.Rasterizer;
-            }
+            _material.Effect = material.Effect;
+            _material.Blend = material.Blend;
+            _material.DepthStencil = material.DepthStencil;
+            _material.Rasterizer = material.Rasterizer;
+            _material.BatchParam.CopyFrom(param);
 
-            _impl = ResolveProgram(material?.Effect?.FragmentSource);
+            _impl = ResolveProgram(material.Effect?.FragmentSource);
             if (_impl is null)
             {
                 throw new NotSupportedException(
                     $"后端「{_device.Backend.Name}」尚未接入 SRP-Batcher 式的 UBO 绘制。");
             }
 
-            _sortMode = mParam.sortMode;
-            _transform = mParam.WorldToCameraMatrix ?? Matrix4x4.Identity;
-            _projection = mParam.CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
+            _sortMode = param.sortMode;
+            _transform = param.WorldToCameraMatrix ?? Matrix4x4.Identity;
+            _projection = param.CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
             _transformProjection = _transform * _projection;
-            _device.ApplyRenderStates(_material, mParam.Sampler);
+            _device.ApplyRenderStates(_material, param.Sampler);
             _entries.Clear();
             _begun = true;
         }

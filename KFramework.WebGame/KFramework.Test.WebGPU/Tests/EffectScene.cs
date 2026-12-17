@@ -216,7 +216,7 @@ namespace KFramework.Test.WebGPU.Tests
             {
                 entry.Effect.Time = t;
                 entry.Effect.Params = entry.BaseParams;
-                batch.Begin(entry.Material, new BatchParam());
+                batch.Begin(entry.Material);
                 batch.Draw(_tex, rect, null, Color.White);
                 batch.End();
             }

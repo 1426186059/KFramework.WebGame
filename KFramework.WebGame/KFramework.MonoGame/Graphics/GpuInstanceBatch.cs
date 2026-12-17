@@ -47,27 +47,31 @@ namespace KFramework.MonoGame
         public int Capacity => _impl is null ? 0 : _device.Backend.GetProgramCapacity(_impl);
         public int InstanceCount => _entries.Count;
         
-        public void Begin(Material material, BatchParam mParam)
+        public void Begin(Material material)
         {
             if (_begun)
             {
                 throw new InvalidOperationException("上一次 Begin 还没有对应的 End。");
             }
 
+            ArgumentNullException.ThrowIfNull(material);
+            material.BatchParam ??= new BatchParam();
+            BatchParam param = material.BatchParam;
+
             _material = material;
-            _impl = ResolveProgram(material?.Effect?.FragmentSource);
+            _impl = ResolveProgram(material.Effect?.FragmentSource);
             if (_impl is null)
             {
                 throw new NotSupportedException($"后端「{_device.Backend.Name}」尚未接入 GPU 实例化。");
             }
 
-            _sortMode = mParam.sortMode;
-            _transform = mParam.WorldToCameraMatrix ?? Matrix4x4.Identity;
+            _sortMode = param.sortMode;
+            _transform = param.WorldToCameraMatrix ?? Matrix4x4.Identity;
             // CameraToClipSpaceMatrix：自定义投影矩阵（如透视），null = 默认正交屏幕投影（CreateSpriteProjection）
-            _projection = mParam.CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
+            _projection = param.CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
             _transformProjection = _transform * _projection;
 
-            _device.ApplyRenderStates(_material, mParam.Sampler);
+            _device.ApplyRenderStates(_material, param.Sampler);
             _entries.Clear();
 
             _begun = true;

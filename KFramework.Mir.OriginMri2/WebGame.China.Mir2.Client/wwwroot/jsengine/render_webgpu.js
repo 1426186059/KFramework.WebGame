@@ -39,10 +39,25 @@ let passIsCanvas = false;
 // 纹理 1024² RGBA 就是 4MB。
 const _cacheBuffer = new ByteCache(64 * 1024, 1024 * 1024); // queue.writeBuffer：每帧高频
 const _cacheTexels = new ByteCache(2048, 32 * 1024 * 1024); // queue.writeTexture：块大但低频
+// ---- 布局缓存与绑定组条目（照 Bevy：WGSL 反射在引擎侧完成，这里只按 C# 下发的布局描述创建 WebGPU 对象）----
+// C# WebGpuBackend/WgslReflector 解析 WGSL @group/@binding，管线描述里的 bindGroupLayouts 是现成的布局条目。
+const bindGroupLayoutCache = new Map();
+const pipelineLayoutCache = new Map();
+// 管线句柄 → 该管线各 group 的布局条目（按 group 下标）；创建绑定组时据此决定要填哪些资源。
+const pipelineBindings = new Map();
 // ---- 当前帧状态（命令编码器 / 渲染通道）----
 let encoder = null;
 let pass = null;
 let curPipeline = null;
+// 单个通道内的绑定状态缓存：句柄单调递增不会复用，所以按 id 比较即可。
+// beginFrame 开新通道时全部重置（WebGPU 的通道状态不跨 pass 继承）。
+let curPipelineId = -1;
+let curVertexSlot = -1;
+let curVertexBufferId = -1;
+let curIndexBufferId = -1;
+let curIndexFormat = '';
+let curBindGroupIndex = -1;
+let curBindGroupId = -1;
 // MemoryView → Uint8Array 的转换统一走 ByteCache（见 custom_data_byte_cache.ts），
 // 按用途分流到 _cacheBuffer / _cacheTexels。
 // 把 C# 侧序列化好的描述对象（JSON 字符串）解析回 JS 对象。
@@ -125,6 +140,10 @@ export async function init(requestedSampleCount, alphaMode, canvasFormat, powerP
         // 原实现固定 rgba8unorm，是因为实测 bgra8unorm 的画布/屏幕缓冲在"切走再切回、用 loadOp:'load' 续画"
         // 时保不住内容（同样的顺序画在 rgba8unorm 离屏上就正常）。改格式须保证管线 colorFormat 一致。
         format = requestedFormat;
+        // 设备重建后旧布局对象不可复用。
+        bindGroupLayoutCache.clear();
+        pipelineLayoutCache.clear();
+        pipelineBindings.clear();
         configureContext();
         return true;
     }
@@ -292,7 +311,7 @@ export function destroyBuffer(id) {
     }
 }
 // ---------- 着色器（WGSL）----------
-/** 由 WGSL 源码创建 GPUShaderModule，返回整数句柄。 */
+/** 由 WGSL 源码创建 GPUShaderModule，返回整数句柄。反射在 C# 侧完成，这里不解析源码。 */
 export function createShaderModule(code) {
     if (!device) {
         console.error('[webgpu] device 未就绪');
@@ -311,6 +330,75 @@ export function destroyShaderModule(id) {
     webgpuShaderHandles.delete(id);
 }
 // ---------- 管线 ----------
+/** C# 下发的布局条目（WebGpuBindGroupLayoutEntryDescriptor）→ WebGPU 原生 GPUBindGroupLayoutEntry。 */
+function toBindGroupLayoutEntry(e) {
+    const entry = {
+        binding: e?.binding ?? 0,
+        visibility: e?.visibility ?? 0,
+    };
+    if (e?.buffer) {
+        entry.buffer = { type: e.buffer.type ?? 'uniform' };
+    }
+    else if (e?.texture) {
+        entry.texture = {
+            sampleType: e.texture.sampleType ?? 'float',
+            viewDimension: e.texture.viewDimension ?? '2d',
+        };
+        if (e.texture.multisampled)
+            entry.texture.multisampled = true;
+    }
+    else if (e?.sampler) {
+        entry.sampler = { type: e.sampler.type ?? 'filtering' };
+    }
+    else if (e?.storageTexture) {
+        entry.storageTexture = {
+            access: e.storageTexture.access ?? 'write-only',
+            format: e.storageTexture.format ?? 'rgba8unorm',
+            viewDimension: e.storageTexture.viewDimension ?? '2d',
+        };
+    }
+    return entry;
+}
+/** 布局条目的内容签名（缓存键）：由绑定号 / 可见性 / 种类与参数决定，不同管线共享同一份 GPUBindGroupLayout。 */
+function bindGroupLayoutKey(entries) {
+    return entries.map((e) => {
+        const buffer = e?.buffer ? e.buffer.type : '';
+        const texture = e?.texture
+            ? `${e.texture.sampleType}/${e.texture.viewDimension}/${e.texture.multisampled ? 1 : 0}`
+            : '';
+        const sampler = e?.sampler ? e.sampler.type : '';
+        const storage = e?.storageTexture
+            ? `${e.storageTexture.format}/${e.storageTexture.access}/${e.storageTexture.viewDimension}`
+            : '';
+        return `${e?.binding}:${e?.visibility}:${buffer}:${texture}:${sampler}:${storage}`;
+    }).join(',');
+}
+/** 按 C# 下发的每组布局描述创建（并缓存）显式 GPUBindGroupLayout 与 GPUPipelineLayout。 */
+function getOrCreatePipelineLayout(groupLayouts) {
+    if (!device || groupLayouts.length === 0)
+        return 'auto';
+    const layouts = [];
+    const keys = [];
+    for (const groupDesc of groupLayouts) {
+        const entriesJson = groupDesc?.entries ?? [];
+        const key = bindGroupLayoutKey(entriesJson);
+        let layout = bindGroupLayoutCache.get(key);
+        if (!layout) {
+            const entries = entriesJson.map(toBindGroupLayoutEntry);
+            layout = device.createBindGroupLayout({ entries });
+            bindGroupLayoutCache.set(key, layout);
+        }
+        layouts.push(layout);
+        keys.push(key);
+    }
+    const pipelineKey = keys.join('|');
+    let layout = pipelineLayoutCache.get(pipelineKey);
+    if (!layout) {
+        layout = device.createPipelineLayout({ bindGroupLayouts: layouts });
+        pipelineLayoutCache.set(pipelineKey, layout);
+    }
+    return layout;
+}
 // 混合因子 / 混合运算：C# 侧的中立枚举（Blend）已由 WebGpuBackend 映射为
 // WebGPU 原生字符串，这里只做非法值的兜底（混合状态不带 GL 常量，无需再兼容数字）。
 function blendFactor(v) {
@@ -318,6 +406,15 @@ function blendFactor(v) {
 }
 function blendOp(v) {
     return (typeof v === 'string' ? v : 'add');
+}
+/** C# 传来的模板面描述 → WebGPU 的 GPUStencilState（枚举名已由 C# 侧映射成原生值）。 */
+function buildStencilState(s) {
+    return {
+        compare: s?.compare ?? 'always',
+        passOp: s?.passOp ?? 'keep',
+        failOp: s?.failOp ?? 'keep',
+        depthFailOp: s?.zFailOp ?? 'keep',
+    };
 }
 function buildBlend(b) {
     return {
@@ -342,7 +439,8 @@ function buildBlend(b) {
  *   fragment?: { entryPoint? },
  *   primitive?: { topology?, cullMode?, frontFace? },          // 默认 triangle-list / none / ccw
  *   blend?: { color:{srcFactor,dstFactor,operation}, alpha:{...} } | null,
- *   depthStencil?: { format?, depthWriteEnabled?, depthCompare? } | null
+ *   depthStencil?: { format?, depthWriteEnabled?, depthCompare? } | null,
+ *   bindGroupLayouts?: [{ entries: [{ binding, visibility, kind, name, buffer?|texture?|sampler?|storageTexture? }] }]
  * }
  * 返回整数句柄（0 表示失败）。
  */
@@ -356,12 +454,17 @@ export function createPipeline(descriptorJson) {
         console.error('[webgpu] device 未就绪');
         return 0;
     }
-    const vs = webgpuShaderHandles.get(desc?.vertexShader);
-    const fs = webgpuShaderHandles.get(desc?.fragmentShader);
+    const vsId = (desc?.vertexShader ?? 0) | 0;
+    const fsId = (desc?.fragmentShader ?? 0) | 0;
+    const vs = webgpuShaderHandles.get(vsId);
+    const fs = webgpuShaderHandles.get(fsId);
     if (!vs || !fs) {
         console.error('[webgpu] createPipeline: 着色器缺失');
         return 0;
     }
+    // 管线布局来自 C# 侧 WGSL 反射生成的 bindGroupLayouts（数组下标即 group）。
+    const groupLayouts = Array.isArray(desc?.bindGroupLayouts) ? desc.bindGroupLayouts : [];
+    const layout = getOrCreatePipelineLayout(groupLayouts);
     // 管线必须与通道的颜色附件【格式 + 采样数】完全一致，否则 WebGPU 报错。
     // 画布格式（bgra8unorm）与离屏 RT（rgba8unorm）可能不同，故格式要能按目标指定。
     const targetFormat = desc?.colorFormat ?? format;
@@ -369,7 +472,7 @@ export function createPipeline(descriptorJson) {
     if (desc?.blend)
         target.blend = buildBlend(desc.blend);
     const pipelineDesc = {
-        layout: 'auto',
+        layout,
         vertex: {
             module: vs,
             entryPoint: desc?.vertex?.entryPoint ?? 'vs_main',
@@ -388,55 +491,102 @@ export function createPipeline(descriptorJson) {
         multisample: { count: desc?.sampleCount ?? sampleCount },
     };
     if (desc?.depthStencil) {
-        pipelineDesc.depthStencil = {
-            format: desc.depthStencil.format ?? 'depth24plus',
-            depthWriteEnabled: desc.depthStencil.depthWriteEnabled ?? true,
-            depthCompare: desc.depthStencil.depthCompare ?? 'less',
+        const ds = desc.depthStencil;
+        const depthState = {
+            format: ds.format ?? 'depth24plus',
+            depthWriteEnabled: ds.depthWriteEnabled ?? true,
+            depthCompare: ds.depthCompare ?? 'less',
         };
+        if (ds.stencilFront || ds.stencilBack) {
+            depthState.stencilFront = buildStencilState(ds.stencilFront);
+            depthState.stencilBack = buildStencilState(ds.stencilBack);
+            depthState.stencilReadMask = ds.stencilReadMask ?? 0xFF;
+            depthState.stencilWriteMask = ds.stencilWriteMask ?? 0xFF;
+            // stencilReference 不属于管线：由 beginFrame 通过 pass.setStencilReference 下发。
+        }
+        pipelineDesc.depthStencil = depthState;
     }
     try {
-        return webgpuPipelineHandles.create(device.createRenderPipeline(pipelineDesc));
+        const pipeline = device.createRenderPipeline(pipelineDesc);
+        const pipelineId = webgpuPipelineHandles.create(pipeline);
+        pipelineBindings.set(pipelineId, groupLayouts.map((g) => (g?.entries ?? [])));
+        return pipelineId;
     }
     catch (e) {
         console.error('[webgpu] createRenderPipeline 失败:', e);
         return 0;
     }
 }
-export function destroyPipeline(id) { webgpuPipelineHandles.delete(id); }
+export function destroyPipeline(id) {
+    webgpuPipelineHandles.delete(id);
+    pipelineBindings.delete(id);
+}
 // ---------- 绑定组 ----------
 /**
- * 用管线（layout:'auto' 推导的绑定组布局）创建 GPUBindGroup。
- * entries: [{ binding, type:'uniform'|'texture'|'sampler', id, offset?, size? }]
- *   - uniform: 取 buffers[id]（offset/size 默认 0 / 整段）
- *   - texture: 取 textures[id].createView()
- *   - sampler: 取 samplers[id]
+ * 按 C# 反射生成的布局条目组装单条绑定组的资源（条目带 name / kind）：
+ *   - uniform → 后端唯一 uniform 缓冲 + 槽位（offset / size）
+ *   - texture → 按 WGSL 变量名匹配：_MainTex=主贴图、uMask=遮罩贴图
+ *   - sampler → 按 WGSL 变量名匹配：uSampler=主采样器、uMaskSampler=遮罩采样器
  */
-export function createBindGroup(pipelineId, groupIndex, entriesJson) {
-    const entries = parseJson(entriesJson);
+function resolveBindingResource(b, desc) {
+    switch (b.kind) {
+        case 'uniform': {
+            const buf = webgpuBufferHandles.get((desc?.uniformBuffer ?? 0) | 0);
+            if (!buf)
+                return null;
+            const offset = (desc?.uniformOffset ?? 0) | 0;
+            const size = (desc?.uniformSize ?? 0) | 0;
+            return { buffer: buf, offset, size: size > 0 ? size : buf.size };
+        }
+        case 'texture': {
+            const id = (b.name === 'uMask' ? (desc?.maskTexture ?? 0) : (desc?.mainTexture ?? 0)) | 0;
+            const tex = webgpuTextureHandles.get(id);
+            return tex ? tex.createView() : null;
+        }
+        case 'sampler': {
+            const id = (b.name === 'uMaskSampler' ? (desc?.maskSampler ?? 0) : (desc?.mainSampler ?? 0)) | 0;
+            return webgpuSamplerHandles.get(id);
+        }
+        default:
+            // 当前 2D/3D 精灵管线不使用存储贴图/存储缓冲绑定。
+            return null;
+    }
+}
+/**
+ * 用管线（C# 反射生成的显式布局）创建 GPUBindGroup。
+ * 不再读取手写的 entries 数组：descriptor 只带原始资源句柄，绑定项由管线布局条目逐条生成。
+ */
+export function createBindGroup(pipelineId, groupIndex, descriptorJson) {
+    const desc = parseJson(descriptorJson);
     const pipe = webgpuPipelineHandles.get(pipelineId);
     if (!pipe || !device) {
         console.error('[webgpu] createBindGroup: pipeline 缺失');
         return 0;
     }
+    const group = groupIndex | 0;
+    const bindings = pipelineBindings.get(pipelineId)?.[group];
+    if (!bindings) {
+        console.error(`[webgpu] createBindGroup: 管线缺少 group ${group} 的绑定组布局`);
+        return 0;
+    }
     let layout;
     try {
-        layout = pipe.getBindGroupLayout(groupIndex | 0);
+        layout = pipe.getBindGroupLayout(group);
     }
     catch (e) {
         console.error('[webgpu] getBindGroupLayout 失败:', e);
         return 0;
     }
-    const gpuEntries = (entries ?? []).map((e) => {
-        if (e.type === 'texture') {
-            const tex = webgpuTextureHandles.get(e.id);
-            return { binding: e.binding | 0, resource: tex?.createView() };
+    const gpuEntries = [];
+    for (const b of bindings) {
+        const resource = resolveBindingResource(b, desc);
+        if (!resource) {
+            console.error(`[webgpu] createBindGroup: 无法为反射绑定 binding=${b.binding} ` +
+                `(${b.name}, ${b.kind}) 提供资源`);
+            return 0;
         }
-        if (e.type === 'sampler') {
-            return { binding: e.binding | 0, resource: webgpuSamplerHandles.get(e.id) };
-        }
-        const buf = webgpuBufferHandles.get(e.id);
-        return { binding: e.binding | 0, resource: { buffer: buf, offset: e.offset ?? 0, size: e.size ?? buf?.size } };
-    });
+        gpuEntries.push({ binding: b.binding, resource });
+    }
     try {
         return webgpuBindGroupHandles.create(device.createBindGroup({ layout, entries: gpuEntries }));
     }
@@ -575,7 +725,7 @@ export function destroySampler(id) { webgpuSamplerHandles.delete(id); }
  *   —— 切换渲染目标后继续绘制时必须用 1：目标切换会结束当前通道，若新通道再走 clear，
  *      就会擦掉已经画好的部分。传奇那种「画布 ↔ 多个离屏 RT 来回切换做合成」的模式正是靠 load 保住内容。
  */
-export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, depthTarget, loadMode) {
+export function beginFrame(r, g, b, a, depthClear, stencilClear, stencilReference, colorTarget, resolveTarget, depthTarget, loadMode) {
     if (!device || !context) {
         console.error('[webgpu] 未初始化');
         return;
@@ -633,37 +783,75 @@ export function beginFrame(r, g, b, a, depthClear, colorTarget, resolveTarget, d
     else if (depthClear >= 0 && depthTexture)
         depthView = depthTexture.createView();
     if (depthView) {
-        passDesc.depthStencilAttachment = {
+        const attachment = {
             view: depthView,
             depthClearValue: depthClear >= 0 ? depthClear : 1,
             depthLoadOp: load ? 'load' : 'clear',
             depthStoreOp: 'store',
         };
+        // 附件带模板面时必须同时给 stencilLoadOp / stencilStoreOp，否则设备校验失败。
+        if (stencilClear >= 0) {
+            attachment.stencilClearValue = stencilClear;
+            attachment.stencilLoadOp = load ? 'load' : 'clear';
+            attachment.stencilStoreOp = 'store';
+        }
+        passDesc.depthStencilAttachment = attachment;
     }
     pass = encoder.beginRenderPass(passDesc);
+    // 参考值是通道状态（不是管线字段）：模板启用时下发，Replace 操作写入的就是它。
+    if (stencilReference >= 0)
+        pass.setStencilReference(stencilReference);
     passIsCanvas = toCanvas;
+    // 新通道的 WebGPU 绑定状态全部清空：下面的缓存只在单个通道内有效。
     curPipeline = null;
+    curPipelineId = -1;
+    curVertexSlot = -1;
+    curVertexBufferId = -1;
+    curIndexBufferId = -1;
+    curIndexFormat = '';
+    curBindGroupIndex = -1;
+    curBindGroupId = -1;
 }
 export function setPipeline(id) {
+    if (id === curPipelineId && curPipeline)
+        return;
     curPipeline = webgpuPipelineHandles.get(id) ?? null;
+    curPipelineId = id;
     if (curPipeline && pass)
         pass.setPipeline(curPipeline);
 }
 export function setVertexBuffer(slot, id) {
-    const buf = webgpuBufferHandles.get(id);
-    if (buf && pass)
-        pass.setVertexBuffer(slot | 0, buf);
-}
-export function setIndexBuffer(id, type) {
+    const s = slot | 0;
+    if (s === curVertexSlot && id === curVertexBufferId)
+        return;
     const buf = webgpuBufferHandles.get(id);
     if (!buf || !pass)
         return;
-    pass.setIndexBuffer(buf, type === 'uint32' ? 'uint32' : 'uint16');
+    pass.setVertexBuffer(s, buf);
+    curVertexSlot = s;
+    curVertexBufferId = id;
+}
+export function setIndexBuffer(id, type) {
+    const fmt = type === 'uint32' ? 'uint32' : 'uint16';
+    if (id === curIndexBufferId && fmt === curIndexFormat)
+        return;
+    const buf = webgpuBufferHandles.get(id);
+    if (!buf || !pass)
+        return;
+    pass.setIndexBuffer(buf, fmt);
+    curIndexBufferId = id;
+    curIndexFormat = fmt;
 }
 export function setBindGroup(group, id) {
+    const g = group | 0;
+    if (g === curBindGroupIndex && id === curBindGroupId)
+        return;
     const bg = webgpuBindGroupHandles.get(id);
-    if (bg && pass)
-        pass.setBindGroup(group | 0, bg);
+    if (!bg || !pass)
+        return;
+    pass.setBindGroup(g, bg);
+    curBindGroupIndex = g;
+    curBindGroupId = id;
 }
 export function draw(vertexCount, instanceCount) {
     if (!pass || !curPipeline)
