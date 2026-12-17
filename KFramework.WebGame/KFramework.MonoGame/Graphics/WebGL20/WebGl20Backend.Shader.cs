@@ -78,6 +78,8 @@ namespace KFramework.MonoGame
             ShaderPropertyBlock? block = null)
         {
             ArgumentNullException.ThrowIfNull(material);
+            ArgumentNullException.ThrowIfNull(material.Effect);
+
             ShaderEffect effect = material.Effect ?? ShaderEffect.Default;
             IShaderProgram program = effect.Program;
 
@@ -110,6 +112,7 @@ namespace KFramework.MonoGame
             int count)
         {
             ArgumentNullException.ThrowIfNull(material);
+            ArgumentNullException.ThrowIfNull(material.Effect);
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);
@@ -132,6 +135,7 @@ namespace KFramework.MonoGame
             bool uploadMaterial)
         {
             ArgumentNullException.ThrowIfNull(material);
+            ArgumentNullException.ThrowIfNull(material.Effect);
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);
