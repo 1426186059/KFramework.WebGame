@@ -55,7 +55,6 @@ namespace KFramework.MonoGame
             }
 
             ArgumentNullException.ThrowIfNull(material);
-            material.BatchParam ??= new BatchParam();
             BatchParam param = material.BatchParam;
 
             _material = material;

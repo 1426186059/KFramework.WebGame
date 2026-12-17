@@ -19,6 +19,12 @@ namespace KFramework.MonoGame
 
         public static readonly BatchParam Default = new BatchParam();
 
+        public BatchParam()
+        {
+            Reset();
+        }
+            
+
         /// <summary>恢复默认批参数（Reset 材质时复用同一个实例，不重新分配）。</summary>
         public void Reset()
         {

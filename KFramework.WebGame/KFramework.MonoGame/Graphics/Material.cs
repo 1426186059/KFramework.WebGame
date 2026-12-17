@@ -16,7 +16,7 @@ namespace KFramework.MonoGame
         public RasterizerState Rasterizer;
 
         /// <summary>批参数：排序模式、相机 / 投影矩阵与全局采样器现在都属于材质。</summary>
-        public BatchParam BatchParam = new BatchParam();
+        public readonly BatchParam BatchParam = new BatchParam();
 
         public Material() 
         {
@@ -30,7 +30,6 @@ namespace KFramework.MonoGame
             Blend = BlendState.DefaultBlend;
             DepthStencil = DepthStencilState.None;
             Rasterizer = RasterizerState.CullNone;
-            BatchParam ??= new BatchParam();
             BatchParam.Reset();
         }
     }

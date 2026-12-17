@@ -9,7 +9,6 @@ namespace KFramework.MonoGame
         private Matrix4x4 _projection;
         private Material _material = null!;
         private readonly Material _cache_Mat = new Material();
-        private readonly BatchParam _cache_Param = new BatchParam();
         private SamplerState _sampler = SamplerState.Point;
         private bool _beginCalled;
 
@@ -67,11 +66,10 @@ namespace KFramework.MonoGame
             _cache_Mat.DepthStencil = depthStencilState ?? DepthStencilState.None;
             _cache_Mat.Rasterizer = rasterizerState ?? RasterizerState.CullNone;
 
-            _cache_Param.sortMode = sortMode;
-            _cache_Param.WorldToCameraMatrix = WorldToCameraMatrix;
-            _cache_Param.CameraToClipSpaceMatrix = null;
-            _cache_Param.Sampler = samplerState ?? SamplerState.Point;
-            _cache_Mat.BatchParam = _cache_Param;
+            _cache_Mat.BatchParam.sortMode = sortMode;
+            _cache_Mat.BatchParam.WorldToCameraMatrix = WorldToCameraMatrix;
+            _cache_Mat.BatchParam.CameraToClipSpaceMatrix = null;
+            _cache_Mat.BatchParam.Sampler = samplerState ?? SamplerState.Point;
             Begin(_cache_Mat);
         }
 
@@ -83,7 +81,7 @@ namespace KFramework.MonoGame
             }
 
             ArgumentNullException.ThrowIfNull(material);
-            material.BatchParam ??= new BatchParam();
+            material.BatchParam ??= BatchParam.Default;
             BatchParam param = material.BatchParam;
 
             material.Effect ??= ShaderEffect.Default;
