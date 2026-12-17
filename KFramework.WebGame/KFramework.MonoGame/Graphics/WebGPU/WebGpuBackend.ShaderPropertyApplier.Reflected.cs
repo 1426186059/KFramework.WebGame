@@ -169,7 +169,7 @@ namespace KFramework.MonoGame
                 _uniformSlot = uniformSlot;
             }
 
-            internal void ApplyProperties(ShaderProperties? source, SamplerState fallbackSampler)
+            internal void ApplyProperties(ShaderProperties? source)
             {
                 if (source is null || source.IsEmpty) return;
 

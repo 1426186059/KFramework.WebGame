@@ -30,10 +30,10 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>IGraphicsBackend 接口入口：由传入的程序决定绑定哪份 program。</summary>
-        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
+        public void ApplyProgram(IShaderProgram program, Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
         {
             BindShaderProgram(program);
-            CurrentShaderProgram!.Apply(projection, material, block, sampler);
+            CurrentShaderProgram!.Apply(projection, material, block);
         }
 
         public void ApplyMainTexture(IShaderProgram program, Texture2D texture)

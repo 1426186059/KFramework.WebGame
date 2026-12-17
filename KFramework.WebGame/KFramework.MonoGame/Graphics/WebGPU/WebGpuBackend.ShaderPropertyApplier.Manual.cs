@@ -94,9 +94,9 @@ namespace KFramework.MonoGame
 
             /// <summary>
             /// 应用一份属性表：Effect 先写、Block 后覆盖（同名以块为准）。着色器里没有的属性忽略。
-            /// <paramref name="fallbackSampler"/> 由后端全局采样器承接（纹理自身 ImportSetting.Sampler 仍优先）。
+            /// 采样器由材质的 BatchParam 统一管理，逐贴图 ImportSetting.Sampler 仍优先。
             /// </summary>
-            internal void ApplyProperties(ShaderProperties? source, SamplerState fallbackSampler)
+            internal void ApplyProperties(ShaderProperties? source)
             {
                 if (source is null || source.IsEmpty) return;
 
@@ -136,7 +136,7 @@ namespace KFramework.MonoGame
             }
 
             /// <summary>应用主贴图（_MainTex）：逐贴图 sampler 优先级由后端 ResolveSampler 统一处理。</summary>
-            internal void ApplyMainTexture(Texture2D texture, SamplerState fallbackSampler)
+            internal void ApplyMainTexture(Texture2D texture)
             {
                 _backend.BindTexture(texture);
             }

@@ -141,9 +141,10 @@ namespace KFramework.MonoGame
         internal void ApplyMaterial(
             Material material, 
             Matrix4x4 transform, 
-            ShaderPropertyBlock? properties,
-            SamplerState sampler)
+            ShaderPropertyBlock? properties)
         {
+            SamplerState sampler = material.BatchParam.Sampler;
+
             // SpriteBatch.Begin 已把空效果落到设备默认效果，这里直接取。
             ShaderEffect effect = material.Effect!;
             IShaderProgram program = effect.Program;
@@ -215,7 +216,7 @@ namespace KFramework.MonoGame
             // 采样器也要进 ApplyProgram：WebGL 程序要记住批次采样器，供 ApplyMainTexture 回退。
             if (animated || propertiesChanged || programChanged || transformChanged || samplerChanged)
             {
-                Backend.ApplyProgram(program, transform, material, properties, sampler);
+                Backend.ApplyProgram(program, transform, material, properties);
             }
         }
 
@@ -227,8 +228,10 @@ namespace KFramework.MonoGame
         /// —— 它们各自的着色器程序由自己的程序对象管理，不走 <see cref="ApplyMaterial"/>。
         /// </para>
         /// </summary>
-        internal void ApplyRenderStates(Material material, SamplerState sampler)
+        internal void ApplyRenderStates(Material material)
         {
+            SamplerState sampler = material.BatchParam.Sampler;
+
             SetBlendState(material.Blend);      // 内部按引用去重：状态没变就不发跨 JS 调用
             _depthStencilState = material.DepthStencil;
             ApplyDepthStencilState();

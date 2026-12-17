@@ -32,10 +32,17 @@ namespace KFramework.MonoGame
                 this._jsHandle_program = _jsHandle_program;
             }
 
+            /// <summary>材质级入口：采样器从 material.BatchParam.Sampler 取，优先传材质而不是采样器。</summary>
+            internal void ApplyProperties(ShaderProperties properties, Material material)
+            {
+                ApplyProperties(properties, material.BatchParam.Sampler);
+            }
+
             /// <summary>
             /// 应用本 program 的唯一属性表：只下发 bDirty 的属性，写完清脏。
             /// 值比较由 ShaderProperties 的 SetXXX / CopyFrom 在写入时完成；切换 program 时整表置脏强制重灌。
             /// 着色器里不存在的属性会被忽略（同 Unity），shader 只需要声明自己用到的 uniform。
+            /// 底层采样器回退值用于没有 Material 上下文的绘制路径。
             /// </summary>
             internal void ApplyProperties(ShaderProperties properties, SamplerState sampler)
             {

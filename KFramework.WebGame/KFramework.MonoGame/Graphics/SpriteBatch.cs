@@ -9,7 +9,6 @@ namespace KFramework.MonoGame
         private Matrix4x4 _projection;
         private Material _material = null!;
         private readonly Material _cache_Mat = new Material();
-        private SamplerState _sampler = SamplerState.Point;
         private bool _beginCalled;
 
         private SpriteBatchItem[] _batchItemList;
@@ -85,7 +84,6 @@ namespace KFramework.MonoGame
 
             material.Effect ??= ShaderEffect.Default;
             _material = material;
-            _sampler = param.Sampler;
 
             _sortMode = param.sortMode;
             _cameraMatrix = param.WorldToCameraMatrix ?? Matrix4x4.Identity;
@@ -147,7 +145,7 @@ namespace KFramework.MonoGame
             // 重复调用由 GraphicsDevice 按「材质内容 + 变换」去重（命中则只做几次引用比较）。
             // _blockApplied 归零：ApplyMaterial(..., null) 之后状态已回到材质默认值，
             // 块"待还原"的标记必须同步清掉，否则后面的不带块段会多走一次还原路径。
-            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null, _sampler);
+            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null);
             _blockApplied = false;
 
             switch (_sortMode)
@@ -198,12 +196,12 @@ namespace KFramework.MonoGame
                         //   2) 纹理：每段必然不同（分段键之一）。
                         if (block is not null)
                         {
-                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, block, _sampler);
+                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, block);
                             _blockApplied = true;
                         }
                         else if (_blockApplied)
                         {
-                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null, _sampler);
+                            _device.ApplyMaterial(_material, _cameraProjectionMatrix, null);
                             _blockApplied = false;
                         }
 

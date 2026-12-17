@@ -57,17 +57,16 @@ namespace KFramework.MonoGame
         public virtual void Apply(
             Matrix4x4 projection,
             Material material,
-            ShaderPropertyBlock? overrideblock,
-            SamplerState sampler)
+            ShaderPropertyBlock? overrideblock)
         {
-            MaterialSampler = sampler;
+            MaterialSampler = material.BatchParam.Sampler;
             ApplyUniformMatrix("uProjection", projection);
             mUniformProperties.MergeFrom(material.Effect!);
             if (overrideblock != null)
             {
                 mUniformProperties.MergeFrom(overrideblock);
             }
-            UniformApplier.ApplyProperties(mUniformProperties, sampler);
+            UniformApplier.ApplyProperties(mUniformProperties, material);
         }
 
         public virtual bool IsAnimated => false;

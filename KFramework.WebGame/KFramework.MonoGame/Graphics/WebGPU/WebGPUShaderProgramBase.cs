@@ -17,9 +17,6 @@ namespace KFramework.MonoGame
         internal readonly WebGpuBackend Backend;
         internal readonly WebGpuBackend.ManualShaderPropertyApplier ManualProperties;
 
-        /// <summary>批次全局采样器（来自 BatchParam），Apply 时记住，供 ApplyMainTexture 回退。</summary>
-        protected SamplerState MaterialSampler = SamplerState.Point;
-
         /// <summary>WGSL 编译出的着色器模块句柄：基类统一创建，后端建管线时复用。</summary>
         internal readonly int _jsHandle_shaderModule;
 
@@ -40,22 +37,21 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>写投影矩阵 + Effect 默认属性 + Block 覆盖属性（同名以块为准，照 WebGL 侧调用顺序）。</summary>
-        public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block, SamplerState sampler)
+        public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
         {
-            MaterialSampler = sampler;
             ShaderEffect effect = material.Effect!;
             bool hasProperties = !effect.IsEmpty || (block is not null && !block.IsEmpty);
             int slot = Backend.AllocateTransform(projection, forceNewSlot: hasProperties);
 
             ManualProperties.SetCurrentSlot(slot);
-            if (!effect.IsEmpty) ManualProperties.ApplyProperties(effect, sampler);
-            if (block is not null && !block.IsEmpty) ManualProperties.ApplyProperties(block, sampler);
+            if (!effect.IsEmpty) ManualProperties.ApplyProperties(effect);
+            if (block is not null && !block.IsEmpty) ManualProperties.ApplyProperties(block);
         }
 
         /// <summary>应用主贴图（_MainTex），走通用属性应用器。</summary>
         public virtual void ApplyMainTexture(Texture2D texture)
         {
-            ManualProperties.ApplyMainTexture(texture, MaterialSampler);
+            ManualProperties.ApplyMainTexture(texture);
         }
 
         /// <summary>2D 精灵程序绑定组是否带 uMask / uMaskSampler（默认带，自定义程序按反射结果覆盖）。</summary>
