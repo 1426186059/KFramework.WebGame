@@ -19,7 +19,7 @@ namespace KFramework.MonoGame
         public int PropertiesVersion { get; private set; }
 
         /// <summary>当前的属性表（只读视图；没设过属性时为空表）。</summary>
-        public IReadOnlyDictionary<string, ShaderProperty> Properties
+        internal IReadOnlyDictionary<string, ShaderProperty> Properties
         {
             get { return _properties; }
         }
@@ -100,7 +100,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>取属性值：设过返回 true，否则 false（false 时 property 为 default，调用方必须先看返回值）。</summary>
-        public bool TryGetProperty(string name, out ShaderProperty property)
+        internal bool TryGetProperty(string name, out ShaderProperty property)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             if (_properties.TryGetValue(name, out property)) return true;
@@ -109,7 +109,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>取属性类型；没设过时返回 Float（只查询，不建槽）。</summary>
-        public ShaderPropertyType GetPropertyType(string name)
+        internal ShaderPropertyType GetPropertyType(string name)
         {
             return TryGetProperty(name, out ShaderProperty property) ? property.Type : ShaderPropertyType.Float;
         }
@@ -195,14 +195,6 @@ namespace KFramework.MonoGame
             ref ShaderProperty property = ref CollectionsMarshal.GetValueRefOrNullRef(_properties, name);
             if (Unsafe.IsNullRef(ref property)) return;
             property.bDirty = false;
-        }
-
-        /// <summary>写入一条属性并推进版本号（同名覆盖；值复制进已有槽位，不共享可变对象）。</summary>
-        protected void Set(string name, ShaderProperty property)
-        {
-            ref ShaderProperty target = ref GetOrCreate(name, property.Type);
-            target.CopyValuesFrom(property);
-            PropertiesVersion++;
         }
 
         /// <summary>

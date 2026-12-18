@@ -9,7 +9,7 @@ namespace KFramework.MonoGame
     /// <see cref="Color"/>、写入前会归一化成 0~1（照 Unity 的 SetColor 语义：着色器拿到的是 0~1 的 float4）。
     /// </para>
     /// </summary>
-    public enum ShaderPropertyType : byte
+    internal enum ShaderPropertyType : byte
     {
         /// <summary>float（uniform1f）。</summary>
         Float,
@@ -34,7 +34,7 @@ namespace KFramework.MonoGame
     /// Shader 里没有 int 类型，属性统一按 float 处理；Color 存的是归一化到 0~1 的 vec4。
     /// </para>
     /// </summary>
-    public struct ShaderProperty : IEquatable<ShaderProperty>
+    internal struct ShaderProperty : IEquatable<ShaderProperty>
     {
         /// <summary>本条属性的类型（决定用哪个 uniform 接口下发；构造后不再变化）。</summary>
         public readonly ShaderPropertyType Type;

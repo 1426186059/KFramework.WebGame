@@ -219,7 +219,7 @@ namespace KFramework.Test.WebGL20.Tests
                            $"GetFloat(\"uOrientation\")={e.GetFloat("uOrientation"):F0}";
             string line2 = $"GetVector(\"uParams\")=({p.X:F0},{p.Y:F0},{p.Z:F2},{p.W:F0})  " +
                            $"GetTexture(\"uMask\")={(e.GetTexture("uMask") is null ? "null" : "棋盘")}  " +
-                           $"属性条数={e.Properties.Count}  属性版本={e.PropertiesVersion}";
+                           $"";
 
             batch.DrawString(Font, line1, new Vector2(28f, y), new Color(120, 200, 160));
             batch.DrawString(Font, line2, new Vector2(28f, y + Font.LineSpacing + 6f), new Color(120, 200, 160));
