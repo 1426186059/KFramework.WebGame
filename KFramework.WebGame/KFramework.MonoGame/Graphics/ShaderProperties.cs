@@ -157,6 +157,7 @@ namespace KFramework.MonoGame
             ArgumentNullException.ThrowIfNull(source);
             foreach (string name in source._properties.Keys)
             {
+                // 原地取源属性引用，避免复制 ShaderProperty。
                 ref ShaderProperty sourceProperty = ref source.GetPropertyRef(name);
                 ref ShaderProperty target = ref GetOrCreate(name, sourceProperty.Type);
                 if (!target.bDirty && target.ValueEquals(in sourceProperty))
