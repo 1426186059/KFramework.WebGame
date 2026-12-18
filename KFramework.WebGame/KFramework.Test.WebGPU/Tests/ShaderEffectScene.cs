@@ -208,7 +208,7 @@ namespace KFramework.Test.WebGPU.Tests
             string line1 = $"uPulse={e.GetFloat("uPulse"):F2}  uTint=#{tint.R:X2}{tint.G:X2}{tint.B:X2}  " +
                            $"Orient={e.GetFloat("uOrientation"):F0}";
             string line2 = $"uParams.z={p.Z:F2}  uMask={(e.GetTexture("uMask") is null ? "null" : "棋盘")}  " +
-                           $"属性={e.Properties.Count}  版本={e.PropertiesVersion}";
+                           $"";
 
             DrawScaledFit(batch, line1, 24f, y, new Color(120, 200, 160), 0.8f);
             DrawScaledFit(batch, line2, 24f, y + Font.LineSpacing + 4f, new Color(120, 200, 160), 0.8f);
