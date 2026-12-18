@@ -54,13 +54,13 @@ KCBWG 是 KFramework.CSharp.Browser.WebAssembly.Game 的缩写。
    图形 / 输入 / 音频抽象在 `KFramework.MonoGame`，浏览器侧渲染由 `KFramework.TSEngine` 提供 WebGL2 / WebGPU / Canvas2D 多后端，业务代码不直接碰浏览器 API。
 
 4. **AOT + IL 裁剪的发布形态**
-   Release 走 `npm run build:release`（压缩并剥离 `console.*`）+ NativeAOT + IL trim，产物为纯 wasm，配合预压缩体积可控（见第七节实测）。
+   Release 走 `npm run build:release`（压缩并剥离 `console.*`）+ NativeAOT + IL trim，产物为纯 wasm，配合预压缩体积可控（见第八节实测）。
 
 5. **互操作面向源生成，AOT 友好**
    `JSBind_*` 门面只持有缓存名（string）、不持有 JS 对象句柄，避免句柄泄漏且能走 `[JSImport]` 源生成 / AOT；TS 函数名 == C# `[JSImport]` 字符串 == `JSBind_*` 静态方法名，三者一致，便于维护。
 
 6. **WASM 安全性相对 JS 更高**
-   WASM 是编译后的二进制字节码，逆向与篡改门槛远高于明文 JS（详见第六节）。
+   WASM 是编译后的二进制字节码，逆向与篡改门槛远高于明文 JS（详见第七节）。
 
 ---
 
@@ -86,7 +86,7 @@ KCBWG 是 KFramework.CSharp.Browser.WebAssembly.Game 的缩写。
    发布默认开启 IL 裁剪，未被静态引用到的类型 / 成员会被移除；若靠字符串反射取类型，开发期一切正常，发布版直接抛 `NullReferenceException` / `TypeLoadException`，极难排查。AOT 无 JIT，任何依赖运行时代码发射（Emit / Expression.Compile）的方案都会直接失败。
 
 5. **启动速度与体积不及原生 JS**
-   与 PixiJS / Phaser 等原生 JS 方案相比，WASM 需先下载、实例化运行时再启动，首屏和启动速度都不占优；即便 AOT 后 `.wasm` 仍是大头（见第七节）。
+   与 PixiJS / Phaser 等原生 JS 方案相比，WASM 需先下载、实例化运行时再启动，首屏和启动速度都不占优；即便 AOT 后 `.wasm` 仍是大头（见第八节）。
 
 6. **构建 / 调试链偏重**
    TS 层（C# 渲染桥）与 C# 层双构建；改渲染要动 TS 并重生成 JS，业务改 C# 要重编 wasm；互操作边界的排错成本高于纯 JS 或纯 C# 工程。
@@ -108,7 +108,25 @@ KCBWG 是 KFramework.CSharp.Browser.WebAssembly.Game 的缩写。
 
 ---
 
-## 五、与其它 Web 游戏方案的对比
+## 五、KCBWG 游戏引擎开发运行环境
+
+KCBWG 用 C# 编译到浏览器 WebAssembly。开发环境使用 **Visual Studio 2026（VS2026）**，并安装 **.NET 10 SDK 或 .NET 11 SDK**（两者均可；本仓库项目当前目标框架为 `net11.0`）。在此基础上按需安装下面两个 WebAssembly workload。
+
+**dotnet workload 是什么**：.NET SDK 的可选扩展包，用来给 SDK 增加某个平台 / 场景的构建能力（如浏览器 wasm 的 AOT 编译与项目模板），用 `dotnet workload install <id>` 安装到当前 SDK。
+
+```bash
+dotnet workload install wasm-tools
+dotnet workload install wasm-experimental
+```
+
+- `wasm-tools`：WebAssembly 构建工具，提供 AOT 编译 / 原生链接所需的 MSBuild targets；Release 发布 AOT 必须有它。
+- `wasm-experimental`：实验性 WebAssembly 项目模板。新建：**WebAssemblyBrowserApp 项目模板工程**（浏览器应用，演示 .NET + JS 互操作）。
+
+不装 workload 也能写 C#；要构建 / 发布浏览器 wasm 就装上面两个。
+
+---
+
+## 六、与其它 Web 游戏方案的对比
 
 创作 Web 游戏的三种方法：
 
@@ -122,13 +140,13 @@ KCBWG 是 KFramework.CSharp.Browser.WebAssembly.Game 的缩写。
 
 ---
 
-## 六、安全性：WASM 相对 JS
+## 七、安全性：WASM 相对 JS
 
 JS 是明文源码，打开浏览器开发者工具即可直接阅读、调试、打补丁；WASM 是编译后的二进制字节码，逆向与篡改门槛高得多，**程序极难被破解，安全性更高**。
 
 ---
 
-## 七、发布体积（实测：方法 2 / AOT）
+## 八、发布体积（实测：方法 2 / AOT）
 
 AOT 发布后，`publish/wwwroot` 里每个文件会并存三套形态（原始 / `.gz` / `.br`，.NET 自动生成）。它们混在一起，看目录属性得到的是「三套之和」，**那不是客户端要下载的量**。按形态分开看：
 
@@ -156,7 +174,7 @@ AOT 发布后，`publish/wwwroot` 里每个文件会并存三套形态（原始 
 
 ---
 
-## 八、仓库结构导览
+## 九、仓库结构导览
 
 | 目录 | 说明 |
 |---|---|
