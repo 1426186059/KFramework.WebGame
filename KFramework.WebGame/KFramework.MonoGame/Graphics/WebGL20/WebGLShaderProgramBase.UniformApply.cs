@@ -24,25 +24,22 @@ namespace KFramework.MonoGame
         /// </summary>
         private void ApplyAllUniform()
         {
-            IReadOnlyDictionary<string, ShaderProperty> values = mUniformProperties.Properties;
-            if (values.Count == 0) return;
+            var mProperties = mUniformProperties.Properties;
+            if (mProperties.Count == 0) return;
 
-            foreach (KeyValuePair<string, ShaderProperty> pair in values)
+            foreach (string key in mProperties.Keys)
             {
-                ShaderProperty property = pair.Value;
+                ref ShaderProperty property = ref mUniformProperties.GetPropertyRef(key);
                 if (!property.bDirty) continue;
-                int _jsHandle_location = GetUniformLocation(pair.Key);
+                int _jsHandle_location = GetUniformLocation(key);
                 if (_jsHandle_location == 0)
                 {
-                    property.bDirty = false;
+                    mUniformProperties.MarkClean(key);
                     continue;
                 }
 
                 switch (property.Type)
                 {
-                    case ShaderPropertyType.Int:
-                        JSBind_WEBGL20.Uniform1i(_jsHandle_location, property.Int);
-                        break;
                     case ShaderPropertyType.Vector:
                     case ShaderPropertyType.Color:
                         JSBind_WEBGL20.Uniform4f(_jsHandle_location, property.Vector.X, property.Vector.Y, property.Vector.Z, property.Vector.W);
@@ -51,14 +48,14 @@ namespace KFramework.MonoGame
                         JSBind_WEBGL20.UniformMatrix4fv(_jsHandle_location, JSBind_WEBGL20.NO_TRANSPOSE, property.Matrix.GetSpan());
                         break;
                     case ShaderPropertyType.Texture:
-                        BindTexture(_jsHandle_location, GetTextureUnit(pair.Key), MaterialSampler, property.Texture);
+                        BindTexture(_jsHandle_location, GetTextureUnit(key), MaterialSampler, property.Texture);
                         break;
                     default:
                         JSBind_WEBGL20.Uniform1f(_jsHandle_location, property.Float);
                         break;
                 }
 
-                property.bDirty = false;
+                mUniformProperties.MarkClean(key);
             }
         }
 

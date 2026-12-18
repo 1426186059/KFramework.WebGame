@@ -77,7 +77,7 @@ namespace KFramework.MonoGame
                     { "uParams", (64, ShaderPropertyType.Vector) },
                     { "uTint", (80, ShaderPropertyType.Vector) },
                     { "uPulse", (96, ShaderPropertyType.Float) },
-                    { "uOrientation", (100, ShaderPropertyType.Int) },
+                    { "uOrientation", (100, ShaderPropertyType.Float) },
                     { "uTime", (104, ShaderPropertyType.Float) },
                 };
 
@@ -119,9 +119,6 @@ namespace KFramework.MonoGame
                         case ShaderPropertyType.Float:
                             WriteFloat(offset, property.Float);
                             break;
-                        case ShaderPropertyType.Int:
-                            WriteInt(offset, property.Int);
-                            break;
                         case ShaderPropertyType.Vector:
                         case ShaderPropertyType.Color:
                             WriteVector(offset, property.Vector);
@@ -144,12 +141,6 @@ namespace KFramework.MonoGame
             private void WriteFloat(int offset, float value)
             {
                 float v = value;
-                Write(offset, MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref v, 1)));
-            }
-
-            private void WriteInt(int offset, int value)
-            {
-                int v = value;
                 Write(offset, MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref v, 1)));
             }
 

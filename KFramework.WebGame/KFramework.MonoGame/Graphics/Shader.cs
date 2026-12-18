@@ -107,12 +107,11 @@ namespace KFramework.MonoGame
                 ShaderProperty p = pair.Value;
                 switch (p.Type)
                 {
-                    case ShaderPropertyType.Int:
-                        target.SetInt(name, p.Int);
-                        break;
                     case ShaderPropertyType.Vector:
-                    case ShaderPropertyType.Color:
                         target.SetVector(name, p.Vector);
+                        break;
+                    case ShaderPropertyType.Color:
+                        target.SetColor(name, p.Color);
                         break;
                     case ShaderPropertyType.Matrix:
                         target.SetMatrix(name, p.Matrix);

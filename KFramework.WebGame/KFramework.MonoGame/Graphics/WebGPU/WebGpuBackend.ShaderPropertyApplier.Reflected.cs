@@ -192,9 +192,6 @@ namespace KFramework.MonoGame
                         case ShaderPropertyType.Float:
                             if (field.Size >= 4) WriteFloat(offset, property.Float);
                             break;
-                        case ShaderPropertyType.Int:
-                            if (field.Size >= 4) WriteInt(offset, property.Int);
-                            break;
                         case ShaderPropertyType.Vector:
                         case ShaderPropertyType.Color:
                             if (field.Size >= 8) WriteVector(offset, property.Vector, Math.Min(field.Size, 16));
@@ -211,12 +208,6 @@ namespace KFramework.MonoGame
             private void WriteFloat(int offset, float value)
             {
                 float v = value;
-                Write(offset, MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref v, 1)));
-            }
-
-            private void WriteInt(int offset, int value)
-            {
-                int v = value;
                 Write(offset, MemoryMarshal.AsBytes(MemoryMarshal.CreateSpan(ref v, 1)));
             }
 

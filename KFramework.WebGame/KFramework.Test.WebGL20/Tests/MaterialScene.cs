@@ -10,7 +10,7 @@ namespace KFramework.Test.WebGL20.Tests
     /// 演示的 Unity 风格接口（全部映射到同一段着色器里的 uniform）：
     /// <see cref="ShaderProperties.SetFloat"/> → uPulse（亮度脉动）、
     /// <see cref="ShaderProperties.SetColor"/> → uTint（颜色）、
-    /// <see cref="ShaderProperties.SetInt"/> → uOrientation（采样朝向）、
+    /// <see cref="ShaderProperties.SetFloat"/> → uOrientation（采样朝向）、
     /// <see cref="ShaderProperties.SetMatrix"/> → uUvMatrix（UV 旋转）、
     /// <see cref="ShaderProperties.SetTexture"/> → uMask（棋盘遮罩，绑 1 号纹理单元）、
     /// <see cref="ShaderProperties.SetVector"/> → uParams（色相偏移等）。
@@ -153,7 +153,7 @@ namespace KFramework.Test.WebGL20.Tests
             effect.SetVector("uParams", new System.Numerics.Vector4(w, h, 0f, 0f));
             effect.SetColor("uTint", Color.White);
             effect.SetFloat("uPulse", 1f);
-            effect.SetInt("uOrientation", _orientations[index]);
+            effect.SetFloat("uOrientation", _orientations[index]);
             effect.SetMatrix("uUvMatrix", Matrix4x4.Identity);
             effect.SetTexture("uMask", null);
             effect.SetFloat("uTime", t);
@@ -168,7 +168,7 @@ namespace KFramework.Test.WebGL20.Tests
                     effect.SetColor("uTint", hover ? new Color(255, 255, 255) : CycleTint(t));
                     break;
 
-                case 2: // SetInt：采样朝向（点一下换一档）
+                case 2: // SetFloat：采样朝向（点一下换一档）
                     break;
 
                 case 3: // SetMatrix：UV 绕中心缓慢旋转
@@ -196,7 +196,7 @@ namespace KFramework.Test.WebGL20.Tests
                 case 1:
                     Color c = e.GetColor("uTint");
                     return $"SetColor = #{c.R:X2}{c.G:X2}{c.B:X2}";
-                case 2: return $"SetInt = {e.GetInt("uOrientation")}";
+                case 2: return $"SetFloat = {e.GetFloat("uOrientation"):F0}";
                 case 3: return $"SetMatrix = 旋转";
                 case 4: return $"SetTexture = {(e.GetTexture("uMask") is null ? "null" : "棋盘")}";
                 default:
@@ -216,7 +216,7 @@ namespace KFramework.Test.WebGL20.Tests
             string line1 = $"GetXXX 读数（效果 1）：HasProperty(\"uPulse\")={e.HasProperty("uPulse")}  " +
                            $"GetFloat(\"uPulse\")={e.GetFloat("uPulse"):F2}  " +
                            $"GetColor(\"uTint\")=#{tint.R:X2}{tint.G:X2}{tint.B:X2}  " +
-                           $"GetInt(\"uOrientation\")={e.GetInt("uOrientation")}";
+                           $"GetFloat(\"uOrientation\")={e.GetFloat("uOrientation"):F0}";
             string line2 = $"GetVector(\"uParams\")=({p.X:F0},{p.Y:F0},{p.Z:F2},{p.W:F0})  " +
                            $"GetTexture(\"uMask\")={(e.GetTexture("uMask") is null ? "null" : "棋盘")}  " +
                            $"属性条数={e.Properties.Count}  属性版本={e.PropertiesVersion}";
@@ -325,7 +325,7 @@ uniform float uTime;          // effect.SetFloat
 uniform vec4  uParams;        // effect.SetVector：x=W y=H z=色相偏移 w=是否启用遮罩
 uniform vec4  uTint;          // effect.SetColor
 uniform float uPulse;         // effect.SetFloat
-uniform int   uOrientation;   // effect.SetInt
+uniform float uOrientation;   // effect.SetFloat
 uniform mat4  uUvMatrix;      // effect.SetMatrix
 
 out vec4 fragColor;
@@ -338,8 +338,8 @@ vec3 hueShift(vec3 c, float h){
 
 void main(){
   vec2 uv = (uUvMatrix * vec4(vTexCoord, 0.0, 1.0)).xy;
-  if (uOrientation == 1) uv.y = 1.0 - uv.y;
-  else if (uOrientation == 2) uv.x = 1.0 - uv.x;
+  if (uOrientation == 1.0) uv.y = 1.0 - uv.y;
+  else if (uOrientation == 2.0) uv.x = 1.0 - uv.x;
   if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { fragColor = vec4(0.0); return; }
 
   vec4 c = texture(_MainTex, uv) * vColor;

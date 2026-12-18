@@ -8,7 +8,7 @@ namespace KFramework.Test.WebGPU.Tests
     /// <summary>
     /// 自定义 Effect 场景（照 WebGL 侧 MaterialScene 移植）：6 个格子各自一个 <see cref="ShaderEffect"/>
     /// 和一个 <see cref="Material"/>，每格只改一类属性，直接验证
-    /// <see cref="ShaderProperties.SetFloat"/>（uPulse）、SetColor（uTint）、SetInt（uOrientation）、
+    /// <see cref="ShaderProperties.SetFloat"/>（uPulse）、SetColor（uTint）、SetFloat（uOrientation）、
     /// SetMatrix（uUvMatrix）、SetTexture（uMask）与 SetVector（uParams）落到画面上的效果。
     /// <para>
     /// WebGPU 侧用 WGSL 片元着色器经 <see cref="GraphicsDevice.CreateShaderEffect"/> 真实编译；
@@ -148,7 +148,7 @@ namespace KFramework.Test.WebGPU.Tests
             effect.SetVector("uParams", new System.Numerics.Vector4(w, h, 0f, 0f));
             effect.SetColor("uTint", Color.White);
             effect.SetFloat("uPulse", 1f);
-            effect.SetInt("uOrientation", _orientations[index]);
+            effect.SetFloat("uOrientation", _orientations[index]);
             effect.SetMatrix("uUvMatrix", Matrix4x4.Identity);
             effect.SetTexture("uMask", null);
             effect.SetFloat("uTime", t);
@@ -187,7 +187,7 @@ namespace KFramework.Test.WebGPU.Tests
                     Color c = e.GetColor("uTint");
                     return $"SetColor = #{c.R:X2}{c.G:X2}{c.B:X2}";
                 case 2:
-                    return $"SetInt = {e.GetInt("uOrientation")}";
+                    return $"SetFloat = {e.GetFloat("uOrientation"):F0}";
                 case 3:
                     return "SetMatrix = 旋转";
                 case 4:
@@ -206,7 +206,7 @@ namespace KFramework.Test.WebGPU.Tests
 
             float y = Device.Viewport.Height - 92f;
             string line1 = $"uPulse={e.GetFloat("uPulse"):F2}  uTint=#{tint.R:X2}{tint.G:X2}{tint.B:X2}  " +
-                           $"Orient={e.GetInt("uOrientation")}";
+                           $"Orient={e.GetFloat("uOrientation"):F0}";
             string line2 = $"uParams.z={p.Z:F2}  uMask={(e.GetTexture("uMask") is null ? "null" : "棋盘")}  " +
                            $"属性={e.Properties.Count}  版本={e.PropertiesVersion}";
 
@@ -382,7 +382,7 @@ namespace KFramework.Test.WebGPU.Tests
             uniform vec4  uParams;
             uniform vec4  uTint;
             uniform float uPulse;
-            uniform int   uOrientation;
+            uniform float uOrientation;
             uniform mat4  uUvMatrix;
 
             out vec4 fragColor;
@@ -395,8 +395,8 @@ namespace KFramework.Test.WebGPU.Tests
 
             void main(){
               vec2 uv = (uUvMatrix * vec4(vTexCoord, 0.0, 1.0)).xy;
-              if (uOrientation == 1) uv.y = 1.0 - uv.y;
-              else if (uOrientation == 2) uv.x = 1.0 - uv.x;
+              if (uOrientation == 1.0) uv.y = 1.0 - uv.y;
+              else if (uOrientation == 2.0) uv.x = 1.0 - uv.x;
               if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { fragColor = vec4(0.0); return; }
 
               vec4 c = texture(_MainTex, uv) * vColor;
