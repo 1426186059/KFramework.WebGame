@@ -5,6 +5,11 @@
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <UseMonoRuntime>false</UseMonoRuntime>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGameExtend\KFramework.MonoGameExtend.csproj" />
+    <ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGame\KFramework.MonoGame.csproj" />
+    <ProjectReference Include="..\KFramework.Pikafish.Engine\KFramework.Pikafish.Engine.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />

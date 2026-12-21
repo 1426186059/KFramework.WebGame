@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="../KFramework.WebGame/KFramework.MonoGame/KFramework.MonoGame.csproj" />
+  <Project Path="../KFramework.WebGame/KFramework.MonoGameExtend/KFramework.MonoGameExtend.csproj" />
+  <Project Path="KFramework.Pikafish.Engine/KFramework.Pikafish.Engine.csproj" Id="db25a97d-4c69-4ebc-9f58-aa767de7229c" />
   <Project Path="KFramework.Pikafish.WebClient/KFramework.Pikafish.WebClient.csproj" />
 </Solution>
