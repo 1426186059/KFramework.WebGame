@@ -1,0 +1,26 @@
+KFramework.Pikafish
+===================
+
+【本工程目标】（重点）
+-------------------
+实现一个完整的中国象棋游戏，并实现一个 NNUE 高效可更新神经网络，
+覆盖从预训练到推理的全过程：
+
+- 象棋游戏：棋盘、规则、着法生成、人机对弈与局面分析；
+- NNUE 高效可更新神经网络：增量（delta）更新、特征变换与评估；
+- 预训练：训练数据生成、网络训练与权重导出；
+- 推理：浏览器端（WebAssembly）加载权重并实时评估。
+
+【参考工程】
+-----------
+本工程参考以下两个工程：
+
+1. D:\OpenSource\pikafish-js
+   浏览器中运行 Pikafish 中国象棋引擎的前端 monorepo（FEN/着法/裁决规则、引擎 Worker、UCI 协议、NNUE 加载、棋盘演示）。
+
+2. D:\OpenSource\Pikafish
+   Pikafish 上游 C++ UCI 中国象棋引擎源码。
+
+目录结构：
+  KFramework.Pikafish.slnx                        解决方案
+  KFramework.Pikafish.WebClient/                  .NET 11 WebAssembly 客户端（NativeAOT）
