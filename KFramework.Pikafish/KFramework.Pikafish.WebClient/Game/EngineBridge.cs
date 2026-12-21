@@ -18,13 +18,15 @@ namespace KFramework.Pikafish.WebClient
             if (_loaded) return;
             try
             {
-                await JSHost.ImportAsync("pikafish_bridge", "./pikafish-bridge.js");
+                // 运行时从 /_framework/dotnet.runtime.js 里做动态 import，
+                // 相对路径 "./" 会落到 /_framework/，而桥文件在 wwwroot 根，所以要用 "../"。
+                await JSHost.ImportAsync("pikafish_bridge", "../pikafish-bridge.js");
                 _loaded = true;
                 PrintTool.Log("[Pikafish] pikafish-bridge.js 已加载");
             }
             catch (Exception ex)
             {
-                PrintTool.LogError("[Pikafish] 加载 pikafish-bridge.js 失败", ex.ToString());
+                PrintTool.LogError("[Pikafish] 加载 ../pikafish-bridge.js 失败", ex.ToString());
                 throw;
             }
         }

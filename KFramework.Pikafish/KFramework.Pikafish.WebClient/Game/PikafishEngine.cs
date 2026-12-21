@@ -63,6 +63,7 @@ namespace KFramework.Pikafish.WebClient
         public BuildName Build => _build;
         public string Variant => _variant;
         public ReadyInfo? InfoReady => _readyInfo;
+        public bool IsInitialized => _readyInfo != null;
         public bool IsDisposed => _disposed;
         public IReadOnlyList<string> DebugLog => _debugLines;
 
@@ -92,16 +93,10 @@ namespace KFramework.Pikafish.WebClient
 
             string workerUrl = options.WorkerUrl ?? "./engine/engine.worker.js";
             PikafishEngine engine = new PikafishEngine(options, capabilities, build, variantName, workerUrl);
-            try
-            {
-                await engine.InitializeAsync(assets, netUrlResolved, netSha256);
-                return engine;
-            }
-            catch
-            {
-                engine.Dispose();
-                throw;
-            }
+            // 不 await：Worker 的 ready/error 消息要靠调用方每帧 Pump 拉取，
+            // 否则场景加载会卡在等待引擎就绪。
+            _ = engine.InitializeAsync(assets, netUrlResolved, netSha256);
+            return engine;
         }
 
         private async Task InitializeAsync(BuildAssets assets, string netUrl, string? netSha256)
@@ -111,7 +106,12 @@ namespace KFramework.Pikafish.WebClient
             Task timeout = Task.Delay(300000);
             Task completed = await Task.WhenAny(_initTcs.Task, timeout);
             if (completed != _initTcs.Task)
-                throw new PikafishError("Timed out loading the engine or NNUE weights.", EngineErrorCode.EngineInitFailed);
+            {
+                PikafishError timeoutError = new PikafishError(
+                    "Timed out loading the engine or NNUE weights.", EngineErrorCode.EngineInitFailed);
+                Error?.Invoke(timeoutError);
+                throw timeoutError;
+            }
             ReadyInfo info = await _initTcs.Task;
 
             _readyInfo = new ReadyInfo
@@ -293,6 +293,7 @@ namespace KFramework.Pikafish.WebClient
                     if (_readyInfo == null)
                     {
                         _initTcs.TrySetException(error);
+                        Error?.Invoke(error);
                     }
                     else
                     {

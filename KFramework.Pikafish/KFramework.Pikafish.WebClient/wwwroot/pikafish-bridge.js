@@ -7,28 +7,28 @@ function start(workerUrl, initJson) {
   stop();
   if (typeof Worker === 'undefined') {
     console.error('[pikafish-bridge] Web Workers are required to run Pikafish.');
-    pendingMessages.push(JSON.stringify({
+    pendingMessages.push({
       type: 'error', code: 'UNSUPPORTED_ENV', message: 'Web Workers are required to run Pikafish.',
-    }));
+    });
     return;
   }
   try {
     engineWorker = new Worker(workerUrl, { type: 'classic', name: 'pikafish-engine' });
   } catch (error) {
     console.error('[pikafish-bridge] 创建 Worker 失败:', workerUrl, error);
-    pendingMessages.push(JSON.stringify({
+    pendingMessages.push({
       type: 'error', code: 'WORKER_ERROR', message: String(error),
-    }));
+    });
     return;
   }
   engineWorker.onmessage = (event) => {
-    pendingMessages.push(JSON.stringify(event.data));
+    pendingMessages.push(event.data);
   };
   engineWorker.onerror = (event) => {
     console.error('[pikafish-bridge] Worker 错误:', workerUrl, event.message || event);
-    pendingMessages.push(JSON.stringify({
+    pendingMessages.push({
       type: 'error', code: 'WORKER_ERROR', message: event.message || 'Engine worker crashed.',
-    }));
+    });
   };
   engineWorker.postMessage(JSON.parse(initJson));
 }

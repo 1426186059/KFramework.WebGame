@@ -82,14 +82,17 @@ namespace KFramework.Pikafish.WebClient
                 };
                 Engine?.Dispose();
                 Engine = await PikafishEngine.CreateAsync(options);
-                EngineReady = true;
-                Engine.Error += err => LogError(err.Message);
+                Engine.Error += err =>
+                {
+                    if (Loading)
+                    {
+                        EngineReady = false;
+                        Loading = false;
+                        StatusMessage = "引擎不可用";
+                    }
+                    LogError(err.Message);
+                };
                 Engine.Stderr += line => PrintTool.LogError("[Pikafish][stderr]", line);
-                StatusMessage = "引擎就绪：" + Caps.BuildLabel(Engine.Build);
-                Announce("引擎就绪：" + Caps.BuildLabel(Engine.Build));
-                Loading = false;
-                if (PlayerColor != Side.Red) await MaybeEngineMoveAsync(260);
-                if (AnalysisOn) await StartAnalysisAsync();
             }
             catch (Exception ex)
             {
@@ -100,6 +103,16 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
+        private void FinishEngineReady()
+        {
+            EngineReady = true;
+            Loading = false;
+            StatusMessage = "引擎就绪：" + Caps.BuildLabel(Engine!.Build);
+            Announce("引擎就绪：" + Caps.BuildLabel(Engine.Build));
+            if (PlayerColor != Side.Red) _ = MaybeEngineMoveAsync(260);
+            if (AnalysisOn) _ = StartAnalysisAsync();
+        }
+
         private static void LogError(string message)
         {
             PrintTool.LogError("[Pikafish]", message);
@@ -108,6 +121,7 @@ namespace KFramework.Pikafish.WebClient
         public void Pump()
         {
             Engine?.Pump();
+            if (Engine != null && Loading && Engine.IsInitialized) FinishEngineReady();
             if (HintMove.HasValue && Environment.TickCount64 >= _hintExpireMs)
             {
                 HintMove = null;
