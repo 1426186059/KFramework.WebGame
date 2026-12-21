@@ -34,8 +34,8 @@ KFramework.Pikafish
 目录结构：
   KFramework.Pikafish.slnx                        解决方案
   KFramework.Pikafish.Engine/                     象棋引擎库（预留）
-  KFramework.Pikafish.WebClient/                  .NET 11 WebAssembly 游戏客户端（NativeAOT，
-                                                  基于 KFramework.MonoGame 的游戏模板，参考 KFramework.Game.Template）
+  KFramework.Pikafish.WebClient/                  .NET 11 WebAssembly 游戏客户端
+                                                  （基于 KFramework.MonoGame 的游戏模板，参考 KFramework.Game.Template）
     Program.cs / PikafishGame.cs                  入口与宿主
     Game/                                         移植的上层逻辑与场景
     wwwroot/pikafish-bridge.js                    WASM Worker 通信桥

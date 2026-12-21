@@ -4,6 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <title>KFramework.Pikafish.WebClient</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <!-- 静态托管无法配置 COOP/COEP 时，用 pikafish-js 的 coi-serviceworker 开启跨源隔离 -->
+    <script>
+      if (!crossOriginIsolated && 'serviceWorker' in navigator && !sessionStorage.getItem('coi-reloaded')) {
+        navigator.serviceWorker.register('./coi-serviceworker.js').then(() => {
+          sessionStorage.setItem('coi-reloaded', '1');
+          location.reload();
+        });
+      }
+    </script>
     <!-- 框架在构建/发布时填充此 import map，把明文模块名映射到指纹名。 -->
     <script type="importmap"></script>
     <style>
@@ -11,7 +21,7 @@
             margin: 0;
             padding: 0;
             height: 100%;
-            background: #0a0c14;
+            background: #f4ead8;
             overflow: hidden;
         }
 
@@ -28,7 +38,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #8a93b2;
+            color: #7c6a57;
             font: 14px/1.6 system-ui, sans-serif;
             pointer-events: none;
         }

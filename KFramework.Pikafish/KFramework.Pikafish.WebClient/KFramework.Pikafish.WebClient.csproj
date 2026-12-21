@@ -7,6 +7,8 @@
 	
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- 让 PrintTool.Log/LogError 在 Release 下也输出到浏览器控制台（错误不再显示在界面上） -->
+    <DefineConstants>$(DefineConstants);PrintLog</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGameExtend\KFramework.MonoGameExtend.csproj" />

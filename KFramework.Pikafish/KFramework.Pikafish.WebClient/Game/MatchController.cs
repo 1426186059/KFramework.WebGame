@@ -1,3 +1,4 @@
+using KFramework.MonoGame;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -44,36 +45,64 @@ namespace KFramework.Pikafish.WebClient
         public bool EngineReady { get; private set; }
         public bool Thinking { get; private set; }
         public Square? Selected { get; private set; }
+        public Square FocusSquare { get; set; } = new Square(4, 0);
+        public bool BoardFocused { get; set; }
         public List<Move> LegalTargets { get; private set; } = new List<Move>();
         public Move? HintMove { get; private set; }
         public AnalysisInfo? LatestInfo { get; private set; }
         public Dictionary<int, AnalysisInfo> AnalysisRows { get; } = new Dictionary<int, AnalysisInfo>();
-        public string StatusMessage { get; private set; } = "引擎加载中…";
-        public string ErrorMessage { get; private set; } = string.Empty;
+        public string StatusMessage { get; private set; } = "正在准备棋盘…";
+        public string ToastMessage { get; private set; } = string.Empty;
+        public long ToastExpireMs { get; private set; }
+        public bool Loading { get; private set; } = true;
+        public string LoadingText { get; private set; } = "正在下载 NNUE 权重…";
+        public string LoadingDetail { get; private set; } = "首次加载约 48 MB，之后会从缓存读取。";
+        public float LoadProgress { get; private set; }
+        public string VariantChoice { get; set; } = "strong";
+        public string BuildChoice { get; set; } = "auto";
         public PikafishEngine? Engine { get; private set; }
 
         public async Task InitializeAsync(EngineOptions? options = null)
         {
             try
             {
+                Loading = true;
+                LoadProgress = 0f;
+                LoadingText = "正在检查运行环境…";
+                LoadingDetail = "跨源隔离（COOP/COEP）与 SharedArrayBuffer";
                 StatusMessage = "正在初始化 WebAssembly 引擎…";
+                options ??= new EngineOptions();
+                options.Variant = VariantChoice;
+                options.Build = BuildChoice;
+                options.OnNetProgress = p =>
+                {
+                    LoadingText = "正在下载 NNUE 权重…";
+                    LoadProgress = p.Total > 0 ? (float)p.Loaded / p.Total : 0f;
+                    LoadingDetail = $"{MatchController.FormatBytes(p.Loaded)} / {MatchController.FormatBytes(p.Total)}";
+                };
+                Engine?.Dispose();
                 Engine = await PikafishEngine.CreateAsync(options);
                 EngineReady = true;
-                Engine.Error += err => ErrorMessage = err.Message;
-                Engine.Stderr += line =>
-                {
-                    if (line.Contains("ERROR") || line.Contains("CRITICAL")) ErrorMessage = line;
-                };
+                Engine.Error += err => LogError(err.Message);
+                Engine.Stderr += line => PrintTool.LogError("[Pikafish][stderr]", line);
                 StatusMessage = "引擎就绪：" + Caps.BuildLabel(Engine.Build);
+                Announce("引擎就绪：" + Caps.BuildLabel(Engine.Build));
+                Loading = false;
                 if (PlayerColor != Side.Red) await MaybeEngineMoveAsync(260);
                 if (AnalysisOn) await StartAnalysisAsync();
             }
             catch (Exception ex)
             {
                 EngineReady = false;
+                Loading = false;
                 StatusMessage = "引擎不可用";
-                ErrorMessage = ex.Message;
+                LogError("初始化失败：" + ex);
             }
+        }
+
+        private static void LogError(string message)
+        {
+            PrintTool.LogError("[Pikafish]", message);
         }
 
         public void Pump()
@@ -83,6 +112,57 @@ namespace KFramework.Pikafish.WebClient
             {
                 HintMove = null;
             }
+        }
+
+        public void Announce(string message)
+        {
+            ToastMessage = message;
+            ToastExpireMs = Environment.TickCount64 + 2600;
+        }
+
+        public void MoveFocus(int df, int dr)
+        {
+            FocusSquare = new Square(
+                Math.Clamp(FocusSquare.File + df, 0, 8),
+                Math.Clamp(FocusSquare.Rank + dr, 0, 9));
+            BoardFocused = true;
+        }
+
+        public void ConfirmFocus()
+        {
+            BoardFocused = true;
+            OnSquare(FocusSquare);
+        }
+
+        public void CancelSelection()
+        {
+            Selected = null;
+            LegalTargets.Clear();
+        }
+
+        public void SetPlayerColor(Side side)
+        {
+            if (PlayerColor == side) return;
+            PlayerColor = side;
+            Flipped = side == Side.Black;
+            FocusSquare = new Square(4, side == Side.Red ? 0 : 9);
+            StartNewGame();
+        }
+
+        public void CycleVariant()
+        {
+            string[] choices = { "strong", "lite", "w256" };
+            int index = Array.IndexOf(choices, VariantChoice);
+            VariantChoice = choices[(index + 1) % choices.Length];
+            Announce("切换网络：" + VariantChoice);
+        }
+
+        public void CycleBuild()
+        {
+            string[] choices = { "auto", "threads-simd", "single-simd", "single-nosimd" };
+            int index = Array.IndexOf(choices, BuildChoice);
+            BuildChoice = choices[(index + 1) % choices.Length];
+            Announce("切换构建：" + BuildChoice);
         }
 
         public void OnSquare(Square square)
@@ -240,7 +320,7 @@ namespace KFramework.Pikafish.WebClient
             }
             catch (Exception ex)
             {
-                ErrorMessage = ex.Message;
+                LogError(ex.ToString());
             }
             finally
             {
@@ -285,7 +365,7 @@ namespace KFramework.Pikafish.WebClient
             }
             catch (Exception ex)
             {
-                ErrorMessage = ex.Message;
+                LogError(ex.ToString());
             }
             finally
             {
@@ -324,7 +404,7 @@ namespace KFramework.Pikafish.WebClient
             }
             catch (Exception ex)
             {
-                ErrorMessage = ex.Message;
+                LogError(ex.ToString());
             }
             finally
             {

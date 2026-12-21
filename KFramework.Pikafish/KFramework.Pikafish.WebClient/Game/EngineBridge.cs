@@ -1,3 +1,5 @@
+using KFramework.MonoGame;
+using System;
 using System.Runtime.InteropServices.JavaScript;
 using System.Threading.Tasks;
 
@@ -14,8 +16,17 @@ namespace KFramework.Pikafish.WebClient
         public static async Task EnsureLoadedAsync()
         {
             if (_loaded) return;
-            await JSHost.ImportAsync("pikafish_bridge", "./pikafish-bridge.js");
-            _loaded = true;
+            try
+            {
+                await JSHost.ImportAsync("pikafish_bridge", "./pikafish-bridge.js");
+                _loaded = true;
+                PrintTool.Log("[Pikafish] pikafish-bridge.js 已加载");
+            }
+            catch (Exception ex)
+            {
+                PrintTool.LogError("[Pikafish] 加载 pikafish-bridge.js 失败", ex.ToString());
+                throw;
+            }
         }
 
         public static string GetCapabilitiesJson()

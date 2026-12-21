@@ -17,7 +17,7 @@ namespace KFramework.Pikafish.WebClient
 
         public PikafishGame() : base(InitSetting)
         {
-            EngineRuntimeSetting.ClearColor = new Color(12, 14, 24);
+            EngineRuntimeSetting.ClearColor = UiTheme.Bg;
             EngineRuntimeSetting.IsFixedTimeStep = false;
             Components.Add(new KEngineComponent(this));
         }
