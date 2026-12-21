@@ -1,6 +1,6 @@
 {
     "profiles": {
-      "KFramework.Pikafish": {
+      "KFramework.Pikafish.WebClient": {
         "commandName": "Project",
         "launchBrowser": true,
         "environmentVariables": {
