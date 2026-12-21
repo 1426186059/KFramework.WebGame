@@ -3,7 +3,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
-    <UseMonoRuntime>false</UseMonoRuntime>
+    <UseMonoRuntime>true</UseMonoRuntime>
+	
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

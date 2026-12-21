@@ -21,8 +21,22 @@ KFramework.Pikafish
 2. D:\OpenSource\Pikafish
    Pikafish 上游 C++ UCI 中国象棋引擎源码。
 
+【移植方案】
+-----------
+把 D:\OpenSource\pikafish-js 的上层逻辑移植到 C#，底层渲染使用 KFramework.MonoGameExtend：
+- 已移植（Game/ 目录，统一 namespace KFramework.Pikafish.WebClient）：
+  rules（FEN / 着法生成 / 裁决 / 中文记谱）、UCI 编解码、引擎会话状态机、
+  对局编排（难度 / 选子 / 悔棋 / 引擎走子 / 实时分析 / 提示）；
+- 引擎底层复用 pikafish-js 的 Emscripten WASM + Worker（wwwroot/engine/ 资产），
+  经 wwwroot/pikafish-bridge.js 一推一拉通信；
+- 渲染底层为 KFramework.MonoGameExtend，MainScene 绘制棋盘、棋子、高亮与面板。
+
 目录结构：
   KFramework.Pikafish.slnx                        解决方案
-  KFramework.Pikafish.Engine/                     象棋规则与 NNUE 引擎库
+  KFramework.Pikafish.Engine/                     象棋引擎库（预留）
   KFramework.Pikafish.WebClient/                  .NET 11 WebAssembly 游戏客户端（NativeAOT，
                                                   基于 KFramework.MonoGame 的游戏模板，参考 KFramework.Game.Template）
+    Program.cs / PikafishGame.cs                  入口与宿主
+    Game/                                         移植的上层逻辑与场景
+    wwwroot/pikafish-bridge.js                    WASM Worker 通信桥
+    wwwroot/engine/                               pikafish-js 的 WASM / NNUE / Worker 资产（需单独构建或下载）

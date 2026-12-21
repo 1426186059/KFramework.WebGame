@@ -1,0 +1,61 @@
+using System.Runtime.InteropServices.JavaScript;
+using System.Threading.Tasks;
+
+namespace KFramework.Pikafish.WebClient
+{
+    /// <summary>
+    /// 引擎 Worker 的 JS 桥（对应 wwwroot/pikafish-bridge.js）。
+    /// 采用「一推一拉」：C# 推送命令，并在每帧拉取 Worker 消息，避免依赖 [JSExport] 回调注册。
+    /// </summary>
+    internal static partial class EngineBridge
+    {
+        private static bool _loaded;
+
+        public static async Task EnsureLoadedAsync()
+        {
+            if (_loaded) return;
+            await JSHost.ImportAsync("pikafish_bridge", "./pikafish-bridge.js");
+            _loaded = true;
+        }
+
+        public static string GetCapabilitiesJson()
+        {
+            return JsGetCapabilities();
+        }
+
+        public static void Start(string workerUrl, string initJson)
+        {
+            JsStart(workerUrl, initJson);
+        }
+
+        public static void SendCommand(string command)
+        {
+            JsSendCommand(command);
+        }
+
+        public static string TakeMessagesJson()
+        {
+            return JsTakeMessages();
+        }
+
+        public static void Stop()
+        {
+            JsStop();
+        }
+
+        [JSImport("getCapabilities", "pikafish_bridge")]
+        private static partial string JsGetCapabilities();
+
+        [JSImport("start", "pikafish_bridge")]
+        private static partial void JsStart(string workerUrl, string initJson);
+
+        [JSImport("sendCommand", "pikafish_bridge")]
+        private static partial void JsSendCommand(string command);
+
+        [JSImport("takeMessages", "pikafish_bridge")]
+        private static partial string JsTakeMessages();
+
+        [JSImport("stop", "pikafish_bridge")]
+        private static partial void JsStop();
+    }
+}
