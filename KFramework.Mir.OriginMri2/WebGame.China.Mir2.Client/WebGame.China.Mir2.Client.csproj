@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+	<UseMonoRuntime>false</UseMonoRuntime>
+	  
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- 传奇源码按 nullable-disable 编写，沿用以免大量误报 -->
     <Nullable>disable</Nullable>
