@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+	<UseMonoRuntime>true</UseMonoRuntime>
+	  
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <!-- 内容包里的 JSON（图集 manifest）在运行时用反射反序列化 -->
