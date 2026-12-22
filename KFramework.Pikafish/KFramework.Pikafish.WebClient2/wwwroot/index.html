@@ -5,6 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <title>KFramework.Pikafish.WebClient2</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <!-- 静态托管无法配置 COOP/COEP 时，用 coi-serviceworker 开启跨源隔离。
+         dotnet run（WasmAppHost --apply-cop-headers）只给 HTML 补 COOP/COEP，静态 JS 响应没有
+         Cross-Origin-Resource-Policy，COEP 下 Worker 脚本会被浏览器拦截，因此这里始终注册 SW，
+         由它给同源响应统一补上 CORP/COOP/COEP。 -->
+    <script>
+      // 必须等 SW 激活并接管后再 reload，否则 engine.worker.js / pikafish.js 等响应
+      // 可能拿不到 SW 补的 COEP/CORP 头而被拦截。SW 必须放在站点根目录（Service Worker 默认 scope
+      // 受脚本所在目录限制，放在 custom_js 下无法以 ./ 接管全站，服务器也不会发送 Service-Worker-Allowed）。
+      (function () {
+        if (!('serviceWorker' in navigator)) return;
+        var flag = 'pikafish-coi2-reloaded';
+        function reloadOnce() {
+          if (sessionStorage.getItem(flag)) return;
+          sessionStorage.setItem(flag, '1');
+          location.reload();
+        }
+        if (navigator.serviceWorker.controller) return;
+        navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
+        navigator.serviceWorker.register('./coi-serviceworker.js', { scope: './' }).then(function (reg) {
+          if (reg.active && !navigator.serviceWorker.controller) reloadOnce();
+        }).catch(function () {});
+      })();
+    </script>
     <!-- 框架在构建/发布时填充此 import map，把明文模块名映射到指纹名。 -->
     <script type="importmap"></script>
     <style>
@@ -38,6 +61,7 @@
 <body>
     <div id="boot">正在加载…</div>
     <canvas id="game"></canvas>
+    <!-- 入口走内联 module 的 import，使其经由上方 import map 解析到指纹名。 -->
     <script type="module">import './jsengine/main.js';</script>
 </body>
 </html>
