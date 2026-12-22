@@ -117,9 +117,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private KImage[] _mpLines = new KImage[MoveRowCount];
         private KLabel[] _mpIndex = new KLabel[MoveRowCount];
         private KLabel[] _mpLeftNot = new KLabel[MoveRowCount];
-        private KLabel[] _mpLeftUci = new KLabel[MoveRowCount];
         private KLabel[] _mpRightNot = new KLabel[MoveRowCount];
-        private KLabel[] _mpRightUci = new KLabel[MoveRowCount];
 
         // ---- layout ----
         private bool _narrow;
@@ -845,9 +843,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
                 _mpLines[i] = NewImage(_white);
                 _mpIndex[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
                 _mpLeftNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
-                _mpLeftUci[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
                 _mpRightNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
-                _mpRightUci[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
             }
         }
 
@@ -987,21 +983,23 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             for (int i = start * 2; i < history.Count && row < MoveRowCount; i += 2)
             {
                 PutLabel(_mpIndex[row], (i / 2 + 1).ToString(), x, y + 2, 28, _tiny.LineSpacing, UiTheme.Muted);
-                PutLabel(_mpLeftNot[row], history[i].Notation, x + 28, y, 66, _small.LineSpacing, UiTheme.Text);
-                PutLabel(_mpLeftUci[row], history[i].Ucci, x + 94, y + 2, col2 - 94, _tiny.LineSpacing, UiTheme.Muted);
+                MoveRecord leftMove = history[i];
+                Color leftColor = leftMove.Piece.Side == Side.Red ? UiTheme.Red : UiTheme.Ink;
+                string leftText = (leftMove.Piece.Side == _model.PlayerColor ? "己方: " : "敌方: ") + leftMove.Notation;
+                PutLabel(_mpLeftNot[row], leftText, x + 28, y, (int)col2 - 28, _small.LineSpacing, leftColor);
                 bool hasRight = i + 1 < history.Count;
                 if (hasRight)
                 {
-                    PutLabel(_mpRightNot[row], history[i + 1].Notation, x + col2, y, 66, _small.LineSpacing, UiTheme.Text);
-                    PutLabel(_mpRightUci[row], history[i + 1].Ucci, x + col2 + 66, y + 2,
-                        w - col2 - 66, _tiny.LineSpacing, UiTheme.Muted);
+                    MoveRecord rightMove = history[i + 1];
+                    Color rightColor = rightMove.Piece.Side == Side.Red ? UiTheme.Red : UiTheme.Ink;
+                    string rightText = (rightMove.Piece.Side == _model.PlayerColor ? "己方: " : "敌方: ") + rightMove.Notation;
+                    PutLabel(_mpRightNot[row], rightText, x + (int)col2, y, w - (int)col2, _small.LineSpacing, rightColor);
                 }
                 PutRect(_mpLines[row], _white, x, y + 19, w, 1, UiTheme.Line);
                 SetMoveRow(row, true);
                 if (!hasRight)
                 {
                     _mpRightNot[row].activeSelf = false;
-                    _mpRightUci[row].activeSelf = false;
                 }
                 y += 24;
                 row++;
@@ -1014,9 +1012,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _mpLines[i].activeSelf = active;
             _mpIndex[i].activeSelf = active;
             _mpLeftNot[i].activeSelf = active;
-            _mpLeftUci[i].activeSelf = active;
             _mpRightNot[i].activeSelf = active;
-            _mpRightUci[i].activeSelf = active;
         }
 
         public GamePageLayer(GameUiLayer ui, MatchModel match, GameAssets assets)

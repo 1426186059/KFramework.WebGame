@@ -45,7 +45,7 @@ namespace KFramework.Pikafish.WebClient2.Game.Model
         public Side PlayerColor { get; private set; } = Side.Red;
         public int Difficulty { get; private set; } = 4;
         public bool Flipped { get; private set; }
-        public bool AnalysisOn { get; private set; }
+        public bool AnalysisOn { get; private set; } = true;
         public bool EngineReady { get; private set; }
         public bool Thinking { get; private set; }
         public Square? Selected { get; private set; }
@@ -341,6 +341,7 @@ namespace KFramework.Pikafish.WebClient2.Game.Model
             ClearAnalysis();
             EventManager.Publish(new GameResetEvent(Game, true));
             if (Game.Turn != PlayerColor) _ = MaybeEngineMoveAsync(180);
+            else if (AnalysisOn) _ = StartAnalysisAsync();
         }
 
         public void StartNewGame(int engineDelayMs = 300)
@@ -353,6 +354,7 @@ namespace KFramework.Pikafish.WebClient2.Game.Model
             StatusMessage = "已开始新的一局";
             EventManager.Publish(new GameResetEvent(Game, false));
             if (Game.Turn != PlayerColor) _ = MaybeEngineMoveAsync(engineDelayMs);
+            else if (AnalysisOn) _ = StartAnalysisAsync();
         }
 
         public void ToggleFlip()

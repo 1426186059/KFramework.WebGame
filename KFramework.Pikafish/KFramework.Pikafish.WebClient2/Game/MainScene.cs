@@ -186,8 +186,13 @@ namespace KFramework.Pikafish.WebClient2.Game
             if (_ui.StartScreenVisible) return;
             if (_ui.ResultVisible)
             {
-                if (KInputMgr.GetKeyDown(Keys.Escape)) DismissResult();
+                if (KInputMgr.GetKeyDown(Keys.Escape)) OpenStartScreen();
                 else if (KInputMgr.GetKeyDown(Keys.KeyN) || KInputMgr.GetKeyDown(Keys.Enter)) NewGameWithIntro();
+                return;
+            }
+            if (KInputMgr.GetKeyDown(Keys.Escape))
+            {
+                OpenStartScreen();
                 return;
             }
             if (_model.Loading || _ui.IntroBlockingInput) return;
@@ -219,7 +224,6 @@ namespace KFramework.Pikafish.WebClient2.Game
             if (KInputMgr.GetKeyDown(Keys.ArrowUp)) _model.MoveFocus(0, _model.Flipped ? 1 : -1);
             if (KInputMgr.GetKeyDown(Keys.ArrowDown)) _model.MoveFocus(0, _model.Flipped ? -1 : 1);
             if (KInputMgr.GetKeyDown(Keys.Enter) || KInputMgr.GetKeyDown(Keys.Space)) _model.ConfirmFocus();
-            if (KInputMgr.GetKeyDown(Keys.Escape)) _model.CancelSelection();
             if (KInputMgr.GetKeyDown(Keys.KeyU)) _model.Undo();
             if (KInputMgr.GetKeyDown(Keys.KeyN)) NewGameWithIntro();
             if (KInputMgr.GetKeyDown(Keys.KeyH)) _model.ShowHint();

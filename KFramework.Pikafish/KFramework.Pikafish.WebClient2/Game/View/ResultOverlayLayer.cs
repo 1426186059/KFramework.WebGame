@@ -155,7 +155,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
                 AnchorPosition = Vector2.Zero,
                 Alignment = TextAnchor.MiddleCenter,
             };
-            _hint = new KLabel("Enter / N 再来一把 · Esc 查看棋盘", UiTheme.Muted, hintFont)
+            _hint = new KLabel("Enter / N 再来一把 · Esc 返回开始界面", UiTheme.Muted, hintFont)
             {
                 Parent = _root,
                 Size = new Vector2(430, 18),
