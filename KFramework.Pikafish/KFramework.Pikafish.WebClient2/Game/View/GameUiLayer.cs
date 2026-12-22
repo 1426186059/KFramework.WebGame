@@ -7,29 +7,9 @@ using System.Collections.Generic;
 
 namespace KFramework.Pikafish.WebClient2.Game.View
 {
-    internal enum ResultOutcome
-    {
-        Victory,
-        Defeat,
-        Draw,
-    }
-
     /// <summary>
-    /// 1:1 屏幕像素坐标画布：KCanvas 默认按 1280 参考分辨率缩放，本类改为与视口等尺寸，
-    /// 使组件矩形与 MainScene 的布局矩形、KInputMgr.MousePosition 完全一致。
-    /// </summary>
-    internal sealed class PixelCanvas : KCanvas
-    {
-        protected override void HandleScaleWithScreenSize()
-        {
-            referenceResolution = new Vector2(UiTheme.ViewWidth, UiTheme.ViewHeight);
-            base.HandleScaleWithScreenSize();
-        }
-    }
-
-    /// <summary>
-    /// 组件化界面层：加载、开局演出、终局（胜利/失败/和棋）、提示条与侧栏交互控件全部由
-    /// KCanvas / KImage / KLabel / KButton / KProgressBar 组件构成。
+    /// 组件化界面层：加载、开局演出、提示条与 HUD/侧栏交互控件由 KCanvas / KImage / KLabel / KButton / KProgressBar 构成；
+    /// 终局胜利/失败/和棋弹层拆到独立视图 <see cref="ResultOverlayLayer"/>。
     /// </summary>
     internal sealed class GameUiLayer : IDisposable
     {
@@ -52,19 +32,18 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private readonly IFont _introSubFont;
         private readonly IFont _introHintFont;
         private readonly IFont _loadingSealFont;
-        private readonly IFont _resultTitleFont;
-        private readonly IFont _resultSealFont;
-        private readonly IFont _resultSubFont;
-        private readonly IFont _resultInfoFont;
-        private readonly IFont _resultHintFont;
 
-        private readonly PixelCanvas _canvas;
-        private readonly KTransform _pageRoot;
-        private readonly KTransform _hudRoot;
-        private readonly KTransform _toastRoot;
-        private readonly KTransform _loadingRoot;
-        private readonly KTransform _introRoot;
-        private readonly KTransform _resultRoot;
+        private readonly KCanvas _canvas;
+        private readonly KWidget _pageRoot;
+        private readonly KWidget _hudRoot;
+        private readonly KWidget _toastRoot;
+        private readonly KWidget _loadingRoot;
+        private readonly KWidget _introRoot;
+        private readonly ResultOverlayLayer _resultOverlay;
+
+        private const int CanvasLayer = 10;
+        /// <summary>参考分辨率：配合 matchWidthOrHeight = 1（匹配屏幕高度）等比缩放；1080 高可容纳完整页面。</summary>
+        public static readonly Vector2 DesignResolution = new Vector2(1920f, 1080f);
 
         private readonly Texture2D _ringTex;
         private readonly Texture2D _rayTex;
@@ -74,10 +53,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private const int IntroRingCount = 3;
         private const int IntroBackDustCount = 18;
         private const int IntroFrontDustCount = 14;
-        private const int ResultRayCount = 10;
-        private const int ResultRingCount = 3;
-        private const int ResultBackBitCount = 26;
-        private const int ResultFrontBitCount = 14;
 
         private static readonly Vector2 Half = new Vector2(0.5f, 0.5f);
 
@@ -137,28 +112,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private bool _introActive;
         private float _introStart = -10f;
 
-        // ---- 终局演出特效：胜利 / 失败 / 和棋共用节点池，按结局染色驱动 ----
-        private KImage _resultDim = null!;
-        private KImage _resultGlow = null!;
-        private readonly KImage[] _resultRays = new KImage[ResultRayCount];
-        private readonly KImage[] _resultRings = new KImage[ResultRingCount];
-        private readonly KImage[] _resultBackBits = new KImage[ResultBackBitCount];
-        private KImage _resultFlash = null!;
-        private readonly KImage[] _resultFrontBits = new KImage[ResultFrontBitCount];
-        private readonly KImage _resultCard;
-        private readonly KImage _resultSealImg;
-        private readonly KLabel _resultSealLabel;
-        private readonly KLabel _resultTitle;
-        private readonly KLabel _resultSub;
-        private readonly KLabel _resultInfo;
-        private readonly KLabel _resultHint;
-        private readonly KButton _btnRestart;
-        private readonly KButton _btnReview;
-        private ResultOutcome _resultOutcome;
-        private bool _resultActive;
-        private float _resultStart = -10f;
-        private Color _resultTitleColor = UiTheme.Text;
-
         private float _now;
         private int _viewW;
         private int _viewH;
@@ -167,13 +120,13 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         public Action<Side>? SideSelected;
         public Action? DismissResultRequested;
 
-        public bool ResultVisible => _resultActive;
+        public bool ResultVisible => _resultOverlay.Visible;
         public bool IntroVisible => _introActive;
         public bool IntroBlockingInput => _introActive && (_now - _introStart) < IntroBlockSeconds;
         public bool LoadingVisible => _loadingRoot.activeSelf;
 
         /// <summary>页面主体（背景 / 顶栏 / 棋盘 / 侧栏 / 页脚）的组件根：位于 HUD、弹层之下。</summary>
-        public KTransform PageRoot => _pageRoot;
+        public KWidget PageRoot => _pageRoot;
         public KCanvas Canvas => _canvas;
 
         public GameUiLayer(MatchModel match,
@@ -192,19 +145,18 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _introSubFont = UiTheme.Font(16f, UiTheme.DisplayFont);
             _introHintFont = UiTheme.Font(12f, UiTheme.BodyFont);
             _loadingSealFont = UiTheme.Font(27f, UiTheme.DisplayFont, bold: true);
-            _resultTitleFont = UiTheme.Font(42f, UiTheme.DisplayFont, bold: true);
-            _resultSealFont = UiTheme.Font(38f, UiTheme.DisplayFont, bold: true);
-            _resultSubFont = UiTheme.Font(15f, UiTheme.BodyFont);
-            _resultInfoFont = UiTheme.Font(12f, UiTheme.BodyFont);
-            _resultHintFont = UiTheme.Font(11.5f, UiTheme.BodyFont);
 
-            _canvas = new PixelCanvas { Parent = KSceneMgr.DontDestroyOnLoadRoot };
+            _canvas = KUIRoot.Instance.GetCanvas(CanvasLayer);
+            _canvas.uiScaleMode = KCanvas.ScaleMode.ScaleWithScreenSize;
+            _canvas.screenMatchMode = KCanvas.ScreenMatchMode.MatchWidthOrHeight;
+            _canvas.matchWidthOrHeight = 1f;
+            _canvas.referenceResolution = DesignResolution;
+            _canvas.OnWindowSizeChanged(_canvas, EventArgs.Empty);
             _pageRoot = AddGroup(true);
             _hudRoot = AddGroup(true);
             _toastRoot = AddGroup(false);
             _loadingRoot = AddGroup(false);
             _introRoot = AddGroup(false);
-            _resultRoot = AddGroup(false);
 
             _ringTex = UiTheme.RingTexture();
             _rayTex = UiTheme.RayTexture();
@@ -221,102 +173,64 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _btnBlack = MakeHudButton("黑方", _small, UiTheme.Muted, () => SideSelected?.Invoke(Side.Black));
             _btnAnalysis = MakeHudButton("开", _tiny, new Color(255, 250, 240), () => _model.ToggleAnalysis());
 
-            _toastBg = new KImage { Parent = _toastRoot, Sprite = new KSprite(_white) };
-            _toastLabel = new KLabel(string.Empty, UiTheme.Text, _body)
+            _toastBg = AnchorChild(new KImage { Sprite = new KSprite(_white) }, _toastRoot, new Vector2(0.5f, 1f), Vector2.Zero);
+            _toastLabel = AnchorChild(new KLabel(string.Empty, UiTheme.Text, _body)
             {
-                Parent = _toastRoot,
                 Alignment = TextAnchor.MiddleCenter,
-            };
+            }, _toastRoot, new Vector2(0.5f, 1f), Vector2.Zero);
 
-            _loadingDim = new KImage { Parent = _loadingRoot, Sprite = new KSprite(_white), Color = new Color(244, 234, 216, 184) };
-            _loadingCard = new KImage { Parent = _loadingRoot };
-            _loadingSealImg = new KImage { Parent = _loadingRoot };
-            _loadingSealLabel = new KLabel("象", new Color(251, 235, 209), _loadingSealFont)
+            _loadingDim = StretchChild(new KImage { Sprite = new KSprite(_white), Color = new Color(244, 234, 216, 184) }, _loadingRoot);
+            _loadingCard = CenterChild(new KImage(), _loadingRoot);
+            _loadingSealImg = CenterChild(new KImage(), _loadingRoot);
+            _loadingSealLabel = CenterChild(new KLabel("象", new Color(251, 235, 209), _loadingSealFont)
             {
-                Parent = _loadingRoot,
                 Alignment = TextAnchor.MiddleCenter,
-            };
-            _loadingTitle = new KLabel("正在加载 Pikafish", UiTheme.Text, _heading)
+            }, _loadingRoot);
+            _loadingTitle = CenterChild(new KLabel("正在加载 Pikafish", UiTheme.Text, _heading)
             {
-                Parent = _loadingRoot,
                 Alignment = TextAnchor.MiddleCenter,
-            };
-            _loadingSubtitle = new KLabel(string.Empty, UiTheme.Muted, _small)
+            }, _loadingRoot);
+            _loadingSubtitle = CenterChild(new KLabel(string.Empty, UiTheme.Muted, _small)
             {
-                Parent = _loadingRoot,
                 Alignment = TextAnchor.MiddleCenter,
-            };
-            _loadingDetail = new KLabel(string.Empty, UiTheme.Muted, _tiny)
+            }, _loadingRoot);
+            _loadingDetail = CenterChild(new KLabel(string.Empty, UiTheme.Muted, _tiny)
             {
-                Parent = _loadingRoot,
                 Alignment = TextAnchor.MiddleCenter,
-            };
-            _loadingHint = new KLabel("首次加载约 48 MB，之后会从缓存读取。", UiTheme.Muted, _tiny)
+            }, _loadingRoot);
+            _loadingHint = CenterChild(new KLabel("首次加载约 48 MB，之后会从缓存读取。", UiTheme.Muted, _tiny)
             {
-                Parent = _loadingRoot,
                 Alignment = TextAnchor.MiddleCenter,
-            };
+            }, _loadingRoot);
             _loadingBar = new KProgressBar
             {
-                Parent = _loadingRoot,
+                Anchor = Half,
+                Pivot = Vector2.Zero,
                 Size = new Vector2(300, 6),
                 BackgroundColor = new Color(120, 90, 58, 36),
                 Color = new Color(120, 90, 58, 36),
                 FillColor = UiTheme.Gold,
             };
+            _loadingBar.Parent = _loadingRoot;
             _loadingBar.SetTextVisible(false);
 
             BuildIntroBack();
-            _introTitle = new KLabel("楚河汉界", new Color(255, 244, 222), _introTitleFont)
+            _introTitle = CenterChild(new KLabel("楚河汉界", new Color(255, 244, 222), _introTitleFont)
             {
-                Parent = _introRoot,
                 Alignment = TextAnchor.MiddleCenter,
-                Pivot = new Vector2(0.5f, 0.5f),
-            };
-            _introSub = new KLabel("新局开始 · 红方先行", new Color(232, 198, 132), _introSubFont)
+            }, _introRoot);
+            _introSub = CenterChild(new KLabel("新局开始 · 红方先行", new Color(232, 198, 132), _introSubFont)
             {
-                Parent = _introRoot,
                 Alignment = TextAnchor.MiddleCenter,
-            };
-            _introHint = new KLabel("请点击红方棋子开始对局", new Color(206, 188, 158), _introHintFont)
+            }, _introRoot);
+            _introHint = CenterChild(new KLabel("请点击红方棋子开始对局", new Color(206, 188, 158), _introHintFont)
             {
-                Parent = _introRoot,
                 Alignment = TextAnchor.MiddleCenter,
-            };
+            }, _introRoot);
             BuildIntroFront();
 
-            BuildResultBack();
-            _resultCard = new KImage { Parent = _resultRoot };
-            _resultSealImg = new KImage { Parent = _resultRoot };
-            _resultSealLabel = new KLabel("胜", new Color(255, 244, 224), _resultSealFont)
-            {
-                Parent = _resultRoot,
-                Alignment = TextAnchor.MiddleCenter,
-            };
-            _resultTitle = new KLabel("胜利", UiTheme.Text, _resultTitleFont)
-            {
-                Parent = _resultRoot,
-                Alignment = TextAnchor.MiddleCenter,
-                Pivot = new Vector2(0.5f, 0.5f),
-            };
-            _resultSub = new KLabel(string.Empty, UiTheme.Text, _resultSubFont)
-            {
-                Parent = _resultRoot,
-                Alignment = TextAnchor.MiddleCenter,
-            };
-            _resultInfo = new KLabel(string.Empty, UiTheme.Muted, _resultInfoFont)
-            {
-                Parent = _resultRoot,
-                Alignment = TextAnchor.MiddleCenter,
-            };
-            _resultHint = new KLabel("Enter / N 再来一局 · Esc 关闭", UiTheme.Muted, _resultHintFont)
-            {
-                Parent = _resultRoot,
-                Alignment = TextAnchor.MiddleCenter,
-            };
-            _btnRestart = MakeResultButton("再来一局", new Color(255, 244, 222), _body, () => NewGameRequested?.Invoke());
-            _btnReview = MakeResultButton("查看棋盘", UiTheme.Text, _body, () => DismissResultRequested?.Invoke());
-            BuildResultFront();
+            _resultOverlay = new ResultOverlayLayer(_canvas, _white, _glow, _ringTex, _rayTex, _fadeTex, _body,
+                () => NewGameRequested?.Invoke(), () => DismissResultRequested?.Invoke());
             EventManager.Subscribe<ToastEvent>(OnToast);
         }
 
@@ -333,9 +247,23 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             };
         }
 
+        private static KImage NewStretch(KTransform parent, Texture2D tex, Color color)
+        {
+            KImage img = new KImage
+            {
+                Sprite = new KSprite(tex),
+                Color = color,
+                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
+                Pivot = Vector2.Zero,
+                AnchorOffset = AnchorRectOffset.Zero,
+            };
+            img.Parent = parent;
+            return img;
+        }
+
         private void BuildIntroBack()
         {
-            _introDim = NewFx(_introRoot, _white, Vector2.Zero);
+            _introDim = NewStretch(_introRoot, _white, new Color(0, 0, 0, 0));
             _introGlow = NewFx(_introRoot, _glow, Half);
             for (int i = 0; i < IntroRayCount; i++)
                 _introRays[i] = NewFx(_introRoot, _rayTex, new Vector2(0f, 0.5f));
@@ -349,33 +277,49 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         private void BuildIntroFront()
         {
-            _introFlash = NewFx(_introRoot, _white, Vector2.Zero);
+            _introFlash = NewStretch(_introRoot, _white, new Color(0, 0, 0, 0));
             for (int i = 0; i < IntroFrontDustCount; i++)
                 _introFrontDust[i] = NewFx(_introRoot, _glow, Half);
         }
 
-        private void BuildResultBack()
+        private KWidget AddGroup(bool active)
         {
-            _resultDim = NewFx(_resultRoot, _white, Vector2.Zero);
-            _resultGlow = NewFx(_resultRoot, _glow, Half);
-            for (int i = 0; i < ResultRayCount; i++)
-                _resultRays[i] = NewFx(_resultRoot, _rayTex, new Vector2(0f, 0.5f));
-            for (int i = 0; i < ResultRingCount; i++)
-                _resultRings[i] = NewFx(_resultRoot, _ringTex, Half);
-            for (int i = 0; i < ResultBackBitCount; i++)
-                _resultBackBits[i] = NewFx(_resultRoot, _glow, Half);
+            return new KWidget
+            {
+                Parent = _canvas,
+                AnchorPosition = Vector2.Zero,
+                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
+                Pivot = Vector2.Zero,
+                AnchorOffset = AnchorRectOffset.Zero,
+                activeSelf = active,
+            };
         }
 
-        private void BuildResultFront()
+        private static T StretchChild<T>(T w, KTransform parent) where T : KWidget
         {
-            _resultFlash = NewFx(_resultRoot, _white, Vector2.Zero);
-            for (int i = 0; i < ResultFrontBitCount; i++)
-                _resultFrontBits[i] = NewFx(_resultRoot, _glow, Half);
+            w.Parent = parent;
+            w.MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
+            w.Pivot = Vector2.Zero;
+            w.AnchorOffset = AnchorRectOffset.Zero;
+            return w;
         }
 
-        private KTransform AddGroup(bool active)
+        private static T CenterChild<T>(T w, KTransform parent) where T : KWidget
         {
-            return new KTransform { Parent = _canvas, activeSelf = active };
+            w.Parent = parent;
+            w.Anchor = Half;
+            w.Pivot = Half;
+            w.AnchorPosition = Vector2.Zero;
+            return w;
+        }
+
+        private static T AnchorChild<T>(T w, KTransform parent, Vector2 anchor, Vector2 pivot) where T : KWidget
+        {
+            w.Parent = parent;
+            w.Anchor = anchor;
+            w.Pivot = pivot;
+            w.AnchorPosition = Vector2.Zero;
+            return w;
         }
 
         private KButton MakeHudButton(string text, IFont font, Color textColor, Action onClick)
@@ -391,18 +335,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             return b;
         }
 
-        private KButton MakeResultButton(string text, Color textColor, IFont font, Action onClick)
-        {
-            KButton b = new KButton
-            {
-                Parent = _resultRoot,
-                Size = new Vector2(154, 42),
-                Label = new KLabel(text, textColor, font) { Alignment = TextAnchor.MiddleCenter },
-            };
-            b.PointerClickEvent += (_, _) => onClick();
-            return b;
-        }
-
         private void ApplyGeometry(KButton b, Rectangle r, ButtonKind kind, int radius)
         {
             if (r.Width <= 0 || r.Height <= 0) return;
@@ -414,7 +346,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             };
             b.Sprite = new KSprite(tex);
             b.Size = new Vector2(r.Width, r.Height);
-            b.WorldPosition = new Vector2(r.X, r.Y);
+            b.LocalPosition = new Vector2(r.X, r.Y);
         }
 
         private static void SetStates(KButton b, Color normal, Color highlight, Color pressed, Color disabled)
@@ -460,63 +392,25 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         }
 
         public void ShowResult(GameStatus status, Side player, int rounds, string difficultyLabel, float now)
-        {
-            ResultOutcome outcome;
-            if (status.Result == GameResult.Draw)
-            {
-                outcome = ResultOutcome.Draw;
-            }
-            else
-            {
-                Side winner = status.Result == GameResult.Red ? Side.Red : Side.Black;
-                outcome = winner == player ? ResultOutcome.Victory : ResultOutcome.Defeat;
-            }
+            => _resultOverlay.Show(status, player, rounds, difficultyLabel, now);
 
-            _resultOutcome = outcome;
-            _resultActive = true;
-            _resultStart = now;
-            switch (outcome)
-            {
-                case ResultOutcome.Victory:
-                    _resultTitle.Text = "胜利";
-                    _resultSealLabel.Text = "胜";
-                    _resultTitleColor = new Color(154, 98, 34);
-                    break;
-                case ResultOutcome.Defeat:
-                    _resultTitle.Text = "失败";
-                    _resultSealLabel.Text = "负";
-                    _resultTitleColor = new Color(159, 40, 31);
-                    break;
-                default:
-                    _resultTitle.Text = "和棋";
-                    _resultSealLabel.Text = "和";
-                    _resultTitleColor = new Color(47, 104, 80);
-                    break;
-            }
-            _resultSub.Text = MatchModel.ResultSentence(status);
-            _resultInfo.Text = $"共 {Math.Max(1, rounds)} 回合 · {difficultyLabel}";
-            _resultRoot.activeSelf = true;
-        }
-
-        public void HideResult()
-        {
-            _resultActive = false;
-            _resultRoot.activeSelf = false;
-            _btnRestart.Interactable = false;
-            _btnReview.Interactable = false;
-        }
+        public void HideResult() => _resultOverlay.Hide();
 
         public void Dispose()
         {
             EventManager.Unsubscribe<ToastEvent>(OnToast);
             foreach (KButton b in _hudButtons) b.Unregister();
-            _btnRestart.Unregister();
-            _btnReview.Unregister();
-            if (_canvas != null)
+            _resultOverlay.Dispose();
+            foreach (KWidget root in new[] { _pageRoot, _hudRoot, _toastRoot, _loadingRoot, _introRoot })
             {
-                _canvas.Parent = null;
-                _canvas.Dispose();
+                if (root != null) root.Parent = null;
             }
+        }
+
+        private static void PlaceCentered(KWidget w, Vector2 size, Vector2 offset)
+        {
+            w.Size = size;
+            w.AnchorPosition = offset;
         }
 
         public void Tick(float now, int viewW, int viewH)
@@ -527,7 +421,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             TickLoading(viewW, viewH);
             TickToast(now, viewW, viewH);
             TickIntro(now, viewW, viewH);
-            TickResult(now, viewW, viewH);
+            _resultOverlay.Tick(now, viewW, viewH);
             TickHud();
         }
 
@@ -543,29 +437,19 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
             const int cardW = 360;
             const int cardH = 260;
-            int cardX = viewW / 2 - cardW / 2;
-            int cardY = viewH / 2 - cardH / 2;
+            float halfH = cardH * 0.5f;
 
-            _loadingDim.Size = new Vector2(viewW, viewH);
-            _loadingDim.WorldPosition = Vector2.Zero;
-
-            UiTheme.PlacePanel(_loadingCard, cardX, cardY, cardW, cardH, 20);
-            UiTheme.PlaceSeal(_loadingSealImg, cardX + 151, cardY + 24, 58, 58, 15, Color.White);
-            _loadingSealLabel.Size = new Vector2(58, 58);
-            _loadingSealLabel.WorldPosition = new Vector2(cardX + 151, cardY + 24);
-
-            _loadingTitle.Size = new Vector2(cardW, 24);
-            _loadingTitle.WorldPosition = new Vector2(cardX, cardY + 98);
+            UiTheme.AnchorPanel(_loadingCard, Vector2.Zero, cardW, cardH, 20);
+            UiTheme.AnchorSeal(_loadingSealImg, new Vector2(0f, -halfH + 24f + 29f), 58, 58, 15, Color.White);
+            PlaceCentered(_loadingSealLabel, new Vector2(58, 58), new Vector2(0f, -halfH + 24f + 29f));
+            PlaceCentered(_loadingTitle, new Vector2(cardW, 24), new Vector2(0f, -halfH + 98f + 12f));
             _loadingSubtitle.Text = _model.LoadingText;
-            _loadingSubtitle.Size = new Vector2(cardW, 22);
-            _loadingSubtitle.WorldPosition = new Vector2(cardX, cardY + 126);
+            PlaceCentered(_loadingSubtitle, new Vector2(cardW, 22), new Vector2(0f, -halfH + 126f + 11f));
             _loadingBar.Size = new Vector2(300, 6);
-            _loadingBar.WorldPosition = new Vector2(cardX + 30, cardY + 158);
+            _loadingBar.AnchorPosition = new Vector2(-150f, -halfH + 158f);
             _loadingDetail.Text = _model.LoadingDetail;
-            _loadingDetail.Size = new Vector2(cardW, 18);
-            _loadingDetail.WorldPosition = new Vector2(cardX, cardY + 174);
-            _loadingHint.Size = new Vector2(cardW, 18);
-            _loadingHint.WorldPosition = new Vector2(cardX, cardY + 200);
+            PlaceCentered(_loadingDetail, new Vector2(cardW, 18), new Vector2(0f, -halfH + 174f + 9f));
+            PlaceCentered(_loadingHint, new Vector2(cardW, 18), new Vector2(0f, -halfH + 200f + 9f));
 
             float target = Math.Clamp(_model.LoadProgress, 0f, 1f);
             float dt = MathF.Min(KTime.unscaledDeltaTime, 0.05f);
@@ -601,8 +485,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             Vector2 textSize = _body.MeasureString(message);
             int w = (int)MathF.Ceiling(textSize.X) + 32;
             int h = 40;
-            int x = viewW / 2 - w / 2;
-            int y = viewH - 70;
+            float topY = -70f;
 
             float tt = (now - _toastShownAt) / 0.18f;
             if (tt < 0f) tt = 0f;
@@ -615,14 +498,14 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             alpha *= tt;
 
             Texture2D bgTex = UiTheme.RoundTexture(w, h, 10, UiTheme.PanelSolid, UiTheme.Line);
-            _toastBg.Sprite = new KSprite(bgTex);
+            if (!ReferenceEquals(_toastBg.Sprite.Texture, bgTex)) _toastBg.Sprite = new KSprite(bgTex);
             _toastBg.Size = new Vector2(w, h);
-            _toastBg.WorldPosition = new Vector2(x, y + slide);
+            _toastBg.AnchorPosition = new Vector2(-w * 0.5f, topY + slide);
             _toastBg.Color = new Color(255, 255, 255, (int)MathF.Round(alpha * 255f));
 
             _toastLabel.Text = message;
             _toastLabel.Size = new Vector2(w, h);
-            _toastLabel.WorldPosition = new Vector2(x, y + slide);
+            _toastLabel.AnchorPosition = new Vector2(-w * 0.5f, topY + slide);
             _toastLabel.Color = new Color((int)UiTheme.Text.R, (int)UiTheme.Text.G, (int)UiTheme.Text.B,
                 (int)MathF.Round(alpha * 255f));
         }
@@ -647,27 +530,24 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
             TickIntroFx(now, age, inT, outT, vis, viewW, viewH);
 
-            float cx = viewW * 0.5f;
-            float cy = viewH * 0.5f;
-
             float titleScale = 0.88f + 0.12f * inT;
             _introTitle.Size = new Vector2(viewW, 72);
             _introTitle.LocalScale = new Vector2(titleScale, titleScale);
-            _introTitle.WorldPosition = new Vector2(cx, cy - 18f + (1f - inT) * 24f);
+            _introTitle.AnchorPosition = new Vector2(0f, -18f + (1f - inT) * 24f);
             _introTitle.Color = new Color(255, 244, 222, (int)MathF.Round(vis * 255f));
 
             float subRaw = (age - 0.12f) / 0.32f;
             if (subRaw < 0f) subRaw = 0f;
             if (subRaw > 1f) subRaw = 1f;
             _introSub.Size = new Vector2(viewW, 26);
-            _introSub.WorldPosition = new Vector2(0f, cy + 34f + (1f - subRaw) * 10f);
+            _introSub.AnchorPosition = new Vector2(0f, 47f + (1f - subRaw) * 10f);
             _introSub.Color = new Color(232, 198, 132, (int)MathF.Round(vis * subRaw * 255f));
 
             float hintRaw = (age - 0.24f) / 0.32f;
             if (hintRaw < 0f) hintRaw = 0f;
             if (hintRaw > 1f) hintRaw = 1f;
             _introHint.Size = new Vector2(viewW, 20);
-            _introHint.WorldPosition = new Vector2(0f, cy + 68f);
+            _introHint.AnchorPosition = new Vector2(0f, 78f);
             _introHint.Color = new Color(206, 188, 158, (int)MathF.Round(vis * hintRaw * 0.9f * 255f));
         }
 
@@ -681,7 +561,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         {
             img.Sprite = new KSprite(tex);
             img.Size = new Vector2(w, h);
-            img.WorldPosition = center;
+            img.LocalPosition = center;
             img.LocalRotation = rotation;
             img.Color = color;
             img.activeSelf = true;
@@ -693,8 +573,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float cy = viewH * 0.5f;
             float minDim = MathF.Min(viewW, viewH);
 
-            _introDim.Size = new Vector2(viewW, viewH);
-            _introDim.WorldPosition = Vector2.Zero;
             _introDim.Color = new Color(22, 14, 9, (int)MathF.Round(0.66f * vis * 255f));
 
             float glowPulse = 0.86f + 0.14f * MathF.Sin(now * 2.4f);
@@ -722,7 +600,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
                 KImage line = _introLines[i];
                 line.Sprite = new KSprite(_fadeTex);
                 line.Size = new Vector2(MathF.Max(1f, lineW), 3f);
-                line.WorldPosition = new Vector2(cx + dirSign * (gap + lineW * 0.5f), cy + 24f);
+                line.LocalPosition = new Vector2(cx + dirSign * (gap + lineW * 0.5f), cy + 24f);
                 line.Color = WithAlpha(new Color(214, 164, 93), 0.85f * vis * grow);
                 line.activeSelf = true;
             }
@@ -737,7 +615,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
                 float a = (1f - k) * (1f - k) * 0.55f * vis;
                 ring.activeSelf = true;
                 ring.Size = new Vector2(half * 2f, half * 2f);
-                ring.WorldPosition = new Vector2(cx, cy - 12f);
+                ring.LocalPosition = new Vector2(cx, cy - 12f);
                 ring.LocalRotation = now * 0.55f + i * 0.7f;
                 ring.Color = WithAlpha(new Color(255, 214, 150), a);
             }
@@ -758,8 +636,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             }
 
             float flashA = age < 0.24f ? MathF.Pow(1f - age / 0.24f, 2f) : 0f;
-            _introFlash.Size = new Vector2(viewW, viewH);
-            _introFlash.WorldPosition = Vector2.Zero;
             _introFlash.Color = WithAlpha(new Color(255, 246, 224), flashA * 0.30f);
 
             for (int i = 0; i < IntroFrontDustCount; i++)
@@ -778,292 +654,11 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             }
         }
 
-        private void TickResultFx(float now, float age, int viewW, int viewH,
-            float cardX, float cardY, int cw, int ch, float ease, float fade)
-        {
-            float cx = cardX + cw * 0.5f;
-            float cy = cardY + ch * 0.5f;
-            float minDim = MathF.Min(viewW, viewH);
-            bool victory = _resultOutcome == ResultOutcome.Victory;
-            bool defeat = _resultOutcome == ResultOutcome.Defeat;
-
-            Color dimCol, glowCol, rayCol, ringCol, flashCol;
-            float dimAlpha, glowAlpha, rayAlpha, ringAlpha;
-            if (victory)
-            {
-                dimCol = new Color(28, 17, 9); dimAlpha = 0.58f;
-                glowCol = new Color(255, 190, 92); glowAlpha = 0.34f;
-                rayCol = new Color(255, 205, 120); rayAlpha = 0.14f;
-                ringCol = new Color(255, 205, 120); ringAlpha = 0.42f;
-                flashCol = new Color(255, 240, 200);
-            }
-            else if (defeat)
-            {
-                dimCol = new Color(14, 10, 10); dimAlpha = 0.70f;
-                glowCol = new Color(150, 32, 25); glowAlpha = 0.30f;
-                rayCol = new Color(170, 40, 30); rayAlpha = 0.055f;
-                ringCol = new Color(200, 54, 42); ringAlpha = 0.30f;
-                flashCol = new Color(255, 86, 64);
-            }
-            else
-            {
-                dimCol = new Color(14, 20, 17); dimAlpha = 0.56f;
-                glowCol = new Color(96, 156, 128); glowAlpha = 0.26f;
-                rayCol = new Color(120, 190, 160); rayAlpha = 0.06f;
-                ringCol = new Color(110, 180, 150); ringAlpha = 0.26f;
-                flashCol = new Color(190, 236, 214);
-            }
-
-            _resultDim.Size = new Vector2(viewW, viewH);
-            _resultDim.WorldPosition = Vector2.Zero;
-            _resultDim.Color = WithAlpha(dimCol, dimAlpha * fade);
-
-            float pulse = 0.84f + 0.16f * MathF.Sin(now * (victory ? 2.2f : defeat ? 1.4f : 1.7f));
-            float glowSize = minDim * 1.45f * (0.9f + 0.1f * ease);
-            PlaceCenter(_resultGlow, _glow, new Vector2(cx, cy - 10f), glowSize, glowSize, 0f,
-                WithAlpha(glowCol, glowAlpha * fade * pulse));
-
-            for (int i = 0; i < ResultRayCount; i++)
-            {
-                float dirSign = (i % 2 == 0) ? 1f : -1f;
-                float rot = i * (MathF.PI * 2f / ResultRayCount) + now * (defeat ? 0.05f : 0.10f) * dirSign;
-                float len = minDim * (1.12f + 0.08f * (i % 3)) * (0.86f + 0.14f * ease);
-                float width = 84f + 26f * (i % 4);
-                float a = rayAlpha * fade * (0.72f + 0.28f * MathF.Sin(now * 1.3f + i * 0.9f));
-                PlaceCenter(_resultRays[i], _rayTex, new Vector2(cx, cy - 6f), len, width, rot,
-                    WithAlpha(rayCol, a));
-            }
-
-            for (int i = 0; i < ResultRingCount; i++)
-            {
-                KImage ring = _resultRings[i];
-                float t = age - i * 0.16f;
-                if (t <= 0f) { ring.activeSelf = false; continue; }
-                float dur = (victory ? 1.7f : defeat ? 2.2f : 2.6f) + i * 0.5f;
-                float k = (t % dur) / dur;
-                float radius = cw * (0.34f + i * 0.05f) + k * minDim * (victory ? 0.62f : 0.50f);
-                float half = radius / 0.93f;
-                float a = ringAlpha * fade * MathF.Pow(1f - k, 1.5f) * Math.Clamp(k * 12f, 0f, 1f);
-                ring.activeSelf = true;
-                ring.Size = new Vector2(half * 2f, half * 2f);
-                ring.WorldPosition = new Vector2(cx, cy);
-                ring.LocalRotation = now * (defeat ? -0.35f : 0.45f) + i * 0.9f;
-                ring.Color = WithAlpha(ringCol, a);
-            }
-
-            for (int i = 0; i < ResultBackBitCount; i++)
-            {
-                KImage bit = _resultBackBits[i];
-                float seedX = Frac(i * 0.618f + 0.27f);
-                float seedY = Frac(i * 0.377f + 0.61f);
-                float seedS = Frac(i * 0.283f + 0.53f);
-                if (victory)
-                {
-                    float sp = 65f + seedS * 95f;
-                    float cycle = viewH + 140f;
-                    float y = ((age * sp + seedY * cycle) % cycle) - 60f;
-                    float x = seedX * viewW + MathF.Sin(now * (0.9f + seedX) + i) * 34f;
-                    float spin = now * (1.6f + seedS * 2.6f) * (i % 2 == 0 ? 1f : -1f) + i;
-                    bool streak = i % 3 == 1;
-                    Color c = i % 5 == 0 ? new Color(255, 236, 198)
-                        : i % 5 == 1 ? new Color(214, 164, 93)
-                        : i % 5 == 2 ? new Color(255, 214, 130)
-                        : i % 5 == 3 ? new Color(206, 72, 52) : new Color(240, 214, 170);
-                    float tw = 0.72f + 0.28f * MathF.Sin(now * 3.1f + i * 1.3f);
-                    float sz = 9f + (i % 4) * 4f;
-                    bit.Sprite = new KSprite(streak ? _fadeTex : _glow);
-                    bit.Size = streak ? new Vector2(22f + (i % 4) * 6f, 5f) : new Vector2(sz, sz);
-                    bit.LocalRotation = streak ? spin : 0f;
-                    bit.WorldPosition = new Vector2(x, y);
-                    bit.Color = WithAlpha(c, 0.85f * fade * tw);
-                    bit.activeSelf = true;
-                }
-                else if (defeat)
-                {
-                    float sp = 24f + seedS * 46f;
-                    float cycle = viewH + 120f;
-                    float y = viewH + 40f - ((age * sp + seedY * cycle) % cycle);
-                    float x = seedX * viewW + MathF.Sin(now * (0.5f + seedS * 0.6f) + i * 1.7f) * 44f - age * 7f * (0.4f + seedS);
-                    float sz = 8f + (i % 4) * 5f;
-                    Color c = i % 4 == 0 ? new Color(210, 86, 58)
-                        : i % 4 == 1 ? new Color(150, 118, 96)
-                        : i % 4 == 2 ? new Color(108, 92, 84) : new Color(176, 52, 38);
-                    float ember = 0.25f + 0.75f * MathF.Pow(0.5f + 0.5f * MathF.Sin(now * (1.3f + seedS) + i * 2.1f), 2f);
-                    bit.Sprite = new KSprite(_glow);
-                    bit.Size = new Vector2(sz, sz);
-                    bit.LocalRotation = 0f;
-                    bit.WorldPosition = new Vector2(x, y);
-                    bit.Color = WithAlpha(c, 0.70f * fade * ember);
-                    bit.activeSelf = true;
-                }
-                else
-                {
-                    float sp = 22f + seedS * 34f;
-                    float cycle = viewH + 140f;
-                    float y = viewH + 50f - ((age * sp + seedY * cycle) % cycle);
-                    float x = seedX * viewW + MathF.Sin(now * (0.55f + seedS * 0.5f) + i * 2.3f) * 50f;
-                    float sz = 10f + (i % 4) * 5f;
-                    Color c = i % 4 == 0 ? new Color(190, 224, 204)
-                        : i % 4 == 1 ? new Color(120, 176, 148)
-                        : i % 4 == 2 ? new Color(224, 206, 160) : new Color(150, 196, 168);
-                    float tw = 0.35f + 0.65f * MathF.Pow(0.5f + 0.5f * MathF.Sin(now * (1.2f + seedS * 1.4f) + i * 1.5f), 2f);
-                    bit.Sprite = new KSprite(_glow);
-                    bit.Size = new Vector2(sz, sz);
-                    bit.LocalRotation = 0f;
-                    bit.WorldPosition = new Vector2(x, y);
-                    bit.Color = WithAlpha(c, 0.62f * fade * tw);
-                    bit.activeSelf = true;
-                }
-            }
-
-            float fa = age < 0.30f ? MathF.Pow(1f - age / 0.30f, 2f) : 0f;
-            _resultFlash.Size = new Vector2(viewW, viewH);
-            _resultFlash.WorldPosition = Vector2.Zero;
-            _resultFlash.Color = WithAlpha(flashCol, fa * (victory ? 0.34f : defeat ? 0.28f : 0.24f));
-
-            for (int i = 0; i < ResultFrontBitCount; i++)
-            {
-                KImage bit = _resultFrontBits[i];
-                float seedX = Frac(i * 0.463f + 0.07f);
-                float seedY = Frac(i * 0.271f + 0.13f);
-                float seedS = Frac(i * 0.719f + 0.33f);
-                if (victory)
-                {
-                    float sp = 34f + seedS * 44f;
-                    float cycle = viewH + 100f;
-                    float y = ((age * sp + seedY * cycle) % cycle) - 40f;
-                    float x = seedX * viewW + MathF.Sin(now * (1.1f + seedS) + i * 1.3f) * 38f;
-                    float tw = MathF.Pow(0.5f + 0.5f * MathF.Sin(now * (2.6f + seedS * 2.0f) + i * 1.9f), 2f);
-                    bool streak = i % 3 == 0;
-                    Color c = i % 3 == 0 ? new Color(255, 244, 214)
-                        : i % 3 == 1 ? new Color(255, 216, 140) : new Color(255, 232, 196);
-                    float sz = 9f + (i % 3) * 4f;
-                    bit.Sprite = new KSprite(streak ? _fadeTex : _glow);
-                    bit.Size = streak ? new Vector2(18f + (i % 4) * 5f, 4f) : new Vector2(sz, sz);
-                    bit.LocalRotation = streak ? now * (2.4f + seedS * 2.8f) * (i % 2 == 0 ? 1f : -1f) + i : 0f;
-                    bit.WorldPosition = new Vector2(x, y);
-                    bit.Color = WithAlpha(c, (0.40f + 0.60f * tw) * 0.9f * fade);
-                    bit.activeSelf = true;
-                }
-                else if (defeat)
-                {
-                    float sp = 18f + seedS * 30f;
-                    float cycle = viewH + 100f;
-                    float y = viewH + 30f - ((age * sp + seedY * cycle) % cycle) + (seedY - 0.5f) * 60f;
-                    float x = seedX * viewW + MathF.Sin(now * (0.7f + seedS) + i * 2.1f) * 40f;
-                    float tw = 0.3f + 0.7f * MathF.Pow(0.5f + 0.5f * MathF.Sin(now * (1.8f + seedS) + i), 2f);
-                    Color c = i % 2 == 0 ? new Color(220, 96, 64) : new Color(160, 124, 102);
-                    float sz = 7f + (i % 3) * 4f;
-                    bit.Sprite = new KSprite(_glow);
-                    bit.Size = new Vector2(sz, sz);
-                    bit.LocalRotation = 0f;
-                    bit.WorldPosition = new Vector2(x, y);
-                    bit.Color = WithAlpha(c, 0.60f * fade * tw);
-                    bit.activeSelf = true;
-                }
-                else
-                {
-                    float sp = 16f + seedS * 24f;
-                    float cycle = viewH + 100f;
-                    float y = viewH + 30f - ((age * sp + seedY * cycle) % cycle);
-                    float x = seedX * viewW + MathF.Sin(now * (0.8f + seedS * 0.6f) + i * 1.7f) * 44f;
-                    float tw = 0.3f + 0.7f * MathF.Pow(0.5f + 0.5f * MathF.Sin(now * (1.6f + seedS * 1.4f) + i * 1.1f), 2f);
-                    Color c = i % 3 == 0 ? new Color(214, 236, 222)
-                        : i % 3 == 1 ? new Color(140, 190, 164) : new Color(230, 212, 168);
-                    float sz = 8f + (i % 3) * 4f;
-                    bit.Sprite = new KSprite(_glow);
-                    bit.Size = new Vector2(sz, sz);
-                    bit.LocalRotation = 0f;
-                    bit.WorldPosition = new Vector2(x, y);
-                    bit.Color = WithAlpha(c, 0.60f * fade * tw);
-                    bit.activeSelf = true;
-                }
-            }
-        }
-
-        private void TickResult(float now, int viewW, int viewH)
-        {
-            if (!_resultActive)
-            {
-                _btnRestart.Interactable = false;
-                _btnReview.Interactable = false;
-                return;
-            }
-            _resultRoot.activeSelf = true;
-            float age = now - _resultStart;
-
-            float ease = age / 0.42f;
-            if (ease < 0f) ease = 0f;
-            if (ease > 1f) ease = 1f;
-            float inv = 1f - ease;
-            ease = 1f - inv * inv * inv;
-            float slide = (1f - ease) * 26f;
-
-            float fade = age / 0.30f;
-            if (fade < 0f) fade = 0f;
-            if (fade > 1f) fade = 1f;
-
-            int cw = Math.Min(430, Math.Max(260, viewW - 28));
-            int ch = 342;
-            float cx = viewW * 0.5f;
-            float cy = viewH * 0.5f;
-            float cardX = cx - cw * 0.5f;
-            float cardY = cy - ch * 0.5f + slide;
-
-            TickResultFx(now, age, viewW, viewH, cardX, cardY, cw, ch, ease, fade);
-
-            Color cardColor = new Color(255, 255, 255, (int)MathF.Round(fade * 255f));
-            UiTheme.PlacePanel(_resultCard, cardX, cardY, cw, ch, 20, cardColor);
-            UiTheme.PlaceSeal(_resultSealImg, cx - 39f, cardY + 26f, 78, 78, 18, cardColor);
-
-            _resultSealLabel.Size = new Vector2(78, 78);
-            _resultSealLabel.WorldPosition = new Vector2(cx - 39f, cardY + 26f);
-            _resultSealLabel.Color = new Color(255, 244, 224, (int)MathF.Round(fade * 255f));
-
-            float titleScale = 0.86f + 0.14f * ease;
-            _resultTitle.Size = new Vector2(cw, 64);
-            _resultTitle.LocalScale = new Vector2(titleScale, titleScale);
-            _resultTitle.WorldPosition = new Vector2(cx, cardY + 144f);
-            _resultTitle.Color = new Color((int)_resultTitleColor.R, (int)_resultTitleColor.G,
-                (int)_resultTitleColor.B, (int)MathF.Round(fade * 255f));
-
-            Color subColor = new Color((int)UiTheme.Text.R, (int)UiTheme.Text.G, (int)UiTheme.Text.B,
-                (int)MathF.Round(fade * 255f));
-            Color mutedColor = new Color((int)UiTheme.Muted.R, (int)UiTheme.Muted.G, (int)UiTheme.Muted.B,
-                (int)MathF.Round(fade * 220f));
-            _resultSub.Size = new Vector2(cw, 24);
-            _resultSub.WorldPosition = new Vector2(cardX, cardY + 180f);
-            _resultSub.Color = subColor;
-            _resultInfo.Size = new Vector2(cw, 18);
-            _resultInfo.WorldPosition = new Vector2(cardX, cardY + 206f);
-            _resultInfo.Color = mutedColor;
-            _resultHint.Size = new Vector2(cw, 18);
-            _resultHint.WorldPosition = new Vector2(cardX, cardY + 302f);
-            _resultHint.Color = mutedColor;
-
-            int bw = (int)MathF.Min(154f, (cw - 28f) / 2f);
-            int gap = 14;
-            int total = bw * 2 + gap;
-            int bx = (int)MathF.Round(cx - total * 0.5f);
-            int by = (int)MathF.Round(cardY + 238f);
-            Rectangle rectRestart = new Rectangle(bx, by, bw, 42);
-            Rectangle rectReview = new Rectangle(bx + bw + gap, by, bw, 42);
-            ApplyGeometry(_btnRestart, rectRestart, ButtonKind.Primary, 11);
-            ApplyGeometry(_btnReview, rectReview, ButtonKind.Select, 10);
-            SetStates(_btnRestart, new Color(244, 236, 226), Color.White,
-                new Color(196, 174, 156), new Color(210, 198, 184, 140));
-            SetStates(_btnReview, new Color(240, 232, 218), Color.White,
-                new Color(206, 190, 172), new Color(228, 220, 208, 120));
-            bool buttonsOn = age > 0.18f;
-            _btnRestart.Interactable = buttonsOn;
-            _btnReview.Interactable = buttonsOn;
-        }
-
         private void TickHud()
         {
             GameStatus status = _model.Game.Status();
             bool loading = _model.Loading;
-            bool hudOn = !loading && !_introActive && !_resultActive;
+            bool hudOn = !loading && !_introActive && !_resultOverlay.Visible;
             _hudRoot.activeSelf = hudOn;
 
             Color toolNormal = new Color(242, 232, 216);

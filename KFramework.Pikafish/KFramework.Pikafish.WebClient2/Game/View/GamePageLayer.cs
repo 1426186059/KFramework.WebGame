@@ -13,7 +13,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
     /// </summary>
     internal sealed class GamePageLayer : IDisposable
     {
-        private readonly KTransform _root;
+        private readonly KWidget _root;
         private readonly MatchModel _model;
         private readonly GameUiLayer _ui;
         private readonly GameAssets _assets;
@@ -210,7 +210,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         {
             img.Sprite = new KSprite(tex);
             img.Size = new Vector2(w, h);
-            img.WorldPosition = new Vector2(cx, cy);
+            img.LocalPosition = new Vector2(cx, cy);
             img.Color = color;
             img.activeSelf = true;
         }
@@ -222,7 +222,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         {
             label.Text = text;
             label.Size = new Vector2(w, h);
-            label.WorldPosition = new Vector2(x, y);
+            label.LocalPosition = new Vector2(x, y);
             label.Color = color;
         }
 
@@ -356,7 +356,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
             ComputeLayout(viewW, viewH);
             UpdateEffects();
-            TickBackground(viewW, viewH);
             TickTopbar(viewW);
             TickBoardPanel();
             TickStatusBar();
@@ -459,12 +458,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _boardRect = new Rectangle(frameX + 10, frameY + 10, boardW, boardH);
             _scale = _boardRect.Width / BoardLogicalWidth;
             _contentHeight = Math.Max(_boardPanel.Bottom, _sidebar.Bottom) - (int)_scrollY + 56;
-        }
-
-        private void TickBackground(int vw, int vh)
-        {
-            Texture2D tex = UiTheme.BackgroundTexture();
-            Put(_bg, tex, vw * 0.5f, vh * 0.5f, vw, vh, Color.White);
         }
 
         private void TickTopbar(int vw)
@@ -1067,7 +1060,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         {
             label.Text = text;
             label.Size = new Vector2(w, lines * 16f);
-            label.WorldPosition = new Vector2(x, y);
+            label.LocalPosition = new Vector2(x, y);
             label.Color = UiTheme.Muted;
         }
 
@@ -1218,7 +1211,15 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _eval = UiTheme.Font(27f, UiTheme.DisplayFont);
             _seal = UiTheme.Font(27f, UiTheme.DisplayFont, bold: true);
 
-            _bg = new KImage { Parent = _root, Sprite = new KSprite(_white), Pivot = Half };
+            _bg = new KImage
+            {
+                Parent = _root,
+                Sprite = new KSprite(UiTheme.BackgroundTexture()),
+                AnchorPosition = Vector2.Zero,
+                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
+                Pivot = Vector2.Zero,
+                AnchorOffset = AnchorRectOffset.Zero,
+            };
             BuildTopbar();
             BuildBoard();
             BuildSidebar();

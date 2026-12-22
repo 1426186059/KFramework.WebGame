@@ -70,8 +70,9 @@ namespace KFramework.Pikafish.WebClient2.Game
             _wasLoading = _model.Loading;
             if (_introActive && _now - _introStart >= GameUiLayer.IntroSeconds) _introActive = false;
 
-            int vw = UiTheme.ViewWidth;
-            int vh = UiTheme.ViewHeight;
+            Vector2 canvasSize = _ui.Canvas.Size;
+            int vw = (int)MathF.Round(canvasSize.X);
+            int vh = (int)MathF.Round(canvasSize.Y);
             UpdateResultOverlay();
             _ui.Tick(_now, vw, vh);
             _page.Tick(_now, vw, vh, _introActive, _introStart);
@@ -169,10 +170,10 @@ namespace KFramework.Pikafish.WebClient2.Game
 
             Rectangle boardRect = _page.BoardRect;
             float scale = _page.Scale;
-            Vector2 mp = KInputMgr.MousePosition;
+            Vector2 mp = _ui.Canvas.WorldToLocal(KInputMgr.MousePosition);
             if (KInputMgr.GetMouseButtonDown(MouseButton.Left) && !KInputMgr.IsPointerOverUI)
             {
-                Vector2 boardPoint = new Vector2(mp.X, mp.Y - _page.ScrollY);
+                Vector2 boardPoint = mp;
                 if (boardRect.Contains(boardPoint))
                 {
                     float fx = (boardPoint.X - boardRect.X) / scale - GridOrigin;

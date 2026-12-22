@@ -48,9 +48,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private static readonly TextureImportSetting SmoothSetting =
             new TextureImportSetting { Sampler = SamplerState.Linear };
 
-        public static int ViewWidth => KSceneMgr.Game.GraphicsDevice.Viewport.Width;
-        public static int ViewHeight => KSceneMgr.Game.GraphicsDevice.Viewport.Height;
-
         /// <summary>共享字体实例：同字号/字族/粗细只建一次，避免每个界面层重复占一份字形图集。</summary>
         public static IFont Font(float size, string family, bool bold = false)
         {
@@ -123,15 +120,43 @@ namespace KFramework.Pikafish.WebClient2.Game.View
                 () => BuildPanel(tw, th, PanelBaseW, PanelBaseH, radius));
         }
 
+        private static readonly Vector2 Half = new Vector2(0.5f, 0.5f);
+
+        /// <summary>纹理不变时不重建 KSprite，避免每帧分配。</summary>
+        private static void SetSprite(KImage img, Texture2D tex)
+        {
+            if (!ReferenceEquals(img.Sprite.Texture, tex)) img.Sprite = new KSprite(tex);
+        }
+
         public static void PlacePanel(KImage img, float x, float y, int w, int h, int radius, Color? color = null)
         {
             Texture2D tex = PanelTexture(radius);
             float sx = w / (float)PanelBaseW;
             float sy = h / (float)PanelBaseH;
             float fw = tex.Width * sx, fh = tex.Height * sy;
-            img.Sprite = new KSprite(tex);
+            SetSprite(img, tex);
+            img.Pivot = Half;
             img.Size = new Vector2(fw, fh);
-            img.WorldPosition = new Vector2(x - ShadowPadX * sx + fw * 0.5f, y - ShadowPadTop * sy + fh * 0.5f);
+            img.LocalPosition = new Vector2(x - ShadowPadX * sx + fw * 0.5f, y - ShadowPadTop * sy + fh * 0.5f);
+            img.Color = color ?? Color.White;
+            img.activeSelf = true;
+        }
+
+        /// <summary>
+        /// 以父级中心锚点（Anchor = Pivot = 0.5）摆放面板：offset 是面板内容中心相对父级中心的偏移。
+        /// 纹理自带的阴影留白（上 16 / 下 56）会自动补偿，使内容矩形中心落在 offset 上。
+        /// </summary>
+        public static void AnchorPanel(KImage img, Vector2 offset, int w, int h, int radius, Color? color = null)
+        {
+            Texture2D tex = PanelTexture(radius);
+            float sx = w / (float)PanelBaseW;
+            float sy = h / (float)PanelBaseH;
+            float fw = tex.Width * sx, fh = tex.Height * sy;
+            SetSprite(img, tex);
+            img.Anchor = Half;
+            img.Pivot = Half;
+            img.Size = new Vector2(fw, fh);
+            img.AnchorPosition = new Vector2(offset.X, offset.Y + (ShadowPadBottom - ShadowPadTop) * 0.5f * sy);
             img.Color = color ?? Color.White;
             img.activeSelf = true;
         }
@@ -154,9 +179,26 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float sx = w / (float)SealBase;
             float sy = h / (float)SealBase;
             float fw = tex.Width * sx, fh = tex.Height * sy;
-            img.Sprite = new KSprite(tex);
+            SetSprite(img, tex);
+            img.Pivot = Half;
             img.Size = new Vector2(fw, fh);
-            img.WorldPosition = new Vector2(x - 12f * sx + fw * 0.5f, y - 6f * sy + fh * 0.5f);
+            img.LocalPosition = new Vector2(x - 12f * sx + fw * 0.5f, y - 6f * sy + fh * 0.5f);
+            img.Color = color ?? Color.White;
+            img.activeSelf = true;
+        }
+
+        /// <summary>以父级中心锚点摆放印章：offset 是印章内容中心相对父级中心的偏移（阴影留白自动补偿）。</summary>
+        public static void AnchorSeal(KImage img, Vector2 offset, int w, int h, int radius, Color? color = null)
+        {
+            Texture2D tex = SealTexture(radius);
+            float sx = w / (float)SealBase;
+            float sy = h / (float)SealBase;
+            float fw = tex.Width * sx, fh = tex.Height * sy;
+            SetSprite(img, tex);
+            img.Anchor = Half;
+            img.Pivot = Half;
+            img.Size = new Vector2(fw, fh);
+            img.AnchorPosition = new Vector2(offset.X, offset.Y + 10f * sy);
             img.Color = color ?? Color.White;
             img.activeSelf = true;
         }
@@ -210,9 +252,10 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float sx = w / (float)PanelBaseW;
             float sy = h / (float)PanelBaseH;
             float fw = tex.Width * sx, fh = tex.Height * sy;
-            img.Sprite = new KSprite(tex);
+            SetSprite(img, tex);
+            img.Pivot = Half;
             img.Size = new Vector2(fw, fh);
-            img.WorldPosition = new Vector2(x - 20f * sx + fw * 0.5f, y - 8f * sy + fh * 0.5f);
+            img.LocalPosition = new Vector2(x - 20f * sx + fw * 0.5f, y - 8f * sy + fh * 0.5f);
             img.Color = color ?? Color.White;
             img.activeSelf = true;
         }
