@@ -174,7 +174,7 @@ namespace KFramework.MonoGame
 
                 int status = JSBind_WEBGL20.CheckFramebufferStatus(JSBind_WEBGL20.FRAMEBUFFER);
                 if (status != JSBind_WEBGL20.FRAMEBUFFER_COMPLETE)
-                    Console.Error.WriteLine($"[KFramework.MonoGame] Framebuffer 不完整: 0x{status:X4}");
+                    PrintTool.LogError($"[KFramework.MonoGame] Framebuffer 不完整: 0x{status:X4}");
 
                 _glFramebuffers.Add((RenderTargetBinding[])bindings.Clone(), _jsHandle_framebuffer);
             }

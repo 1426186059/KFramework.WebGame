@@ -85,7 +85,7 @@ namespace KFramework.MonoGame
                 catch (Exception ex)
                 {
                     // 初始化阶段的异常必须能完整看到，否则浏览器只会表现为"白屏"
-                    Console.Error.WriteLine($"[KFramework.MonoGame] 初始化失败：{ex}");
+                    PrintTool.LogError($"[KFramework.MonoGame] 初始化失败：{ex}");
                     throw;
                 }
                 _initialized = true;
@@ -215,7 +215,7 @@ namespace KFramework.MonoGame
             {
                 // 浏览器里异常会打断 rAF 链，这里就地截获并停止循环，避免持续刷屏
                 _frameFaulted = true;
-                Console.Error.WriteLine($"[KFramework.MonoGame] 运行时异常，主循环已停止：{ex}");
+                PrintTool.LogError($"[KFramework.MonoGame] 运行时异常，主循环已停止：{ex}");
                 Exit();
             }
         }

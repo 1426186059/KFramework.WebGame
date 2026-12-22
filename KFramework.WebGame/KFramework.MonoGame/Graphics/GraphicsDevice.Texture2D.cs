@@ -58,7 +58,7 @@ namespace KFramework.MonoGame
             int error = Backend.GetError();
             if (error != 0)
             {
-                Console.Error.WriteLine($"[KFramework.MonoGame] 纹理上传失败 0x{error:X4}（{(format.IsCompressed() ? "压缩" : "RGBA8")} {width}x{height}，{data.Length} 字节）");
+                PrintTool.LogError($"[KFramework.MonoGame] 纹理上传失败 0x{error:X4}（{(format.IsCompressed() ? "压缩" : "RGBA8")} {width}x{height}，{data.Length} 字节）");
             }
             texture._sortingKey = _sortingKeySource++;
             return texture;

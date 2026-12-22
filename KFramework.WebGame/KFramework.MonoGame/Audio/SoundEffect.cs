@@ -70,7 +70,7 @@ namespace KFramework.MonoGame
             // 不再静默返回：解码未完成时丢弃播放是"声音听不见"的常见原因，必须能定位
             if (!IsReady)
             {
-                Console.WriteLine($"[SoundEffect] 播放被丢弃：音频尚未解码完成 (handle={_jsHandle_sound})，" +
+                PrintTool.Log($"[SoundEffect] 播放被丢弃：音频尚未解码完成 (handle={_jsHandle_sound})，" +
                                   $"请用 LoadAsync 等待解码，或稍后重试");
                 return false;
             }
@@ -78,7 +78,7 @@ namespace KFramework.MonoGame
             int _jsHandle_instance = JSBind_Audio.CreateInstance(_jsHandle_sound);
             if (_jsHandle_instance == 0)
             {
-                Console.WriteLine($"[SoundEffect] 播放失败：创建实例失败 (handle={_jsHandle_sound})，音频可能未解码");
+                PrintTool.Log($"[SoundEffect] 播放失败：创建实例失败 (handle={_jsHandle_sound})，音频可能未解码");
                 return false;
             }
 
