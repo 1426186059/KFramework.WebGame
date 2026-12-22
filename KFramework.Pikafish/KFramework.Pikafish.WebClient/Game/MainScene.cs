@@ -77,8 +77,9 @@ namespace KFramework.Pikafish.WebClient
                     { BuildName.SingleNoSimd, new BuildAssets { Js = "./engine/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
                 },
                 NetUrl = "./engine/pikafish.nnue",
-                // 与官方 Networks/master-net/pikafish.nnue 当前发布 asset 的 sha256 一致
-                NetSha256 = "071aefc0730e124876a97609a4a75624d62fa5d3155858c9646a1a8272e9e458",
+                // 与 lite-threads-simd WASM 严格配套的 L1=512 蒸馏网（架构哈希 0x0d51ad1a），
+                // 与 pikafish-js/engine.json 钉死值一致；官方 master-net 已多次换架构，不能混用。
+                NetSha256 = "ac223f6d20e8db0ec0ecf64b8955a834086e3eb329d52908c0730fdfba5dc97f",
             };
             // 不能 await：引擎就绪依赖 Worker 消息，而消息要在 Update 里通过 Pump 拉取，
             // 若在此等待，场景加载就不会结束，Update/Draw 永远没有机会启动。

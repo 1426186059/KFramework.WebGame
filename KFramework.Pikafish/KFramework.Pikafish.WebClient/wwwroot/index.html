@@ -7,12 +7,21 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <!-- 静态托管无法配置 COOP/COEP 时，用 pikafish-js 的 coi-serviceworker 开启跨源隔离 -->
     <script>
-      if (!crossOriginIsolated && 'serviceWorker' in navigator && !sessionStorage.getItem('coi-reloaded')) {
-        navigator.serviceWorker.register('./coi-serviceworker.js').then(() => {
-          sessionStorage.setItem('coi-reloaded', '1');
+      // 与 pikafish-js/apps/demo/src/isolation.ts 一致：必须等 SW 激活并接管后再 reload，
+      // 否则 engine.worker.js / pikafish.js 等响应可能拿不到 SW 补的 COEP 头而被 COEP 拦截。
+      (function () {
+        if (crossOriginIsolated || !('serviceWorker' in navigator)) return;
+        var flag = 'pikafish-coi-reloaded';
+        function reloadOnce() {
+          if (sessionStorage.getItem(flag)) return;
+          sessionStorage.setItem(flag, '1');
           location.reload();
-        });
-      }
+        }
+        navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
+        navigator.serviceWorker.register('./coi-serviceworker.js').then(function (reg) {
+          if (reg.active && !navigator.serviceWorker.controller) reloadOnce();
+        }).catch(function () {});
+      })();
     </script>
     <!-- 框架在构建/发布时填充此 import map，把明文模块名映射到指纹名。 -->
     <script type="importmap"></script>

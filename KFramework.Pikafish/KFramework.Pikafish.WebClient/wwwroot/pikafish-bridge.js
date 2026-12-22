@@ -23,7 +23,11 @@ function start(workerUrl, initJson) {
   }
   engineWorker.onmessage = (event) => {
     if (event.data && event.data.type === 'error') {
-      console.error('[pikafish-bridge] Worker error:', event.data);
+      console.error('[pikafish-bridge] Worker error:', JSON.stringify(event.data));
+    }
+    if (event.data && (event.data.type === 'stderr'
+      || (event.data.type === 'line' && /CRITICAL|ERROR/i.test(event.data.line || '')))) {
+      console.log('[pikafish-bridge] engine:', JSON.stringify(event.data));
     }
     pendingMessages.push(event.data);
   };

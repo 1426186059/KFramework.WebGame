@@ -4,8 +4,10 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <UseMonoRuntime>true</UseMonoRuntime>
-	<WasmEnableThreads>true</WasmEnableThreads>
-	  
+	<WasmEnableThreads>false</WasmEnableThreads>
+    <!-- 让 dotnet run 的 WasmAppHost 直接下发 COOP/COEP，避免依赖 coi-serviceworker 拦截嵌套 pthread Worker -->
+    <WasmHostArguments>--apply-cop-headers</WasmHostArguments>
+	
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <!-- 让 PrintTool.Log/LogError 在 Release 下也输出到浏览器控制台（错误不再显示在界面上） -->

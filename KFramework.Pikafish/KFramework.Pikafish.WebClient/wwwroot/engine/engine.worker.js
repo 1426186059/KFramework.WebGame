@@ -48,10 +48,11 @@
         try {
           state.command(message.command);
         } catch (error) {
+          console.error("[pikafish-worker] command failed:", message.command, describeError(error));
           post({
             type: "error",
             code: "ENGINE_CRASHED",
-            message: error instanceof Error ? error.message : String(error)
+            message: `command "${message.command}": ${describeError(error)}`
           });
         }
         return;
