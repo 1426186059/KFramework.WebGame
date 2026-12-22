@@ -37,7 +37,7 @@ function start(workerUrl, initJson) {
       type: 'error', code: 'WORKER_ERROR', message: event.message || 'Engine worker crashed.',
     });
   };
-  // Worker 内 importScripts()/fetch() 的相对路径相对 /engine/engine.worker.js 解析，
+  // Worker 内 importScripts()/fetch() 的相对路径相对 /custom_js/engine.worker.js 解析，
   // 而配置里的路径是相对页面根，必须在主线程先转成绝对 URL（对应 TS 版 absoluteUrl）。
   const init = JSON.parse(initJson);
   init.jsUrl = absoluteUrl(init.jsUrl);
@@ -50,7 +50,7 @@ function absoluteUrl(value) {
   if (typeof value !== 'string' || !value) return value;
   try {
     return new URL(value, location.href).href;
-  } catch (error) {
+  } catch {
     return value;
   }
 }
@@ -71,7 +71,7 @@ function stop() {
   if (engineWorker) {
     try {
       engineWorker.postMessage({ type: 'dispose' });
-    } catch (error) {
+    } catch {
       // Worker may already be gone.
     }
     engineWorker.terminate();
@@ -88,7 +88,7 @@ function getCapabilities() {
   let simd = false;
   try {
     simd = WebAssembly.validate(simdProbe);
-  } catch (error) {
+  } catch {
     simd = false;
   }
   return JSON.stringify({

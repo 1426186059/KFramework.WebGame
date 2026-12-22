@@ -1,6 +1,5 @@
-/* Cross-origin isolation shim for static hosts such as GitHub Pages.
- * Vercel sends COOP/COEP from vercel.json; this worker is only needed when
- * those headers cannot be configured. */
+/* 静态托管无法配置 COOP/COEP 响应头时的跨源隔离垫片。
+ * 为页面与嵌套的 engine/pthread Worker 补上 COOP/COEP，开启 SharedArrayBuffer。 */
 self.addEventListener('install', () => {
   self.skipWaiting();
 });

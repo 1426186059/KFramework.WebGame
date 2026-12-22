@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
-    /// 引擎 Worker 的 JS 桥（对应 wwwroot/pikafish-bridge.js）。
+    /// 引擎 Worker 的 JS 桥（对应 wwwroot/custom_js/pikafish-bridge.js）。
     /// 采用「一推一拉」：C# 推送命令，并在每帧拉取 Worker 消息，避免依赖 [JSExport] 回调注册。
     /// </summary>
     internal static partial class EngineBridge
@@ -20,13 +20,13 @@ namespace KFramework.Pikafish.WebClient
             {
                 // 运行时从 /_framework/dotnet.runtime.js 里做动态 import，
                 // 相对路径 "./" 会落到 /_framework/，而桥文件在 wwwroot 根，所以要用 "../"。
-                await JSHost.ImportAsync("pikafish_bridge", "../pikafish-bridge.js");
+                await JSHost.ImportAsync("pikafish_bridge", "../custom_js/pikafish-bridge.js");
                 _loaded = true;
-                PrintTool.Log("[Pikafish] pikafish-bridge.js 已加载");
+                PrintTool.Log("[Pikafish] custom_js/pikafish-bridge.js 已加载");
             }
             catch (Exception ex)
             {
-                PrintTool.LogError("[Pikafish] 加载 ../pikafish-bridge.js 失败", ex.ToString());
+                PrintTool.LogError("[Pikafish] 加载 ../custom_js/pikafish-bridge.js 失败", ex.ToString());
                 throw;
             }
         }

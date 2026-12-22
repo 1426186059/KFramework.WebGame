@@ -69,12 +69,12 @@ namespace KFramework.Pikafish.WebClient
 
             EngineOptions options = new EngineOptions
             {
-                WorkerUrl = "./engine/engine.worker.js",
+                WorkerUrl = "./custom_js/engine.worker.js",
                 Builds = new Dictionary<BuildName, BuildAssets>
                 {
-                    { BuildName.ThreadsSimd, new BuildAssets { Js = "./engine/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
-                    { BuildName.SingleSimd, new BuildAssets { Js = "./engine/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
-                    { BuildName.SingleNoSimd, new BuildAssets { Js = "./engine/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
+                    { BuildName.ThreadsSimd, new BuildAssets { Js = "./custom_js/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
+                    { BuildName.SingleSimd, new BuildAssets { Js = "./custom_js/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
+                    { BuildName.SingleNoSimd, new BuildAssets { Js = "./custom_js/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
                 },
                 NetUrl = "./engine/pikafish.nnue",
                 // 与 lite-threads-simd WASM 严格配套的 L1=512 蒸馏网（架构哈希 0x0d51ad1a），
@@ -405,7 +405,6 @@ namespace KFramework.Pikafish.WebClient
 
         private void DashedCircle(SpriteBatch batch, Vector2 center, float radius, Color color)
         {
-            const int segments = 48;
             float dash = 8f * _scale;
             float gap = 8f * _scale;
             float circumference = 2f * MathF.PI * radius;

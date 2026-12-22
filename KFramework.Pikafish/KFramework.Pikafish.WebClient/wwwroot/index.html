@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
     <title>KFramework.Pikafish.WebClient</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <!-- 静态托管无法配置 COOP/COEP 时，用 pikafish-js 的 coi-serviceworker 开启跨源隔离 -->
+    <!-- 静态托管无法配置 COOP/COEP 时，用 coi-serviceworker 开启跨源隔离 -->
     <script>
-      // 与 pikafish-js/apps/demo/src/isolation.ts 一致：必须等 SW 激活并接管后再 reload，
-      // 否则 engine.worker.js / pikafish.js 等响应可能拿不到 SW 补的 COEP 头而被 COEP 拦截。
+      // 必须等 SW 激活并接管后再 reload，否则 engine.worker.js / pikafish.js 等响应
+      // 可能拿不到 SW 补的 COEP 头而被 COEP 拦截。SW 位于 custom_js 下，需显式声明根 scope。
       (function () {
         if (crossOriginIsolated || !('serviceWorker' in navigator)) return;
         var flag = 'pikafish-coi-reloaded';
@@ -18,7 +18,7 @@
           location.reload();
         }
         navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
-        navigator.serviceWorker.register('./coi-serviceworker.js').then(function (reg) {
+        navigator.serviceWorker.register('./custom_js/coi-serviceworker.js', { scope: './' }).then(function (reg) {
           if (reg.active && !navigator.serviceWorker.controller) reloadOnce();
         }).catch(function () {});
       })();

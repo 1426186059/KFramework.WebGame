@@ -91,7 +91,7 @@ namespace KFramework.Pikafish.WebClient
             if (string.IsNullOrEmpty(netUrlResolved))
                 throw new PikafishError("Provide netUrl.", EngineErrorCode.NetSourceInvalid);
 
-            string workerUrl = options.WorkerUrl ?? "./engine/engine.worker.js";
+            string workerUrl = options.WorkerUrl ?? "./custom_js/engine.worker.js";
             PikafishEngine engine = new PikafishEngine(options, capabilities, build, variantName, workerUrl);
             // 不 await：Worker 的 ready/error 消息要靠调用方每帧 Pump 拉取，
             // 否则场景加载会卡在等待引擎就绪。

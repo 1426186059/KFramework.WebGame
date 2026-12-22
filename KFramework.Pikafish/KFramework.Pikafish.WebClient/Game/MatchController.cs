@@ -324,7 +324,8 @@ namespace KFramework.Pikafish.WebClient
                     Movetime = level.Movetime,
                     CancellationToken = cts.Token,
                 };
-                SearchHandle handle = await Engine.AnalyzeAsync(go);
+                PikafishEngine engine = Engine ?? throw new InvalidOperationException("引擎尚未初始化");
+                SearchHandle handle = await engine.AnalyzeAsync(go);
                 await foreach (AnalysisInfo info in handle.Updates.ReadAllAsync(cts.Token))
                 {
                     LatestInfo = info;

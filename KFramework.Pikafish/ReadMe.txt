@@ -27,8 +27,8 @@ KFramework.Pikafish
 - 已移植（Game/ 目录，统一 namespace KFramework.Pikafish.WebClient）：
   rules（FEN / 着法生成 / 裁决 / 中文记谱）、UCI 编解码、引擎会话状态机、
   对局编排（难度 / 选子 / 悔棋 / 引擎走子 / 实时分析 / 提示）；
-- 引擎底层复用 pikafish-js 的 Emscripten WASM + Worker（wwwroot/engine/ 资产），
-  经 wwwroot/pikafish-bridge.js 一推一拉通信；
+- 引擎底层复用 pikafish-js 的 Emscripten WASM + Worker，
+  经 wwwroot/custom_js/pikafish-bridge.js 一推一拉通信；
 - 渲染底层为 KFramework.MonoGameExtend，MainScene 绘制棋盘、棋子、高亮与面板。
 
 目录结构：
@@ -38,9 +38,12 @@ KFramework.Pikafish
                                                   （基于 KFramework.MonoGame 的游戏模板，参考 KFramework.Game.Template）
     Program.cs / PikafishGame.cs                  入口与宿主
     Game/                                         移植的上层逻辑与场景
-    wwwroot/pikafish-bridge.js                    WASM Worker 通信桥
-    wwwroot/engine/                               pikafish-js 的 Worker / WASM / NNUE 资产：
-                                                  engine.worker.js 由 packages/engine/src/worker/worker-entry.ts
-                                                  经 esbuild 打包；pikafish.js / pikafish.wasm 取自
-                                                  Maicarons/pikafish-js v1.0.0 的 strong-threads-simd 发布资产；
-                                                  pikafish.nnue 取自 official-pikafish/Networks master-net。
+    wwwroot/custom_js/                            工程自有 JS 脚本（不含 jsengine/）：
+                                                  pikafish-bridge.js（Worker 通信桥）、
+                                                  engine.worker.js（Worker 运行时）、
+                                                  pikafish.js（Emscripten glue）、
+                                                  coi-serviceworker.js（COOP/COEP 垫片）
+    wwwroot/engine/                               WASM 与 NNUE 权重：
+                                                  pikafish.wasm / pikafish.nnue 取自
+                                                  Maicarons/pikafish-js v1.0.0 的
+                                                  lite-threads-simd 与 networks 发布资产（L1=512，严格配套）。

@@ -1,10 +1,9 @@
 "use strict";
 (() => {
-  // src/worker/runtime.ts
   var NET_PATH = "/pikafish.nnue";
   var CACHE_NAME = "pikafish-net-v1";
   function startEngineWorker(scope) {
-    const state = { module: null, command: null, ready: false };
+    const state = { command: null, ready: false };
     const post = (message) => scope.postMessage(message);
     const describeError = (error) => {
       if (error instanceof Error) return error.message || String(error);
@@ -20,7 +19,6 @@
       return String(error);
     };
     const fail = (code, error, fatal = false) => {
-      console.error("[pikafish-worker]", code, error);
       post({
         type: "error",
         code,
@@ -48,7 +46,6 @@
         try {
           state.command(message.command);
         } catch (error) {
-          console.error("[pikafish-worker] command failed:", message.command, describeError(error));
           post({
             type: "error",
             code: "ENGINE_CRASHED",
@@ -60,7 +57,6 @@
       if (message.type === "dispose") {
         state.ready = false;
         state.command = null;
-        state.module = null;
         scope.close();
       }
     });
@@ -86,9 +82,7 @@
       });
       module.FS.writeFile(NET_PATH, result.bytes);
       const initializeEngine = module.cwrap("pikafish_initialize", null, []);
-      const command = module.cwrap("pikafish_command", null, ["string"]);
-      state.module = module;
-      state.command = command;
+      state.command = module.cwrap("pikafish_command", null, ["string"]);
       initializeEngine();
       try {
         module.FS.unlink?.(NET_PATH);
@@ -103,11 +97,6 @@
       });
     }
     async function loadNet(source, verify) {
-      if (source.kind === "data") {
-        const bytes2 = new Uint8Array(source.data);
-        await verifyHash(bytes2, source.sha256, verify);
-        return { bytes: bytes2, cached: false };
-      }
       const cacheable = source.cache !== false && !!source.sha256 && typeof caches !== "undefined";
       const key = cacheable ? cacheKey(source.sha256) : null;
       if (key) {
@@ -208,7 +197,5 @@
     return "ENGINE_INIT_FAILED";
   }
 
-  // src/worker/worker-entry.ts
   startEngineWorker(self);
 })();
-//# sourceMappingURL=engine.worker.js.map
