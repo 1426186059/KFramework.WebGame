@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient2
+namespace KFramework.Pikafish.WebClient2.Game.Model
 {
     /// <summary>
     /// 引擎公共数据模型（移植自 pikafish-js/packages/engine/src/types.ts）。

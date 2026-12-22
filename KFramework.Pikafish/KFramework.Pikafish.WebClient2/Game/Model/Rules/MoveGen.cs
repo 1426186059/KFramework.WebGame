@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient2
+namespace KFramework.Pikafish.WebClient2.Game.Model
 {
     /// <summary>
     /// 着法生成与合法性判定（移植自 pikafish-js/packages/rules/src/movegen.ts）。

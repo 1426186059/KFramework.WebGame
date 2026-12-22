@@ -1,3 +1,4 @@
+using KFramework.Pikafish.WebClient2.Game.Model.Events;
 using KFramework.MonoGame;
 using System;
 using System.Collections.Generic;
@@ -5,13 +6,13 @@ using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KFramework.Pikafish.WebClient2
+namespace KFramework.Pikafish.WebClient2.Game.Model
 {
     /// <summary>
-    /// 人机对弈与局面分析编排（移植自 pikafish-js/apps/demo/src/main.ts 的非渲染逻辑）。
-    /// 规则调用 C# 移植层，搜索调用 pikafish-js 的 WASM 引擎，界面由 MainScene 用 MonoGameExtend 绘制。
+    /// 数据层核心：人机对弈状态机、规则裁决与 WASM 引擎搜索编排（移植自 pikafish-js/apps/demo/src/main.ts）。
+    /// 不依赖任何视图/组件类型；状态变化通过 <see cref="EventManager"/> 发布领域事件，视图只读状态并调用命令方法。
     /// </summary>
-    public sealed class MatchController
+    public sealed class MatchModel
     {
         public sealed class Level
         {
@@ -33,41 +34,40 @@ namespace KFramework.Pikafish.WebClient2
         };
 
         private readonly Random _random = new Random();
+        private readonly List<Move> _legalTargets = new List<Move>();
+        private readonly Dictionary<int, AnalysisInfo> _analysisRows = new Dictionary<int, AnalysisInfo>();
         private CancellationTokenSource? _activeCts;
         private CancellationTokenSource? _analysisCts;
         private long _hintExpireMs;
+        private PikafishEngine? _engine;
 
         public Game Game { get; private set; } = new Game();
-        public Side PlayerColor { get; set; } = Side.Red;
-        public int Difficulty { get; set; } = 4;
-        public bool Flipped { get; set; }
-        public bool AnalysisOn { get; set; }
+        public Side PlayerColor { get; private set; } = Side.Red;
+        public int Difficulty { get; private set; } = 4;
+        public bool Flipped { get; private set; }
+        public bool AnalysisOn { get; private set; }
         public bool EngineReady { get; private set; }
         public bool Thinking { get; private set; }
         public Square? Selected { get; private set; }
-        public Square FocusSquare { get; set; } = new Square(4, 0);
-        public bool BoardFocused { get; set; }
-        public List<Move> LegalTargets { get; private set; } = new List<Move>();
+        public Square FocusSquare { get; private set; } = new Square(4, 0);
+        public bool BoardFocused { get; private set; }
+        public IReadOnlyList<Move> LegalTargets => _legalTargets;
         public Move? HintMove { get; private set; }
         public AnalysisInfo? LatestInfo { get; private set; }
-        public Dictionary<int, AnalysisInfo> AnalysisRows { get; } = new Dictionary<int, AnalysisInfo>();
+        public IReadOnlyDictionary<int, AnalysisInfo> AnalysisRows => _analysisRows;
         public string StatusMessage { get; private set; } = "正在准备棋盘…";
-        public string ToastMessage { get; private set; } = string.Empty;
-        public long ToastExpireMs { get; private set; }
         public bool Loading { get; private set; } = true;
         public string LoadingText { get; private set; } = "正在下载 NNUE 权重…";
         public string LoadingDetail { get; private set; } = "首次加载约 48 MB，之后会从缓存读取。";
         public float LoadProgress { get; private set; }
-        public string VariantChoice { get; set; } = "strong";
-        public string BuildChoice { get; set; } = "auto";
-        public PikafishEngine? Engine { get; private set; }
+        public string VariantChoice { get; private set; } = "strong";
+        public string BuildChoice { get; private set; } = "auto";
+        public BuildName? EngineBuild => EngineReady ? _engine?.Build : null;
+        public ReadyInfo? EngineInfo => _engine?.InfoReady;
 
-        /// <summary>界面音效事件：select / move / capture / check / checkmate / invalid。</summary>
-        public event Action<string>? Sound;
-
-        private void EmitSound(string key)
+        private static void EmitSound(string key)
         {
-            Sound?.Invoke(key);
+            EventManager.Publish(new SoundEvent(key));
         }
 
         private void EmitMoveSound(MoveRecord record)
@@ -79,7 +79,90 @@ namespace KFramework.Pikafish.WebClient2
             else EmitSound("move");
         }
 
-        public async Task InitializeAsync(EngineOptions? options = null)
+        private void Select(Square square)
+        {
+            Selected = square;
+            _legalTargets.Clear();
+            _legalTargets.AddRange(Game.LegalMovesFrom(square));
+            EventManager.Publish(new SelectionChangedEvent(square));
+        }
+
+        private void ClearSelection()
+        {
+            if (!Selected.HasValue && _legalTargets.Count == 0) return;
+            Selected = null;
+            _legalTargets.Clear();
+            EventManager.Publish(new SelectionChangedEvent(null));
+        }
+
+        private void SetHint(Move? hint)
+        {
+            if (HintMove.HasValue == hint.HasValue)
+            {
+                if (!hint.HasValue) return;
+                if (HintMove.GetValueOrDefault().Equals(hint.GetValueOrDefault())) return;
+            }
+            HintMove = hint;
+            EventManager.Publish(new HintChangedEvent(hint));
+        }
+
+        private void SetThinking(bool thinking)
+        {
+            if (Thinking == thinking) return;
+            Thinking = thinking;
+            EventManager.Publish(new ThinkingChangedEvent(thinking));
+        }
+
+        private void SetAnalysisInfo(AnalysisInfo info, int multipv)
+        {
+            LatestInfo = info;
+            _analysisRows[multipv] = info;
+            EventManager.Publish(new AnalysisUpdatedEvent(multipv, info, PvToChinese(info.Pv)));
+        }
+
+        private void ClearAnalysis()
+        {
+            bool had = _analysisRows.Count > 0 || LatestInfo != null;
+            _analysisRows.Clear();
+            LatestInfo = null;
+            if (had) EventManager.Publish(new AnalysisClearedEvent());
+        }
+
+        private MoveRecord ApplyMove(Game game, Move move, out GameStatus status)
+        {
+            MoveRecord record = game.Move(move);
+            EmitMoveSound(record);
+            status = game.Status();
+            EventManager.Publish(new MoveMadeEvent(record, status));
+            if (status.Over)
+            {
+                int rounds = Math.Max(1, (game.History.Count + 1) / 2);
+                int levelIndex = Math.Clamp(Difficulty - 1, 0, Levels.Length - 1);
+                EventManager.Publish(new GameEndedEvent(status, rounds, PlayerColor, Levels[levelIndex].Name));
+            }
+            return record;
+        }
+
+        private static EngineOptions CreateEngineOptions()
+        {
+            return new EngineOptions
+            {
+                WorkerUrl = "./custom_js/engine.worker.js",
+                Builds = new Dictionary<BuildName, BuildAssets>
+                {
+                    { BuildName.ThreadsSimd, new BuildAssets { Js = "./custom_js/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
+                    { BuildName.SingleSimd, new BuildAssets { Js = "./custom_js/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
+                    { BuildName.SingleNoSimd, new BuildAssets { Js = "./custom_js/pikafish.js", Wasm = "./engine/pikafish.wasm" } },
+                },
+                NetUrl = "./engine/pikafish.nnue",
+                // 官方最新 master-net/pikafish.nnue（Zstd 压缩原文件，约 48 MB）：
+                // 配合从最新上游源码重编的 WASM（L1=1024、FullThreats + K6H4、LayerStackTableHash），
+                // 引擎内通过 external/zstd 流式解压并校验架构哈希 0xcaca41c8。
+                NetSha256 = "071aefc0730e124876a97609a4a75624d62fa5d3155858c9646a1a8272e9e458",
+            };
+        }
+
+        public async Task InitializeAsync()
         {
             try
             {
@@ -88,18 +171,18 @@ namespace KFramework.Pikafish.WebClient2
                 LoadingText = "正在检查运行环境…";
                 LoadingDetail = "跨源隔离（COOP/COEP）与 SharedArrayBuffer";
                 StatusMessage = "正在初始化 WebAssembly 引擎…";
-                options ??= new EngineOptions();
+                EngineOptions options = CreateEngineOptions();
                 options.Variant = VariantChoice;
                 options.Build = BuildChoice;
                 options.OnNetProgress = p =>
                 {
                     LoadingText = "正在下载 NNUE 权重…";
                     LoadProgress = p.Total > 0 ? (float)p.Loaded / p.Total : 0f;
-                    LoadingDetail = $"{MatchController.FormatBytes(p.Loaded)} / {MatchController.FormatBytes(p.Total)}";
+                    LoadingDetail = $"{MatchModel.FormatBytes(p.Loaded)} / {MatchModel.FormatBytes(p.Total)}";
                 };
-                Engine?.Dispose();
-                Engine = await PikafishEngine.CreateAsync(options);
-                Engine.Error += err =>
+                _engine?.Dispose();
+                _engine = await PikafishEngine.CreateAsync(options);
+                _engine.Error += err =>
                 {
                     if (Loading)
                     {
@@ -109,7 +192,7 @@ namespace KFramework.Pikafish.WebClient2
                     }
                     LogError(err.Message);
                 };
-                Engine.Stderr += line => PrintTool.LogError("[Pikafish][stderr]", line);
+                _engine.Stderr += line => PrintTool.LogError("[Pikafish][stderr]", line);
             }
             catch (Exception ex)
             {
@@ -124,8 +207,8 @@ namespace KFramework.Pikafish.WebClient2
         {
             EngineReady = true;
             Loading = false;
-            StatusMessage = "引擎就绪：" + Caps.BuildLabel(Engine!.Build);
-            Announce("引擎就绪：" + Caps.BuildLabel(Engine.Build));
+            StatusMessage = "引擎就绪：" + Caps.BuildLabel(_engine!.Build);
+            Announce("引擎就绪：" + Caps.BuildLabel(_engine.Build));
             if (PlayerColor != Side.Red) _ = MaybeEngineMoveAsync(260);
             if (AnalysisOn) _ = StartAnalysisAsync();
         }
@@ -137,18 +220,17 @@ namespace KFramework.Pikafish.WebClient2
 
         public void Pump()
         {
-            Engine?.Pump();
-            if (Engine != null && Loading && Engine.IsInitialized) FinishEngineReady();
+            _engine?.Pump();
+            if (_engine != null && Loading && _engine.IsInitialized) FinishEngineReady();
             if (HintMove.HasValue && Environment.TickCount64 >= _hintExpireMs)
             {
-                HintMove = null;
+                SetHint(null);
             }
         }
 
         public void Announce(string message)
         {
-            ToastMessage = message;
-            ToastExpireMs = Environment.TickCount64 + 2600;
+            EventManager.Publish(new ToastEvent(message, Environment.TickCount64 + 2600));
         }
 
         public void MoveFocus(int df, int dr)
@@ -167,17 +249,16 @@ namespace KFramework.Pikafish.WebClient2
 
         public void CancelSelection()
         {
-            Selected = null;
-            LegalTargets.Clear();
+            ClearSelection();
         }
 
-        public void SetPlayerColor(Side side)
+        public void SetPlayerColor(Side side, int engineDelayMs = 300)
         {
             if (PlayerColor == side) return;
             PlayerColor = side;
             Flipped = side == Side.Black;
             FocusSquare = new Square(4, side == Side.Red ? 0 : 9);
-            StartNewGame();
+            StartNewGame(engineDelayMs);
         }
 
         public void CycleVariant()
@@ -198,12 +279,14 @@ namespace KFramework.Pikafish.WebClient2
 
         public void OnSquare(Square square)
         {
+            FocusSquare = square;
             if (Thinking || Game.Status().Over || Game.Turn != PlayerColor) return;
 
             if (Selected.HasValue)
             {
-                foreach (Move candidate in LegalTargets)
+                for (int i = 0; i < _legalTargets.Count; i++)
                 {
+                    Move candidate = _legalTargets[i];
                     if (candidate.To.File == square.File && candidate.To.Rank == square.Rank)
                     {
                         CommitMove(candidate);
@@ -216,15 +299,13 @@ namespace KFramework.Pikafish.WebClient2
             bool hadSelection = Selected.HasValue;
             if (piece.HasValue && piece.Value.Side == PlayerColor && piece.Value.Side == Game.Turn)
             {
-                Selected = square;
-                LegalTargets = Game.LegalMovesFrom(square);
+                Select(square);
                 EmitSound("select");
             }
             else
             {
                 if (hadSelection || piece.HasValue) EmitSound("invalid");
-                Selected = null;
-                LegalTargets.Clear();
+                ClearSelection();
             }
         }
 
@@ -232,14 +313,11 @@ namespace KFramework.Pikafish.WebClient2
         {
             StopAnalysis();
             Cancel(ref _activeCts);
-            HintMove = null;
-            MoveRecord record = Game.Move(move);
-            EmitMoveSound(record);
-            Selected = null;
-            LegalTargets.Clear();
-            AnalysisRows.Clear();
-            LatestInfo = null;
-            if (!Game.Status().Over && Game.Turn != PlayerColor)
+            SetHint(null);
+            ApplyMove(Game, move, out GameStatus status);
+            ClearSelection();
+            ClearAnalysis();
+            if (!status.Over && Game.Turn != PlayerColor)
             {
                 _ = MaybeEngineMoveAsync(180);
             }
@@ -251,30 +329,40 @@ namespace KFramework.Pikafish.WebClient2
             StopAllSearches();
             Game.Undo();
             while (Game.History.Count > 0 && Game.Turn != PlayerColor) Game.Undo();
-            Selected = null;
-            LegalTargets.Clear();
-            HintMove = null;
-            AnalysisRows.Clear();
-            LatestInfo = null;
+            ClearSelection();
+            SetHint(null);
+            ClearAnalysis();
+            EventManager.Publish(new GameResetEvent(Game, true));
             if (Game.Turn != PlayerColor) _ = MaybeEngineMoveAsync(180);
         }
 
-        public void StartNewGame()
+        public void StartNewGame(int engineDelayMs = 300)
         {
             StopAllSearches();
             Game = new Game();
-            Selected = null;
-            LegalTargets.Clear();
-            HintMove = null;
-            AnalysisRows.Clear();
-            LatestInfo = null;
+            ClearSelection();
+            SetHint(null);
+            ClearAnalysis();
             StatusMessage = "已开始新的一局";
-            if (Game.Turn != PlayerColor) _ = MaybeEngineMoveAsync(300);
+            EventManager.Publish(new GameResetEvent(Game, false));
+            if (Game.Turn != PlayerColor) _ = MaybeEngineMoveAsync(engineDelayMs);
         }
 
         public void ToggleFlip()
         {
             Flipped = !Flipped;
+        }
+
+        public void SetDifficulty(int level)
+        {
+            int clamped = Math.Clamp(level, 1, Levels.Length);
+            if (Difficulty == clamped) return;
+            Difficulty = clamped;
+        }
+
+        public void CycleDifficulty()
+        {
+            SetDifficulty(Difficulty >= Levels.Length ? 1 : Difficulty + 1);
         }
 
         public void ToggleAnalysis()
@@ -298,7 +386,7 @@ namespace KFramework.Pikafish.WebClient2
         {
             Level level = CurrentLevel();
             // 第一档「随机走子」只用规则层生成合法着法，不依赖 WASM 引擎。
-            if (!level.Random && (Engine == null || !EngineReady))
+            if (!level.Random && (_engine == null || !EngineReady))
             {
                 PrintTool.Log("[Pikafish] 引擎未就绪，机器人无法走子（需 wwwroot/engine/ 资产）");
                 return;
@@ -314,14 +402,13 @@ namespace KFramework.Pikafish.WebClient2
             if (Game.Status().Over || Game.Turn == PlayerColor || Thinking) return;
             Game currentGame = Game;
             Level level = CurrentLevel();
-            if (!level.Random && (Engine == null || !EngineReady)) return;
-            Thinking = true;
-            Selected = null;
-            LegalTargets.Clear();
+            if (!level.Random && (_engine == null || !EngineReady)) return;
+            SetThinking(true);
+            ClearSelection();
 
             CancellationTokenSource cts = new CancellationTokenSource();
             _activeCts = cts;
-            AnalysisRows.Clear();
+            ClearAnalysis();
 
             try
             {
@@ -333,8 +420,7 @@ namespace KFramework.Pikafish.WebClient2
                     {
                         Move pick = moves[_random.Next(moves.Count)];
                         PrintTool.Log("[Pikafish] 机器人随机走子", Notation.ToChineseNotation(currentGame.Position, pick));
-                        MoveRecord record = currentGame.Move(pick);
-                        EmitMoveSound(record);
+                        ApplyMove(currentGame, pick, out _);
                     }
                     return;
                 }
@@ -346,12 +432,11 @@ namespace KFramework.Pikafish.WebClient2
                     Movetime = level.Movetime,
                     CancellationToken = cts.Token,
                 };
-                PikafishEngine engine = Engine ?? throw new InvalidOperationException("引擎尚未初始化");
+                PikafishEngine engine = _engine ?? throw new InvalidOperationException("引擎尚未初始化");
                 SearchHandle handle = await engine.AnalyzeAsync(go);
                 await foreach (AnalysisInfo info in handle.Updates.ReadAllAsync(cts.Token))
                 {
-                    LatestInfo = info;
-                    AnalysisRows[1] = info;
+                    SetAnalysisInfo(info, 1);
                 }
                 SearchResult result = await handle.Result;
                 if (cts.IsCancellationRequested || Game != currentGame) return;
@@ -362,8 +447,7 @@ namespace KFramework.Pikafish.WebClient2
                     throw new RulesError($"引擎返回了非法着法：{result.Bestmove}");
                 PrintTool.Log("[Pikafish] 机器人引擎走子", result.Bestmove,
                     Notation.ToChineseNotation(currentGame.Position, move.Value));
-                MoveRecord engineRecord = currentGame.Move(move.Value);
-                EmitMoveSound(engineRecord);
+                ApplyMove(currentGame, move.Value, out _);
             }
             catch (OperationCanceledException)
             {
@@ -381,16 +465,15 @@ namespace KFramework.Pikafish.WebClient2
             {
                 if (ReferenceEquals(_activeCts, cts)) _activeCts = null;
                 cts.Dispose();
-                Thinking = false;
-                LatestInfo = null;
-                AnalysisRows.Clear();
+                SetThinking(false);
+                ClearAnalysis();
                 if (AnalysisOn) _ = StartAnalysisAsync();
             }
         }
 
         private async Task StartAnalysisAsync()
         {
-            if (!AnalysisOn || Engine == null || !EngineReady || Thinking || Game.Status().Over) return;
+            if (!AnalysisOn || _engine == null || !EngineReady || Thinking || Game.Status().Over) return;
             StopAnalysis();
             CancellationTokenSource cts = new CancellationTokenSource();
             _analysisCts = cts;
@@ -398,7 +481,7 @@ namespace KFramework.Pikafish.WebClient2
 
             try
             {
-                SearchHandle handle = await Engine.AnalyzeAsync(new GoParams
+                SearchHandle handle = await _engine.AnalyzeAsync(new GoParams
                 {
                     Fen = currentGame.Fen,
                     Depth = 22,
@@ -408,8 +491,7 @@ namespace KFramework.Pikafish.WebClient2
                 await foreach (AnalysisInfo info in handle.Updates.ReadAllAsync(cts.Token))
                 {
                     if (cts.IsCancellationRequested || Game != currentGame) break;
-                    LatestInfo = info;
-                    AnalysisRows[info.Multipv ?? 1] = info;
+                    SetAnalysisInfo(info, info.Multipv ?? 1);
                 }
             }
             catch (OperationCanceledException)
@@ -430,14 +512,13 @@ namespace KFramework.Pikafish.WebClient2
 
         private async Task ShowHintAsync()
         {
-            if (Engine == null || !EngineReady || Thinking || Game.Status().Over) return;
+            if (_engine == null || !EngineReady || Thinking || Game.Status().Over) return;
             StopAnalysis();
-            Thinking = true;
-            Selected = null;
-            LegalTargets.Clear();
+            SetThinking(true);
+            ClearSelection();
             try
             {
-                SearchHandle handle = await Engine.AnalyzeAsync(new GoParams
+                SearchHandle handle = await _engine.AnalyzeAsync(new GoParams
                 {
                     Fen = Game.Fen,
                     Depth = 12,
@@ -445,14 +526,13 @@ namespace KFramework.Pikafish.WebClient2
                 });
                 await foreach (AnalysisInfo info in handle.Updates.ReadAllAsync())
                 {
-                    LatestInfo = info;
-                    AnalysisRows[1] = info;
+                    SetAnalysisInfo(info, 1);
                 }
                 SearchResult result = await handle.Result;
                 Move? move = RulesTypes.ParseUcci(result.Bestmove);
                 if (move.HasValue && Game.IsLegal(move.Value))
                 {
-                    HintMove = move;
+                    SetHint(move);
                     _hintExpireMs = Environment.TickCount64 + 6000;
                     StatusMessage = "提示：" + Notation.ToChineseNotation(Game.Position, move.Value);
                 }
@@ -463,7 +543,7 @@ namespace KFramework.Pikafish.WebClient2
             }
             finally
             {
-                Thinking = false;
+                SetThinking(false);
                 if (AnalysisOn) _ = StartAnalysisAsync();
             }
         }
@@ -477,8 +557,8 @@ namespace KFramework.Pikafish.WebClient2
         {
             Cancel(ref _activeCts);
             Cancel(ref _analysisCts);
-            Thinking = false;
-            Engine?.Stop();
+            SetThinking(false);
+            _engine?.Stop();
         }
 
         private static void Cancel(ref CancellationTokenSource? cts)
@@ -552,6 +632,13 @@ namespace KFramework.Pikafish.WebClient2
                 default: reason = status.Reason.ToString(); break;
             }
             return winner + " · " + reason;
+        }
+
+        public void Dispose()
+        {
+            StopAllSearches();
+            _engine?.Dispose();
+            _engine = null;
         }
     }
 }

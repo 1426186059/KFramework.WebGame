@@ -1,3 +1,5 @@
+using KFramework.Pikafish.WebClient2.Game;
+using KFramework.Pikafish.WebClient2.Game.View;
 using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 

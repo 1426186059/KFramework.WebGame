@@ -1,9 +1,10 @@
+using KFramework.Pikafish.WebClient2.Game.Model;
 using KFramework.MonoGame;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace KFramework.Pikafish.WebClient2
+namespace KFramework.Pikafish.WebClient2.Game.View
 {
     /// <summary>
     /// xiangqiai.com 美术与音效资源：经 KFramework 内容管线打进 AssetBundle（包名 skins），

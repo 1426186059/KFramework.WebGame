@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient2
+namespace KFramework.Pikafish.WebClient2.Game.Model
 {
     /// <summary>
     /// 中文记谱（移植自 pikafish-js/packages/rules/src/notation.ts）。

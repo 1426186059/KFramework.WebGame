@@ -28,7 +28,17 @@ namespace KFramework.MonoGameExtend
             }
         }
 
-        public Color FillColor { get; set; } = new Color(80, 200, 120);
+        private Color _fillColor = new Color(80, 200, 120);
+
+        public Color FillColor
+        {
+            get => _fillColor;
+            set
+            {
+                _fillColor = value;
+                if (_fill != null) _fill.Color = value;
+            }
+        }
         public Color BackgroundColor { get; set; } = new Color(40, 40, 40);
         public KProgressDir Direction { get; set; } = KProgressDir.LeftToRight;
         public bool ShowText { get; set; } = false;
@@ -64,26 +74,23 @@ namespace KFramework.MonoGameExtend
         {
             float w = Size.X * _progress;
             float h = Size.Y * _progress;
+            _fill.Pivot = Vector2.Zero;
             switch (Direction)
             {
                 case KProgressDir.LeftToRight:
-                    _fill.Pivot = new Vector2(0f, 0.5f);
-                    _fill.LocalPosition = new Vector2(0f, Size.Y * 0.5f);
+                    _fill.LocalPosition = Vector2.Zero;
                     _fill.Size = new Vector2(w, Size.Y);
                     break;
                 case KProgressDir.RightToLeft:
-                    _fill.Pivot = new Vector2(1f, 0.5f);
-                    _fill.LocalPosition = new Vector2(Size.X, Size.Y * 0.5f);
+                    _fill.LocalPosition = new Vector2(Size.X - w, 0f);
                     _fill.Size = new Vector2(w, Size.Y);
                     break;
                 case KProgressDir.BottomToTop:
-                    _fill.Pivot = new Vector2(0.5f, 1f);
-                    _fill.LocalPosition = new Vector2(Size.X * 0.5f, Size.Y);
+                    _fill.LocalPosition = new Vector2(0f, Size.Y - h);
                     _fill.Size = new Vector2(Size.X, h);
                     break;
                 case KProgressDir.TopToBottom:
-                    _fill.Pivot = new Vector2(0.5f, 0f);
-                    _fill.LocalPosition = new Vector2(Size.X * 0.5f, 0f);
+                    _fill.LocalPosition = Vector2.Zero;
                     _fill.Size = new Vector2(Size.X, h);
                     break;
             }
