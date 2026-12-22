@@ -3,7 +3,7 @@ namespace KFramework.Pikafish.WebClient2.Game.Model.Events
     // 数据层（MatchModel）向视图层发布的领域事件：全部为只读结构体，
     // 由 EventManager 按类型分发；携带视图完成过渡所需的数据快照，避免视图反查或轮询数据层。
 
-    /// <summary>请求播放界面音效：select / move / capture / check / checkmate / invalid。</summary>
+    /// <summary>请求播放界面音效：select / move / capture / check / checkmate / invalid / start / end。</summary>
     public readonly struct SoundEvent
     {
         public readonly string Key;

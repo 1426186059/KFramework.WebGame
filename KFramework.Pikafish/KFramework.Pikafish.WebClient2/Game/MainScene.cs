@@ -39,6 +39,8 @@ namespace KFramework.Pikafish.WebClient2.Game
 
         public override async Task LoadContentAsync()
         {
+            // 框架音频默认主音量只有 0.35（audio.js MASTER_VOLUME），这里拉到 100%。
+            AudioMaster.Volume = 1f;
             _assets = await GameAssets.LoadAsync();
 
             IFont body = UiTheme.Font(12f, UiTheme.BodyFont);
@@ -116,7 +118,11 @@ namespace KFramework.Pikafish.WebClient2.Game
             if (_now < _resultAt) return;
             _resultPending = false;
             if (_resultStatus != null)
+            {
                 _ui.ShowResult(_resultStatus, _resultPlayer, _resultRounds, _resultDifficulty, _now);
+                // 终局音效：bookends_20261024/end.mp3（与开局 start.mp3 成对）。
+                EventManager.Publish(new SoundEvent("end"));
+            }
         }
 
         private void StartIntroFx()
@@ -124,6 +130,8 @@ namespace KFramework.Pikafish.WebClient2.Game
             _introActive = true;
             _introStart = _now;
             _ui.ShowIntro(_now);
+            // 开局音效：bookends_20261024/start.mp3。
+            EventManager.Publish(new SoundEvent("start"));
         }
 
         private void StartGameFromMenu()

@@ -25,7 +25,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         private static readonly string[] SoundKeys =
         {
-            "move", "select", "capture", "check", "checkmate", "invalid",
+            "move", "select", "capture", "check", "checkmate", "invalid", "start", "end",
         };
 
         private readonly Dictionary<string, Texture2D> _pieces = new(StringComparer.Ordinal);
@@ -66,9 +66,12 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
             foreach (string key in SoundKeys)
             {
-                if (!bundle.TryGetAsset(SoundSkin + key + ".wav", out byte[] bytes) || bytes.Length == 0)
+                // 走子/提示音为 wav，开局/终局 bookends 为原始 mp3，两种格式都经 WebAudio decodeAudioData 解码。
+                bool found = bundle.TryGetAsset(SoundSkin + key + ".wav", out byte[] bytes) && bytes.Length > 0
+                    || bundle.TryGetAsset(SoundSkin + key + ".mp3", out bytes) && bytes.Length > 0;
+                if (!found)
                 {
-                    PrintTool.Log($"[Pikafish] 缺少音效资源：{SoundSkin}{key}.wav");
+                    PrintTool.Log($"[Pikafish] 缺少音效资源：{SoundSkin}{key}.wav|.mp3");
                     continue;
                 }
                 // FromBytes 后台解码，不阻塞场景加载；解码完成前的极短窗口内播放请求会被忽略。
