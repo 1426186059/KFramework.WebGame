@@ -1,6 +1,7 @@
 using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 
 namespace KFramework.Pikafish.WebClient2.Game.View
@@ -35,16 +36,36 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         public const int ShadowPadTop = 16;
         public const int ShadowPadBottom = 56;
 
+        private const int PanelBaseW = 640;
+        private const int PanelBaseH = 520;
+        private const int SealBase = 72;
+        private const int RoundBaseW = 256;
+        private const int RoundBaseH = 48;
+        private const int RoundSquareBase = 64;
+
         private static readonly Dictionary<string, Texture2D> Cache = new Dictionary<string, Texture2D>();
+        private static readonly Dictionary<string, IFont> FontCache = new Dictionary<string, IFont>();
+        private static readonly TextureImportSetting SmoothSetting =
+            new TextureImportSetting { Sampler = SamplerState.Linear };
 
         public static int ViewWidth => KSceneMgr.Game.GraphicsDevice.Viewport.Width;
         public static int ViewHeight => KSceneMgr.Game.GraphicsDevice.Viewport.Height;
 
-        public static Texture2D Cached(string key, int w, int h, Func<byte[]> build)
+        /// <summary>共享字体实例：同字号/字族/粗细只建一次，避免每个界面层重复占一份字形图集。</summary>
+        public static IFont Font(float size, string family, bool bold = false)
         {
-            if (Cache.TryGetValue(key, out Texture2D? existing) && existing.Width == w && existing.Height == h)
-                return existing;
-            Texture2D tex = new Texture2D(KSceneMgr.Game.GraphicsDevice, w, h);
+            string key = size.ToString("R", CultureInfo.InvariantCulture) + "|" + family + "|" + (bold ? "b" : "r");
+            if (FontCache.TryGetValue(key, out IFont? existing)) return existing;
+            IFont font = new SpriteFont(size, family, bold: bold);
+            FontCache[key] = font;
+            return font;
+        }
+
+        /// <summary>纹理只创建一次：按 key 命中缓存直接复用，缩放由 KImage.Size 拉伸处理（线性采样）。</summary>
+        private static Texture2D GetOrCreate(string key, int w, int h, Func<byte[]> build)
+        {
+            if (Cache.TryGetValue(key, out Texture2D? existing)) return existing;
+            Texture2D tex = new Texture2D(KSceneMgr.Game.GraphicsDevice, w, h, SmoothSetting);
             tex.SetData(build());
             Cache[key] = tex;
             return tex;
@@ -52,12 +73,12 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         public static Texture2D WhiteTexture()
         {
-            return Cached("white:1", 1, 1, () => new byte[] { 255, 255, 255, 255 });
+            return GetOrCreate("tex:white", 1, 1, () => new byte[] { 255, 255, 255, 255 });
         }
 
         public static Texture2D DiscTexture()
         {
-            return Cached("disc:64", 64, 64, () =>
+            return GetOrCreate("tex:disc", 64, 64, () =>
             {
                 byte[] p = new byte[64 * 64 * 4];
                 for (int y = 0; y < 64; y++)
@@ -75,7 +96,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         /// <summary>生成带柔和外发光的光晕纹理，用于将军高亮与状态点光环。</summary>
         public static Texture2D GlowTexture()
         {
-            return Cached("glow:96", 96, 96, () =>
+            return GetOrCreate("tex:glow", 96, 96, () =>
             {
                 byte[] p = new byte[96 * 96 * 4];
                 for (int y = 0; y < 96; y++)
@@ -93,32 +114,61 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         // ---------- 供 KImage / KButton 组件复用的纹理出口 ----------
 
-        /// <summary>面板纹理（含阴影留白，尺寸 = 矩形 + ShadowPad，绘制时左上角外扩对应留白）。</summary>
-        public static Texture2D PanelTexture(int w, int h, int radius = 18)
+        /// <summary>面板纹理（固定基准尺寸烘焙一次，含阴影留白；缩放到目标矩形由 PlacePanel 映射）。</summary>
+        public static Texture2D PanelTexture(int radius)
         {
-            int tw = w + ShadowPadX * 2;
-            int th = h + ShadowPadTop + ShadowPadBottom;
-            return Cached($"panel:{w}x{h}:{radius}", tw, th,
-                () => BuildPanel(tw, th, w, h, radius));
+            int tw = PanelBaseW + ShadowPadX * 2;
+            int th = PanelBaseH + ShadowPadTop + ShadowPadBottom;
+            return GetOrCreate("panel:" + radius, tw, th,
+                () => BuildPanel(tw, th, PanelBaseW, PanelBaseH, radius));
         }
 
-        /// <summary>朱红印章纹理（含阴影留白：左右 12、上 6、下 26）。</summary>
-        public static Texture2D SealTexture(int w, int h, int radius = 12)
+        public static void PlacePanel(KImage img, float x, float y, int w, int h, int radius, Color? color = null)
+        {
+            Texture2D tex = PanelTexture(radius);
+            float sx = w / (float)PanelBaseW;
+            float sy = h / (float)PanelBaseH;
+            float fw = tex.Width * sx, fh = tex.Height * sy;
+            img.Sprite = new KSprite(tex);
+            img.Size = new Vector2(fw, fh);
+            img.WorldPosition = new Vector2(x - ShadowPadX * sx + fw * 0.5f, y - ShadowPadTop * sy + fh * 0.5f);
+            img.Color = color ?? Color.White;
+            img.activeSelf = true;
+        }
+
+        /// <summary>朱红印章纹理（固定基准尺寸烘焙一次，含阴影留白：左右 12、上 6、下 26）。</summary>
+        public static Texture2D SealTexture(int radius)
         {
             const int padX = 12, padTop = 6, padBot = 26;
-            int tw = w + padX * 2;
-            int th = h + padTop + padBot;
-            return Cached($"seal:{w}x{h}:{radius}", tw, th,
-                () => BuildGradientRect(tw, th, w, h, radius, padX, padTop,
+            int tw = SealBase + padX * 2;
+            int th = SealBase + padTop + padBot;
+            return GetOrCreate("seal:" + radius, tw, th,
+                () => BuildGradientRect(tw, th, SealBase, SealBase, radius, padX, padTop,
                     (183, 58, 44), (127, 31, 25), (112, 35, 26), 0.28f, 8f, 18f, 14f,
                     new Color(255, 235, 203, 90)));
         }
 
-        /// <summary>纯色圆角矩形纹理（无阴影），可交给 KImage / KButton 的 Sprite 使用。</summary>
+        public static void PlaceSeal(KImage img, float x, float y, int w, int h, int radius, Color? color = null)
+        {
+            Texture2D tex = SealTexture(radius);
+            float sx = w / (float)SealBase;
+            float sy = h / (float)SealBase;
+            float fw = tex.Width * sx, fh = tex.Height * sy;
+            img.Sprite = new KSprite(tex);
+            img.Size = new Vector2(fw, fh);
+            img.WorldPosition = new Vector2(x - 12f * sx + fw * 0.5f, y - 6f * sy + fh * 0.5f);
+            img.Color = color ?? Color.White;
+            img.activeSelf = true;
+        }
+
+        /// <summary>纯色圆角矩形纹理：按目标宽高比选用方形/横向基准纹理，每个样式只创建一次。</summary>
         public static Texture2D RoundTexture(int w, int h, int radius, Color fill, Color border)
         {
-            return Cached($"round2:{w}x{h}:{radius}:{fill}:{border}", w, h,
-                () => BuildRound(w, h, w, h, radius, 0, 0, fill, border, false));
+            bool square = w <= h * 1.5f && h <= w * 1.5f;
+            int bw = square ? RoundSquareBase : RoundBaseW;
+            int bh = square ? RoundSquareBase : RoundBaseH;
+            return GetOrCreate($"round:{bw}x{bh}:{radius}:{fill}:{border}", bw, bh,
+                () => BuildRound(bw, bh, bw, bh, radius, 0, 0, fill, border, false));
         }
 
         /// <summary>白色圆角遮罩纹理，配合 KImage.Color / KButton 四态染色即可得到任意配色按钮。</summary>
@@ -127,30 +177,44 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             return RoundTexture(w, h, radius, new Color(255, 255, 255), new Color(255, 255, 255, 0));
         }
 
-        /// <summary>朱红渐变主按钮纹理（无阴影留白，尺寸与按钮矩形一致）。</summary>
-        public static Texture2D PrimaryButtonTexture(int w, int h, int radius = 11)
+        /// <summary>朱红渐变主按钮纹理（每个圆角样式只创建一次）。</summary>
+        public static Texture2D PrimaryButtonTexture(int radius)
         {
-            return Cached($"primary2:{w}x{h}:{radius}", w, h,
+            int w = RoundBaseW, h = RoundBaseH;
+            return GetOrCreate("primary:" + radius, w, h,
                 () => BuildGradientRect(w, h, w, h, radius, 0, 0,
                     (181, 58, 45), (134, 35, 28), (0, 0, 0), 0f, 0f, 0f, 0f,
                     new Color(255, 224, 190, 72)));
         }
 
-        /// <summary>页面背景纹理（左上偏亮、右下偏深的暖色纸面），供全屏 KImage 使用。</summary>
-        public static Texture2D BackgroundTexture(int w, int h)
+        /// <summary>页面背景纹理（只创建一次 256x256 暖色纸面，铺满视口时拉伸）。</summary>
+        public static Texture2D BackgroundTexture()
         {
-            return Cached($"bg:{w}x{h}", w, h, () => BuildBackground(w, h));
+            return GetOrCreate("bg:paper", 256, 256, () => BuildBackground(256, 256));
         }
 
-        /// <summary>仅投影的圆角矩形纹理（留白：左右 20、上 8、下 26），供棋盘等浮起效果铺底。</summary>
-        public static Texture2D ShadowTexture(int w, int h, int radius = 6)
+        /// <summary>仅投影的圆角矩形纹理（固定基准尺寸烘焙一次；缩放到目标矩形由 PlaceShadow 映射）。</summary>
+        public static Texture2D ShadowTexture(int radius)
         {
             const int padX = 20, padTop = 8, padBot = 26;
-            int tw = w + padX * 2;
-            int th = h + padTop + padBot;
+            int tw = PanelBaseW + padX * 2;
+            int th = PanelBaseH + padTop + padBot;
             Color clear = new Color(0, 0, 0, 0);
-            return Cached($"shadow:{w}x{h}:{radius}", tw, th,
-                () => BuildRound(tw, th, w, h, radius, padX, padTop, clear, clear, true));
+            return GetOrCreate("shadow:" + radius, tw, th,
+                () => BuildRound(tw, th, PanelBaseW, PanelBaseH, radius, padX, padTop, clear, clear, true));
+        }
+
+        public static void PlaceShadow(KImage img, float x, float y, int w, int h, int radius, Color? color = null)
+        {
+            Texture2D tex = ShadowTexture(radius);
+            float sx = w / (float)PanelBaseW;
+            float sy = h / (float)PanelBaseH;
+            float fw = tex.Width * sx, fh = tex.Height * sy;
+            img.Sprite = new KSprite(tex);
+            img.Size = new Vector2(fw, fh);
+            img.WorldPosition = new Vector2(x - 20f * sx + fw * 0.5f, y - 8f * sy + fh * 0.5f);
+            img.Color = color ?? Color.White;
+            img.activeSelf = true;
         }
 
         /// <summary>
@@ -159,7 +223,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         /// </summary>
         public static Texture2D HaloTexture()
         {
-            return Cached("halo:160", 160, 160, () =>
+            return GetOrCreate("tex:halo", 160, 160, () =>
             {
                 const int n = 160;
                 const float s = n / 100f;
@@ -231,7 +295,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         /// <summary>光束纹理：左端最亮、向右渐隐，纵向高斯收束；配合 KImage 旋转铺成放射光。</summary>
         public static Texture2D RayTexture()
         {
-            return Cached("ray:128x32", 128, 32, () =>
+            return GetOrCreate("tex:ray", 128, 32, () =>
             {
                 byte[] p = new byte[128 * 32 * 4];
                 for (int y = 0; y < 32; y++)
@@ -256,7 +320,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         /// <summary>两端渐隐的细光带纹理（彩带/标题装饰线/闪光碎片通用）。</summary>
         public static Texture2D FadeLineTexture()
         {
-            return Cached("fadeline:128x8", 128, 8, () =>
+            return GetOrCreate("tex:fade", 128, 8, () =>
             {
                 byte[] p = new byte[128 * 8 * 4];
                 for (int y = 0; y < 8; y++)
@@ -281,7 +345,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         /// <summary>白色环形光晕纹理（外圈半径约 0.93），供 KImage 缩放染色绘制冲击涟漪。</summary>
         public static Texture2D RingTexture()
         {
-            return Cached("ring:128", 128, 128, () =>
+            return GetOrCreate("tex:ring", 128, 128, () =>
             {
                 byte[] p = new byte[128 * 128 * 4];
                 for (int y = 0; y < 128; y++)

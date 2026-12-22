@@ -463,7 +463,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         private void TickBackground(int vw, int vh)
         {
-            Texture2D tex = UiTheme.BackgroundTexture(vw, vh);
+            Texture2D tex = UiTheme.BackgroundTexture();
             Put(_bg, tex, vw * 0.5f, vh * 0.5f, vw, vh, Color.White);
         }
 
@@ -473,8 +473,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             int pageX = Math.Max(16, (vw - pageW) / 2);
             int oy = (int)_scrollY;
 
-            Texture2D seal = UiTheme.SealTexture(48, 48, 12);
-            Put(_sealImg, seal, pageX + 24f, 30 + oy + 34f, seal.Width, seal.Height, Color.White);
+            UiTheme.PlaceSeal(_sealImg, pageX, 30 + oy, 48, 48, 12, Color.White);
             PutLabel(_sealLabel, "象", pageX, 30 + oy, 48, 48, new Color(251, 235, 209));
             PutLabel(_titleLabel, "Pikafish 象棋", pageX + 61, 32 + oy, 360, _display.LineSpacing, UiTheme.Text);
             PutLabel(_subLabel, "浏览器内的中国象棋引擎", pageX + 62, 62 + oy, 360, _small.LineSpacing, UiTheme.Muted);
@@ -501,11 +500,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private void TickBoardPanel()
         {
             int bw = _boardPanel.Width, bh = _boardPanel.Height;
-            Texture2D panel = UiTheme.PanelTexture(bw, bh, 18);
-            Put(_boardPanelBg, panel,
-                _boardPanel.X - UiTheme.ShadowPadX + panel.Width * 0.5f,
-                _boardPanel.Y - UiTheme.ShadowPadTop + panel.Height * 0.5f,
-                panel.Width, panel.Height, Color.White);
+            UiTheme.PlacePanel(_boardPanelBg, _boardPanel.X, _boardPanel.Y, bw, bh, 18);
 
             GameStatus status = _model.Game.Status();
             int topY = _boardPanel.Y + 16;
@@ -553,9 +548,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float by = _boardRect.Y + _boardShake.Y;
             int bw = _boardRect.Width, bh = _boardRect.Height;
 
-            Texture2D shadow = UiTheme.ShadowTexture(bw, bh, 6);
-            Put(_boardShadow, shadow, bx - 20f + shadow.Width * 0.5f, by - 8f + shadow.Height * 0.5f,
-                shadow.Width, shadow.Height, Color.White);
+            UiTheme.PlaceShadow(_boardShadow, bx, by, bw, bh, 6, Color.White);
             Put(_boardImg, _assets.Board, bx + bw * 0.5f, by + bh * 0.5f, bw, bh, Color.White);
 
             MoveRecord? last = _model.Game.LastMove;
@@ -970,9 +963,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private void TickPanelBase(KImage bg, KLabel title, KImage? badgeBg, KLabel? badgeLabel,
             Rectangle rect, string titleText, string? badge, bool resultBadge = false)
         {
-            Texture2D panel = UiTheme.PanelTexture(rect.Width, rect.Height, 18);
-            Put(bg, panel, rect.X - UiTheme.ShadowPadX + panel.Width * 0.5f,
-                rect.Y - UiTheme.ShadowPadTop + panel.Height * 0.5f, panel.Width, panel.Height, Color.White);
+            UiTheme.PlacePanel(bg, rect.X, rect.Y, rect.Width, rect.Height, 18);
             PutLabel(title, titleText, rect.X + 16, rect.Y + 15, rect.Width - 80, _heading.LineSpacing, UiTheme.Text);
             if (string.IsNullOrEmpty(badge) || badgeBg == null || badgeLabel == null)
             {
@@ -1219,13 +1210,13 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _ringTex = UiTheme.RingTexture();
             _haloTex = UiTheme.HaloTexture();
 
-            _body = new SpriteFont(12f, UiTheme.BodyFont);
-            _small = new SpriteFont(11.5f, UiTheme.BodyFont);
-            _tiny = new SpriteFont(10.5f, UiTheme.BodyFont);
-            _heading = new SpriteFont(15f, UiTheme.DisplayFont, bold: true);
-            _display = new SpriteFont(22f, UiTheme.DisplayFont, bold: true);
-            _eval = new SpriteFont(27f, UiTheme.DisplayFont);
-            _seal = new SpriteFont(27f, UiTheme.DisplayFont, bold: true);
+            _body = UiTheme.Font(12f, UiTheme.BodyFont);
+            _small = UiTheme.Font(11.5f, UiTheme.BodyFont);
+            _tiny = UiTheme.Font(10.5f, UiTheme.BodyFont);
+            _heading = UiTheme.Font(15f, UiTheme.DisplayFont, bold: true);
+            _display = UiTheme.Font(22f, UiTheme.DisplayFont, bold: true);
+            _eval = UiTheme.Font(27f, UiTheme.DisplayFont);
+            _seal = UiTheme.Font(27f, UiTheme.DisplayFont, bold: true);
 
             _bg = new KImage { Parent = _root, Sprite = new KSprite(_white), Pivot = Half };
             BuildTopbar();
@@ -1331,16 +1322,8 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             EventManager.Unsubscribe<MoveMadeEvent>(OnMoveMade);
             EventManager.Unsubscribe<AnalysisUpdatedEvent>(OnAnalysisUpdated);
             EventManager.Unsubscribe<AnalysisClearedEvent>(OnAnalysisCleared);
-            DisposeFont(_body);
-            DisposeFont(_small);
-            DisposeFont(_tiny);
-            DisposeFont(_heading);
-            DisposeFont(_display);
-            DisposeFont(_eval);
-            DisposeFont(_seal);
         }
 
-        private static void DisposeFont(IFont? font) => (font as IDisposable)?.Dispose();
 
     }
 }

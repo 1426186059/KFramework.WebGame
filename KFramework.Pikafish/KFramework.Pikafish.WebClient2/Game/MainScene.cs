@@ -41,10 +41,10 @@ namespace KFramework.Pikafish.WebClient2.Game
         {
             _assets = await GameAssets.LoadAsync();
 
-            IFont body = new SpriteFont(12f, UiTheme.BodyFont);
-            IFont small = new SpriteFont(11.5f, UiTheme.BodyFont);
-            IFont tiny = new SpriteFont(10.5f, UiTheme.BodyFont);
-            IFont heading = new SpriteFont(15f, UiTheme.DisplayFont, bold: true);
+            IFont body = UiTheme.Font(12f, UiTheme.BodyFont);
+            IFont small = UiTheme.Font(11.5f, UiTheme.BodyFont);
+            IFont tiny = UiTheme.Font(10.5f, UiTheme.BodyFont);
+            IFont heading = UiTheme.Font(15f, UiTheme.DisplayFont, bold: true);
 
             _ui = new GameUiLayer(_model, body, small, tiny, heading);
             _ui.NewGameRequested = NewGameWithIntro;

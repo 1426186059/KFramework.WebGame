@@ -188,15 +188,15 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _tiny = tiny;
             _heading = heading;
 
-            _introTitleFont = new SpriteFont(46f, UiTheme.DisplayFont, bold: true);
-            _introSubFont = new SpriteFont(16f, UiTheme.DisplayFont);
-            _introHintFont = new SpriteFont(12f, UiTheme.BodyFont);
-            _loadingSealFont = new SpriteFont(27f, UiTheme.DisplayFont, bold: true);
-            _resultTitleFont = new SpriteFont(42f, UiTheme.DisplayFont, bold: true);
-            _resultSealFont = new SpriteFont(38f, UiTheme.DisplayFont, bold: true);
-            _resultSubFont = new SpriteFont(15f, UiTheme.BodyFont);
-            _resultInfoFont = new SpriteFont(12f, UiTheme.BodyFont);
-            _resultHintFont = new SpriteFont(11.5f, UiTheme.BodyFont);
+            _introTitleFont = UiTheme.Font(46f, UiTheme.DisplayFont, bold: true);
+            _introSubFont = UiTheme.Font(16f, UiTheme.DisplayFont);
+            _introHintFont = UiTheme.Font(12f, UiTheme.BodyFont);
+            _loadingSealFont = UiTheme.Font(27f, UiTheme.DisplayFont, bold: true);
+            _resultTitleFont = UiTheme.Font(42f, UiTheme.DisplayFont, bold: true);
+            _resultSealFont = UiTheme.Font(38f, UiTheme.DisplayFont, bold: true);
+            _resultSubFont = UiTheme.Font(15f, UiTheme.BodyFont);
+            _resultInfoFont = UiTheme.Font(12f, UiTheme.BodyFont);
+            _resultHintFont = UiTheme.Font(11.5f, UiTheme.BodyFont);
 
             _canvas = new PixelCanvas { Parent = KSceneMgr.DontDestroyOnLoadRoot };
             _pageRoot = AddGroup(true);
@@ -408,7 +408,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             if (r.Width <= 0 || r.Height <= 0) return;
             Texture2D tex = kind switch
             {
-                ButtonKind.Primary => UiTheme.PrimaryButtonTexture(r.Width, r.Height, radius),
+                ButtonKind.Primary => UiTheme.PrimaryButtonTexture(radius),
                 ButtonKind.Toggle => UiTheme.WhiteRoundTexture(r.Width, r.Height, radius),
                 _ => UiTheme.RoundTexture(r.Width, r.Height, radius, UiTheme.PanelSolid, UiTheme.Line),
             };
@@ -517,20 +517,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
                 _canvas.Parent = null;
                 _canvas.Dispose();
             }
-            DisposeFont(_introTitleFont);
-            DisposeFont(_introSubFont);
-            DisposeFont(_introHintFont);
-            DisposeFont(_loadingSealFont);
-            DisposeFont(_resultTitleFont);
-            DisposeFont(_resultSealFont);
-            DisposeFont(_resultSubFont);
-            DisposeFont(_resultInfoFont);
-            DisposeFont(_resultHintFont);
-        }
-
-        private static void DisposeFont(IFont? font)
-        {
-            (font as IDisposable)?.Dispose();
         }
 
         public void Tick(float now, int viewW, int viewH)
@@ -563,15 +549,8 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _loadingDim.Size = new Vector2(viewW, viewH);
             _loadingDim.WorldPosition = Vector2.Zero;
 
-            Texture2D panel = UiTheme.PanelTexture(cardW, cardH, 20);
-            _loadingCard.Sprite = new KSprite(panel);
-            _loadingCard.Size = new Vector2(panel.Width, panel.Height);
-            _loadingCard.WorldPosition = new Vector2(cardX - UiTheme.ShadowPadX, cardY - UiTheme.ShadowPadTop);
-
-            Texture2D seal = UiTheme.SealTexture(58, 58, 15);
-            _loadingSealImg.Sprite = new KSprite(seal);
-            _loadingSealImg.Size = new Vector2(seal.Width, seal.Height);
-            _loadingSealImg.WorldPosition = new Vector2(cardX + 151 - 12, cardY + 24 - 6);
+            UiTheme.PlacePanel(_loadingCard, cardX, cardY, cardW, cardH, 20);
+            UiTheme.PlaceSeal(_loadingSealImg, cardX + 151, cardY + 24, 58, 58, 15, Color.White);
             _loadingSealLabel.Size = new Vector2(58, 58);
             _loadingSealLabel.WorldPosition = new Vector2(cardX + 151, cardY + 24);
 
@@ -1033,17 +1012,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
             TickResultFx(now, age, viewW, viewH, cardX, cardY, cw, ch, ease, fade);
 
-            Texture2D panel = UiTheme.PanelTexture(cw, ch, 20);
-            _resultCard.Sprite = new KSprite(panel);
-            _resultCard.Size = new Vector2(panel.Width, panel.Height);
-            _resultCard.WorldPosition = new Vector2(cardX - UiTheme.ShadowPadX, cardY - UiTheme.ShadowPadTop);
-            _resultCard.Color = new Color(255, 255, 255, (int)MathF.Round(fade * 255f));
-
-            Texture2D seal = UiTheme.SealTexture(78, 78, 18);
-            _resultSealImg.Sprite = new KSprite(seal);
-            _resultSealImg.Size = new Vector2(seal.Width, seal.Height);
-            _resultSealImg.WorldPosition = new Vector2(cx - 39f - 12f, cardY + 26f - 6f);
-            _resultSealImg.Color = new Color(255, 255, 255, (int)MathF.Round(fade * 255f));
+            Color cardColor = new Color(255, 255, 255, (int)MathF.Round(fade * 255f));
+            UiTheme.PlacePanel(_resultCard, cardX, cardY, cw, ch, 20, cardColor);
+            UiTheme.PlaceSeal(_resultSealImg, cx - 39f, cardY + 26f, 78, 78, 18, cardColor);
 
             _resultSealLabel.Size = new Vector2(78, 78);
             _resultSealLabel.WorldPosition = new Vector2(cx - 39f, cardY + 26f);
