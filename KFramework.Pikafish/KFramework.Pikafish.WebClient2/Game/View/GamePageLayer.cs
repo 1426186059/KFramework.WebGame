@@ -64,13 +64,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private KLabel _sealLabel = null!;
         private KLabel _titleLabel = null!;
         private KLabel _subLabel = null!;
-        private KImage _gplBg = null!;
-        private KLabel _gplLabel = null!;
-        private KImage _pillBg = null!;
-        private KImage _pillGlow = null!;
-        private KImage _pillDot = null!;
-        private KLabel _pillLabel = null!;
-
         private KImage _boardPanelBg = null!;
         private KImage _blackChipDot = null!;
         private KLabel _blackChipLabel = null!;
@@ -106,26 +99,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private KImage _statusDot = null!;
         private KLabel _statusLabel = null!;
 
-        private KImage _gpBg = null!;
-        private KLabel _gpTitle = null!;
-        private KImage _gpBadgeBg = null!;
-        private KLabel _gpBadgeLabel = null!;
-        private KLabel _gpDiffLabel = null!;
-        private KLabel _gpSideLabel = null!;
-        private KImage _gpSegBg = null!;
-
-        private KImage _epBg = null!;
-        private KLabel _epTitle = null!;
-        private KImage _epBadgeBg = null!;
-        private KLabel _epBadgeLabel = null!;
-        private KLabel _epVariantLabel = null!;
-        private KLabel _epBuildLabel = null!;
-        private KLabel _epNote1 = null!;
-        private KLabel[] _epStatNames = new KLabel[4];
-        private KLabel[] _epStatValues = new KLabel[4];
-        private KImage[] _epStatLines = new KImage[4];
-        private KLabel _epNote2 = null!;
-
         private KImage _apBg = null!;
         private KLabel _apTitle = null!;
         private KLabel _apScore = null!;
@@ -147,9 +120,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private KLabel[] _mpLeftUci = new KLabel[MoveRowCount];
         private KLabel[] _mpRightNot = new KLabel[MoveRowCount];
         private KLabel[] _mpRightUci = new KLabel[MoveRowCount];
-
-        private KLabel _footLeft = null!;
-        private KLabel _footRight = null!;
 
         // ---- layout ----
         private bool _narrow;
@@ -231,13 +201,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _sealImg = NewImage(_white);
             _sealLabel = NewLabel("象", new Color(251, 235, 209), _seal, TextAnchor.MiddleCenter);
             _titleLabel = NewLabel("Pikafish 象棋", UiTheme.Text, _display, TextAnchor.UpperLeft);
-            _subLabel = NewLabel("浏览器内的中国象棋引擎", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _gplBg = NewImage(_white);
-            _gplLabel = NewLabel("GPL", UiTheme.Muted, _tiny, TextAnchor.MiddleCenter);
-            _pillBg = NewImage(_white);
-            _pillGlow = NewImage(_disc);
-            _pillDot = NewImage(_disc);
-            _pillLabel = NewLabel("引擎加载中", UiTheme.Muted, _small, TextAnchor.MiddleLeft);
+            _subLabel = NewLabel("人机对弈 · 浏览器内的中国象棋引擎", UiTheme.Muted, _small, TextAnchor.UpperLeft);
         }
 
         private void BuildBoard()
@@ -280,70 +244,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _statusLabel = NewLabel(string.Empty, UiTheme.Muted, _small, TextAnchor.UpperLeft);
         }
 
-        private void BuildSidebar()
-        {
-            // 对局面板
-            _gpBg = NewImage(_white);
-            _gpTitle = NewLabel("对局", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _gpBadgeBg = NewImage(_white);
-            _gpBadgeLabel = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.MiddleCenter);
-            _gpDiffLabel = NewLabel("难度", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _gpSideLabel = NewLabel("执子", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _gpSegBg = NewImage(_white);
-
-            // 引擎面板
-            _epBg = NewImage(_white);
-            _epTitle = NewLabel("引擎", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _epBadgeBg = NewImage(_white);
-            _epBadgeLabel = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.MiddleCenter);
-            _epVariantLabel = NewLabel("网络", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _epBuildLabel = NewLabel("构建", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _epNote1 = NewLabel("切换网络或构建会重新初始化引擎；网络与构建是一套的，不能混用。",
-                UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            _epNote1.HorizontalWrap = HorizontalWrapMode.Wrap;
-            _epNote1.VerticalWrap = VerticalWrapMode.Truncate;
-            for (int i = 0; i < 4; i++)
-            {
-                _epStatNames[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-                _epStatValues[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperRight);
-                _epStatLines[i] = NewImage(_white);
-            }
-            _epNote2 = NewLabel("首次加载需要下载 NNUE 权重，之后会优先从缓存读取。",
-                UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            _epNote2.HorizontalWrap = HorizontalWrapMode.Wrap;
-            _epNote2.VerticalWrap = VerticalWrapMode.Truncate;
-
-            // 分析面板
-            _apBg = NewImage(_white);
-            _apTitle = NewLabel("分析", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _apScore = NewLabel("--", UiTheme.Text, _eval, TextAnchor.UpperLeft);
-            _apMeta = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            _apEmpty = NewLabel("开启分析后显示引擎主变。", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            for (int i = 0; i < 2; i++)
-            {
-                _apRowLines[i] = NewImage(_white);
-                _apRowRank[i] = NewLabel(string.Empty, UiTheme.Gold, _tiny, TextAnchor.UpperLeft);
-                _apRowScore[i] = NewLabel(string.Empty, UiTheme.Red, _tiny, TextAnchor.UpperLeft);
-                _apRowPv[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            }
-
-            // 棋谱面板
-            _mpBg = NewImage(_white);
-            _mpTitle = NewLabel("棋谱", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _mpBadgeBg = NewImage(_white);
-            _mpBadgeLabel = NewLabel(string.Empty, UiTheme.Red, _tiny, TextAnchor.MiddleCenter);
-            _mpEmpty = NewLabel("尚未行棋", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            for (int i = 0; i < MoveRowCount; i++)
-            {
-                _mpLines[i] = NewImage(_white);
-                _mpIndex[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-                _mpLeftNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
-                _mpLeftUci[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-                _mpRightNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
-                _mpRightUci[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            }
-        }
-
         public void Tick(float now, int viewW, int viewH, bool introActive, float introStart)
         {
             _now = now;
@@ -361,7 +261,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             TickStatusBar();
             TickBoard();
             TickSidebar(viewW, viewH);
-            TickFooter(viewW, viewH);
         }
 
         // ---------- 数据层领域事件（驱动走子/吃子/将军/分析缓存，不做历史差分轮询） ----------
@@ -418,46 +317,61 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         private void ComputeLayout(int vw, int vh)
         {
-            int pageW = Math.Min(1180, vw - 32);
-            int pageX = Math.Max(16, (vw - pageW) / 2);
-            _narrow = vw < 900;
+            _narrow = vw < 960;
             _veryNarrow = vw < 620;
-            _mainY = (int)(102 + _scrollY);
+            const int SideW = SidebarWidth;
+            const int SideTotalH = 196 + Gap + 280;
+            const float AreaTop = 104f;
+            int oy = (int)_scrollY;
 
-            int frameW = _narrow
-                ? Math.Min(pageW - 20, _veryNarrow ? 520 : 620)
-                : Math.Min(pageW - SidebarWidth - 18 - 32, 660);
-            int boardW = frameW - 20;
-            int boardH = (int)MathF.Round(boardW * (BoardLogicalHeight / BoardLogicalWidth));
-            int frameH = boardH + 20;
-            int panelH = 16 + 34 + frameH + 14 + 32 + 16;
-
+            int panelW, panelH, panelX, baseY, sideX, sideW;
             if (_narrow)
             {
-                _boardPanel = new Rectangle(pageX, _mainY, pageW, panelH);
-                int sideY = _boardPanel.Bottom + 14;
-                if (_veryNarrow)
-                {
-                    _sidebar = new Rectangle(pageX, sideY, pageW, 265 + 350 + 168 + 168 + Gap * 3);
-                }
-                else
-                {
-                    int colW = (pageW - Gap) / 2;
-                    int topRow = Math.Max(265 + 168 + Gap, 350);
-                    _sidebar = new Rectangle(pageX, sideY, pageW, topRow + Gap + 168);
-                }
+                int maxBoardH = Math.Max(260, vh - (int)AreaTop - 24 - 132);
+                int frameByH = (int)MathF.Floor(maxBoardH * (BoardLogicalWidth / BoardLogicalHeight)) + 20;
+                int frameByW = Math.Max(140, Math.Min(620, vw - 24 - 64));
+                int frameW = Math.Max(140, Math.Min(frameByW, frameByH));
+                int boardW = frameW - 20;
+                int boardH = (int)MathF.Round(boardW * (BoardLogicalHeight / BoardLogicalWidth));
+                panelW = frameW + 64;
+                panelH = 132 + boardH;
+                panelX = (vw - panelW) / 2;
+                baseY = (int)AreaTop;
+                sideX = panelX;
+                sideW = panelW;
             }
             else
             {
-                _boardPanel = new Rectangle(pageX, _mainY, pageW - SidebarWidth - 18, panelH);
-                _sidebar = new Rectangle(pageX + pageW - SidebarWidth, _mainY, SidebarWidth, 993);
+                int contentMaxW = Math.Min(784 + Gap + SideW, vw - 24);
+                int maxPanelW = Math.Max(280, contentMaxW - Gap - SideW);
+                int maxPanelH = Math.Max(360, vh - (int)AreaTop - 24);
+                int maxBoardH = maxPanelH - 132;
+                int frameByH = (int)MathF.Floor(maxBoardH * (BoardLogicalWidth / BoardLogicalHeight)) + 20;
+                int frameByW = Math.Min(720, maxPanelW - 64);
+                int frameW = Math.Max(160, Math.Min(frameByW, frameByH));
+                int boardW = frameW - 20;
+                int boardH = (int)MathF.Round(boardW * (BoardLogicalHeight / BoardLogicalWidth));
+                panelW = frameW + 64;
+                panelH = 132 + boardH;
+                int totalW = panelW + Gap + SideW;
+                panelX = (vw - totalW) / 2;
+                float yf = MathF.Max(AreaTop, AreaTop + (vh - AreaTop - panelH) * 0.5f);
+                if (yf + panelH > vh - 12f) yf = Math.Max(8f, vh - 12f - panelH);
+                baseY = (int)MathF.Round(yf);
+                sideX = panelX + panelW + Gap;
+                sideW = SideW;
             }
 
-            int frameX = _boardPanel.X + (_boardPanel.Width - frameW) / 2;
-            int frameY = _boardPanel.Y + 46;
-            _boardRect = new Rectangle(frameX + 10, frameY + 10, boardW, boardH);
+            int panelY = baseY + oy;
+            _boardPanel = new Rectangle(panelX, panelY, panelW, panelH);
+            _mainY = panelY;
+            int frameX = panelX + 32;
+            int frameY = panelY + 46;
+            _boardRect = new Rectangle(frameX + 10, frameY + 10, panelW - 84, panelH - 132);
             _scale = _boardRect.Width / BoardLogicalWidth;
-            _contentHeight = Math.Max(_boardPanel.Bottom, _sidebar.Bottom) - (int)_scrollY + 56;
+            int sideY = baseY + (_narrow ? panelH + Gap : 0) + oy;
+            _sidebar = new Rectangle(sideX, sideY, sideW, SideTotalH);
+            _contentHeight = _narrow ? sideY + SideTotalH + 16 : Math.Max(baseY + panelH, baseY + SideTotalH) - 20;
         }
 
         private void TickTopbar(int vw)
@@ -466,28 +380,10 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             int pageX = Math.Max(16, (vw - pageW) / 2);
             int oy = (int)_scrollY;
 
-            UiTheme.PlaceSeal(_sealImg, pageX, 30 + oy, 48, 48, 12, Color.White);
-            PutLabel(_sealLabel, "象", pageX, 30 + oy, 48, 48, new Color(251, 235, 209));
-            PutLabel(_titleLabel, "Pikafish 象棋", pageX + 61, 32 + oy, 360, _display.LineSpacing, UiTheme.Text);
-            PutLabel(_subLabel, "浏览器内的中国象棋引擎", pageX + 62, 62 + oy, 360, _small.LineSpacing, UiTheme.Muted);
-
-            float gplX = pageX + pageW - 34;
-            float gplY = 40 + oy;
-            PutRect(_gplBg, UiTheme.RoundTexture(34, 34, 17, UiTheme.Panel, UiTheme.Line),
-                gplX, gplY, 34, 34, Color.White);
-            PutLabel(_gplLabel, "GPL", gplX, gplY, 34, 34, UiTheme.Muted);
-
-            string pillText = _model.EngineReady ? "引擎就绪" : _model.Loading ? "引擎加载中" : "引擎不可用";
-            Color dot = _model.EngineReady ? UiTheme.Green : _model.Loading ? UiTheme.Gold : UiTheme.Red;
-            Vector2 pillSize = _small.MeasureString(pillText);
-            float pw = (int)pillSize.X + 34;
-            float px = gplX - 10 - pw;
-            float py = 40 + oy;
-            PutRect(_pillBg, UiTheme.RoundTexture((int)pw, 34, 17, UiTheme.Panel, UiTheme.Line),
-                px, py, pw, 34, Color.White);
-            Put(_pillGlow, _disc, px + 16, py + 17, 15, 15, new Color(dot.R, dot.G, dot.B, (byte)34));
-            Put(_pillDot, _disc, px + 16, py + 17, 7, 7, dot);
-            PutLabel(_pillLabel, pillText, px + 28, py, pw - 28, 34, UiTheme.Muted);
+            UiTheme.PlaceSeal(_sealImg, pageX, 26 + oy, 46, 46, 12, Color.White);
+            PutLabel(_sealLabel, "象", pageX, 26 + oy, 46, 46, new Color(251, 235, 209));
+            PutLabel(_titleLabel, "Pikafish 象棋", pageX + 58, 28 + oy, 320, _display.LineSpacing, UiTheme.Text);
+            PutLabel(_subLabel, "人机对弈 · 浏览器内的中国象棋引擎", pageX + 59, 58 + oy, 420, _small.LineSpacing, UiTheme.Muted);
         }
 
         private void TickBoardPanel()
@@ -902,13 +798,20 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float dcy = fy + 16;
             Put(_statusGlow, _disc, dcx, dcy, 15, 15, new Color(dot.R, dot.G, dot.B, (byte)34));
             Put(_statusDot, _disc, dcx, dcy, 7, 7, dot);
-            PutLabel(_statusLabel, StatusText(), _boardPanel.X + 32, fy + 9,
-                MathF.Max(80f, _boardPanel.Width - 240f), _small.LineSpacing, UiTheme.Muted);
 
-            int bx = _boardPanel.Right - 16 - 3 * 66;
-            _ui.PlaceUndo(new Rectangle(bx, fy, 62, 32));
-            _ui.PlaceHint(new Rectangle(bx + 68, fy, 62, 32));
-            _ui.PlaceFlip(new Rectangle(bx + 136, fy, 62, 32));
+            const int BtnW = 52;
+            const int BtnGap = 6;
+            const int BtnCount = 4;
+            int totalBtnW = BtnCount * BtnW + (BtnCount - 1) * BtnGap;
+            int bx = _boardPanel.Right - 14 - totalBtnW;
+            float labelX = _boardPanel.X + 32;
+            float labelW = MathF.Max(40f, bx - 6f - labelX);
+            PutLabel(_statusLabel, StatusText(), labelX, fy + 9, labelW, _small.LineSpacing, UiTheme.Muted);
+
+            _ui.PlaceUndo(new Rectangle(bx, fy, BtnW, 32));
+            _ui.PlaceHint(new Rectangle(bx + BtnW + BtnGap, fy, BtnW, 32));
+            _ui.PlaceFlip(new Rectangle(bx + (BtnW + BtnGap) * 2, fy, BtnW, 32));
+            _ui.PlaceSettings(new Rectangle(bx + (BtnW + BtnGap) * 3, fy, BtnW, 32));
         }
 
         private string StatusText()
@@ -921,36 +824,52 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             }
             if (status.Over) return MatchModel.ResultSentence(status);
             if (status.InCheck) return (_model.Game.Turn == Side.Red ? "红方" : "黑方") + "被将军";
-            return _model.Game.LastMove != null
+            string baseText = _model.Game.LastMove != null
                 ? "上一步 " + _model.Game.LastMove.Notation
                 : "红方先行，点击棋子开始";
+            if (_model.AnalysisOn && _model.LatestInfo != null)
+                baseText += " · 评估 " + MatchModel.FormatScore(_model.LatestInfo);
+            return baseText;
+        }
+
+        private void BuildRightSidebar()
+        {
+            // 分析面板
+            _apBg = NewImage(_white);
+            _apTitle = NewLabel("分析", UiTheme.Text, _heading, TextAnchor.UpperLeft);
+            _apScore = NewLabel("--", UiTheme.Text, _eval, TextAnchor.UpperLeft);
+            _apMeta = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
+            _apEmpty = NewLabel("开启分析后显示引擎主变。", UiTheme.Muted, _small, TextAnchor.UpperLeft);
+            for (int i = 0; i < 2; i++)
+            {
+                _apRowLines[i] = NewImage(_white);
+                _apRowRank[i] = NewLabel(string.Empty, UiTheme.Gold, _tiny, TextAnchor.UpperLeft);
+                _apRowScore[i] = NewLabel(string.Empty, UiTheme.Red, _tiny, TextAnchor.UpperLeft);
+                _apRowPv[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
+            }
+
+            // 棋谱面板
+            _mpBg = NewImage(_white);
+            _mpTitle = NewLabel("棋谱", UiTheme.Text, _heading, TextAnchor.UpperLeft);
+            _mpBadgeBg = NewImage(_white);
+            _mpBadgeLabel = NewLabel(string.Empty, UiTheme.Red, _tiny, TextAnchor.MiddleCenter);
+            _mpEmpty = NewLabel("尚未行棋", UiTheme.Muted, _small, TextAnchor.UpperLeft);
+            for (int i = 0; i < MoveRowCount; i++)
+            {
+                _mpLines[i] = NewImage(_white);
+                _mpIndex[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
+                _mpLeftNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
+                _mpLeftUci[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
+                _mpRightNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
+                _mpRightUci[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
+            }
         }
 
         private void TickSidebar(int vw, int vh)
         {
-            const int h1 = 265, h2 = 350, h3 = 168, h4 = 168;
-            if (_veryNarrow)
-            {
-                TickGamePanel(new Rectangle(_sidebar.X, _sidebar.Y, _sidebar.Width, h1));
-                TickEnginePanel(new Rectangle(_sidebar.X, _sidebar.Y + h1 + Gap, _sidebar.Width, h2));
-                TickAnalysisPanel(new Rectangle(_sidebar.X, _sidebar.Y + h1 + h2 + Gap * 2, _sidebar.Width, h3));
-                TickMovesPanel(new Rectangle(_sidebar.X, _sidebar.Y + h1 + h2 + h3 + Gap * 3, _sidebar.Width, h4));
-                return;
-            }
-            if (_narrow)
-            {
-                int colW = (_sidebar.Width - Gap) / 2;
-                int leftX = _sidebar.X, rightX = _sidebar.X + colW + Gap;
-                TickGamePanel(new Rectangle(leftX, _sidebar.Y, colW, h1));
-                TickAnalysisPanel(new Rectangle(leftX, _sidebar.Y + h1 + Gap, colW, h3));
-                TickEnginePanel(new Rectangle(rightX, _sidebar.Y, colW, h2));
-                TickMovesPanel(new Rectangle(_sidebar.X, _sidebar.Y + h1 + h3 + Gap * 2, _sidebar.Width, h4));
-                return;
-            }
-            TickGamePanel(new Rectangle(_sidebar.X, _sidebar.Y, _sidebar.Width, h1));
-            TickEnginePanel(new Rectangle(_sidebar.X, _sidebar.Y + h1 + Gap, _sidebar.Width, h2));
-            TickAnalysisPanel(new Rectangle(_sidebar.X, _sidebar.Y + h1 + h2 + Gap * 2, _sidebar.Width, h3));
-            TickMovesPanel(new Rectangle(_sidebar.X, _sidebar.Y + h1 + h2 + h3 + Gap * 3, _sidebar.Width, h4));
+            const int ah = 196, mh = 280;
+            TickAnalysisPanel(new Rectangle(_sidebar.X, _sidebar.Y, _sidebar.Width, ah));
+            TickMovesPanel(new Rectangle(_sidebar.X, _sidebar.Y + ah + Gap, _sidebar.Width, mh));
         }
 
         private void TickPanelBase(KImage bg, KLabel title, KImage? badgeBg, KLabel? badgeLabel,
@@ -972,72 +891,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             PutRect(badgeBg, UiTheme.RoundTexture((int)bw, 23, 11, new Color(255, 250, 240, 0), border),
                 bx, by, bw, 23, Color.White);
             PutLabel(badgeLabel, badge, bx, by, bw, 23, resultBadge ? UiTheme.Red : UiTheme.Muted);
-        }
-
-        private void TickGamePanel(Rectangle rect)
-        {
-            int rounds = Math.Max(0, _model.Game.History.Count / 2);
-            TickPanelBase(_gpBg, _gpTitle, _gpBadgeBg, _gpBadgeLabel, rect, "对局", rounds + " 回合");
-            int x = rect.X + 16;
-            int w = rect.Width - 32;
-            int y = rect.Y + 50;
-            PutLabel(_gpDiffLabel, "难度", x, y, w, _small.LineSpacing, UiTheme.Muted);
-            y += 19;
-            _ui.PlaceDifficulty(new Rectangle(x, y, w, 38));
-            y += 52;
-            PutLabel(_gpSideLabel, "执子", x, y, w, _small.LineSpacing, UiTheme.Muted);
-            y += 19;
-            PutRect(_gpSegBg, UiTheme.RoundTexture(w, 38, 10, new Color(120, 90, 58, 16), UiTheme.Line),
-                x, y, w, 38, Color.White);
-            int redW = (w - 6) / 2;
-            Rectangle redRect = new Rectangle(x + 3, y + 3, redW, 32);
-            Rectangle blackRect = new Rectangle(redRect.Right, y + 3, w - 6 - redW, 32);
-            _ui.PlaceSideButtons(redRect, blackRect);
-            y += 52;
-            _ui.PlaceNewGame(new Rectangle(x, y, w, 42));
-        }
-
-        private void TickEnginePanel(Rectangle rect)
-        {
-            string badge = _model.EngineBuild.HasValue ? Caps.BuildLabel(_model.EngineBuild.Value) : "加载中";
-            TickPanelBase(_epBg, _epTitle, _epBadgeBg, _epBadgeLabel, rect, "引擎", badge);
-            int x = rect.X + 16;
-            int w = rect.Width - 32;
-            int y = rect.Y + 50;
-
-            PutLabel(_epVariantLabel, "网络", x, y, w, _small.LineSpacing, UiTheme.Muted);
-            y += 19;
-            _ui.PlaceVariant(new Rectangle(x, y, w, 38));
-            y += 52;
-            PutLabel(_epBuildLabel, "构建", x, y, w, _small.LineSpacing, UiTheme.Muted);
-            y += 19;
-            _ui.PlaceBuild(new Rectangle(x, y, w, 38));
-            y += 52;
-
-            string note1 = "切换网络或构建会重新初始化引擎；网络与构建是一套的，不能混用。";
-            int lines1 = WrappedLineCount(_tiny, note1, w, 3);
-            PutWrapped(_epNote1, note1, x, y, w, lines1);
-            y += lines1 * 16 + 8;
-
-            ReadyInfo? info = _model.EngineInfo;
-            string[] names = { "构建", "线程", "置换表", "NNUE" };
-            string[] values =
-            {
-                info != null ? Caps.BuildLabel(info.Build) : "—",
-                info != null ? info.Threads + " 线程" : "—",
-                info != null ? info.HashMB + " MB" : "—",
-                info != null ? MatchModel.FormatBytes(info.NetBytes) : "—",
-            };
-            for (int i = 0; i < 4; i++)
-            {
-                PutLabel(_epStatNames[i], names[i], x, y, w * 0.5f, _tiny.LineSpacing, UiTheme.Muted);
-                PutLabel(_epStatValues[i], values[i], x, y - 1, w, _small.LineSpacing, UiTheme.Text);
-                PutRect(_epStatLines[i], _white, x, y + 15, w, 1, UiTheme.Line);
-                y += 21;
-            }
-            string note2 = "首次加载需要下载 NNUE 权重，之后会优先从缓存读取。";
-            int lines2 = WrappedLineCount(_tiny, note2, w, 2);
-            PutWrapped(_epNote2, note2, x, y + 4, w, lines2);
         }
 
         private static int WrappedLineCount(IFont font, string text, float maxWidth, int maxLines)
@@ -1180,17 +1033,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _mpRightUci[i].activeSelf = active;
         }
 
-        private void TickFooter(int vw, int vh)
-        {
-            int pageW = Math.Min(1180, vw - 32);
-            int pageX = Math.Max(16, (vw - pageW) / 2);
-            int y = Math.Max(_boardPanel.Bottom, _sidebar.Bottom) + 22;
-            PutLabel(_footLeft, "Pikafish WebAssembly · 浏览器内推理，不发送棋局数据",
-                pageX, y, pageW, _tiny.LineSpacing, UiTheme.Muted);
-            PutLabel(_footRight, "项目源码 · 上游引擎 · AGPL-3.0 · 基准测试 · 项目文档",
-                pageX, y, pageW, _tiny.LineSpacing, UiTheme.Muted);
-        }
-
         public GamePageLayer(GameUiLayer ui, MatchModel match, GameAssets assets)
         {
             _ui = ui;
@@ -1222,9 +1064,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             };
             BuildTopbar();
             BuildBoard();
-            BuildSidebar();
-            _footLeft = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            _footRight = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperRight);
+            BuildRightSidebar();
 
             EventManager.Subscribe<SelectionChangedEvent>(OnSelectionChanged);
             EventManager.Subscribe<GameResetEvent>(OnGameReset);

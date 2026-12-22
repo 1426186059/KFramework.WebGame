@@ -252,12 +252,19 @@ namespace KFramework.Pikafish.WebClient2.Game.Model
             ClearSelection();
         }
 
-        public void SetPlayerColor(Side side, int engineDelayMs = 300)
+        /// <summary>仅切换执子（含棋盘翻转与焦点），不重置棋局；用于开始界面与开局前配置。</summary>
+        public void SetPlayerSide(Side side)
         {
             if (PlayerColor == side) return;
             PlayerColor = side;
             Flipped = side == Side.Black;
             FocusSquare = new Square(4, side == Side.Red ? 0 : 9);
+        }
+
+        public void SetPlayerColor(Side side, int engineDelayMs = 300)
+        {
+            if (PlayerColor == side) return;
+            SetPlayerSide(side);
             StartNewGame(engineDelayMs);
         }
 

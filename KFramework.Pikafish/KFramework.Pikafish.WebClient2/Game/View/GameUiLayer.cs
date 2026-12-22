@@ -36,10 +36,13 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private readonly KCanvas _canvas;
         private readonly KWidget _pageRoot;
         private readonly KWidget _hudRoot;
+        private readonly KWidget _startRoot;
         private readonly KWidget _toastRoot;
         private readonly KWidget _loadingRoot;
         private readonly KWidget _introRoot;
+        private readonly StartScreenLayer _startScreen;
         private readonly ResultOverlayLayer _resultOverlay;
+        private bool _startScreenVisible = true;
 
         private const int CanvasLayer = 10;
         /// <summary>参考分辨率：配合 matchWidthOrHeight = 1（匹配屏幕高度）等比缩放；1080 高可容纳完整页面。</summary>
@@ -59,24 +62,14 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private readonly KButton _btnUndo;
         private readonly KButton _btnHint;
         private readonly KButton _btnFlip;
-        private readonly KButton _btnNewGame;
-        private readonly KButton _btnDifficulty;
-        private readonly KButton _btnVariant;
-        private readonly KButton _btnBuild;
-        private readonly KButton _btnRed;
-        private readonly KButton _btnBlack;
+        private readonly KButton _btnSettings;
         private readonly KButton _btnAnalysis;
         private readonly List<KButton> _hudButtons = new List<KButton>();
 
         private Rectangle _undoRect;
         private Rectangle _hintRect;
         private Rectangle _flipRect;
-        private Rectangle _newGameRect;
-        private Rectangle _difficultyRect;
-        private Rectangle _variantRect;
-        private Rectangle _buildRect;
-        private Rectangle _redRect;
-        private Rectangle _blackRect;
+        private Rectangle _settingsRect;
         private Rectangle _analysisRect;
 
         private readonly KImage _toastBg;
@@ -117,9 +110,11 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private int _viewH;
 
         public Action? NewGameRequested;
-        public Action<Side>? SideSelected;
+        public Action? StartGameRequested;
+        public Action? SettingsRequested;
         public Action? DismissResultRequested;
 
+        public bool StartScreenVisible => _startScreenVisible;
         public bool ResultVisible => _resultOverlay.Visible;
         public bool IntroVisible => _introActive;
         public bool IntroBlockingInput => _introActive && (_now - _introStart) < IntroBlockSeconds;
@@ -152,8 +147,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _canvas.matchWidthOrHeight = 1f;
             _canvas.referenceResolution = DesignResolution;
             _canvas.OnWindowSizeChanged(_canvas, EventArgs.Empty);
-            _pageRoot = AddGroup(true);
-            _hudRoot = AddGroup(true);
+            _pageRoot = AddGroup(false);
+            _hudRoot = AddGroup(false);
+            _startRoot = AddGroup(true);
             _toastRoot = AddGroup(false);
             _loadingRoot = AddGroup(false);
             _introRoot = AddGroup(false);
@@ -165,13 +161,13 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _btnUndo = MakeHudButton("悔棋", _small, UiTheme.Muted, () => _model.Undo());
             _btnHint = MakeHudButton("提示", _small, UiTheme.Muted, () => _model.ShowHint());
             _btnFlip = MakeHudButton("翻转", _small, UiTheme.Muted, () => _model.ToggleFlip());
-            _btnNewGame = MakeHudButton("新开一局", _body, new Color(255, 242, 220), () => NewGameRequested?.Invoke());
-            _btnDifficulty = MakeHudButton(string.Empty, _body, UiTheme.Text, () => _model.CycleDifficulty());
-            _btnVariant = MakeHudButton(string.Empty, _body, UiTheme.Text, () => _model.CycleVariant());
-            _btnBuild = MakeHudButton(string.Empty, _body, UiTheme.Text, () => _model.CycleBuild());
-            _btnRed = MakeHudButton("红方", _small, UiTheme.Text, () => SideSelected?.Invoke(Side.Red));
-            _btnBlack = MakeHudButton("黑方", _small, UiTheme.Muted, () => SideSelected?.Invoke(Side.Black));
-            _btnAnalysis = MakeHudButton("开", _tiny, new Color(255, 250, 240), () => _model.ToggleAnalysis());
+            _btnSettings = MakeHudButton("设置", _small, UiTheme.Text, () => SettingsRequested?.Invoke());
+            _btnAnalysis = MakeHudButton("关", _tiny, UiTheme.Muted, () => _model.ToggleAnalysis());
+
+            _startScreen = new StartScreenLayer(_startRoot, _model, () => StartGameRequested?.Invoke())
+            {
+                Visible = _startScreenVisible,
+            };
 
             _toastBg = AnchorChild(new KImage { Sprite = new KSprite(_white) }, _toastRoot, new Vector2(0.5f, 1f), Vector2.Zero);
             _toastLabel = AnchorChild(new KLabel(string.Empty, UiTheme.Text, _body)
@@ -362,21 +358,25 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         public void PlaceUndo(Rectangle r) { if (_undoRect == r) return; _undoRect = r; ApplyGeometry(_btnUndo, r, ButtonKind.Secondary, 9); }
         public void PlaceHint(Rectangle r) { if (_hintRect == r) return; _hintRect = r; ApplyGeometry(_btnHint, r, ButtonKind.Secondary, 9); }
         public void PlaceFlip(Rectangle r) { if (_flipRect == r) return; _flipRect = r; ApplyGeometry(_btnFlip, r, ButtonKind.Secondary, 9); }
-        public void PlaceNewGame(Rectangle r) { if (_newGameRect == r) return; _newGameRect = r; ApplyGeometry(_btnNewGame, r, ButtonKind.Primary, 11); }
-        public void PlaceDifficulty(Rectangle r) { if (_difficultyRect == r) return; _difficultyRect = r; ApplyGeometry(_btnDifficulty, r, ButtonKind.Select, 10); }
-        public void PlaceVariant(Rectangle r) { if (_variantRect == r) return; _variantRect = r; ApplyGeometry(_btnVariant, r, ButtonKind.Select, 10); }
-        public void PlaceBuild(Rectangle r) { if (_buildRect == r) return; _buildRect = r; ApplyGeometry(_btnBuild, r, ButtonKind.Select, 10); }
+        public void PlaceSettings(Rectangle r) { if (_settingsRect == r) return; _settingsRect = r; ApplyGeometry(_btnSettings, r, ButtonKind.Secondary, 9); }
         public void PlaceAnalysis(Rectangle r) { if (_analysisRect == r) return; _analysisRect = r; ApplyGeometry(_btnAnalysis, r, ButtonKind.Toggle, 11); }
-        public void PlaceSideButtons(Rectangle red, Rectangle black)
+
+        // ---------- 开始界面 / 开局 / 终局弹层的显示与隐藏 ----------
+
+        public void ShowStartScreen()
         {
-            if (_redRect == red && _blackRect == black) return;
-            _redRect = red;
-            _blackRect = black;
-            ApplyGeometry(_btnRed, red, ButtonKind.Toggle, 7);
-            ApplyGeometry(_btnBlack, black, ButtonKind.Toggle, 7);
+            _startScreenVisible = true;
+            _startScreen.Visible = true;
+            _pageRoot.activeSelf = false;
+            _hudRoot.activeSelf = false;
         }
 
-        // ---------- 开局 / 终局弹层的显示与隐藏 ----------
+        public void HideStartScreen()
+        {
+            _startScreenVisible = false;
+            _startScreen.Visible = false;
+            _pageRoot.activeSelf = true;
+        }
 
         public void ShowIntro(float now)
         {
@@ -400,8 +400,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         {
             EventManager.Unsubscribe<ToastEvent>(OnToast);
             foreach (KButton b in _hudButtons) b.Unregister();
+            _startScreen.Dispose();
             _resultOverlay.Dispose();
-            foreach (KWidget root in new[] { _pageRoot, _hudRoot, _toastRoot, _loadingRoot, _introRoot })
+            foreach (KWidget root in new[] { _pageRoot, _hudRoot, _startRoot, _toastRoot, _loadingRoot, _introRoot })
             {
                 if (root != null) root.Parent = null;
             }
@@ -421,6 +422,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             TickLoading(viewW, viewH);
             TickToast(now, viewW, viewH);
             TickIntro(now, viewW, viewH);
+            _startScreen.Tick(now, viewW, viewH);
             _resultOverlay.Tick(now, viewW, viewH);
             TickHud();
         }
@@ -658,7 +660,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         {
             GameStatus status = _model.Game.Status();
             bool loading = _model.Loading;
-            bool hudOn = !loading && !_introActive && !_resultOverlay.Visible;
+            bool hudOn = !loading && !_introActive && !_resultOverlay.Visible && !_startScreenVisible;
             _hudRoot.activeSelf = hudOn;
 
             Color toolNormal = new Color(242, 232, 216);
@@ -669,47 +671,11 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             SetStates(_btnUndo, toolNormal, toolHi, toolPressed, toolDisabled);
             SetStates(_btnHint, toolNormal, toolHi, toolPressed, toolDisabled);
             SetStates(_btnFlip, toolNormal, toolHi, toolPressed, toolDisabled);
+            SetStates(_btnSettings, toolNormal, toolHi, toolPressed, toolDisabled);
             _btnUndo.Label.Color = UiTheme.Muted;
             _btnHint.Label.Color = UiTheme.Muted;
             _btnFlip.Label.Color = UiTheme.Muted;
-
-            SetStates(_btnNewGame, new Color(244, 236, 226), Color.White,
-                new Color(196, 178, 160), new Color(210, 198, 184, 140));
-            _btnNewGame.Label.Color = new Color(255, 242, 220);
-
-            SetStates(_btnDifficulty, toolNormal, toolHi, toolPressed, toolDisabled);
-            SetStates(_btnVariant, toolNormal, toolHi, toolPressed, toolDisabled);
-            SetStates(_btnBuild, toolNormal, toolHi, toolPressed, toolDisabled);
-            _btnDifficulty.Label.Color = UiTheme.Text;
-            _btnVariant.Label.Color = UiTheme.Text;
-            _btnBuild.Label.Color = UiTheme.Text;
-
-            int levelIndex = _model.Difficulty - 1;
-            if (levelIndex < 0) levelIndex = 0;
-            if (levelIndex >= MatchModel.Levels.Length) levelIndex = MatchModel.Levels.Length - 1;
-            _btnDifficulty.Label.Text = MatchModel.Levels[levelIndex].Name;
-            _btnVariant.Label.Text = _model.VariantChoice;
-            _btnBuild.Label.Text = _model.BuildChoice;
-
-            bool isRed = _model.PlayerColor == Side.Red;
-            Color sideSel = new Color(255, 250, 240);
-            Color sideSelHi = new Color(255, 255, 252);
-            Color sideOff = new Color(255, 250, 240, 0);
-            Color sideOffHi = new Color(255, 250, 240, 120);
-            Color sidePressed = new Color(232, 220, 204);
-            Color sideDisabled = new Color(220, 212, 200, 80);
-            SetStates(_btnRed,
-                isRed ? sideSel : sideOff,
-                isRed ? sideSelHi : sideOffHi,
-                sidePressed,
-                sideDisabled);
-            SetStates(_btnBlack,
-                !isRed ? sideSel : sideOff,
-                !isRed ? sideSelHi : sideOffHi,
-                sidePressed,
-                sideDisabled);
-            _btnRed.Label.Color = isRed ? UiTheme.Text : UiTheme.Muted;
-            _btnBlack.Label.Color = !isRed ? UiTheme.Text : UiTheme.Muted;
+            _btnSettings.Label.Color = UiTheme.Text;
 
             bool analysisOn = _model.AnalysisOn;
             Color analysisNormal = analysisOn ? UiTheme.Green : new Color(120, 90, 58, 51);
@@ -722,12 +688,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _btnUndo.Interactable = hudOn && !_model.Thinking && _model.Game.History.Count > 0;
             _btnHint.Interactable = hudOn && _model.EngineReady && !_model.Thinking && !status.Over;
             _btnFlip.Interactable = hudOn;
-            _btnNewGame.Interactable = hudOn;
-            _btnDifficulty.Interactable = hudOn;
-            _btnVariant.Interactable = hudOn;
-            _btnBuild.Interactable = hudOn;
-            _btnRed.Interactable = hudOn;
-            _btnBlack.Interactable = hudOn;
+            _btnSettings.Interactable = hudOn;
             _btnAnalysis.Interactable = hudOn && _model.EngineReady;
         }
     }

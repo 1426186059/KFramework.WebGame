@@ -48,7 +48,8 @@ namespace KFramework.Pikafish.WebClient2.Game
 
             _ui = new GameUiLayer(_model, body, small, tiny, heading);
             _ui.NewGameRequested = NewGameWithIntro;
-            _ui.SideSelected = SelectSideWithIntro;
+            _ui.StartGameRequested = StartGameFromMenu;
+            _ui.SettingsRequested = OpenStartScreen;
             _ui.DismissResultRequested = DismissResult;
 
             _page = new GamePageLayer(_ui, _model, _assets);
@@ -66,7 +67,6 @@ namespace KFramework.Pikafish.WebClient2.Game
         {
             _now = KTime.unscaledTime;
             _model.Pump();
-            if (_wasLoading && !_model.Loading) StartIntroFx();
             _wasLoading = _model.Loading;
             if (_introActive && _now - _introStart >= GameUiLayer.IntroSeconds) _introActive = false;
 
@@ -126,17 +126,32 @@ namespace KFramework.Pikafish.WebClient2.Game
             _ui.ShowIntro(_now);
         }
 
-        private void NewGameWithIntro()
+        private void StartGameFromMenu()
         {
-            _model.StartNewGame(GameUiLayer.IntroEngineDelayMs);
+            if (_model.Loading) return;
+            _resultPending = false;
+            _resultDismissed = false;
             if (_ui.ResultVisible) _ui.HideResult();
+            if (_introActive) { _ui.HideIntro(); _introActive = false; }
+            _ui.HideStartScreen();
+            _model.StartNewGame(GameUiLayer.IntroEngineDelayMs);
             StartIntroFx();
         }
 
-        private void SelectSideWithIntro(Side side)
+        private void OpenStartScreen()
         {
-            if (_model.PlayerColor == side) return;
-            _model.SetPlayerColor(side, GameUiLayer.IntroEngineDelayMs);
+            _resultPending = false;
+            _resultDismissed = false;
+            if (_ui.ResultVisible) _ui.HideResult();
+            if (_introActive) { _ui.HideIntro(); _introActive = false; }
+            _model.CancelSelection();
+            _ui.ShowStartScreen();
+        }
+
+        private void NewGameWithIntro()
+        {
+            _ui.HideStartScreen();
+            _model.StartNewGame(GameUiLayer.IntroEngineDelayMs);
             if (_ui.ResultVisible) _ui.HideResult();
             StartIntroFx();
         }
@@ -160,6 +175,7 @@ namespace KFramework.Pikafish.WebClient2.Game
 
         private void HandleInput()
         {
+            if (_ui.StartScreenVisible) return;
             if (_ui.ResultVisible)
             {
                 if (KInputMgr.GetKeyDown(Keys.Escape)) DismissResult();
