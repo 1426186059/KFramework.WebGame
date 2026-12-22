@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
@@ -14,14 +11,22 @@ namespace KFramework.Pikafish.WebClient
         Black = 'b',
     }
 
+    /// <summary>棋子类型；字符值与 FEN 记谱一致（红黑共用类型，汉字由 Side 区分）。</summary>
     public enum PieceType
     {
+        /// <summary>帅 / 将：红帅、黑将，只能在九宫内直走一格，被将死即告负。</summary>
         King = 'k',
+        /// <summary>仕 / 士：红仕、黑士，只能在九宫内斜走一格。</summary>
         Advisor = 'a',
+        /// <summary>相 / 象：红相、黑象，走“田”字，被塞象眼则不可走，且不能过河。</summary>
         Bishop = 'b',
+        /// <summary>马：走“日”字，被蹩马腿则不可走。</summary>
         Knight = 'n',
+        /// <summary>车：横竖直行任意格，不能越子。</summary>
         Rook = 'r',
+        /// <summary>炮：不吃子时走法同车，吃子时必须隔且仅隔一子（隔山打）。</summary>
         Cannon = 'c',
+        /// <summary>兵 / 卒：红兵、黑卒，过河前只能向前一格，过河后可向前或横走，永不后退。</summary>
         Pawn = 'p',
     }
 

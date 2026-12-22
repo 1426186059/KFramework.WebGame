@@ -287,9 +287,10 @@ namespace KFramework.Pikafish.WebClient
                 }
                 case "error":
                 {
+                    string? code = GetString(message, "code");
                     PikafishError error = new PikafishError(
-                        GetString(message, "message") ?? "Engine error.",
-                        MapErrorCode(GetString(message, "code")));
+                        $"[{code ?? "UNKNOWN"}] {GetString(message, "message") ?? "Engine error."}",
+                        MapErrorCode(code));
                     if (_readyInfo == null)
                     {
                         _initTcs.TrySetException(error);

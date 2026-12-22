@@ -268,19 +268,32 @@ namespace KFramework.Pikafish.WebClient
             _ = ShowHintAsync();
         }
 
+        private Level CurrentLevel()
+        {
+            return Difficulty >= 1 && Difficulty <= Levels.Length ? Levels[Difficulty - 1] : Levels[3];
+        }
+
         private async Task MaybeEngineMoveAsync(int delayMs)
         {
-            if (Engine == null || !EngineReady || Thinking || Game.Status().Over || Game.Turn == PlayerColor) return;
+            Level level = CurrentLevel();
+            // 第一档「随机走子」只用规则层生成合法着法，不依赖 WASM 引擎。
+            if (!level.Random && (Engine == null || !EngineReady))
+            {
+                PrintTool.Log("[Pikafish] 引擎未就绪，机器人无法走子（需 wwwroot/engine/ 资产）");
+                return;
+            }
+            if (Thinking || Game.Status().Over || Game.Turn == PlayerColor) return;
             await Task.Delay(delayMs);
-            if (Engine == null || Thinking || Game.Status().Over || Game.Turn == PlayerColor) return;
+            if (Thinking || Game.Status().Over || Game.Turn == PlayerColor) return;
             await EngineMoveAsync();
         }
 
         private async Task EngineMoveAsync()
         {
-            if (Engine == null || Game.Status().Over || Game.Turn == PlayerColor || Thinking) return;
+            if (Game.Status().Over || Game.Turn == PlayerColor || Thinking) return;
             Game currentGame = Game;
-            Level level = Difficulty >= 1 && Difficulty <= Levels.Length ? Levels[Difficulty - 1] : Levels[3];
+            Level level = CurrentLevel();
+            if (!level.Random && (Engine == null || !EngineReady)) return;
             Thinking = true;
             Selected = null;
             LegalTargets.Clear();
@@ -297,7 +310,9 @@ namespace KFramework.Pikafish.WebClient
                     List<Move> moves = currentGame.LegalMoves();
                     if (moves.Count > 0)
                     {
-                        currentGame.Move(moves[_random.Next(moves.Count)]);
+                        Move pick = moves[_random.Next(moves.Count)];
+                        PrintTool.Log("[Pikafish] 机器人随机走子", Notation.ToChineseNotation(currentGame.Position, pick));
+                        currentGame.Move(pick);
                     }
                     return;
                 }
@@ -322,6 +337,8 @@ namespace KFramework.Pikafish.WebClient
                 Move? move = RulesTypes.ParseUcci(result.Bestmove);
                 if (!move.HasValue || !currentGame.IsLegal(move.Value))
                     throw new RulesError($"引擎返回了非法着法：{result.Bestmove}");
+                PrintTool.Log("[Pikafish] 机器人引擎走子", result.Bestmove,
+                    Notation.ToChineseNotation(currentGame.Position, move.Value));
                 currentGame.Move(move.Value);
             }
             catch (OperationCanceledException)

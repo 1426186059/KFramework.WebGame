@@ -39,4 +39,8 @@ KFramework.Pikafish
     Program.cs / PikafishGame.cs                  入口与宿主
     Game/                                         移植的上层逻辑与场景
     wwwroot/pikafish-bridge.js                    WASM Worker 通信桥
-    wwwroot/engine/                               pikafish-js 的 WASM / NNUE / Worker 资产（需单独构建或下载）
+    wwwroot/engine/                               pikafish-js 的 Worker / WASM / NNUE 资产：
+                                                  engine.worker.js 由 packages/engine/src/worker/worker-entry.ts
+                                                  经 esbuild 打包；pikafish.js / pikafish.wasm 取自
+                                                  Maicarons/pikafish-js v1.0.0 的 strong-threads-simd 发布资产；
+                                                  pikafish.nnue 取自 official-pikafish/Networks master-net。

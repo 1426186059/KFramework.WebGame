@@ -4,7 +4,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <UseMonoRuntime>true</UseMonoRuntime>
-	
+	<WasmEnableThreads>true</WasmEnableThreads>
+	  
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <!-- 让 PrintTool.Log/LogError 在 Release 下也输出到浏览器控制台（错误不再显示在界面上） -->

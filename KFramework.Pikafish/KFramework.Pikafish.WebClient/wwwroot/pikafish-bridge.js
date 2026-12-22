@@ -22,6 +22,9 @@ function start(workerUrl, initJson) {
     return;
   }
   engineWorker.onmessage = (event) => {
+    if (event.data && event.data.type === 'error') {
+      console.error('[pikafish-bridge] Worker error:', event.data);
+    }
     pendingMessages.push(event.data);
   };
   engineWorker.onerror = (event) => {
@@ -30,7 +33,22 @@ function start(workerUrl, initJson) {
       type: 'error', code: 'WORKER_ERROR', message: event.message || 'Engine worker crashed.',
     });
   };
-  engineWorker.postMessage(JSON.parse(initJson));
+  // Worker 内 importScripts()/fetch() 的相对路径相对 /engine/engine.worker.js 解析，
+  // 而配置里的路径是相对页面根，必须在主线程先转成绝对 URL（对应 TS 版 absoluteUrl）。
+  const init = JSON.parse(initJson);
+  init.jsUrl = absoluteUrl(init.jsUrl);
+  init.wasmUrl = absoluteUrl(init.wasmUrl);
+  if (init.net && init.net.url) init.net.url = absoluteUrl(init.net.url);
+  engineWorker.postMessage(init);
+}
+
+function absoluteUrl(value) {
+  if (typeof value !== 'string' || !value) return value;
+  try {
+    return new URL(value, location.href).href;
+  } catch (error) {
+    return value;
+  }
 }
 
 function sendCommand(command) {
