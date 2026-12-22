@@ -39,23 +39,19 @@ namespace KFramework.Pikafish.WebClient2.Game
 
         public override async Task LoadContentAsync()
         {
-            GraphicsDevice gd = KSceneMgr.Game.GraphicsDevice;
             _assets = await GameAssets.LoadAsync();
 
-            Texture2D white = gd.CreateTexture(1, 1, new byte[] { 255, 255, 255, 255 });
-            Texture2D disc = UiTheme.DiscTexture(gd);
-            Texture2D glow = UiTheme.GlowTexture(gd);
             IFont body = new SpriteFont(12f, UiTheme.BodyFont);
             IFont small = new SpriteFont(11.5f, UiTheme.BodyFont);
             IFont tiny = new SpriteFont(10.5f, UiTheme.BodyFont);
             IFont heading = new SpriteFont(15f, UiTheme.DisplayFont, bold: true);
 
-            _ui = new GameUiLayer(gd, _model, white, disc, glow, body, small, tiny, heading);
+            _ui = new GameUiLayer(_model, body, small, tiny, heading);
             _ui.NewGameRequested = NewGameWithIntro;
             _ui.SideSelected = SelectSideWithIntro;
             _ui.DismissResultRequested = DismissResult;
 
-            _page = new GamePageLayer(_ui, _model, _assets, white, disc, glow);
+            _page = new GamePageLayer(_ui, _model, _assets);
 
             EventManager.Subscribe<SoundEvent>(OnSound);
             EventManager.Subscribe<GameEndedEvent>(OnGameEnded);
@@ -68,15 +64,14 @@ namespace KFramework.Pikafish.WebClient2.Game
 
         public override void Update()
         {
-            GraphicsDevice gd = KSceneMgr.Game.GraphicsDevice;
             _now = KTime.unscaledTime;
             _model.Pump();
             if (_wasLoading && !_model.Loading) StartIntroFx();
             _wasLoading = _model.Loading;
             if (_introActive && _now - _introStart >= GameUiLayer.IntroSeconds) _introActive = false;
 
-            int vw = gd.Viewport.Width;
-            int vh = gd.Viewport.Height;
+            int vw = UiTheme.ViewWidth;
+            int vh = UiTheme.ViewHeight;
             UpdateResultOverlay();
             _ui.Tick(_now, vw, vh);
             _page.Tick(_now, vw, vh, _introActive, _introStart);

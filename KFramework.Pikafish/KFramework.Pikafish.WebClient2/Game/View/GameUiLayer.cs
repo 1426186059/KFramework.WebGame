@@ -22,8 +22,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
     {
         protected override void HandleScaleWithScreenSize()
         {
-            Viewport v = KSceneMgr.Game.GraphicsDevice.Viewport;
-            referenceResolution = new Vector2(v.Width, v.Height);
+            referenceResolution = new Vector2(UiTheme.ViewWidth, UiTheme.ViewHeight);
             base.HandleScaleWithScreenSize();
         }
     }
@@ -41,7 +40,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private enum ButtonKind { Secondary, Primary, Select, Toggle }
 
         private readonly MatchModel _model;
-        private readonly GraphicsDevice _gd;
         private readonly Texture2D _white;
         private readonly Texture2D _disc;
         private readonly Texture2D _glow;
@@ -178,14 +176,13 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         public KTransform PageRoot => _pageRoot;
         public KCanvas Canvas => _canvas;
 
-        public GameUiLayer(GraphicsDevice gd, MatchModel match, Texture2D white, Texture2D disc, Texture2D glow,
+        public GameUiLayer(MatchModel match,
             IFont body, IFont small, IFont tiny, IFont heading)
         {
-            _gd = gd;
             _model = match;
-            _white = white;
-            _disc = disc;
-            _glow = glow;
+            _white = UiTheme.WhiteTexture();
+            _disc = UiTheme.DiscTexture();
+            _glow = UiTheme.GlowTexture();
             _body = body;
             _small = small;
             _tiny = tiny;
@@ -209,9 +206,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _introRoot = AddGroup(false);
             _resultRoot = AddGroup(false);
 
-            _ringTex = UiTheme.RingTexture(gd);
-            _rayTex = UiTheme.RayTexture(gd);
-            _fadeTex = UiTheme.FadeLineTexture(gd);
+            _ringTex = UiTheme.RingTexture();
+            _rayTex = UiTheme.RayTexture();
+            _fadeTex = UiTheme.FadeLineTexture();
 
             _btnUndo = MakeHudButton("悔棋", _small, UiTheme.Muted, () => _model.Undo());
             _btnHint = MakeHudButton("提示", _small, UiTheme.Muted, () => _model.ShowHint());
@@ -411,9 +408,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             if (r.Width <= 0 || r.Height <= 0) return;
             Texture2D tex = kind switch
             {
-                ButtonKind.Primary => UiTheme.PrimaryButtonTexture(_gd, r.Width, r.Height, radius),
-                ButtonKind.Toggle => UiTheme.WhiteRoundTexture(_gd, r.Width, r.Height, radius),
-                _ => UiTheme.RoundTexture(_gd, r.Width, r.Height, radius, UiTheme.PanelSolid, UiTheme.Line),
+                ButtonKind.Primary => UiTheme.PrimaryButtonTexture(r.Width, r.Height, radius),
+                ButtonKind.Toggle => UiTheme.WhiteRoundTexture(r.Width, r.Height, radius),
+                _ => UiTheme.RoundTexture(r.Width, r.Height, radius, UiTheme.PanelSolid, UiTheme.Line),
             };
             b.Sprite = new KSprite(tex);
             b.Size = new Vector2(r.Width, r.Height);
@@ -566,12 +563,12 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _loadingDim.Size = new Vector2(viewW, viewH);
             _loadingDim.WorldPosition = Vector2.Zero;
 
-            Texture2D panel = UiTheme.PanelTexture(_gd, cardW, cardH, 20);
+            Texture2D panel = UiTheme.PanelTexture(cardW, cardH, 20);
             _loadingCard.Sprite = new KSprite(panel);
             _loadingCard.Size = new Vector2(panel.Width, panel.Height);
             _loadingCard.WorldPosition = new Vector2(cardX - UiTheme.ShadowPadX, cardY - UiTheme.ShadowPadTop);
 
-            Texture2D seal = UiTheme.SealTexture(_gd, 58, 58, 15);
+            Texture2D seal = UiTheme.SealTexture(58, 58, 15);
             _loadingSealImg.Sprite = new KSprite(seal);
             _loadingSealImg.Size = new Vector2(seal.Width, seal.Height);
             _loadingSealImg.WorldPosition = new Vector2(cardX + 151 - 12, cardY + 24 - 6);
@@ -638,7 +635,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             if (alpha < 0f) alpha = 0f;
             alpha *= tt;
 
-            Texture2D bgTex = UiTheme.RoundTexture(_gd, w, h, 10, UiTheme.PanelSolid, UiTheme.Line);
+            Texture2D bgTex = UiTheme.RoundTexture(w, h, 10, UiTheme.PanelSolid, UiTheme.Line);
             _toastBg.Sprite = new KSprite(bgTex);
             _toastBg.Size = new Vector2(w, h);
             _toastBg.WorldPosition = new Vector2(x, y + slide);
@@ -1036,13 +1033,13 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
             TickResultFx(now, age, viewW, viewH, cardX, cardY, cw, ch, ease, fade);
 
-            Texture2D panel = UiTheme.PanelTexture(_gd, cw, ch, 20);
+            Texture2D panel = UiTheme.PanelTexture(cw, ch, 20);
             _resultCard.Sprite = new KSprite(panel);
             _resultCard.Size = new Vector2(panel.Width, panel.Height);
             _resultCard.WorldPosition = new Vector2(cardX - UiTheme.ShadowPadX, cardY - UiTheme.ShadowPadTop);
             _resultCard.Color = new Color(255, 255, 255, (int)MathF.Round(fade * 255f));
 
-            Texture2D seal = UiTheme.SealTexture(_gd, 78, 78, 18);
+            Texture2D seal = UiTheme.SealTexture(78, 78, 18);
             _resultSealImg.Sprite = new KSprite(seal);
             _resultSealImg.Size = new Vector2(seal.Width, seal.Height);
             _resultSealImg.WorldPosition = new Vector2(cx - 39f - 12f, cardY + 26f - 6f);

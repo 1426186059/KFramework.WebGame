@@ -1,4 +1,5 @@
 using KFramework.MonoGame;
+using KFramework.MonoGameExtend;
 using System;
 using System.Collections.Generic;
 
@@ -36,18 +37,27 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         private static readonly Dictionary<string, Texture2D> Cache = new Dictionary<string, Texture2D>();
 
-        public static Texture2D Cached(GraphicsDevice gd, string key, int w, int h, Func<byte[]> build)
+        public static int ViewWidth => KSceneMgr.Game.GraphicsDevice.Viewport.Width;
+        public static int ViewHeight => KSceneMgr.Game.GraphicsDevice.Viewport.Height;
+
+        public static Texture2D Cached(string key, int w, int h, Func<byte[]> build)
         {
             if (Cache.TryGetValue(key, out Texture2D? existing) && existing.Width == w && existing.Height == h)
                 return existing;
-            Texture2D tex = gd.CreateTexture(w, h, build());
+            Texture2D tex = new Texture2D(KSceneMgr.Game.GraphicsDevice, w, h);
+            tex.SetData(build());
             Cache[key] = tex;
             return tex;
         }
 
-        public static Texture2D DiscTexture(GraphicsDevice gd)
+        public static Texture2D WhiteTexture()
         {
-            return Cached(gd, "disc:64", 64, 64, () =>
+            return Cached("white:1", 1, 1, () => new byte[] { 255, 255, 255, 255 });
+        }
+
+        public static Texture2D DiscTexture()
+        {
+            return Cached("disc:64", 64, 64, () =>
             {
                 byte[] p = new byte[64 * 64 * 4];
                 for (int y = 0; y < 64; y++)
@@ -63,9 +73,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         }
 
         /// <summary>生成带柔和外发光的光晕纹理，用于将军高亮与状态点光环。</summary>
-        public static Texture2D GlowTexture(GraphicsDevice gd)
+        public static Texture2D GlowTexture()
         {
-            return Cached(gd, "glow:96", 96, 96, () =>
+            return Cached("glow:96", 96, 96, () =>
             {
                 byte[] p = new byte[96 * 96 * 4];
                 for (int y = 0; y < 96; y++)
@@ -84,62 +94,62 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         // ---------- 供 KImage / KButton 组件复用的纹理出口 ----------
 
         /// <summary>面板纹理（含阴影留白，尺寸 = 矩形 + ShadowPad，绘制时左上角外扩对应留白）。</summary>
-        public static Texture2D PanelTexture(GraphicsDevice gd, int w, int h, int radius = 18)
+        public static Texture2D PanelTexture(int w, int h, int radius = 18)
         {
             int tw = w + ShadowPadX * 2;
             int th = h + ShadowPadTop + ShadowPadBottom;
-            return Cached(gd, $"panel:{w}x{h}:{radius}", tw, th,
+            return Cached($"panel:{w}x{h}:{radius}", tw, th,
                 () => BuildPanel(tw, th, w, h, radius));
         }
 
         /// <summary>朱红印章纹理（含阴影留白：左右 12、上 6、下 26）。</summary>
-        public static Texture2D SealTexture(GraphicsDevice gd, int w, int h, int radius = 12)
+        public static Texture2D SealTexture(int w, int h, int radius = 12)
         {
             const int padX = 12, padTop = 6, padBot = 26;
             int tw = w + padX * 2;
             int th = h + padTop + padBot;
-            return Cached(gd, $"seal:{w}x{h}:{radius}", tw, th,
+            return Cached($"seal:{w}x{h}:{radius}", tw, th,
                 () => BuildGradientRect(tw, th, w, h, radius, padX, padTop,
                     (183, 58, 44), (127, 31, 25), (112, 35, 26), 0.28f, 8f, 18f, 14f,
                     new Color(255, 235, 203, 90)));
         }
 
         /// <summary>纯色圆角矩形纹理（无阴影），可交给 KImage / KButton 的 Sprite 使用。</summary>
-        public static Texture2D RoundTexture(GraphicsDevice gd, int w, int h, int radius, Color fill, Color border)
+        public static Texture2D RoundTexture(int w, int h, int radius, Color fill, Color border)
         {
-            return Cached(gd, $"round2:{w}x{h}:{radius}:{fill}:{border}", w, h,
+            return Cached($"round2:{w}x{h}:{radius}:{fill}:{border}", w, h,
                 () => BuildRound(w, h, w, h, radius, 0, 0, fill, border, false));
         }
 
         /// <summary>白色圆角遮罩纹理，配合 KImage.Color / KButton 四态染色即可得到任意配色按钮。</summary>
-        public static Texture2D WhiteRoundTexture(GraphicsDevice gd, int w, int h, int radius)
+        public static Texture2D WhiteRoundTexture(int w, int h, int radius)
         {
-            return RoundTexture(gd, w, h, radius, new Color(255, 255, 255), new Color(255, 255, 255, 0));
+            return RoundTexture(w, h, radius, new Color(255, 255, 255), new Color(255, 255, 255, 0));
         }
 
         /// <summary>朱红渐变主按钮纹理（无阴影留白，尺寸与按钮矩形一致）。</summary>
-        public static Texture2D PrimaryButtonTexture(GraphicsDevice gd, int w, int h, int radius = 11)
+        public static Texture2D PrimaryButtonTexture(int w, int h, int radius = 11)
         {
-            return Cached(gd, $"primary2:{w}x{h}:{radius}", w, h,
+            return Cached($"primary2:{w}x{h}:{radius}", w, h,
                 () => BuildGradientRect(w, h, w, h, radius, 0, 0,
                     (181, 58, 45), (134, 35, 28), (0, 0, 0), 0f, 0f, 0f, 0f,
                     new Color(255, 224, 190, 72)));
         }
 
         /// <summary>页面背景纹理（左上偏亮、右下偏深的暖色纸面），供全屏 KImage 使用。</summary>
-        public static Texture2D BackgroundTexture(GraphicsDevice gd, int w, int h)
+        public static Texture2D BackgroundTexture(int w, int h)
         {
-            return Cached(gd, $"bg:{w}x{h}", w, h, () => BuildBackground(w, h));
+            return Cached($"bg:{w}x{h}", w, h, () => BuildBackground(w, h));
         }
 
         /// <summary>仅投影的圆角矩形纹理（留白：左右 20、上 8、下 26），供棋盘等浮起效果铺底。</summary>
-        public static Texture2D ShadowTexture(GraphicsDevice gd, int w, int h, int radius = 6)
+        public static Texture2D ShadowTexture(int w, int h, int radius = 6)
         {
             const int padX = 20, padTop = 8, padBot = 26;
             int tw = w + padX * 2;
             int th = h + padTop + padBot;
             Color clear = new Color(0, 0, 0, 0);
-            return Cached(gd, $"shadow:{w}x{h}:{radius}", tw, th,
+            return Cached($"shadow:{w}x{h}:{radius}", tw, th,
                 () => BuildRound(tw, th, w, h, radius, padX, padTop, clear, clear, true));
         }
 
@@ -147,9 +157,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         /// 上一步落点光环（对齐 xiangqiai lastMoveMarker=halo）：辉光环 + 135°/315° 两枚月牙 + 径向/切向四角星芒。
         /// 100×100 逻辑画布烘焙成 160×160 纹理，交给 KImage 绕中心旋转即可（不再逐线手绘）。
         /// </summary>
-        public static Texture2D HaloTexture(GraphicsDevice gd)
+        public static Texture2D HaloTexture()
         {
-            return Cached(gd, "halo:160", 160, 160, () =>
+            return Cached("halo:160", 160, 160, () =>
             {
                 const int n = 160;
                 const float s = n / 100f;
@@ -219,9 +229,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         }
 
         /// <summary>光束纹理：左端最亮、向右渐隐，纵向高斯收束；配合 KImage 旋转铺成放射光。</summary>
-        public static Texture2D RayTexture(GraphicsDevice gd)
+        public static Texture2D RayTexture()
         {
-            return Cached(gd, "ray:128x32", 128, 32, () =>
+            return Cached("ray:128x32", 128, 32, () =>
             {
                 byte[] p = new byte[128 * 32 * 4];
                 for (int y = 0; y < 32; y++)
@@ -244,9 +254,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         }
 
         /// <summary>两端渐隐的细光带纹理（彩带/标题装饰线/闪光碎片通用）。</summary>
-        public static Texture2D FadeLineTexture(GraphicsDevice gd)
+        public static Texture2D FadeLineTexture()
         {
-            return Cached(gd, "fadeline:128x8", 128, 8, () =>
+            return Cached("fadeline:128x8", 128, 8, () =>
             {
                 byte[] p = new byte[128 * 8 * 4];
                 for (int y = 0; y < 8; y++)
@@ -269,9 +279,9 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         }
 
         /// <summary>白色环形光晕纹理（外圈半径约 0.93），供 KImage 缩放染色绘制冲击涟漪。</summary>
-        public static Texture2D RingTexture(GraphicsDevice gd)
+        public static Texture2D RingTexture()
         {
-            return Cached(gd, "ring:128", 128, 128, () =>
+            return Cached("ring:128", 128, 128, () =>
             {
                 byte[] p = new byte[128 * 128 * 4];
                 for (int y = 0; y < 128; y++)

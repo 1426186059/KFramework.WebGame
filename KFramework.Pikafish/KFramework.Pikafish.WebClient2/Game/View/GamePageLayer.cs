@@ -17,7 +17,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private readonly MatchModel _model;
         private readonly GameUiLayer _ui;
         private readonly GameAssets _assets;
-        private readonly GraphicsDevice _gd;
         private readonly Texture2D _white;
         private readonly Texture2D _disc;
         private readonly Texture2D _glow;
@@ -464,7 +463,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         private void TickBackground(int vw, int vh)
         {
-            Texture2D tex = UiTheme.BackgroundTexture(_gd, vw, vh);
+            Texture2D tex = UiTheme.BackgroundTexture(vw, vh);
             Put(_bg, tex, vw * 0.5f, vh * 0.5f, vw, vh, Color.White);
         }
 
@@ -474,7 +473,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             int pageX = Math.Max(16, (vw - pageW) / 2);
             int oy = (int)_scrollY;
 
-            Texture2D seal = UiTheme.SealTexture(_gd, 48, 48, 12);
+            Texture2D seal = UiTheme.SealTexture(48, 48, 12);
             Put(_sealImg, seal, pageX + 24f, 30 + oy + 34f, seal.Width, seal.Height, Color.White);
             PutLabel(_sealLabel, "象", pageX, 30 + oy, 48, 48, new Color(251, 235, 209));
             PutLabel(_titleLabel, "Pikafish 象棋", pageX + 61, 32 + oy, 360, _display.LineSpacing, UiTheme.Text);
@@ -482,7 +481,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
             float gplX = pageX + pageW - 34;
             float gplY = 40 + oy;
-            PutRect(_gplBg, UiTheme.RoundTexture(_gd, 34, 34, 17, UiTheme.Panel, UiTheme.Line),
+            PutRect(_gplBg, UiTheme.RoundTexture(34, 34, 17, UiTheme.Panel, UiTheme.Line),
                 gplX, gplY, 34, 34, Color.White);
             PutLabel(_gplLabel, "GPL", gplX, gplY, 34, 34, UiTheme.Muted);
 
@@ -492,7 +491,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float pw = (int)pillSize.X + 34;
             float px = gplX - 10 - pw;
             float py = 40 + oy;
-            PutRect(_pillBg, UiTheme.RoundTexture(_gd, (int)pw, 34, 17, UiTheme.Panel, UiTheme.Line),
+            PutRect(_pillBg, UiTheme.RoundTexture((int)pw, 34, 17, UiTheme.Panel, UiTheme.Line),
                 px, py, pw, 34, Color.White);
             Put(_pillGlow, _disc, px + 16, py + 17, 15, 15, new Color(dot.R, dot.G, dot.B, (byte)34));
             Put(_pillDot, _disc, px + 16, py + 17, 7, 7, dot);
@@ -502,7 +501,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private void TickBoardPanel()
         {
             int bw = _boardPanel.Width, bh = _boardPanel.Height;
-            Texture2D panel = UiTheme.PanelTexture(_gd, bw, bh, 18);
+            Texture2D panel = UiTheme.PanelTexture(bw, bh, 18);
             Put(_boardPanelBg, panel,
                 _boardPanel.X - UiTheme.ShadowPadX + panel.Width * 0.5f,
                 _boardPanel.Y - UiTheme.ShadowPadTop + panel.Height * 0.5f,
@@ -534,7 +533,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float tw = (int)(turnSize.X + 28);
             float tx = _boardPanel.X + _boardPanel.Width / 2f - tw / 2f;
             float ty = topY + 2;
-            PutRect(_turnPillBg, UiTheme.RoundTexture(_gd, (int)tw, 28, 14, UiTheme.Panel, UiTheme.Line),
+            PutRect(_turnPillBg, UiTheme.RoundTexture((int)tw, 28, 14, UiTheme.Panel, UiTheme.Line),
                 tx, ty, tw, 28, Color.White);
             PutLabel(_turnPillLabel, turnText, tx, ty, tw, 28, UiTheme.Muted);
         }
@@ -554,7 +553,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float by = _boardRect.Y + _boardShake.Y;
             int bw = _boardRect.Width, bh = _boardRect.Height;
 
-            Texture2D shadow = UiTheme.ShadowTexture(_gd, bw, bh, 6);
+            Texture2D shadow = UiTheme.ShadowTexture(bw, bh, 6);
             Put(_boardShadow, shadow, bx - 20f + shadow.Width * 0.5f, by - 8f + shadow.Height * 0.5f,
                 shadow.Width, shadow.Height, Color.White);
             Put(_boardImg, _assets.Board, bx + bw * 0.5f, by + bh * 0.5f, bw, bh, Color.White);
@@ -971,7 +970,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private void TickPanelBase(KImage bg, KLabel title, KImage? badgeBg, KLabel? badgeLabel,
             Rectangle rect, string titleText, string? badge, bool resultBadge = false)
         {
-            Texture2D panel = UiTheme.PanelTexture(_gd, rect.Width, rect.Height, 18);
+            Texture2D panel = UiTheme.PanelTexture(rect.Width, rect.Height, 18);
             Put(bg, panel, rect.X - UiTheme.ShadowPadX + panel.Width * 0.5f,
                 rect.Y - UiTheme.ShadowPadTop + panel.Height * 0.5f, panel.Width, panel.Height, Color.White);
             PutLabel(title, titleText, rect.X + 16, rect.Y + 15, rect.Width - 80, _heading.LineSpacing, UiTheme.Text);
@@ -986,7 +985,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float bx = rect.Right - 16 - bw;
             float by = rect.Y + 12;
             Color border = resultBadge ? new Color(169, 46, 36, 70) : UiTheme.Line;
-            PutRect(badgeBg, UiTheme.RoundTexture(_gd, (int)bw, 23, 11, new Color(255, 250, 240, 0), border),
+            PutRect(badgeBg, UiTheme.RoundTexture((int)bw, 23, 11, new Color(255, 250, 240, 0), border),
                 bx, by, bw, 23, Color.White);
             PutLabel(badgeLabel, badge, bx, by, bw, 23, resultBadge ? UiTheme.Red : UiTheme.Muted);
         }
@@ -1004,7 +1003,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             y += 52;
             PutLabel(_gpSideLabel, "执子", x, y, w, _small.LineSpacing, UiTheme.Muted);
             y += 19;
-            PutRect(_gpSegBg, UiTheme.RoundTexture(_gd, w, 38, 10, new Color(120, 90, 58, 16), UiTheme.Line),
+            PutRect(_gpSegBg, UiTheme.RoundTexture(w, 38, 10, new Color(120, 90, 58, 16), UiTheme.Line),
                 x, y, w, 38, Color.White);
             int redW = (w - 6) / 2;
             Rectangle redRect = new Rectangle(x + 3, y + 3, redW, 32);
@@ -1208,19 +1207,17 @@ namespace KFramework.Pikafish.WebClient2.Game.View
                 pageX, y, pageW, _tiny.LineSpacing, UiTheme.Muted);
         }
 
-        public GamePageLayer(GameUiLayer ui, MatchModel match, GameAssets assets,
-            Texture2D white, Texture2D disc, Texture2D glow)
+        public GamePageLayer(GameUiLayer ui, MatchModel match, GameAssets assets)
         {
             _ui = ui;
             _root = ui.PageRoot;
             _model = match;
             _assets = assets;
-            _gd = KSceneMgr.Game.GraphicsDevice;
-            _white = white;
-            _disc = disc;
-            _glow = glow;
-            _ringTex = UiTheme.RingTexture(_gd);
-            _haloTex = UiTheme.HaloTexture(_gd);
+            _white = UiTheme.WhiteTexture();
+            _disc = UiTheme.DiscTexture();
+            _glow = UiTheme.GlowTexture();
+            _ringTex = UiTheme.RingTexture();
+            _haloTex = UiTheme.HaloTexture();
 
             _body = new SpriteFont(12f, UiTheme.BodyFont);
             _small = new SpriteFont(11.5f, UiTheme.BodyFont);
