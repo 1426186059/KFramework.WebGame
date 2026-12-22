@@ -6,7 +6,7 @@
 
 import { audioBufferHandles, audioInstanceHandles, AudioInstanceHandle } from './js_handle.js';
 
-let MASTER_VOLUME = 0.35;
+let MASTER_VOLUME = 1.0; //默认主音量就是1
 
 let context: AudioContext | null = null;
 let master: GainNode | null = null;
