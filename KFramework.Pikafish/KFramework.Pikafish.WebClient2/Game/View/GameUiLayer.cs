@@ -226,7 +226,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             BuildIntroFront();
 
             _resultOverlay = new ResultOverlayLayer(_canvas, _white, _glow, _ringTex, _rayTex, _fadeTex, _body,
-                () => NewGameRequested?.Invoke(), () => DismissResultRequested?.Invoke());
+                () => NewGameRequested?.Invoke(), () => SettingsRequested?.Invoke());
             EventManager.Subscribe<ToastEvent>(OnToast);
         }
 

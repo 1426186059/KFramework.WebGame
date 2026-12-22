@@ -1,4 +1,4 @@
-using KFramework.Pikafish.WebClient2.Game.Model;
+﻿using KFramework.Pikafish.WebClient2.Game.Model;
 using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
@@ -33,7 +33,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private readonly Texture2D _fadeTex;
         private readonly IFont _body;
         private readonly Action _onRestart;
-        private readonly Action _onReview;
+        private readonly Action _onStartScreen;
 
         private readonly KWidget _root;
         private readonly KImage _dim;
@@ -51,7 +51,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
         private readonly KLabel _info;
         private readonly KLabel _hint;
         private readonly KButton _btnRestart;
-        private readonly KButton _btnReview;
+        private readonly KButton _btnStartScreen;
 
         private ResultOutcome _outcome;
         private bool _active;
@@ -62,7 +62,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         public ResultOverlayLayer(KCanvas canvas,
             Texture2D white, Texture2D glow, Texture2D ringTex, Texture2D rayTex, Texture2D fadeTex,
-            IFont body, Action onRestart, Action onReview)
+            IFont body, Action onRestart, Action onStartScreen)
         {
             _white = white;
             _glow = glow;
@@ -71,7 +71,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _fadeTex = fadeTex;
             _body = body;
             _onRestart = onRestart;
-            _onReview = onReview;
+            _onStartScreen = onStartScreen;
 
             IFont titleFont = UiTheme.Font(42f, UiTheme.DisplayFont, bold: true);
             IFont sealFont = UiTheme.Font(38f, UiTheme.DisplayFont, bold: true);
@@ -155,7 +155,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
                 AnchorPosition = Vector2.Zero,
                 Alignment = TextAnchor.MiddleCenter,
             };
-            _hint = new KLabel("Enter / N 再来一局 · Esc 关闭", UiTheme.Muted, hintFont)
+            _hint = new KLabel("Enter / N 再来一把 · Esc 查看棋盘", UiTheme.Muted, hintFont)
             {
                 Parent = _root,
                 Size = new Vector2(430, 18),
@@ -172,19 +172,19 @@ namespace KFramework.Pikafish.WebClient2.Game.View
                 Anchor = Half,
                 Pivot = Vector2.Zero,
                 AnchorPosition = Vector2.Zero,
-                Label = new KLabel("再来一局", new Color(255, 244, 222), body) { Alignment = TextAnchor.MiddleCenter },
+                Label = new KLabel("再来一把", new Color(255, 244, 222), body) { Alignment = TextAnchor.MiddleCenter },
             };
             _btnRestart.PointerClickEvent += (_, _) => _onRestart();
-            _btnReview = new KButton
+            _btnStartScreen = new KButton
             {
                 Parent = _root,
                 Size = new Vector2(154, 42),
                 Anchor = Half,
                 Pivot = Vector2.Zero,
                 AnchorPosition = Vector2.Zero,
-                Label = new KLabel("查看棋盘", UiTheme.Text, body) { Alignment = TextAnchor.MiddleCenter },
+                Label = new KLabel("返回开始界面", UiTheme.Text, body) { Alignment = TextAnchor.MiddleCenter },
             };
-            _btnReview.PointerClickEvent += (_, _) => _onReview();
+            _btnStartScreen.PointerClickEvent += (_, _) => _onStartScreen();
 
             // ---- 前景特效 ----
             _flash = NewStretch(new Color(0, 0, 0, 0));
@@ -262,13 +262,13 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             _active = false;
             _root.activeSelf = false;
             _btnRestart.Interactable = false;
-            _btnReview.Interactable = false;
+            _btnStartScreen.Interactable = false;
         }
 
         public void Dispose()
         {
             _btnRestart.Unregister();
-            _btnReview.Unregister();
+            _btnStartScreen.Unregister();
             Root.Parent = null;
         }
 
@@ -277,7 +277,7 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             if (!_active)
             {
                 _btnRestart.Interactable = false;
-                _btnReview.Interactable = false;
+                _btnStartScreen.Interactable = false;
                 return;
             }
             _root.activeSelf = true;
@@ -338,14 +338,14 @@ namespace KFramework.Pikafish.WebClient2.Game.View
             float buttonY = slide - ch * 0.5f + 238f;
             float bx = -total * 0.5f;
             ApplyButton(_btnRestart, new Vector2(bx, buttonY), bw, 42, true, 11);
-            ApplyButton(_btnReview, new Vector2(bx + bw + gap, buttonY), bw, 42, false, 10);
-            SetStates(_btnRestart, new Color(244, 236, 226), Color.White,
-                new Color(196, 174, 156), new Color(210, 198, 184, 140));
-            SetStates(_btnReview, new Color(240, 232, 218), Color.White,
+            ApplyButton(_btnStartScreen, new Vector2(bx + bw + gap, buttonY), bw, 42, false, 10);
+            SetStates(_btnRestart, Color.White, new Color(255, 247, 240),
+                new Color(226, 208, 196), new Color(225, 215, 205, 150));
+            SetStates(_btnStartScreen, new Color(240, 232, 218), Color.White,
                 new Color(206, 190, 172), new Color(228, 220, 208, 120));
             bool buttonsOn = age > 0.18f;
             _btnRestart.Interactable = buttonsOn;
-            _btnReview.Interactable = buttonsOn;
+            _btnStartScreen.Interactable = buttonsOn;
         }
 
         private static void ApplyButton(KButton b, Vector2 offset, int w, int h, bool primary, int radius)

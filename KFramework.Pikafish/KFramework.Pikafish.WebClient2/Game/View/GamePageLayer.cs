@@ -123,7 +123,6 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         // ---- layout ----
         private bool _narrow;
-        private bool _veryNarrow;
         private Rectangle _boardPanel;
         private Rectangle _boardRect;
         private Rectangle _sidebar;
@@ -317,61 +316,48 @@ namespace KFramework.Pikafish.WebClient2.Game.View
 
         private void ComputeLayout(int vw, int vh)
         {
-            _narrow = vw < 960;
-            _veryNarrow = vw < 620;
             const int SideW = SidebarWidth;
             const int SideTotalH = 196 + Gap + 280;
-            const float AreaTop = 104f;
+            const int RightMargin = 12;
+            const int MinSidePanelW = 600;
+            bool sideBySide = vw >= MinSidePanelW + 2 * (Gap + SideW + RightMargin);
+            _narrow = !sideBySide;
             int oy = (int)_scrollY;
 
-            int panelW, panelH, panelX, baseY, sideX, sideW;
-            if (_narrow)
-            {
-                int maxBoardH = Math.Max(260, vh - (int)AreaTop - 24 - 132);
-                int frameByH = (int)MathF.Floor(maxBoardH * (BoardLogicalWidth / BoardLogicalHeight)) + 20;
-                int frameByW = Math.Max(140, Math.Min(620, vw - 24 - 64));
-                int frameW = Math.Max(140, Math.Min(frameByW, frameByH));
-                int boardW = frameW - 20;
-                int boardH = (int)MathF.Round(boardW * (BoardLogicalHeight / BoardLogicalWidth));
-                panelW = frameW + 64;
-                panelH = 132 + boardH;
-                panelX = (vw - panelW) / 2;
-                baseY = (int)AreaTop;
-                sideX = panelX;
-                sideW = panelW;
-            }
-            else
-            {
-                int contentMaxW = Math.Min(784 + Gap + SideW, vw - 24);
-                int maxPanelW = Math.Max(280, contentMaxW - Gap - SideW);
-                int maxPanelH = Math.Max(360, vh - (int)AreaTop - 24);
-                int maxBoardH = maxPanelH - 132;
-                int frameByH = (int)MathF.Floor(maxBoardH * (BoardLogicalWidth / BoardLogicalHeight)) + 20;
-                int frameByW = Math.Min(720, maxPanelW - 64);
-                int frameW = Math.Max(160, Math.Min(frameByW, frameByH));
-                int boardW = frameW - 20;
-                int boardH = (int)MathF.Round(boardW * (BoardLogicalHeight / BoardLogicalWidth));
-                panelW = frameW + 64;
-                panelH = 132 + boardH;
-                int totalW = panelW + Gap + SideW;
-                panelX = (vw - totalW) / 2;
-                float yf = MathF.Max(AreaTop, AreaTop + (vh - AreaTop - panelH) * 0.5f);
-                if (yf + panelH > vh - 12f) yf = Math.Max(8f, vh - 12f - panelH);
-                baseY = (int)MathF.Round(yf);
-                sideX = panelX + panelW + Gap;
-                sideW = SideW;
-            }
+            int maxPanelH = Math.Max(320, vh - 86 - 24);
+            int maxBoardH = Math.Max(200, maxPanelH - 132);
+            int frameByH = (int)MathF.Floor(maxBoardH * (BoardLogicalWidth / BoardLogicalHeight)) + 20;
+            int frameByW = sideBySide
+                ? Math.Min(720, vw - 2 * (Gap + SideW + RightMargin) - 64)
+                : Math.Min(720, Math.Max(140, vw - 24 - 64));
+            int frameW = Math.Max(140, Math.Min(frameByW, frameByH));
+            int boardW = frameW - 20;
+            int boardH = (int)MathF.Round(boardW * (BoardLogicalHeight / BoardLogicalWidth));
+            int panelW = frameW + 64;
+            int panelH = 132 + boardH;
 
+            // 棋盘面板水平居中；垂直方向让棋盘本体中心落在视口中心。
+            int panelX = (vw - panelW) / 2;
+            float yf = vh * 0.5f - (56f + boardH * 0.5f);
+            if (yf < 84f) yf = 84f;
+            if (yf + panelH > vh - 8f) yf = Math.Max(4f, vh - 8f - panelH);
+            int baseY = (int)MathF.Round(yf);
             int panelY = baseY + oy;
+
             _boardPanel = new Rectangle(panelX, panelY, panelW, panelH);
             _mainY = panelY;
             int frameX = panelX + 32;
             int frameY = panelY + 46;
-            _boardRect = new Rectangle(frameX + 10, frameY + 10, panelW - 84, panelH - 132);
+            _boardRect = new Rectangle(frameX + 10, frameY + 10, boardW, boardH);
             _scale = _boardRect.Width / BoardLogicalWidth;
-            int sideY = baseY + (_narrow ? panelH + Gap : 0) + oy;
+
+            int sideX = sideBySide ? panelX + panelW + Gap : panelX;
+            int sideW = sideBySide ? SideW : panelW;
+            int sideY = baseY + (sideBySide ? 0 : panelH + Gap) + oy;
             _sidebar = new Rectangle(sideX, sideY, sideW, SideTotalH);
-            _contentHeight = _narrow ? sideY + SideTotalH + 16 : Math.Max(baseY + panelH, baseY + SideTotalH) - 20;
+            _contentHeight = sideBySide
+                ? Math.Max(baseY + panelH, baseY + SideTotalH) - 20
+                : sideY + SideTotalH + 16;
         }
 
         private void TickTopbar(int vw)
