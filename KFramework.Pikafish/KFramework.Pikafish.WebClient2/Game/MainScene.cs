@@ -49,11 +49,55 @@ namespace KFramework.Pikafish.WebClient2
         private bool _narrow;
         private bool _veryNarrow;
 
+        // ---------- 下棋特效（对齐 xiangqiai.com 棋盘动效默认参数） ----------
+        // animationTime=.2（slide/out）、moveLandEffects 落子/吃子/将军/绝杀、victim fly=.56s、
+        // selectionStyle=lift（放大 1.1 + 上浮）、lastMoveMarker=halo（4.5s 旋转一圈）。
+        private const float MoveAnimSeconds = 0.2f;
+        private const float LandBounceSeconds = 0.22f;
+        private const float LandStrongSeconds = 0.32f;
+        private const float VictimFlySeconds = 0.56f;
+        private const float CheckFlinchSeconds = 0.32f;
+        private const float CheckPulseSeconds = 0.55f;
+        private const float MateFlashSeconds = 0.75f;
+        private const float HaloSpinSeconds = 4.5f;
+        private const float HaloScale = 1.2f;
+        private const float SelectLiftScale = 0.1f;
+        private const float SelectLiftRise = 3.5f;
+        private const float SelectPressSeconds = 0.24f;
+
+        private float _now;
+        private Game? _fxGame;
+        private int _fxHistoryCount;
+        private MoveRecord? _moveAnimRecord;
+        private float _moveAnimStart = -10f;
+        private MoveRecord? _landRecord;
+        private float _landStart = -10f;
+        private float _landStrength;
+        private bool _victimActive;
+        private Piece _victimPiece;
+        private Square _victimFrom;
+        private Square _victimTo;
+        private float _victimStart = -10f;
+        private Square? _checkKing;
+        private float _checkStart = -10f;
+        private bool _checkMateFx;
+        private float _mateStart = -10f;
+        private float _selectLift;
+        private float _selectPressStart = -10f;
+        private float _shakeStart = -10f;
+        private float _shakeDuration;
+        private float _shakeStrength;
+        private Vector2 _boardShake;
+
         public override async Task LoadContentAsync()
         {
             GraphicsDevice gd = KSceneMgr.Game.GraphicsDevice;
             _assets = await GameAssets.LoadAsync();
-            _match.Sound += key => _assets.Sound(key)?.Play();
+            _match.Sound += key =>
+            {
+                if (key == "select") _selectPressStart = KTime.unscaledTime;
+                _assets.Sound(key)?.Play();
+            };
 
             _white = gd.CreateTexture(1, 1, new byte[] { 255, 255, 255, 255 });
             _disc = UiTheme.DiscTexture(gd);
@@ -90,10 +134,12 @@ namespace KFramework.Pikafish.WebClient2
         public override void Update()
         {
             GraphicsDevice gd = KSceneMgr.Game.GraphicsDevice;
+            _now = KTime.unscaledTime;
             float minScroll = MathF.Min(0f, gd.Viewport.Height - _contentHeight - 16f);
             if (KInputMgr.ScrollDelta != 0)
                 _scrollY = Math.Clamp(_scrollY - KInputMgr.ScrollDelta * 48f, minScroll, 0f);
             _match.Pump();
+            UpdateEffects();
             HandleInput();
             base.Update();
         }
@@ -270,8 +316,8 @@ namespace KFramework.Pikafish.WebClient2
             int df = _match.Flipped ? 8 - square.File : square.File;
             int dr = _match.Flipped ? square.Rank : 9 - square.Rank;
             return new Vector2(
-                _boardRect.X + (GridOrigin + df * GridStep) * _scale,
-                _boardRect.Y + (GridOrigin + dr * GridStep) * _scale);
+                _boardRect.X + (GridOrigin + df * GridStep) * _scale + _boardShake.X,
+                _boardRect.Y + (GridOrigin + dr * GridStep) * _scale + _boardShake.Y);
         }
 
         private Rectangle MarkerRect(Square square, float logicalSize)
@@ -292,9 +338,16 @@ namespace KFramework.Pikafish.WebClient2
 
         private void DrawBoard(SpriteBatch batch)
         {
-            // 棋盘底图（已烘焙格线、九宫、河界与星位）+ 轻微投影
-            UiTheme.DrawRound(KSceneMgr.Game.GraphicsDevice, batch, _boardRect, 6, Transparent, Transparent, true);
-            batch.Draw(_assets.Board, _boardRect, null, Color.White);
+            GraphicsDevice gd = KSceneMgr.Game.GraphicsDevice;
+            // 棋盘底图（已烘焙格线、九宫、河界与星位）+ 轻微投影；吃子/绝杀时整盘抖动
+            Rectangle boardDraw = _boardRect;
+            if (_boardShake != Vector2.Zero)
+            {
+                boardDraw.X += (int)MathF.Round(_boardShake.X);
+                boardDraw.Y += (int)MathF.Round(_boardShake.Y);
+            }
+            UiTheme.DrawRound(gd, batch, boardDraw, 6, Transparent, Transparent, true);
+            batch.Draw(_assets.Board, boardDraw, null, Color.White);
 
             // 上一步标记：起点/落点在棋子下方（与 xiangqiai 绘制顺序一致）
             MoveRecord? last = _match.Game.LastMove;
@@ -305,26 +358,236 @@ namespace KFramework.Pikafish.WebClient2
             }
 
             DrawPieces(batch);
+            DrawVictim(batch);
+            DrawMoveAnimPiece(batch);
+            if (_moveAnimRecord == null) DrawLastMoveHalo(batch);
             DrawMoveMarks(batch);
+            DrawCheckFx(batch);
+        }
+
+        private void DrawPieceAt(SpriteBatch batch, Piece piece, Vector2 center, float scaleMul,
+            float rotation, float alpha)
+        {
+            Texture2D tex = _assets.Piece(piece.Side, piece.Type);
+            float diameter = PieceSize * _scale * scaleMul;
+            Color tint = alpha >= 0.999f
+                ? Color.White
+                : new Color(255, 255, 255, (int)MathF.Round(Math.Clamp(alpha, 0f, 1f) * 255f));
+            batch.DrawCentered(tex, center, tint, rotation, diameter / tex.Width);
         }
 
         private void DrawPieces(SpriteBatch batch)
         {
             Piece?[,] board = _match.Game.Position.Board;
-            float size = PieceSize * _scale;
+            Square? selected = _match.Selected;
+            Square? movingTo = _moveAnimRecord != null ? _moveAnimRecord.Move.To : (Square?)null;
+            float pressAge = _now - _selectPressStart;
+            float press = pressAge >= 0f && pressAge < SelectPressSeconds
+                ? MathF.Sin(pressAge / SelectPressSeconds * MathF.PI)
+                : 0f;
+            float flinchAge = _now - _checkStart;
+
             for (int rank = 0; rank < 10; rank++)
             {
                 for (int file = 0; file < 9; file++)
                 {
                     Piece? piece = board[rank, file];
                     if (!piece.HasValue) continue;
-                    Vector2 center = SquarePoint(new Square(file, rank));
-                    Rectangle dest = new Rectangle(
-                        (int)MathF.Round(center.X - size / 2f),
-                        (int)MathF.Round(center.Y - size / 2f),
-                        (int)MathF.Round(size),
-                        (int)MathF.Round(size));
-                    batch.Draw(_assets.Piece(piece.Value.Side, piece.Value.Type), dest, null, Color.White);
+                    Square sq = new Square(file, rank);
+                    if (movingTo.HasValue && movingTo.Value == sq) continue;
+
+                    Vector2 center = SquarePoint(sq);
+                    float scaleMul = 1f;
+                    float rotation = 0f;
+
+                    // 选中抬起（selectionStyle=lift）：放大 1.1 + 上浮 + 底部柔和投影，再次点选时脉冲一下
+                    if (selected.HasValue && selected.Value == sq)
+                    {
+                        float lift = _selectLift;
+                        scaleMul *= 1f + SelectLiftScale * lift + 0.05f * press;
+                        center.Y -= (SelectLiftRise * lift + 2f * press) * _scale;
+                        if (lift > 0f)
+                        {
+                            UiTheme.Glow(batch, _glow, SquarePoint(sq) + new Vector2(1.5f, 5.5f) * _scale,
+                                PieceSize * 0.68f * _scale, new Color(0, 0, 0, (int)MathF.Round(70f * lift)));
+                        }
+                    }
+
+                    // 落子冲击：目标格棋子着陆瞬间压缩→回弹（吃子/绝杀更重，对应 bounce/slam）
+                    if (_landRecord != null && _landRecord.Move.To == sq)
+                    {
+                        bool strong = _landRecord.Captured.HasValue || _checkMateFx;
+                        float dur = strong ? LandStrongSeconds : LandBounceSeconds;
+                        float t = (_now - _landStart) / dur;
+                        if (t >= 0f && t < 1f)
+                        {
+                            float wave = -(1f - t) * MathF.Cos(t * MathF.PI * 3f);
+                            scaleMul *= 1f + _landStrength * wave;
+                        }
+                    }
+
+                    // 被将方帅/将缩一下（checkFlinch）
+                    if (_checkKing.HasValue && _checkKing.Value == sq
+                        && flinchAge >= 0f && flinchAge < CheckFlinchSeconds)
+                    {
+                        float k = 1f - flinchAge / CheckFlinchSeconds;
+                        center.X += MathF.Sin(flinchAge * 46f) * 3.2f * _scale * k;
+                        rotation = MathF.Sin(flinchAge * 46f) * 0.05f * k;
+                        scaleMul *= 1f - 0.035f * k;
+                    }
+
+                    DrawPieceAt(batch, piece.Value, center, scaleMul, rotation, 1f);
+                }
+            }
+        }
+
+        /// <summary>走子滑动动画（animationTime=.2s，ease-out），途中微微上浮并带投影。</summary>
+        private void DrawMoveAnimPiece(SpriteBatch batch)
+        {
+            if (_moveAnimRecord == null) return;
+            MoveRecord record = _moveAnimRecord;
+            float t = Math.Clamp((_now - _moveAnimStart) / MoveAnimSeconds, 0f, 1f);
+            float e = 1f - (1f - t) * (1f - t);
+            Vector2 from = SquarePoint(record.Move.From);
+            Vector2 to = SquarePoint(record.Move.To);
+            Vector2 pos = from + (to - from) * e;
+            float arc = MathF.Sin(t * MathF.PI);
+            pos.Y -= 3.5f * _scale * arc;
+            UiTheme.Glow(batch, _glow, pos + new Vector2(1.5f, 6f) * _scale,
+                PieceSize * 0.64f * _scale, new Color(0, 0, 0, (int)MathF.Round(52f + 36f * arc)));
+            DrawPieceAt(batch, record.Piece, pos, 1f + 0.08f * arc, 0f, 1f);
+        }
+
+        /// <summary>被吃子飞出（victim=fly，560ms）：沿走子方向飞出、弧线上扬、旋转并淡出。</summary>
+        private void DrawVictim(SpriteBatch batch)
+        {
+            if (!_victimActive) return;
+            float s = Math.Clamp((_now - _victimStart) / VictimFlySeconds, 0f, 1f);
+            Vector2 start = SquarePoint(_victimTo);
+            Vector2 dir = start - SquarePoint(_victimFrom);
+            float len = dir.Length();
+            Vector2 unit = len > 0.01f ? dir / len : new Vector2(1f, 0f);
+            Vector2 perp = new Vector2(-unit.Y, unit.X);
+            float travel = 1.9f * GridStep * _scale * (1f - MathF.Pow(1f - s, 1.6f));
+            float across = 0.35f * GridStep * _scale * s * s;
+            float rise = 1.1f * GridStep * _scale * MathF.Sin(s * MathF.PI);
+            Vector2 pos = start + unit * travel + perp * across + new Vector2(0f, -rise);
+            UiTheme.Glow(batch, _glow, pos + new Vector2(1.5f, 6f) * _scale,
+                PieceSize * 0.6f * _scale, new Color(0, 0, 0, (int)MathF.Round(46f * (1f - s))));
+            float spin = s * MathF.PI * 2.2f;
+            DrawPieceAt(batch, _victimPiece, pos, 1f - 0.15f * s, spin,
+                Math.Clamp((1f - s) / 0.35f, 0f, 1f));
+        }
+
+        /// <summary>
+        /// 上一步落点旋转光环（lastMoveMarker=halo，4.5s 一圈）：辉光环 + 两枚 135°/315° 月牙、四角星芒与 spark。
+        /// 用基础图元程序化绘制，小尺寸下比缩小贴图更清晰。
+        /// </summary>
+        private void DrawLastMoveHalo(SpriteBatch batch)
+        {
+            MoveRecord? last = _match.Game.LastMove;
+            if (last == null) return;
+            Vector2 c = SquarePoint(last.Move.To);
+            float u = PieceSize * HaloScale * _scale / 100f;   // SVG viewBox 100x100 的 1 单位
+            float spin = (_now % HaloSpinSeconds) / HaloSpinSeconds * MathF.PI * 2f;
+            float ringR = 36.8f * u;
+
+            // 径向辉光环（峰值在 ringR，向外渐弱；最小线宽保证小尺寸下清晰）
+            UiTheme.Circle(batch, _white, c, ringR, new Color(255, 253, 245, 235),
+                MathF.Max(2.8f * u, 1.9f));
+            UiTheme.Circle(batch, _white, c, ringR + 1.3f * u, new Color(255, 253, 245, 115),
+                MathF.Max(4.6f * u, 2.4f));
+            UiTheme.Circle(batch, _white, c, ringR + 5f * u, new Color(255, 253, 245, 55),
+                MathF.Max(7f * u, 3.2f));
+            UiTheme.Circle(batch, _white, c, ringR - 1f * u, new Color(255, 255, 255, 190),
+                MathF.Max(1.8f * u, 1.2f));
+
+            float arcR = 35.8f * u;
+            float starR = 37.12f * u;
+            float halfSpan = 35f * MathF.PI / 180f;
+            float starLen = 7.5f * u;
+            float sparkR = 9.75f * u;
+            float lineW = MathF.Max(1.7f * u, 1.5f);
+
+            for (int g = 0; g < 2; g++)
+            {
+                float dir = (g == 0 ? 45f : 225f) * MathF.PI / 180f + spin;
+                Vector2 radial = new Vector2(MathF.Cos(dir), MathF.Sin(dir));
+                Vector2 tangent = new Vector2(-radial.Y, radial.X);
+
+                // 月牙：以 dir 为中心、跨度 70° 的弧
+                const int segs = 12;
+                Vector2 prev = c + new Vector2(
+                    MathF.Cos(dir - halfSpan), MathF.Sin(dir - halfSpan)) * arcR;
+                for (int i = 1; i <= segs; i++)
+                {
+                    float a = dir - halfSpan + halfSpan * 2f * i / segs;
+                    Vector2 p = c + new Vector2(MathF.Cos(a), MathF.Sin(a)) * arcR;
+                    UiTheme.DrawLine(batch, _white, prev, p, new Color(255, 255, 255, 90), lineW * 2.4f);
+                    UiTheme.DrawLine(batch, _white, prev, p, new Color(255, 255, 255, 225), lineW);
+                    prev = p;
+                }
+
+                // 月牙顶端的 spark（柔光 + 亮核）
+                Vector2 starPos = c + radial * starR;
+                UiTheme.Glow(batch, _glow, starPos, sparkR * 2.1f, new Color(255, 255, 255, 165));
+                UiTheme.Disc(batch, _disc, starPos, MathF.Max(sparkR * 0.42f, 1.4f), new Color(255, 255, 255, 240));
+
+                // 四角星芒（沿径向与切向的两枚细菱形近似）
+                float w = MathF.Max(starLen * 0.13f, 1.1f);
+                UiTheme.DrawLine(batch, _white, starPos - radial * starLen, starPos + radial * starLen,
+                    new Color(255, 255, 255, 245), w);
+                UiTheme.DrawLine(batch, _white, starPos - tangent * starLen, starPos + tangent * starLen,
+                    new Color(255, 255, 255, 245), w);
+                UiTheme.Disc(batch, _disc, starPos, MathF.Max(starLen * 0.22f, 1.6f), new Color(255, 255, 255, 250));
+            }
+        }
+
+        /// <summary>将军/绝杀：被将帅将红圈呼吸脉冲、扩散冲击圈与绝杀闪光。</summary>
+        private void DrawCheckFx(SpriteBatch batch)
+        {
+            GameStatus status = _match.Game.Status();
+            bool mate = status.Over && status.Reason == GameReason.Checkmate;
+            if (!status.InCheck && !mate) return;
+            Square? king = BoardTools.FindKing(_match.Game.Position.Board, _match.Game.Turn);
+            if (!king.HasValue) return;
+            Vector2 c = SquarePoint(king.Value);
+
+            float breathe = 0.5f + 0.5f * MathF.Sin(_now * 7.5f);
+            UiTheme.Glow(batch, _glow, c, GridStep * (0.68f + 0.05f * breathe) * _scale,
+                new Color(169, 46, 36, (int)MathF.Round(140f + 70f * breathe)));
+            UiTheme.Circle(batch, _white, c, GridStep * 0.50f * _scale,
+                new Color(169, 46, 36, (int)MathF.Round(180f + 50f * breathe)), 3f * _scale);
+
+            float age = _now - _checkStart;
+            if (age >= 0f && age < CheckPulseSeconds)
+            {
+                float k = age / CheckPulseSeconds;
+                float radius = GridStep * (0.45f + 0.85f * k) * _scale;
+                float a = (1f - k) * (1f - k);
+                UiTheme.Glow(batch, _glow, c, radius, new Color(200, 52, 40, (int)MathF.Round(a * 130f)));
+                UiTheme.Circle(batch, _white, c, radius,
+                    new Color(190, 48, 38, (int)MathF.Round(a * 210f)), 3.2f * _scale * (1f - k * 0.5f));
+            }
+
+            if (mate && _checkMateFx)
+            {
+                float mage = _now - _mateStart;
+                if (mage >= 0f && mage < MateFlashSeconds)
+                {
+                    float k = mage / MateFlashSeconds;
+                    float flash = (1f - k) * (1f - k);
+                    UiTheme.Glow(batch, _glow, c, GridStep * (0.9f + 1.1f * k) * _scale,
+                        new Color(214, 164, 93, (int)MathF.Round(flash * 190f)));
+                    for (int i = 0; i < 2; i++)
+                    {
+                        float kk = Math.Clamp(k * 1.25f - i * 0.18f, 0f, 1f);
+                        if (kk <= 0f) continue;
+                        float radius = GridStep * (0.55f + 1.55f * kk) * _scale;
+                        float a = (1f - kk) * (1f - kk);
+                        UiTheme.Circle(batch, _white, c, radius,
+                            new Color(214, 164, 93, (int)MathF.Round(a * 220f)), (3.5f - i) * _scale);
+                    }
                 }
             }
         }
@@ -350,18 +613,6 @@ namespace KFramework.Pikafish.WebClient2
             {
                 UiTheme.Circle(batch, _white, SquarePoint(_match.FocusSquare), GridStep * 0.52f * _scale,
                     new Color(96, 58, 25, 120), 2f * _scale);
-            }
-
-            GameStatus status = _match.Game.Status();
-            if (!status.Over && status.InCheck)
-            {
-                Square? king = BoardTools.FindKing(_match.Game.Position.Board, _match.Game.Turn);
-                if (king.HasValue)
-                {
-                    Vector2 c = SquarePoint(king.Value);
-                    UiTheme.Glow(batch, _glow, c, GridStep * 0.72f * _scale, new Color(169, 46, 36, 150));
-                    UiTheme.Circle(batch, _white, c, GridStep * 0.50f * _scale, new Color(169, 46, 36, 205), 3f * _scale);
-                }
             }
         }
 
@@ -679,6 +930,124 @@ namespace KFramework.Pikafish.WebClient2
         {
             if (active) UiTheme.Rect(batch, _white, rect, new Color(255, 250, 240));
             if (enabled == null || enabled()) _clickables.Add((rect, action, enabled ?? (() => true)));
+        }
+
+        // ---------- 下棋特效状态推进 ----------
+
+        private void UpdateEffects()
+        {
+            Game game = _match.Game;
+            int count = game.History.Count;
+            if (!ReferenceEquals(game, _fxGame) || count < _fxHistoryCount)
+            {
+                // 新开一局/悔棋：清除所有在途动画与抖动
+                ResetEffects(game, count);
+            }
+            else if (count > _fxHistoryCount)
+            {
+                _fxHistoryCount = count;
+                BeginMoveFx(game.History[count - 1]);
+            }
+
+            float dt = MathF.Min(KTime.unscaledDeltaTime, 0.05f);
+            float target = _match.Selected.HasValue ? 1f : 0f;
+            _selectLift += (target - _selectLift) * MathF.Min(1f, dt * 16f);
+            if (MathF.Abs(target - _selectLift) < 0.002f) _selectLift = target;
+
+            if (_moveAnimRecord != null && _now - _moveAnimStart >= MoveAnimSeconds)
+            {
+                MoveRecord finished = _moveAnimRecord;
+                _moveAnimRecord = null;
+                BeginLandingFx(finished);
+            }
+
+            if (_victimActive && _now - _victimStart >= VictimFlySeconds) _victimActive = false;
+
+            if (_now - _shakeStart < _shakeDuration)
+            {
+                float t = (_now - _shakeStart) / _shakeDuration;
+                float amp = _shakeStrength * (1f - t) * (1f - t) * _scale;
+                _boardShake = new Vector2(MathF.Sin(_now * 95f) * amp, MathF.Cos(_now * 71f) * amp * 0.65f);
+            }
+            else
+            {
+                _boardShake = Vector2.Zero;
+            }
+        }
+
+        private void ResetEffects(Game game, int count)
+        {
+            _fxGame = game;
+            _fxHistoryCount = count;
+            _moveAnimRecord = null;
+            _landRecord = null;
+            _landStart = -10f;
+            _landStrength = 0f;
+            _victimActive = false;
+            _checkKing = null;
+            _checkStart = -10f;
+            _checkMateFx = false;
+            _mateStart = -10f;
+            _shakeStart = -10f;
+            _shakeStrength = 0f;
+            _shakeDuration = 0f;
+            _boardShake = Vector2.Zero;
+        }
+
+        private void BeginMoveFx(MoveRecord record)
+        {
+            _moveAnimRecord = record;
+            _moveAnimStart = _now;
+            _landRecord = null;
+            _landStart = -10f;
+            _landStrength = 0f;
+            _checkKing = null;
+            _checkStart = -10f;
+            _checkMateFx = false;
+            _mateStart = -10f;
+        }
+
+        private void BeginLandingFx(MoveRecord record)
+        {
+            _landRecord = record;
+            _landStart = _now;
+            _checkKing = null;
+            _checkStart = -10f;
+            _checkMateFx = false;
+            _mateStart = -10f;
+
+            GameStatus status = _match.Game.Status();
+            bool mate = status.Over && status.Reason == GameReason.Checkmate;
+            _landStrength = mate ? 0.16f : record.Captured.HasValue ? 0.12f : 0.07f;
+
+            if (record.Captured.HasValue)
+            {
+                _victimActive = true;
+                _victimPiece = record.Captured.Value;
+                _victimFrom = record.Move.From;
+                _victimTo = record.Move.To;
+                _victimStart = _now;
+            }
+            if (record.Check)
+            {
+                _checkKing = BoardTools.FindKing(_match.Game.Position.Board, _match.Game.Turn);
+                _checkStart = _now;
+                if (mate)
+                {
+                    _checkMateFx = true;
+                    _mateStart = _now;
+                }
+            }
+
+            if (mate) StartShake(6f, 0.55f);
+            else if (record.Captured.HasValue) StartShake(3.2f, 0.26f);
+        }
+
+        private void StartShake(float strength, float duration)
+        {
+            _shakeStart = _now;
+            _shakeStrength = strength;
+            _shakeDuration = duration;
         }
 
         private void HandleInput()
