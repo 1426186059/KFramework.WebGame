@@ -4,7 +4,7 @@
 // 2) 真实音频：wav/mp3/ogg 经 decodeAudioData 解码成 AudioBuffer，再按实例播放（见 loadAudio / createInstance）。
 //    实例模型对齐 MonoGame 的 SoundEffectInstance：一个缓冲可对应多个实例，各自控制播放/音量/音高/声相。
 import { audioBufferHandles, audioInstanceHandles } from './js_handle.js';
-let MASTER_VOLUME = 0.35;
+let MASTER_VOLUME = 1.0; //默认主音量就是1
 let context = null;
 let master = null;
 let muted = false;

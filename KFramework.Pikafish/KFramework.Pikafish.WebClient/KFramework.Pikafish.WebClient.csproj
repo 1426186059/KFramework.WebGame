@@ -4,33 +4,35 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
     <UseMonoRuntime>true</UseMonoRuntime>
-	<WasmEnableThreads>false</WasmEnableThreads>
-    <!-- 让 dotnet run 的 WasmAppHost 直接下发 COOP/COEP，避免依赖 coi-serviceworker 拦截嵌套 pthread Worker -->
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <!-- 让 dotnet run 的 WasmAppHost 直接下发 COOP/COEP，供后续 WASM 引擎使用 -->
     <WasmHostArguments>--apply-cop-headers</WasmHostArguments>
-	
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <!-- 让 PrintTool.Log/LogError 在 Release 下也输出到浏览器控制台（错误不再显示在界面上） -->
     <DefineConstants>$(DefineConstants);PrintLog</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGameExtend\KFramework.MonoGameExtend.csproj" />
     <ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGame\KFramework.MonoGame.csproj" />
+    <ProjectReference Include="..\..\KFramework.WebGame\KFramework.MonoGameExtend\KFramework.MonoGameExtend.csproj" />
     <ProjectReference Include="..\KFramework.Pikafish.Engine\KFramework.Pikafish.Engine.csproj" />
   </ItemGroup>
-
   <ItemGroup>
     <StaticWebAssetFingerprintPattern Include="JS" Pattern="*.js" Expression="#[.{fingerprint}]!" />
   </ItemGroup>
-
-  <!-- 把 KFramework.TSEngine 编译好的 JS 引擎（render_webgl20.js 等）拷进 wwwroot/jsengine，
-       浏览器靠它创建 WebGL 上下文并跑主循环；dist 下按 Debug/Release 分目录。
-       若运行时页面空白、控制台报找不到 ./jsengine/main.js，多半是这里没拷到——
-       请确认 KFramework.TSEngine 已用同一 Configuration 构建（或手动 npm run build）。 -->
+  <!-- 把 KFramework.TSEngine 编译好的 JS 引擎拷进 wwwroot/jsengine。 -->
   <Target Name="SyncJsEngine" BeforeTargets="BeforeBuild">
     <ItemGroup>
       <_Engine Include="$(MSBuildThisFileDirectory)..\..\KFramework.WebGame\KFramework.TSEngine\dist\$(Configuration)\jsengine\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(_Engine)" DestinationFiles="@(_Engine->'$(MSBuildThisFileDirectory)wwwroot\jsengine\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- 本工程的内容管线：Content/raw -> Content/hot_update_res -> wwwroot/hot_update_res
+       （棋盘、棋子、标记与音效由 kfc 打成 AssetBundle，运行时经 ContentManager 加载）。 -->
+  <Target Name="BuildGameContent" BeforeTargets="BeforeBuild">
+    <Exec Command="dotnet run --project &quot;$(MSBuildThisFileDirectory)..\..\KFramework.WebGame\KFramework.Content.Cli\KFramework.Content.Cli.csproj&quot; -v q --nologo -- --root &quot;$(MSBuildThisFileDirectory)Content&quot;" ContinueOnError="true" />
+    <ItemGroup>
+      <_PublishedContent Include="$(MSBuildThisFileDirectory)Content\hot_update_res\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PublishedContent)" DestinationFiles="@(_PublishedContent->'$(MSBuildThisFileDirectory)wwwroot\hot_update_res\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

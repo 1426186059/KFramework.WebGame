@@ -1,3 +1,5 @@
+﻿using KFramework.Pikafish.WebClient.Game;
+using KFramework.Pikafish.WebClient.Game.View;
 using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 
@@ -13,6 +15,12 @@ namespace KFramework.Pikafish.WebClient
         {
             Backend = GraphicsBackendKind.WebGL20,
             CanvasSelector = "#game",
+            // WasmAppHost 的 --apply-cop-headers 只给 HTML 补 COEP，模块 Worker 脚本响应缺少 CORP
+            // 会被浏览器拦截（纹理解码 Worker 起不来）；改用主线程 <img> 解码，绕开 Worker 脚本请求。
+            JSEngine = new EngineInitSetting.JSEngineSetting
+            {
+                ImageDecode = EngineInitSetting.JSEngineSetting.ImageDecodeMethod.ImgElement,
+            },
         };
 
         public PikafishGame() : base(InitSetting)

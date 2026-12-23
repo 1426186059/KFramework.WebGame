@@ -1,4 +1,4 @@
-{
+﻿{
     "profiles": {
       "KFramework.Pikafish.WebClient": {
         "commandName": "Project",
@@ -6,7 +6,7 @@
         "environmentVariables": {
           "ASPNETCORE_ENVIRONMENT": "Development"
         },
-      "applicationUrl": "https://localhost:7284;http://localhost:5205"
+        "applicationUrl": "https://localhost:7285;http://localhost:5206"
       }
     }
 }
