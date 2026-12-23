@@ -244,9 +244,8 @@ namespace KFramework.Pikafish.WebClient
                 if (EngineKindChoice == EngineKind.CSharpNnue)
                 {
                     LoadingText = "正在加载 NNUE 权重…";
-                    LoadingDetail = "C# 引擎正在下载并解压 NNUE 权重（约 48 MB）";
+                    LoadingDetail = "C# 引擎在独立 Worker 中下载并解压 NNUE 权重（约 48 MB）";
                     StatusMessage = "正在初始化 C# NNUE 引擎…";
-                    await EngineBridge.EnsureLoadedAsync();
                     session = CSharpEngineSession.Create(options);
                 }
                 else
@@ -586,34 +585,51 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        /// <summary>后台局面分析：以 MultiPV=3、深度 22 搜索当前局面，持续把 info 流写入分析行。</summary>
+        /// <summary>
+        /// 后台局面分析：以 MultiPV=3、深度 22 持续分析当前局面，把 info 流写入分析行。
+        /// 单次搜索结束（WASM 引擎到达深度上限，或 C# Worker 引擎的单片时长到期）后，
+        /// 只要分析仍开启且局面未变就立刻重发，形成连续的实时分析。
+        /// </summary>
         private async Task StartAnalysisAsync()
         {
             if (!AnalysisOn || _engine == null || !EngineReady || Thinking || Game.Status().Over) return;
             StopAnalysis();
+            IEngineSession engine = _engine;
             CancellationTokenSource cts = new CancellationTokenSource();
+            CancellationToken token = cts.Token;
             _analysisCts = cts;
             Game currentGame = Game;
 
             try
             {
-                SearchHandle handle = await _engine.AnalyzeAsync(new GoParams
+                while (!token.IsCancellationRequested && AnalysisOn && !Thinking
+                    && !Game.Status().Over && ReferenceEquals(Game, currentGame) && ReferenceEquals(_engine, engine))
                 {
-                    Fen = currentGame.Fen,
-                    Depth = 22,
-                    MultiPV = 3,
-                    CancellationToken = cts.Token,
-                });
-                await foreach (AnalysisInfo info in handle.Updates.ReadAllAsync(cts.Token))
-                {
-                    if (cts.IsCancellationRequested || Game != currentGame) break;
-                    SetAnalysisInfo(info, info.Multipv ?? 1);
+                    SearchHandle handle = await engine.AnalyzeAsync(new GoParams
+                    {
+                        Fen = currentGame.Fen,
+                        Depth = 22,
+                        MultiPV = 3,
+                        CancellationToken = token,
+                    });
+                    await foreach (AnalysisInfo info in handle.Updates.ReadAllAsync(token))
+                    {
+                        if (token.IsCancellationRequested || !ReferenceEquals(Game, currentGame)) break;
+                        SetAnalysisInfo(info, info.Multipv ?? 1);
+                    }
+                    if (token.IsCancellationRequested || !AnalysisOn || Thinking
+                        || !ReferenceEquals(Game, currentGame) || Game.Status().Over || !ReferenceEquals(_engine, engine))
+                        break;
+                    await handle.Result;
                 }
             }
             catch (OperationCanceledException)
             {
             }
-            catch (PikafishError err) when (err.Code == EngineErrorCode.SearchAborted)
+            catch (ObjectDisposedException)
+            {
+            }
+            catch (PikafishError err) when (err.Code == EngineErrorCode.SearchAborted || err.Code == EngineErrorCode.Disposed)
             {
             }
             catch (Exception ex)
@@ -679,13 +695,16 @@ namespace KFramework.Pikafish.WebClient
             _engine?.Stop();
         }
 
-        /// <summary>取消并释放 CancellationTokenSource，同时把引用置空（忽略取消回调中的异常）。</summary>
+        /// <summary>取消并释放 CancellationTokenSource，同时把引用置空（忽略取消/释放回调中的异常）。</summary>
         private static void Cancel(ref CancellationTokenSource? cts)
         {
-            if (cts == null) return;
-            try { cts.Cancel(); } catch { }
-            cts.Dispose();
+            // 先取局部副本并置空字段：Cancel 会同步触发等待方/续体的 finally，
+            // 它们可能回写字段（如 _analysisCts = null），不能让 ref 参数指向的对象被改掉。
+            CancellationTokenSource? source = cts;
             cts = null;
+            if (source == null) return;
+            try { source.Cancel(); } catch { }
+            try { source.Dispose(); } catch { }
         }
 
         /// <summary>把引擎 PV 着法序列转换为中文记谱（最多 10 步，遇到非法着法提前截断）。</summary>

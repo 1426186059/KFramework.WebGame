@@ -1,34 +1,38 @@
+using KFramework.MonoGame;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Channels;
 using System.Threading.Tasks;
-using EngineBestmoveInfo = KFramework.Pikafish.Engine.Search.BestmoveInfo;
-using EngineCallbacks = KFramework.Pikafish.Engine.Search.SearchCallbacks;
-using EngineCore = KFramework.Pikafish.Engine.Core;
-using EngineInfoFull = KFramework.Pikafish.Engine.Search.InfoFull;
-using EngineInfoIteration = KFramework.Pikafish.Engine.Search.InfoIteration;
-using EngineInfoShort = KFramework.Pikafish.Engine.Search.InfoShort;
-using EngineLimits = KFramework.Pikafish.Engine.Search.SearchLimits;
-using EngineMove = KFramework.Pikafish.Engine.Core.Move;
-using EngineScoreUtil = KFramework.Pikafish.Engine.Search.ScoreUtil;
-using EngineSession = KFramework.Pikafish.Engine.Search.PikafishEngine;
-using EngineUciFormatter = KFramework.Pikafish.Engine.Search.UciFormatter;
 
 namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
-    /// C# NNUE 引擎会话：把 KFramework.Pikafish.Engine 的纯 C# 移植引擎适配成与
-    /// WASM 引擎一致的 <see cref="IEngineSession"/> 接口（相同的 <see cref="SearchHandle"/> 语义）。
-    /// 流程：JS 带进度拉取 NNUE → SHA-256 校验 → 解压并加载权重 → 后台线程搜索；
-    /// 搜索线程只把回调放入队列，所有引擎状态变更与结果派发都由主线程 <see cref="Pump"/> 完成。
+    /// C# NNUE 引擎会话：通过 <see cref="JSBind_Worker"/> 把搜索交给运行在独立 Web Worker 中的
+    /// .NET WASM 运行时（Worker 复用本应用的 _framework 与本地程序集，经 CSharpEngineWorkerHost
+    /// 直接调用 KFramework.Pikafish.Engine），
+    /// 主线程只负责装载进度、搜索编排与结果派发，不再被 NNUE 推理/搜索阻塞。
+    /// 流程：Worker 下载 NNUE → Worker 内 SHA-256 校验并解压加载 → AnalyzeAsync 发送 Go →
+    /// Worker 推送 info 事件（经 JSBind_Worker.Message）→ Pump 排空到更新流与结果任务。
+    ///
+    /// 单线程 Worker 的约束：一次 Go 在 Worker 里同步执行，无法从外部打断；
+    /// 因此单次搜索限时切块（走子/提示截到 <see cref="MoveSearchSliceMs"/>，后台分析切成
+    /// <see cref="AnalysisSearchSliceMs"/> 由上层循环重发），保证悔棋/新局等操作最多等一个切片。
     /// </summary>
     public sealed class CSharpEngineSession : IEngineSession
     {
-        /// <summary>一次搜索的运行时状态（跨搜索线程与主线程共享，队列加锁保护）。</summary>
+        /// <summary>C# Worker 入口脚本（相对 jsengine/ 解析到页面 wwwroot/custom_js/）。</summary>
+        private const string WorkerScriptUrl = "../custom_js/csharp-engine.worker.js";
+
+        // 单次 Go 的时长切块：Worker 内的搜索是同步阻塞调用，不能外部中止；
+        // 限时后 Go 自然返回，UI 操作（悔棋/新局/切换请求）最多等待一个切片。
+        private const int MoveSearchSliceMs = 1500;
+        private const int AnalysisSearchSliceMs = 500;
+
+        /// <summary>一次搜索的运行时状态（主线程编排；所有字段访问走 <see cref="Gate"/>）。</summary>
         private sealed class SearchRun
         {
             /// <summary>info 更新流：主线程写入，允许同步续体以保证消费方仍在主线程执行。</summary>
@@ -36,50 +40,66 @@ namespace KFramework.Pikafish.WebClient
                 new UnboundedChannelOptions { SingleReader = true, AllowSynchronousContinuations = true });
             /// <summary>搜索结束后按时间顺序汇总的 info 列表。</summary>
             public readonly List<AnalysisInfo> Infos = new List<AnalysisInfo>();
-            /// <summary>搜索线程写入、主线程读取的待派发 info 队列。</summary>
+            /// <summary>Worker 推送、主线程泵送时读取的待派发 info 队列。</summary>
             public readonly Queue<AnalysisInfo> PendingInfos = new Queue<AnalysisInfo>();
-            /// <summary>跨线程共享状态的同步对象。</summary>
+            /// <summary>跨回调共享状态的同步对象。</summary>
             public readonly object Gate = new object();
             /// <summary>最终搜索结果任务。</summary>
             public readonly TaskCompletionSource<SearchResult> Result = new TaskCompletionSource<SearchResult>();
+            /// <summary>本次搜索的递增编号（与 Worker info 事件里的 runId 对应，用于丢弃旧请求的迟到消息）。</summary>
+            public long RunId;
             /// <summary>请求参数：起始局面 FEN。</summary>
             public string Fen = string.Empty;
             /// <summary>请求参数：起始局面后的着法序列（UCCI 字符串，可为 null）。</summary>
             public List<string>? Moves;
             /// <summary>请求参数：主变路数。</summary>
             public int MultiPv = 1;
-            /// <summary>请求参数：搜索限制。</summary>
-            public EngineLimits Limits = new EngineLimits();
+            /// <summary>请求参数：发给 Worker 的 Go JSON。</summary>
+            public string PayloadJson = string.Empty;
             /// <summary>最近一条 info。</summary>
             public AnalysisInfo? LastInfo;
-            /// <summary>bestmove 回调产出的原始结果。</summary>
-            public EngineBestmoveInfo Bestmove;
+            /// <summary>Worker 返回的最佳着法（客户端坐标）。</summary>
+            public Move? Bestmove;
+            /// <summary>Worker 返回的 ponder 着法（客户端坐标）。</summary>
+            public Move? Ponder;
+            /// <summary>Worker 汇报的搜索耗时（毫秒）。</summary>
+            public long WorkerElapsedMs;
             /// <summary>搜索过程抛出的异常（若有）。</summary>
             public Exception? Error;
-            /// <summary>搜索线程已结束（正常或异常）。</summary>
+            /// <summary>搜索已结束（正常或异常）。</summary>
             public bool Finished;
             /// <summary>搜索被主动取消（Stop / 取消令牌 / 被新请求取代）。</summary>
             public bool Aborted;
-            /// <summary>已请求停止（搜索线程可见，避免 StartSearching 重置 Stop 后漏停）。</summary>
-            public volatile bool CancelRequested;
+            /// <summary>已请求停止（在途 Go 返回后按中止收束）。</summary>
+            public bool CancelRequested;
             /// <summary>搜索开始时间戳（毫秒）。</summary>
             public long StartedAt;
             /// <summary>取消令牌注册句柄。</summary>
             public CancellationTokenRegistration Registration;
         }
 
+        /// <summary>发给 Worker Go 方法的搜索限制。</summary>
+        private sealed class WireLimits
+        {
+            public int Depth;
+            public int Movetime;
+            public long Nodes;
+            public bool Infinite;
+            public List<string>? SearchMoves;
+        }
+
         private readonly EngineOptions _options;
         private readonly string _netUrl;
-        private readonly EngineCallbacks _callbacks = new EngineCallbacks();
         /// <summary>尚未启动就被新请求取代、待主线程收束为“已中止”的请求。</summary>
         private readonly Queue<SearchRun> _superseded = new Queue<SearchRun>();
 
-        private EngineSession? _engine;
         private ReadyInfo? _readyInfo;
-        private bool _fetchStarted;
         private bool _initFailed;
         private bool _disposed;
-        /// <summary>正在后台搜索的请求；主线程读写，搜索线程只读。</summary>
+        private long _runSeq;
+        /// <summary>Worker 最新下载进度（事件回调写入，Pump 读取派发）。</summary>
+        private NetProgress? _latestProgress;
+        /// <summary>正在后台搜索的请求；主线程读写，事件回调只读。</summary>
         private volatile SearchRun? _activeRun;
         /// <summary>等待启动的最新请求（同一时间只允许一个活动搜索）。</summary>
         private SearchRun? _pendingRun;
@@ -98,7 +118,8 @@ namespace KFramework.Pikafish.WebClient
         }
 
         /// <summary>
-        /// 创建 C# 引擎会话并立即发起 NNUE 权重下载；加载进度与就绪状态由每帧 <see cref="Pump"/> 推进。
+        /// 创建 C# 引擎会话：订阅 Worker 事件并启动 Worker，随即在 Worker 内下载/加载 NNUE；
+        /// 加载进度与就绪状态由每帧 <see cref="Pump"/> 推进。
         /// </summary>
         public static CSharpEngineSession Create(EngineOptions options)
         {
@@ -107,145 +128,142 @@ namespace KFramework.Pikafish.WebClient
                 throw new PikafishError("Provide netUrl.", EngineErrorCode.NetSourceInvalid);
 
             CSharpEngineSession session = new CSharpEngineSession(options, netUrl);
-            session._callbacks.OnStart = session.HandleStart;
-            session._callbacks.OnUpdateNoMoves = session.HandleUpdateNoMoves;
-            session._callbacks.OnUpdateFull = session.HandleUpdateFull;
-            session._callbacks.OnIter = session.HandleIter;
-            session._callbacks.OnBestmove = session.HandleBestmove;
-
-            EngineBridge.BeginNetFetch(netUrl);
-            session._fetchStarted = true;
+            JSBind_Worker.Message += session.HandleWorkerMessage;
+            try
+            {
+                JSBind_Worker.Init(WorkerScriptUrl);
+            }
+            catch
+            {
+                JSBind_Worker.Message -= session.HandleWorkerMessage;
+                throw;
+            }
+            _ = session.StartFetchAsync();
             return session;
         }
 
         public void Pump()
         {
             if (_disposed) return;
-            if (_readyInfo == null)
-            {
-                if (!_initFailed) PumpFetch();
-                return;
-            }
+            DrainProgress();
+            if (_readyInfo == null) return;
             CompleteSuperseded();
             DrainSearch();
             StartPendingIfIdle();
         }
 
-        // ---- 加载阶段 ----
+        // ---- 加载阶段（Worker 内下载 + 加载权重） ----
 
-        /// <summary>轮询 JS 侧带进度下载状态；完成后校验哈希并加载 NNUE 权重。</summary>
-        private void PumpFetch()
+        private void DrainProgress()
         {
-            if (!_fetchStarted) return;
-            string json = EngineBridge.GetNetFetchProgressJson();
-            if (string.IsNullOrEmpty(json)) return;
+            NetProgress? progress = _latestProgress;
+            if (progress == null) return;
+            _latestProgress = null;
+            _options.OnNetProgress?.Invoke(progress);
+        }
 
-            long loaded = 0, total = 0;
-            bool done = false;
-            string error = string.Empty;
+        /// <summary>让 Worker 侧下载 NNUE 权重（带流式进度事件）。</summary>
+        private async Task StartFetchAsync()
+        {
             try
             {
-                using JsonDocument doc = JsonDocument.Parse(json);
-                JsonElement root = doc.RootElement;
-                if (root.TryGetProperty("loaded", out JsonElement loadedEl) && loadedEl.TryGetInt64(out long loadedValue))
-                    loaded = loadedValue;
-                if (root.TryGetProperty("total", out JsonElement totalEl) && totalEl.TryGetInt64(out long totalValue))
-                    total = totalValue;
-                if (root.TryGetProperty("done", out JsonElement doneEl))
-                    done = doneEl.ValueKind == JsonValueKind.True;
-                if (root.TryGetProperty("error", out JsonElement errorEl) && errorEl.ValueKind == JsonValueKind.String)
-                    error = errorEl.GetString() ?? string.Empty;
-            }
-            catch (JsonException)
-            {
-                return;
-            }
+                string payload = "{\"netUrl\":" + JsonString(_netUrl) + "}";
+                string result = await JSBind_Worker.CallAsync("fetchNet", payload, 0);
+                if (_disposed || _initFailed) return;
 
-            _options.OnNetProgress?.Invoke(new NetProgress { Loaded = loaded, Total = total, Cached = false });
-            if (!done) return;
-
-            _fetchStarted = false;
-            if (error.Length > 0)
-            {
-                FailInit("下载 NNUE 权重失败：" + error, EngineErrorCode.NetLoadFailed);
-                return;
-            }
-
-            byte[] bytes;
-            try
-            {
-                bytes = EngineBridge.TakeNetFetchBytes();
+                long loaded = 0, total = 0;
+                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(result) ? "{}" : result))
+                {
+                    JsonElement root = doc.RootElement;
+                    if (root.TryGetProperty("loaded", out JsonElement le) && le.TryGetInt64(out long lv)) loaded = lv;
+                    if (root.TryGetProperty("total", out JsonElement te) && te.TryGetInt64(out long tv)) total = tv;
+                }
+                if (total <= 0) total = loaded;
+                _latestProgress = new NetProgress { Loaded = loaded, Total = total, Cached = false };
+                _ = InitEngineAsync();
             }
             catch (Exception ex)
             {
-                FailInit("读取 NNUE 权重失败：" + ex.Message, EngineErrorCode.NetLoadFailed);
-                return;
-            }
-            if (bytes == null || bytes.Length == 0)
-            {
-                FailInit("NNUE 权重为空。", EngineErrorCode.NetLoadFailed);
-                return;
-            }
-
-            try
-            {
-                InitializeEngine(bytes);
-            }
-            catch (PikafishError err)
-            {
-                FailInit(err.Message, err.Code);
-            }
-            catch (Exception ex)
-            {
-                FailInit("初始化 C# 引擎失败：" + ex.Message, EngineErrorCode.EngineInitFailed);
+                if (_disposed) return;
+                FailInit("下载 NNUE 权重失败：" + ex.Message, EngineErrorCode.NetLoadFailed);
             }
         }
 
-        /// <summary>校验权重哈希、创建引擎并加载 NNUE（支持 zstd 压缩流与原始权重）。</summary>
-        private void InitializeEngine(byte[] bytes)
+        /// <summary>让 Worker 校验哈希、解压并加载 NNUE 权重，创建 C# 引擎。</summary>
+        private async Task InitEngineAsync()
         {
-            if (_options.VerifyNet && !string.IsNullOrEmpty(_options.NetSha256))
+            try
             {
-                string actual = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-                if (!string.Equals(actual, _options.NetSha256, StringComparison.OrdinalIgnoreCase))
-                    throw new PikafishError("NNUE 权重 SHA-256 校验失败。", EngineErrorCode.NetHashMismatch);
+                int hashMb = _options.HashMB.HasValue && _options.HashMB.Value > 0
+                    ? Math.Clamp(_options.HashMB.Value, 1, 512)
+                    : 32;
+                string payload = "{\"netUrl\":" + JsonString(_netUrl)
+                    + ",\"netSha256\":" + JsonString(_options.NetSha256 ?? string.Empty)
+                    + ",\"verifyNet\":" + (_options.VerifyNet ? "true" : "false")
+                    + ",\"hashMb\":" + hashMb.ToString(CultureInfo.InvariantCulture) + "}";
+                string result = await JSBind_Worker.CallAsync("Init", payload, 0);
+                if (_disposed || _initFailed) return;
+
+                bool ok;
+                string code = string.Empty;
+                string message = string.Empty;
+                long netBytes = 0;
+                int usedHash = hashMb;
+                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(result) ? "{}" : result))
+                {
+                    JsonElement root = doc.RootElement;
+                    ok = root.TryGetProperty("ok", out JsonElement okEl) && okEl.ValueKind == JsonValueKind.True;
+                    if (root.TryGetProperty("code", out JsonElement ce) && ce.ValueKind == JsonValueKind.String) code = ce.GetString() ?? string.Empty;
+                    if (root.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String) message = me.GetString() ?? string.Empty;
+                    if (root.TryGetProperty("netBytes", out JsonElement ne) && ne.TryGetInt64(out long nb)) netBytes = nb;
+                    if (root.TryGetProperty("hashMb", out JsonElement he) && he.TryGetInt32(out int hm)) usedHash = hm;
+                }
+                if (!ok)
+                {
+                    FailInit(message.Length > 0 ? message : "初始化 C# 引擎失败。", MapErrorCode(code, EngineErrorCode.EngineInitFailed));
+                    return;
+                }
+                _readyInfo = new ReadyInfo
+                {
+                    Build = BuildName.SingleNoSimd,
+                    Threads = 1,
+                    HashMB = usedHash,
+                    NetBytes = netBytes,
+                    NetCached = false,
+                };
             }
-
-            EngineSession engine = new EngineSession(null, ".", _callbacks);
-            int hashMb = _options.HashMB.HasValue && _options.HashMB.Value > 0
-                ? Math.Clamp(_options.HashMB.Value, 1, 512)
-                : 32;
-            engine.Options.SetOption("Hash", hashMb.ToString(CultureInfo.InvariantCulture));
-            engine.Options.SetOption("MultiPV", "1");
-            engine.Options.SetOption("UCI_ShowWDL", "true");
-            if (!engine.TryLoadNetwork(bytes, _netUrl))
-                throw new PikafishError("NNUE 权重格式或架构不受支持。", EngineErrorCode.NetLoadFailed);
-
-            _engine = engine;
-            _readyInfo = new ReadyInfo
+            catch (Exception ex)
             {
-                Build = BuildName.SingleNoSimd,
-                Threads = 1,
-                HashMB = hashMb,
-                NetBytes = bytes.Length,
-                NetCached = false,
-            };
+                if (_disposed) return;
+                FailInit("初始化 C# 引擎失败：" + ex.Message, EngineErrorCode.EngineInitFailed);
+            }
         }
 
         /// <summary>初始化失败：标记并通知上层（加载阶段一律视为不可用）。</summary>
         private void FailInit(string message, EngineErrorCode code)
         {
+            if (_initFailed) return;
             _initFailed = true;
-            _fetchStarted = false;
+            _latestProgress = null;
             Error?.Invoke(new PikafishError(message, code));
         }
+
+        private static EngineErrorCode MapErrorCode(string code, EngineErrorCode fallback) => code switch
+        {
+            "NetLoadFailed" => EngineErrorCode.NetLoadFailed,
+            "NetHashMismatch" => EngineErrorCode.NetHashMismatch,
+            "InvalidFen" => EngineErrorCode.InvalidFen,
+            "EngineCrashed" => EngineErrorCode.EngineCrashed,
+            "EngineInitFailed" => EngineErrorCode.EngineInitFailed,
+            _ => fallback,
+        };
 
         // ---- 搜索请求（全部在主线程调用） ----
 
         public Task<SearchHandle> AnalyzeAsync(GoParams parameters)
         {
             AssertAlive();
-            if (!IsInitialized || _engine == null)
+            if (!IsInitialized)
                 throw new PikafishError("Engine is not initialized.", EngineErrorCode.EngineInitFailed);
 
             Uci.ValidateFen(parameters.Fen);
@@ -265,7 +283,7 @@ namespace KFramework.Pikafish.WebClient
             if (parameters.CancellationToken.IsCancellationRequested)
                 throw new PikafishError("Search aborted before it started.", EngineErrorCode.SearchAborted);
 
-            // 新请求取代旧请求：中止活动搜索，尚未启动的旧请求延后由主线程收束为“已中止”。
+            // 新请求取代旧请求：标记中止活动搜索（在途 Go 返回后收束），尚未启动的旧请求延后收束为“已中止”。
             AbortActiveForNewRequest();
             if (_pendingRun != null)
             {
@@ -279,30 +297,44 @@ namespace KFramework.Pikafish.WebClient
                 _superseded.Enqueue(stale);
             }
 
+            long runId = ++_runSeq;
+            List<string>? moves = parameters.Moves != null && parameters.Moves.Count > 0 ? ToUcciStrings(parameters.Moves) : null;
+            int multiPv = Math.Clamp(parameters.MultiPV ?? 1, 1, 128);
+            WireLimits limits = BuildLimits(parameters);
+
             SearchRun run = new SearchRun
             {
+                RunId = runId,
                 StartedAt = Environment.TickCount64,
                 Fen = parameters.Fen,
-                Moves = parameters.Moves != null && parameters.Moves.Count > 0 ? ToUcciStrings(parameters.Moves) : null,
-                MultiPv = Math.Clamp(parameters.MultiPV ?? 1, 1, 128),
-                Limits = BuildLimits(parameters),
+                Moves = moves,
+                MultiPv = multiPv,
+                PayloadJson = BuildGoPayload(runId, parameters.Fen, moves, multiPv, limits),
             };
             if (parameters.CancellationToken.CanBeCanceled)
             {
-                run.Registration = parameters.CancellationToken.Register(() =>
+                try
                 {
-                    if (ReferenceEquals(_activeRun, run))
+                    run.Registration = parameters.CancellationToken.Register(() =>
                     {
-                        Stop();
-                        return;
-                    }
-                    lock (run.Gate)
-                    {
-                        if (run.Finished) return;
-                        run.CancelRequested = true;
-                        run.Aborted = true;
-                    }
-                });
+                        if (ReferenceEquals(_activeRun, run))
+                        {
+                            Stop();
+                            return;
+                        }
+                        lock (run.Gate)
+                        {
+                            if (run.Finished) return;
+                            run.CancelRequested = true;
+                            run.Aborted = true;
+                        }
+                    });
+                }
+                catch (ObjectDisposedException)
+                {
+                    // 令牌源已被释放（调用方取消即释放）：按已中止处理，不再启动搜索。
+                    throw new PikafishError("Search aborted before it started.", EngineErrorCode.SearchAborted);
+                }
             }
 
             _pendingRun = run;
@@ -316,6 +348,7 @@ namespace KFramework.Pikafish.WebClient
 
         public void Stop()
         {
+            // Worker 内的 Go 无法外部打断：只做中止标记，等这次 Go 切片返回后按 SearchAborted 收束。
             SearchRun? active = _activeRun;
             if (active != null)
             {
@@ -327,7 +360,6 @@ namespace KFramework.Pikafish.WebClient
                         active.Aborted = true;
                     }
                 }
-                try { _engine?.Stop(); } catch { }
             }
             SearchRun? pending = _pendingRun;
             if (pending != null)
@@ -344,7 +376,9 @@ namespace KFramework.Pikafish.WebClient
         {
             if (_disposed) return;
             _disposed = true;
+            JSBind_Worker.Message -= HandleWorkerMessage;
 
+            PikafishError disposedError = new PikafishError("Engine disposed.", EngineErrorCode.Disposed);
             SearchRun? active = _activeRun;
             if (active != null)
             {
@@ -353,12 +387,10 @@ namespace KFramework.Pikafish.WebClient
                     active.CancelRequested = true;
                     active.Aborted = true;
                 }
-                try { _engine?.Stop(); } catch { }
-                FinishRun(active, new PikafishError("Engine disposed.", EngineErrorCode.Disposed));
+                FinishRun(active, disposedError);
             }
             _activeRun = null;
 
-            PikafishError disposedError = new PikafishError("Engine disposed.", EngineErrorCode.Disposed);
             while (_superseded.Count > 0)
                 FinishRun(_superseded.Dequeue(), disposedError);
             if (_pendingRun != null)
@@ -366,7 +398,8 @@ namespace KFramework.Pikafish.WebClient
                 FinishRun(_pendingRun, disposedError);
                 _pendingRun = null;
             }
-            _engine = null;
+            // 终止 Worker（连同其中装载的 .NET 运行时与 NNUE 权重一并释放）。
+            try { JSBind_Worker.Terminate(); } catch { }
         }
 
         private void AssertAlive()
@@ -374,7 +407,7 @@ namespace KFramework.Pikafish.WebClient
             if (_disposed) throw new PikafishError("Engine has been disposed.", EngineErrorCode.Disposed);
         }
 
-        /// <summary>中止正在搜索的请求（不等待其结束，由后续 Pump 收束）。</summary>
+        /// <summary>标记中止正在搜索的请求（不等待其结束，由后续 Pump 收束）。</summary>
         private void AbortActiveForNewRequest()
         {
             SearchRun? active = _activeRun;
@@ -387,7 +420,6 @@ namespace KFramework.Pikafish.WebClient
                     active.Aborted = true;
                 }
             }
-            try { _engine?.Stop(); } catch { }
         }
 
         private static List<string> ToUcciStrings(List<Move> moves)
@@ -397,30 +429,190 @@ namespace KFramework.Pikafish.WebClient
             return result;
         }
 
-        // 浏览器端 WASM 为单线程运行时，C# 引擎搜索会占用主线程；给单次搜索设置时长上限，
-        // 避免一次长时间搜索把游戏循环冻住（后台分析切得更短，走子/提示稍长）。
-        private const int MoveSearchSliceMs = 400;
-        private const int AnalysisSearchSliceMs = 150;
-
-        private static EngineLimits BuildLimits(GoParams parameters)
+        /// <summary>
+        /// 把 GoParams 换算成发给 Worker 的限制：显式 Movetime 原样保留（再限一个切片上限），
+        /// 后台分析（MultiPV &gt; 1）与 infinite 无显式时长时切一块，保证单次 Go 有界。
+        /// </summary>
+        private static WireLimits BuildLimits(GoParams parameters)
         {
-            EngineLimits limits = new EngineLimits();
+            WireLimits limits = new WireLimits();
             if (parameters.Depth.HasValue) limits.Depth = Math.Max(1, parameters.Depth.Value);
-            if (parameters.Nodes.HasValue) limits.Nodes = (ulong)Math.Max(0, parameters.Nodes.Value);
+            if (parameters.Nodes.HasValue) limits.Nodes = Math.Max(0, parameters.Nodes.Value);
             limits.Infinite = parameters.Infinite;
 
             bool analysis = parameters.MultiPV.GetValueOrDefault(1) > 1;
-            int sliceMs = analysis ? AnalysisSearchSliceMs : MoveSearchSliceMs;
             if (parameters.Movetime.HasValue)
-                limits.MoveTime = Math.Max(1, Math.Min(parameters.Movetime.Value, sliceMs));
+                limits.Movetime = Math.Max(1, Math.Min(parameters.Movetime.Value, MoveSearchSliceMs));
             else if (analysis || parameters.Infinite)
-                limits.MoveTime = sliceMs;
+                limits.Movetime = AnalysisSearchSliceMs;
 
             if (parameters.SearchMoves != null)
             {
-                foreach (Move move in parameters.SearchMoves) limits.SearchMoves.Add(ToEngineMove(move));
+                limits.SearchMoves = new List<string>(parameters.SearchMoves.Count);
+                foreach (Move move in parameters.SearchMoves) limits.SearchMoves.Add(RulesTypes.MoveToUcci(move));
             }
             return limits;
+        }
+
+        private static string BuildGoPayload(long runId, string fen, List<string>? moves, int multiPv, WireLimits limits)
+        {
+            StringBuilder sb = new StringBuilder(256);
+            sb.Append("{\"runId\":").Append(runId.ToString(CultureInfo.InvariantCulture));
+            sb.Append(",\"fen\":").Append(JsonString(fen));
+            sb.Append(",\"moves\":");
+            AppendStringList(sb, moves);
+            sb.Append(",\"depth\":").Append(limits.Depth.ToString(CultureInfo.InvariantCulture));
+            sb.Append(",\"movetime\":").Append(limits.Movetime.ToString(CultureInfo.InvariantCulture));
+            sb.Append(",\"nodes\":").Append(limits.Nodes.ToString(CultureInfo.InvariantCulture));
+            sb.Append(",\"infinite\":").Append(limits.Infinite ? "true" : "false");
+            sb.Append(",\"multipv\":").Append(multiPv.ToString(CultureInfo.InvariantCulture));
+            sb.Append(",\"searchMoves\":");
+            AppendStringList(sb, limits.SearchMoves);
+            sb.Append('}');
+            return sb.ToString();
+        }
+
+        private static void AppendStringList(StringBuilder sb, List<string>? list)
+        {
+            if (list == null)
+            {
+                sb.Append("null");
+                return;
+            }
+            sb.Append('[');
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append(JsonString(list[i]));
+            }
+            sb.Append(']');
+        }
+
+        private static string JsonString(string value)
+        {
+            // JsonEncodedText.Encode 只做转义、不反射，WASM/裁剪下可用。
+            return "\"" + JsonEncodedText.Encode(value).ToString() + "\"";
+        }
+
+        // ---- Worker 事件（JS 回调进入；只入队/记录，不驱动搜索流程） ----
+
+        private void HandleWorkerMessage(string name, string payload)
+        {
+            if (_disposed) return;
+            if (name == "netProgress")
+            {
+                HandleNetProgress(payload);
+                return;
+            }
+            if (name == "info")
+            {
+                HandleInfo(payload);
+            }
+        }
+
+        private void HandleNetProgress(string payload)
+        {
+            try
+            {
+                using JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload);
+                JsonElement root = doc.RootElement;
+                long loaded = root.TryGetProperty("loaded", out JsonElement le) && le.TryGetInt64(out long lv) ? lv : 0;
+                long total = root.TryGetProperty("total", out JsonElement te) && te.TryGetInt64(out long tv) ? tv : 0;
+                _latestProgress = new NetProgress { Loaded = loaded, Total = total, Cached = false };
+            }
+            catch (JsonException)
+            {
+            }
+        }
+
+        private void HandleInfo(string payload)
+        {
+            try
+            {
+                long runId;
+                AnalysisInfo info;
+                using (JsonDocument doc = JsonDocument.Parse(payload))
+                {
+                    JsonElement root = doc.RootElement;
+                    runId = root.TryGetProperty("runId", out JsonElement re) && re.TryGetInt64(out long rv) ? rv : -1;
+                    info = ParseAnalysisInfo(root);
+                }
+                SearchRun? run = _activeRun;
+                if (run == null || run.RunId != runId) return;
+                EnqueueInfo(run, info);
+            }
+            catch (JsonException)
+            {
+            }
+        }
+
+        private static AnalysisInfo ParseAnalysisInfo(JsonElement root)
+        {
+            AnalysisInfo info = new AnalysisInfo();
+            if (root.TryGetProperty("depth", out JsonElement el) && el.TryGetInt32(out int depth)) info.Depth = depth;
+            if (root.TryGetProperty("seldepth", out el) && el.TryGetInt32(out int seldepth)) info.Seldepth = seldepth;
+            if (root.TryGetProperty("multipv", out el) && el.TryGetInt32(out int multipv)) info.Multipv = multipv;
+            if (root.TryGetProperty("scoreType", out el) && el.TryGetInt32(out int scoreType)
+                && root.TryGetProperty("scoreValue", out JsonElement valueEl) && valueEl.TryGetInt32(out int scoreValue))
+            {
+                ScoreInfo score = new ScoreInfo
+                {
+                    Type = scoreType == (int)ScoreType.Mate ? ScoreType.Mate : ScoreType.Cp,
+                    Value = scoreValue,
+                };
+                if (root.TryGetProperty("bound", out el) && el.TryGetInt32(out int bound))
+                {
+                    score.Bound = bound == (int)ScoreBound.Lower ? ScoreBound.Lower
+                        : bound == (int)ScoreBound.Upper ? ScoreBound.Upper
+                        : (ScoreBound?)null;
+                }
+                info.Score = score;
+            }
+            if (root.TryGetProperty("nodes", out el) && el.TryGetInt32(out int nodes)) info.Nodes = nodes;
+            if (root.TryGetProperty("nps", out el) && el.TryGetInt32(out int nps)) info.Nps = nps;
+            if (root.TryGetProperty("hashfull", out el) && el.TryGetInt32(out int hashfull)) info.Hashfull = hashfull;
+            if (root.TryGetProperty("tbhits", out el) && el.TryGetInt32(out int tbhits)) info.Tbhits = tbhits;
+            if (root.TryGetProperty("time", out el) && el.TryGetInt32(out int time)) info.Time = time;
+            if (root.TryGetProperty("wdl", out el) && el.ValueKind == JsonValueKind.String)
+            {
+                string wdl = el.GetString() ?? string.Empty;
+                if (!string.IsNullOrWhiteSpace(wdl)) info.Wdl = ParseWdl(wdl);
+            }
+            if (root.TryGetProperty("pv", out el) && el.ValueKind == JsonValueKind.String)
+                info.Pv = ParsePv(el.GetString() ?? string.Empty);
+            if (root.TryGetProperty("currmove", out el) && el.ValueKind == JsonValueKind.String)
+                info.Currmove = RulesTypes.ParseUcci(el.GetString() ?? string.Empty);
+            if (root.TryGetProperty("currmovenumber", out el) && el.TryGetInt32(out int currmovenumber))
+                info.Currmovenumber = currmovenumber;
+            info.Raw = root.TryGetProperty("raw", out el) && el.ValueKind == JsonValueKind.String
+                ? el.GetString() ?? string.Empty
+                : string.Empty;
+            return info;
+        }
+
+        private static List<Move> ParsePv(string pv)
+        {
+            List<Move> moves = new List<Move>();
+            if (string.IsNullOrWhiteSpace(pv)) return moves;
+            foreach (string token in pv.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
+                Move? move = RulesTypes.ParseUcci(token);
+                if (move.HasValue) moves.Add(move.Value);
+            }
+            return moves;
+        }
+
+        private static int[]? ParseWdl(string wdl)
+        {
+            string[] parts = wdl.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 3) return null;
+            int[] values = new int[3];
+            for (int i = 0; i < 3; i++)
+            {
+                if (!int.TryParse(parts[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out values[i]))
+                    return null;
+            }
+            return values;
         }
 
         // ---- 主线程推进 ----
@@ -436,7 +628,7 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        /// <summary>草稿阶段读取并派发活动搜索的 info；结束时收束结果。</summary>
+        /// <summary>读取并派发活动搜索的 info；结束时收束结果。</summary>
         private void DrainSearch()
         {
             SearchRun? run = _activeRun;
@@ -445,7 +637,8 @@ namespace KFramework.Pikafish.WebClient
             bool finished = false;
             Exception? error = null;
             bool aborted = false;
-            EngineBestmoveInfo bestmove = default;
+            Move? bestmove = null;
+            long elapsedMs = 0;
             while (true)
             {
                 AnalysisInfo? info = null;
@@ -461,6 +654,7 @@ namespace KFramework.Pikafish.WebClient
                         error = run.Error;
                         aborted = run.Aborted || run.CancelRequested;
                         bestmove = run.Bestmove;
+                        elapsedMs = run.WorkerElapsedMs;
                     }
                 }
                 if (info != null)
@@ -477,7 +671,8 @@ namespace KFramework.Pikafish.WebClient
 
             if (error != null)
             {
-                PikafishError searchError = new PikafishError("C# 引擎搜索失败：" + error.Message, EngineErrorCode.EngineCrashed);
+                PikafishError searchError = error as PikafishError
+                    ?? new PikafishError("C# 引擎搜索失败：" + error.Message, EngineErrorCode.EngineCrashed);
                 FinishRun(run, searchError);
                 Error?.Invoke(searchError);
                 return;
@@ -488,17 +683,14 @@ namespace KFramework.Pikafish.WebClient
                 return;
             }
 
-            Move? best = bestmove.Bestmove.IsOk() ? ToClientMove(bestmove.Bestmove) : null;
-            Move? ponder = bestmove.Ponder.HasValue && bestmove.Ponder.Value.IsOk()
-                ? ToClientMove(bestmove.Ponder.Value)
-                : null;
+            // Worker 已产出客户端坐标的 bestmove / ponder（UCCI 文本 → RulesTypes.ParseUcci）。
             SearchResult result = new SearchResult
             {
-                Bestmove = best,
-                Ponder = ponder,
+                Bestmove = bestmove,
+                Ponder = run.Ponder,
                 Info = run.Infos,
                 LastInfo = run.LastInfo,
-                ElapsedMs = Math.Max(0, Environment.TickCount64 - run.StartedAt),
+                ElapsedMs = elapsedMs > 0 ? elapsedMs : Math.Max(0, Environment.TickCount64 - run.StartedAt),
             };
             FinishRun(run, null, result);
         }
@@ -527,65 +719,79 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        /// <summary>在主线程配置局面与选项，然后把同步搜索交给后台线程执行。</summary>
+        /// <summary>把搜索发给 Worker（Go 同步阻塞 Worker 线程，结果经任务返回后由 Pump 收束）。</summary>
         private void StartRun(SearchRun run)
         {
-            EngineSession? engine = _engine;
-            if (engine == null)
-            {
-                FinishRun(run, new PikafishError("Engine is not initialized.", EngineErrorCode.EngineInitFailed));
-                return;
-            }
+            _activeRun = run;
+            _ = SendGoAsync(run);
+        }
 
+        private async Task SendGoAsync(SearchRun run)
+        {
             try
             {
-                engine.Options.SetOption("MultiPV", run.MultiPv.ToString(CultureInfo.InvariantCulture));
-                string? positionError = engine.SetPosition(run.Fen, run.Moves);
-                if (positionError != null)
+                string result = await JSBind_Worker.CallAsync("Go", run.PayloadJson, 0);
+                if (_disposed) return;
+                ParseGoResult(result, out bool ok, out Move? bestmove, out Move? ponder, out long elapsedMs,
+                    out string code, out string message);
+                lock (run.Gate)
                 {
-                    FinishRun(run, new PikafishError("Invalid position: " + positionError, EngineErrorCode.InvalidFen));
-                    return;
+                    if (run.Finished) return;
+                    if (!ok)
+                    {
+                        run.Error = new PikafishError(message.Length > 0 ? message : "搜索失败。",
+                            MapErrorCode(code, EngineErrorCode.EngineCrashed));
+                    }
+                    else
+                    {
+                        run.Bestmove = bestmove;
+                        run.Ponder = ponder;
+                        run.WorkerElapsedMs = elapsedMs;
+                    }
+                    run.Finished = true;
                 }
             }
             catch (Exception ex)
             {
-                FinishRun(run, new PikafishError("Position setup failed: " + ex.Message, EngineErrorCode.InvalidFen));
-                return;
+                if (_disposed) return;
+                lock (run.Gate)
+                {
+                    if (!run.Finished)
+                    {
+                        run.Error = ex;
+                        run.Finished = true;
+                    }
+                }
             }
+        }
 
-            _activeRun = run;
-            EngineLimits limits = run.Limits;
-            _ = Task.Run(() =>
+        private static void ParseGoResult(string result, out bool ok, out Move? bestmove, out Move? ponder,
+            out long elapsedMs, out string code, out string message)
+        {
+            ok = false;
+            bestmove = null;
+            ponder = null;
+            elapsedMs = 0;
+            code = string.Empty;
+            message = string.Empty;
+            try
             {
-                try
-                {
-                    bool canceled;
-                    lock (run.Gate)
-                    {
-                        canceled = run.CancelRequested || run.Finished;
-                    }
-                    if (canceled)
-                    {
-                        lock (run.Gate)
-                        {
-                            if (!run.Finished) run.Finished = true;
-                        }
-                        return;
-                    }
-                    engine.Go(limits);
-                }
-                catch (Exception ex)
-                {
-                    lock (run.Gate)
-                    {
-                        if (!run.Finished)
-                        {
-                            run.Error = ex;
-                            run.Finished = true;
-                        }
-                    }
-                }
-            });
+                using JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(result) ? "{}" : result);
+                JsonElement root = doc.RootElement;
+                ok = root.TryGetProperty("ok", out JsonElement okEl) && okEl.ValueKind == JsonValueKind.True;
+                if (root.TryGetProperty("code", out JsonElement ce) && ce.ValueKind == JsonValueKind.String) code = ce.GetString() ?? string.Empty;
+                if (root.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String) message = me.GetString() ?? string.Empty;
+                if (root.TryGetProperty("elapsedMs", out JsonElement ee) && ee.TryGetInt64(out long ev)) elapsedMs = ev;
+                if (root.TryGetProperty("bestmove", out JsonElement be) && be.ValueKind == JsonValueKind.String)
+                    bestmove = RulesTypes.ParseUcci(be.GetString() ?? string.Empty);
+                if (root.TryGetProperty("ponder", out JsonElement pe) && pe.ValueKind == JsonValueKind.String)
+                    ponder = RulesTypes.ParseUcci(pe.GetString() ?? string.Empty);
+            }
+            catch (JsonException ex)
+            {
+                ok = false;
+                message = "解析 Worker 结果失败：" + ex.Message;
+            }
         }
 
         /// <summary>在主线程收束一次搜索：清空活动引用、完成更新流与结果任务。</summary>
@@ -607,141 +813,14 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        // ---- 引擎回调（在搜索线程触发，只做入队/标记） ----
-
-        private void HandleStart()
+        /// <summary>Worker 推送单条 info 时入队（若该请求已中止/结束则丢弃）。</summary>
+        private void EnqueueInfo(SearchRun run, AnalysisInfo info)
         {
-            SearchRun? run = _activeRun;
-            if (run != null && run.CancelRequested)
-            {
-                try { _engine?.Stop(); } catch { }
-            }
-        }
-
-        private void HandleUpdateFull(EngineInfoFull info)
-        {
-            EnqueueInfo(ConvertInfo(info));
-        }
-
-        private void HandleUpdateNoMoves(EngineInfoShort info)
-        {
-            EnqueueInfo(new AnalysisInfo
-            {
-                Depth = info.Depth,
-                Score = new ScoreInfo
-                {
-                    Type = info.Score.IsMate ? ScoreType.Mate : ScoreType.Cp,
-                    Value = info.Score.Value,
-                },
-                Raw = $"info depth {info.Depth} score {EngineScoreUtil.FormatScore(info.Score)}",
-            });
-        }
-
-        private void HandleIter(EngineInfoIteration iter)
-        {
-            EnqueueInfo(new AnalysisInfo
-            {
-                Depth = iter.Depth,
-                Currmove = iter.Currmove.IsOk() ? ToClientMove(iter.Currmove) : null,
-                Currmovenumber = iter.CurrmoveNumber,
-                Raw = EngineUciFormatter.FormatIter(iter),
-            });
-        }
-
-        private void HandleBestmove(EngineBestmoveInfo bestmove)
-        {
-            SearchRun? run = _activeRun;
-            if (run == null) return;
             lock (run.Gate)
             {
-                if (run.Finished) return;
-                run.Bestmove = bestmove;
-                run.Finished = true;
-            }
-        }
-
-        private void EnqueueInfo(AnalysisInfo info)
-        {
-            SearchRun? run = _activeRun;
-            if (run == null) return;
-            lock (run.Gate)
-            {
-                if (run.Finished) return;
+                if (run.Finished || run.Aborted || run.CancelRequested) return;
                 run.PendingInfos.Enqueue(info);
             }
-        }
-
-        // ---- 数据转换 ----
-
-        private static AnalysisInfo ConvertInfo(EngineInfoFull info)
-        {
-            AnalysisInfo result = new AnalysisInfo
-            {
-                Depth = info.Depth,
-                Seldepth = info.SelDepth,
-                Multipv = info.MultiPv,
-                Score = new ScoreInfo
-                {
-                    Type = info.Score.IsMate ? ScoreType.Mate : ScoreType.Cp,
-                    Value = info.Score.Value,
-                    Bound = info.Bound == "lowerbound" ? ScoreBound.Lower
-                        : info.Bound == "upperbound" ? ScoreBound.Upper
-                        : (ScoreBound?)null,
-                },
-                Nodes = (int)Math.Min(int.MaxValue, info.Nodes),
-                Nps = (int)Math.Min(int.MaxValue, info.Nps),
-                Hashfull = info.HashFull,
-                Tbhits = (int)Math.Min(int.MaxValue, info.TbHits),
-                Time = (int)Math.Min(int.MaxValue, info.TimeMs),
-                Pv = ParsePv(info.Pv),
-                Raw = EngineUciFormatter.FormatInfo(info),
-            };
-            if (!string.IsNullOrWhiteSpace(info.Wdl))
-            {
-                result.Wdl = ParseWdl(info.Wdl);
-            }
-            return result;
-        }
-
-        private static List<Move> ParsePv(string pv)
-        {
-            List<Move> moves = new List<Move>();
-            if (string.IsNullOrWhiteSpace(pv)) return moves;
-            foreach (string token in pv.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            {
-                Move? move = RulesTypes.ParseUcci(token);
-                if (move.HasValue) moves.Add(move.Value);
-            }
-            return moves;
-        }
-
-        private static int[]? ParseWdl(string wdl)
-        {
-            string[] parts = wdl.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length != 3) return null;
-            int[] values = new int[3];
-            for (int i = 0; i < 3; i++)
-            {
-                if (!int.TryParse(parts[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out values[i]))
-                    return null;
-            }
-            return values;
-        }
-
-        private static Move ToClientMove(EngineMove move)
-        {
-            EngineCore.Square from = move.FromSquare();
-            EngineCore.Square to = move.ToSquare();
-            return new Move(
-                new Square((int)EngineCore.SquareOps.FileOf(from), (int)EngineCore.SquareOps.RankOf(from)),
-                new Square((int)EngineCore.SquareOps.FileOf(to), (int)EngineCore.SquareOps.RankOf(to)));
-        }
-
-        private static EngineMove ToEngineMove(Move move)
-        {
-            EngineCore.Square from = (EngineCore.Square)(move.From.Rank * 9 + move.From.File);
-            EngineCore.Square to = (EngineCore.Square)(move.To.Rank * 9 + move.To.File);
-            return new EngineMove(from, to);
         }
     }
 }

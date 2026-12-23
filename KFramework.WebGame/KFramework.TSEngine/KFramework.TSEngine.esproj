@@ -11,7 +11,4 @@
     <BuildCommand Condition="'$(Configuration)' == 'Release'">npm run build:release</BuildCommand>
     <BuildCommand Condition="'$(BuildCommand)' == ''">npm run build</BuildCommand>
   </PropertyGroup>
-  <ItemGroup>
-    <Folder Include="dist\" />
-  </ItemGroup>
 </Project>
