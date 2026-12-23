@@ -1,4 +1,5 @@
-﻿using System;
+﻿using KFramework.MonoGame;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
@@ -155,11 +156,11 @@ namespace KFramework.Pikafish.WebClient
             Uci.ValidateFen(parameters.Fen);
             if (parameters.Moves != null)
             {
-                foreach (string move in parameters.Moves) Uci.ValidateMove(move);
+                foreach (Move move in parameters.Moves) Uci.ValidateMove(move);
             }
             if (parameters.SearchMoves != null)
             {
-                foreach (string move in parameters.SearchMoves) Uci.ValidateMove(move);
+                foreach (Move move in parameters.SearchMoves) Uci.ValidateMove(move);
             }
             if (!parameters.Depth.HasValue && !parameters.Movetime.HasValue
                 && !parameters.Nodes.HasValue && !parameters.Infinite)
@@ -232,10 +233,15 @@ namespace KFramework.Pikafish.WebClient
             string batch = EngineBridge.TakeMessagesJson();
             if (!string.IsNullOrEmpty(batch))
             {
-                using JsonDocument doc = JsonDocument.Parse(batch);
-                foreach (JsonElement message in doc.RootElement.EnumerateArray())
+                // 源头直接反序列化为 DTO：走框架 JsonTool + 源生成的 EngineJsonContext（AOT，无反射）。
+                List<EngineWorkerMessage>? messages =
+                    JsonTool.FromJson(batch, EngineJsonContext.Default.EngineWorkerMessageList);
+                if (messages != null)
                 {
-                    HandleMessage(message);
+                    foreach (EngineWorkerMessage message in messages)
+                    {
+                        HandleMessage(message);
+                    }
                 }
             }
 
@@ -247,50 +253,48 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        private void HandleMessage(JsonElement message)
+        private void HandleMessage(EngineWorkerMessage message)
         {
-            if (!message.TryGetProperty("type", out JsonElement typeEl)) return;
-            string type = typeEl.GetString() ?? string.Empty;
-            switch (type)
+            switch (message.Type)
             {
-                case "net-progress":
+                case EngineMessageType.NetProgress:
                 {
                     NetProgress progress = new NetProgress
                     {
-                        Loaded = GetLong(message, "loaded"),
-                        Total = GetLong(message, "total"),
-                        Cached = message.TryGetProperty("cached", out JsonElement cachedEl) && cachedEl.ValueKind == JsonValueKind.True,
+                        Loaded = message.Loaded,
+                        Total = message.Total,
+                        Cached = message.Cached,
                     };
                     _options.OnNetProgress?.Invoke(progress);
                     NetProgress?.Invoke(progress);
                     break;
                 }
-                case "ready":
+                case EngineMessageType.Ready:
                 {
                     ReadyInfo info = new ReadyInfo
                     {
                         Build = _build,
                         Threads = 1,
                         HashMB = 0,
-                        NetBytes = GetLong(message, "netBytes"),
-                        NetCached = GetBool(message, "netCached"),
+                        NetBytes = message.NetBytes,
+                        NetCached = message.NetCached,
                     };
                     _initTcs.TrySetResult(info);
                     break;
                 }
-                case "stderr":
+                case EngineMessageType.Stderr:
                 {
-                    string text = GetString(message, "line") ?? string.Empty;
+                    string text = message.Line?.Raw ?? string.Empty;
                     if (_options.Debug) _debugLines.Add("< " + text);
                     Stderr?.Invoke(text);
                     break;
                 }
-                case "error":
+                case EngineMessageType.Error:
                 {
-                    string? code = GetString(message, "code");
+                    EngineErrorCode code = message.Code ?? EngineErrorCode.EngineCrashed;
                     PikafishError error = new PikafishError(
-                        $"[{code ?? "UNKNOWN"}] {GetString(message, "message") ?? "Engine error."}",
-                        MapErrorCode(code));
+                        $"[{code}] {message.Message ?? "Engine error."}",
+                        code);
                     if (_readyInfo == null)
                     {
                         _initTcs.TrySetException(error);
@@ -303,47 +307,45 @@ namespace KFramework.Pikafish.WebClient
                     }
                     break;
                 }
-                case "line":
+                case EngineMessageType.Line:
                 {
-                    HandleLine(GetString(message, "line") ?? string.Empty);
+                    if (message.Line != null) HandleLine(message.Line);
                     break;
                 }
             }
         }
 
-        private void HandleLine(string rawLine)
+        private void HandleLine(EngineLine parsedLine)
         {
-            string line = rawLine.Trim();
+            string line = parsedLine.Raw.Trim();
             if (line.Length == 0) return;
             if (_options.Debug) _debugLines.Add("< " + line);
             Line?.Invoke(line);
             _options.OnLine?.Invoke(line);
 
-            if (line == "readyok")
+            switch (parsedLine.Kind)
             {
-                if (_readyWaiters.Count > 0) _readyWaiters.Dequeue().Tcs.TrySetResult(true);
-                return;
-            }
-
-            var best = Uci.ParseBestmove(line);
-            if (best.HasValue)
-            {
-                FinishSearch(best.Value.Bestmove, best.Value.Ponder);
-                return;
-            }
-
-            AnalysisInfo? info = Uci.ParseInfoLine(line);
-            if (info != null)
-            {
-                SearchState? search = _currentSearch;
-                if (search != null)
-                {
-                    search.Infos.Add(info);
-                    search.LastInfo = info;
-                    search.Updates.Writer.TryWrite(info);
-                }
-                _options.OnInfo?.Invoke(info);
-                Info?.Invoke(info);
+                case EngineLineKind.ReadyOk:
+                    if (_readyWaiters.Count > 0) _readyWaiters.Dequeue().Tcs.TrySetResult(true);
+                    return;
+                case EngineLineKind.Bestmove:
+                    FinishSearch(parsedLine.Bestmove, parsedLine.Ponder);
+                    return;
+                case EngineLineKind.Info:
+                    AnalysisInfo? info = parsedLine.Info;
+                    if (info != null)
+                    {
+                        SearchState? search = _currentSearch;
+                        if (search != null)
+                        {
+                            search.Infos.Add(info);
+                            search.LastInfo = info;
+                            search.Updates.Writer.TryWrite(info);
+                        }
+                        _options.OnInfo?.Invoke(info);
+                        Info?.Invoke(info);
+                    }
+                    return;
             }
         }
 
@@ -362,7 +364,7 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        private void FinishSearch(string bestmove, string? ponder)
+        private void FinishSearch(Move? bestmove, Move? ponder)
         {
             SearchState? stale = _staleSearches.Count > 0 ? _staleSearches.Dequeue() : null;
             SearchState? search = stale ?? _currentSearch;
@@ -457,18 +459,7 @@ namespace KFramework.Pikafish.WebClient
 
         private static Capabilities ParseCapabilities(string json)
         {
-            using JsonDocument doc = JsonDocument.Parse(json);
-            JsonElement root = doc.RootElement;
-            return new Capabilities
-            {
-                WebAssembly = GetBool(root, "webAssembly"),
-                Simd = GetBool(root, "simd"),
-                CrossOriginIsolated = GetBool(root, "crossOriginIsolated"),
-                SharedArrayBuffer = GetBool(root, "sharedArrayBuffer"),
-                DeviceMemory = root.TryGetProperty("deviceMemory", out JsonElement memEl) && memEl.ValueKind == JsonValueKind.Number
-                    ? memEl.GetInt32() : (int?)null,
-                HardwareConcurrency = GetInt(root, "hardwareConcurrency", 4),
-            };
+            return JsonTool.FromJson(json, EngineJsonContext.Default.Capabilities) ?? new Capabilities();
         }
 
         private static BuildAssets ResolveAssets(EngineOptions options, BuildName build,
@@ -488,52 +479,6 @@ namespace KFramework.Pikafish.WebClient
         private static string ResolveNetUrl(string? variantNet, string? optionsNet)
         {
             return !string.IsNullOrEmpty(variantNet) ? variantNet! : optionsNet ?? string.Empty;
-        }
-
-        private static EngineErrorCode MapErrorCode(string? code)
-        {
-            switch (code)
-            {
-                case "UNSUPPORTED_ENV": return EngineErrorCode.UnsupportedEnv;
-                case "BUILD_UNAVAILABLE": return EngineErrorCode.BuildUnavailable;
-                case "WORKER_ERROR": return EngineErrorCode.WorkerError;
-                case "ASSET_LOAD_FAILED": return EngineErrorCode.AssetLoadFailed;
-                case "NET_SOURCE_INVALID": return EngineErrorCode.NetSourceInvalid;
-                case "NET_LOAD_FAILED": return EngineErrorCode.NetLoadFailed;
-                case "NET_HASH_MISMATCH": return EngineErrorCode.NetHashMismatch;
-                case "NET_WRITE_FAILED": return EngineErrorCode.NetWriteFailed;
-                case "ENGINE_INIT_FAILED": return EngineErrorCode.EngineInitFailed;
-                case "INVALID_FEN": return EngineErrorCode.InvalidFen;
-                case "INVALID_MOVE": return EngineErrorCode.InvalidMove;
-                case "INVALID_OPTION": return EngineErrorCode.InvalidOption;
-                case "SEARCH_ABORTED": return EngineErrorCode.SearchAborted;
-                case "DISPOSED": return EngineErrorCode.Disposed;
-                default: return EngineErrorCode.EngineCrashed;
-            }
-        }
-
-        private static string? GetString(JsonElement element, string name)
-        {
-            return element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String
-                ? value.GetString() : null;
-        }
-
-        private static bool GetBool(JsonElement element, string name)
-        {
-            return element.TryGetProperty(name, out JsonElement value)
-                && (value.ValueKind == JsonValueKind.True || (value.ValueKind == JsonValueKind.Number && value.GetInt32() != 0));
-        }
-
-        private static long GetLong(JsonElement element, string name)
-        {
-            return element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number
-                ? value.GetInt64() : 0;
-        }
-
-        private static int GetInt(JsonElement element, string name, int fallback)
-        {
-            return element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number
-                ? value.GetInt32() : fallback;
         }
     }
 }

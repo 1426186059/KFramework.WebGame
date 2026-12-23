@@ -532,14 +532,14 @@ namespace KFramework.Pikafish.WebClient
                 }
                 SearchResult result = await handle.Result;
                 if (cts.IsCancellationRequested || Game != currentGame) return;
-                if (result.Bestmove == "(none)") return;
+                if (!result.Bestmove.HasValue) return;
 
-                Move? move = RulesTypes.ParseUcci(result.Bestmove);
-                if (!move.HasValue || !currentGame.IsLegal(move.Value))
-                    throw new RulesError($"引擎返回了非法着法：{result.Bestmove}");
-                PrintTool.Log("[Pikafish] 机器人引擎走子", result.Bestmove,
-                    Notation.ToChineseNotation(currentGame.Position, move.Value));
-                ApplyMove(currentGame, move.Value, out _);
+                Move move = result.Bestmove.Value;
+                if (!currentGame.IsLegal(move))
+                    throw new RulesError($"引擎返回了非法着法：{RulesTypes.MoveToUcci(move)}");
+                PrintTool.Log("[Pikafish] 机器人引擎走子", RulesTypes.MoveToUcci(move),
+                    Notation.ToChineseNotation(currentGame.Position, move));
+                ApplyMove(currentGame, move, out _);
             }
             catch (OperationCanceledException)
             {
@@ -623,7 +623,7 @@ namespace KFramework.Pikafish.WebClient
                     SetAnalysisInfo(info, 1);
                 }
                 SearchResult result = await handle.Result;
-                Move? move = RulesTypes.ParseUcci(result.Bestmove);
+                Move? move = result.Bestmove;
                 if (move.HasValue && Game.IsLegal(move.Value))
                 {
                     SetHint(move);
@@ -666,7 +666,7 @@ namespace KFramework.Pikafish.WebClient
         }
 
         /// <summary>把引擎 PV 着法序列转换为中文记谱（最多 10 步，遇到非法着法提前截断）。</summary>
-        public string PvToChinese(List<string>? pv)
+        public string PvToChinese(List<Move>? pv)
         {
             if (pv == null || pv.Count == 0) return string.Empty;
             Position position = Game.Position;
@@ -674,10 +674,10 @@ namespace KFramework.Pikafish.WebClient
             int count = Math.Min(10, pv.Count);
             for (int i = 0; i < count; i++)
             {
-                Move? move = RulesTypes.ParseUcci(pv[i]);
-                if (!move.HasValue || !MoveGen.IsLegalMove(position, move.Value)) break;
-                parts.Add(Notation.ToChineseNotation(position, move.Value));
-                position = MoveGen.ApplyMove(position, move.Value);
+                Move move = pv[i];
+                if (!MoveGen.IsLegalMove(position, move)) break;
+                parts.Add(Notation.ToChineseNotation(position, move));
+                position = MoveGen.ApplyMove(position, move);
             }
             return string.Join(" ", parts);
         }
@@ -687,7 +687,7 @@ namespace KFramework.Pikafish.WebClient
         {
             ScoreInfo? score = info?.Score;
             if (score == null) return "--";
-            if (score.Type == "mate")
+            if (score.Type == ScoreType.Mate)
             {
                 if (score.Value == 0) return "杀";
                 return (score.Value > 0 ? "+" : "−") + "M" + Math.Abs(score.Value);

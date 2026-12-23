@@ -228,6 +228,9 @@ namespace KFramework.MonoGameExtend
             {
                 IClickable c = _clickables[i];
                 if (!c.RaycastEnabled) continue;
+                // 节点被隐藏（自身或任一父节点 activeSelf=false）时一律不参与命中，
+                // 否则未显示/已关闭的界面仍会吞掉点击（例如隐藏的终局弹层按钮）。
+                if (c is KTransform t && !t.activeInHierarchy) continue;
                 if (c.Bounds.Contains(position)) return c;
             }
             return null;
@@ -243,6 +246,7 @@ namespace KFramework.MonoGameExtend
             {
                 IClickable c = _clickables[i];
                 if (!c.RaycastEnabled) continue;
+                if (c is KTransform t && !t.activeInHierarchy) continue;
                 if (c.Bounds.Contains(position)) results.Add(c);
             }
         }

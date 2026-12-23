@@ -322,6 +322,8 @@ namespace KFramework.Pikafish.WebClient
                 Parent = _hudRoot,
                 Size = new Vector2(64, 32),
                 Label = new KLabel(text, textColor, font) { Alignment = TextAnchor.MiddleCenter },
+                // HUD 初始隐藏（加载/开始界面/演出/终局期间），由 TickHud 按可见状态逐帧启用，初始先禁用。
+                Interactable = false,
             };
             b.PointerClickEvent += (_, _) => onClick();
             _hudButtons.Add(b);

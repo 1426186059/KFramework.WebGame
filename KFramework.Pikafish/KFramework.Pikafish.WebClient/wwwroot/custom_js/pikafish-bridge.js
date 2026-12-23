@@ -2,13 +2,16 @@
 // 本模块不注册 [JSExport] 回调，避免改动 KFramework.TSEngine 生成的 jsengine/main.js。
 let engineWorker = null;
 let pendingMessages = [];
+// 与 C# 侧 EngineMessageType / EngineErrorCode 数值保持一致。
+const MESSAGE_TYPE = { NET_PROGRESS: 0, READY: 1, STDERR: 2, ERROR: 3, LINE: 4 };
+const ERROR_CODE = { UNSUPPORTED_ENV: 0, WORKER_ERROR: 2 };
 
 function start(workerUrl, initJson) {
   stop();
   if (typeof Worker === 'undefined') {
     console.error('[pikafish-bridge] Web Workers are required to run Pikafish.');
     pendingMessages.push({
-      type: 'error', code: 'UNSUPPORTED_ENV', message: 'Web Workers are required to run Pikafish.',
+      type: MESSAGE_TYPE.ERROR, code: ERROR_CODE.UNSUPPORTED_ENV, message: 'Web Workers are required to run Pikafish.',
     });
     return;
   }
@@ -17,16 +20,17 @@ function start(workerUrl, initJson) {
   } catch (error) {
     console.error('[pikafish-bridge] 创建 Worker 失败:', workerUrl, error);
     pendingMessages.push({
-      type: 'error', code: 'WORKER_ERROR', message: String(error),
+      type: MESSAGE_TYPE.ERROR, code: ERROR_CODE.WORKER_ERROR, message: String(error),
     });
     return;
   }
   engineWorker.onmessage = (event) => {
-    if (event.data && event.data.type === 'error') {
+    if (event.data && event.data.type === MESSAGE_TYPE.ERROR) {
       console.error('[pikafish-bridge] Worker error:', JSON.stringify(event.data));
     }
-    if (event.data && (event.data.type === 'stderr'
-      || (event.data.type === 'line' && /CRITICAL|ERROR/i.test(event.data.line || '')))) {
+    if (event.data && (event.data.type === MESSAGE_TYPE.STDERR
+      || (event.data.type === MESSAGE_TYPE.LINE
+        && /CRITICAL|ERROR/i.test(event.data.line?.raw || '')))) {
       console.log('[pikafish-bridge] engine:', JSON.stringify(event.data));
     }
     pendingMessages.push(event.data);
@@ -34,7 +38,7 @@ function start(workerUrl, initJson) {
   engineWorker.onerror = (event) => {
     console.error('[pikafish-bridge] Worker 错误:', workerUrl, event.message || event);
     pendingMessages.push({
-      type: 'error', code: 'WORKER_ERROR', message: event.message || 'Engine worker crashed.',
+      type: MESSAGE_TYPE.ERROR, code: ERROR_CODE.WORKER_ERROR, message: event.message || 'Engine worker crashed.',
     });
   };
   // Worker 内 importScripts()/fetch() 的相对路径相对 /custom_js/engine.worker.js 解析，

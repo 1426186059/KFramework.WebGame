@@ -153,7 +153,7 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>起始局面 FEN。</summary>
         public string Fen { get; set; } = string.Empty;
         /// <summary>从起始局面起依次执行的着法序列（可选）。</summary>
-        public List<string>? Moves { get; set; }
+        public List<Move>? Moves { get; set; }
         /// <summary>限制搜索深度（层数，可选）。</summary>
         public int? Depth { get; set; }
         /// <summary>限制搜索时间（毫秒，可选）。</summary>
@@ -165,20 +165,38 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>本次搜索的主变路数（可选，覆盖初始化选项）。</summary>
         public int? MultiPV { get; set; }
         /// <summary>只在这些根着法中搜索（可选）。</summary>
-        public List<string>? SearchMoves { get; set; }
+        public List<Move>? SearchMoves { get; set; }
         /// <summary>用于取消本次搜索的令牌。</summary>
         public System.Threading.CancellationToken CancellationToken { get; set; }
+    }
+
+    /// <summary>引擎评分类型；数值与 engine.worker.js 中的 score.type 映射一致。</summary>
+    public enum ScoreType
+    {
+        /// <summary>厘兵分评分（cp）。</summary>
+        Cp = 0,
+        /// <summary>将杀步数评分（mate）。</summary>
+        Mate = 1,
+    }
+
+    /// <summary>评分边界；数值与 engine.worker.js 中的 score.bound 映射一致。</summary>
+    public enum ScoreBound
+    {
+        /// <summary>下界（lowerbound）。</summary>
+        Lower = 0,
+        /// <summary>上界（upperbound）。</summary>
+        Upper = 1,
     }
 
     /// <summary>引擎返回的评分信息（cp 为厘兵分，mate 为将杀步数）。</summary>
     public sealed class ScoreInfo
     {
-        /// <summary>评分类型："cp" 或 "mate"。</summary>
-        public string Type { get; set; } = "cp";
+        /// <summary>评分类型。</summary>
+        public ScoreType Type { get; set; } = ScoreType.Cp;
         /// <summary>评分数值。</summary>
         public int Value { get; set; }
-        /// <summary>评分边界（如 "lowerbound" / "upperbound"），完整搜索时为 null。</summary>
-        public string? Bound { get; set; }
+        /// <summary>评分边界（下界 / 上界），完整搜索时为 null。</summary>
+        public ScoreBound? Bound { get; set; }
     }
 
     /// <summary>一行引擎 "info" 输出的解析结果。</summary>
@@ -204,10 +222,10 @@ namespace KFramework.Pikafish.WebClient
         public int? Tbhits { get; set; }
         /// <summary>已消耗搜索时间（毫秒）。</summary>
         public int? Time { get; set; }
-        /// <summary>主变着法序列（UCI 着法）。</summary>
-        public List<string>? Pv { get; set; }
+        /// <summary>主变着法序列。</summary>
+        public List<Move>? Pv { get; set; }
         /// <summary>当前正在搜索的根着法。</summary>
-        public string? Currmove { get; set; }
+        public Move? Currmove { get; set; }
         /// <summary>当前根着法的序号。</summary>
         public int? Currmovenumber { get; set; }
         /// <summary>引擎输出的字符串信息。</summary>
@@ -219,10 +237,10 @@ namespace KFramework.Pikafish.WebClient
     /// <summary>一次搜索结束后的汇总结果。</summary>
     public sealed class SearchResult
     {
-        /// <summary>最佳着法（UCI）。</summary>
-        public string Bestmove { get; set; } = string.Empty;
-        /// <summary>引擎建议的下一手 ponder 着法（UCI，可选）。</summary>
-        public string? Ponder { get; set; }
+        /// <summary>最佳着法；引擎返回 "(none)" 或没有合法着法时为 null。</summary>
+        public Move? Bestmove { get; set; }
+        /// <summary>引擎建议的下一手 ponder 着法（可选）。</summary>
+        public Move? Ponder { get; set; }
         /// <summary>本次搜索收集到的全部 info 记录。</summary>
         public List<AnalysisInfo> Info { get; set; } = new List<AnalysisInfo>();
         /// <summary>最后一条 info 记录（通常信息最完整）。</summary>

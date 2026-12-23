@@ -32,7 +32,7 @@ namespace KFramework.Pikafish.WebClient
                     case "hashfull": info.Hashfull = ToInt(Next(tokens, ref index)); break;
                     case "tbhits": info.Tbhits = ToInt(Next(tokens, ref index)); break;
                     case "time": info.Time = ToInt(Next(tokens, ref index)); break;
-                    case "currmove": info.Currmove = Next(tokens, ref index); break;
+                    case "currmove": info.Currmove = RulesTypes.ParseUcci(Next(tokens, ref index) ?? string.Empty); break;
                     case "currmovenumber": info.Currmovenumber = ToInt(Next(tokens, ref index)); break;
                     case "score":
                     {
@@ -42,10 +42,15 @@ namespace KFramework.Pikafish.WebClient
                             && int.TryParse(valueToken, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
                         {
                             string? boundToken = index + 1 < tokens.Length ? tokens[index + 1] : null;
-                            string? bound = boundToken == "lowerbound" ? "lower"
-                                : boundToken == "upperbound" ? "upper" : null;
+                            ScoreBound? bound = boundToken == "lowerbound" ? ScoreBound.Lower
+                                : boundToken == "upperbound" ? ScoreBound.Upper : null;
                             if (bound != null) index++;
-                            info.Score = new ScoreInfo { Type = type, Value = value, Bound = bound };
+                            info.Score = new ScoreInfo
+                            {
+                                Type = type == "mate" ? ScoreType.Mate : ScoreType.Cp,
+                                Value = value,
+                                Bound = bound,
+                            };
                         }
                         break;
                     }
@@ -59,8 +64,12 @@ namespace KFramework.Pikafish.WebClient
                     }
                     case "pv":
                     {
-                        List<string> pv = new List<string>();
-                        for (int i = index + 1; i < tokens.Length; i++) pv.Add(tokens[i]);
+                        List<Move> pv = new List<Move>();
+                        for (int i = index + 1; i < tokens.Length; i++)
+                        {
+                            Move? move = RulesTypes.ParseUcci(tokens[i]);
+                            if (move.HasValue) pv.Add(move.Value);
+                        }
                         info.Pv = pv;
                         index = tokens.Length;
                         break;
@@ -83,14 +92,16 @@ namespace KFramework.Pikafish.WebClient
         }
 
         /// <summary>解析引擎 bestmove 行，返回最佳着法与可选 ponder 着法；非法行返回 null。</summary>
-        public static (string Bestmove, string? Ponder)? ParseBestmove(string line)
+        public static (Move Bestmove, Move? Ponder)? ParseBestmove(string line)
         {
             string[] tokens = (line ?? string.Empty).Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             if (tokens.Length < 2 || tokens[0] != "bestmove") return null;
-            string? ponder = null;
+            Move? bestmove = RulesTypes.ParseUcci(tokens[1]);
+            if (!bestmove.HasValue) return null;
+            Move? ponder = null;
             int ponderIndex = Array.IndexOf(tokens, "ponder");
-            if (ponderIndex > 0 && ponderIndex + 1 < tokens.Length) ponder = tokens[ponderIndex + 1];
-            return (tokens[1], ponder);
+            if (ponderIndex > 0 && ponderIndex + 1 < tokens.Length) ponder = RulesTypes.ParseUcci(tokens[ponderIndex + 1]);
+            return (bestmove.Value, ponder);
         }
 
         /// <summary>校验 FEN 基本结构（10 行、每行 9 列、合法棋子与行棋方），非法时抛出 PikafishError(InvalidFen)。</summary>
@@ -118,6 +129,13 @@ namespace KFramework.Pikafish.WebClient
                 throw new PikafishError("FEN side to move must be w or b.", EngineErrorCode.InvalidFen);
         }
 
+        /// <summary>校验 UCCI 着法 DTO 的两个坐标都在棋盘范围内；非法时抛出 PikafishError(InvalidMove)。</summary>
+        public static void ValidateMove(Move move)
+        {
+            if (!RulesTypes.InBounds(move.From) || !RulesTypes.InBounds(move.To))
+                throw new PikafishError($"Invalid UCCI move: {RulesTypes.MoveToUcci(move)}", EngineErrorCode.InvalidMove);
+        }
+
         /// <summary>校验 UCCI 着法是否为 4 字符合法坐标；非法时抛出 PikafishError(InvalidMove)。</summary>
         public static void ValidateMove(string move)
         {
@@ -130,18 +148,22 @@ namespace KFramework.Pikafish.WebClient
         }
 
         /// <summary>构造引擎 position 命令；会先校验 FEN 与全部着法，避免非法输入导致 WASM 退出。</summary>
-        public static string BuildPositionCommand(string fen, List<string>? moves = null)
+        public static string BuildPositionCommand(string fen, List<Move>? moves = null)
         {
             ValidateFen(fen);
             if (moves != null)
             {
-                foreach (string move in moves) ValidateMove(move);
+                foreach (Move move in moves) ValidateMove(move);
             }
             StringBuilder sb = new StringBuilder("position fen ").Append(fen);
             if (moves != null && moves.Count > 0)
             {
                 sb.Append(" moves ");
-                sb.Append(string.Join(" ", moves));
+                for (int i = 0; i < moves.Count; i++)
+                {
+                    if (i > 0) sb.Append(' ');
+                    sb.Append(RulesTypes.MoveToUcci(moves[i]));
+                }
             }
             return sb.ToString();
         }
@@ -161,7 +183,7 @@ namespace KFramework.Pikafish.WebClient
             if (parameters.SearchMoves != null && parameters.SearchMoves.Count > 0)
             {
                 parts.Add("searchmoves");
-                parts.AddRange(parameters.SearchMoves);
+                foreach (Move move in parameters.SearchMoves) parts.Add(RulesTypes.MoveToUcci(move));
             }
             if (parts.Count == 1) parts.Add("infinite");
             return string.Join(" ", parts);

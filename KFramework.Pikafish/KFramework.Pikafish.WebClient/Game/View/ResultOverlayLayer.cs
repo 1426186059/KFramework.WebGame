@@ -198,6 +198,9 @@ namespace KFramework.Pikafish.WebClient
                 Label = new KLabel("返回开始界面", UiTheme.Text, body) { Alignment = TextAnchor.MiddleCenter },
             };
             _btnStartScreen.PointerClickEvent += (_, _) => _onStartScreen();
+            // 弹层初始隐藏：按钮必须处于不可交互状态，避免隐藏期间仍被指针射线命中。
+            _btnRestart.Interactable = false;
+            _btnStartScreen.Interactable = false;
 
             // ---- 前景特效 ----
             _flash = NewStretch(new Color(0, 0, 0, 0));
