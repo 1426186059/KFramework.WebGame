@@ -12,7 +12,7 @@ namespace KFramework.Pikafish.WebClient
     /// <summary>
     /// pikafish-js 引擎会话状态机的 C# 移植（对应 packages/engine/src/engine.ts）。
     /// 底层复用 pikafish-js 的 Emscripten WASM Worker，通过 EngineBridge 一推一拉通信；
-    /// 单搜索互斥、cancelCurrent 超时、staleSearches 归属、ready 握手保持与 TS 版一致。
+    /// 搜索请求通过 _gate 互斥串行（停旧搜索 → setoption → position/go），保证 bestmove 只归属当前搜索。
     /// </summary>
     public sealed class PikafishEngine : IEngineSession
     {
@@ -44,7 +44,8 @@ namespace KFramework.Pikafish.WebClient
         private readonly string _workerUrl;
         private readonly List<string> _debugLines = new List<string>();
         private readonly Queue<ReadyWaiter> _readyWaiters = new Queue<ReadyWaiter>();
-        private readonly Queue<SearchState> _staleSearches = new Queue<SearchState>();
+        /// <summary>搜索请求串行锁：保证“停旧搜索 → setoption → position/go”不会并发交错。</summary>
+        private readonly SemaphoreSlim _gate = new SemaphoreSlim(1, 1);
         private readonly TaskCompletionSource<ReadyInfo> _initTcs =
             new TaskCompletionSource<ReadyInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -169,38 +170,79 @@ namespace KFramework.Pikafish.WebClient
             {
                 parameters.Depth = 12;
             }
-            if (parameters.CancellationToken.IsCancellationRequested)
+            CancellationToken token = parameters.CancellationToken;
+            if (token.IsCancellationRequested)
                 throw new PikafishError("Search aborted before it started.", EngineErrorCode.SearchAborted);
 
-            await CancelCurrentAsync();
-            await SetOptionAsync("MultiPV", parameters.MultiPV ?? 1);
-
-            SearchState search = new SearchState
+            // 串行化整个“停旧搜索 → setoption → position/go”流程：Worker 内的 C++ 引擎
+            // 不允许在上一次 go 的 bestmove 尚未返回时收到新的 position/go，
+            // 否则旧搜索迟到的 bestmove 会与本次请求错配。
+            try
             {
-                Id = ++_searchId,
-                StartedAt = Environment.TickCount64,
-                CancellationToken = parameters.CancellationToken,
-            };
-            if (parameters.CancellationToken.CanBeCanceled)
-            {
-                search.Registration = parameters.CancellationToken.Register(() =>
-                {
-                    if (_currentSearch != search) return;
-                    search.Aborted = true;
-                    Command("stop");
-                });
+                await _gate.WaitAsync(token).ConfigureAwait(true);
             }
-
-            _currentSearch = search;
-            Command(Uci.BuildPositionCommand(parameters.Fen, parameters.Moves));
-            Command(Uci.BuildGoCommand(parameters));
-
-            return new SearchHandle
+            catch (OperationCanceledException)
             {
-                Updates = search.Updates.Reader,
-                Result = search.Result.Task,
-                Stop = () => Stop(),
-            };
+                throw new PikafishError("Search aborted before it started.", EngineErrorCode.SearchAborted);
+            }
+            try
+            {
+                AssertAlive();
+                if (token.IsCancellationRequested)
+                    throw new PikafishError("Search aborted before it started.", EngineErrorCode.SearchAborted);
+
+                await CancelCurrentAsync();
+                AssertAlive();
+                if (token.IsCancellationRequested)
+                    throw new PikafishError("Search aborted before it started.", EngineErrorCode.SearchAborted);
+
+                await SetOptionAsync("MultiPV", parameters.MultiPV ?? 1);
+                AssertAlive();
+                if (token.IsCancellationRequested)
+                    throw new PikafishError("Search aborted before it started.", EngineErrorCode.SearchAborted);
+
+                SearchState search = new SearchState
+                {
+                    Id = ++_searchId,
+                    StartedAt = Environment.TickCount64,
+                    CancellationToken = token,
+                };
+                _currentSearch = search;
+                if (token.CanBeCanceled)
+                {
+                    search.Registration = token.Register(() =>
+                    {
+                        if (!ReferenceEquals(_currentSearch, search)) return;
+                        search.Aborted = true;
+                        Command("stop");
+                    });
+                }
+                // 注册时令牌已取消（回调同步触发且当时尚未挂到 _currentSearch）：不得再发出 go。
+                if (search.Aborted || token.IsCancellationRequested)
+                {
+                    search.Aborted = true;
+                    search.Registration.Dispose();
+                    if (ReferenceEquals(_currentSearch, search)) _currentSearch = null;
+                    PikafishError aborted = new PikafishError("Search aborted before it started.", EngineErrorCode.SearchAborted);
+                    search.Updates.Writer.TryComplete(aborted);
+                    search.Result.TrySetException(aborted);
+                    throw aborted;
+                }
+
+                Command(Uci.BuildPositionCommand(parameters.Fen, parameters.Moves));
+                Command(Uci.BuildGoCommand(parameters));
+
+                return new SearchHandle
+                {
+                    Updates = search.Updates.Reader,
+                    Result = search.Result.Task,
+                    Stop = () => Stop(),
+                };
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
 
         public async Task<SearchResult> PlayAsync(GoParams parameters)
@@ -355,23 +397,26 @@ namespace KFramework.Pikafish.WebClient
         {
             SearchState? search = _currentSearch;
             if (search == null) return;
+            search.Aborted = true;
             Command("stop");
-            await Task.WhenAny(search.Result.Task, Task.Delay(2000));
-            if (_currentSearch == search) _currentSearch = null;
-            if (!search.Result.Task.IsCompleted)
+            try
             {
-                // 引擎来不及回复 stop，晚到的 bestmove 仍属于本次搜索，不能串给下一次。
-                search.Aborted = true;
-                _staleSearches.Enqueue(search);
+                // 必须等旧搜索真正返回 bestmove 后才能发新的 position/go，否则迟到的旧 bestmove 会错配给新请求。
+                await search.Result.Task.ConfigureAwait(true);
             }
+            catch (Exception)
+            {
+                // 旧搜索以中止/错误收束属于正常情况。
+            }
+            search.Registration.Dispose();
+            if (ReferenceEquals(_currentSearch, search)) _currentSearch = null;
         }
 
         private void FinishSearch(Move? bestmove, Move? ponder)
         {
-            SearchState? stale = _staleSearches.Count > 0 ? _staleSearches.Dequeue() : null;
-            SearchState? search = stale ?? _currentSearch;
+            SearchState? search = _currentSearch;
             if (search == null) return;
-            if (stale == null) _currentSearch = null;
+            _currentSearch = null;
             search.Registration.Dispose();
 
             SearchResult result = new SearchResult
@@ -397,17 +442,12 @@ namespace KFramework.Pikafish.WebClient
 
         private void FailSearch(PikafishError error)
         {
-            List<SearchState> searches = new List<SearchState>();
-            if (_currentSearch != null) searches.Add(_currentSearch);
-            while (_staleSearches.Count > 0) searches.Add(_staleSearches.Dequeue());
+            SearchState? search = _currentSearch;
             _currentSearch = null;
-            if (searches.Count == 0) return;
-            foreach (SearchState search in searches)
-            {
-                search.Registration.Dispose();
-                search.Updates.Writer.TryComplete(error);
-                search.Result.TrySetException(error);
-            }
+            if (search == null) return;
+            search.Registration.Dispose();
+            search.Updates.Writer.TryComplete(error);
+            search.Result.TrySetException(error);
             Error?.Invoke(error);
         }
 
