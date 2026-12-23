@@ -25,6 +25,7 @@ import * as cursor from './cursor.js';
 import * as localstorage from './storage_local.js';
 import * as gameUpdate from './game_update.js';
 import * as gameFrameData from './game_frame_take_js_data.js';
+import * as csharpWorkerBridge from './csharp_worker_bridge.js';
 // 网络回调的转发目标：存成模块级变量，好让下面的回调写成具名函数（不产生闭包）
 let netNs = null;
 function onNetOpen(handle) {
@@ -93,6 +94,8 @@ setModuleImports('localstorage', localstorage);
 setModuleImports('game_update', gameUpdate);
 // 每帧统一事件入口：C# 每帧只调它一次，取回键盘/鼠标/触摸/系统事件（取代三者各自 poll）。
 setModuleImports('game_frame_take_js_data', gameFrameData);
+// 外部 Worker 工程的主线程桥接：协议见 KFramework.MonoGame.JSBind_Worker。
+setModuleImports('csharp_worker_bridge', csharpWorkerBridge);
 const config = getConfig();
 // KFramework.MonoGame 程序集承载所有 JSBind_* 绑定。这里统一取一次导出，再分发给各模块；
 // 网络层经 setHandlers 注册的 [JSExport] 回调把 WebSocket 事件推回 C#。
@@ -103,6 +106,8 @@ const bind = mono?.KFramework?.MonoGame;
 //（MirEngine.BrowserInputIme.OnDomValue / OnKeyDown）。host 并非全局变量，必须显式传入，
 // 否则 input_html_ime.js 里 host.exports... 会抛 ReferenceError，导致输入回传失效。
 inputOverlay.init(mono);
+// Worker 主动事件经 [JSExport] JSBind_Worker.OnEvent 回 C#，需注入导出树。
+csharpWorkerBridge.setExports(mono);
 if (!bind) {
     console.warn('[main] KFramework.MonoGame 导出未就绪');
 }
