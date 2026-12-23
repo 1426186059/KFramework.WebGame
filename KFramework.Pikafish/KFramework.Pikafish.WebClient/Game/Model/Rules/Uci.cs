@@ -11,6 +11,7 @@ namespace KFramework.Pikafish.WebClient
     /// </summary>
     public static class Uci
     {
+        /// <summary>解析一行引擎 info 输出；非 info 行返回 null，无法识别的 token 忽略。</summary>
         public static AnalysisInfo? ParseInfoLine(string line)
         {
             string trimmed = (line ?? string.Empty).Trim();
@@ -81,6 +82,7 @@ namespace KFramework.Pikafish.WebClient
             return info;
         }
 
+        /// <summary>解析引擎 bestmove 行，返回最佳着法与可选 ponder 着法；非法行返回 null。</summary>
         public static (string Bestmove, string? Ponder)? ParseBestmove(string line)
         {
             string[] tokens = (line ?? string.Empty).Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -91,6 +93,7 @@ namespace KFramework.Pikafish.WebClient
             return (tokens[1], ponder);
         }
 
+        /// <summary>校验 FEN 基本结构（10 行、每行 9 列、合法棋子与行棋方），非法时抛出 PikafishError(InvalidFen)。</summary>
         public static void ValidateFen(string fen)
         {
             string[] parts = (fen ?? string.Empty).Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
@@ -115,6 +118,7 @@ namespace KFramework.Pikafish.WebClient
                 throw new PikafishError("FEN side to move must be w or b.", EngineErrorCode.InvalidFen);
         }
 
+        /// <summary>校验 UCCI 着法是否为 4 字符合法坐标；非法时抛出 PikafishError(InvalidMove)。</summary>
         public static void ValidateMove(string move)
         {
             if (move == null || move.Length != 4
@@ -125,6 +129,7 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
+        /// <summary>构造引擎 position 命令；会先校验 FEN 与全部着法，避免非法输入导致 WASM 退出。</summary>
         public static string BuildPositionCommand(string fen, List<string>? moves = null)
         {
             ValidateFen(fen);
@@ -141,6 +146,7 @@ namespace KFramework.Pikafish.WebClient
             return sb.ToString();
         }
 
+        /// <summary>根据搜索参数构造 go 命令（depth/movetime/nodes/searchmoves，无限制时默认 infinite）。</summary>
         public static string BuildGoCommand(GoParams parameters)
         {
             List<string> parts = new List<string> { "go" };
@@ -161,6 +167,7 @@ namespace KFramework.Pikafish.WebClient
             return string.Join(" ", parts);
         }
 
+        /// <summary>构造 setoption 命令，并把 bool 转成 true/false；值含换行时抛出 InvalidOption。</summary>
         public static string FormatOption(string name, object value)
         {
             string normalized = value is bool b ? (b ? "true" : "false") : Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
@@ -169,6 +176,7 @@ namespace KFramework.Pikafish.WebClient
             return $"setoption name {name} value {normalized}";
         }
 
+        /// <summary>读取下一个 token，并按需推进索引（供 info 行顺序解析使用）。</summary>
         private static string? Next(string[] tokens, ref int index, bool advance = true)
         {
             string? value = index + 1 < tokens.Length ? tokens[index + 1] : null;
@@ -176,6 +184,7 @@ namespace KFramework.Pikafish.WebClient
             return value;
         }
 
+        /// <summary>把 token 解析为整数；解析失败返回 0。</summary>
         private static int ToInt(string? value)
         {
             return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed) ? parsed : 0;

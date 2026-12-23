@@ -8,22 +8,26 @@ namespace KFramework.Pikafish.WebClient
     /// </summary>
     public static class MoveGen
     {
+        /// <summary>四个直线方向增量（上下左右），车/炮/将帅使用。</summary>
         private static readonly (int DF, int DR)[] Orthogonal =
         {
             (1, 0), (-1, 0), (0, 1), (0, -1),
         };
 
+        /// <summary>四个斜线方向增量，仕/士与相/象使用。</summary>
         private static readonly (int DF, int DR)[] Diagonal =
         {
             (1, 1), (1, -1), (-1, 1), (-1, -1),
         };
 
+        /// <summary>马的八个“日”字走法，同时带对应蹩马腿位置增量（LF/LR）。</summary>
         private static readonly (int DF, int DR, int LF, int LR)[] Knight =
         {
             (1, 2, 0, 1), (-1, 2, 0, 1), (1, -2, 0, -1), (-1, -2, 0, -1),
             (2, 1, 1, 0), (2, -1, 1, 0), (-2, 1, -1, 0), (-2, -1, -1, 0),
         };
 
+        /// <summary>尝试向目标格添加着法：越界或目标为己方棋子则跳过。</summary>
         private static void AddMove(Piece?[,] board, List<Move> moves, Square from, Piece piece, int file, int rank)
         {
             Square to = new Square(file, rank);
@@ -33,6 +37,7 @@ namespace KFramework.Pikafish.WebClient
             moves.Add(new Move(from, to));
         }
 
+        /// <summary>判断坐标是否在指定阵营的九宫（3~5 列、红 0~2 行/黑 7~9 行）内。</summary>
         private static bool InPalace(Square square, Side color)
         {
             bool fileOk = square.File >= 3 && square.File <= 5;
@@ -42,11 +47,13 @@ namespace KFramework.Pikafish.WebClient
             return fileOk && rankOk;
         }
 
+        /// <summary>判断指定阵营的该格是否已过河（红方 rank>=5，黑方 rank<=4）。</summary>
         private static bool CrossedRiver(Square square, Side color)
         {
             return color == Side.Red ? square.Rank >= 5 : square.Rank <= 4;
         }
 
+        /// <summary>生成指定棋子的全部伪合法着法（不检查走后己方是否被将军），覆盖各兵种走法规则。</summary>
         public static List<Move> PseudoMovesFrom(Piece?[,] board, Square from)
         {
             List<Move> moves = new List<Move>();
@@ -177,6 +184,7 @@ namespace KFramework.Pikafish.WebClient
             return moves;
         }
 
+        /// <summary>生成当前行棋方所有棋子的伪合法着法。</summary>
         public static List<Move> GeneratePseudoMoves(Position position)
         {
             List<Move> moves = new List<Move>();
@@ -194,6 +202,7 @@ namespace KFramework.Pikafish.WebClient
             return moves;
         }
 
+        /// <summary>判断双方将帅是否同列且中间无子（“将帅照面”非法局面）。</summary>
         public static bool KingsFacing(Piece?[,] board)
         {
             Square? red = BoardTools.FindKing(board, Side.Red);
@@ -208,6 +217,7 @@ namespace KFramework.Pikafish.WebClient
             return true;
         }
 
+        /// <summary>判断目标格是否被指定阵营的任意棋子攻击（用伪合法着法覆盖）。</summary>
         public static bool IsAttacked(Piece?[,] board, Square target, Side byColor)
         {
             for (int rank = 0; rank < 10; rank++)
@@ -226,6 +236,7 @@ namespace KFramework.Pikafish.WebClient
             return false;
         }
 
+        /// <summary>判断指定阵营的将/帅是否被将军（含将帅照面）。</summary>
         public static bool IsKingInCheck(Position position, Side color)
         {
             Square? king = BoardTools.FindKing(position.Board, color);
@@ -234,6 +245,7 @@ namespace KFramework.Pikafish.WebClient
             return IsAttacked(position.Board, king.Value, RulesTypes.Opposite(color));
         }
 
+        /// <summary>执行着法并返回新局面的不可变拷贝：移动棋子、清除被吃子、翻转行棋方并更新计数。</summary>
         public static Position ApplyMove(Position position, Move move)
         {
             Piece? piece = BoardUtil.PieceAt(position.Board, move.From);
@@ -254,6 +266,7 @@ namespace KFramework.Pikafish.WebClient
                 position.Turn == Side.Black ? position.Fullmove + 1 : position.Fullmove);
         }
 
+        /// <summary>判断着法是否为当前行棋方的伪合法着法（不检查走后自将）。</summary>
         public static bool IsPseudoLegalMove(Position position, Move move)
         {
             Piece? piece = BoardUtil.PieceAt(position.Board, move.From);
@@ -266,6 +279,7 @@ namespace KFramework.Pikafish.WebClient
             return false;
         }
 
+        /// <summary>判断着法是否合法：先伪合法，再试走确认己方将帅不被将军。</summary>
         public static bool IsLegalMove(Position position, Move move)
         {
             if (!IsPseudoLegalMove(position, move)) return false;
@@ -273,6 +287,7 @@ namespace KFramework.Pikafish.WebClient
             return !IsKingInCheck(next, position.Turn);
         }
 
+        /// <summary>生成当前行棋方的全部合法着法（过滤走后自将/照面）。</summary>
         public static List<Move> GenerateLegalMoves(Position position)
         {
             List<Move> result = new List<Move>();
@@ -284,6 +299,7 @@ namespace KFramework.Pikafish.WebClient
             return result;
         }
 
+        /// <summary>生成指定格子棋子的全部合法着法。</summary>
         public static List<Move> LegalMovesFrom(Position position, Square from)
         {
             List<Move> result = new List<Move>();
@@ -294,11 +310,13 @@ namespace KFramework.Pikafish.WebClient
             return result;
         }
 
+        /// <summary>把着法转为 UCCI 文本。</summary>
         public static string MoveText(Move move)
         {
             return RulesTypes.MoveToUcci(move);
         }
 
+        /// <summary>解析 UCCI 文本并校验为当前局面合法着法；非法返回 null。</summary>
         public static Move? MoveFromText(Position position, string text)
         {
             Move? parsed = RulesTypes.ParseUcci(text);
