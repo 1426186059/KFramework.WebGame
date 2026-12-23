@@ -49,8 +49,8 @@ namespace KFramework.Pikafish.WebClient
         private CancellationTokenSource? _analysisCts;
         /// <summary>提示着法自动清除定时器（KTween 计时）。</summary>
         private KTween.Handle _hintTimer;
-        /// <summary>底层 WASM 引擎实例；未初始化或已释放时为 null。</summary>
-        private PikafishEngine? _engine;
+        /// <summary>底层引擎会话（WASM 引擎或 C# NNUE 引擎）；未初始化或已释放时为 null。</summary>
+        private IEngineSession? _engine;
 
         /// <summary>当前对局实例（棋盘局面、走子历史与裁决状态）。</summary>
         public Game Game { get; private set; } = new Game();
@@ -62,7 +62,7 @@ namespace KFramework.Pikafish.WebClient
         public bool Flipped { get; private set; }
         /// <summary>是否启用后台引擎局面分析（默认开启）。</summary>
         public bool AnalysisOn { get; private set; } = true;
-        /// <summary>WASM 引擎是否已完成初始化并可用。</summary>
+        /// <summary>WASM 引擎是否已完成初始化并可用（C# 引擎同样经由此状态）。</summary>
         public bool EngineReady { get; private set; }
         /// <summary>引擎或机器人当前是否正在思考（搜索中）。</summary>
         public bool Thinking { get; private set; }
@@ -90,12 +90,14 @@ namespace KFramework.Pikafish.WebClient
         public string LoadingDetail { get; private set; } = "首次加载约 48 MB，之后会从缓存读取。";
         /// <summary>加载进度（0~1），网络下载阶段按字节比例更新。</summary>
         public float LoadProgress { get; private set; }
-        /// <summary>开始界面选中的网络变体：strong / lite / w256。</summary>
-        public string VariantChoice { get; private set; } = "strong";
-        /// <summary>开始界面选中的构建策略：auto / threads-simd / single-simd / single-nosimd。</summary>
+        /// <summary>开始界面选中的引擎类型：WASM 引擎 / C# NNUE 引擎。</summary>
+        public EngineKind EngineKindChoice { get; private set; } = EngineKind.Wasm;
+        /// <summary>开始界面选中的构建策略（仅 WASM 引擎使用）：auto / threads-simd / single-simd / single-nosimd。</summary>
         public string BuildChoice { get; private set; } = "auto";
-        /// <summary>引擎实际启用的构建类型；未就绪时为 null。</summary>
-        public BuildName? EngineBuild => EngineReady ? _engine?.Build : null;
+        /// <summary>引擎类型的中文展示名。</summary>
+        public string EngineKindLabel => EngineKindChoice == EngineKind.CSharpNnue ? "C# NNUE 引擎" : "WASM 引擎";
+        /// <summary>引擎就绪后的构建/实现展示名；未就绪时为 null。</summary>
+        public string? EngineBuildLabel => EngineReady ? _engine?.DisplayLabel : null;
         /// <summary>引擎就绪后回报的线程数、置换表与网络信息；未就绪时为 null。</summary>
         public ReadyInfo? EngineInfo => _engine?.InfoReady;
 
@@ -214,30 +216,49 @@ namespace KFramework.Pikafish.WebClient
         }
 
         /// <summary>
-        /// 异步初始化 WASM 引擎：按当前网络变体与构建选择加载资源并挂接错误/进度回调；
-        /// 初始化后的 isready 轮询由 <see cref="Pump"/> 每帧推进，不在本方法内阻塞等待。
+        /// 异步初始化当前选中的引擎：WASM 引擎按构建选择加载 Worker 与 WASM 资产；
+        /// C# NNUE 引擎下载同一份 NNUE 权重后调用 KFramework.Pikafish.Engine 创建会话。
+        /// 初始化后的就绪检测与消息推进由 <see cref="Pump"/> 每帧驱动，不在本方法内阻塞等待。
         /// </summary>
         public async Task InitializeAsync()
         {
+            StopAllSearches();
+            ClearAnalysis();
+            _engine?.Dispose();
+            _engine = null;
+            EngineReady = false;
+            Loading = true;
+            LoadProgress = 0f;
             try
             {
-                Loading = true;
-                LoadProgress = 0f;
-                LoadingText = "正在检查运行环境…";
-                LoadingDetail = "跨源隔离（COOP/COEP）与 SharedArrayBuffer";
-                StatusMessage = "正在初始化 WebAssembly 引擎…";
                 EngineOptions options = CreateEngineOptions();
-                options.Variant = VariantChoice;
                 options.Build = BuildChoice;
                 options.OnNetProgress = p =>
                 {
                     LoadingText = "正在下载 NNUE 权重…";
                     LoadProgress = p.Total > 0 ? (float)p.Loaded / p.Total : 0f;
-                    LoadingDetail = $"{MatchModel.FormatBytes(p.Loaded)} / {MatchModel.FormatBytes(p.Total)}";
+                    LoadingDetail = $"{FormatBytes(p.Loaded)} / {FormatBytes(p.Total)}";
                 };
-                _engine?.Dispose();
-                _engine = await PikafishEngine.CreateAsync(options);
-                _engine.Error += err =>
+
+                IEngineSession session;
+                if (EngineKindChoice == EngineKind.CSharpNnue)
+                {
+                    LoadingText = "正在加载 NNUE 权重…";
+                    LoadingDetail = "C# 引擎正在下载并解压 NNUE 权重（约 48 MB）";
+                    StatusMessage = "正在初始化 C# NNUE 引擎…";
+                    await EngineBridge.EnsureLoadedAsync();
+                    session = CSharpEngineSession.Create(options);
+                }
+                else
+                {
+                    LoadingText = "正在检查运行环境…";
+                    LoadingDetail = "跨源隔离（COOP/COEP）与 SharedArrayBuffer";
+                    StatusMessage = "正在初始化 WebAssembly 引擎…";
+                    PikafishEngine wasm = await PikafishEngine.CreateAsync(options);
+                    wasm.Stderr += line => PrintTool.LogError("[Pikafish][stderr]", line);
+                    session = wasm;
+                }
+                session.Error += err =>
                 {
                     if (Loading)
                     {
@@ -247,7 +268,7 @@ namespace KFramework.Pikafish.WebClient
                     }
                     LogError(err.Message);
                 };
-                _engine.Stderr += line => PrintTool.LogError("[Pikafish][stderr]", line);
+                _engine = session;
             }
             catch (Exception ex)
             {
@@ -258,13 +279,13 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        /// <summary>引擎完成 isready 握手后的收尾：更新就绪状态、提示消息，并在需要时触发 AI 走子或局面分析。</summary>
+        /// <summary>引擎完成初始化后的收尾：更新就绪状态、提示消息，并在需要时触发 AI 走子或局面分析。</summary>
         private void FinishEngineReady()
         {
             EngineReady = true;
             Loading = false;
-            StatusMessage = "引擎就绪：" + Caps.BuildLabel(_engine!.Build);
-            Announce("引擎就绪：" + Caps.BuildLabel(_engine.Build));
+            StatusMessage = "引擎就绪：" + (_engine?.DisplayLabel ?? EngineKindLabel);
+            Announce(StatusMessage);
             if (PlayerColor != Side.Red) _ = MaybeEngineMoveAsync(260);
             if (AnalysisOn) _ = StartAnalysisAsync();
         }
@@ -327,22 +348,24 @@ namespace KFramework.Pikafish.WebClient
             StartNewGame(engineDelayMs);
         }
 
-        /// <summary>循环切换网络变体（strong → lite → w256），切换后重新初始化引擎才会生效。</summary>
-        public void CycleVariant()
+        /// <summary>循环切换引擎类型（WASM 引擎 ↔ C# NNUE 引擎），切换后立即重新初始化。</summary>
+        public void CycleEngineKind()
         {
-            string[] choices = { "strong", "lite", "w256" };
-            int index = Array.IndexOf(choices, VariantChoice);
-            VariantChoice = choices[(index + 1) % choices.Length];
-            Announce("切换网络：" + VariantChoice);
+            if (Loading) return;
+            EngineKindChoice = EngineKindChoice == EngineKind.Wasm ? EngineKind.CSharpNnue : EngineKind.Wasm;
+            Announce("切换引擎：" + EngineKindLabel);
+            _ = InitializeAsync();
         }
 
-        /// <summary>循环切换构建策略（auto → threads-simd → single-simd → single-nosimd），切换后重新初始化引擎才会生效。</summary>
+        /// <summary>循环切换 WASM 构建策略（auto → threads-simd → single-simd → single-nosimd），切换后立即重新初始化。</summary>
         public void CycleBuild()
         {
+            if (Loading || EngineKindChoice != EngineKind.Wasm) return;
             string[] choices = { "auto", "threads-simd", "single-simd", "single-nosimd" };
             int index = Array.IndexOf(choices, BuildChoice);
             BuildChoice = choices[(index + 1) % choices.Length];
             Announce("切换构建：" + BuildChoice);
+            _ = InitializeAsync();
         }
 
         /// <summary>
@@ -524,7 +547,7 @@ namespace KFramework.Pikafish.WebClient
                     Movetime = level.Movetime,
                     CancellationToken = cts.Token,
                 };
-                PikafishEngine engine = _engine ?? throw new InvalidOperationException("引擎尚未初始化");
+                IEngineSession engine = _engine ?? throw new InvalidOperationException("引擎尚未初始化");
                 SearchHandle handle = await engine.AnalyzeAsync(go);
                 await foreach (AnalysisInfo info in handle.Updates.ReadAllAsync(cts.Token))
                 {

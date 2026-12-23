@@ -21,6 +21,9 @@ self.addEventListener('fetch', (event) => {
     fetch(event.request).then((response) => {
       if (response.status === 0) return response;
       const headers = new Headers(response.headers);
+      // fetch() 返回的响应体已自动解压，必须去掉编码与长度头，否则模块脚本会被二次解压而加载失败。
+      headers.delete('content-encoding');
+      headers.delete('content-length');
       headers.set('Cross-Origin-Opener-Policy', 'same-origin');
       headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
       headers.set('Cross-Origin-Resource-Policy', 'cross-origin');

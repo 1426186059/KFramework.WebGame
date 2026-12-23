@@ -75,8 +75,8 @@ public sealed class PikafishEngine
 
         if (evalFilePath != null)
             LoadNetwork(ResolveEvalPath(evalFilePath));
-
-        EnsureWorker();
+        else if (_networks.Current != null)
+            EnsureWorker();
     }
 
     private string ResolveEvalPath(string file) =>

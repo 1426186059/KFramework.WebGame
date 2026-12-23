@@ -54,7 +54,7 @@ namespace KFramework.Pikafish.WebClient
         private readonly KButton _btnBlack;
         private readonly KLabel _engineTitle;
         private readonly KLabel _engineBadge;
-        private readonly KButton _btnVariant;
+        private readonly KButton _btnEngineKind;
         private readonly KButton _btnBuild;
         private readonly KButton _btnAnalysis;
         private readonly KLabel _engineInfo;
@@ -123,12 +123,11 @@ namespace KFramework.Pikafish.WebClient
 
             _engineTitle = NewLabel("引擎", UiTheme.Text, _heading, TextAnchor.UpperLeft);
             _engineBadge = NewLabel("Pikafish · AGPL-3.0", UiTheme.Muted, _tiny, TextAnchor.UpperRight);
-            _btnVariant = NewButton(string.Empty, _body, () => _model.CycleVariant());
+            _btnEngineKind = NewButton(string.Empty, _body, () => _model.CycleEngineKind());
             _btnBuild = NewButton(string.Empty, _body, () => _model.CycleBuild());
             _btnAnalysis = NewButton(string.Empty, _small, () => _model.ToggleAnalysis());
             _engineInfo = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            _engineNote = new KLabel("点击按钮切换网络与构建；切换会重新初始化引擎，二者是一套的不能混用。",
-                UiTheme.Muted, _tiny)
+            _engineNote = new KLabel(string.Empty, UiTheme.Muted, _tiny)
             {
                 Parent = _root,
                 Alignment = TextAnchor.UpperLeft,
@@ -203,6 +202,8 @@ namespace KFramework.Pikafish.WebClient
             _root.activeSelf = Visible;
             bool enabled = Visible && !_model.Loading;
             for (int i = 0; i < _buttons.Count; i++) _buttons[i].Interactable = enabled;
+            bool wasmKind = _model.EngineKindChoice == EngineKind.Wasm;
+            _btnBuild.Interactable = enabled && wasmKind;
             if (!Visible) return;
 
             int vw = Math.Max(240, viewW);
@@ -231,7 +232,7 @@ namespace KFramework.Pikafish.WebClient
             float engineHeadRel = rel + 14f; rel += 14f + 28f;
             float engineSelRel = rel; rel += 44f + 8f;
             float engineInfoRel = rel; rel += 20f;
-            float engineNoteRel = rel; rel += 34f;
+            float engineNoteRel = rel; rel += 44f;
             rel += 6f;
             float analysisRel = rel; rel += 34f;
             rel += 12f;
@@ -317,19 +318,20 @@ namespace KFramework.Pikafish.WebClient
             PutLabel(_engineBadge, "Pikafish · AGPL-3.0", ix, cardY + engineHeadRel + 3f, innerW, 20f, UiTheme.Muted);
 
             float selW = (innerW - 10f) * 0.5f;
-            _btnVariant.Label.Text = "网络  " + _model.VariantChoice;
-            _btnBuild.Label.Text = "构建  " + _model.BuildChoice;
+            _btnEngineKind.Label.Text = "引擎  " + _model.EngineKindLabel;
+            _btnBuild.Label.Text = wasmKind ? "构建  " + _model.BuildChoice : "构建  C# 内置";
             Texture2D selectTex = UiTheme.RoundTexture((int)selW, 44, 11, UiTheme.PanelSolid, UiTheme.Line);
-            PlaceButton(_btnVariant, ix, cardY + engineSelRel, selW, 44f, selectTex,
+            PlaceButton(_btnEngineKind, ix, cardY + engineSelRel, selW, 44f, selectTex,
                 Color.White, Color.White, new Color(226, 216, 202), new Color(232, 224, 212, 170), UiTheme.Text);
             PlaceButton(_btnBuild, ix + selW + 10f, cardY + engineSelRel, selW, 44f, selectTex,
-                Color.White, Color.White, new Color(226, 216, 202), new Color(232, 224, 212, 170), UiTheme.Text);
+                Color.White, Color.White, new Color(226, 216, 202), new Color(232, 224, 212, 170),
+                wasmKind ? UiTheme.Text : UiTheme.Muted);
 
             ReadyInfo? info = _model.EngineInfo;
             string infoText;
             if (_model.EngineReady && info != null)
             {
-                infoText = "构建 " + Caps.BuildLabel(info.Build)
+                infoText = "引擎 " + (_model.EngineBuildLabel ?? _model.EngineKindLabel)
                     + " · 线程 " + info.Threads
                     + " · 置换表 " + info.HashMB + " MB"
                     + " · NNUE " + MatchModel.FormatBytes(info.NetBytes);
@@ -344,9 +346,10 @@ namespace KFramework.Pikafish.WebClient
                 infoText = "引擎未就绪：仅「入门 · 随机走子」可不依赖引擎运行。";
             }
             PutLabel(_engineInfo, infoText, ix, cardY + engineInfoRel, innerW, 18f, UiTheme.Muted);
-            PutLabel(_engineNote,
-                "点击按钮切换网络与构建；切换会重新初始化引擎，二者是一套的不能混用。",
-                ix, cardY + engineNoteRel, innerW, 32f, UiTheme.Muted);
+            string noteText = wasmKind
+                ? "WASM 引擎运行在浏览器 Worker 中，可切换构建（线程 / SIMD）；切换引擎类型或构建会重新初始化引擎。"
+                : "C# NNUE 引擎直接调用 KFramework.Pikafish.Engine（纯 C# 移植），与 WASM 共用同一份 master-net 权重；浏览器单线程下单次搜索限时以保持界面响应。";
+            PutLabel(_engineNote, noteText, ix, cardY + engineNoteRel, innerW, 42f, UiTheme.Muted);
 
             bool analysisOn = _model.AnalysisOn;
             _btnAnalysis.Label.Text = analysisOn ? "引擎分析：已开启" : "引擎分析：已关闭";

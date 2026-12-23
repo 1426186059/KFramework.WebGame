@@ -63,6 +63,24 @@ namespace KFramework.Pikafish.WebClient
             JsStop();
         }
 
+        /// <summary>开始按 URL 拉取二进制资源（C# 引擎加载 NNUE 权重用），进度在 <see cref="GetNetFetchProgressJson"/> 查询。</summary>
+        public static void BeginNetFetch(string url)
+        {
+            JsBeginNetFetch(url);
+        }
+
+        /// <summary>读取当前网络资源拉取进度 JSON：{"loaded":..,"total":..,"done":..,"error":".."}。</summary>
+        public static string GetNetFetchProgressJson()
+        {
+            return JsGetNetFetchProgress();
+        }
+
+        /// <summary>拉取完成后取走全部字节（并清空缓冲）。</summary>
+        public static byte[] TakeNetFetchBytes()
+        {
+            return JsTakeNetFetchBytes();
+        }
+
         /// <summary>JS 侧 getCapabilities：同步返回能力探测结果的 JSON 字符串。</summary>
         [JSImport("getCapabilities", "pikafish_bridge")]
         private static partial string JsGetCapabilities();
@@ -82,5 +100,17 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>JS 侧 stop：释放并终止 Worker。</summary>
         [JSImport("stop", "pikafish_bridge")]
         private static partial void JsStop();
+
+        /// <summary>JS 侧 beginNetFetch：发起带进度的二进制下载。</summary>
+        [JSImport("beginNetFetch", "pikafish_bridge")]
+        private static partial void JsBeginNetFetch(string url);
+
+        /// <summary>JS 侧 getNetFetchProgress：查询下载进度。</summary>
+        [JSImport("getNetFetchProgress", "pikafish_bridge")]
+        private static partial string JsGetNetFetchProgress();
+
+        /// <summary>JS 侧 takeNetFetchBytes：取走下载结果字节数组。</summary>
+        [JSImport("takeNetFetchBytes", "pikafish_bridge")]
+        private static partial byte[] JsTakeNetFetchBytes();
     }
 }

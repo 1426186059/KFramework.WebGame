@@ -14,7 +14,7 @@ namespace KFramework.Pikafish.WebClient
     /// 底层复用 pikafish-js 的 Emscripten WASM Worker，通过 EngineBridge 一推一拉通信；
     /// 单搜索互斥、cancelCurrent 超时、staleSearches 归属、ready 握手保持与 TS 版一致。
     /// </summary>
-    public sealed class PikafishEngine
+    public sealed class PikafishEngine : IEngineSession
     {
         private sealed class SearchState
         {
@@ -60,6 +60,8 @@ namespace KFramework.Pikafish.WebClient
         public event Action<string>? Stderr;
         public event Action<PikafishError>? Error;
 
+        public EngineKind Kind => EngineKind.Wasm;
+        public string DisplayLabel => Caps.BuildLabel(_build);
         public Capabilities Capabilities => _capabilities;
         public BuildName Build => _build;
         public string Variant => _variant;

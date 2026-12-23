@@ -105,4 +105,65 @@ function getCapabilities() {
   });
 }
 
-export { start, sendCommand, takeMessages, stop, getCapabilities };
+// ---- C# 引擎（KFramework.Pikafish.Engine）加载 NNUE 权重用的带进度下载 ----
+let fetchJob = null;
+
+function beginNetFetch(url) {
+  fetchJob = { loaded: 0, total: 0, done: false, error: '', bytes: null };
+  const job = fetchJob;
+  fetch(absoluteUrl(url)).then(async (response) => {
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const length = Number(response.headers.get('Content-Length') || 0);
+    job.total = Number.isFinite(length) && length > 0 ? length : 0;
+    if (!response.body || typeof response.body.getReader !== 'function') {
+      const buffer = await response.arrayBuffer();
+      job.bytes = new Uint8Array(buffer);
+      job.loaded = buffer.byteLength;
+      if (!job.total) job.total = buffer.byteLength;
+      return;
+    }
+    const reader = response.body.getReader();
+    const chunks = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value && value.length > 0) {
+        chunks.push(value);
+        job.loaded += value.length;
+      }
+    }
+    const merged = new Uint8Array(job.loaded);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.length;
+    }
+    job.bytes = merged;
+    if (!job.total) job.total = merged.length;
+  }).then(() => {
+    if (fetchJob === job) job.done = true;
+  }).catch((error) => {
+    if (fetchJob === job) {
+      job.error = String(error && error.message ? error.message : error);
+      job.done = true;
+    }
+  });
+}
+
+function getNetFetchProgress() {
+  if (!fetchJob) return '';
+  return JSON.stringify({
+    loaded: fetchJob.loaded,
+    total: fetchJob.total,
+    done: fetchJob.done,
+    error: fetchJob.error,
+  });
+}
+
+function takeNetFetchBytes() {
+  const job = fetchJob;
+  fetchJob = null;
+  return job && job.bytes ? job.bytes : new Uint8Array(0);
+}
+
+export { start, sendCommand, takeMessages, stop, getCapabilities, beginNetFetch, getNetFetchProgress, takeNetFetchBytes };

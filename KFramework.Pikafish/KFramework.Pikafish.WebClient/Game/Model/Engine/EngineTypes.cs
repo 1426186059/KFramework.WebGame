@@ -8,6 +8,15 @@ namespace KFramework.Pikafish.WebClient
     /// 涵盖构建类型、错误码、初始化选项、搜索参数与回调产物。
     /// </summary>
 
+    /// <summary>可用引擎类型：浏览器 WASM 引擎或纯 C# 移植的 NNUE 引擎。</summary>
+    public enum EngineKind
+    {
+        /// <summary>WASM 引擎：运行在 Web Worker 中的 C++ 编译产物，支持多线程与 SIMD 构建。</summary>
+        Wasm,
+        /// <summary>C# NNUE 引擎：直接调用 KFramework.Pikafish.Engine 的纯 C# 移植实现。</summary>
+        CSharpNnue,
+    }
+
     /// <summary>引擎构建类型：决定 JS/WASM 产物选用多线程、SIMD 还是兼容性版本。</summary>
     public enum BuildName
     {
