@@ -135,31 +135,18 @@ namespace KFramework.Pikafish.WebClient
             public string PvText = string.Empty;
         }
 
-        private float _now;
-        private bool _introActive;
-        private float _introStart = -10f;
+        // ---- 动效状态（全部由 KTween / KTweenEx 驱动，Tick 中不再手写时间差与缓动）----
         private MoveRecord? _moveAnimRecord;
         private GameStatus? _moveStatus;
         private readonly List<AnalysisSlot> _analysisSlots = new List<AnalysisSlot>();
-        private float _moveAnimStart = -10f;
-        private MoveRecord? _landRecord;
-        private float _landStart = -10f;
-        private float _landStrength;
-        private bool _victimActive;
-        private Piece _victimPiece;
-        private Square _victimFrom;
-        private Square _victimTo;
-        private float _victimStart = -10f;
-        private Square? _checkKing;
-        private float _checkStart = -10f;
-        private bool _checkMateFx;
-        private float _mateStart = -10f;
-        private float _selectLift;
-        private float _selectPressStart = -10f;
-        private float _shakeStart = -10f;
-        private float _shakeDuration;
-        private float _shakeStrength;
+        private Square? _selectedSquare;
+        private Square? _shadowSquare;
+        private Square? _landedSquare;
         private Vector2 _boardShake;
+        private KTween.Handle _shakeTween;
+        // 三层棋子节点：_pieceSlots 负责布局定位；_pieceSelect 负责选中抬起/缩放；_pieces 负责棋子本体（入场/落子弹跳/将军颤动）。
+        private readonly KWidget[,] _pieceSlots = new KWidget[10, 9];
+        private readonly KWidget[,] _pieceSelect = new KWidget[10, 9];
 
         public float ScrollY => _scrollY;
         public Rectangle BoardRect => _boardRect;
@@ -213,9 +200,39 @@ namespace KFramework.Pikafish.WebClient
             _fromMarker = NewImage(_assets.From, false);
             _toMarker = NewImage(_assets.To, false);
             _selectShadow = NewImage(_glow, false);
+            _selectShadow.Color = new Color(0, 0, 0, 0);
             for (int rank = 0; rank < 10; rank++)
+            {
                 for (int file = 0; file < 9; file++)
-                    _pieces[rank, file] = NewImage(_white, false);
+                {
+                    KWidget slot = new KWidget
+                    {
+                        Parent = _root,
+                        Pivot = Half,
+                        activeSelf = false,
+                    };
+                    KWidget select = new KWidget
+                    {
+                        Parent = slot,
+                        MinMaxAnchor = RectangleF.MinMax(0.5f, 0.5f, 0.5f, 0.5f),
+                        Pivot = Half,
+                        Size = Vector2.Zero,
+                    };
+                    KImage piece = new KImage
+                    {
+                        Parent = select,
+                        Pivot = Half,
+                        Sprite = new KSprite(_white),
+                        activeSelf = true,
+                    };
+                    select.AnchorPosition = Vector2.Zero;
+                    select.LocalPosition = Vector3.Zero;
+                    piece.LocalPosition = Vector3.Zero;
+                    _pieceSlots[rank, file] = slot;
+                    _pieceSelect[rank, file] = select;
+                    _pieces[rank, file] = piece;
+                }
+            }
             _victimShadow = NewImage(_glow, false);
             _victimImg = NewImage(_white, false);
             _moveShadow = NewImage(_glow, false);
@@ -239,18 +256,13 @@ namespace KFramework.Pikafish.WebClient
             _statusLabel = NewLabel(string.Empty, UiTheme.Muted, _small, TextAnchor.UpperLeft);
         }
 
-        public void Tick(float now, int viewW, int viewH, bool introActive, float introStart)
+        public void Tick(int viewW, int viewH)
         {
-            _now = now;
-            _introActive = introActive;
-            _introStart = introStart;
-
             float minScroll = MathF.Min(0f, viewH - _contentHeight - 16f);
             if (KInputMgr.ScrollDelta != 0)
                 _scrollY = Math.Clamp(_scrollY - KInputMgr.ScrollDelta * 48f, minScroll, 0f);
 
             ComputeLayout(viewW, viewH);
-            UpdateEffects();
             TickTopbar(viewW);
             TickBoardPanel();
             TickStatusBar();
@@ -262,7 +274,53 @@ namespace KFramework.Pikafish.WebClient
 
         private void OnSelectionChanged(in SelectionChangedEvent evt)
         {
-            if (evt.Selected.HasValue) _selectPressStart = KTime.unscaledTime;
+            Square? prev = _selectedSquare;
+            _selectedSquare = evt.Selected;
+            bool changed = prev.HasValue != evt.Selected.HasValue ||
+                (prev.HasValue && evt.Selected.HasValue && prev.Value != evt.Selected.Value);
+            if (prev.HasValue && changed)
+                AnimateDeselect(prev.Value);
+            if (evt.Selected.HasValue)
+            {
+                if (changed)
+                    AnimateSelect(evt.Selected.Value);
+                _shadowSquare = evt.Selected.Value;
+                _selectShadow.activeSelf = true;
+                KTween.Cancel(_selectShadow);
+                KTweenEx.color(_selectShadow, new Color(0, 0, 0, 70), 0.16f);
+            }
+            else
+            {
+                KTween.Cancel(_selectShadow);
+                KTweenEx.color(_selectShadow, new Color(0, 0, 0, 0), 0.14f)
+                    .SetOnCompleteFunc(() =>
+                    {
+                        if (!_selectedSquare.HasValue)
+                        {
+                            _selectShadow.activeSelf = false;
+                            _shadowSquare = null;
+                        }
+                    });
+            }
+        }
+
+        private void AnimateSelect(Square sq)
+        {
+            if (sq.Rank < 0 || sq.Rank > 9 || sq.File < 0 || sq.File > 8) return;
+            KWidget sel = _pieceSelect[sq.Rank, sq.File];
+            KTween.Cancel(sel);
+            KTweenEx.moveLocal(sel, new Vector2(0f, -SelectRise * _scale), 0.16f).SetEase(KTweenType.easeOutQuad);
+            KTweenEx.scale(sel, Vector2.One * (1f + SelectLiftScale), 0.16f)
+                .SetEase(KTweenType.easeOutBack);
+        }
+
+        private void AnimateDeselect(Square sq)
+        {
+            if (sq.Rank < 0 || sq.Rank > 9 || sq.File < 0 || sq.File > 8) return;
+            KWidget sel = _pieceSelect[sq.Rank, sq.File];
+            KTween.Cancel(sel);
+            KTweenEx.moveLocal(sel, Vector2.Zero, 0.14f).SetEase(KTweenType.easeOutQuad);
+            KTweenEx.scale(sel, Vector2.One, 0.14f).SetEase(KTweenType.easeOutQuad);
         }
 
         private void OnGameReset(in GameResetEvent evt)
@@ -273,16 +331,11 @@ namespace KFramework.Pikafish.WebClient
         private void OnMoveMade(in MoveMadeEvent evt)
         {
             MoveRecord record = evt.Record;
-            _moveAnimRecord = record;
-            _moveAnimStart = KTime.unscaledTime;
             _moveStatus = evt.Status;
-            _landRecord = null;
-            _landStart = -10f;
-            _landStrength = 0f;
-            _checkKing = null;
-            _checkStart = -10f;
-            _checkMateFx = false;
-            _mateStart = -10f;
+            _moveAnimRecord = record;
+            CancelLandingBounce();
+            CancelPulseAndMate();
+            StartMoveAnimation(record);
         }
 
         private void OnAnalysisUpdated(in AnalysisUpdatedEvent evt)
@@ -438,8 +491,6 @@ namespace KFramework.Pikafish.WebClient
             }
 
             TickPieces();
-            TickVictim();
-            TickMovePiece();
             TickHalo(last);
             TickMoveMarks();
             TickCheckFx();
@@ -447,16 +498,13 @@ namespace KFramework.Pikafish.WebClient
 
         private void TickSelectShadow()
         {
-            Square? selected = _model.Selected;
-            float lift = _selectLift;
-            if (!selected.HasValue || lift <= 0.001f)
-            {
-                _selectShadow.activeSelf = false;
-                return;
-            }
-            Vector2 sc = SquarePoint(selected.Value) + new Vector2(1.5f, 5.5f) * _scale;
+            if (!_shadowSquare.HasValue || !_selectShadow.activeSelf) return;
+            Vector2 sc = SquarePoint(_shadowSquare.Value) + new Vector2(1.5f, 5.5f) * _scale;
             float r = PieceSize * 0.68f * _scale;
-            Put(_selectShadow, _glow, sc.X, sc.Y, r * 2f, r * 2f, new Color(0, 0, 0, (int)MathF.Round(70f * lift)));
+            if (!ReferenceEquals(_selectShadow.Sprite.Texture, _glow)) _selectShadow.Sprite = new KSprite(_glow);
+            _selectShadow.Size = new Vector2(r * 2f, r * 2f);
+            _selectShadow.LocalPosition = sc;
+            // Color / activeSelf 由选中与取消选中的 KTweenEx.color 补间控制，这里不覆盖。
         }
 
         private void TickPieces()
@@ -469,135 +517,106 @@ namespace KFramework.Pikafish.WebClient
 
         private void TickOnePiece(int rank, int file)
         {
-            KImage img = _pieces[rank, file];
+            KWidget slot = _pieceSlots[rank, file];
             Piece? piece = _model.Game.Position.Board[rank, file];
-            if (!piece.HasValue) { img.activeSelf = false; return; }
+            if (!piece.HasValue) { slot.activeSelf = false; return; }
             Square sq = new Square(file, rank);
-            if (_moveAnimRecord != null && _moveAnimRecord.Move.To == sq) { img.activeSelf = false; return; }
-            if (!PiecePose(sq, file, rank, out Vector2 center, out float scaleMul, out float rotation, out float alpha))
-            { img.activeSelf = false; return; }
-            float d = PieceSize * _scale * scaleMul;
-            Color tint = new Color(255, 255, 255, (int)MathF.Round(Math.Clamp(alpha, 0f, 1f) * 255f));
-            Put(img, _assets.Piece(piece.Value.Side, piece.Value.Type), center.X, center.Y, d, d, tint);
-            img.LocalRotation = rotation;
+            if (_moveAnimRecord != null && _moveAnimRecord.Move.To == sq) { slot.activeSelf = false; return; }
+            slot.activeSelf = true;
+            slot.LocalPosition = SquarePoint(sq);
+            float d = PieceSize * _scale;
+            KImage img = _pieces[rank, file];
+            Texture2D tex = _assets.Piece(piece.Value.Side, piece.Value.Type);
+            if (!ReferenceEquals(img.Sprite.Texture, tex)) img.Sprite = new KSprite(tex);
+            img.Size = new Vector2(d, d);
+            // img 的 LocalPosition / LocalScale / LocalRotation / Color 归补间所有，布局不再覆盖。
         }
 
-        private bool PiecePose(Square sq, int file, int rank, out Vector2 center, out float scaleMul,
-            out float rotation, out float alpha)
+        /// <summary>开局棋子入场：按距中心距离错峰延迟，用 easeOutBack 从上方缩放/旋转落位（全部 KTweenEx 补间）。</summary>
+        public void PlayIntro()
         {
-            center = SquarePoint(sq);
-            scaleMul = 1f;
-            rotation = 0f;
-            alpha = 1f;
-            if (_introActive && !IntroPose(file, rank, ref center, ref scaleMul, ref rotation, ref alpha)) return false;
-            Square? sel = _model.Selected;
-            if (sel.HasValue && sel.Value == sq) SelectPose(ref center, ref scaleMul);
-            LandingPose(sq, ref scaleMul);
-            FlinchPose(sq, ref center, ref rotation, ref scaleMul);
-            return true;
-        }
-
-        private bool IntroPose(int file, int rank, ref Vector2 center, ref float scaleMul, ref float rotation, ref float alpha)
-        {
-            float age = _now - _introStart;
-            float delay = 0.30f * (MathF.Abs(file - 4) / 4f * 0.55f + MathF.Abs(rank - 4.5f) / 4.5f * 0.45f);
-            float tt = Math.Clamp((age - delay) / 0.50f, 0f, 1f);
-            if (tt <= 0f) return false;
-            const float back = 1.70158f;
-            float u = tt - 1f;
-            float ease = 1f + (back + 1f) * u * u * u + back * u * u;
-            center.Y -= (1f - ease) * GridStep * 2.0f * _scale;
-            center.X += (1f - ease) * (file - 4) * 6f * _scale;
-            scaleMul *= 0.58f + 0.42f * ease;
-            rotation = (1f - ease) * (((file + rank) % 2 == 0) ? 1f : -1f) * 0.55f;
-            alpha = Math.Clamp(tt * 3f, 0f, 1f);
-            return true;
-        }
-
-        private void SelectPose(ref Vector2 center, ref float scaleMul)
-        {
-            float pressAge = _now - _selectPressStart;
-            float press = pressAge >= 0f && pressAge < SelectPressSeconds
-                ? MathF.Sin(pressAge / SelectPressSeconds * MathF.PI) : 0f;
-            float lift = _selectLift;
-            scaleMul *= 1f + SelectLiftScale * lift + 0.05f * press;
-            center.Y -= (SelectRise * lift + 2f * press) * _scale;
-        }
-
-        private void LandingPose(Square sq, ref float scaleMul)
-        {
-            if (_landRecord == null || _landRecord.Move.To != sq) return;
-            bool strong = _landRecord.Captured.HasValue || _checkMateFx;
-            float dur = strong ? LandStrongSeconds : LandBounceSeconds;
-            float t = (_now - _landStart) / dur;
-            if (t < 0f || t >= 1f) return;
-            float wave = -(1f - t) * MathF.Cos(t * MathF.PI * 3f);
-            scaleMul *= 1f + _landStrength * wave;
-        }
-
-        private void FlinchPose(Square sq, ref Vector2 center, ref float rotation, ref float scaleMul)
-        {
-            if (!_checkKing.HasValue || _checkKing.Value != sq) return;
-            float age = _now - _checkStart;
-            if (age < 0f || age >= CheckFlinchSeconds) return;
-            float k = 1f - age / CheckFlinchSeconds;
-            float wobble = MathF.Sin(age * 46f);
-            center.X += wobble * 3.2f * _scale * k;
-            rotation = wobble * 0.05f * k;
-            scaleMul *= 1f - 0.035f * k;
-        }
-
-        private void TickVictim()
-        {
-            if (!_victimActive)
+            ResetAllPieceTransforms();
+            float sc = _scale;
+            for (int rank = 0; rank < 10; rank++)
             {
-                _victimShadow.activeSelf = false;
-                _victimImg.activeSelf = false;
-                return;
+                for (int file = 0; file < 9; file++)
+                {
+                    if (!_model.Game.Position.Board[rank, file].HasValue) continue;
+                    KImage img = _pieces[rank, file];
+                    float delay = 0.30f * (MathF.Abs(file - 4) / 4f * 0.55f + MathF.Abs(rank - 4.5f) / 4.5f * 0.45f);
+                    Vector2 offset = new Vector2((file - 4) * 6f * sc, -GridStep * 2.0f * sc);
+                    float dirSign = ((file + rank) % 2 == 0) ? 1f : -1f;
+                    img.LocalPosition = offset;
+                    img.LocalScale = Vector2.One * 0.58f;
+                    img.LocalRotation = dirSign * 0.55f;
+                    img.Color = new Color(255, 255, 255, 0);
+                    KTweenEx.moveLocal(img, Vector2.Zero, 0.50f).SetDelay(delay).SetEase(KTweenType.easeOutBack);
+                    KTweenEx.scale(img, Vector2.One, 0.50f).SetDelay(delay).SetEase(KTweenType.easeOutBack);
+                    KTweenEx.rotateAroundLocal(img, -dirSign * 0.55f, 0.50f).SetDelay(delay).SetEase(KTweenType.easeOutBack);
+                    KTweenEx.color(img, Color.White, 0.17f).SetDelay(delay);
+                }
             }
-            float s = Math.Clamp((_now - _victimStart) / VictimFlySeconds, 0f, 1f);
-            Vector2 start = SquarePoint(_victimTo);
-            Vector2 dir = start - SquarePoint(_victimFrom);
-            float len = dir.Length();
-            Vector2 unit = len > 0.01f ? dir / len : new Vector2(1f, 0f);
-            Vector2 perp = new Vector2(-unit.Y, unit.X);
-            float travel = 1.9f * GridStep * _scale * (1f - MathF.Pow(1f - s, 1.6f));
-            float across = 0.35f * GridStep * _scale * s * s;
-            float rise = 1.1f * GridStep * _scale * MathF.Sin(s * MathF.PI);
-            Vector2 pos = start + unit * travel + perp * across + new Vector2(0f, -rise);
-            float sr = PieceSize * 0.6f * _scale;
-            Put(_victimShadow, _glow, pos.X + 1.5f * _scale, pos.Y + 6f * _scale, sr * 2f, sr * 2f,
-                new Color(0, 0, 0, (int)MathF.Round(46f * (1f - s))));
-            float spin = s * MathF.PI * 2.2f;
-            float d = PieceSize * _scale * (1f - 0.15f * s);
-            float alpha = Math.Clamp((1f - s) / 0.35f, 0f, 1f);
-            Put(_victimImg, _assets.Piece(_victimPiece.Side, _victimPiece.Type), pos.X, pos.Y, d, d,
-                new Color(255, 255, 255, (int)MathF.Round(alpha * 255f)));
-            _victimImg.LocalRotation = spin;
         }
 
-        private void TickMovePiece()
+        /// <summary>取消入场补间并把全部棋子复位（选择/落子弹跳/将军颤动一并取消）。</summary>
+        public void CancelIntro()
         {
-            if (_moveAnimRecord == null)
-            {
-                _moveShadow.activeSelf = false;
-                _moveImg.activeSelf = false;
-                return;
-            }
-            MoveRecord record = _moveAnimRecord;
-            float t = Math.Clamp((_now - _moveAnimStart) / MoveAnimSeconds, 0f, 1f);
-            float e = 1f - (1f - t) * (1f - t);
+            ResetAllPieceTransforms();
+        }
+
+        /// <summary>走子动画：棋子沿“缓出 + 抛物线弧”路径移动（KTweenEx.moveLocal 路径补间）。</summary>
+        private void StartMoveAnimation(MoveRecord record)
+        {
+            KTween.Cancel(_moveImg);
+            KTween.Cancel(_moveShadow);
             Vector2 from = SquarePoint(record.Move.From);
             Vector2 to = SquarePoint(record.Move.To);
-            Vector2 pos = from + (to - from) * e;
-            float arc = MathF.Sin(t * MathF.PI);
-            pos.Y -= 3.5f * _scale * arc;
-            float sr = PieceSize * 0.64f * _scale;
-            Put(_moveShadow, _glow, pos.X + 1.5f * _scale, pos.Y + 6f * _scale, sr * 2f, sr * 2f,
-                new Color(0, 0, 0, (int)MathF.Round(52f + 36f * arc)));
-            float d = PieceSize * _scale * (1f + 0.08f * arc);
-            Put(_moveImg, _assets.Piece(record.Piece.Side, record.Piece.Type), pos.X, pos.Y, d, d, Color.White);
+            float sc = _scale;
+            const int Samples = 12;
+            Vector2[] path = new Vector2[Samples + 1];
+            Vector2[] shadowPath = new Vector2[Samples + 1];
+            for (int i = 0; i <= Samples; i++)
+            {
+                float t = i / (float)Samples;
+                float e = 1f - (1f - t) * (1f - t);
+                float arc = MathF.Sin(t * MathF.PI);
+                Vector2 pos = from + (to - from) * e;
+                pos.Y -= 3.5f * sc * arc;
+                path[i] = pos;
+                shadowPath[i] = pos + new Vector2(1.5f * sc, 6f * sc);
+            }
+
+            float d = PieceSize * sc;
+            _moveImg.Sprite = new KSprite(_assets.Piece(record.Piece.Side, record.Piece.Type));
+            _moveImg.Size = new Vector2(d, d);
+            _moveImg.LocalPosition = path[0];
             _moveImg.LocalRotation = 0f;
+            _moveImg.LocalScale = Vector2.One;
+            _moveImg.Color = Color.White;
+            _moveImg.activeSelf = true;
+
+            float sr = PieceSize * 0.64f * sc;
+            _moveShadow.Sprite = new KSprite(_glow);
+            _moveShadow.Size = new Vector2(sr * 2f, sr * 2f);
+            _moveShadow.LocalPosition = shadowPath[0];
+            _moveShadow.LocalRotation = 0f;
+            _moveShadow.LocalScale = Vector2.One;
+            _moveShadow.Color = new Color(0, 0, 0, 52);
+            _moveShadow.activeSelf = true;
+
+            KTweenEx.moveLocal(_moveImg, path, MoveAnimSeconds).SetOnCompleteFunc(FinishMoveAnimation);
+            KTweenEx.moveLocal(_moveShadow, shadowPath, MoveAnimSeconds);
+            KTweenEx.color(_moveShadow, new Color(0, 0, 0, 88), MoveAnimSeconds);
+        }
+
+        private void FinishMoveAnimation()
+        {
+            if (_moveAnimRecord == null) return;
+            MoveRecord finished = _moveAnimRecord;
+            _moveAnimRecord = null;
+            _moveImg.activeSelf = false;
+            _moveShadow.activeSelf = false;
+            BeginLandingFx(finished);
         }
 
         private void TickHalo(MoveRecord? last)
@@ -608,10 +627,9 @@ namespace KFramework.Pikafish.WebClient
                 return;
             }
             Vector2 c = SquarePoint(last.Move.To);
-            float u = PieceSize * HaloScale * _scale / 100f;
-            float spin = (_now % HaloSpinSeconds) / HaloSpinSeconds * MathF.PI * 2f;
-            Put(_halo, _haloTex, c.X, c.Y, 100f * u, 100f * u, Color.White);
-            _halo.LocalRotation = spin;
+            float s = PieceSize * HaloScale * _scale;
+            Put(_halo, _haloTex, c.X, c.Y, s, s, Color.White);
+            // 旋转由 StartIdleAnimations 中的 KTweenEx.rotateAroundLocal 循环补间驱动。
         }
 
         private void TickMoveMarks()
@@ -690,6 +708,9 @@ namespace KFramework.Pikafish.WebClient
 
         private void HideCheckFx()
         {
+            if (!_checkGlow.activeSelf && !_checkRing.activeSelf && !_checkPulseGlow.activeSelf
+                && !_checkPulseRing.activeSelf && !_mateGlow.activeSelf && !_mateRing1.activeSelf && !_mateRing2.activeSelf)
+                return;
             _checkGlow.activeSelf = false;
             _checkRing.activeSelf = false;
             _checkPulseGlow.activeSelf = false;
@@ -697,6 +718,11 @@ namespace KFramework.Pikafish.WebClient
             _mateGlow.activeSelf = false;
             _mateRing1.activeSelf = false;
             _mateRing2.activeSelf = false;
+            KTween.Cancel(_checkPulseGlow);
+            KTween.Cancel(_checkPulseRing);
+            KTween.Cancel(_mateGlow);
+            KTween.Cancel(_mateRing1);
+            KTween.Cancel(_mateRing2);
         }
 
         private void TickCheckFx()
@@ -708,65 +734,15 @@ namespace KFramework.Pikafish.WebClient
             if (!king.HasValue) { HideCheckFx(); return; }
             Vector2 c = SquarePoint(king.Value);
 
-            float breathe = 0.5f + 0.5f * MathF.Sin(_now * 7.5f);
-            float gr = GridStep * (0.68f + 0.05f * breathe) * _scale;
-            Put(_checkGlow, _glow, c.X, c.Y, gr * 2f, gr * 2f,
-                new Color(169, 46, 36, (int)MathF.Round(140f + 70f * breathe)));
+            // 呼吸缩放由 StartIdleAnimations 中 KTweenEx.scale 的 ping-pong 循环补间驱动：
+            // 基础尺寸取 breathe=0 对应值，LocalScale 在 1 → 1.0735 间往返即对应 0.68 → 0.73 的半径变化。
+            float gr = GridStep * 0.68f * 2f * _scale;
+            Put(_checkGlow, _glow, c.X, c.Y, gr, gr, new Color(169, 46, 36, 175));
             float rHalf = GridStep * 0.50f * _scale / 0.93f;
-            Put(_checkRing, _ringTex, c.X, c.Y, rHalf * 2f, rHalf * 2f,
-                new Color(169, 46, 36, (int)MathF.Round(180f + 50f * breathe)));
+            Put(_checkRing, _ringTex, c.X, c.Y, rHalf * 2f, rHalf * 2f, new Color(169, 46, 36, 205));
             _checkRing.LocalRotation = 0f;
-            TickCheckPulse(c);
-            TickMateFlash(c, mate);
-        }
-
-        private void TickCheckPulse(Vector2 c)
-        {
-            float age = _now - _checkStart;
-            if (age < 0f || age >= CheckPulseSeconds)
-            {
-                _checkPulseGlow.activeSelf = false;
-                _checkPulseRing.activeSelf = false;
-                return;
-            }
-            float k = age / CheckPulseSeconds;
-            float radius = GridStep * (0.45f + 0.85f * k) * _scale;
-            float a = (1f - k) * (1f - k);
-            Put(_checkPulseGlow, _glow, c.X, c.Y, radius * 2f, radius * 2f,
-                new Color(200, 52, 40, (int)MathF.Round(a * 130f)));
-            float half = radius / 0.93f;
-            Put(_checkPulseRing, _ringTex, c.X, c.Y, half * 2f, half * 2f,
-                new Color(190, 48, 38, (int)MathF.Round(a * 210f)));
-            _checkPulseRing.LocalRotation = 0f;
-        }
-
-        private void TickMateFlash(Vector2 c, bool mate)
-        {
-            float mage = _now - _mateStart;
-            if (!mate || !_checkMateFx || mage < 0f || mage >= MateFlashSeconds)
-            {
-                _mateGlow.activeSelf = false;
-                _mateRing1.activeSelf = false;
-                _mateRing2.activeSelf = false;
-                return;
-            }
-            float k = mage / MateFlashSeconds;
-            float flash = (1f - k) * (1f - k);
-            float gr = GridStep * (0.9f + 1.1f * k) * _scale;
-            Put(_mateGlow, _glow, c.X, c.Y, gr * 2f, gr * 2f,
-                new Color(214, 164, 93, (int)MathF.Round(flash * 190f)));
-            SetMateRing(_mateRing1, c, Math.Clamp(k * 1.25f, 0f, 1f));
-            SetMateRing(_mateRing2, c, Math.Clamp(k * 1.25f - 0.18f, 0f, 1f));
-        }
-
-        private void SetMateRing(KImage ring, Vector2 c, float kk)
-        {
-            if (kk <= 0f) { ring.activeSelf = false; return; }
-            float radius = GridStep * (0.55f + 1.55f * kk) * _scale;
-            float half = radius / 0.93f;
-            float a = (1f - kk) * (1f - kk);
-            Put(ring, _ringTex, c.X, c.Y, half * 2f, half * 2f, new Color(214, 164, 93, (int)MathF.Round(a * 220f)));
-            ring.LocalRotation = 0f;
+            // 单次扩散脉冲（_checkPulse*）与将杀闪光（_mate*）在 StartCheckFx / StartMateFlash 中用
+            // KTweenEx.scale + KTweenEx.color 启动，按各自时长自动隐藏，不再逐帧计算。
         }
 
         private void TickStatusBar()
@@ -1051,89 +1027,296 @@ namespace KFramework.Pikafish.WebClient
             EventManager.Subscribe<MoveMadeEvent>(OnMoveMade);
             EventManager.Subscribe<AnalysisUpdatedEvent>(OnAnalysisUpdated);
             EventManager.Subscribe<AnalysisClearedEvent>(OnAnalysisCleared);
+
+            StartIdleAnimations();
         }
 
-        private void UpdateEffects()
+        /// <summary>启动常驻循环动效：光环自转、将军光晕呼吸缩放（KTweenEx 循环补间）。</summary>
+        private void StartIdleAnimations()
         {
-            float dt = MathF.Min(KTime.unscaledDeltaTime, 0.05f);
-            float target = _model.Selected.HasValue ? 1f : 0f;
-            _selectLift += (target - _selectLift) * MathF.Min(1f, dt * 16f);
-            if (MathF.Abs(target - _selectLift) < 0.002f) _selectLift = target;
-
-            if (_moveAnimRecord != null && _now - _moveAnimStart >= MoveAnimSeconds)
-            {
-                MoveRecord finished = _moveAnimRecord;
-                _moveAnimRecord = null;
-                BeginLandingFx(finished);
-            }
-            if (_victimActive && _now - _victimStart >= VictimFlySeconds) _victimActive = false;
-
-            if (_shakeDuration > 0f && _now - _shakeStart < _shakeDuration)
-            {
-                float t = (_now - _shakeStart) / _shakeDuration;
-                float amp = _shakeStrength * (1f - t) * (1f - t) * _scale;
-                _boardShake = new Vector2(MathF.Sin(_now * 95f) * amp, MathF.Cos(_now * 71f) * amp * 0.65f);
-            }
-            else _boardShake = Vector2.Zero;
+            KTweenEx.rotateAroundLocal(_halo, MathF.PI * 2f, HaloSpinSeconds).SetLoop(-1);
+            KTweenEx.scale(_checkGlow, new Vector2(1.0735f, 1.0735f), 0.42f)
+                .SetEase(KTweenType.easeInOutSine).SetLoopPingPong(-1);
         }
 
         private void ResetEffects()
         {
             _moveStatus = null;
             _moveAnimRecord = null;
-            _landRecord = null;
-            _landStart = -10f;
-            _landStrength = 0f;
-            _victimActive = false;
-            _checkKing = null;
-            _checkStart = -10f;
-            _checkMateFx = false;
-            _mateStart = -10f;
-            _shakeStart = -10f;
-            _shakeStrength = 0f;
-            _shakeDuration = 0f;
+            KTween.Cancel(_moveImg);
+            KTween.Cancel(_moveShadow);
+            _moveImg.activeSelf = false;
+            _moveShadow.activeSelf = false;
+
+            KTween.Cancel(_victimImg);
+            KTween.Cancel(_victimShadow);
+            _victimImg.activeSelf = false;
+            _victimShadow.activeSelf = false;
+
+            _checkGlow.activeSelf = false;
+            _checkRing.activeSelf = false;
+            CancelPulseAndMate();
+
+            KTween.Cancel(_selectShadow);
+            _selectShadow.activeSelf = false;
+            _selectShadow.Color = new Color(0, 0, 0, 0);
+            _shadowSquare = null;
+            _selectedSquare = null;
+
+            _shakeTween.Cancel();
+            _shakeTween = default;
             _boardShake = Vector2.Zero;
+
+            _halo.activeSelf = false;
+            ResetAllPieceTransforms();
+        }
+
+        /// <summary>取消所有棋子上的补间并复位到基准姿态（位置居中、缩放 1、无旋转、不透明白）。</summary>
+        private void ResetAllPieceTransforms()
+        {
+            for (int rank = 0; rank < 10; rank++)
+            {
+                for (int file = 0; file < 9; file++)
+                {
+                    KImage img = _pieces[rank, file];
+                    KWidget sel = _pieceSelect[rank, file];
+                    KTween.Cancel(img);
+                    KTween.Cancel(sel);
+                    img.LocalPosition = Vector3.Zero;
+                    img.LocalScale = Vector2.One;
+                    img.LocalRotation = 0f;
+                    img.Color = Color.White;
+                    sel.LocalPosition = Vector3.Zero;
+                    sel.LocalScale = Vector2.One;
+                }
+            }
+            _landedSquare = null;
+        }
+
+        /// <summary>取消上一枚落子棋子的落地弹跳并恢复基础缩放。</summary>
+        private void CancelLandingBounce()
+        {
+            if (!_landedSquare.HasValue) return;
+            Square sq = _landedSquare.Value;
+            _landedSquare = null;
+            if (sq.Rank < 0 || sq.Rank > 9 || sq.File < 0 || sq.File > 8) return;
+            KImage img = _pieces[sq.Rank, sq.File];
+            KTween.Cancel(img);
+            img.LocalPosition = Vector3.Zero;
+            img.LocalRotation = 0f;
+            img.LocalScale = Vector2.One;
+        }
+
+        /// <summary>取消并隐藏一次性的将军脉冲与将杀闪光特效。</summary>
+        private void CancelPulseAndMate()
+        {
+            _checkPulseGlow.activeSelf = false;
+            _checkPulseRing.activeSelf = false;
+            _mateGlow.activeSelf = false;
+            _mateRing1.activeSelf = false;
+            _mateRing2.activeSelf = false;
+            KTween.Cancel(_checkPulseGlow);
+            KTween.Cancel(_checkPulseRing);
+            KTween.Cancel(_mateGlow);
+            KTween.Cancel(_mateRing1);
+            KTween.Cancel(_mateRing2);
         }
 
         private void BeginLandingFx(MoveRecord record)
         {
-            _landRecord = record;
-            _landStart = _now;
-            _checkKing = null;
-            _checkStart = -10f;
-            _checkMateFx = false;
-            _mateStart = -10f;
-
             bool mate = _moveStatus is { Over: true, Reason: GameReason.Checkmate };
-            _landStrength = mate ? 0.16f : record.Captured.HasValue ? 0.12f : 0.07f;
+            float strength = mate ? 0.16f : record.Captured.HasValue ? 0.12f : 0.07f;
+            float dur = (record.Captured.HasValue || mate) ? LandStrongSeconds : LandBounceSeconds;
 
-            if (record.Captured.HasValue)
-            {
-                _victimActive = true;
-                _victimPiece = record.Captured.Value;
-                _victimFrom = record.Move.From;
-                _victimTo = record.Move.To;
-                _victimStart = _now;
-            }
-            if (record.Check)
-            {
-                _checkKing = BoardTools.FindKing(_model.Game.Position.Board, _model.Game.Turn);
-                _checkStart = _now;
-                if (mate)
-                {
-                    _checkMateFx = true;
-                    _mateStart = _now;
-                }
-            }
+            CancelLandingBounce();
+            _landedSquare = record.Move.To;
+            Square to = record.Move.To;
+            KImage landed = _pieces[to.Rank, to.File];
+            KTween.Cancel(landed);
+            landed.LocalPosition = Vector3.Zero;
+            landed.LocalRotation = 0f;
+            landed.LocalScale = Vector2.One * (1f - strength);
+            // 落子弹跳：从压扁的初始缩放以 easeOutElastic 回弹到 1（KTweenEx.scale）。
+            KTweenEx.scale(landed, Vector2.One, dur).SetEase(KTweenType.easeOutElastic);
+
+            if (record.Captured.HasValue) StartVictimFly(record);
+            if (record.Check) StartCheckFx(record, mate);
             if (mate) StartShake(6f, 0.55f);
             else if (record.Captured.HasValue) StartShake(3.2f, 0.26f);
         }
 
+        /// <summary>被吃棋子飞出：抛物线 + 翻转 + 缩小 + 末段淡出，路径与变换全部用 KTweenEx 补间。</summary>
+        private void StartVictimFly(MoveRecord record)
+        {
+            if (!record.Captured.HasValue) return;
+            KTween.Cancel(_victimImg);
+            KTween.Cancel(_victimShadow);
+            Piece piece = record.Captured.Value;
+            Vector2 start = SquarePoint(record.Move.To);
+            Vector2 dir = start - SquarePoint(record.Move.From);
+            float len = dir.Length();
+            Vector2 unit = len > 0.01f ? dir / len : new Vector2(1f, 0f);
+            Vector2 perp = new Vector2(-unit.Y, unit.X);
+            float sc = _scale;
+            const int Samples = 20;
+            Vector2[] path = new Vector2[Samples + 1];
+            Vector2[] shadowPath = new Vector2[Samples + 1];
+            for (int i = 0; i <= Samples; i++)
+            {
+                float s = i / (float)Samples;
+                float travel = 1.9f * GridStep * sc * (1f - MathF.Pow(1f - s, 1.6f));
+                float across = 0.35f * GridStep * sc * s * s;
+                float rise = 1.1f * GridStep * sc * MathF.Sin(s * MathF.PI);
+                Vector2 pos = start + unit * travel + perp * across + new Vector2(0f, -rise);
+                path[i] = pos;
+                shadowPath[i] = pos + new Vector2(1.5f * sc, 6f * sc);
+            }
+
+            float sr = PieceSize * 0.6f * sc;
+            _victimShadow.Sprite = new KSprite(_glow);
+            _victimShadow.Size = new Vector2(sr * 2f, sr * 2f);
+            _victimShadow.LocalPosition = shadowPath[0];
+            _victimShadow.LocalRotation = 0f;
+            _victimShadow.LocalScale = Vector2.One;
+            _victimShadow.Color = new Color(0, 0, 0, 46);
+            _victimShadow.activeSelf = true;
+
+            float d = PieceSize * sc;
+            _victimImg.Sprite = new KSprite(_assets.Piece(piece.Side, piece.Type));
+            _victimImg.Size = new Vector2(d, d);
+            _victimImg.LocalPosition = path[0];
+            _victimImg.LocalRotation = 0f;
+            _victimImg.LocalScale = Vector2.One;
+            _victimImg.Color = Color.White;
+            _victimImg.activeSelf = true;
+
+            KTweenEx.moveLocal(_victimImg, path, VictimFlySeconds)
+                .SetOnCompleteFunc(() =>
+                {
+                    _victimImg.activeSelf = false;
+                    _victimShadow.activeSelf = false;
+                });
+            KTweenEx.moveLocal(_victimShadow, shadowPath, VictimFlySeconds);
+            KTweenEx.scale(_victimImg, new Vector2(0.85f, 0.85f), VictimFlySeconds);
+            KTweenEx.rotateAroundLocal(_victimImg, MathF.PI * 2.2f, VictimFlySeconds);
+            KTweenEx.color(_victimShadow, new Color(0, 0, 0, 0), VictimFlySeconds);
+            KTween.delayedCall(_victimImg, VictimFlySeconds * 0.65f,
+                () => KTweenEx.color(_victimImg, new Color(255, 255, 255, 0), VictimFlySeconds * 0.35f));
+        }
+
+        /// <summary>将军/将杀表现：被将棋子颤动 + 扩散脉冲环 + 将杀金色闪光，全部由 KTweenEx 补间启动。</summary>
+        private void StartCheckFx(MoveRecord record, bool mate)
+        {
+            Square? king = BoardTools.FindKing(_model.Game.Position.Board, _model.Game.Turn);
+            if (!king.HasValue) return;
+            Vector2 c = SquarePoint(king.Value);
+            float sc = _scale;
+
+            int kr = king.Value.Rank, kf = king.Value.File;
+            KImage kingImg = _pieces[kr, kf];
+            KTween.Cancel(kingImg);
+            kingImg.LocalPosition = Vector3.Zero;
+            kingImg.LocalRotation = 0f;
+            kingImg.LocalScale = Vector2.One * 0.965f;
+            KTweenEx.moveLocal(kingImg, new Vector2(3.2f * sc, 0f), CheckFlinchSeconds)
+                .SetEase(KTweenType.easeShake)
+                .SetOnCompleteFunc(() => kingImg.LocalPosition = Vector3.Zero);
+            KTweenEx.rotateAroundLocal(kingImg, 0.07f, CheckFlinchSeconds)
+                .SetEase(KTweenType.easeShake)
+                .SetOnCompleteFunc(() => kingImg.LocalRotation = 0f);
+            KTweenEx.scale(kingImg, Vector2.One, CheckFlinchSeconds);
+
+            KTween.Cancel(_checkPulseGlow);
+            KTween.Cancel(_checkPulseRing);
+            float finalR = GridStep * 1.30f * sc;
+            float startRatio = 0.45f / 1.30f;
+            _checkPulseGlow.Sprite = new KSprite(_glow);
+            _checkPulseGlow.Size = new Vector2(finalR * 2f, finalR * 2f);
+            _checkPulseGlow.LocalPosition = c;
+            _checkPulseGlow.LocalRotation = 0f;
+            _checkPulseGlow.LocalScale = new Vector2(startRatio, startRatio);
+            _checkPulseGlow.Color = new Color(200, 52, 40, 130);
+            _checkPulseGlow.activeSelf = true;
+            KTweenEx.scale(_checkPulseGlow, Vector2.One, CheckPulseSeconds);
+            KTweenEx.color(_checkPulseGlow, new Color(200, 52, 40, 0), CheckPulseSeconds)
+                .SetEase(KTweenType.easeOutQuad)
+                .SetOnCompleteFunc(() => _checkPulseGlow.activeSelf = false);
+
+            float finalHalf = finalR / 0.93f;
+            _checkPulseRing.Sprite = new KSprite(_ringTex);
+            _checkPulseRing.Size = new Vector2(finalHalf * 2f, finalHalf * 2f);
+            _checkPulseRing.LocalPosition = c;
+            _checkPulseRing.LocalRotation = 0f;
+            _checkPulseRing.LocalScale = new Vector2(startRatio, startRatio);
+            _checkPulseRing.Color = new Color(190, 48, 38, 210);
+            _checkPulseRing.activeSelf = true;
+            KTweenEx.scale(_checkPulseRing, Vector2.One, CheckPulseSeconds);
+            KTweenEx.color(_checkPulseRing, new Color(190, 48, 38, 0), CheckPulseSeconds)
+                .SetEase(KTweenType.easeOutQuad)
+                .SetOnCompleteFunc(() => _checkPulseRing.activeSelf = false);
+
+            if (mate) StartMateFlash(c, sc);
+        }
+
+        private void StartMateFlash(Vector2 c, float sc)
+        {
+            KTween.Cancel(_mateGlow);
+            KTween.Cancel(_mateRing1);
+            KTween.Cancel(_mateRing2);
+
+            float glowFinal = GridStep * 2.0f * sc;
+            _mateGlow.Sprite = new KSprite(_glow);
+            _mateGlow.Size = new Vector2(glowFinal * 2f, glowFinal * 2f);
+            _mateGlow.LocalPosition = c;
+            _mateGlow.LocalRotation = 0f;
+            _mateGlow.LocalScale = new Vector2(0.9f / 2.0f, 0.9f / 2.0f);
+            _mateGlow.Color = new Color(214, 164, 93, 190);
+            _mateGlow.activeSelf = true;
+            KTweenEx.scale(_mateGlow, Vector2.One, MateFlashSeconds);
+            KTweenEx.color(_mateGlow, new Color(214, 164, 93, 0), MateFlashSeconds)
+                .SetEase(KTweenType.easeOutQuad)
+                .SetOnCompleteFunc(() => _mateGlow.activeSelf = false);
+
+            StartMateRing(_mateRing1, c, sc, 0f);
+            StartMateRing(_mateRing2, c, sc, 0.108f);
+        }
+
+        private void StartMateRing(KImage ring, Vector2 c, float sc, float delay)
+        {
+            const float kkTotal = 0.6f;
+            float finalHalf = GridStep * 2.10f * sc / 0.93f;
+            float startRatio = 0.55f / 2.10f;
+            Action start = () =>
+            {
+                ring.Sprite = new KSprite(_ringTex);
+                ring.Size = new Vector2(finalHalf * 2f, finalHalf * 2f);
+                ring.LocalPosition = c;
+                ring.LocalRotation = 0f;
+                ring.LocalScale = new Vector2(startRatio, startRatio);
+                ring.Color = new Color(214, 164, 93, 220);
+                ring.activeSelf = true;
+                KTweenEx.scale(ring, Vector2.One, kkTotal);
+                KTweenEx.color(ring, new Color(214, 164, 93, 0), kkTotal)
+                    .SetEase(KTweenType.easeOutQuad)
+                    .SetOnCompleteFunc(() => ring.activeSelf = false);
+            };
+            ring.activeSelf = false;
+            if (delay > 0f) KTween.delayedCall(ring, delay, start);
+            else start();
+        }
+
+        /// <summary>落子/吃子/将杀时的棋盘震动：由 KTween 补间逐帧写入 _boardShake。</summary>
         private void StartShake(float strength, float duration)
         {
-            _shakeStart = _now;
-            _shakeStrength = strength;
-            _shakeDuration = duration;
+            _shakeTween.Cancel();
+            _boardShake = Vector2.Zero;
+            KTween.TweenItem item = KTween.AddTween(_root, duration, f =>
+            {
+                float amp = strength * (1f - f) * (1f - f) * _scale;
+                _boardShake = new Vector2(MathF.Sin(f * duration * 95f) * amp, MathF.Cos(f * duration * 71f) * amp * 0.65f);
+            });
+            item.SetOnCompleteFunc(() => _boardShake = Vector2.Zero);
+            _shakeTween = item.GetHandle();
         }
 
         public void Dispose()
@@ -1143,8 +1326,11 @@ namespace KFramework.Pikafish.WebClient
             EventManager.Unsubscribe<MoveMadeEvent>(OnMoveMade);
             EventManager.Unsubscribe<AnalysisUpdatedEvent>(OnAnalysisUpdated);
             EventManager.Unsubscribe<AnalysisClearedEvent>(OnAnalysisCleared);
+            ResetEffects();
+            KTween.Cancel(_halo);
+            KTween.Cancel(_checkGlow);
+            KTween.Cancel(_checkRing);
         }
-
 
     }
 }

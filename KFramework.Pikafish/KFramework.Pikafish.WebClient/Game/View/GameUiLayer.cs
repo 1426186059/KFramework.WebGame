@@ -72,10 +72,7 @@ namespace KFramework.Pikafish.WebClient
 
         private readonly KImage _toastBg;
         private readonly KLabel _toastLabel;
-        private string _toastText = string.Empty;
-        private float _toastShownAt = -10f;
-        private string _toastMessage = string.Empty;
-        private long _toastExpireMs;
+        private KTween.Handle _toastTimer;
 
         private readonly KImage _loadingDim;
         private readonly KImage _loadingCard;
@@ -87,6 +84,8 @@ namespace KFramework.Pikafish.WebClient
         private readonly KLabel _loadingHint;
         private readonly KProgressBar _loadingBar;
         private float _loadingShownProgress;
+        private float _loadingProgressTarget;
+        private KTween.Handle _loadingProgressTween;
 
         // ---- 开局演出特效：全部是 KCanvas 下的 KImage 组件节点（遮罩 / 中心辉光 / 旋转光束 / 装饰光带 / 涟漪 / 微尘 / 闪白）----
         private KImage _introDim = null!;
@@ -101,11 +100,11 @@ namespace KFramework.Pikafish.WebClient
         private readonly KLabel _introSub;
         private readonly KLabel _introHint;
         private bool _introActive;
-        private float _introStart = -10f;
-
-        private float _now;
-        private int _viewW;
-        private int _viewH;
+        private bool _introBlocking;
+        private const float IntroInSeconds = 0.30f;
+        private const float IntroOutSeconds = 0.40f;
+        private const float IntroOutStart = IntroSeconds - IntroOutSeconds;
+        private const int IntroDustSamples = 12;
 
         public Action? NewGameRequested;
         public Action? StartGameRequested;
@@ -115,7 +114,7 @@ namespace KFramework.Pikafish.WebClient
         public bool StartScreenVisible => _startScreenVisible;
         public bool ResultVisible => _resultOverlay.Visible;
         public bool IntroVisible => _introActive;
-        public bool IntroBlockingInput => _introActive && (_now - _introStart) < IntroBlockSeconds;
+        public bool IntroBlockingInput => _introBlocking;
         public bool LoadingVisible => _loadingRoot.activeSelf;
 
         /// <summary>页面主体（背景 / 顶栏 / 棋盘 / 侧栏 / 页脚）的组件根：位于 HUD、弹层之下。</summary>
@@ -376,27 +375,296 @@ namespace KFramework.Pikafish.WebClient
             _pageRoot.activeSelf = true;
         }
 
-        public void ShowIntro(float now)
+        public void ShowIntro()
         {
+            // 重新开始前先取消上一轮尚未结束的演出补间与定时器。
+            HideIntro();
             _introActive = true;
-            _introStart = now;
+            _introBlocking = true;
             _introRoot.activeSelf = true;
+
+            Vector2 canvasSize = _canvas.Size;
+            int viewW = Math.Max(1, (int)MathF.Round(canvasSize.X));
+            int viewH = Math.Max(1, (int)MathF.Round(canvasSize.Y));
+            float cx = viewW * 0.5f;
+            float cy = viewH * 0.5f;
+            float minDim = MathF.Min(viewW, viewH);
+
+            // ---- 文字：标题 / 副标题 / 提示（KTweenEx 位移、缩放 + KTween 颜色补间）----
+            Color titleColor = new Color(255, 244, 222);
+            Color subColor = new Color(232, 198, 132);
+            Color hintColor = new Color(206, 188, 158);
+
+            _introTitle.Size = new Vector2(viewW, 72);
+            _introTitle.AnchorPosition = new Vector2(0f, -18f);
+            Vector2 titleTarget = _introTitle.LocalPosition;
+            _introTitle.LocalPosition = titleTarget + new Vector2(0f, 24f);
+            _introTitle.LocalScale = new Vector2(0.88f, 0.88f);
+            _introTitle.Color = WithAlpha(titleColor, 0f);
+            KTweenEx.moveLocal(_introTitle, titleTarget, IntroInSeconds).SetEase(KTweenType.easeOutCubic);
+            KTweenEx.scale(_introTitle, Vector2.One, IntroInSeconds).SetEase(KTweenType.easeOutCubic);
+            TweenLabelColor(_introTitle, WithAlpha(titleColor, 0f), WithAlpha(titleColor, 1f), IntroInSeconds);
+            KTween.delayedCall(_introTitle, IntroOutStart,
+                () => TweenLabelColor(_introTitle, WithAlpha(titleColor, 1f), WithAlpha(titleColor, 0f), IntroOutSeconds));
+
+            _introSub.Size = new Vector2(viewW, 26);
+            _introSub.AnchorPosition = new Vector2(0f, 47f);
+            Vector2 subTarget = _introSub.LocalPosition;
+            _introSub.LocalPosition = subTarget + new Vector2(0f, 10f);
+            _introSub.Color = WithAlpha(subColor, 0f);
+            KTweenEx.moveLocal(_introSub, subTarget, 0.32f).SetDelay(0.12f).SetEase(KTweenType.easeOutCubic);
+            TweenLabelColor(_introSub, WithAlpha(subColor, 0f), WithAlpha(subColor, 1f), 0.32f, 0.12f);
+            KTween.delayedCall(_introSub, IntroOutStart,
+                () => TweenLabelColor(_introSub, WithAlpha(subColor, 1f), WithAlpha(subColor, 0f), IntroOutSeconds));
+
+            _introHint.Size = new Vector2(viewW, 20);
+            _introHint.AnchorPosition = new Vector2(0f, 78f);
+            _introHint.Color = WithAlpha(hintColor, 0f);
+            TweenLabelColor(_introHint, WithAlpha(hintColor, 0f), WithAlpha(hintColor, 0.9f), 0.32f, 0.24f);
+            KTween.delayedCall(_introHint, IntroOutStart,
+                () => TweenLabelColor(_introHint, WithAlpha(hintColor, 0.9f), WithAlpha(hintColor, 0f), IntroOutSeconds));
+
+            // ---- 遮罩与开场闪白 ----
+            Color dimTint = new Color(22, 14, 9);
+            _introDim.activeSelf = true;
+            _introDim.Color = WithAlpha(dimTint, 0f);
+            KTweenEx.color(_introDim, WithAlpha(dimTint, 0.66f), IntroInSeconds);
+            KTween.delayedCall(_introDim, IntroOutStart,
+                () => KTweenEx.color(_introDim, WithAlpha(dimTint, 0f), IntroOutSeconds));
+
+            Color flashTint = new Color(255, 246, 224);
+            _introFlash.activeSelf = true;
+            _introFlash.Color = WithAlpha(flashTint, 0.30f);
+            KTweenEx.color(_introFlash, WithAlpha(flashTint, 0f), 0.24f).SetEase(KTweenType.easeOutQuad);
+
+            // ---- 中心辉光：缩放呼吸 + 淡入淡出 ----
+            Color glowColor = new Color(255, 196, 110);
+            float glowSize = minDim * 1.32f;
+            PlaceCenterStatic(_introGlow, _glow, new Vector2(cx, cy - 12f), glowSize, glowSize, 0f);
+            _introGlow.LocalScale = new Vector2(0.98f, 0.98f);
+            _introGlow.Color = WithAlpha(glowColor, 0f);
+            KTweenEx.color(_introGlow, WithAlpha(glowColor, 0.31f), IntroInSeconds);
+            KTweenEx.scale(_introGlow, new Vector2(1.02f, 1.02f), 1.3f)
+                .SetEase(KTweenType.easeInOutSine).SetLoopPingPong(-1);
+            KTween.delayedCall(_introGlow, IntroOutStart,
+                () => KTweenEx.color(_introGlow, WithAlpha(glowColor, 0f), IntroOutSeconds));
+
+            // ---- 旋转光束：缓慢自转 + 由小展开 + 淡入淡出 ----
+            Color rayColor = new Color(255, 214, 150);
+            for (int i = 0; i < IntroRayCount; i++)
+            {
+                float dirSign = (i % 2 == 0) ? 1f : -1f;
+                float len = minDim * (1.02f + 0.10f * (i % 3));
+                float width = 96f + 26f * (i % 4);
+                float baseRot = i * (MathF.PI * 2f / IntroRayCount);
+                KImage ray = _introRays[i];
+                PlaceCenterStatic(ray, _rayTex, new Vector2(cx, cy - 6f), len, width, baseRot);
+                ray.LocalScale = new Vector2(0.82f, 0.82f);
+                ray.Color = WithAlpha(rayColor, 0f);
+                KTweenEx.scale(ray, Vector2.One, IntroInSeconds);
+                KTweenEx.color(ray, WithAlpha(rayColor, 0.13f * 0.86f), IntroInSeconds);
+                KTweenEx.rotateAroundLocal(ray, dirSign * 0.16f * IntroSeconds, IntroSeconds);
+                KTween.delayedCall(ray, IntroOutStart,
+                    () => KTweenEx.color(ray, WithAlpha(rayColor, 0f), IntroOutSeconds));
+            }
+
+            // ---- 两侧装饰光带：横向生长 + 外扩 ----
+            Color lineColor = new Color(214, 164, 93);
+            for (int i = 0; i < 2; i++)
+            {
+                float dirSign = i == 0 ? -1f : 1f;
+                KImage line = _introLines[i];
+                line.Sprite = new KSprite(_fadeTex);
+                line.Size = new Vector2(300f, 3f);
+                line.LocalRotation = 0f;
+                line.LocalPosition = new Vector2(cx + dirSign * 190f, cy + 24f);
+                line.LocalScale = new Vector2(0.0001f, 1f);
+                line.Color = WithAlpha(lineColor, 0f);
+                line.activeSelf = true;
+                KTweenEx.moveLocal(line, new Vector2(cx + dirSign * 354f, cy + 24f), 0.42f);
+                KTweenEx.scale(line, Vector2.One, 0.42f);
+                KTweenEx.color(line, WithAlpha(lineColor, 0.85f), 0.42f);
+                KTween.delayedCall(line, IntroOutStart,
+                    () => KTweenEx.color(line, WithAlpha(lineColor, 0f), IntroOutSeconds));
+            }
+
+            // ---- 扩散圆环：错峰启动，放大并渐隐 ----
+            Color ringColor = new Color(255, 214, 150);
+            float finalRadius = minDim * 0.88f;
+            float finalHalf = finalRadius / 0.93f;
+            float ringStartScale = 0.10f / 0.88f;
+            for (int i = 0; i < IntroRingCount; i++)
+            {
+                KImage ring = _introRings[i];
+                KTween.Cancel(ring);
+                ring.activeSelf = false;
+                ring.Sprite = new KSprite(_ringTex);
+                ring.Size = new Vector2(finalHalf * 2f, finalHalf * 2f);
+                ring.LocalPosition = new Vector2(cx, cy - 12f);
+                ring.LocalRotation = i * 0.7f;
+                ring.LocalScale = new Vector2(ringStartScale, ringStartScale);
+                ring.Color = WithAlpha(ringColor, 0.55f);
+                float delay = i * 0.24f;
+                if (delay > 0f)
+                    KTween.delayedCall(ring, delay, () => StartIntroRing(ring, ringStartScale, ringColor, 1.05f));
+                else
+                    StartIntroRing(ring, ringStartScale, ringColor, 1.05f);
+            }
+
+            // ---- 背景微尘：按采样路径上浮 + 闪烁缩放 + 淡入淡出 ----
+            for (int i = 0; i < IntroBackDustCount; i++)
+            {
+                float seedX = Frac(i * 0.317f + 0.13f);
+                float seedY = Frac(i * 0.713f + 0.31f);
+                float seedS = Frac(i * 0.531f + 0.47f);
+                float size = 9f + seedX * 16f;
+                Color baseCol = (i % 3 == 0) ? new Color(255, 226, 166)
+                    : (i % 3 == 1) ? new Color(232, 196, 126) : new Color(214, 164, 93);
+                float twinkle = 0.35f + 0.65f * MathF.Pow(0.5f + 0.5f * MathF.Sin(i * 1.13f), 2f);
+                float alphaPeak = (0.40f + 0.60f * twinkle) * 0.85f;
+                KImage dust = _introBackDust[i];
+                dust.Sprite = new KSprite(_glow);
+                dust.Size = new Vector2(size, size);
+                dust.LocalRotation = 0f;
+                dust.Color = WithAlpha(baseCol, 0f);
+                dust.activeSelf = true;
+
+                Vector2[] path = new Vector2[IntroDustSamples + 1];
+                for (int j = 0; j <= IntroDustSamples; j++)
+                {
+                    float age = IntroSeconds * j / IntroDustSamples;
+                    float x = cx + (seedX - 0.5f) * viewW * 0.92f + MathF.Sin(age * 0.85f + i * 1.3f) * 22f;
+                    float y = cy + (seedY - 0.5f) * viewH * 0.86f - age * (26f + seedS * 46f);
+                    path[j] = new Vector2(x, y);
+                }
+                dust.LocalPosition = path[0];
+                dust.LocalScale = new Vector2(0.82f, 0.82f);
+                KTweenEx.moveLocal(dust, path, IntroSeconds);
+                KTweenEx.color(dust, WithAlpha(baseCol, alphaPeak), IntroInSeconds);
+                KTweenEx.scale(dust, Vector2.One, MathF.PI / (1.1f + seedS * 1.1f))
+                    .SetEase(KTweenType.easeInOutSine).SetLoopPingPong(-1);
+                KTween.delayedCall(dust, IntroOutStart,
+                    () => KTweenEx.color(dust, WithAlpha(baseCol, 0f), IntroOutSeconds));
+            }
+
+            // ---- 前景微尘：沿环形外扩路径散开 + 闪烁缩放 + 淡入淡出 ----
+            for (int i = 0; i < IntroFrontDustCount; i++)
+            {
+                float size = 7f + (i % 3) * 5f;
+                Color baseCol = (i % 4 == 0) ? new Color(255, 250, 236)
+                    : (i % 4 == 1) ? new Color(255, 224, 168)
+                    : (i % 4 == 2) ? new Color(240, 198, 120) : new Color(255, 210, 150);
+                float twinkle = 0.35f + 0.65f * MathF.Pow(0.5f + 0.5f * MathF.Sin(i * 1.9f), 2f);
+                float alphaPeak = (0.45f + 0.55f * twinkle) * 0.9f;
+                KImage dust = _introFrontDust[i];
+                dust.Sprite = new KSprite(_glow);
+                dust.Size = new Vector2(size, size);
+                dust.LocalRotation = 0f;
+                dust.Color = WithAlpha(baseCol, 0f);
+                dust.activeSelf = true;
+
+                Vector2[] path = new Vector2[IntroDustSamples + 1];
+                for (int j = 0; j <= IntroDustSamples; j++)
+                {
+                    float age = IntroSeconds * j / IntroDustSamples;
+                    float ang = i * (MathF.PI * 2f / IntroFrontDustCount) + age * 0.5f;
+                    float r = 70f + (i % 4) * 36f + age * 150f * (0.55f + 0.15f * (i % 3));
+                    float x = cx + MathF.Cos(ang) * r * 1.9f;
+                    float y = cy - 14f + MathF.Sin(ang) * r * 0.95f;
+                    path[j] = new Vector2(x, y);
+                }
+                dust.LocalPosition = path[0];
+                dust.LocalScale = new Vector2(0.85f, 0.85f);
+                KTweenEx.moveLocal(dust, path, IntroSeconds);
+                KTweenEx.color(dust, WithAlpha(baseCol, alphaPeak), IntroInSeconds);
+                KTweenEx.scale(dust, Vector2.One, MathF.PI / (1.5f + (i % 3) * 0.5f))
+                    .SetEase(KTweenType.easeInOutSine).SetLoopPingPong(-1);
+                KTween.delayedCall(dust, IntroOutStart,
+                    () => KTweenEx.color(dust, WithAlpha(baseCol, 0f), IntroOutSeconds));
+            }
+
+            // 入场输入保护 & 整段演出结束隐藏（KTween 计时器）。
+            KTween.delayedCall(_introRoot, IntroBlockSeconds, () => _introBlocking = false);
+            KTween.delayedCall(_introRoot, IntroSeconds, HideIntro);
+        }
+
+        /// <summary>启动单圈扩散圆环：KTweenEx 放大、旋转，颜色按 easeOutQuad 渐隐。</summary>
+        private static void StartIntroRing(KImage ring, float startScale, Color color, float duration)
+        {
+            ring.LocalScale = new Vector2(startScale, startScale);
+            ring.Color = WithAlpha(color, 0.55f);
+            ring.activeSelf = true;
+            KTweenEx.scale(ring, Vector2.One, duration);
+            KTweenEx.color(ring, WithAlpha(color, 0f), duration)
+                .SetEase(KTweenType.easeOutQuad)
+                .SetOnCompleteFunc(() => ring.activeSelf = false);
+            KTweenEx.rotateAroundLocal(ring, 0.55f * duration, duration);
         }
 
         public void HideIntro()
         {
             _introActive = false;
+            _introBlocking = false;
             _introRoot.activeSelf = false;
+            CancelIntroTweens();
         }
 
-        public void ShowResult(GameStatus status, Side player, int rounds, string difficultyLabel, float now)
-            => _resultOverlay.Show(status, player, rounds, difficultyLabel, now);
+        /// <summary>取消全部开局演出补间与定时器（绑定到各节点，逐个 Cancel）。</summary>
+        private void CancelIntroTweens()
+        {
+            KTween.Cancel(_introRoot);
+            KTween.Cancel(_introDim);
+            KTween.Cancel(_introGlow);
+            KTween.Cancel(_introFlash);
+            KTween.Cancel(_introTitle);
+            KTween.Cancel(_introSub);
+            KTween.Cancel(_introHint);
+            for (int i = 0; i < IntroRayCount; i++) KTween.Cancel(_introRays[i]);
+            for (int i = 0; i < 2; i++) KTween.Cancel(_introLines[i]);
+            for (int i = 0; i < IntroRingCount; i++) KTween.Cancel(_introRings[i]);
+            for (int i = 0; i < IntroBackDustCount; i++) KTween.Cancel(_introBackDust[i]);
+            for (int i = 0; i < IntroFrontDustCount; i++) KTween.Cancel(_introFrontDust[i]);
+        }
+
+        /// <summary>给 KLabel 做颜色补间（KTweenEx 的 color 只接受 KImage，KLabel 用 KTween.AddTween 驱动 Color）。</summary>
+        private static KTween.TweenItem TweenLabelColor(KLabel label, Color from, Color to, float duration, float delay = 0f)
+        {
+            label.Color = from;
+            KTween.TweenItem item = KTween.AddTween(label, duration, f => label.Color = Color.LerpPrecise(from, to, f));
+            if (delay > 0f) item.SetDelay(delay);
+            return item;
+        }
+
+        /// <summary>设置静态位置/尺寸/旋转（不修改 Color 与 LocalScale，用于随后由 KTweenEx 补间）。</summary>
+        private static void PlaceCenterStatic(KImage img, Texture2D tex, Vector2 center, float w, float h,
+            float rotation)
+        {
+            img.Sprite = new KSprite(tex);
+            img.Size = new Vector2(w, h);
+            img.LocalPosition = center;
+            img.LocalRotation = rotation;
+            img.activeSelf = true;
+        }
+
+        private static float Frac(float v) => v - MathF.Floor(v);
+
+        private static Color WithAlpha(Color c, float a)
+            => new Color(c.R, c.G, c.B, (byte)MathF.Round(Math.Clamp(a, 0f, 1f) * 255f));
+
+        public void ShowResult(GameStatus status, Side player, int rounds, string difficultyLabel)
+            => _resultOverlay.Show(status, player, rounds, difficultyLabel);
 
         public void HideResult() => _resultOverlay.Hide();
 
         public void Dispose()
         {
             EventManager.Unsubscribe<ToastEvent>(OnToast);
+            _toastTimer.Cancel();
+            _loadingProgressTween.Cancel();
+            CancelIntroTweens();
+            KTween.Cancel(_toastRoot);
+            KTween.Cancel(_toastBg);
+            KTween.Cancel(_toastLabel);
             foreach (KButton b in _hudButtons) b.Unregister();
             _startScreen.Dispose();
             _resultOverlay.Dispose();
@@ -412,16 +680,10 @@ namespace KFramework.Pikafish.WebClient
             w.AnchorPosition = offset;
         }
 
-        public void Tick(float now, int viewW, int viewH)
+        public void Tick(int viewW, int viewH)
         {
-            _now = now;
-            _viewW = viewW;
-            _viewH = viewH;
             TickLoading(viewW, viewH);
-            TickToast(now, viewW, viewH);
-            TickIntro(now, viewW, viewH);
-            _startScreen.Tick(now, viewW, viewH);
-            _resultOverlay.Tick(now, viewW, viewH);
+            _startScreen.Tick(viewW, viewH);
             TickHud();
         }
 
@@ -431,7 +693,9 @@ namespace KFramework.Pikafish.WebClient
             _loadingRoot.activeSelf = loading;
             if (!loading)
             {
+                if (_loadingProgressTween.IsValid()) _loadingProgressTween.Cancel();
                 _loadingShownProgress = 0f;
+                _loadingProgressTarget = 0f;
                 return;
             }
 
@@ -452,206 +716,77 @@ namespace KFramework.Pikafish.WebClient
             PlaceCentered(_loadingHint, new Vector2(cardW, 18), new Vector2(0f, -halfH + 200f + 9f));
 
             float target = Math.Clamp(_model.LoadProgress, 0f, 1f);
-            float dt = MathF.Min(KTime.unscaledDeltaTime, 0.05f);
-            _loadingShownProgress += (target - _loadingShownProgress) * MathF.Min(1f, dt * 12f);
-            if (MathF.Abs(target - _loadingShownProgress) < 0.002f) _loadingShownProgress = target;
+            if (MathF.Abs(target - _loadingProgressTarget) > 0.001f)
+            {
+                _loadingProgressTarget = target;
+                _loadingProgressTween.Cancel();
+                float from = _loadingShownProgress;
+                _loadingProgressTween = KTween.AddTween(_loadingBar, 0.22f,
+                        f => _loadingShownProgress = from + (target - from) * f)
+                    .SetEase(KTweenType.easeOutQuad).GetHandle();
+            }
             _loadingBar.Progress = _loadingShownProgress;
         }
 
         private void OnToast(in ToastEvent evt)
         {
-            _toastMessage = evt.Message ?? string.Empty;
-            _toastExpireMs = evt.ExpireMs;
-        }
+            _toastTimer.Cancel();
+            _toastTimer = default;
+            KTween.Cancel(_toastRoot);
+            KTween.Cancel(_toastBg);
+            KTween.Cancel(_toastLabel);
 
-        private void TickToast(float now, int viewW, int viewH)
-        {
-            string message = _toastMessage;
-            long remainMs = _toastExpireMs - Environment.TickCount64;
-            bool show = !string.IsNullOrEmpty(message) && remainMs > 0;
-            _toastRoot.activeSelf = show;
-            if (!show)
+            string message = evt.Message ?? string.Empty;
+            if (string.IsNullOrEmpty(message))
             {
-                _toastText = string.Empty;
+                _toastRoot.activeSelf = false;
                 return;
-            }
-
-            if (message != _toastText)
-            {
-                _toastText = message;
-                _toastShownAt = now;
             }
 
             Vector2 textSize = _body.MeasureString(message);
             int w = (int)MathF.Ceiling(textSize.X) + 32;
             int h = 40;
-            float topY = -70f;
-
-            float tt = (now - _toastShownAt) / 0.18f;
-            if (tt < 0f) tt = 0f;
-            if (tt > 1f) tt = 1f;
-            int slide = (int)MathF.Round((1f - tt) * 14f);
-
-            float alpha = 1f;
-            if (remainMs < 300) alpha = remainMs / 300f;
-            if (alpha < 0f) alpha = 0f;
-            alpha *= tt;
+            const float TopY = -70f;
+            const float SlideOffset = 14f;
+            const float SlideSeconds = 0.18f;
+            const float HoldSeconds = 2.3f;
+            const float FadeSeconds = 0.3f;
 
             Texture2D bgTex = UiTheme.RoundTexture(w, h, 10, UiTheme.PanelSolid, UiTheme.Line);
             if (!ReferenceEquals(_toastBg.Sprite.Texture, bgTex)) _toastBg.Sprite = new KSprite(bgTex);
             _toastBg.Size = new Vector2(w, h);
-            _toastBg.AnchorPosition = new Vector2(-w * 0.5f, topY + slide);
-            _toastBg.Color = new Color(255, 255, 255, (int)MathF.Round(alpha * 255f));
-
             _toastLabel.Text = message;
             _toastLabel.Size = new Vector2(w, h);
-            _toastLabel.AnchorPosition = new Vector2(-w * 0.5f, topY + slide);
-            _toastLabel.Color = new Color((int)UiTheme.Text.R, (int)UiTheme.Text.G, (int)UiTheme.Text.B,
-                (int)MathF.Round(alpha * 255f));
-        }
 
-        private void TickIntro(float now, int viewW, int viewH)
-        {
-            if (!_introActive) return;
-            float age = now - _introStart;
-            if (age >= IntroSeconds)
+            // 终态锚点 → 换算成本地坐标；起点向下偏移 14px。
+            Vector2 finalAnchor = new Vector2(-w * 0.5f, TopY);
+            _toastBg.AnchorPosition = finalAnchor;
+            Vector2 bgTarget = _toastBg.LocalPosition;
+            _toastBg.LocalPosition = bgTarget + new Vector2(0f, SlideOffset);
+            _toastBg.Color = new Color(255, 255, 255, 0);
+
+            _toastLabel.AnchorPosition = finalAnchor;
+            Vector2 labelTarget = _toastLabel.LocalPosition;
+            _toastLabel.LocalPosition = labelTarget + new Vector2(0f, SlideOffset);
+            _toastLabel.Color = WithAlpha(UiTheme.Text, 0f);
+
+            _toastRoot.activeSelf = true;
+            KTweenEx.moveLocal(_toastBg, bgTarget, SlideSeconds).SetEase(KTweenType.easeOutQuad);
+            KTweenEx.moveLocal(_toastLabel, labelTarget, SlideSeconds).SetEase(KTweenType.easeOutQuad);
+            KTweenEx.color(_toastBg, new Color(255, 255, 255, 255), SlideSeconds).SetEase(KTweenType.easeOutQuad);
+            TweenLabelColor(_toastLabel, WithAlpha(UiTheme.Text, 0f), WithAlpha(UiTheme.Text, 1f), SlideSeconds);
+
+            _toastTimer = KTween.delayedCall(_toastRoot, SlideSeconds + HoldSeconds, () =>
             {
-                HideIntro();
-                return;
-            }
-            _introRoot.activeSelf = true;
-
-            float inT = age / 0.30f;
-            if (inT > 1f) inT = 1f;
-            float outT = (age - (IntroSeconds - 0.40f)) / 0.40f;
-            if (outT < 0f) outT = 0f;
-            if (outT > 1f) outT = 1f;
-            float vis = inT * (1f - outT);
-
-            TickIntroFx(now, age, inT, outT, vis, viewW, viewH);
-
-            float titleScale = 0.88f + 0.12f * inT;
-            _introTitle.Size = new Vector2(viewW, 72);
-            _introTitle.LocalScale = new Vector2(titleScale, titleScale);
-            _introTitle.AnchorPosition = new Vector2(0f, -18f + (1f - inT) * 24f);
-            _introTitle.Color = new Color(255, 244, 222, (int)MathF.Round(vis * 255f));
-
-            float subRaw = (age - 0.12f) / 0.32f;
-            if (subRaw < 0f) subRaw = 0f;
-            if (subRaw > 1f) subRaw = 1f;
-            _introSub.Size = new Vector2(viewW, 26);
-            _introSub.AnchorPosition = new Vector2(0f, 47f + (1f - subRaw) * 10f);
-            _introSub.Color = new Color(232, 198, 132, (int)MathF.Round(vis * subRaw * 255f));
-
-            float hintRaw = (age - 0.24f) / 0.32f;
-            if (hintRaw < 0f) hintRaw = 0f;
-            if (hintRaw > 1f) hintRaw = 1f;
-            _introHint.Size = new Vector2(viewW, 20);
-            _introHint.AnchorPosition = new Vector2(0f, 78f);
-            _introHint.Color = new Color(206, 188, 158, (int)MathF.Round(vis * hintRaw * 0.9f * 255f));
-        }
-
-        private static float Frac(float v) => v - MathF.Floor(v);
-
-        private static Color WithAlpha(Color c, float a)
-            => new Color(c.R, c.G, c.B, (byte)MathF.Round(Math.Clamp(a, 0f, 1f) * 255f));
-
-        private static void PlaceCenter(KImage img, Texture2D tex, Vector2 center, float w, float h,
-            float rotation, Color color)
-        {
-            img.Sprite = new KSprite(tex);
-            img.Size = new Vector2(w, h);
-            img.LocalPosition = center;
-            img.LocalRotation = rotation;
-            img.Color = color;
-            img.activeSelf = true;
-        }
-
-        private void TickIntroFx(float now, float age, float inT, float outT, float vis, int viewW, int viewH)
-        {
-            float cx = viewW * 0.5f;
-            float cy = viewH * 0.5f;
-            float minDim = MathF.Min(viewW, viewH);
-
-            _introDim.Color = new Color(22, 14, 9, (int)MathF.Round(0.66f * vis * 255f));
-
-            float glowPulse = 0.86f + 0.14f * MathF.Sin(now * 2.4f);
-            float glowSize = minDim * 1.32f * (0.9f + 0.1f * inT);
-            PlaceCenter(_introGlow, _glow, new Vector2(cx, cy - 12f), glowSize, glowSize, 0f,
-                WithAlpha(new Color(255, 196, 110), 0.34f * vis * glowPulse));
-
-            for (int i = 0; i < IntroRayCount; i++)
-            {
-                float dirSign = (i % 2 == 0) ? 1f : -1f;
-                float len = minDim * (1.02f + 0.10f * (i % 3)) * (0.82f + 0.18f * inT);
-                float width = 96f + 26f * (i % 4);
-                float rot = i * (MathF.PI * 2f / IntroRayCount) + now * 0.16f * dirSign;
-                float a = 0.13f * vis * (0.75f + 0.25f * MathF.Sin(now * 1.9f + i));
-                PlaceCenter(_introRays[i], _rayTex, new Vector2(cx, cy - 6f), len, width, rot,
-                    WithAlpha(new Color(255, 214, 150), a));
-            }
-
-            float grow = Math.Clamp(age / 0.42f, 0f, 1f);
-            for (int i = 0; i < 2; i++)
-            {
-                float dirSign = i == 0 ? -1f : 1f;
-                float lineW = 300f * grow;
-                float gap = 190f + 14f * grow;
-                KImage line = _introLines[i];
-                line.Sprite = new KSprite(_fadeTex);
-                line.Size = new Vector2(MathF.Max(1f, lineW), 3f);
-                line.LocalPosition = new Vector2(cx + dirSign * (gap + lineW * 0.5f), cy + 24f);
-                line.Color = WithAlpha(new Color(214, 164, 93), 0.85f * vis * grow);
-                line.activeSelf = true;
-            }
-
-            for (int i = 0; i < IntroRingCount; i++)
-            {
-                KImage ring = _introRings[i];
-                float k = (age - i * 0.24f) / 1.05f;
-                if (k <= 0f || k >= 1f) { ring.activeSelf = false; continue; }
-                float radius = minDim * (0.10f + 0.78f * k);
-                float half = radius / 0.93f;
-                float a = (1f - k) * (1f - k) * 0.55f * vis;
-                ring.activeSelf = true;
-                ring.Size = new Vector2(half * 2f, half * 2f);
-                ring.LocalPosition = new Vector2(cx, cy - 12f);
-                ring.LocalRotation = now * 0.55f + i * 0.7f;
-                ring.Color = WithAlpha(new Color(255, 214, 150), a);
-            }
-
-            for (int i = 0; i < IntroBackDustCount; i++)
-            {
-                float seedX = Frac(i * 0.317f + 0.13f);
-                float seedY = Frac(i * 0.713f + 0.31f);
-                float seedS = Frac(i * 0.531f + 0.47f);
-                float x = cx + (seedX - 0.5f) * viewW * 0.92f + MathF.Sin(now * 0.85f + i * 1.3f) * 22f;
-                float y = cy + (seedY - 0.5f) * viewH * 0.86f - age * (26f + seedS * 46f);
-                float twinkle = 0.35f + 0.65f * MathF.Pow(0.5f + 0.5f * MathF.Sin(now * (2.2f + seedS * 2.2f) + i * 1.7f), 2f);
-                float size = 9f + seedX * 16f;
-                Color baseCol = (i % 3 == 0) ? new Color(255, 226, 166)
-                    : (i % 3 == 1) ? new Color(232, 196, 126) : new Color(214, 164, 93);
-                PlaceCenter(_introBackDust[i], _glow, new Vector2(x, y), size, size, 0f,
-                    WithAlpha(baseCol, (0.40f + 0.60f * twinkle) * 0.85f * vis));
-            }
-
-            float flashA = age < 0.24f ? MathF.Pow(1f - age / 0.24f, 2f) : 0f;
-            _introFlash.Color = WithAlpha(new Color(255, 246, 224), flashA * 0.30f);
-
-            for (int i = 0; i < IntroFrontDustCount; i++)
-            {
-                float ang = i * (MathF.PI * 2f / IntroFrontDustCount) + now * 0.5f;
-                float r = 70f + (i % 4) * 36f + age * 150f * (0.55f + 0.15f * (i % 3));
-                float x = cx + MathF.Cos(ang) * r * 1.9f;
-                float y = cy - 14f + MathF.Sin(ang) * r * 0.95f;
-                float twinkle = 0.35f + 0.65f * MathF.Pow(0.5f + 0.5f * MathF.Sin(now * (3.0f + (i % 3)) + i * 1.9f), 2f);
-                float size = 7f + (i % 3) * 5f;
-                Color baseCol = (i % 4 == 0) ? new Color(255, 250, 236)
-                    : (i % 4 == 1) ? new Color(255, 224, 168)
-                    : (i % 4 == 2) ? new Color(240, 198, 120) : new Color(255, 210, 150);
-                PlaceCenter(_introFrontDust[i], _glow, new Vector2(x, y), size, size, 0f,
-                    WithAlpha(baseCol, (0.45f + 0.55f * twinkle) * 0.9f * vis));
-            }
+                _toastTimer = default;
+                KTweenEx.color(_toastBg, new Color(255, 255, 255, 0), FadeSeconds);
+                TweenLabelColor(_toastLabel, WithAlpha(UiTheme.Text, 1f), WithAlpha(UiTheme.Text, 0f), FadeSeconds)
+                    .SetOnCompleteFunc(() =>
+                    {
+                        _toastRoot.activeSelf = false;
+                        _toastLabel.Text = string.Empty;
+                    });
+            }).GetHandle();
         }
 
         private void TickHud()

@@ -22,12 +22,8 @@ namespace KFramework.Pikafish.WebClient
         private GameUiLayer _ui = null!;
         private GamePageLayer _page = null!;
 
-        private float _now;
         private bool _wasLoading = true;
-        private bool _introActive;
-        private float _introStart = -10f;
-        private bool _resultPending;
-        private float _resultAt;
+        private KTween.Handle _resultTimer;
         private GameStatus? _resultStatus;
         private int _resultRounds;
         private Side _resultPlayer;
@@ -64,17 +60,14 @@ namespace KFramework.Pikafish.WebClient
 
         public override void Update()
         {
-            _now = KTime.unscaledTime;
             _model.Pump();
             _wasLoading = _model.Loading;
-            if (_introActive && _now - _introStart >= GameUiLayer.IntroSeconds) _introActive = false;
 
             Vector2 canvasSize = _ui.Canvas.Size;
             int vw = (int)MathF.Round(canvasSize.X);
             int vh = (int)MathF.Round(canvasSize.Y);
-            UpdateResultOverlay();
-            _ui.Tick(_now, vw, vh);
-            _page.Tick(_now, vw, vh, _introActive, _introStart);
+            _ui.Tick(vw, vh);
+            _page.Tick(vw, vh);
             HandleInput();
             base.Update();
         }
@@ -89,44 +82,42 @@ namespace KFramework.Pikafish.WebClient
 
         private void OnGameEnded(in GameEndedEvent evt)
         {
-            _resultPending = true;
+            _resultTimer.Cancel();
+            _resultTimer = default;
+            _resultDismissed = false;
             _resultStatus = evt.Status;
             _resultRounds = evt.Rounds;
             _resultPlayer = evt.PlayerColor;
             _resultDifficulty = evt.DifficultyLabel;
-            _resultAt = KTime.unscaledTime + (evt.Status.Reason == GameReason.Checkmate ? 1.0f : 0.55f);
+            // 终局弹层延迟：将死稍慢（看清将杀），其余较快；由 KTween 计时器驱动。
+            float delay = evt.Status.Reason == GameReason.Checkmate ? 1.0f : 0.55f;
+            _resultTimer = KTween.delayedCall(_ui.Canvas, delay, ShowPendingResult).GetHandle();
+        }
+
+        private void ShowPendingResult()
+        {
+            _resultTimer = default;
+            if (_resultDismissed || _resultStatus == null) return;
+            GameStatus status = _resultStatus;
+            _resultStatus = null;
+            _ui.ShowResult(status, _resultPlayer, _resultRounds, _resultDifficulty);
+            // 终局音效：bookends_20261024/end.mp3（与开局 start.mp3 成对）。
+            EventManager.Publish(new SoundEvent("end"));
         }
 
         private void OnGameReset(in GameResetEvent evt)
         {
-            _resultPending = false;
+            _resultTimer.Cancel();
+            _resultTimer = default;
+            _resultStatus = null;
             _resultDismissed = false;
             if (_ui.ResultVisible) _ui.HideResult();
         }
 
-        private void UpdateResultOverlay()
-        {
-            if (!_resultPending) return;
-            if (_resultDismissed)
-            {
-                _resultPending = false;
-                return;
-            }
-            if (_now < _resultAt) return;
-            _resultPending = false;
-            if (_resultStatus != null)
-            {
-                _ui.ShowResult(_resultStatus, _resultPlayer, _resultRounds, _resultDifficulty, _now);
-                // 终局音效：bookends_20261024/end.mp3（与开局 start.mp3 成对）。
-                EventManager.Publish(new SoundEvent("end"));
-            }
-        }
-
         private void StartIntroFx()
         {
-            _introActive = true;
-            _introStart = _now;
-            _ui.ShowIntro(_now);
+            _ui.ShowIntro();
+            _page.PlayIntro();
             // 开局音效：bookends_20261024/start.mp3。
             EventManager.Publish(new SoundEvent("start"));
         }
@@ -134,10 +125,12 @@ namespace KFramework.Pikafish.WebClient
         private void StartGameFromMenu()
         {
             if (_model.Loading) return;
-            _resultPending = false;
+            _resultTimer.Cancel();
+            _resultTimer = default;
+            _resultStatus = null;
             _resultDismissed = false;
             if (_ui.ResultVisible) _ui.HideResult();
-            if (_introActive) { _ui.HideIntro(); _introActive = false; }
+            if (_ui.IntroVisible) { _ui.HideIntro(); _page.CancelIntro(); }
             _ui.HideStartScreen();
             _model.StartNewGame(GameUiLayer.IntroEngineDelayMs);
             StartIntroFx();
@@ -145,16 +138,22 @@ namespace KFramework.Pikafish.WebClient
 
         private void OpenStartScreen()
         {
-            _resultPending = false;
+            _resultTimer.Cancel();
+            _resultTimer = default;
+            _resultStatus = null;
             _resultDismissed = false;
             if (_ui.ResultVisible) _ui.HideResult();
-            if (_introActive) { _ui.HideIntro(); _introActive = false; }
+            if (_ui.IntroVisible) { _ui.HideIntro(); _page.CancelIntro(); }
             _model.CancelSelection();
             _ui.ShowStartScreen();
         }
 
         private void NewGameWithIntro()
         {
+            _resultTimer.Cancel();
+            _resultTimer = default;
+            _resultStatus = null;
+            _resultDismissed = false;
             _ui.HideStartScreen();
             _model.StartNewGame(GameUiLayer.IntroEngineDelayMs);
             if (_ui.ResultVisible) _ui.HideResult();
@@ -164,11 +163,15 @@ namespace KFramework.Pikafish.WebClient
         private void DismissResult()
         {
             _resultDismissed = true;
+            _resultTimer.Cancel();
+            _resultTimer = default;
+            _resultStatus = null;
             _ui.HideResult();
         }
 
         public override void Dispose()
         {
+            _resultTimer.Cancel();
             EventManager.Unsubscribe<SoundEvent>(OnSound);
             EventManager.Unsubscribe<GameEndedEvent>(OnGameEnded);
             EventManager.Unsubscribe<GameResetEvent>(OnGameReset);

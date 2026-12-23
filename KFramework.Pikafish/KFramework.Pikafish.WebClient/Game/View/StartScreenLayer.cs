@@ -198,7 +198,7 @@ namespace KFramework.Pikafish.WebClient
             return UiTheme.RoundTexture((int)MathF.Round(w), (int)MathF.Round(h), radius, fill, border);
         }
 
-        public void Tick(float now, int viewW, int viewH)
+        public void Tick(int viewW, int viewH)
         {
             _root.activeSelf = Visible;
             bool enabled = Visible && !_model.Loading;
