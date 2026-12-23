@@ -10,15 +10,13 @@
         public SoundEvent(string key) { Key = key; }
     }
 
-    /// <summary>提示条消息（Toast），ExpireMs 为 Environment.TickCount64 时间基准。</summary>
+    /// <summary>提示条消息（Toast）；显示时长与进出场动画由视图层用 KTween 驱动。</summary>
     public readonly struct ToastEvent
     {
         public readonly string Message;
-        public readonly long ExpireMs;
-        public ToastEvent(string message, long expireMs)
+        public ToastEvent(string message)
         {
             Message = message;
-            ExpireMs = expireMs;
         }
     }
 

@@ -47,8 +47,8 @@ namespace KFramework.Pikafish.WebClient
         private CancellationTokenSource? _activeCts;
         /// <summary>当前后台局面分析的取消令牌源。</summary>
         private CancellationTokenSource? _analysisCts;
-        /// <summary>提示着法的过期时间戳（Environment.TickCount64 基准，毫秒）。</summary>
-        private long _hintExpireMs;
+        /// <summary>提示着法自动清除定时器（KTween 计时）。</summary>
+        private KTween.Handle _hintTimer;
         /// <summary>底层 WASM 引擎实例；未初始化或已释放时为 null。</summary>
         private PikafishEngine? _engine;
 
@@ -133,7 +133,7 @@ namespace KFramework.Pikafish.WebClient
             EventManager.Publish(new SelectionChangedEvent(null));
         }
 
-        /// <summary>更新提示着法，值未变化时不重复发布事件。</summary>
+        /// <summary>更新提示着法，值未变化时不重复发布事件；有提示时用 KTween 定时 6 秒后自动清除。</summary>
         private void SetHint(Move? hint)
         {
             if (HintMove.HasValue == hint.HasValue)
@@ -141,8 +141,12 @@ namespace KFramework.Pikafish.WebClient
                 if (!hint.HasValue) return;
                 if (HintMove.GetValueOrDefault().Equals(hint.GetValueOrDefault())) return;
             }
+            _hintTimer.Cancel();
+            _hintTimer = default;
             HintMove = hint;
             EventManager.Publish(new HintChangedEvent(hint));
+            if (hint.HasValue)
+                _hintTimer = KTween.delayedCall(6f, () => SetHint(null)).GetHandle();
         }
 
         /// <summary>切换“引擎思考中”状态并发布事件。</summary>
@@ -271,21 +275,17 @@ namespace KFramework.Pikafish.WebClient
             PrintTool.LogError("[Pikafish]", message);
         }
 
-        /// <summary>每帧泵送引擎消息，检测 isready 完成，并清理已过期的提示着法。</summary>
+        /// <summary>每帧泵送引擎消息并检测 isready 完成。</summary>
         public void Pump()
         {
             _engine?.Pump();
             if (_engine != null && Loading && _engine.IsInitialized) FinishEngineReady();
-            if (HintMove.HasValue && Environment.TickCount64 >= _hintExpireMs)
-            {
-                SetHint(null);
-            }
         }
 
-        /// <summary>发布一条 2.6 秒后自动过期的 Toast 提示消息。</summary>
+        /// <summary>发布一条 Toast 提示消息（由视图层用 KTween 控制显示与淡出）。</summary>
         public void Announce(string message)
         {
-            EventManager.Publish(new ToastEvent(message, Environment.TickCount64 + 2600));
+            EventManager.Publish(new ToastEvent(message));
         }
 
         /// <summary>按文件/横线增量移动键盘焦点，并夹紧在棋盘范围内。</summary>
@@ -475,9 +475,17 @@ namespace KFramework.Pikafish.WebClient
                 return;
             }
             if (Thinking || Game.Status().Over || Game.Turn == PlayerColor) return;
-            await Task.Delay(delayMs);
+            await WaitSeconds(delayMs / 1000f);
             if (Thinking || Game.Status().Over || Game.Turn == PlayerColor) return;
             await EngineMoveAsync();
+        }
+
+        /// <summary>基于 KTween 的异步等待计时器（替代 Task.Delay，跟随引擎帧更新与 timeScale）。</summary>
+        private static Task WaitSeconds(float seconds)
+        {
+            TaskCompletionSource<bool> tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            KTween.delayedCall(seconds, () => tcs.TrySetResult(true)).GetHandle();
+            return tcs.Task;
         }
 
         /// <summary>执行 AI 走子：随机档位直接随机挑合法着法，其余档位调用引擎搜索并落子；结束后恢复分析。</summary>
@@ -498,7 +506,7 @@ namespace KFramework.Pikafish.WebClient
             {
                 if (level.Random)
                 {
-                    await Task.Delay(320);
+                    await WaitSeconds(0.32f);
                     List<Move> moves = currentGame.LegalMoves();
                     if (moves.Count > 0)
                     {
@@ -619,7 +627,6 @@ namespace KFramework.Pikafish.WebClient
                 if (move.HasValue && Game.IsLegal(move.Value))
                 {
                     SetHint(move);
-                    _hintExpireMs = Environment.TickCount64 + 6000;
                     StatusMessage = "提示：" + Notation.ToChineseNotation(Game.Position, move.Value);
                 }
             }
@@ -731,6 +738,7 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>释放模型资源：中止所有搜索并销毁底层引擎。</summary>
         public void Dispose()
         {
+            _hintTimer.Cancel();
             StopAllSearches();
             _engine?.Dispose();
             _engine = null;
