@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 
-namespace KFramework.Pikafish.WebClient.Game.Model
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 终局裁决与对局状态机（移植自 pikafish-js/packages/rules/src/adjudicate.ts）。

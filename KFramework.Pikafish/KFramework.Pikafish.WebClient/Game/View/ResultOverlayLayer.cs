@@ -1,9 +1,8 @@
-﻿using KFramework.Pikafish.WebClient.Game.Model;
-using KFramework.MonoGame;
+﻿using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 
-namespace KFramework.Pikafish.WebClient.Game.View
+namespace KFramework.Pikafish.WebClient
 {
     internal enum ResultOutcome
     {

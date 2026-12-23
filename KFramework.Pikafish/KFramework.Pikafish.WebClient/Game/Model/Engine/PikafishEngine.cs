@@ -6,7 +6,7 @@ using System.Threading.Channels;
 using System.Threading.Tasks;
 using System.Text.Json;
 
-namespace KFramework.Pikafish.WebClient.Game.Model
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// pikafish-js 引擎会话状态机的 C# 移植（对应 packages/engine/src/engine.ts）。

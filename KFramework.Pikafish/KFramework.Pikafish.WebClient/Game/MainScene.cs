@@ -1,12 +1,9 @@
-﻿using KFramework.Pikafish.WebClient.Game.Model;
-using KFramework.Pikafish.WebClient.Game.Model.Events;
-using KFramework.Pikafish.WebClient.Game.View;
-using KFramework.MonoGame;
+﻿using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient.Game
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 象棋主场景：负责对局/引擎生命周期、开局与终局弹层调度、棋盘点击与键盘输入。

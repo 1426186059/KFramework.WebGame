@@ -4,7 +4,7 @@ using System;
 using System.Globalization;
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient.Game.View
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 按 pikafish-js/apps/demo/src/styles.css 复刻的视觉主题与程序化纹理工厂。

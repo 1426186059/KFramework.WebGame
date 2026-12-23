@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient.Game.Model.Events
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>事件回调：事件经 <c>in</c> 传入，结构体事件零复制、零装箱。</summary>
     public delegate void EventHandler<T>(in T evt) where T : struct;

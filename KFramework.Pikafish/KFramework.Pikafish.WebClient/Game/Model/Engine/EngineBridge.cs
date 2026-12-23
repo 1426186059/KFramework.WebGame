@@ -3,7 +3,7 @@ using System;
 using System.Runtime.InteropServices.JavaScript;
 using System.Threading.Tasks;
 
-namespace KFramework.Pikafish.WebClient.Game.Model
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 引擎 Worker 的 JS 桥（对应 wwwroot/custom_js/pikafish-bridge.js）。

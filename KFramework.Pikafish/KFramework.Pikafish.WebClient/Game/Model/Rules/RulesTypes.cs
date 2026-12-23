@@ -1,4 +1,4 @@
-﻿namespace KFramework.Pikafish.WebClient.Game.Model
+﻿namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 象棋规则层基础类型（移植自 pikafish-js/packages/rules/src/types.ts）。

@@ -1,11 +1,9 @@
-﻿using KFramework.Pikafish.WebClient.Game.Model;
-using KFramework.Pikafish.WebClient.Game.Model.Events;
-using KFramework.MonoGame;
+﻿using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient.Game.View
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 组件化界面层：加载、开局演出、提示条与 HUD/侧栏交互控件由 KCanvas / KImage / KLabel / KButton / KProgressBar 构成；

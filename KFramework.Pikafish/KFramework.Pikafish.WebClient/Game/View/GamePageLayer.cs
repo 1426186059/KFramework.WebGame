@@ -1,11 +1,9 @@
-﻿using KFramework.Pikafish.WebClient.Game.Model;
-using KFramework.Pikafish.WebClient.Game.Model.Events;
-using KFramework.MonoGame;
+﻿using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient.Game.View
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 页面主体组件层：背景、顶栏、棋盘（底图/棋子/标记/走子吃子/光环/将军绝杀特效）、

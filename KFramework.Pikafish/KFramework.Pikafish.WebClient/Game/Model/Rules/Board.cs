@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace KFramework.Pikafish.WebClient.Game.Model
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// FEN 解析/序列化与棋盘查询（移植自 pikafish-js/packages/rules/src/board.ts）。

@@ -1,12 +1,11 @@
-﻿using KFramework.Pikafish.WebClient.Game.Model.Events;
-using KFramework.MonoGame;
+﻿using KFramework.MonoGame;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace KFramework.Pikafish.WebClient.Game.Model
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 数据层核心：人机对弈状态机、规则裁决与 WASM 引擎搜索编排（移植自 pikafish-js/apps/demo/src/main.ts）。

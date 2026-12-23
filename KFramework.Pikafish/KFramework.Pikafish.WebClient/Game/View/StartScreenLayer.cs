@@ -1,10 +1,9 @@
-﻿using KFramework.Pikafish.WebClient.Game.Model;
-using KFramework.MonoGame;
+﻿using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient.Game.View
+namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 开始游戏界面（参考 xiangqiai.com 对弈前设置页）：集中放置引擎设置（网络 / 构建 / 分析）、
