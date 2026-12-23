@@ -95,7 +95,7 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>开始界面选中的构建策略（仅 WASM 引擎使用）：auto / threads-simd / single-simd / single-nosimd。</summary>
         public string BuildChoice { get; private set; } = "auto";
         /// <summary>引擎类型的中文展示名。</summary>
-        public string EngineKindLabel => EngineKindChoice == EngineKind.CSharpNnue ? "C# NNUE 引擎" : "WASM 引擎";
+        public string EngineKindLabel => EngineKindChoice == EngineKind.CSharpNnue ? "C# NNUE 引擎" : "C++ NNUE 引擎";
         /// <summary>引擎就绪后的构建/实现展示名；未就绪时为 null。</summary>
         public string? EngineBuildLabel => EngineReady ? _engine?.DisplayLabel : null;
         /// <summary>引擎就绪后回报的线程数、置换表与网络信息；未就绪时为 null。</summary>

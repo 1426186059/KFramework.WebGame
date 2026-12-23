@@ -318,7 +318,7 @@ namespace KFramework.Pikafish.WebClient
             PutLabel(_engineBadge, "Pikafish · AGPL-3.0", ix, cardY + engineHeadRel + 3f, innerW, 20f, UiTheme.Muted);
 
             float selW = (innerW - 10f) * 0.5f;
-            _btnEngineKind.Label.Text = "引擎  " + _model.EngineKindLabel;
+            _btnEngineKind.Label.Text = "引擎类型  " + _model.EngineKindLabel;
             _btnBuild.Label.Text = wasmKind ? "构建  " + _model.BuildChoice : "构建  C# 内置";
             Texture2D selectTex = UiTheme.RoundTexture((int)selW, 44, 11, UiTheme.PanelSolid, UiTheme.Line);
             PlaceButton(_btnEngineKind, ix, cardY + engineSelRel, selW, 44f, selectTex,
@@ -331,7 +331,7 @@ namespace KFramework.Pikafish.WebClient
             string infoText;
             if (_model.EngineReady && info != null)
             {
-                infoText = "引擎 " + (_model.EngineBuildLabel ?? _model.EngineKindLabel)
+                infoText = (_model.EngineBuildLabel ?? _model.EngineKindLabel)
                     + " · 线程 " + info.Threads
                     + " · 置换表 " + info.HashMB + " MB"
                     + " · NNUE " + MatchModel.FormatBytes(info.NetBytes);
@@ -347,8 +347,8 @@ namespace KFramework.Pikafish.WebClient
             }
             PutLabel(_engineInfo, infoText, ix, cardY + engineInfoRel, innerW, 18f, UiTheme.Muted);
             string noteText = wasmKind
-                ? "WASM 引擎运行在浏览器 Worker 中，可切换构建（线程 / SIMD）；切换引擎类型或构建会重新初始化引擎。"
-                : "C# NNUE 引擎直接调用 KFramework.Pikafish.Engine（纯 C# 移植），与 WASM 共用同一份 master-net 权重；浏览器单线程下单次搜索限时以保持界面响应。";
+                ? "C++ NNUE 引擎以 WebAssembly 运行在浏览器 Worker 中，可切换构建（线程 / SIMD）；切换引擎类型或构建会重新初始化引擎。"
+                : "C# NNUE 引擎直接调用 KFramework.Pikafish.Engine（纯 C# 移植），与 C++ NNUE 引擎共用同一份 master-net 权重；浏览器单线程下单次搜索限时以保持界面响应。";
             PutLabel(_engineNote, noteText, ix, cardY + engineNoteRel, innerW, 42f, UiTheme.Muted);
 
             bool analysisOn = _model.AnalysisOn;

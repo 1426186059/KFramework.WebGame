@@ -418,7 +418,8 @@ namespace KFramework.Pikafish.WebClient
             UiTheme.PlaceSeal(_sealImg, pageX, 26 + oy, 46, 46, 12, Color.White);
             PutLabel(_sealLabel, "象", pageX, 26 + oy, 46, 46, new Color(251, 235, 209));
             PutLabel(_titleLabel, "Pikafish 象棋", pageX + 58, 28 + oy, 320, _display.LineSpacing, UiTheme.Text);
-            PutLabel(_subLabel, "人机对弈 · 浏览器内的中国象棋引擎", pageX + 59, 58 + oy, 420, _small.LineSpacing, UiTheme.Muted);
+            string engineName = _model.EngineBuildLabel ?? _model.EngineKindLabel;
+            PutLabel(_subLabel, "人机对弈 · 当前引擎：" + engineName, pageX + 59, 58 + oy, 520, _small.LineSpacing, UiTheme.Muted);
         }
 
         private void TickBoardPanel()
