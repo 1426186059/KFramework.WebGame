@@ -1,0 +1,267 @@
+// 移植自 Pikafish/src/attacks.h、attacks.cpp
+// C++ 使用 128 位 magic bitboard；C# 采用等价的射线/路径直接计算，避免 4.3MB 表与 128 位乘法，
+// 结果与 C++ 的 attacks_bb 逐位一致（包括炮的隔山打、马/相的蹩腿与塞象眼）。
+using System.Runtime.CompilerServices;
+
+namespace KFramework.Pikafish.Engine.Core;
+
+public static class Attacks
+{
+    private static readonly int[] OrthDirs = { (int)Direction.North, (int)Direction.South, (int)Direction.East, (int)Direction.West };
+    private static readonly int[] BishopDirs = { 2 * (int)Direction.NorthEast, 2 * (int)Direction.SouthEast, 2 * (int)Direction.SouthWest, 2 * (int)Direction.NorthWest };
+    private static readonly int[] KnightDirs =
+    {
+        2 * (int)Direction.South + (int)Direction.West,
+        2 * (int)Direction.South + (int)Direction.East,
+        (int)Direction.South + 2 * (int)Direction.West,
+        (int)Direction.South + 2 * (int)Direction.East,
+        (int)Direction.North + 2 * (int)Direction.West,
+        (int)Direction.North + 2 * (int)Direction.East,
+        2 * (int)Direction.North + (int)Direction.West,
+        2 * (int)Direction.North + (int)Direction.East,
+    };
+
+    /// <summary>车/炮在给定占位下的滑行攻击，与 C++ sliding_attack&lt;pt&gt; 完全一致。</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard SlidingAttack(PieceType pt, Square sq, Bitboard occupied)
+    {
+        Bitboard attack = default;
+        foreach (int d in OrthDirs)
+        {
+            bool hurdle = false;
+            Square s = sq.Add((Direction)d);
+            while (s.IsOk() && Bitboards.Distance(s.Sub((Direction)d), s) == 1)
+            {
+                if (pt == PieceType.Rook || hurdle)
+                    attack |= s;
+                if (occupied & s)
+                {
+                    if (pt == PieceType.Cannon && !hurdle)
+                        hurdle = true;
+                    else
+                        break;
+                }
+                s = s.Add((Direction)d);
+            }
+        }
+        return attack;
+    }
+
+    /// <summary>与 C++ lame_leaper_path&lt;pt&gt;(Direction, Square) 逐行等价。</summary>
+    private static Bitboard LameLeaperPath(Direction d, Square s, bool knightTo)
+    {
+        Square to = s.Add(d);
+        if (!to.IsOk() || Bitboards.Distance(s, to) > 3)
+            return default;
+
+        if (knightTo)
+        {
+            (s, to) = (to, s);
+            d = d.Neg();
+        }
+
+        int dr = d > 0 ? (int)Direction.North : (int)Direction.South;
+        int mod = (int)d % (int)Direction.North;
+        int df = (Math.Abs(mod) < (int)Direction.North / 2 ? mod : -mod) < 0
+            ? (int)Direction.West : (int)Direction.East;
+
+        int diff = Math.Abs((int)to.FileOf() - (int)s.FileOf())
+                 - Math.Abs((int)to.RankOf() - (int)s.RankOf());
+        Square leg = diff > 0 ? s.Add((Direction)df)
+                   : diff < 0 ? s.Add((Direction)dr)
+                              : s.Add((Direction)(df + dr));
+        return leg.IsOk() ? Bitboards.SquareBb(leg) : default;
+    }
+
+    private static Bitboard LameLeaperPath(PieceType pt, Square s)
+    {
+        Bitboard b = default;
+        foreach (int d in pt == PieceType.Bishop ? BishopDirs : KnightDirs)
+            b |= LameLeaperPath((Direction)d, s, pt == PieceType.KnightTo);
+        if (pt == PieceType.Bishop)
+            b &= Bitboards.HalfBB[(byte)s.RankOf() > (byte)Rank.Rank4 ? 1 : 0];
+        return b;
+    }
+
+    private static Bitboard LameLeaperAttack(PieceType pt, Square s, Bitboard occupied)
+    {
+        bool knightTo = pt == PieceType.KnightTo;
+        Bitboard b = default;
+        foreach (int d in pt == PieceType.Bishop ? BishopDirs : KnightDirs)
+        {
+            Square to = s.Add((Direction)d);
+            if (to.IsOk() && Bitboards.Distance(s, to) < 3 &&
+                !(LameLeaperPath((Direction)d, s, knightTo) & occupied))
+                b |= to;
+        }
+        if (pt == PieceType.Bishop)
+            b &= Bitboards.HalfBB[(byte)s.RankOf() > (byte)Rank.Rank4 ? 1 : 0];
+        return b;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard PawnAttacks(Square s, Color c)
+    {
+        Bitboard b = Bitboards.SquareBb(s);
+        Bitboard attack = Bitboards.Shift(b, c == Color.White ? Direction.North : Direction.South);
+        if ((c == Color.White && (byte)s.RankOf() > (byte)Rank.Rank4) ||
+            (c == Color.Black && (byte)s.RankOf() < (byte)Rank.Rank5))
+            attack |= Bitboards.Shift(b, Direction.West) | Bitboards.Shift(b, Direction.East);
+        return attack;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard PawnAttacksTo(Square s, Color c)
+    {
+        Bitboard b = Bitboards.SquareBb(s);
+        Bitboard attack = Bitboards.Shift(b, c == Color.White ? Direction.South : Direction.North);
+        if ((c == Color.White && (byte)s.RankOf() > (byte)Rank.Rank4) ||
+            (c == Color.Black && (byte)s.RankOf() < (byte)Rank.Rank5))
+            attack |= Bitboards.Shift(b, Direction.West) | Bitboards.Shift(b, Direction.East);
+        return attack;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard SafeDestination(Square s, int step)
+    {
+        Square to = (Square)((byte)s + step);
+        return to.IsOk() && Bitboards.Distance(s, to) <= 2 ? Bitboards.SquareBb(to) : default;
+    }
+
+    /// <summary>空棋盘伪合法攻击（PseudoAttacks 表，索引 KING+3 / ADVISOR+1 为无宫限制版本）。</summary>
+    public static readonly Bitboard[,] PseudoAttacks = CreatePseudoAttacks();
+
+    private static Bitboard[,] CreatePseudoAttacks()
+    {
+        int tableSize = (int)PieceType.PieceTypeNb + 3;
+        var table = new Bitboard[tableSize, (int)Square.SquareNb];
+        for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
+        {
+            Square s = (Square)s1;
+            table[(int)PieceType.NoPieceType, s1] = PawnAttacks(s, Color.White);
+            table[(int)PieceType.Pawn, s1] = PawnAttacks(s, Color.Black);
+            table[(int)PieceType.PawnTo - 1, s1] = PawnAttacksTo(s, Color.White);
+            table[(int)PieceType.PawnTo, s1] = PawnAttacksTo(s, Color.Black);
+            table[(int)PieceType.Rook, s1] = SlidingAttack(PieceType.Rook, s, default);
+            table[(int)PieceType.Bishop, s1] = LameLeaperAttack(PieceType.Bishop, s, default);
+            table[(int)PieceType.Knight, s1] = LameLeaperAttack(PieceType.Knight, s, default);
+
+            foreach (int step in OrthDirs)
+            {
+                if (Bitboards.Palace & s)
+                    table[(int)PieceType.King, s1] |= SafeDestination(s, step) & Bitboards.Palace;
+                table[(int)PieceType.King + 3, s1] |= SafeDestination(s, step);
+            }
+            foreach (int step in new[] { (int)Direction.NorthWest, (int)Direction.NorthEast,
+                                         (int)Direction.SouthWest, (int)Direction.SouthEast })
+            {
+                if (Bitboards.Palace & s)
+                    table[(int)PieceType.Advisor, s1] |= SafeDestination(s, step) & Bitboards.Palace;
+                table[(int)PieceType.Advisor + 1, s1] |= SafeDestination(s, step);
+            }
+        }
+        return table;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard AttacksBb(PieceType pt, Square s, Color c = Color.ColorNb)
+    {
+        if (pt != PieceType.Pawn && pt != PieceType.PawnTo)
+            return PseudoAttacks[(int)pt, (byte)s];
+        if (pt == PieceType.Pawn)
+            return PseudoAttacks[c == Color.White ? (int)PieceType.NoPieceType : (int)PieceType.Pawn, (byte)s];
+        return PseudoAttacks[c == Color.White ? (int)PieceType.PawnTo - 1 : (int)PieceType.PawnTo, (byte)s];
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard AttacksBb(PieceType pt, Square s, Bitboard occupied)
+    {
+        return pt switch
+        {
+            PieceType.Rook or PieceType.Cannon => SlidingAttack(pt, s, occupied),
+            PieceType.Bishop or PieceType.Knight or PieceType.KnightTo => LameLeaperAttack(pt, s, occupied),
+            _ => PseudoAttacks[(int)pt, (byte)s],
+        };
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard UnconstrainedAttacksBb(PieceType pt, Square s)
+    {
+        return pt == PieceType.King ? PseudoAttacks[(int)PieceType.King + 3, (byte)s]
+             : pt == PieceType.Advisor ? PseudoAttacks[(int)PieceType.Advisor + 1, (byte)s]
+             : PseudoAttacks[(int)pt, (byte)s];
+    }
+
+    public static readonly Bitboard[,] LineBB = CreateLineBB();
+    public static readonly Bitboard[,] BetweenBB = CreateBetweenBB();
+    public static readonly Bitboard[,] InverseRayPassBB = CreateInverseRayPassBB();
+    public static readonly Bitboard[,] LeaperPassBB = CreateLeaperPassBB();
+
+    private static Bitboard[,] CreateLineBB()
+    {
+        var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
+        for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
+            for (int s2 = 0; s2 < (int)Square.SquareNb; ++s2)
+                if (AttacksBb(PieceType.Rook, (Square)s1) & (Square)s2)
+                    t[s1, s2] = (AttacksBb(PieceType.Rook, (Square)s1) &
+                                 AttacksBb(PieceType.Rook, (Square)s2)) | (Square)s1 | (Square)s2;
+        return t;
+    }
+
+    private static Bitboard[,] CreateBetweenBB()
+    {
+        var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
+        for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
+            for (int s2 = 0; s2 < (int)Square.SquareNb; ++s2)
+            {
+                if (AttacksBb(PieceType.Rook, (Square)s1) & (Square)s2)
+                    t[s1, s2] = AttacksBb(PieceType.Rook, (Square)s1, Bitboards.SquareBb((Square)s2)) &
+                                AttacksBb(PieceType.Rook, (Square)s2, Bitboards.SquareBb((Square)s1));
+                if (AttacksBb(PieceType.Knight, (Square)s1) & (Square)s2)
+                    t[s1, s2] |= LameLeaperPath((Direction)(s2 - s1), (Square)s1, true);
+                t[s1, s2] |= (Square)s2;
+            }
+        return t;
+    }
+
+    private static Bitboard[,] CreateInverseRayPassBB()
+    {
+        var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
+        for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
+            for (int s2 = 0; s2 < (int)Square.SquareNb; ++s2)
+                if (AttacksBb(PieceType.Rook, (Square)s1) & (Square)s2)
+                    t[s2, s1] = AttacksBb(PieceType.Cannon, (Square)s1, Bitboards.SquareBb((Square)s2));
+        return t;
+    }
+
+    private static Bitboard[,] CreateLeaperPassBB()
+    {
+        var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
+        for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
+            for (int s2 = 0; s2 < (int)Square.SquareNb; ++s2)
+            {
+                if (UnconstrainedAttacksBb(PieceType.King, (Square)s1) & (Square)s2)
+                    t[s1, s2] |= AttacksBb(PieceType.Knight, (Square)s1) &
+                                 UnconstrainedAttacksBb(PieceType.Advisor, (Square)s2);
+                if (UnconstrainedAttacksBb(PieceType.Advisor, (Square)s1) & (Square)s2)
+                    t[s1, s2] |= AttacksBb(PieceType.Bishop, (Square)s1) &
+                                 UnconstrainedAttacksBb(PieceType.Advisor, (Square)s2);
+            }
+        return t;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard LineBb(Square s1, Square s2) => LineBB[(byte)s1, (byte)s2];
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard BetweenBb(Square s1, Square s2) => BetweenBB[(byte)s1, (byte)s2];
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard RayPassBb(Square s1, Square s2) => InverseRayPassBB[(byte)s2, (byte)s1];
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Bitboard LeaperPassBb(Square s1, Square s2) => LeaperPassBB[(byte)s1, (byte)s2];
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool Aligned(Square s1, Square s2, Square s3) => LineBb(s1, s2) & s3;
+}
