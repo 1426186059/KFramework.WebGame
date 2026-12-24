@@ -1,11 +1,10 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Runtime.InteropServices.JavaScript;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using KFramework.Pikafish.Engine.Core;
 using KFramework.Pikafish.Engine.Search;
-using EngineSession = KFramework.Pikafish.Engine.Search.PikafishEngine;
 using CoreMove = KFramework.Pikafish.Engine.Core.Move;
 
 namespace KFramework.Pikafish.WebClient
@@ -29,7 +28,7 @@ namespace KFramework.Pikafish.WebClient
     public static partial class CSharpEngineWorkerHost
     {
         private static readonly SearchCallbacks Callbacks = CreateCallbacks();
-        private static EngineSession? _engine;
+        private static CSharpPikafishEngine? _engine;
         private static int _hashMb = 32;
 
         // 当前搜索的汇总状态（搜索是同步阻塞调用，worker 单线程下不会并发）。
@@ -81,7 +80,7 @@ namespace KFramework.Pikafish.WebClient
                         return Error("NetHashMismatch", "NNUE 权重 SHA-256 校验失败。");
                 }
 
-                EngineSession engine = new EngineSession(null, ".", Callbacks);
+                CSharpPikafishEngine engine = new CSharpPikafishEngine(null, ".", Callbacks);
                 engine.Options.SetOption("Hash", hashMb.ToString(CultureInfo.InvariantCulture));
                 engine.Options.SetOption("MultiPV", "1");
                 engine.Options.SetOption("UCI_ShowWDL", "true");
@@ -137,7 +136,7 @@ namespace KFramework.Pikafish.WebClient
                 {
                     foreach (string token in searchMoves)
                     {
-                        CoreMove move = EngineSession.ParseUciMove(_engine.Position, token.ToLowerInvariant());
+                        CoreMove move = CSharpPikafishEngine.ParseUciMove(_engine.Position, token.ToLowerInvariant());
                         if (move.IsOk()) limits.SearchMoves.Add(move);
                     }
                 }

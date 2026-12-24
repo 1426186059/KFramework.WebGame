@@ -253,7 +253,7 @@ namespace KFramework.Pikafish.WebClient
                     LoadingText = "正在检查运行环境…";
                     LoadingDetail = "跨源隔离（COOP/COEP）与 SharedArrayBuffer";
                     StatusMessage = "正在初始化 WebAssembly 引擎…";
-                    PikafishEngine wasm = await PikafishEngine.CreateAsync(options);
+                    CppPikafishEngine wasm = await CppPikafishEngine.CreateAsync(options);
                     wasm.Stderr += line => PrintTool.LogError("[Pikafish][stderr]", line);
                     session = wasm;
                 }

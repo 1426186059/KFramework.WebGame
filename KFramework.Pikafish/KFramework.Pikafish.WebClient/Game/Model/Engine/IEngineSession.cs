@@ -1,10 +1,10 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 
 namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
-    /// 统一引擎会话接口：WASM 引擎（<see cref="PikafishEngine"/>）与 C# NNUE 引擎
+    /// 统一引擎会话接口：WASM 引擎（<see cref="CppPikafishEngine"/>）与 C# NNUE 引擎
     /// （<see cref="CSharpEngineSession"/>，底层调用 KFramework.Pikafish.Engine）
     /// 都通过它向对局层暴露相同的生命周期与搜索能力。
     /// </summary>

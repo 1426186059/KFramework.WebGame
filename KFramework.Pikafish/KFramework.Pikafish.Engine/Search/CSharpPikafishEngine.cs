@@ -1,4 +1,4 @@
-// 移植自 Pikafish/src/engine.h、engine.cpp 与 uci.h、uci.cpp
+﻿// 移植自 Pikafish/src/engine.h、engine.cpp 与 uci.h、uci.cpp
 // 提供完整 UCI 命令处理与结构化 InfoShort/InfoFull/InfoIteration/Bestmove 回调。
 using System.Globalization;
 using KFramework.Pikafish.Engine.Board;
@@ -44,7 +44,7 @@ public static class UciFormatter
 }
 
 /// <summary>完整 C# 引擎门面：持有棋盘、NNUE、置换表、历史、搜索器，处理 UCI 命令。</summary>
-public sealed class PikafishEngine
+public sealed class CSharpPikafishEngine
 {
     /// <summary>引擎名称。</summary>
     public const string EngineName = "Pikafish C# Port";
@@ -85,7 +85,7 @@ public sealed class PikafishEngine
     public string Fen => _pos.Fen();
 
     /// <summary>创建引擎；evalFilePath 为空时需在 setoption EvalFile 或 LoadNetwork 中加载权重。</summary>
-    public PikafishEngine(string? evalFilePath = null, string baseDirectory = ".", SearchCallbacks? callbacks = null)
+    public CSharpPikafishEngine(string? evalFilePath = null, string baseDirectory = ".", SearchCallbacks? callbacks = null)
     {
         _baseDirectory = baseDirectory;
         _callbacks = callbacks ?? new SearchCallbacks();

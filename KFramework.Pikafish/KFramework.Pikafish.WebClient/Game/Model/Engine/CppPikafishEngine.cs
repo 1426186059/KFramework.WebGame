@@ -14,7 +14,7 @@ namespace KFramework.Pikafish.WebClient
     /// 底层复用 pikafish-js 的 Emscripten WASM Worker，通过 EngineBridge 一推一拉通信；
     /// 搜索请求通过 _gate 互斥串行（停旧搜索 → setoption → position/go），保证 bestmove 只归属当前搜索。
     /// </summary>
-    public sealed class PikafishEngine : IEngineSession
+    public sealed class CppPikafishEngine : IEngineSession
     {
         private sealed class SearchState
         {
@@ -71,7 +71,7 @@ namespace KFramework.Pikafish.WebClient
         public bool IsDisposed => _disposed;
         public IReadOnlyList<string> DebugLog => _debugLines;
 
-        private PikafishEngine(EngineOptions options, Capabilities capabilities, BuildName build,
+        private CppPikafishEngine(EngineOptions options, Capabilities capabilities, BuildName build,
             string variant, string workerUrl)
         {
             _options = options;
@@ -81,7 +81,7 @@ namespace KFramework.Pikafish.WebClient
             _workerUrl = workerUrl;
         }
 
-        public static async Task<PikafishEngine> CreateAsync(EngineOptions? options = null)
+        public static async Task<CppPikafishEngine> CreateAsync(EngineOptions? options = null)
         {
             options ??= new EngineOptions();
             await EngineBridge.EnsureLoadedAsync();
@@ -96,7 +96,7 @@ namespace KFramework.Pikafish.WebClient
                 throw new PikafishError("Provide netUrl.", EngineErrorCode.NetSourceInvalid);
 
             string workerUrl = options.WorkerUrl ?? "./custom_js/engine.worker.js";
-            PikafishEngine engine = new PikafishEngine(options, capabilities, build, variantName, workerUrl);
+            CppPikafishEngine engine = new CppPikafishEngine(options, capabilities, build, variantName, workerUrl);
             // 不 await：Worker 的 ready/error 消息要靠调用方每帧 Pump 拉取，
             // 否则场景加载会卡在等待引擎就绪。
             _ = engine.InitializeAsync(assets, netUrlResolved, netSha256);
