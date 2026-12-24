@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices.JavaScript;
+﻿using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -28,7 +28,7 @@ namespace KFramework.MonoGame
         /// </para>
         /// </summary>
         [JSExport]
-        public static void Frame(double timestampMs)
+        private static void Frame(double timestampMs)
         {
             Current?.TickFrame(timestampMs);
         }

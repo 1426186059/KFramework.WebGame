@@ -8,6 +8,7 @@ export let JSBind_Net_WebSocket = null;
 export let JSBind_GameUpdate = null;
 export let JSBind_Input_IME = null;
 export let JSBind_Worker = null;
+export let JSBind_WorkerHost = null;
 /** 启动时读取一次 KFramework.MonoGame 导出树，填入各 JSBind_* 绑定变量。 */
 export async function registerCSharpJsExports(getAssemblyExports) {
     const exports = await getAssemblyExports(FRAMEWORK_ASSEMBLY_NAME);
@@ -20,4 +21,5 @@ export async function registerCSharpJsExports(getAssemblyExports) {
     JSBind_GameUpdate = bind.JSBind_GameUpdate ?? null;
     JSBind_Input_IME = bind.JSBind_Input_IME ?? null;
     JSBind_Worker = bind.JSBind_Worker ?? null;
+    JSBind_WorkerHost = bind.JSBind_WorkerHost ?? null;
 }

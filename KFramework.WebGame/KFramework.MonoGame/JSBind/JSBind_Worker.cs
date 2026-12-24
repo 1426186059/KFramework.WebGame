@@ -43,7 +43,7 @@ namespace KFramework.MonoGame
 
         /// <summary>供 csharp_worker_bridge 把 Worker 事件（含调用应答）推回 C#（带来源 Worker 句柄）。</summary>
         [JSExport]
-        public static void OnEvent(int workerId, string eventId, string payload)
+        private static void OnEvent(int workerId, string eventId, string payload)
         {
             Message?.Invoke(workerId, eventId, payload);
         }

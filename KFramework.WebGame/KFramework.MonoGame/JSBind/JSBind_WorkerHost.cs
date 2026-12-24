@@ -41,7 +41,7 @@ namespace KFramework.MonoGame
         /// 未注册或处理器抛异常时把错误抛给 JS 侧，由 Worker 脚本转成 { ok:false, error }。
         /// </summary>
         [JSExport]
-        public static string Invoke(string eventId, string payload)
+        private static string Invoke(string eventId, string payload)
         {
             if (!_handlers.TryGetValue(eventId, out Func<string, string>? handler))
                 throw new InvalidOperationException($"未注册的 Worker 方法: {eventId}");
@@ -50,12 +50,6 @@ namespace KFramework.MonoGame
 
         /// <summary>宿主提供的 postEvent 实现（JS 侧转为 JSON 事件发回主线程）。</summary>
         [JSImport("postEvent", "csharp_worker_host_postEvent")]
-        private static partial void PostEventCore(string name, string payload);
-
-        /// <summary>向主线程推送事件：name 为事件名，payload 为 JSON 字符串。</summary>
-        public static void PostEvent(string name, string payload)
-        {
-            PostEventCore(name, payload);
-        }
+        public static partial void PostEvent(string eventId, string payload);
     }
 }

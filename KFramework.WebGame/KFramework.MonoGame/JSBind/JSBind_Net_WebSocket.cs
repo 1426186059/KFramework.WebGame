@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices.JavaScript;
+﻿using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -17,13 +17,13 @@ namespace KFramework.MonoGame
         public static partial int NetState(int handle);
 
         [JSExport]
-        public static void OnOpen(int handle)
+        private static void OnOpen(int handle)
         {
             if (Net_WebSocket_Client.s_instances.TryGetValue(handle, out var c)) c.RaiseOpened();
         }
 
         [JSExport]
-        public static void OnClose(int handle, int code)
+        private static void OnClose(int handle, int code)
         {
             if (Net_WebSocket_Client.s_instances.TryGetValue(handle, out var c))
             {
@@ -33,13 +33,13 @@ namespace KFramework.MonoGame
         }
 
         [JSExport]
-        public static void OnError(int handle, string message)
+        private static void OnError(int handle, string message)
         {
             if (Net_WebSocket_Client.s_instances.TryGetValue(handle, out var c)) c.RaiseError(message);
         }
 
         [JSExport]
-        public static void OnBinaryMessage(int handle, byte[] data)
+        private static void OnBinaryMessage(int handle, byte[] data)
         {
             if (!Net_WebSocket_Client.s_instances.TryGetValue(handle, out var c)) return;
             c.RaiseMessage(data);
