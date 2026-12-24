@@ -257,21 +257,31 @@ public readonly struct Move : IEquatable<Move>
         : (_data == 129 ? "0000" : "none");
 }
 
-/// <summary>128 位位棋盘（低 64 位 = 0..63 格，高 64 位 = 64..89 格），与 C++ u128 等价。</summary>
+/// <summary>
+/// 128 位位棋盘（低 64 位 = 0..63 格，高 64 位 = 64..89 格），与 C++ u128 等价。
+/// 棋盘 90 个格子每个对应 1 个比特：某格对应的比特为 1 就表示该格“在集合里”（即该格置位 / 被选中），
+/// 例如棋子占位图子里值为 1 的格就是该棋子所在的格子，攻击图里值为 1 的格就是被攻击到的格子。
+/// </summary>
 public readonly struct Bitboard : IEquatable<Bitboard>
 {
+    /// <summary>低 64 位（0..63 格）。</summary>
     public readonly ulong Lo;
+    /// <summary>高 64 位（64..89 格）。</summary>
     public readonly ulong Hi;
 
+    /// <summary>由低/高 64 位构造位棋盘。</summary>
     public Bitboard(ulong lo, ulong hi = 0)
     {
         Lo = lo;
         Hi = hi;
     }
 
+    /// <summary>是否为空（90 个格子里没有任何一格对应比特为 1）。</summary>
     public bool IsZero => (Lo | Hi) == 0;
+    /// <summary>是否非空（至少有一个格子对应比特为 1）。</summary>
     public bool NonZero => (Lo | Hi) != 0;
 
+    /// <summary>生成只标记指定这一格的位棋盘（即仅该格对应比特为 1）。</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard FromSquare(Square s)
     {
@@ -279,6 +289,7 @@ public readonly struct Bitboard : IEquatable<Bitboard>
         return b < 64 ? new Bitboard(1UL << b, 0) : new Bitboard(0, 1UL << (b - 64));
     }
 
+    /// <summary>检测指定格是否被置位（该格对应比特是否为 1）。</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Test(Square s)
     {
@@ -286,9 +297,11 @@ public readonly struct Bitboard : IEquatable<Bitboard>
         return b < 64 ? ((Lo >> b) & 1) != 0 : ((Hi >> (b - 64)) & 1) != 0;
     }
 
+    /// <summary>共有多少个格子被置位（即值为 1 的比特个数；两半分别 popcount 后相加）。</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int PopCount() => BitOperations.PopCount(Lo) + BitOperations.PopCount(Hi);
 
+    /// <summary>返回编号最小的被置位格（不修改位棋盘）。</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Square Lsb()
     {
@@ -297,6 +310,7 @@ public readonly struct Bitboard : IEquatable<Bitboard>
             : (Square)(64 + BitOperations.TrailingZeroCount(Hi));
     }
 
+    /// <summary>取出编号最小的被置位格，并把该格对应比特清 0；直接操作 ref 传入的低/高 64 位。</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Square PopLsb(ref ulong lo, ref ulong hi)
     {
@@ -311,26 +325,37 @@ public readonly struct Bitboard : IEquatable<Bitboard>
         return (Square)(64 + h);
     }
 
+    /// <summary>检测位棋盘是否包含指定格，等价于 Test(s)。</summary>
     public static bool operator &(Bitboard b, Square s) => b.Test(s);
+    /// <summary>把指定格并入位棋盘。</summary>
     public static Bitboard operator |(Bitboard b, Square s) => b | FromSquare(s);
+    /// <summary>用指定格翻转位棋盘中的对应位。</summary>
     public static Bitboard operator ^(Bitboard b, Square s) => b ^ FromSquare(s);
+    /// <summary>把指定格并入位棋盘（左操作数形式）。</summary>
     public static Bitboard operator |(Square s, Bitboard b) => b | FromSquare(s);
+    /// <summary>按位与。</summary>
     public static Bitboard operator &(Bitboard a, Bitboard b) => new(a.Lo & b.Lo, a.Hi & b.Hi);
+    /// <summary>按位或。</summary>
     public static Bitboard operator |(Bitboard a, Bitboard b) => new(a.Lo | b.Lo, a.Hi | b.Hi);
+    /// <summary>按位异或。</summary>
     public static Bitboard operator ^(Bitboard a, Bitboard b) => new(a.Lo ^ b.Lo, a.Hi ^ b.Hi);
+    /// <summary>128 位无符号加法，低位进位到高位（模 2^128）。</summary>
     public static Bitboard operator +(Bitboard a, Bitboard b)
     {
         ulong lo = unchecked(a.Lo + b.Lo);
         ulong hi = unchecked(a.Hi + b.Hi + (lo < a.Lo ? 1UL : 0UL));
         return new Bitboard(lo, hi);
     }
+    /// <summary>128 位无符号减法，低位借位到高位（模 2^128）。</summary>
     public static Bitboard operator -(Bitboard a, Bitboard b)
     {
         ulong lo = unchecked(a.Lo - b.Lo);
         ulong hi = unchecked(a.Hi - b.Hi - (a.Lo < b.Lo ? 1UL : 0UL));
         return new Bitboard(lo, hi);
     }
+    /// <summary>按位取反。</summary>
     public static Bitboard operator ~(Bitboard a) => new(~a.Lo, ~a.Hi);
+    /// <summary>左移；shift ≤ 0 原样返回，shift ≥ 128 返回空位棋盘。</summary>
     public static Bitboard operator <<(Bitboard a, int shift)
     {
         if (shift <= 0) return a;
@@ -339,6 +364,7 @@ public readonly struct Bitboard : IEquatable<Bitboard>
             ? new Bitboard(a.Lo << shift, (a.Hi << shift) | (a.Lo >> (64 - shift)))
             : new Bitboard(0, a.Lo << (shift - 64));
     }
+    /// <summary>右移；shift ≤ 0 原样返回，shift ≥ 128 返回空位棋盘。</summary>
     public static Bitboard operator >>(Bitboard a, int shift)
     {
         if (shift <= 0) return a;
@@ -347,15 +373,22 @@ public readonly struct Bitboard : IEquatable<Bitboard>
             ? new Bitboard((a.Lo >> shift) | (a.Hi << (64 - shift)), a.Hi >> shift)
             : new Bitboard(a.Hi >> (shift - 64), 0);
     }
+    /// <summary>逻辑非：是否为空位棋盘。</summary>
     public static bool operator !(Bitboard a) => a.IsZero;
+    /// <summary>允许把 Square 隐式当作只含该格的位棋盘使用。</summary>
     public static implicit operator Bitboard(Square s) => FromSquare(s);
+    /// <summary>相等比较：低/高 64 位都相同。</summary>
     public static bool operator ==(Bitboard a, Bitboard b) => a.Lo == b.Lo && a.Hi == b.Hi;
+    /// <summary>不等比较：任一半不同即不等。</summary>
     public static bool operator !=(Bitboard a, Bitboard b) => !(a == b);
+    /// <summary>结构体相等实现。</summary>
     public bool Equals(Bitboard other) => this == other;
+    /// <summary>装箱相等实现。</summary>
     public override bool Equals(object? obj) => obj is Bitboard b && this == b;
+    /// <summary>哈希值由低/高两半组合。</summary>
     public override int GetHashCode() => HashCode.Combine(Lo, Hi);
 
-    /// <summary>按升序枚举所有置位格（与 C++ pop_lsb 迭代顺序一致）。</summary>
+    /// <summary>按编号升序枚举所有被置位的格子（即对应比特为 1 的格，与 C++ pop_lsb 迭代顺序一致）。</summary>
     public IEnumerable<Square> Squares()
     {
         ulong lo = Lo, hi = Hi;
