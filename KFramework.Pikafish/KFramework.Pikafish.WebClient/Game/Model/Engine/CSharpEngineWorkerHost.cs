@@ -36,9 +36,9 @@ namespace KFramework.Pikafish.WebClient
         [ModuleInitializer]
         internal static void RegisterWorkerMethods()
         {
-            JSBind_WorkerHost.Register("fetchNet", StartFetchNet);
-            JSBind_WorkerHost.Register("Init", Init);
-            JSBind_WorkerHost.Register("Go", Go);
+            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.FetchNet, StartFetchNet);
+            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.Init, Init);
+            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.Go, Go);
         }
 
         private static readonly SearchCallbacks Callbacks = CreateCallbacks();
@@ -126,7 +126,7 @@ namespace KFramework.Pikafish.WebClient
                 byte[] bytes = new byte[length];
                 JSBind_Http.TakePending(url, bytes);
                 _netBytes = bytes;
-                JSBind_WorkerHost.PostEvent("fetchDone",
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone,
                     "{\"ok\":true,\"loaded\":" + bytes.Length.ToString(CultureInfo.InvariantCulture)
                     + ",\"total\":" + bytes.Length.ToString(CultureInfo.InvariantCulture) + "}");
             }
@@ -134,7 +134,7 @@ namespace KFramework.Pikafish.WebClient
             {
                 _netBytes = null;
                 try { JSBind_Http.ReleasePending(url); } catch { }
-                JSBind_WorkerHost.PostEvent("fetchDone", Error("NetLoadFailed", "下载 NNUE 权重失败：" + ex.Message));
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone, Error("NetLoadFailed", "下载 NNUE 权重失败：" + ex.Message));
             }
             finally
             {
@@ -267,7 +267,7 @@ namespace KFramework.Pikafish.WebClient
                 Pv = info.Pv,
                 Raw = UciFormatter.FormatInfo(info),
             };
-            JSBind_WorkerHost.PostEvent("info", ToJson(analysis));
+            JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Info, ToJson(analysis));
         }
 
         private static void HandleUpdateNoMoves(InfoShort info)
@@ -282,7 +282,7 @@ namespace KFramework.Pikafish.WebClient
                 },
                 Raw = UciFormatter.FormatInfo(info),
             };
-            JSBind_WorkerHost.PostEvent("info", ToJson(analysis));
+            JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Info, ToJson(analysis));
         }
 
         private static void HandleIter(InfoIteration iter)
@@ -294,7 +294,7 @@ namespace KFramework.Pikafish.WebClient
                 Currmovenumber = iter.CurrmoveNumber,
                 Raw = UciFormatter.FormatIter(iter),
             };
-            JSBind_WorkerHost.PostEvent("info", ToJson(analysis));
+            JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Info, ToJson(analysis));
         }
 
         private static void HandleBestmove(BestmoveInfo bestmove)

@@ -170,7 +170,7 @@ namespace KFramework.Pikafish.WebClient
             try
             {
                 string payload = "{\"netUrl\":" + JsonString(ResolveNetUrl()) + "}";
-                string result = await JSBind_Worker.CallAsync(_workerId, "fetchNet", payload, 0);
+                string result = await JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.FetchNet, payload, 0);
                 if (_disposed || _initFailed) return;
 
                 bool ok = true;
@@ -253,7 +253,7 @@ namespace KFramework.Pikafish.WebClient
                     + ",\"netSha256\":" + JsonString(_options.NetSha256 ?? string.Empty)
                     + ",\"verifyNet\":" + (_options.VerifyNet ? "true" : "false")
                     + ",\"hashMb\":" + hashMb.ToString(CultureInfo.InvariantCulture) + "}";
-                string result = await JSBind_Worker.CallAsync(_workerId, "Init", payload, 0);
+                string result = await JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.Init, payload, 0);
                 if (_disposed || _initFailed) return;
 
                 bool ok;
@@ -551,17 +551,17 @@ namespace KFramework.Pikafish.WebClient
         private void HandleWorkerMessage(int workerId, string name, string payload)
         {
             if (_disposed || workerId != _workerId) return;
-            if (name == "fetchDone")
+            if (name == CSharpEngineWorkerEvents.FetchDone)
             {
                 HandleFetchDone(payload);
                 return;
             }
-            if (name == "netProgress")
+            if (name == CSharpEngineWorkerEvents.NetProgress)
             {
                 HandleNetProgress(payload);
                 return;
             }
-            if (name == "info")
+            if (name == CSharpEngineWorkerEvents.Info)
             {
                 HandleInfo(payload);
             }
@@ -787,7 +787,7 @@ namespace KFramework.Pikafish.WebClient
         {
             try
             {
-                string result = await JSBind_Worker.CallAsync(_workerId, "Go", run.PayloadJson, 0);
+                string result = await JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.Go, run.PayloadJson, 0);
                 if (_disposed) return;
                 ParseGoResult(result, out bool ok, out Move? bestmove, out Move? ponder, out long elapsedMs,
                     out string code, out string message);
