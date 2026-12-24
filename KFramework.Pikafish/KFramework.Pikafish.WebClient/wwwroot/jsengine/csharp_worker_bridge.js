@@ -4,7 +4,7 @@
 // 本模块不实现 Worker 任务，只负责：创建/销毁/持有多个 Worker、向 Worker 发送请求
 // （{ eventId, payload }），以及把 Worker 发回的全部消息（统一为 { type: 'event', eventId, payload }）
 // 转给 C# 的 JSBind_Worker.OnEvent（携带来源 Worker 句柄）→ Message 事件。
-// Worker 调用的应答也走事件：name = 请求 eventId，payload 为 JSON 结果字符串。
+// Worker 处理结果也由 Worker 侧 C# 用 PostEvent 推回（事件名由业务约定）。
 // Worker 入口由通用脚本 src/csharp_worker_host.ts 提供；协议约定见 JSBind_Worker.cs。
 import { resolveModuleUrl } from './cusotm_func.js';
 import { JSBind_Worker } from './csharp_js_export.js';

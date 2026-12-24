@@ -18,15 +18,15 @@ namespace KFramework.Pikafish.WebClient
     /// 通用 Worker 入口（jsengine/csharp_worker_host.js）只做协议转发，统一调框架的 JSBind_WorkerHost.Invoke 分发。
     /// 事件统一经 <see cref="JSBind_WorkerHost.PostEvent"/> 推回主线程，上层引擎逻辑不写任何 [JSImport] / [JSExport]。
     ///
-    /// 协议（payload/result 均为 JSON 字符串）：
+    /// 协议（payload/result 均为 JSON 字符串，结果统一由本类 PostEvent 推回主线程）：
     ///   fetchNet { netUrl }（绝对 HTTP(S) URL）
-    ///         → { ok:true } 立即返回；经框架 JSBind_Http 异步下载，完成后推送 fetchDone 事件；
-    ///           下载的权重字节保存在 Worker C# 侧，供 Init 使用。
+    ///         无单独应答：校验失败直接推送 fetchDone 失败事件；成功则经框架 JSBind_Http 异步下载，
+    ///         完成后推送 fetchDone 事件；下载的权重字节保存在 Worker C# 侧，供 Init 使用。
     ///   Init  { netUrl, netSha256, verifyNet, hashMb }
-    ///         → { ok, netBytes, hashMb } 或 { ok:false, code, message }
+    ///         处理结果以事件名 Init 推送：{ ok, netBytes, hashMb } 或 { ok:false, code, message }
     ///   Go    { runId, fen, moves, depth, movetime, nodes, infinite, multipv, searchMoves }
-    ///         → { ok:true, bestmove, ponder, elapsedMs } 或 { ok:false, code, message }
-    /// 事件（csharp_worker_host_postEvent.postEvent(name, payload)）：
+    ///         处理结果以事件名 Go 推送：{ ok:true, bestmove, ponder, elapsedMs } 或 { ok:false, code, message }
+    /// 事件（csharp_worker_host_postEvent.postEvent(eventId, payload)）：
     ///   info        单条分析记录的扁平 JSON（含 runId）
     ///   fetchDone   { ok:true, loaded, total } 或 { ok:false, code, message }
     /// </summary>
@@ -47,8 +47,6 @@ namespace KFramework.Pikafish.WebClient
         private static bool _fetching;
         /// <summary>Worker 内是否已动态加载 http_func 模块（框架 JSBind_Http 的 JS 实现）。</summary>
         private static bool _httpFuncLoaded;
-        /// <summary>Worker 内是否已动态加载 csharp_worker_host_postEvent 模块（框架 JSBind_WorkerHost 的 JS 实现）。</summary>
-        private static bool _workerHostLoaded;
         private static int _hashMb = 32;
 
         // 当前搜索的汇总状态（搜索是同步阻塞调用，worker 单线程下不会并发）。
@@ -164,20 +162,29 @@ namespace KFramework.Pikafish.WebClient
 
         // ---- 下载阶段（复用框架 JSBind_Http：JS fetch 下载后一次 MemoryView 拷贝进 C#） ----
 
-        /// <summary>注册的 fetchNet 处理器：启动异步下载并立即返回，完成后通过 fetchDone 事件通知主线程。</summary>
-        private static string JSWorkFunc_StartFetchNet(string payload)
+        /// <summary>注册的 fetchNet 处理器：启动异步下载，校验失败/下载完成都通过 fetchDone 事件通知主线程。</summary>
+        private static void JSWorkFunc_StartFetchNet(string payload)
         {
             try
             {
                 using JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload);
                 string netUrl = GetString(doc.RootElement, "netUrl");
                 if (string.IsNullOrWhiteSpace(netUrl))
-                    return Error("NetSourceInvalid", "缺少 netUrl。");
+                {
+                    JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone, Error("NetSourceInvalid", "缺少 netUrl。"));
+                    return;
+                }
                 if (!Uri.TryCreate(netUrl, UriKind.Absolute, out Uri? uri)
                     || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-                    return Error("NetSourceInvalid", "netUrl 必须为绝对 HTTP(S) 地址。");
+                {
+                    JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone, Error("NetSourceInvalid", "netUrl 必须为绝对 HTTP(S) 地址。"));
+                    return;
+                }
                 if (_fetching)
-                    return Error("NetLoadFailed", "已有下载任务正在进行中。");
+                {
+                    JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone, Error("NetLoadFailed", "已有下载任务正在进行中。"));
+                    return;
+                }
 
                 _fetching = true;
                 _netBytes = null;
@@ -188,12 +195,6 @@ namespace KFramework.Pikafish.WebClient
                     string url = uri.AbsoluteUri;
                     try
                     {
-                        // Worker 是独立 JS 域，按需动态加载框架的 csharp_worker_host_postEvent 模块供 JSBind_WorkerHost.PostEvent 使用。
-                        if (!_workerHostLoaded)
-                        {
-                            await JSHost.ImportAsync("csharp_worker_host_postEvent", "../jsengine/csharp_worker_host_postEvent.js").ConfigureAwait(false);
-                            _workerHostLoaded = true;
-                        }
                         // Worker 是独立 JS 域，按需动态加载框架的 http_func 模块供 JSBind_Http 使用。
                         if (!_httpFuncLoaded)
                         {
@@ -223,16 +224,15 @@ namespace KFramework.Pikafish.WebClient
                         _fetching = false;
                     }
                 }))();
-                return "{\"ok\":true}";
             }
             catch (Exception ex)
             {
-                return Error("NetLoadFailed", "启动下载失败：" + ex.Message);
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone, Error("NetLoadFailed", "启动下载失败：" + ex.Message));
             }
         }
 
-        /// <summary>初始化：取 Worker C# 已下载的权重字节、校验哈希并加载 C# 引擎。</summary>
-        public static string JSWorkFunc_Init(string payload)
+        /// <summary>初始化：取 Worker C# 已下载的权重字节、校验哈希并加载 C# 引擎；结果以 Init 事件推回。</summary>
+        public static void JSWorkFunc_Init(string payload)
         {
             try
             {
@@ -245,13 +245,19 @@ namespace KFramework.Pikafish.WebClient
 
                 byte[]? bytes = _netBytes;
                 if (bytes == null || bytes.Length == 0)
-                    return Error("NetLoadFailed", "NNUE 权重为空。");
+                {
+                    JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Init, Error("NetLoadFailed", "NNUE 权重为空。"));
+                    return;
+                }
 
                 if (verifyNet && netSha.Length > 0)
                 {
                     string actual = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
                     if (!string.Equals(actual, netSha, StringComparison.OrdinalIgnoreCase))
-                        return Error("NetHashMismatch", "NNUE 权重 SHA-256 校验失败。");
+                    {
+                        JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Init, Error("NetHashMismatch", "NNUE 权重 SHA-256 校验失败。"));
+                        return;
+                    }
                 }
 
                 CSharpPikafishEngine engine = new CSharpPikafishEngine(null, ".", Callbacks);
@@ -259,27 +265,35 @@ namespace KFramework.Pikafish.WebClient
                 engine.Options.SetOption("MultiPV", "1");
                 engine.Options.SetOption("UCI_ShowWDL", "true");
                 if (!engine.TryLoadNetwork(bytes, netUrl.Length > 0 ? netUrl : "worker"))
-                    return Error("NetLoadFailed", "NNUE 权重格式或架构不受支持。");
+                {
+                    JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Init, Error("NetLoadFailed", "NNUE 权重格式或架构不受支持。"));
+                    return;
+                }
 
                 _engine = engine;
                 _netBytes = null;
                 _hashMb = hashMb;
-                return "{\"ok\":true,\"netBytes\":" + bytes.Length.ToString(CultureInfo.InvariantCulture)
-                    + ",\"hashMb\":" + hashMb.ToString(CultureInfo.InvariantCulture) + "}";
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Init,
+                    "{\"ok\":true,\"netBytes\":" + bytes.Length.ToString(CultureInfo.InvariantCulture)
+                    + ",\"hashMb\":" + hashMb.ToString(CultureInfo.InvariantCulture) + "}");
             }
             catch (Exception ex)
             {
-                return Error("EngineInitFailed", ex.Message);
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Init, Error("EngineInitFailed", ex.Message));
             }
         }
 
-        /// <summary>执行一次搜索：解析限制参数、走子并返回 bestmove/ponder/耗时 JSON。</summary>
-        public static string JSWorkFunc_Go(string payload)
+        /// <summary>执行一次搜索：解析限制参数、走子，结果以 Go 事件推回 bestmove/ponder/耗时 JSON。</summary>
+        public static void JSWorkFunc_Go(string payload)
         {
             long startedAt = Environment.TickCount64;
             try
             {
-                if (_engine == null) return Error("EngineInitFailed", "引擎尚未初始化");
+                if (_engine == null)
+                {
+                    JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Go, Error("EngineInitFailed", "引擎尚未初始化"));
+                    return;
+                }
 
                 using JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload);
                 JsonElement root = doc.RootElement;
@@ -295,7 +309,10 @@ namespace KFramework.Pikafish.WebClient
 
                 string? positionError = _engine.SetPosition(fen, moves);
                 if (positionError != null)
-                    return Error("InvalidFen", "Invalid position: " + positionError);
+                {
+                    JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Go, Error("InvalidFen", "Invalid position: " + positionError));
+                    return;
+                }
 
                 SearchLimits limits = new SearchLimits { StartTime = startedAt };
                 int depth = GetInt(root, "depth", 0);
@@ -321,12 +338,13 @@ namespace KFramework.Pikafish.WebClient
                 long elapsed = Math.Max(0, Environment.TickCount64 - startedAt);
                 string best = _bestmove.IsOk() ? JsonString(_bestmove.ToString()) : "null";
                 string ponder = _ponder.HasValue && _ponder.Value.IsOk() ? JsonString(_ponder.Value.ToString()) : "null";
-                return "{\"ok\":true,\"bestmove\":" + best + ",\"ponder\":" + ponder
-                    + ",\"elapsedMs\":" + elapsed.ToString(CultureInfo.InvariantCulture) + "}";
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Go,
+                    "{\"ok\":true,\"bestmove\":" + best + ",\"ponder\":" + ponder
+                    + ",\"elapsedMs\":" + elapsed.ToString(CultureInfo.InvariantCulture) + "}");
             }
             catch (Exception ex)
             {
-                return Error("EngineCrashed", ex.Message);
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Go, Error("EngineCrashed", ex.Message));
             }
         }
 

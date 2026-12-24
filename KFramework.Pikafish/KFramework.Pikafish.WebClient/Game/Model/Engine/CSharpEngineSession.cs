@@ -164,7 +164,7 @@ namespace KFramework.Pikafish.WebClient
             _options.OnNetProgress?.Invoke(progress);
         }
 
-        /// <summary>让 Worker 侧启动异步下载 NNUE 权重；校验应答走 fetchNet 事件，下载完成后由 fetchDone 事件触发 <see cref="HandleFetchDone"/>。</summary>
+        /// <summary>让 Worker 侧启动下载 NNUE 权重；无论校验失败还是下载完成，都由 fetchDone 事件触发 <see cref="HandleFetchDone"/>。</summary>
         private void StartFetch()
         {
             try
@@ -176,33 +176,6 @@ namespace KFramework.Pikafish.WebClient
             {
                 if (_disposed) return;
                 FailInit("下载 NNUE 权重失败：" + ex.Message, EngineErrorCode.NetLoadFailed);
-            }
-        }
-
-        /// <summary>fetchNet 调用应答：只关心启动失败（参数无效/重复下载）；成功则继续等待 fetchDone 事件。</summary>
-        private void HandleFetchNetResult(string payload)
-        {
-            if (_disposed || _initFailed) return;
-            try
-            {
-                bool ok;
-                string code = string.Empty;
-                string message = string.Empty;
-                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload))
-                {
-                    JsonElement root = doc.RootElement;
-                    ok = !root.TryGetProperty("ok", out JsonElement okEl) || okEl.ValueKind != JsonValueKind.False;
-                    if (root.TryGetProperty("code", out JsonElement ce) && ce.ValueKind == JsonValueKind.String) code = ce.GetString() ?? string.Empty;
-                    if (root.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String) message = me.GetString() ?? string.Empty;
-                }
-                if (!ok)
-                {
-                    FailInit(message.Length > 0 ? message : "下载 NNUE 权重失败。", MapErrorCode(code, EngineErrorCode.NetLoadFailed));
-                }
-            }
-            catch (JsonException ex)
-            {
-                FailInit("解析下载应答失败：" + ex.Message, EngineErrorCode.NetLoadFailed);
             }
         }
 
@@ -575,9 +548,6 @@ namespace KFramework.Pikafish.WebClient
             if (_disposed || workerId != _workerId) return;
             switch (name)
             {
-                case CSharpEngineWorkerEvents.FetchNet:
-                    HandleFetchNetResult(payload);
-                    break;
                 case CSharpEngineWorkerEvents.FetchDone:
                     HandleFetchDone(payload);
                     break;

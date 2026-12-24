@@ -8,7 +8,7 @@ namespace KFramework.MonoGame
     /// <para>[JSImport] 映射到 KFramework.TSEngine/src/csharp_worker_bridge.ts 编译出的 "csharp_worker_bridge" 模块。</para>
     /// <para>主线程 → Worker：{ eventId, payload }（JSON 字符串）。</para>
     /// <para>Worker → 主线程：全部为事件 { type: 'event', eventId, payload }，统一经 <see cref="OnEvent"/> 转到 <see cref="Message"/>；
-    /// 调用的应答也走事件：name = 请求 eventId，payload 为 JSON 结果字符串（失败为 { ok:false, code, message }）。</para>
+    /// 调用结果也由 Worker 侧 C# 用 PostEvent 推回（事件名由业务约定，payload 为 JSON 结果字符串）。</para>
     /// <para>[JSImport] 是 C# 调 JS，[JSExport] 是 JS 调 C#；payload / result 约定为 JSON 字符串。</para>
     /// </summary>
     public static partial class JSBind_Worker
@@ -30,9 +30,8 @@ namespace KFramework.MonoGame
         public static partial void Destroy(int workerId);
 
         /// <summary>
-        /// 向指定 Worker 发送一次调用（无返回值、不等待应答）；Worker 处理结果以 name = eventId 的事件经
-        /// <see cref="Message"/> 推回，失败体现在事件 payload 的 ok:false。
-        /// Worker 侧按 eventId 分发到注册的处理器。
+        /// 向指定 Worker 发送一次调用（无返回值、不等待应答）；Worker 处理结果由 Worker 侧 C# 通过事件推回，
+        /// 经 <see cref="Message"/> 通知主线程。Worker 侧按 eventId 分发到注册的处理器。
         /// </summary>
         [JSImport("callAsync", "csharp_worker_bridge")]
         public static partial void CallAsync(int workerId, string eventId, string payload);
