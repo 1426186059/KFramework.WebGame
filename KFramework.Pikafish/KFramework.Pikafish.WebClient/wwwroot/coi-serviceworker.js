@@ -32,6 +32,6 @@ self.addEventListener('fetch', (event) => {
         statusText: response.statusText,
         headers,
       });
-    }),
+    }).catch(() => Response.error()),
   );
 });
