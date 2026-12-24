@@ -96,6 +96,8 @@ namespace KFramework.Pikafish.WebClient
         private ReadyInfo? _readyInfo;
         private bool _initFailed;
         private bool _disposed;
+        /// <summary>本会话对应的 Worker 句柄（由 JSBind_Worker.Create 分配）。</summary>
+        private int _workerId;
         private long _runSeq;
         /// <summary>Worker 最新下载进度（事件回调写入，Pump 读取派发）。</summary>
         private NetProgress? _latestProgress;
@@ -131,7 +133,7 @@ namespace KFramework.Pikafish.WebClient
             JSBind_Worker.Message += session.HandleWorkerMessage;
             try
             {
-                JSBind_Worker.Init(WorkerScriptUrl);
+                session._workerId = JSBind_Worker.Create(WorkerScriptUrl);
             }
             catch
             {
@@ -168,7 +170,7 @@ namespace KFramework.Pikafish.WebClient
             try
             {
                 string payload = "{\"netUrl\":" + JsonString(_netUrl) + "}";
-                string result = await JSBind_Worker.CallAsync("fetchNet", payload, 0);
+                string result = await JSBind_Worker.CallAsync(_workerId, "fetchNet", payload, 0);
                 if (_disposed || _initFailed) return;
 
                 long loaded = 0, total = 0;
@@ -201,7 +203,7 @@ namespace KFramework.Pikafish.WebClient
                     + ",\"netSha256\":" + JsonString(_options.NetSha256 ?? string.Empty)
                     + ",\"verifyNet\":" + (_options.VerifyNet ? "true" : "false")
                     + ",\"hashMb\":" + hashMb.ToString(CultureInfo.InvariantCulture) + "}";
-                string result = await JSBind_Worker.CallAsync("Init", payload, 0);
+                string result = await JSBind_Worker.CallAsync(_workerId, "Init", payload, 0);
                 if (_disposed || _initFailed) return;
 
                 bool ok;
@@ -398,8 +400,8 @@ namespace KFramework.Pikafish.WebClient
                 FinishRun(_pendingRun, disposedError);
                 _pendingRun = null;
             }
-            // 终止 Worker（连同其中装载的 .NET 运行时与 NNUE 权重一并释放）。
-            try { JSBind_Worker.Terminate(); } catch { }
+            // 销毁本会话的 Worker（连同其中装载的 .NET 运行时与 NNUE 权重一并释放）。
+            try { JSBind_Worker.Destroy(_workerId); } catch { }
         }
 
         private void AssertAlive()
@@ -496,9 +498,9 @@ namespace KFramework.Pikafish.WebClient
 
         // ---- Worker 事件（JS 回调进入；只入队/记录，不驱动搜索流程） ----
 
-        private void HandleWorkerMessage(string name, string payload)
+        private void HandleWorkerMessage(int workerId, string name, string payload)
         {
-            if (_disposed) return;
+            if (_disposed || workerId != _workerId) return;
             if (name == "netProgress")
             {
                 HandleNetProgress(payload);
@@ -730,7 +732,7 @@ namespace KFramework.Pikafish.WebClient
         {
             try
             {
-                string result = await JSBind_Worker.CallAsync("Go", run.PayloadJson, 0);
+                string result = await JSBind_Worker.CallAsync(_workerId, "Go", run.PayloadJson, 0);
                 if (_disposed) return;
                 ParseGoResult(result, out bool ok, out Move? bestmove, out Move? ponder, out long elapsedMs,
                     out string code, out string message);

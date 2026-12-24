@@ -16,19 +16,41 @@
 
 import { dotnet } from '../_framework/dotnet.js';
 
+// ---- 与主线程通信的消息结构：统一转为 JSON 字符串传递，字段固定 ----
+/** 成功响应：{ id, ok: true, result } */
+function replyOk(id, result) {
+    return { id, ok: true, result };
+}
+/** 失败响应：{ id, ok: false, error } */
+function replyError(id, error) {
+    return { id, ok: false, error };
+}
+/** 主动事件：{ type: 'event', name, payload } */
+function eventMessage(name, payload) {
+    return { type: 'event', name, payload };
+}
+/** 发送消息：对象结构统一 JSON.stringify 后再 postMessage。 */
+function send(message) {
+    self.postMessage(JSON.stringify(message));
+}
+/** 接收消息：兼容 JSON 字符串与已解析对象。 */
+function parseMessage(data) {
+    return typeof data === 'string' ? JSON.parse(data) : data;
+}
+
 let netBytes = null;
 let dispatch = null;
 const pending = [];
 
 self.onmessage = (event) => {
-    const msg = event.data;
+    const msg = parseMessage(event.data);
     if (!msg || typeof msg.method !== 'string') return;
     if (dispatch) dispatch(msg);
     else pending.push(msg);
 };
 
 function postProgress(loaded, total) {
-    self.postMessage({ type: 'event', name: 'netProgress', payload: JSON.stringify({ loaded, total }) });
+    send(eventMessage('netProgress', JSON.stringify({ loaded, total })));
 }
 
 // 下载 NNUE 权重：流式读取带进度，完成后把字节留在 netBytes 供 C# Init 通过 JSImport 取走。
@@ -77,9 +99,9 @@ async function handleFetchNet(msg) {
         if (!total) total = loaded;
         netBytes = merged;
         postProgress(loaded, total);
-        self.postMessage({ id: msg.id, ok: true, result: JSON.stringify({ loaded, total }) });
+        send(replyOk(msg.id, JSON.stringify({ loaded, total })));
     } catch (e) {
-        self.postMessage({ id: msg.id, ok: false, error: 'NNUE 下载失败：' + (e && e.message ? e.message : e) });
+        send(replyError(msg.id, 'NNUE 下载失败：' + (e && e.message ? e.message : e)));
     }
 }
 
@@ -89,7 +111,7 @@ const config = getConfig();
 // C# 侧 [JSImport("...", "worker_host")] 的宿主实现。
 setModuleImports('worker_host', {
     postEvent(name, payload) {
-        self.postMessage({ type: 'event', name, payload });
+        send(eventMessage(name, payload));
     },
     takeNetBytes() {
         const bytes = netBytes;
@@ -109,14 +131,14 @@ dispatch = (msg) => {
     }
     const fn = host?.[msg.method];
     if (typeof fn !== 'function') {
-        self.postMessage({ id: msg.id, ok: false, error: '未知 Worker 方法: ' + msg.method });
+        send(replyError(msg.id, '未知 Worker 方法: ' + msg.method));
         return;
     }
     try {
         const result = fn(msg.payload);
-        self.postMessage({ id: msg.id, ok: true, result });
+        send(replyOk(msg.id, result));
     } catch (e) {
-        self.postMessage({ id: msg.id, ok: false, error: String(e) });
+        send(replyError(msg.id, String(e)));
     }
 };
 for (const msg of pending.splice(0)) dispatch(msg);
