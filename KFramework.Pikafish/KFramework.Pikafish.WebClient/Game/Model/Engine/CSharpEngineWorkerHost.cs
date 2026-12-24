@@ -36,9 +36,9 @@ namespace KFramework.Pikafish.WebClient
         [ModuleInitializer]
         internal static void RegisterWorkerMethods()
         {
-            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.FetchNet, StartFetchNet);
-            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.Init, Init);
-            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.Go, Go);
+            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.FetchNet, JSWorkFunc_StartFetchNet);
+            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.Init, JSWorkFunc_Init);
+            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.Go, JSWorkFunc_Go);
         }
 
         private static readonly SearchCallbacks Callbacks = CreateCallbacks();
@@ -56,6 +56,8 @@ namespace KFramework.Pikafish.WebClient
         private static CoreMove _bestmove = CoreMove.None;
         private static CoreMove? _ponder;
 
+        // ---- Worker 回调（引擎搜索线程 = worker 主线程，直接推送 info 事件） ----
+
         /// <summary>静态初始化时即挂好回调，保证首次 Go 前回调已就绪。</summary>
         private static SearchCallbacks CreateCallbacks()
         {
@@ -65,14 +67,105 @@ namespace KFramework.Pikafish.WebClient
             callbacks.OnIter = HandleIter;
             callbacks.OnBestmove = HandleBestmove;
             return callbacks;
-        }
 
-        // ---- Worker 回调方法（由静态构造函数注册到 JSBind_WorkerHost） ----
+            void HandleUpdateFull(InfoFull info)
+            {
+                AnalysisInfo analysis = new AnalysisInfo
+                {
+                    Depth = info.Depth,
+                    Seldepth = info.SelDepth,
+                    Multipv = info.MultiPv,
+                    Score = new ScoreInfo
+                    {
+                        Type = info.Score.IsMate ? ScoreType.Mate : ScoreType.Cp,
+                        Value = info.Score.Value,
+                        Bound = info.Bound == "lowerbound" ? ScoreBound.Lower
+                            : info.Bound == "upperbound" ? ScoreBound.Upper
+                            : (ScoreBound?)null,
+                    },
+                    Nodes = (int)Math.Min(int.MaxValue, info.Nodes),
+                    Nps = (int)Math.Min(int.MaxValue, info.Nps),
+                    Hashfull = info.HashFull,
+                    Tbhits = (int)Math.Min(int.MaxValue, info.TbHits),
+                    Time = (int)Math.Min(int.MaxValue, info.TimeMs),
+                    Wdl = info.Wdl,
+                    Pv = info.Pv,
+                    Raw = UciFormatter.FormatInfo(info),
+                };
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Info, ToJson(analysis));
+            }
+
+            void HandleUpdateNoMoves(InfoShort info)
+            {
+                AnalysisInfo analysis = new AnalysisInfo
+                {
+                    Depth = info.Depth,
+                    Score = new ScoreInfo
+                    {
+                        Type = info.Score.IsMate ? ScoreType.Mate : ScoreType.Cp,
+                        Value = info.Score.Value,
+                    },
+                    Raw = UciFormatter.FormatInfo(info),
+                };
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Info, ToJson(analysis));
+            }
+
+            void HandleIter(InfoIteration iter)
+            {
+                AnalysisInfo analysis = new AnalysisInfo
+                {
+                    Depth = iter.Depth,
+                    Currmove = iter.Currmove.IsOk() ? iter.Currmove.ToString() : null,
+                    Currmovenumber = iter.CurrmoveNumber,
+                    Raw = UciFormatter.FormatIter(iter),
+                };
+                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Info, ToJson(analysis));
+            }
+
+            void HandleBestmove(BestmoveInfo bestmove)
+            {
+                _bestmove = bestmove.Bestmove;
+                _ponder = bestmove.Ponder;
+            }
+
+            // 线上格式：AnalysisInfo → 扁平 JSON
+            string ToJson(AnalysisInfo info)
+            {
+                StringBuilder sb = new StringBuilder(160);
+                sb.Append("{\"runId\":").Append(_runId.ToString(CultureInfo.InvariantCulture));
+                if (info.Depth.HasValue) AppendInt(sb, "depth", info.Depth.Value);
+                if (info.Seldepth.HasValue) AppendInt(sb, "seldepth", info.Seldepth.Value);
+                if (info.Multipv.HasValue) AppendInt(sb, "multipv", info.Multipv.Value);
+                if (info.Score != null)
+                {
+                    AppendInt(sb, "scoreType", (int)info.Score.Type);
+                    AppendInt(sb, "scoreValue", info.Score.Value);
+                    AppendInt(sb, "bound", info.Score.Bound.HasValue ? (int)info.Score.Bound.Value : -1);
+                }
+                if (info.Nodes.HasValue) AppendInt(sb, "nodes", info.Nodes.Value);
+                if (info.Nps.HasValue) AppendInt(sb, "nps", info.Nps.Value);
+                if (info.Hashfull.HasValue) AppendInt(sb, "hashfull", info.Hashfull.Value);
+                if (info.Tbhits.HasValue) AppendInt(sb, "tbhits", info.Tbhits.Value);
+                if (info.Time.HasValue) AppendInt(sb, "time", info.Time.Value);
+                if (info.Wdl != null) sb.Append(",\"wdl\":").Append(JsonString(info.Wdl));
+                if (info.Pv != null) sb.Append(",\"pv\":").Append(JsonString(info.Pv));
+                if (info.Currmove != null) sb.Append(",\"currmove\":").Append(JsonString(info.Currmove));
+                if (info.Currmovenumber.HasValue) AppendInt(sb, "currmovenumber", info.Currmovenumber.Value);
+                sb.Append(",\"raw\":").Append(JsonString(info.Raw ?? string.Empty));
+                sb.Append('}');
+                return sb.ToString();
+            }
+
+            void AppendInt(StringBuilder sb, string key, int value)
+            {
+                sb.Append(",\"").Append(key).Append("\":").Append(value.ToString(CultureInfo.InvariantCulture));
+            }
+        }
 
         // ---- 下载阶段（复用框架 JSBind_Http：JS fetch 下载后一次 MemoryView 拷贝进 C#） ----
 
         /// <summary>注册的 fetchNet 处理器：启动异步下载并立即返回，完成后通过 fetchDone 事件通知主线程。</summary>
-        private static string StartFetchNet(string payload)
+        private static string JSWorkFunc_StartFetchNet(string payload)
         {
             try
             {
@@ -88,7 +181,48 @@ namespace KFramework.Pikafish.WebClient
 
                 _fetching = true;
                 _netBytes = null;
-                _ = FetchNetAsync(uri);
+                // 用框架 JSBind_Http 下载权重：JS fetch 下载完只回长度，C# 按长度分配后一次拷走，
+                // 避免 .NET WASM HttpClient 对大响应体变慢；异步执行，下载完成后保存字节并推送 fetchDone 事件。
+                _ = ((Func<Task>)(async () =>
+                {
+                    string url = uri.AbsoluteUri;
+                    try
+                    {
+                        // Worker 是独立 JS 域，按需动态加载框架的 csharp_worker_host_postEvent 模块供 JSBind_WorkerHost.PostEvent 使用。
+                        if (!_workerHostLoaded)
+                        {
+                            await JSHost.ImportAsync("csharp_worker_host_postEvent", "../jsengine/csharp_worker_host_postEvent.js").ConfigureAwait(false);
+                            _workerHostLoaded = true;
+                        }
+                        // Worker 是独立 JS 域，按需动态加载框架的 http_func 模块供 JSBind_Http 使用。
+                        if (!_httpFuncLoaded)
+                        {
+                            await JSHost.ImportAsync("http_func", "../jsengine/http_func.js").ConfigureAwait(false);
+                            _httpFuncLoaded = true;
+                        }
+                        // 不走 HTTP 缓存：权重 URL 不带指纹，避免旧缓存与新 netSha256 不匹配。
+                        int length = await JSBind_Http.FetchBytesAsync(url, false).ConfigureAwait(false);
+                        if (length <= 0)
+                            throw new InvalidOperationException("网络错误或 HTTP 状态异常。");
+
+                        byte[] bytes = new byte[length];
+                        JSBind_Http.TakePending(url, bytes);
+                        _netBytes = bytes;
+                        JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone,
+                            "{\"ok\":true,\"loaded\":" + bytes.Length.ToString(CultureInfo.InvariantCulture)
+                            + ",\"total\":" + bytes.Length.ToString(CultureInfo.InvariantCulture) + "}");
+                    }
+                    catch (Exception ex)
+                    {
+                        _netBytes = null;
+                        try { JSBind_Http.ReleasePending(url); } catch { }
+                        JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone, Error("NetLoadFailed", "下载 NNUE 权重失败：" + ex.Message));
+                    }
+                    finally
+                    {
+                        _fetching = false;
+                    }
+                }))();
                 return "{\"ok\":true}";
             }
             catch (Exception ex)
@@ -97,53 +231,8 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        /// <summary>
-        /// 用框架 <see cref="JSBind_Http"/> 下载权重：JS fetch 下载完只回长度，C# 按长度分配后一次拷走，
-        /// 避免 .NET WASM HttpClient 对大响应体变慢；下载完成后保存字节并推送 fetchDone 事件。
-        /// </summary>
-        private static async Task FetchNetAsync(Uri uri)
-        {
-            string url = uri.AbsoluteUri;
-            try
-            {
-                // Worker 是独立 JS 域，按需动态加载框架的 csharp_worker_host_postEvent 模块供 JSBind_WorkerHost.PostEvent 使用。
-                if (!_workerHostLoaded)
-                {
-                    await JSHost.ImportAsync("csharp_worker_host_postEvent", "../jsengine/csharp_worker_host_postEvent.js").ConfigureAwait(false);
-                    _workerHostLoaded = true;
-                }
-                // Worker 是独立 JS 域，按需动态加载框架的 http_func 模块供 JSBind_Http 使用。
-                if (!_httpFuncLoaded)
-                {
-                    await JSHost.ImportAsync("http_func", "../jsengine/http_func.js").ConfigureAwait(false);
-                    _httpFuncLoaded = true;
-                }
-                // 不走 HTTP 缓存：权重 URL 不带指纹，避免旧缓存与新 netSha256 不匹配。
-                int length = await JSBind_Http.FetchBytesAsync(url, false).ConfigureAwait(false);
-                if (length <= 0)
-                    throw new InvalidOperationException("网络错误或 HTTP 状态异常。");
-
-                byte[] bytes = new byte[length];
-                JSBind_Http.TakePending(url, bytes);
-                _netBytes = bytes;
-                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone,
-                    "{\"ok\":true,\"loaded\":" + bytes.Length.ToString(CultureInfo.InvariantCulture)
-                    + ",\"total\":" + bytes.Length.ToString(CultureInfo.InvariantCulture) + "}");
-            }
-            catch (Exception ex)
-            {
-                _netBytes = null;
-                try { JSBind_Http.ReleasePending(url); } catch { }
-                JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.FetchDone, Error("NetLoadFailed", "下载 NNUE 权重失败：" + ex.Message));
-            }
-            finally
-            {
-                _fetching = false;
-            }
-        }
-
         /// <summary>初始化：取 Worker C# 已下载的权重字节、校验哈希并加载 C# 引擎。</summary>
-        public static string Init(string payload)
+        public static string JSWorkFunc_Init(string payload)
         {
             try
             {
@@ -185,7 +274,7 @@ namespace KFramework.Pikafish.WebClient
         }
 
         /// <summary>执行一次搜索：解析限制参数、走子并返回 bestmove/ponder/耗时 JSON。</summary>
-        public static string Go(string payload)
+        public static string JSWorkFunc_Go(string payload)
         {
             long startedAt = Environment.TickCount64;
             try
@@ -239,102 +328,6 @@ namespace KFramework.Pikafish.WebClient
             {
                 return Error("EngineCrashed", ex.Message);
             }
-        }
-
-        // ---- 引擎回调（搜索线程 = worker 主线程，直接推送事件） ----
-
-        private static void HandleUpdateFull(InfoFull info)
-        {
-            AnalysisInfo analysis = new AnalysisInfo
-            {
-                Depth = info.Depth,
-                Seldepth = info.SelDepth,
-                Multipv = info.MultiPv,
-                Score = new ScoreInfo
-                {
-                    Type = info.Score.IsMate ? ScoreType.Mate : ScoreType.Cp,
-                    Value = info.Score.Value,
-                    Bound = info.Bound == "lowerbound" ? ScoreBound.Lower
-                        : info.Bound == "upperbound" ? ScoreBound.Upper
-                        : (ScoreBound?)null,
-                },
-                Nodes = (int)Math.Min(int.MaxValue, info.Nodes),
-                Nps = (int)Math.Min(int.MaxValue, info.Nps),
-                Hashfull = info.HashFull,
-                Tbhits = (int)Math.Min(int.MaxValue, info.TbHits),
-                Time = (int)Math.Min(int.MaxValue, info.TimeMs),
-                Wdl = info.Wdl,
-                Pv = info.Pv,
-                Raw = UciFormatter.FormatInfo(info),
-            };
-            JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Info, ToJson(analysis));
-        }
-
-        private static void HandleUpdateNoMoves(InfoShort info)
-        {
-            AnalysisInfo analysis = new AnalysisInfo
-            {
-                Depth = info.Depth,
-                Score = new ScoreInfo
-                {
-                    Type = info.Score.IsMate ? ScoreType.Mate : ScoreType.Cp,
-                    Value = info.Score.Value,
-                },
-                Raw = UciFormatter.FormatInfo(info),
-            };
-            JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Info, ToJson(analysis));
-        }
-
-        private static void HandleIter(InfoIteration iter)
-        {
-            AnalysisInfo analysis = new AnalysisInfo
-            {
-                Depth = iter.Depth,
-                Currmove = iter.Currmove.IsOk() ? iter.Currmove.ToString() : null,
-                Currmovenumber = iter.CurrmoveNumber,
-                Raw = UciFormatter.FormatIter(iter),
-            };
-            JSBind_WorkerHost.PostEvent(CSharpEngineWorkerEvents.Info, ToJson(analysis));
-        }
-
-        private static void HandleBestmove(BestmoveInfo bestmove)
-        {
-            _bestmove = bestmove.Bestmove;
-            _ponder = bestmove.Ponder;
-        }
-
-        // ---- 线上格式：AnalysisInfo → 扁平 JSON ----
-
-        private static string ToJson(AnalysisInfo info)
-        {
-            StringBuilder sb = new StringBuilder(160);
-            sb.Append("{\"runId\":").Append(_runId.ToString(CultureInfo.InvariantCulture));
-            if (info.Depth.HasValue) AppendInt(sb, "depth", info.Depth.Value);
-            if (info.Seldepth.HasValue) AppendInt(sb, "seldepth", info.Seldepth.Value);
-            if (info.Multipv.HasValue) AppendInt(sb, "multipv", info.Multipv.Value);
-            if (info.Score != null)
-            {
-                AppendInt(sb, "scoreType", (int)info.Score.Type);
-                AppendInt(sb, "scoreValue", info.Score.Value);
-                AppendInt(sb, "bound", info.Score.Bound.HasValue ? (int)info.Score.Bound.Value : -1);
-            }
-            if (info.Nodes.HasValue) AppendInt(sb, "nodes", info.Nodes.Value);
-            if (info.Nps.HasValue) AppendInt(sb, "nps", info.Nps.Value);
-            if (info.Hashfull.HasValue) AppendInt(sb, "hashfull", info.Hashfull.Value);
-            if (info.Tbhits.HasValue) AppendInt(sb, "tbhits", info.Tbhits.Value);
-            if (info.Time.HasValue) AppendInt(sb, "time", info.Time.Value);
-            if (info.Wdl != null) sb.Append(",\"wdl\":").Append(JsonString(info.Wdl));
-            if (info.Pv != null) sb.Append(",\"pv\":").Append(JsonString(info.Pv));
-            if (info.Currmove != null) sb.Append(",\"currmove\":").Append(JsonString(info.Currmove));
-            if (info.Currmovenumber.HasValue) AppendInt(sb, "currmovenumber", info.Currmovenumber.Value);
-            sb.Append(",\"raw\":").Append(JsonString(info.Raw ?? string.Empty));
-            sb.Append('}');
-            return sb.ToString();
-        }
-
-        private static void AppendInt(StringBuilder sb, string key, int value)
-        {
-            sb.Append(",\"").Append(key).Append("\":").Append(value.ToString(CultureInfo.InvariantCulture));
         }
 
         private static string JsonString(string value)

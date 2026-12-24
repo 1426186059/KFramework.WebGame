@@ -6,13 +6,14 @@ namespace KFramework.MonoGame
     /// 外部 Web Worker 项目的通用主线程接口。C# 不负责创建 Worker 工程，只约定通信协议；
     /// 可创建/销毁多个 Worker，每个 Worker 用整数句柄区分。
     /// <para>[JSImport] 映射到 KFramework.TSEngine/src/csharp_worker_bridge.ts 编译出的 "csharp_worker_bridge" 模块。</para>
-    /// <para>主线程 C# → Worker：{ id, eventId, payload }；响应 { id, ok: true, result } 或 { id, ok: false, error }。</para>
-    /// <para>Worker 主动推送：{ type: 'event', name, payload }，由 <see cref="OnEvent"/> 转到 <see cref="Message"/>。</para>
+    /// <para>主线程 → Worker：{ eventId, payload }（JSON 字符串）。</para>
+    /// <para>Worker → 主线程：全部为事件 { type: 'event', eventId, payload }，统一经 <see cref="OnEvent"/> 转到 <see cref="Message"/>；
+    /// 调用的应答也走事件：name = 请求 eventId，payload 为 JSON 结果字符串（失败为 { ok:false, code, message }）。</para>
     /// <para>[JSImport] 是 C# 调 JS，[JSExport] 是 JS 调 C#；payload / result 约定为 JSON 字符串。</para>
     /// </summary>
     public static partial class JSBind_Worker
     {
-        /// <summary>Worker 主动推送的事件：workerId 为来源 Worker 句柄，name 为事件名，payload 为 JSON 字符串。</summary>
+        /// <summary>Worker 推送的事件（含调用应答）：workerId 为来源 Worker 句柄，eventId 为事件名，payload 为 JSON 字符串。</summary>
         public static event Action<int, string, string>? Message;
 
         /// <summary>
@@ -23,27 +24,28 @@ namespace KFramework.MonoGame
         public static partial int Create(string workerUrl);
 
         /// <summary>
-        /// 销毁指定句柄的 Worker：终止线程并拒绝该 Worker 全部未完成调用。
+        /// 销毁指定句柄的 Worker：终止线程并从句柄表移除。
         /// </summary>
         [JSImport("destroyWorker", "csharp_worker_bridge")]
         public static partial void Destroy(int workerId);
 
         /// <summary>
-        /// 向指定 Worker 发起一次调用，返回 Worker 的 result 字符串；失败或超时抛出 JSException。
-        /// Worker 侧按 eventId 分发，并原样回传 id。
+        /// 向指定 Worker 发送一次调用（无返回值、不等待应答）；Worker 处理结果以 name = eventId 的事件经
+        /// <see cref="Message"/> 推回，失败体现在事件 payload 的 ok:false。
+        /// Worker 侧按 eventId 分发到注册的处理器。
         /// </summary>
         [JSImport("callAsync", "csharp_worker_bridge")]
-        public static partial Task<string> CallAsync(int workerId, string eventId, string payload, int timeoutMs = 60000);
+        public static partial void CallAsync(int workerId, string eventId, string payload);
 
         /// <summary>指定句柄的 Worker 是否存活。</summary>
         [JSImport("isReady", "csharp_worker_bridge")]
         public static partial bool IsReady(int workerId);
 
-        /// <summary>供 csharp_worker_bridge 把 Worker 主动事件推回 C#（带来源 Worker 句柄）。</summary>
+        /// <summary>供 csharp_worker_bridge 把 Worker 事件（含调用应答）推回 C#（带来源 Worker 句柄）。</summary>
         [JSExport]
-        public static void OnEvent(int workerId, string name, string payload)
+        public static void OnEvent(int workerId, string eventId, string payload)
         {
-            Message?.Invoke(workerId, name, payload);
+            Message?.Invoke(workerId, eventId, payload);
         }
     }
 }

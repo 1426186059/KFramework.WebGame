@@ -140,7 +140,7 @@ namespace KFramework.Pikafish.WebClient
                 JSBind_Worker.Message -= session.HandleWorkerMessage;
                 throw;
             }
-            _ = session.StartFetchAsync();
+            session.StartFetch();
             return session;
         }
 
@@ -164,19 +164,31 @@ namespace KFramework.Pikafish.WebClient
             _options.OnNetProgress?.Invoke(progress);
         }
 
-        /// <summary>让 Worker 侧启动异步下载 NNUE 权重；下载完成后由 fetchDone 事件触发 <see cref="HandleFetchDone"/>。</summary>
-        private async Task StartFetchAsync()
+        /// <summary>让 Worker 侧启动异步下载 NNUE 权重；校验应答走 fetchNet 事件，下载完成后由 fetchDone 事件触发 <see cref="HandleFetchDone"/>。</summary>
+        private void StartFetch()
         {
             try
             {
                 string payload = "{\"netUrl\":" + JsonString(ResolveNetUrl()) + "}";
-                string result = await JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.FetchNet, payload, 0);
-                if (_disposed || _initFailed) return;
+                JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.FetchNet, payload);
+            }
+            catch (Exception ex)
+            {
+                if (_disposed) return;
+                FailInit("下载 NNUE 权重失败：" + ex.Message, EngineErrorCode.NetLoadFailed);
+            }
+        }
 
-                bool ok = true;
+        /// <summary>fetchNet 调用应答：只关心启动失败（参数无效/重复下载）；成功则继续等待 fetchDone 事件。</summary>
+        private void HandleFetchNetResult(string payload)
+        {
+            if (_disposed || _initFailed) return;
+            try
+            {
+                bool ok;
                 string code = string.Empty;
                 string message = string.Empty;
-                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(result) ? "{}" : result))
+                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload))
                 {
                     JsonElement root = doc.RootElement;
                     ok = !root.TryGetProperty("ok", out JsonElement okEl) || okEl.ValueKind != JsonValueKind.False;
@@ -188,10 +200,9 @@ namespace KFramework.Pikafish.WebClient
                     FailInit(message.Length > 0 ? message : "下载 NNUE 权重失败。", MapErrorCode(code, EngineErrorCode.NetLoadFailed));
                 }
             }
-            catch (Exception ex)
+            catch (JsonException ex)
             {
-                if (_disposed) return;
-                FailInit("下载 NNUE 权重失败：" + ex.Message, EngineErrorCode.NetLoadFailed);
+                FailInit("解析下载应答失败：" + ex.Message, EngineErrorCode.NetLoadFailed);
             }
         }
 
@@ -233,7 +244,7 @@ namespace KFramework.Pikafish.WebClient
                 }
                 if (total <= 0) total = loaded;
                 _latestProgress = new NetProgress { Loaded = loaded, Total = total, Cached = false };
-                _ = InitEngineAsync();
+                StartInit();
             }
             catch (JsonException ex)
             {
@@ -241,8 +252,8 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        /// <summary>让 Worker 校验哈希、解压并加载 NNUE 权重，创建 C# 引擎。</summary>
-        private async Task InitEngineAsync()
+        /// <summary>让 Worker 校验哈希、解压并加载 NNUE 权重，创建 C# 引擎；结果由 Init 应答事件返回。</summary>
+        private void StartInit()
         {
             try
             {
@@ -253,15 +264,27 @@ namespace KFramework.Pikafish.WebClient
                     + ",\"netSha256\":" + JsonString(_options.NetSha256 ?? string.Empty)
                     + ",\"verifyNet\":" + (_options.VerifyNet ? "true" : "false")
                     + ",\"hashMb\":" + hashMb.ToString(CultureInfo.InvariantCulture) + "}";
-                string result = await JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.Init, payload, 0);
-                if (_disposed || _initFailed) return;
+                JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.Init, payload);
+            }
+            catch (Exception ex)
+            {
+                if (_disposed) return;
+                FailInit("初始化 C# 引擎失败：" + ex.Message, EngineErrorCode.EngineInitFailed);
+            }
+        }
 
+        /// <summary>Init 调用应答：解析 netBytes/hashMb，成功标记就绪，失败上报初始化错误。</summary>
+        private void HandleInitResult(string payload)
+        {
+            if (_disposed || _initFailed) return;
+            try
+            {
                 bool ok;
                 string code = string.Empty;
                 string message = string.Empty;
                 long netBytes = 0;
-                int usedHash = hashMb;
-                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(result) ? "{}" : result))
+                int usedHash = 32;
+                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload))
                 {
                     JsonElement root = doc.RootElement;
                     ok = root.TryGetProperty("ok", out JsonElement okEl) && okEl.ValueKind == JsonValueKind.True;
@@ -286,7 +309,6 @@ namespace KFramework.Pikafish.WebClient
             }
             catch (Exception ex)
             {
-                if (_disposed) return;
                 FailInit("初始化 C# 引擎失败：" + ex.Message, EngineErrorCode.EngineInitFailed);
             }
         }
@@ -551,19 +573,65 @@ namespace KFramework.Pikafish.WebClient
         private void HandleWorkerMessage(int workerId, string name, string payload)
         {
             if (_disposed || workerId != _workerId) return;
-            if (name == CSharpEngineWorkerEvents.FetchDone)
+            switch (name)
             {
-                HandleFetchDone(payload);
+                case CSharpEngineWorkerEvents.FetchNet:
+                    HandleFetchNetResult(payload);
+                    break;
+                case CSharpEngineWorkerEvents.FetchDone:
+                    HandleFetchDone(payload);
+                    break;
+                case CSharpEngineWorkerEvents.NetProgress:
+                    HandleNetProgress(payload);
+                    break;
+                case CSharpEngineWorkerEvents.Init:
+                    HandleInitResult(payload);
+                    break;
+                case CSharpEngineWorkerEvents.Go:
+                    HandleGoResult(payload);
+                    break;
+                case CSharpEngineWorkerEvents.Info:
+                    HandleInfo(payload);
+                    break;
+                case CSharpEngineWorkerEvents.WorkerError:
+                    HandleWorkerError(payload);
+                    break;
+            }
+        }
+
+        /// <summary>Worker 运行时/桥接错误：初始化前按加载失败上报，就绪后按搜索失败收束当前搜索。</summary>
+        private void HandleWorkerError(string payload)
+        {
+            if (_disposed) return;
+            string message = "Worker 出错。";
+            try
+            {
+                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload))
+                {
+                    if (doc.RootElement.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String)
+                    {
+                        string text = me.GetString() ?? string.Empty;
+                        if (text.Length > 0) message = text;
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+            }
+            if (_readyInfo == null)
+            {
+                FailInit(message, EngineErrorCode.EngineInitFailed);
                 return;
             }
-            if (name == CSharpEngineWorkerEvents.NetProgress)
+            SearchRun? run = _activeRun;
+            if (run == null) return;
+            lock (run.Gate)
             {
-                HandleNetProgress(payload);
-                return;
-            }
-            if (name == CSharpEngineWorkerEvents.Info)
-            {
-                HandleInfo(payload);
+                if (!run.Finished)
+                {
+                    run.Error = new PikafishError(message, EngineErrorCode.EngineCrashed);
+                    run.Finished = true;
+                }
             }
         }
 
@@ -776,37 +844,13 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        /// <summary>把搜索发给 Worker（Go 同步阻塞 Worker 线程，结果经任务返回后由 Pump 收束）。</summary>
+        /// <summary>把搜索发给 Worker（Go 同步阻塞 Worker 线程，结果由 Go 应答事件写入后由 Pump 收束）。</summary>
         private void StartRun(SearchRun run)
         {
             _activeRun = run;
-            _ = SendGoAsync(run);
-        }
-
-        private async Task SendGoAsync(SearchRun run)
-        {
             try
             {
-                string result = await JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.Go, run.PayloadJson, 0);
-                if (_disposed) return;
-                ParseGoResult(result, out bool ok, out Move? bestmove, out Move? ponder, out long elapsedMs,
-                    out string code, out string message);
-                lock (run.Gate)
-                {
-                    if (run.Finished) return;
-                    if (!ok)
-                    {
-                        run.Error = new PikafishError(message.Length > 0 ? message : "搜索失败。",
-                            MapErrorCode(code, EngineErrorCode.EngineCrashed));
-                    }
-                    else
-                    {
-                        run.Bestmove = bestmove;
-                        run.Ponder = ponder;
-                        run.WorkerElapsedMs = elapsedMs;
-                    }
-                    run.Finished = true;
-                }
+                JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.Go, run.PayloadJson);
             }
             catch (Exception ex)
             {
@@ -819,6 +863,32 @@ namespace KFramework.Pikafish.WebClient
                         run.Finished = true;
                     }
                 }
+            }
+        }
+
+        /// <summary>Go 调用应答（一次搜索切片的最终结果）：写入当前活动搜索的 bestmove/ponder/耗时或错误。</summary>
+        private void HandleGoResult(string payload)
+        {
+            if (_disposed) return;
+            SearchRun? run = _activeRun;
+            if (run == null) return;
+            ParseGoResult(payload, out bool ok, out Move? bestmove, out Move? ponder, out long elapsedMs,
+                out string code, out string message);
+            lock (run.Gate)
+            {
+                if (run.Finished) return;
+                if (!ok)
+                {
+                    run.Error = new PikafishError(message.Length > 0 ? message : "搜索失败。",
+                        MapErrorCode(code, EngineErrorCode.EngineCrashed));
+                }
+                else
+                {
+                    run.Bestmove = bestmove;
+                    run.Ponder = ponder;
+                    run.WorkerElapsedMs = elapsedMs;
+                }
+                run.Finished = true;
             }
         }
 

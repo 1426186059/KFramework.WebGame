@@ -102,26 +102,12 @@ export interface Canvas2dSurfaceHandle {
 export const canvas2dTextureHandles = new HandleTable<Canvas2dSurfaceHandle>();
 
 // ---------- 外部 Worker 桥接（csharp_worker_bridge.ts） ----------
-/** 一次等待 Worker 回复的调用。 */
-export interface CSharpWorkerPending {
-    /** 收到 Worker 成功回复时调用，传入 result 字符串。 */
-    resolve: (value: string) => void;
-    /** Worker 报错、超时或 Worker 被销毁时调用。 */
-    reject: (reason: Error) => void;
-    /** 超时定时器句柄（timeoutMs <= 0 时不存在），回复到达后需清除。 */
-    timeout?: ReturnType<typeof setTimeout>;
-}
-
-/** 一个已创建的模块 Worker：含句柄、Worker 实例、请求序号与该 Worker 自己的等待表。 */
+/** 一个已创建的模块 Worker：含句柄与原生 Worker 实例。 */
 export interface CSharpWorkerHandle {
     /** js_handle 分配的唯一句柄（从 1 开始），C# 侧按它定位该 Worker。 */
     id: number;
     /** 浏览器原生 Worker 实例，用于 postMessage / terminate。 */
     worker: Worker;
-    /** 该 Worker 的请求编号计数器（每次 callAsync 先 ++ 再作为请求 id）。 */
-    seq: number;
-    /** 未完成调用表：请求 id → Promise 的 resolve/reject 与超时定时器。 */
-    pending: Map<number, CSharpWorkerPending>;
 }
 
 export const csharpWorkerHandles = new HandleTable<CSharpWorkerHandle>();
