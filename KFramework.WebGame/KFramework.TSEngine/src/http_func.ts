@@ -16,7 +16,7 @@
 // 是两个不同的 Cache Storage 名字，这边写只会多占一份磁盘且 C# 读不到，纯属浪费。
 // 缓存统一由 C# 侧 Caching 管理，同时也少了一次大文件的 Cache 写入 IO。
 //
-// 接线：main.ts 里 setModuleImports('http_func', httpFunc)；
+// 接线：csharp_js_import.ts 的 registerCSharpJsImports 里 setModuleImports('http_func', httpFunc)；
 // C# 侧 KFramework.MonoGame.JSBind_Http 用 [JSImport("...", "http_func")] 绑定。
 
 // 第一步下载完到第二步取走之间的暂存区。刻意不做数量上限与淘汰：

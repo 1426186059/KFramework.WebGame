@@ -134,7 +134,7 @@ class NetSocket implements WebSocketHandle {
     }
 }
 
-/** C# 侧注册事件回调（由 main.ts 在拿到程序集导出后调用一次）。 */
+/** C# 侧注册事件回调（由 csharp_js_export.ts 在拿到程序集导出后调用一次）。 */
 export function setHandlers(h: NetHandlers): void {
     handlers = h;
 }

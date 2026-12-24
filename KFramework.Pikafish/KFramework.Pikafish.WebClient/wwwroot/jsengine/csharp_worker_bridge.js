@@ -1,14 +1,15 @@
 // 【依赖 C#】主线程侧的通用外部 Worker 桥接模块，对应 KFramework.MonoGame.JSBind_Worker 的
-// [JSImport("...", "csharp_worker_bridge")]；由 src/main.ts 在 setModuleImports 阶段注册。
+// [JSImport("...", "csharp_worker_bridge")]；由 src/csharp_js_import.ts 在 registerCSharpJsImports 里注册。
 //
 // 本模块不实现 Worker 任务，只负责：创建/销毁/持有多个 Worker、按 id 管理各 Worker 的请求、
-// 把 Promise 结果交给 C#，以及把 Worker 主动事件转给 OnEvent（携带来源 Worker 句柄）。
-// Worker 入口由外部工程提供；协议约定见 JSBind_Worker.cs。
+// 把 Promise 结果（原样字符串）交给 C#，以及把主动事件转给 OnEvent（携带来源 Worker 句柄）。
+// Worker 入口由通用脚本 src/csharp_worker_host.ts 提供；协议约定见 JSBind_Worker.cs。
 import { resolveModuleUrl } from './cusotm_func.js';
+import { getMonoGameBinding } from './csharp_js_export.js';
 import { csharpWorkerHandles } from './js_handle.js';
-/** KFramework.MonoGame 导出树，用于回调主线程 C# 的 OnEvent。 */
+/** KFramework.MonoGame 导出树，用于回调主线程 C#。 */
 let _exports = null;
-/** 由 main.ts 注入 KFramework.MonoGame 的导出树，供 Invoke / OnEvent 回调 C#。 */
+/** 由 csharp_js_export.ts 注入 KFramework.MonoGame 的导出树，供 OnEvent 回调 C#。 */
 export function setExports(exports) {
     _exports = exports;
 }
@@ -47,9 +48,9 @@ function onWorkerMessage(entry, event) {
     const kind = data.type;
     if (kind === 'event') {
         const evt = data;
-        const onEvent = _exports?.KFramework?.MonoGame?.JSBind_Worker?.OnEvent;
-        if (onEvent)
-            onEvent(entry.id, evt.name, evt.payload);
+        const binding = getMonoGameBinding(_exports, 'JSBind_Worker');
+        if (binding)
+            binding.OnEvent(entry.id, evt.name, evt.payload);
         return;
     }
     const reply = data;
@@ -75,8 +76,8 @@ function failAll(entry, err) {
     }
     entry.pending.clear();
 }
-/** C# -> 指定 Worker：method 为方法名，payload 约定为 JSON 字符串；resolve 时回传 result 字符串。 */
-export function callAsync(workerId, method, payload, timeoutMs = 60000) {
+/** C# -> 指定 Worker：eventId 为事件名，payload 约定为 JSON 字符串；resolve 时回传 result 字符串。 */
+export function callAsync(workerId, eventId, payload, timeoutMs = 60000) {
     const entry = csharpWorkerHandles.get(workerId);
     if (!entry)
         return Promise.reject(new Error('Worker 不存在或已销毁，请先调用 Create(workerUrl)'));
@@ -86,11 +87,11 @@ export function callAsync(workerId, method, payload, timeoutMs = 60000) {
         if (timeoutMs > 0) {
             pending.timeout = setTimeout(() => {
                 if (entry.pending.delete(id))
-                    reject(new Error('Worker 调用超时: ' + method));
+                    reject(new Error('Worker 调用超时: ' + eventId));
             }, timeoutMs);
         }
         entry.pending.set(id, pending);
-        const request = { id, method, payload };
+        const request = { id, eventId, payload };
         entry.worker.postMessage(JSON.stringify(request));
     });
 }

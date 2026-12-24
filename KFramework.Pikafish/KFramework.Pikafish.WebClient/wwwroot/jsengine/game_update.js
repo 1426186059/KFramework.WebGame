@@ -1,6 +1,6 @@
 // 帧循环：requestAnimationFrame 主循环、呈现间隔（限帧）、帧回调注册。
 //
-// 本文件编译为 game_update.js，经 main.ts 注册为 "game_update" 模块，
+// 本文件编译为 game_update.js，经 csharp_js_import.ts 注册为 "game_update" 模块，
 // 由 KFramework.MonoGame.JSBind_GameUpdate 经 [JSImport(module: "game_update")] 调用，C# 侧无需改动。
 //
 // 画布相关见 ./html_canvas.ts（对应 C# 侧 HTML_Canvas）；窗口 / 环境查询见 ./html_window.ts（对应 HTML_Window）。

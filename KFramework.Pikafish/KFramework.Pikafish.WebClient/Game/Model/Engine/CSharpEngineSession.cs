@@ -1,4 +1,4 @@
-using KFramework.MonoGame;
+﻿using KFramework.MonoGame;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -25,7 +25,7 @@ namespace KFramework.Pikafish.WebClient
     public sealed class CSharpEngineSession : IEngineSession
     {
         /// <summary>C# Worker 入口脚本（相对 jsengine/ 解析到页面 wwwroot/custom_js/）。</summary>
-        private const string WorkerScriptUrl = "../custom_js/csharp-engine.worker.js";
+        private const string WorkerScriptUrl = "./csharp_worker_host.js";
 
         // 单次 Go 的时长切块：Worker 内的搜索是同步阻塞调用，不能外部中止；
         // 限时后 Go 自然返回，UI 操作（悔棋/新局/切换请求）最多等待一个切片。
@@ -164,30 +164,80 @@ namespace KFramework.Pikafish.WebClient
             _options.OnNetProgress?.Invoke(progress);
         }
 
-        /// <summary>让 Worker 侧下载 NNUE 权重（带流式进度事件）。</summary>
+        /// <summary>让 Worker 侧启动异步下载 NNUE 权重；下载完成后由 fetchDone 事件触发 <see cref="HandleFetchDone"/>。</summary>
         private async Task StartFetchAsync()
         {
             try
             {
-                string payload = "{\"netUrl\":" + JsonString(_netUrl) + "}";
+                string payload = "{\"netUrl\":" + JsonString(ResolveNetUrl()) + "}";
                 string result = await JSBind_Worker.CallAsync(_workerId, "fetchNet", payload, 0);
                 if (_disposed || _initFailed) return;
 
-                long loaded = 0, total = 0;
+                bool ok = true;
+                string code = string.Empty;
+                string message = string.Empty;
                 using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(result) ? "{}" : result))
                 {
                     JsonElement root = doc.RootElement;
-                    if (root.TryGetProperty("loaded", out JsonElement le) && le.TryGetInt64(out long lv)) loaded = lv;
-                    if (root.TryGetProperty("total", out JsonElement te) && te.TryGetInt64(out long tv)) total = tv;
+                    ok = !root.TryGetProperty("ok", out JsonElement okEl) || okEl.ValueKind != JsonValueKind.False;
+                    if (root.TryGetProperty("code", out JsonElement ce) && ce.ValueKind == JsonValueKind.String) code = ce.GetString() ?? string.Empty;
+                    if (root.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String) message = me.GetString() ?? string.Empty;
                 }
-                if (total <= 0) total = loaded;
-                _latestProgress = new NetProgress { Loaded = loaded, Total = total, Cached = false };
-                _ = InitEngineAsync();
+                if (!ok)
+                {
+                    FailInit(message.Length > 0 ? message : "下载 NNUE 权重失败。", MapErrorCode(code, EngineErrorCode.NetLoadFailed));
+                }
             }
             catch (Exception ex)
             {
                 if (_disposed) return;
                 FailInit("下载 NNUE 权重失败：" + ex.Message, EngineErrorCode.NetLoadFailed);
+            }
+        }
+
+        /// <summary>把引擎传入的相对/绝对 netUrl 解析成绝对 HTTP(S) URL（Worker 内 HttpClient 需要绝对地址）。</summary>
+        private string ResolveNetUrl()
+        {
+            if (Uri.TryCreate(_netUrl, UriKind.Absolute, out Uri? absolute)
+                && (absolute.Scheme == Uri.UriSchemeHttp || absolute.Scheme == Uri.UriSchemeHttps))
+                return absolute.AbsoluteUri;
+            string baseUri = HTML_Window.GetBaseUri();
+            if (Uri.TryCreate(baseUri, UriKind.Absolute, out Uri? baseAbsolute))
+                return new Uri(baseAbsolute, _netUrl).AbsoluteUri;
+            return _netUrl;
+        }
+
+        /// <summary>Worker 下载完成事件：成功则记录最终进度并启动 Init；失败则上报加载错误。</summary>
+        private void HandleFetchDone(string payload)
+        {
+            if (_disposed || _initFailed) return;
+            try
+            {
+                bool ok;
+                long loaded = 0, total = 0;
+                string code = string.Empty;
+                string message = string.Empty;
+                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload))
+                {
+                    JsonElement root = doc.RootElement;
+                    ok = root.TryGetProperty("ok", out JsonElement okEl) && okEl.ValueKind == JsonValueKind.True;
+                    if (root.TryGetProperty("loaded", out JsonElement le) && le.TryGetInt64(out long lv)) loaded = lv;
+                    if (root.TryGetProperty("total", out JsonElement te) && te.TryGetInt64(out long tv)) total = tv;
+                    if (root.TryGetProperty("code", out JsonElement ce) && ce.ValueKind == JsonValueKind.String) code = ce.GetString() ?? string.Empty;
+                    if (root.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String) message = me.GetString() ?? string.Empty;
+                }
+                if (!ok)
+                {
+                    FailInit(message.Length > 0 ? message : "下载 NNUE 权重失败。", MapErrorCode(code, EngineErrorCode.NetLoadFailed));
+                    return;
+                }
+                if (total <= 0) total = loaded;
+                _latestProgress = new NetProgress { Loaded = loaded, Total = total, Cached = false };
+                _ = InitEngineAsync();
+            }
+            catch (JsonException ex)
+            {
+                FailInit("解析下载结果失败：" + ex.Message, EngineErrorCode.NetLoadFailed);
             }
         }
 
@@ -501,6 +551,11 @@ namespace KFramework.Pikafish.WebClient
         private void HandleWorkerMessage(int workerId, string name, string payload)
         {
             if (_disposed || workerId != _workerId) return;
+            if (name == "fetchDone")
+            {
+                HandleFetchDone(payload);
+                return;
+            }
             if (name == "netProgress")
             {
                 HandleNetProgress(payload);

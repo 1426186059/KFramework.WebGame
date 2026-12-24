@@ -3,8 +3,9 @@
 // 作用：在 canvas 之上叠加一个透明的 DOM <input>/<textarea>，承接键盘 / IME 捕获。
 // 文字一律由引擎在 canvas 自绘（见 TextBoxRenderer / TextCaret），DOM 元素只作输入代理。
 //
+import { getMonoGameBinding } from './csharp_js_export.js';
 import { getInputCanvas } from './input_common.js';
-// 引擎在 main.ts 解析出程序集导出树后，通过 init() 把该对象注入本模块。
+// 引擎在 csharp_js_export.ts 解析出程序集导出树后，通过 init() 把该对象注入本模块。
 // 覆盖层需要在 JS 侧把原生编辑结果 / 控制键回调给 C# 的 [JSExport]（合并于 JSBind_Input_IME）。
 // 注意：host 并非全局变量，必须显式注入，否则 host.exports... 会抛 ReferenceError，导致 input 事件回传失效。
 let exportRoot = null;
@@ -26,7 +27,7 @@ function findIme(node) {
 function ime() {
     if (!exportRoot)
         return null;
-    const direct = exportRoot?.KFramework?.MonoGame?.JSBind_Input_IME;
+    const direct = getMonoGameBinding(exportRoot, 'JSBind_Input_IME');
     if (direct && typeof direct.OnDomValue === 'function' && typeof direct.OnKeyDown === 'function')
         return direct;
     return findIme(exportRoot);

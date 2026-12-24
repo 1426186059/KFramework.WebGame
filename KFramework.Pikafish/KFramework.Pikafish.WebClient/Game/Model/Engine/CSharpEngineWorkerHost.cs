@@ -1,8 +1,10 @@
 ﻿using System.Globalization;
 using System.Runtime.InteropServices.JavaScript;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using KFramework.MonoGame;
 using KFramework.Pikafish.Engine.Core;
 using KFramework.Pikafish.Engine.Search;
 using CoreMove = KFramework.Pikafish.Engine.Core.Move;
@@ -10,25 +12,43 @@ using CoreMove = KFramework.Pikafish.Engine.Core.Move;
 namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
-    /// Worker 侧 C# 入口：运行在独立 .NET WASM Worker 中（Worker 直接加载本应用已有的
-    /// _framework/dotnet.js 与本地程序集，再从 KFramework.Pikafish.WebClient 取本类导出），
-    /// 内部直接调用 KFramework.Pikafish.Engine 的纯 C# NNUE 引擎。
-    /// 主线程通过 JSBind_Worker.CallAsync 调这里的 [JSExport] 方法，
-    /// 搜索过程中的 info 与下载进度通过 [JSImport("postEvent", "worker_host")] 推回主线程。
+    /// Worker 侧 C# 入口：运行在独立 .NET WASM Worker 中（ Worker 直接加载本应用已有的
+    /// _framework/dotnet.js 与本地程序集），内部直接调用 KFramework.Pikafish.Engine 的纯 C# NNUE 引擎。
+    /// 本类在模块初始化器里向框架 <see cref="JSBind_WorkerHost"/> 注册 fetchNet/Init/Go 处理器，
+    /// 通用 Worker 入口（jsengine/csharp_worker_host.js）只做协议转发，统一调框架的 JSBind_WorkerHost.Invoke 分发。
+    /// 事件统一经 <see cref="JSBind_WorkerHost.PostEvent"/> 推回主线程，上层引擎逻辑不写任何 [JSImport] / [JSExport]。
     ///
     /// 协议（payload/result 均为 JSON 字符串）：
+    ///   fetchNet { netUrl }（绝对 HTTP(S) URL）
+    ///         → { ok:true } 立即返回；经框架 JSBind_Http 异步下载，完成后推送 fetchDone 事件；
+    ///           下载的权重字节保存在 Worker C# 侧，供 Init 使用。
     ///   Init  { netUrl, netSha256, verifyNet, hashMb }
     ///         → { ok, netBytes, hashMb } 或 { ok:false, code, message }
     ///   Go    { runId, fen, moves, depth, movetime, nodes, infinite, multipv, searchMoves }
     ///         → { ok:true, bestmove, ponder, elapsedMs } 或 { ok:false, code, message }
-    /// 事件（postEvent(name, payload)）：
+    /// 事件（csharp_worker_host_postEvent.postEvent(name, payload)）：
     ///   info        单条分析记录的扁平 JSON（含 runId）
-    ///   netProgress { loaded, total }
+    ///   fetchDone   { ok:true, loaded, total } 或 { ok:false, code, message }
     /// </summary>
     public static partial class CSharpEngineWorkerHost
     {
+        /// <summary>模块初始化器：程序集加载时把 Worker 方法注册进框架，上层无需写 JSExport。</summary>
+        [ModuleInitializer]
+        internal static void RegisterWorkerMethods()
+        {
+            JSBind_WorkerHost.Register("fetchNet", StartFetchNet);
+            JSBind_WorkerHost.Register("Init", Init);
+            JSBind_WorkerHost.Register("Go", Go);
+        }
+
         private static readonly SearchCallbacks Callbacks = CreateCallbacks();
         private static CSharpPikafishEngine? _engine;
+        private static byte[]? _netBytes;
+        private static bool _fetching;
+        /// <summary>Worker 内是否已动态加载 http_func 模块（框架 JSBind_Http 的 JS 实现）。</summary>
+        private static bool _httpFuncLoaded;
+        /// <summary>Worker 内是否已动态加载 csharp_worker_host_postEvent 模块（框架 JSBind_WorkerHost 的 JS 实现）。</summary>
+        private static bool _workerHostLoaded;
         private static int _hashMb = 32;
 
         // 当前搜索的汇总状态（搜索是同步阻塞调用，worker 单线程下不会并发）。
@@ -47,17 +67,82 @@ namespace KFramework.Pikafish.WebClient
             return callbacks;
         }
 
-        /// <summary>Worker JS 侧已下载并缓存的 NNUE 网络原始字节（zstd 压缩流）。</summary>
-        [JSImport("takeNetBytes", "worker_host")]
-        private static partial byte[] TakeNetBytes();
+        // ---- Worker 回调方法（由静态构造函数注册到 JSBind_WorkerHost） ----
 
-        /// <summary>向主线程推送事件或 info（经 worker JS 的 postEvent → self.postMessage）。</summary>
-        [JSImport("postEvent", "worker_host")]
-        private static partial void PostEvent(string name, string payload);
+        // ---- 下载阶段（复用框架 JSBind_Http：JS fetch 下载后一次 MemoryView 拷贝进 C#） ----
 
-        // ---- Worker 回调方法 ----
+        /// <summary>注册的 fetchNet 处理器：启动异步下载并立即返回，完成后通过 fetchDone 事件通知主线程。</summary>
+        private static string StartFetchNet(string payload)
+        {
+            try
+            {
+                using JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload);
+                string netUrl = GetString(doc.RootElement, "netUrl");
+                if (string.IsNullOrWhiteSpace(netUrl))
+                    return Error("NetSourceInvalid", "缺少 netUrl。");
+                if (!Uri.TryCreate(netUrl, UriKind.Absolute, out Uri? uri)
+                    || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                    return Error("NetSourceInvalid", "netUrl 必须为绝对 HTTP(S) 地址。");
+                if (_fetching)
+                    return Error("NetLoadFailed", "已有下载任务正在进行中。");
 
-        [JSExport]
+                _fetching = true;
+                _netBytes = null;
+                _ = FetchNetAsync(uri);
+                return "{\"ok\":true}";
+            }
+            catch (Exception ex)
+            {
+                return Error("NetLoadFailed", "启动下载失败：" + ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// 用框架 <see cref="JSBind_Http"/> 下载权重：JS fetch 下载完只回长度，C# 按长度分配后一次拷走，
+        /// 避免 .NET WASM HttpClient 对大响应体变慢；下载完成后保存字节并推送 fetchDone 事件。
+        /// </summary>
+        private static async Task FetchNetAsync(Uri uri)
+        {
+            string url = uri.AbsoluteUri;
+            try
+            {
+                // Worker 是独立 JS 域，按需动态加载框架的 csharp_worker_host_postEvent 模块供 JSBind_WorkerHost.PostEvent 使用。
+                if (!_workerHostLoaded)
+                {
+                    await JSHost.ImportAsync("csharp_worker_host_postEvent", "../jsengine/csharp_worker_host_postEvent.js").ConfigureAwait(false);
+                    _workerHostLoaded = true;
+                }
+                // Worker 是独立 JS 域，按需动态加载框架的 http_func 模块供 JSBind_Http 使用。
+                if (!_httpFuncLoaded)
+                {
+                    await JSHost.ImportAsync("http_func", "../jsengine/http_func.js").ConfigureAwait(false);
+                    _httpFuncLoaded = true;
+                }
+                // 不走 HTTP 缓存：权重 URL 不带指纹，避免旧缓存与新 netSha256 不匹配。
+                int length = await JSBind_Http.FetchBytesAsync(url, false).ConfigureAwait(false);
+                if (length <= 0)
+                    throw new InvalidOperationException("网络错误或 HTTP 状态异常。");
+
+                byte[] bytes = new byte[length];
+                JSBind_Http.TakePending(url, bytes);
+                _netBytes = bytes;
+                JSBind_WorkerHost.PostEvent("fetchDone",
+                    "{\"ok\":true,\"loaded\":" + bytes.Length.ToString(CultureInfo.InvariantCulture)
+                    + ",\"total\":" + bytes.Length.ToString(CultureInfo.InvariantCulture) + "}");
+            }
+            catch (Exception ex)
+            {
+                _netBytes = null;
+                try { JSBind_Http.ReleasePending(url); } catch { }
+                JSBind_WorkerHost.PostEvent("fetchDone", Error("NetLoadFailed", "下载 NNUE 权重失败：" + ex.Message));
+            }
+            finally
+            {
+                _fetching = false;
+            }
+        }
+
+        /// <summary>初始化：取 Worker C# 已下载的权重字节、校验哈希并加载 C# 引擎。</summary>
         public static string Init(string payload)
         {
             try
@@ -69,7 +154,7 @@ namespace KFramework.Pikafish.WebClient
                 bool verifyNet = GetBool(root, "verifyNet", true);
                 int hashMb = Math.Clamp(GetInt(root, "hashMb", 32), 1, 512);
 
-                byte[] bytes = TakeNetBytes();
+                byte[]? bytes = _netBytes;
                 if (bytes == null || bytes.Length == 0)
                     return Error("NetLoadFailed", "NNUE 权重为空。");
 
@@ -88,6 +173,7 @@ namespace KFramework.Pikafish.WebClient
                     return Error("NetLoadFailed", "NNUE 权重格式或架构不受支持。");
 
                 _engine = engine;
+                _netBytes = null;
                 _hashMb = hashMb;
                 return "{\"ok\":true,\"netBytes\":" + bytes.Length.ToString(CultureInfo.InvariantCulture)
                     + ",\"hashMb\":" + hashMb.ToString(CultureInfo.InvariantCulture) + "}";
@@ -98,7 +184,7 @@ namespace KFramework.Pikafish.WebClient
             }
         }
 
-        [JSExport]
+        /// <summary>执行一次搜索：解析限制参数、走子并返回 bestmove/ponder/耗时 JSON。</summary>
         public static string Go(string payload)
         {
             long startedAt = Environment.TickCount64;
@@ -181,7 +267,7 @@ namespace KFramework.Pikafish.WebClient
                 Pv = info.Pv,
                 Raw = UciFormatter.FormatInfo(info),
             };
-            PostEvent("info", ToJson(analysis));
+            JSBind_WorkerHost.PostEvent("info", ToJson(analysis));
         }
 
         private static void HandleUpdateNoMoves(InfoShort info)
@@ -196,7 +282,7 @@ namespace KFramework.Pikafish.WebClient
                 },
                 Raw = UciFormatter.FormatInfo(info),
             };
-            PostEvent("info", ToJson(analysis));
+            JSBind_WorkerHost.PostEvent("info", ToJson(analysis));
         }
 
         private static void HandleIter(InfoIteration iter)
@@ -208,7 +294,7 @@ namespace KFramework.Pikafish.WebClient
                 Currmovenumber = iter.CurrmoveNumber,
                 Raw = UciFormatter.FormatIter(iter),
             };
-            PostEvent("info", ToJson(analysis));
+            JSBind_WorkerHost.PostEvent("info", ToJson(analysis));
         }
 
         private static void HandleBestmove(BestmoveInfo bestmove)
