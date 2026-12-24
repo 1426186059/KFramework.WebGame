@@ -10,33 +10,51 @@ namespace KFramework.Pikafish.Engine.NNUE.Features;
 /// </summary>
 public static class K6H4
 {
+    /// <summary>K6H4 架构的哈希标识。</summary>
     public const uint HashValue = 0xAB005CEFu;
+    /// <summary>单个桶内的位置特征数量。</summary>
     public const uint PS_NB = 689;
+    /// <summary>PSQ 块数量（按车与马炮存在性划分）。</summary>
     public const int NumBlocks = 4;
+    /// <summary>单个 PSQ 块的维度（6 桶 × PS_NB）。</summary>
     public const uint BlockDimensions = 6 * PS_NB;
+    /// <summary>K6H4 特征总维度。</summary>
     public const uint Dimensions = NumBlocks * BlockDimensions;
+    /// <summary>局面中活动位置特征的最大数量。</summary>
     public const uint MaxActiveDimensions = 32;
+    /// <summary>中线镜像平衡判定的比较基准编码。</summary>
     public const ulong BalanceEncoding = 0xA4A9285316E9D3A7UL;
 
+    /// <summary>PSQ 块编号与镜像标志的组合标识。</summary>
     public readonly struct K6H4Block : IEquatable<K6H4Block>
     {
+        /// <summary>攻击桶编号。</summary>
         public readonly byte AttackBucket;
+        /// <summary>是否启用文件镜像。</summary>
         public readonly bool Mirror;
 
+        /// <summary>由桶编号与镜像标志构造块标识。</summary>
         public K6H4Block(byte attackBucket, bool mirror)
         {
             AttackBucket = attackBucket;
             Mirror = mirror;
         }
 
+        /// <summary>比较桶编号与镜像标志是否相同。</summary>
         public bool Equals(K6H4Block other) => AttackBucket == other.AttackBucket && Mirror == other.Mirror;
+        /// <summary>对象比较重写。</summary>
         public override bool Equals(object? obj) => obj is K6H4Block b && Equals(b);
+        /// <summary>由桶编号与镜像标志生成哈希值。</summary>
         public override int GetHashCode() => (AttackBucket << 1) | (Mirror ? 1 : 0);
+        /// <summary>块标识不等运算符。</summary>
         public static bool operator !=(K6H4Block a, K6H4Block b) => !a.Equals(b);
+        /// <summary>块标识相等运算符。</summary>
         public static bool operator ==(K6H4Block a, K6H4Block b) => a.Equals(b);
     }
 
+    /// <summary>各类棋子合法摆放格子的位棋盘。</summary>
     public static readonly Bitboard[] ValidBB = CreateValidBB();
+    /// <summary>参与特征编码的全部 14 种棋子。</summary>
     public static readonly Piece[] AllPieces =
     {
         Piece.W_Rook, Piece.W_Advisor, Piece.W_Cannon, Piece.W_Pawn,
@@ -45,6 +63,7 @@ public static class K6H4
         Piece.B_Knight, Piece.B_Bishop, Piece.B_King,
     };
 
+    // 构造各类棋子的合法摆放位置位棋盘。
     private static Bitboard[] CreateValidBB()
     {
         return new[]
@@ -83,8 +102,10 @@ public static class K6H4
         0, 0, 0, 0, 1, 8, 0, 0, 0,
     };
 
+    /// <summary>双方帅位置与中线镜像组合到桶号和镜像标志的查找表。</summary>
     public static readonly (int Bucket, bool Mirror)[,,] KingBuckets = CreateKingBuckets();
 
+    // 由帅位置桶表预计算双方帅位置及中线镜像组合对应的桶号与镜像标志。
     private static (int, bool)[,,] CreateKingBuckets()
     {
         var v = new (int, bool)[(int)Square.SquareNb, (int)Square.SquareNb, 2];
@@ -106,6 +127,7 @@ public static class K6H4
     /// <summary>IndexMap[mirror][perspective==Black][square]。</summary>
     public static readonly byte[,,] IndexMap = CreateIndexMap();
 
+    // 构造考虑镜像与黑方视角翻转的格子映射表。
     private static byte[,,] CreateIndexMap()
     {
         var v = new byte[2, 2, (int)Square.SquareNb];
@@ -121,8 +143,10 @@ public static class K6H4
         return v;
     }
 
+    /// <summary>各棋子各格子的中线镜像特征编码。</summary>
     public static readonly ulong[,] MidMirrorEncoding = CreateMidMirrorEncoding();
 
+    // 按棋子类型与格子计算中线镜像编码，用于判断是否需要中线镜像。
     private static ulong[,] CreateMidMirrorEncoding()
     {
         var encodings = new ulong[(int)Piece.PieceNb, (int)Square.SquareNb];
@@ -165,6 +189,7 @@ public static class K6H4
     /// <summary>PSQOffsets[piece][square]，按 AllPieces × 升序 square 与 ValidBB 紧凑编号。</summary>
     public static readonly ushort[,] PSQOffsets = CreatePSQOffsets();
 
+    // 为 AllPieces 与合法格子按顺序分配紧凑的 PSQ 偏移。
     private static ushort[,] CreatePSQOffsets()
     {
         var offsets = new ushort[(int)Piece.PieceNb, (int)Square.SquareNb];
@@ -176,8 +201,10 @@ public static class K6H4
         return offsets;
     }
 
+    /// <summary>返回指定 PSQ 块在特征空间中的起始偏移。</summary>
     public static uint BlockOffset(int block) => (uint)block * BlockDimensions;
 
+    /// <summary>根据双方帅与中线附近棋子编码判断是否需要中线镜像。</summary>
     public static bool RequiresMidMirror(Position pos, Color c)
     {
         ulong ec = pos.MidEncoding(c), eo = pos.MidEncoding(c.Flip());
@@ -185,6 +212,7 @@ public static class K6H4
                (ec < BalanceEncoding || (ec == BalanceEncoding && eo < BalanceEncoding));
     }
 
+    /// <summary>根据当前局面与视角返回帅桶号及是否镜像。</summary>
     public static (int Bucket, bool Mirror) MakeKingBucket(Color perspective, Position pos)
     {
         Square ksq = pos.KingSquare(perspective);
@@ -192,6 +220,7 @@ public static class K6H4
         return KingBuckets[(byte)ksq, (byte)oksq, RequiresMidMirror(pos, perspective) ? 1 : 0];
     }
 
+    /// <summary>按视角、镜像与桶号将棋子位置映射为特征索引。</summary>
     public static uint MakeIndex(Color perspective, Square s, Piece pc, int bucket, bool mirror)
     {
         s = (Square)IndexMap[mirror ? 1 : 0, perspective == Color.Black ? 1 : 0, (byte)s];
@@ -200,6 +229,7 @@ public static class K6H4
         return (uint)(PSQOffsets[(byte)pc, (byte)s] + PS_NB * bucket);
     }
 
+    /// <summary>将脏棋子记录转换为删除/新增的位置特征索引。</summary>
     public static void AppendChangedIndices(Color perspective, int bucket, bool mirror,
                                             in DirtyPiece diff, ref IndexList removed, ref IndexList added)
     {
@@ -210,6 +240,7 @@ public static class K6H4
             removed.Push((ushort)MakeIndex(perspective, diff.RemoveSq, diff.RemovePc, bucket, mirror));
     }
 
+    /// <summary>根据车与马炮的存在性计算指定视角的 PSQ 块编号。</summary>
     public static int Block(Position pos, Color perspective)
     {
         int rook = Math.Min(2, pos.Count(perspective, PieceType.Rook));
@@ -218,23 +249,30 @@ public static class K6H4
         return (rook > 0 ? 2 : 0) + ((knight + cannon > 0) ? 1 : 0);
     }
 
+    /// <summary>获取局面黑白双方的块与镜像状态快照。</summary>
     public static BlockState GetBlockState(Position pos) => new(Block(pos, Color.White),
                                                                 MakeKingBucket(Color.White, pos).Mirror,
                                                                 Block(pos, Color.Black),
                                                                 MakeKingBucket(Color.Black, pos).Mirror);
 
+    /// <summary>黑白双方的 K6H4 块状态。</summary>
     public readonly struct BlockState
     {
+        /// <summary>白方视角块状态。</summary>
         public readonly K6H4Block White;
+        /// <summary>黑方视角块状态。</summary>
         public readonly K6H4Block Black;
+        /// <summary>由双方块号与镜像标志构造块状态。</summary>
         public BlockState(int whiteBlock, bool whiteMirror, int blackBlock, bool blackMirror)
         {
             White = new K6H4Block((byte)whiteBlock, whiteMirror);
             Black = new K6H4Block((byte)blackBlock, blackMirror);
         }
+        /// <summary>按颜色获取对应视角的块状态。</summary>
         public K6H4Block this[Color c] => c == Color.White ? White : Black;
     }
 
+    /// <summary>帅移动或块状态变化时需要刷新累加器。</summary>
     public static bool RequiresRefresh(in DirtyPiece diff, Color perspective, K6H4Block before, K6H4Block after)
     {
         return diff.Pc == SquareOps.MakePiece(perspective, PieceType.King) || before != after;

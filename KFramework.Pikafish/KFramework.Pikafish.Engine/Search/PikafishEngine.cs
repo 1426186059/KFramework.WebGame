@@ -10,9 +10,11 @@ namespace KFramework.Pikafish.Engine.Search;
 /// <summary>UCI 文本格式化辅助，与 C++ UCIEngine::on_update_full / on_bestmove 完全一致。</summary>
 public static class UciFormatter
 {
+    /// <summary>格式化简短 info 行（depth 与 score）。</summary>
     public static string FormatInfo(InfoShort info) =>
         $"info depth {info.Depth} score {ScoreUtil.FormatScore(info.Score)}";
 
+    /// <summary>格式化完整 info 行并可按需附带 WDL。</summary>
     public static string FormatInfo(InfoFull info, bool showWdl = false)
     {
         var sb = new System.Text.StringBuilder("info");
@@ -31,9 +33,11 @@ public static class UciFormatter
         return sb.ToString();
     }
 
+    /// <summary>格式化当前迭代着法的 info 行。</summary>
     public static string FormatIter(InfoIteration info) =>
         $"info depth {info.Depth} currmove {info.Currmove} currmovenumber {info.CurrmoveNumber}";
 
+    /// <summary>格式化 bestmove 行并可选附带 ponder 着法。</summary>
     public static string FormatBestmove(BestmoveInfo info) =>
         info.Ponder.HasValue ? $"bestmove {info.Bestmove} ponder {info.Ponder.Value}"
                              : $"bestmove {info.Bestmove}";
@@ -42,25 +46,42 @@ public static class UciFormatter
 /// <summary>完整 C# 引擎门面：持有棋盘、NNUE、置换表、历史、搜索器，处理 UCI 命令。</summary>
 public sealed class PikafishEngine
 {
+    /// <summary>引擎名称。</summary>
     public const string EngineName = "Pikafish C# Port";
 
+    // 串行化 UCI 命令处理的锁对象
     private readonly object _sync = new();
+    // 当前棋盘局面
     private readonly Position _pos = new();
+    // 置换表实例
     private readonly TranspositionTable _tt = new();
+    // 搜索历史启发容器
     private readonly History _history = new();
+    // UCI 选项集合
     private readonly UciOptions _options = new();
+    // NNUE 网络管理器
     private readonly NetworkManager _networks = new();
+    // 搜索信息与结果回调
     private readonly SearchCallbacks _callbacks;
 
+    // 当前搜索工作线程实例
     private SearchWorker? _worker;
+    // 相对路径（权重等）的基准目录
     private string _baseDirectory = ".";
 
+    /// <summary>当前棋盘局面。</summary>
     public Position Position => _pos;
+    /// <summary>UCI 选项集合。</summary>
     public UciOptions Options => _options;
+    /// <summary>置换表实例。</summary>
     public TranspositionTable TranspositionTable => _tt;
+    /// <summary>NNUE 网络管理器。</summary>
     public NetworkManager Networks => _networks;
+    /// <summary>搜索回调集合。</summary>
     public SearchCallbacks Callbacks => _callbacks;
+    /// <summary>当前搜索工作线程（未创建时为 null）。</summary>
     public SearchWorker? Worker => _worker;
+    /// <summary>当前局面的 FEN 文本。</summary>
     public string Fen => _pos.Fen();
 
     /// <summary>创建引擎；evalFilePath 为空时需在 setoption EvalFile 或 LoadNetwork 中加载权重。</summary>
@@ -79,11 +100,13 @@ public sealed class PikafishEngine
             EnsureWorker();
     }
 
+    // 解析权重路径：相对路径或默认文件名时基于基准目录
     private string ResolveEvalPath(string file) =>
         System.IO.Path.IsPathRooted(file) || file == UciOptions.EvalFileDefaultName && !System.IO.File.Exists(file)
             ? System.IO.Path.Combine(_baseDirectory, file)
             : file;
 
+    /// <summary>从磁盘加载 NNUE 权重并重建搜索工作线程。</summary>
     public void LoadNetwork(string path)
     {
         _networks.Load(path);
@@ -91,6 +114,7 @@ public sealed class PikafishEngine
         EnsureWorker();
     }
 
+    /// <summary>从内存字节加载 NNUE 权重，失败返回 false。</summary>
     public bool TryLoadNetwork(ReadOnlySpan<byte> zstdBytes, string tag = "reloaded")
     {
         if (!_networks.TryLoad(zstdBytes, tag)) return false;
@@ -99,6 +123,7 @@ public sealed class PikafishEngine
         return true;
     }
 
+    // 确保搜索工作线程已创建并绑定当前局面与组件
     private SearchWorker EnsureWorker()
     {
         if (_worker == null)
@@ -109,9 +134,12 @@ public sealed class PikafishEngine
         return _worker;
     }
 
+    /// <summary>请求停止当前搜索。</summary>
     public void Stop() => _worker?.Stop = true;
+    /// <summary>设置后台思考命中标志。</summary>
     public void SetPonderHit(bool b) { if (_worker != null) _worker.Ponder = b; }
 
+    /// <summary>停止搜索、清空置换表并重置工作线程历史。</summary>
     public void SearchClear()
     {
         Stop();
@@ -119,6 +147,7 @@ public sealed class PikafishEngine
         EnsureWorker().Clear();
     }
 
+    /// <summary>设置 FEN 并依次执行给定着法，失败返回错误文本。</summary>
     public string? SetPosition(string fen, IEnumerable<string>? moves = null)
     {
         string? err = _pos.Set(fen);
@@ -135,6 +164,7 @@ public sealed class PikafishEngine
         return null;
     }
 
+    /// <summary>将 UCI 着法文本解析为当前局面的合法着法。</summary>
     public static Move ParseUciMove(Position pos, string str)
     {
         Span<Move> moves = stackalloc Move[Values.MaxMoves];
@@ -144,6 +174,7 @@ public sealed class PikafishEngine
         return Move.None;
     }
 
+    /// <summary>按搜索限制启动异步搜索。</summary>
     public void Go(SearchLimits limits)
     {
         SearchWorker worker = EnsureWorker();
@@ -152,6 +183,7 @@ public sealed class PikafishEngine
         worker.StartSearching();
     }
 
+    /// <summary>统计当前局面在指定深度下的合法叶节点数。</summary>
     public long Perft(int depth)
     {
         long count = 0;
@@ -173,6 +205,7 @@ public sealed class PikafishEngine
         return count;
     }
 
+    /// <summary>生成 uci 命令的引擎标识与选项声明文本。</summary>
     public string UciBanner()
     {
         var sb = new System.Text.StringBuilder();
@@ -183,6 +216,7 @@ public sealed class PikafishEngine
         return sb.ToString();
     }
 
+    /// <summary>生成棋盘与 FEN 的可视化文本。</summary>
     public string Visualize()
     {
         const string PieceChars = " RACPNBK racpnbk";
@@ -259,6 +293,7 @@ public sealed class PikafishEngine
         }
     }
 
+    // 解析并应用 position 命令中的 FEN 与着法列表
     private string HandlePosition(string[] parts)
     {
         string fen;
@@ -290,6 +325,7 @@ public sealed class PikafishEngine
         return err != null ? "info string CRITICAL ERROR: " + err : "";
     }
 
+    // 解析 go 命令参数并执行 Perft 或启动搜索
     private string HandleGo(string[] parts)
     {
         var limits = new SearchLimits { StartTime = Environment.TickCount64 };
@@ -328,6 +364,7 @@ public sealed class PikafishEngine
         return "";
     }
 
+    // 尝试解析下一个参数为整数，成功时推进索引
     private static bool TryNextLong(string[] parts, ref int i, out long value)
     {
         value = 0;

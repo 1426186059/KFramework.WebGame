@@ -3,14 +3,22 @@ using KFramework.Pikafish.Engine.Core;
 
 namespace KFramework.Pikafish.Engine.Search;
 
+/// <summary>置换表探测返回的数据快照。</summary>
 public readonly struct TTData
 {
+    // 存储的最佳着法
     public readonly Move Move;
+    // 存储的搜索分值
+    // 存储的静态评估值
     public readonly int Value, Eval;
+    // 存储的搜索深度
     public readonly int Depth;
+    // 分值边界类型
     public readonly Bound Bound;
+    // 是否为主变节点
     public readonly bool IsPv;
 
+    /// <summary>创建置换表数据快照。</summary>
     public TTData(Move move, int value, int eval, int depth, Bound bound, bool isPv)
     {
         Move = move; Value = value; Eval = eval; Depth = depth; Bound = bound; IsPv = isPv;
@@ -20,40 +28,63 @@ public readonly struct TTData
 /// <summary>置换表：ClusterSize=3，32 字节簇，与 C++ TranspositionTable 完全一致。</summary>
 public sealed class TranspositionTable
 {
+    // 每个簇包含的条目数
     public const int ClusterSize = 3;
+    // 簇内打包的低位键位数
     private const int KeyBits = 21;
+    // 低 21 位键掩码
     private const ulong KeyMask = (1UL << KeyBits) - 1;
+    // 代际编号掩码（5 位）
     private const byte GenerationMask = 0x1F;
+    // 每个簇的字节数
     private const int ClusterBytes = 32;
 
+    // 置换表条目（8 字节）
     private struct TTEntry
     {
         // 与 C++ TTEntry 相同的 8 字节字段布局
+        // 存储深度（相对 DepthNone 的 8 位偏移）
         public byte Depth8;
+        // 代际编号、边界类型与 PV 标志打包
         public byte GenBound8;
+        // 存储着法的 16 位编码
         public ushort Move16;
+        // 存储的搜索分值
         public short Value16;
+        // 存储的静态评估值
         public short Eval16;
 
+        // 条目是否已被占用
         public readonly bool IsOccupied => Depth8 != 0;
+        // 计算条目相对当前代际的年龄
         public readonly byte RelativeAge(byte generation) => (byte)((generation - GenBound8) & GenerationMask);
     }
 
+    // 置换表簇：一个 64 位键打包与 3 个条目
     private struct Cluster
     {
         public ulong Keys; // 3 个 21 位低位键打包
+        // 第一个条目
+        // 第二个条目
+        // 第三个条目
         public TTEntry E0, E1, E2;
     }
 
+    // 探测未命中时返回的默认空数据
     private static readonly TTData MissData =
         new(Move.None, Values.None, Values.None, Values.DepthNone, Bound.None, false);
 
+    // 置换表簇数组
     private Cluster[] _table = Array.Empty<Cluster>();
+    // 当前搜索代际编号
     private byte _generation;
 
+    /// <summary>置换表表观大小（MB）。</summary>
     public int SizeMb { get; private set; }
+    /// <summary>当前搜索代际编号。</summary>
     public byte Generation => _generation;
 
+    /// <summary>按指定大小（MB）重新分配并清空置换表。</summary>
     public void Resize(int mbSize)
     {
         SizeMb = Math.Max(1, mbSize);
@@ -62,14 +93,17 @@ public sealed class TranspositionTable
         _generation = 0;
     }
 
+    /// <summary>清空置换表内容并重置代际。</summary>
     public void Clear()
     {
         Array.Clear(_table);
         _generation = 0;
     }
 
+    /// <summary>开始新搜索时递增代际编号。</summary>
     public void NewSearch() => _generation = (byte)((_generation + 1) & GenerationMask);
 
+    /// <summary>统计样本簇的占用率（千分比），可限定最大代际年龄。</summary>
     public int HashFull(int maxAge = 0)
     {
         int cnt = 0;
@@ -90,6 +124,7 @@ public sealed class TranspositionTable
     private int ClusterIndex(ulong key) =>
         (int)(ulong)(((UInt128)key * (ulong)(uint)_table.Length) >> 64);
 
+    /// <summary>探测键对应的簇与条目，返回命中数据或待替换位置。</summary>
     public bool Probe(ulong key, out TTData data, out int clusterIndex, out int entryIndex)
     {
         clusterIndex = ClusterIndex(key);
@@ -148,6 +183,7 @@ public sealed class TranspositionTable
         return false;
     }
 
+    /// <summary>向指定簇条目写入搜索结果，必要时按替换策略保留旧着法。</summary>
     public void Write(int clusterIndex, int entryIndex, ulong key, int value, bool pv, Bound bound,
                       int depth, Move move, int eval)
     {
@@ -181,12 +217,14 @@ public sealed class TranspositionTable
         }
     }
 
+    /// <summary>降低指定条目深度以施加惩罚。</summary>
     public void Penalize(int clusterIndex, int entryIndex, int penalty)
     {
         ref TTEntry e = ref EntryAt(ref _table[clusterIndex], entryIndex);
         e.Depth8 = (byte)Math.Max((int)e.Depth8 - penalty, 0);
     }
 
+    // 按下标获取簇内条目引用
     private static ref TTEntry EntryAt(ref Cluster cl, int i)
     {
         if (i == 0) return ref cl.E0;

@@ -15,13 +15,19 @@ namespace KFramework.Pikafish.Engine.NNUE.Layers;
 /// <summary>带稀疏非零块跳过的全连接层（fc_0）。</summary>
 public unsafe sealed class AffineTransformSparseInput
 {
+    /// <summary>分块字节大小（4）。</summary>
     public const int ChunkSize = 4;
+    /// <summary>输入维度。</summary>
     public readonly int InputDimensions;
+    /// <summary>输出维度。</summary>
     public readonly int OutputDimensions;
+    /// <summary>按 SIMD 宽度对齐后的输入维度。</summary>
     public readonly int PaddedInputDimensions;
+    /// <summary>各输出神经元的 int32 偏置。</summary>
     public readonly int[] Biases;
     public readonly byte[] Weights; // 长度 = OutputDimensions * PaddedInputDimensions
 
+    /// <summary>按输入/输出维度分配偏置与分块权重数组。</summary>
     public AffineTransformSparseInput(int inDims, int outDims)
     {
         InputDimensions = inDims;
@@ -31,8 +37,10 @@ public unsafe sealed class AffineTransformSparseInput
         Weights = new byte[outDims * PaddedInputDimensions];
     }
 
+    /// <summary>以默认输出维度计算层架构哈希。</summary>
     public static uint GetHashValue(uint prevHash) => GetHashValue(prevHash, OutputDimensionsConst);
 
+    /// <summary>按给定输出维度计算层架构哈希。</summary>
     public static uint GetHashValue(uint prevHash, int outputDims)
     {
         uint v = 0xCC03DAE4u + (uint)outputDims;
@@ -41,8 +49,10 @@ public unsafe sealed class AffineTransformSparseInput
         return v;
     }
 
+    // 第一层默认输出维度常量。
     private const int OutputDimensionsConst = 32;
 
+    /// <summary>读取偏置并按 ChunkSize=4 重排权重。</summary>
     public void ReadParameters(ReadOnlySpan<byte> stream, ref int offset)
     {
         for (int i = 0; i < OutputDimensions; ++i)
@@ -62,6 +72,7 @@ public unsafe sealed class AffineTransformSparseInput
         }
     }
 
+    /// <summary>依据非零块位图稀疏跳块计算全连接输出。</summary>
     public void Propagate(ReadOnlySpan<byte> input, Span<int> output, in NnzInfo nnz)
     {
         Biases.CopyTo(output);
@@ -90,6 +101,7 @@ public unsafe sealed class AffineTransformSparseInput
         }
     }
 
+    /// <summary>计算该层偏置、权重与架构哈希的内容哈希。</summary>
     public ulong GetContentHash()
     {
         ulong h = 0;
@@ -103,12 +115,18 @@ public unsafe sealed class AffineTransformSparseInput
 /// <summary>稠密小全连接层（fc_1、fc_2），使用相同的 4 字节分块权重布局。</summary>
 public unsafe sealed class AffineTransform
 {
+    /// <summary>输入维度。</summary>
     public readonly int InputDimensions;
+    /// <summary>输出维度。</summary>
     public readonly int OutputDimensions;
+    /// <summary>按 SIMD 宽度对齐后的输入维度。</summary>
     public readonly int PaddedInputDimensions;
+    /// <summary>各输出神经元的 int32 偏置。</summary>
     public readonly int[] Biases;
+    /// <summary>按 4 字节分块重排的权重数组。</summary>
     public readonly byte[] Weights;
 
+    /// <summary>按输入/输出维度分配偏置与分块权重数组。</summary>
     public AffineTransform(int inDims, int outDims)
     {
         InputDimensions = inDims;
@@ -118,6 +136,7 @@ public unsafe sealed class AffineTransform
         Weights = new byte[outDims * PaddedInputDimensions];
     }
 
+    /// <summary>按给定输出维度计算层架构哈希。</summary>
     public static uint GetHashValue(uint prevHash, int outputDims)
     {
         uint v = 0xCC03DAE4u + (uint)outputDims;
@@ -126,6 +145,7 @@ public unsafe sealed class AffineTransform
         return v;
     }
 
+    /// <summary>读取偏置并按 ChunkSize=4 重排权重。</summary>
     public void ReadParameters(ReadOnlySpan<byte> stream, ref int offset)
     {
         for (int i = 0; i < OutputDimensions; ++i)
@@ -144,6 +164,7 @@ public unsafe sealed class AffineTransform
         }
     }
 
+    /// <summary>计算稠密全连接层的输出（fc_2 走单输出标量路径）。</summary>
     public void Propagate(ReadOnlySpan<byte> input, Span<int> output)
     {
         // fc_2 的单输出路径：C++ get_weight_index_scrambled 在 OutputDimensions==1 时退化为恒等映射。
@@ -172,6 +193,7 @@ public unsafe sealed class AffineTransform
         }
     }
 
+    /// <summary>计算该层偏置、权重与架构哈希的内容哈希。</summary>
     public ulong GetContentHash()
     {
         ulong h = 0;
@@ -182,6 +204,7 @@ public unsafe sealed class AffineTransform
     }
 }
 
+/// <summary>神经网络激活函数集合。</summary>
 public static class Activations
 {
     /// <summary>平方截断 ReLU：min(127, (clamp(x,-32768,32767)^2) &gt;&gt; (2*ScaleBits+7))。</summary>
@@ -204,6 +227,7 @@ public static class Activations
             output[i] = (byte)Math.Clamp(input[i] >> scaleBits, 0, 127);
     }
 
+    /// <summary>激活函数的架构哈希混合。</summary>
     public static uint ActivationHash(uint prevHash)
     {
         unchecked
@@ -213,6 +237,7 @@ public static class Activations
     }
 }
 
+/// <summary>NNUE 点积等向量化辅助运算。</summary>
 internal static unsafe class NnueSimd
 {
     /// <summary>
@@ -237,6 +262,7 @@ internal static unsafe class NnueSimd
         }
     }
 
+    // 对 4 个 int32 做水平求和。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int Sum4(Vector128<int> v)
     {

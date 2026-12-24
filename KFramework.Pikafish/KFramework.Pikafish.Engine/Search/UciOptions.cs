@@ -15,11 +15,18 @@ public sealed class UciOptions
     /// <summary>单个 UCI 选项的元数据与当前值。</summary>
     private sealed class Option
     {
+        // 选项类型（string/check/spin/button）
         public string Type = "";
+        // 选项默认值文本
         public string Default = "";
+        // 选项当前值文本
         public string Current = "";
+        // spin 选项允许的最小值
+        // spin 选项允许的最大值
         public int Min, Max;
+        // 选项值变更或按钮触发时的回调
         public Action<string>? OnChange;
+        // 选项注册顺序
         public int Order;
     }
 

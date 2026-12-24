@@ -10,24 +10,36 @@ namespace KFramework.Pikafish.Engine.Search;
 /// <summary>与 C++ SearchManager::UpdateContext 对应的结构化搜索事件回调。</summary>
 public sealed class SearchCallbacks
 {
+    // 无合法着法时回调，上报简短搜索信息
     public Action<InfoShort>? OnUpdateNoMoves;
+    // 搜索过程中回调完整 PV 信息
     public Action<InfoFull>? OnUpdateFull;
+    // 达到节点输出阈值后回调当前迭代着法信息
     public Action<InfoIteration>? OnIter;
+    // 搜索结束时回调最优着法与 ponder 着法
     public Action<BestmoveInfo>? OnBestmove;
+    // 搜索开始前回调
     public Action? OnStart;
 }
 
 /// <summary>变长主变序列，对应 C++ PVMoves。</summary>
 public sealed class PvMoves
 {
+    // 存储主变着法的固定容量数组
     private readonly Move[] _moves = new Move[Values.MaxPly + 1];
+    // 当前主变长度
     public int Length;
 
+    // 按索引获取主变中的着法
     public Move this[int i] => _moves[i];
+    // 主变是否为空
     public bool Empty => Length == 0;
+    // 清空主变长度
     public void Clear() => Length = 0;
+    // 在末尾追加一个着法
     public void Push(Move m) => _moves[Length++] = m;
 
+    // 用着法 m 拼接子节点主变生成新主变
     public void Update(Move m, PvMoves? child)
     {
         Length = child?.Length ?? 0;
@@ -37,18 +49,21 @@ public sealed class PvMoves
         ++Length;
     }
 
+    // 从着法列表复制主变
     public void AssignFrom(List<Move> source)
     {
         Length = Math.Min(source.Count, Values.MaxPly);
         for (int i = 0; i < Length; ++i) _moves[i] = source[i];
     }
 
+    // 将主变复制到目标列表
     public void CopyToList(List<Move> target)
     {
         target.Clear();
         for (int i = 0; i < Length; ++i) target.Add(_moves[i]);
     }
 
+    // 将主变格式化为空格分隔的字符串
     public string Format()
     {
         if (Length == 0) return "";
@@ -65,41 +80,68 @@ public sealed class PvMoves
 /// <summary>按 ply 索引的搜索栈帧，对应 C++ Stack。</summary>
 public sealed class SearchStack
 {
+    // 该层用于收集主变的 PvMoves 对象
     public PvMoves? Pv;
     public int ContHistBlock;       // continuationHistory[inCheck][capture][pc][to] 块编号
     public int ContCorrBlock;       // continuationCorrectionHistory[pc][to] 块编号
     public int CaptureIdx = -1;     // captureHistory 扁平索引（含判决，仅吃子时写入）
+    // 当前搜索层数（根节点为 0）
     public int Ply;
+    // 到达本层所走的着法
     public Move CurrentMove;
+    // 奇异扩展中排除验证的着法
     public Move ExcludedMove;
+    // 经校正后的静态评估值
     public int StaticEval;
+    // 着法排序统计分
     public int StatScore;
+    // 本层已搜索的着法数
     public int MoveCount;
+    // 本层局面是否被将军
     public bool InCheck;
+    // 该局面是否为 PV 节点
     public bool TtPv;
+    // 置换表是否命中该局面
     public bool TtHit;
+    // 是否沿上一迭代主变继续搜索
     public bool FollowPV;
+    // 子节点发生剪枝的计数
     public int CutoffCnt;
+    // 上一层施加的 LMR 降深
     public int Reduction;
+    // 空着裁剪高分失败的前置累计次数
     public int PriorNMPFailHigh;
+    // 记录用于判断评估提升的父层评估差
     public int EvalRecord;
 }
 
 /// <summary>根节点着法信息，对应 C++ RootMove。</summary>
 public sealed class RootMove
 {
+    // 根着法本身
     public readonly Move Move;
+    // 该着法对应的当前主变
     public List<Move> Pv = new();
+    // 上一迭代保存的主变
     public List<Move> PreviousPv = new();
+    // 累计搜索该着法消耗的节点数
     public ulong Effort;
+    // 当前迭代得分
     public int Score = -Values.Infinite;
+    // 上一迭代得分
     public int PreviousScore = -Values.Infinite;
+    // 历史加权平均得分
     public int AverageScore = -Values.Infinite;
+    // 历史加权平均得分平方（用于估计波动）
     public int MeanSquaredScore = -Values.Infinite * Values.Infinite;
+    // 上报 UCI 的得分（裁剪到搜索窗口内）
     public int UciScore = -Values.Infinite;
+    // 得分上/下界不精确标记及上一得分是否精确
     public bool InexactLower, InexactUpper, PreviousScoreExact;
+    // 该根着法达到的选择深度
     public int SelDepth;
 
+    // 初始化为仅含该着法自身的主变
     public RootMove(Move m)
     {
         Move = m;
@@ -107,10 +149,14 @@ public sealed class RootMove
         PreviousPv.Add(m);
     }
 
+    // 得分是否因窗口裁剪而不精确
     public bool IsInexact => InexactLower || InexactUpper;
+    // 是否为确定被杀死的负分
     public bool IsExactLoss => Score != -Values.Infinite && Values.IsLoss(Score) && !IsInexact;
+    // 清除上下界不精确标记
     public void UnsetInexact() => InexactLower = InexactUpper = false;
 
+    // 更新得分、UCI 得分、选择深度与主变
     public void UpdatePv(int value, int alpha, int beta, int selectiveDepth, PvMoves childPv)
     {
         Score = value;
@@ -123,6 +169,7 @@ public sealed class RootMove
         for (int i = 0; i < childPv.Length; ++i) Pv.Add(childPv[i]);
     }
 
+    // 按搜索消耗加权更新平均分与平方分统计
     public void UpdateStatistics(int value, ulong nodesSearched)
     {
         ulong previousEffort = Math.Max(1UL, Effort);
@@ -162,59 +209,107 @@ public sealed class RootMove
 /// <summary>单线程搜索器，完整移植 Pikafish 的搜索算法与结构化输出。</summary>
 public sealed class SearchWorker
 {
+    // 节点数输出阈值，超过后周期性上报搜索信息
     private const ulong NodesLimitOutput = 10_000_000;
+    // 栈上已搜索着法列表容量
     private const int SearchedListCapacity = 32;
+    // 搜索栈起始偏移，用于保留负层哨兵
     private const int StackOffset = 7;
 
+    // 预计算的 LMR 基础降深表
     private static readonly int[] Reductions = CreateReductions();
+    // 预计算的 LMR 历史降深乘数表
     private static readonly int[] LmrMultipliers = CreateLmrMultipliers();
 
+    // 被搜索的棋盘局面
     private readonly Position _pos;
+    // 各类历史启发数据表
     private readonly History _history;
+    // 置换表
     private readonly TranspositionTable _tt;
+    // NNUE 评估网络
     private readonly Network _network;
+    // NNUE 累加器栈
     private readonly AccumulatorStack _accumulatorStack = new();
+    // NNUE 累加器刷新缓存
     private readonly AccumulatorCaches _refreshTable;
+    // UCI 搜索选项
     private readonly UciOptions _options;
+    // 结构化搜索事件回调集合
     private readonly SearchCallbacks _callbacks;
+    // 按 ply 索引的搜索栈帧数组
     private readonly SearchStack[] _stack = new SearchStack[Values.MaxPly + 10];
+    // 根节点主变
     private readonly PvMoves _rootPv = new();
 
+    // 当前搜索限制（时间、深度、节点数等）
     private SearchLimits _limits = new();
+    // 时间管理器
     private readonly TimeManagement _tm = new();
 
+    // 按得分排序的根着法列表
     private List<RootMove> _rootMoves = new();
+    // 当前迭代深度
     private int _rootDepth;
+    // 本次迭代达到的最大选择深度
     private int _selDepth;
+    // 空着裁剪校验启用前的最小 ply
     private int _nmpMinPly;
+    // 置换表着法历史记录
     private short _ttMoveHistory;
+    // 是否处于寻找杀棋状态
     private bool _seekMate;
+    // 已搜索节点数
     private long _nodes;
+    // 当前迭代最优着法变化次数
     private long _bestMoveChanges;
+    // 当前 MultiPV 索引与已排序根着法区间右边界
     private int _pvIdx, _pvLast;
+    // 上一迭代当前 MultiPV 的主变
     private PvMoves? _lastIterationIdxPv;
+    // 循环记录迭代得分的索引
     private int _iterIdx;
+    // 当前时间削减系数
     private double _timeReduction = 1.0;
+    // 衰减累计的最优着法变化次数
     private double _totBestMoveChanges;
+    // 原始时间调整量
     private double _originalTimeAdjust = -1.0;
+    // 上一轮迭代使用的时间削减系数
     private double _previousTimeReduction = 0.85;
+    // 上一轮搜索的最优得分基准
     private int _bestPreviousScore = Values.Infinite;
+    // 上一轮搜索的最优平均得分基准
     private int _bestPreviousAverageScore = Values.Infinite;
+    // 最近四次迭代的最优得分
     private int[] _iterValue = new int[4];
+    // ponder 命中时是否停止搜索
     private bool _stopOnPonderhit;
+    // 距离下次时间检查的调用计数
     private int _callsCnt;
+    // 上次输出搜索信息的时间戳
     private long _lastInfoTime;
 
+    // 外部请求停止搜索的标志
     public volatile bool Stop;
+    // 是否处于 ponder 搜索模式
     public bool Ponder;
+    // 下一迭代是否加深搜索
     public bool IncreaseDepth = true;
+    // 当前已搜索节点数
     public long Nodes => _nodes;
+    // 被搜索的局面
     public Position Position => _pos;
+    // 置换表
     public TranspositionTable Tt => _tt;
+    // 当前迭代深度
     public int RootDepth => _rootDepth;
+    // 根着法列表
     public List<RootMove> RootMoves => _rootMoves;
+    // 时间管理器
     public TimeManagement TimeManager => _tm;
 
+    // 初始化搜索器并绑定共享组件
     public SearchWorker(Position pos, History history, TranspositionTable tt, Network network,
                         UciOptions options, SearchCallbacks callbacks)
     {
@@ -229,6 +324,7 @@ public sealed class SearchWorker
         Clear();
     }
 
+    // 生成基于自然对数的 LMR 基础降深表
     private static int[] CreateReductions()
     {
         var table = new int[Values.MaxPly + 10];
@@ -237,6 +333,7 @@ public sealed class SearchWorker
         return table;
     }
 
+    // 生成基于二次分母的 LMR 历史乘数表
     private static int[] CreateLmrMultipliers()
     {
         var table = new int[17];
@@ -249,8 +346,10 @@ public sealed class SearchWorker
         return table;
     }
 
+    // 按相对层数偏移访问搜索栈帧
     private SearchStack Ss(int index) => _stack[StackOffset + index];
 
+    // 重置历史表、缓存与搜索状态
     public void Clear()
     {
         _history.Clear();
@@ -264,6 +363,7 @@ public sealed class SearchWorker
         _tm.Clear();
     }
 
+    // 设置搜索限制并记录起始时间
     public void SetLimits(SearchLimits limits)
     {
         _limits = limits;
@@ -315,6 +415,7 @@ public sealed class SearchWorker
         _callbacks.OnBestmove?.Invoke(new BestmoveInfo(best, ponder));
     }
 
+    // 生成并过滤合法根着法
     private void BuildRootMoves()
     {
         _rootMoves.Clear();
@@ -329,6 +430,7 @@ public sealed class SearchWorker
         }
     }
 
+    // 迭代加深主循环，驱动 aspiration 窗口、MultiPV 与时间管理
     private bool IterativeDeepening()
     {
         if (_bestPreviousScore == Values.Infinite)
@@ -476,6 +578,7 @@ public sealed class SearchWorker
         return uciPvSent;
     }
 
+    // 根着法排序比较：得分高优先，同分按上一得分
     private static int CompareRootMoves(RootMove a, RootMove b) =>
         a.Score != b.Score ? b.Score.CompareTo(a.Score) : b.PreviousScore.CompareTo(a.PreviousScore);
 
@@ -495,12 +598,15 @@ public sealed class SearchWorker
         }
     }
 
+    // 按 double 横坐标做线性插值
     private static double Interpolate(double x, double x1, double x2, double y1, double y2) =>
         y1 + (y2 - y1) * (x - x1) / (x2 - x1);
 
+    // 按 long 横坐标做线性插值
     private static double Interpolate(long x, long x1, long x2, double y1, double y2) =>
         y1 + (y2 - y1) * (x - x1) / (double)(x2 - x1);
 
+    // 以历史平均分为中心的 aspiration window 搜索循环
     private void SearchAspirationWindow(int searchAgainCounter)
     {
         RootMove rm = _rootMoves[_pvIdx];
@@ -536,6 +642,7 @@ public sealed class SearchWorker
         }
     }
 
+    // 计算兵、子力、非兵及续延校正综合值
     private int CorrectionValue(int ssIdx)
     {
         Move m = Ss(ssIdx - 1).CurrentMove;
@@ -557,16 +664,20 @@ public sealed class SearchWorker
         return 4136 * pcv + 3448 * micv + 7512 * (wnpcv + bnpcv) + cntcv;
     }
 
+    // 将校正值应用到静态评估并限制在合法范围内
     private static int ToCorrectedStaticEval(int v, int cv) =>
         Math.Clamp(v + cv / 131072, Values.MatedInMaxPly + 1, Values.MateInMaxPly - 1);
 
+    // 判断置换表得分是否可用于修正静态评估
     private static bool SupportsEvalAdjustment(TTData ttData, int staticEval) =>
         Values.IsValid(ttData.Value) &&
         (ttData.Bound & (ttData.Value > staticEval ? Bound.Lower : Bound.Upper)) != 0;
 
+    // 将搜索得分转换为置换表存储值（胜负分按 ply 调整）
     private static int ValueToTt(int v, int ply) =>
         Values.IsWin(v) ? v + ply : Values.IsLoss(v) ? v - ply : v;
 
+    // 将置换表得分还原为当前 ply 的得分
     private static int ValueFromTt(int v, int ply, int r60c)
     {
         if (!Values.IsValid(v)) return Values.None;
@@ -577,11 +688,14 @@ public sealed class SearchWorker
         return v;
     }
 
+    // 返回带节点奇偶微差的和棋分
     private static int ValueDraw(long nodes) => Values.Draw - 1 + (int)(nodes & 0x2);
 
+    // 按当前深度缩放历史值用于 LMR 调整
     private static int LmrHistory(int history, int depth) =>
         (int)((long)history * LmrMultipliers[Math.Min(depth, 16)] / (1L << 32));
 
+    // 计算 LMR 基础降深（未改进时加大降深）
     private static int Reduction(bool improving, int d, int mn)
     {
         uint reductionScale = (uint)(Reductions[Math.Min(d, Reductions.Length - 1)] *
@@ -589,6 +703,7 @@ public sealed class SearchWorker
         return (int)(reductionScale + (improving ? 0 : reductionScale * 165 / 512) + 1931);
     }
 
+    // 判断是否为连续往返的洗牌式着法
     private bool IsShuffling(Move move, int ssIdx)
     {
         if (_pos.Capture(move) || _pos.Rule60Count() < 10) return false;
@@ -597,10 +712,13 @@ public sealed class SearchWorker
             && Ss(ssIdx - 2).CurrentMove.FromSquare() == Ss(ssIdx - 4).CurrentMove.ToSquare();
     }
 
+    // 调用 NNUE 评估当前局面静态分
     private int Evaluate() => Evaluator.Evaluate(_network, _pos, _accumulatorStack, _refreshTable);
 
+    // 获取已用搜索时间（毫秒）
     private long Elapsed() => _tm.Elapsed(() => _nodes);
 
+    // 周期性检查时间与节点限制并决定是否停止
     private void CheckTime()
     {
         if (--_callsCnt > 0) return;
@@ -616,6 +734,7 @@ public sealed class SearchWorker
             Stop = true;
     }
 
+    // 执行着法并更新搜索栈与 NNUE 累加器
     private void DoMove(Move move, bool givesCheck, bool capture, int ssIdx)
     {
         Piece pc = _pos.MovedPiece(move);
@@ -631,12 +750,14 @@ public sealed class SearchWorker
         ss.ContCorrBlock = History.ContinuationCorrectionBlock(pc, to);
     }
 
+    // 撤销着法并弹出 NNUE 累加器
     private void UndoMove(Move move)
     {
         _pos.UndoMove(move);
         _accumulatorStack.Pop();
     }
 
+    // 执行空着并重置对应搜索栈历史块
     private void DoNullMove(int ssIdx)
     {
         _pos.DoNullMove();
@@ -646,6 +767,7 @@ public sealed class SearchWorker
         ss.ContCorrBlock = 0;
     }
 
+    // 撤销空着
     private void UndoNullMove() => _pos.UndoNullMove();
 
     /// <summary>alpha-beta 主搜索，对应 C++ Worker::search&lt;nodeType&gt;。</summary>
@@ -1259,6 +1381,7 @@ public sealed class SearchWorker
         return bestValue;
     }
 
+    // 判断着法是否位于根着法列表指定区间内
     private bool RootContainsFrom(int from, int to, Move m)
     {
         for (int i = from; i < to; ++i)
@@ -1266,6 +1389,7 @@ public sealed class SearchWorker
         return false;
     }
 
+    // 更新静着相关的主历史、低层历史、续延历史与兵历史
     private void UpdateQuietHistories(int ssIdx, Move move, int bonus)
     {
         Color us = _pos.SideToMove;
@@ -1279,6 +1403,7 @@ public sealed class SearchWorker
         _history.UpdatePawn(_pos, movedPiece, to, bonus * (bonus > -7 ? 913 : 561) / 1024);
     }
 
+    // 更新多级续延历史表
     private void UpdateContinuationHistories(int ssIdx, Piece pc, Square to, int bonus)
     {
         ReadOnlySpan<(int Index, int Weight)> conthistBonuses = [(1, 538), (2, 319), (3, 146), (4, 260), (6, 221)];
@@ -1300,6 +1425,7 @@ public sealed class SearchWorker
         }
     }
 
+    // 更新兵、子力、非兵及续延校正历史
     private void UpdateCorrectionHistory(int ssIdx, int bonus)
     {
         bool rookExists = _pos.Pieces(PieceType.Rook).NonZero;
@@ -1318,6 +1444,7 @@ public sealed class SearchWorker
         }
     }
 
+    // 根据最佳着法及已搜索着法更新全部历史统计
     private void UpdateAllStats(int ssIdx, Move bestMove, Square prevSq,
                                 ReadOnlySpan<Move> quietsSearched, int quietsCount,
                                 ReadOnlySpan<Move> capturesSearched, int capturesCount,
@@ -1356,6 +1483,7 @@ public sealed class SearchWorker
             _history.UpdateCapture(_pos, capturesSearched[i], threats, -malus * 1467 / 1024);
     }
 
+    // 搜索中断后恢复被中止 MultiPV 的得分与主变
     private void RecoverAbortedMultiPv(List<RootMove> moves, int pvIdx, int multiPV)
     {
         RootMove completed = moves[pvIdx - 1];
@@ -1387,6 +1515,7 @@ public sealed class SearchWorker
             if (moves[i].IsExactLoss) moves[i].InexactLower = true;
     }
 
+    // 输出各 MultiPV 的完整搜索信息
     private void OutputPv(int depth)
     {
         if (_rootMoves.Count == 0) return;
@@ -1429,6 +1558,7 @@ public sealed class SearchWorker
 /// <summary>RootMove 的 TT ponder 提取辅助。</summary>
 public static class RootMoveExtensions
 {
+    // 从置换表尝试提取 ponder 着法并追加到主变
     public static bool ExtractPonderFromTt(this RootMove rm, TranspositionTable tt, Position pos)
     {
         if (rm.Pv.Count != 1 || rm.Pv[0] == Move.None) return false;

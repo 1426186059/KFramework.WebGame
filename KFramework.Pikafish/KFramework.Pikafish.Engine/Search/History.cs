@@ -14,23 +14,33 @@ public sealed class History
     public const int PawnHistoryBaseSize = 8192;      // 2^13
     public const int Uint16HistorySize = 65536;       // u16 max + 1
     public const int CorrHistBaseSize = 2 * Uint16HistorySize; // 131072
+    // 修正历史重力更新上限
     public const int CorrectionHistoryLimit = 1024;
+    // 低层历史表覆盖的层数
     public const int LowPlyHistorySize = 5;
 
     // 重力更新上限 D
     public const int ButterflyLimit = 7183;
+    // 吃子历史重力更新上限
     public const int CaptureLimit = 10692;
+    // 续延历史重力更新上限
     public const int PieceToLimit = 30000;
+    // 兵历史重力更新上限
     public const int PawnHistoryLimit = 8192;
+    // 置换表着法历史重力更新上限
     public const int TTMoveHistoryLimit = 8192;
+    // 修正历史重力更新上限（同 CorrectionHistoryLimit）
     public const int CorrectionLimit = CorrectionHistoryLimit;
 
     // 单线程下的索引掩码（DynStats 分配 threadCount * SizeMultiplier）
     public const int PawnHistoryMask = PawnHistoryBaseSize - 1;   // 8191
     public const int CorrHistMask = CorrHistBaseSize - 1;         // 131071
 
+    // 棋子编码总数
     public const int PieceNb = 16;
+    // 棋盘格数
     public const int SquareNb = 90;
+    // 棋子类型总数
     public const int PieceTypeNb = 8;
     public const int PieceSquareSize = PieceNb * SquareNb;        // 1440
     public const int CorrBundleSize = 5;                          // pawn[2] + minor + nonPawnWhite + nonPawnBlack
@@ -65,6 +75,7 @@ public sealed class History
         Array.Fill(_continuationCorrectionHistory, (short)7);
     }
 
+    /// <summary>将低层历史表整体填充为指定值。</summary>
     public void FillLowPly(short value) => Array.Fill(_lowPlyHistory, value);
 
     /// <summary>IterativeDeepening 开始时 mainHistory[c][i] = mainHistory[c][i] * 747 / 1024。</summary>
@@ -82,8 +93,11 @@ public sealed class History
     }
 
     // ---------------- ButterflyHistory ----------------
+    // 计算主历史表按颜色与着法编码的索引
     private static int MainIndex(Color c, int raw) => ((byte)c << 16) + raw;
+    /// <summary>读取指定颜色与着法编码的主历史分值。</summary>
     public short MainHistory(Color c, int raw) => _mainHistory[MainIndex(c, raw)];
+    /// <summary>按重力更新主历史分值。</summary>
     public void UpdateMain(Color c, int raw, int bonus)
     {
         int idx = MainIndex(c, raw);
@@ -91,7 +105,9 @@ public sealed class History
     }
 
     // ---------------- LowPlyHistory ----------------
+    /// <summary>读取指定层数与着法编码的低层历史分值。</summary>
     public short LowPlyHistory(int ply, int raw) => _lowPlyHistory[ply * Uint16HistorySize + raw];
+    /// <summary>按重力更新低层历史分值。</summary>
     public void UpdateLowPly(int ply, int raw, int bonus)
     {
         int idx = ply * Uint16HistorySize + raw;
@@ -99,6 +115,7 @@ public sealed class History
     }
 
     // ---------------- CapturePieceToHistory ----------------
+    /// <summary>计算吃子历史表索引（动子、目标格、受威胁与被子类型）。</summary>
     public int CaptureIndex(Position pos, Move m, Bitboard threats)
     {
         Square to = m.ToSquare();
@@ -108,13 +125,17 @@ public sealed class History
         return ((((int)pc * SquareNb + (byte)to) * 2 + threat) * PieceTypeNb) + (int)captured;
     }
 
+    /// <summary>读取指定索引的吃子历史分值。</summary>
     public short CaptureAt(int index) => _captureHistory[index];
 
+    /// <summary>按重力更新指定索引的吃子历史分值。</summary>
     public void UpdateCaptureAt(int index, int bonus) =>
         _captureHistory[index] = GravityUpdate(_captureHistory[index], bonus, CaptureLimit);
 
+    /// <summary>查询局面与着法对应的吃子历史分值。</summary>
     public short CaptureValue(Position pos, Move m, Bitboard threats) => CaptureAt(CaptureIndex(pos, m, threats));
 
+    /// <summary>按重力更新局面与着法对应的吃子历史分值。</summary>
     public void UpdateCapture(Position pos, Move m, Bitboard threats, int bonus) =>
         UpdateCaptureAt(CaptureIndex(pos, m, threats), bonus);
 
@@ -123,15 +144,19 @@ public sealed class History
     public static int ContinuationBlock(bool inCheck, bool capture, Piece pc, Square to) =>
         (((inCheck ? 1 : 0) * 2 + (capture ? 1 : 0)) * PieceNb + (byte)pc) * SquareNb + (byte)to;
 
+    /// <summary>计算续延修正历史块编号。</summary>
     public static int ContinuationCorrectionBlock(Piece pc, Square to) =>
         (int)pc * SquareNb + (byte)to;
 
+    // 计算续延历史表索引
     private static int ContinuationIndex(int block, Piece pc, Square to) =>
         block * PieceSquareSize + (int)pc * SquareNb + (byte)to;
 
+    /// <summary>读取指定续延块、棋子与目标格的续延历史分值。</summary>
     public short ContinuationAt(int block, Piece pc, Square to) =>
         _continuationHistory[ContinuationIndex(block, pc, to)];
 
+    /// <summary>按重力更新续延历史分值。</summary>
     public void UpdateContinuation(int block, Piece pc, Square to, int bonus)
     {
         int idx = ContinuationIndex(block, pc, to);
@@ -139,9 +164,11 @@ public sealed class History
     }
 
     // ---------------- ContinuationCorrectionHistory ----------------
+    /// <summary>读取指定续延块、棋子与目标格的续延修正历史分值。</summary>
     public short ContinuationCorrectionAt(int block, Piece pc, Square to) =>
         _continuationCorrectionHistory[block * PieceSquareSize + (int)pc * SquareNb + (byte)to];
 
+    /// <summary>按重力更新续延修正历史分值。</summary>
     public void UpdateContinuationCorrection(int block, Piece pc, Square to, int bonus)
     {
         int idx = block * PieceSquareSize + (int)pc * SquareNb + (byte)to;
@@ -150,51 +177,64 @@ public sealed class History
     }
 
     // ---------------- PawnHistory ----------------
+    /// <summary>由兵键计算兵历史表段起始索引。</summary>
     public static int PawnHistoryBase(ulong pawnKey) =>
         (int)((pawnKey >> 1) & PawnHistoryMask) * PieceSquareSize;
 
+    // 计算兵历史表索引
     private static int PawnIndex(int baseIndex, Piece pc, Square to) =>
         baseIndex + (int)pc * SquareNb + (byte)to;
 
+    /// <summary>读取指定兵历史段、棋子与目标格的分值。</summary>
     public short PawnAt(int baseIndex, Piece pc, Square to) => _pawnHistory[PawnIndex(baseIndex, pc, to)];
 
+    /// <summary>按重力更新指定兵历史表项。</summary>
     public void UpdatePawn(int baseIndex, Piece pc, Square to, int bonus)
     {
         int idx = PawnIndex(baseIndex, pc, to);
         _pawnHistory[idx] = GravityUpdate(_pawnHistory[idx], bonus, PawnHistoryLimit);
     }
 
+    /// <summary>查询局面、棋子与目标格对应的兵历史分值。</summary>
     public short PawnValue(Position pos, Piece pc, Square to) =>
         PawnAt(PawnHistoryBase(pos.PawnKey()), pc, to);
 
+    /// <summary>按重力更新当前局面兵键对应的兵历史分值。</summary>
     public void UpdatePawn(Position pos, Piece pc, Square to, int bonus) =>
         UpdatePawn(PawnHistoryBase(pos.PawnKey()), pc, to, bonus);
 
     // ---------------- UnifiedCorrectionHistory ----------------
+    // 计算统一修正历史表索引
     private static int CorrectionIndex(ulong key, int slot) =>
         (int)(key & CorrHistMask) * CorrBundleSize + slot;
 
+    /// <summary>读取兵键对应的修正历史分值（区分车是否存在）。</summary>
     public short PawnCorrection(Position pos, bool rookExists) =>
         _correctionHistory[CorrectionIndex(pos.PawnKey(), rookExists ? 1 : 0)];
 
+    /// <summary>按重力更新兵键对应的修正历史分值。</summary>
     public void UpdatePawnCorrection(Position pos, bool rookExists, int bonus)
     {
         int idx = CorrectionIndex(pos.PawnKey(), rookExists ? 1 : 0);
         _correctionHistory[idx] = GravityUpdate(_correctionHistory[idx], bonus, CorrectionLimit);
     }
 
+    /// <summary>读取马炮键对应的修正历史分值。</summary>
     public short MinorCorrection(Position pos) =>
         _correctionHistory[CorrectionIndex(pos.MinorPieceKey(), 2)];
 
+    /// <summary>按重力更新马炮键对应的修正历史分值。</summary>
     public void UpdateMinorCorrection(Position pos, int bonus)
     {
         int idx = CorrectionIndex(pos.MinorPieceKey(), 2);
         _correctionHistory[idx] = GravityUpdate(_correctionHistory[idx], bonus, CorrectionLimit);
     }
 
+    /// <summary>读取指定方非兵键对应的修正历史分值。</summary>
     public short NonPawnCorrection(Position pos, Color c) =>
         _correctionHistory[CorrectionIndex(pos.NonPawnKey(c), c == Color.White ? 3 : 4)];
 
+    /// <summary>按重力更新指定方非兵键对应的修正历史分值。</summary>
     public void UpdateNonPawnCorrection(Position pos, Color c, int bonus)
     {
         int idx = CorrectionIndex(pos.NonPawnKey(c), c == Color.White ? 3 : 4);

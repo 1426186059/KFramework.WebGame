@@ -3,8 +3,10 @@ using KFramework.Pikafish.Engine.Core;
 
 namespace KFramework.Pikafish.Engine.Board;
 
+/// <summary>局面规则判定扩展，包含 SEE、合法走子与长将长捉裁决。</summary>
 public unsafe sealed partial class Position
 {
+    // 各格子棋子的稳定编号，用于长捉判定中标识棋子。
     private readonly byte[] _idBoard = new byte[(int)Square.SquareNb];
 
     /// <summary>静态交换评估（SEE），与 C++ Position::see_ge 标量分支逐行等价。</summary>
@@ -98,11 +100,14 @@ public unsafe sealed partial class Position
         return res != 0;
     }
 
+    // 获取往前第 d 步的历史状态。
     private StateInfo Previous(int d) => _stateInfos[(_stateIdx - d) & (Values.MaxHist - 1)];
 
+    // 判断两个历史状态的棋盘棋子布局是否完全相同。
     private bool SamePlacement(StateInfo a, StateInfo b) =>
         a.PiecePlacement.AsSpan().SequenceEqual(b.PiecePlacement);
 
+    // 判断当前局面是否存在至少一个合法着法。
     public bool HasAnyLegalMove()
     {
         Span<Move> moves = stackalloc Move[Values.MaxMoves];
@@ -112,20 +117,32 @@ public unsafe sealed partial class Position
         return false;
     }
 
+    // 长捉检测时保存与恢复局面所需的完整快照。
     private struct ChaseSnapshot
     {
+        // 棋盘各格棋子。
         public Piece[] Board;
+        // 按兵种分类的位棋盘。
         public Bitboard[] ByTypeBB;
+        // 按颜色分类的位棋盘。
         public Bitboard[] ByColorBB;
+        // 各棋子数量计数。
         public int[] PieceCount;
+        // 双方 NNUE 中间层编码。
         public ulong[] MidEncoding;
+        // 棋子编号表。
         public byte[] IdBoard;
+        // 重复局面过滤表。
         public byte[] Filter;
+        // 当前行棋方。
         public Color SideToMove;
+        // 当前历史状态索引。
         public int StateIdx;
+        // 当前对局步数。
         public int GamePly;
     }
 
+    // 克隆当前全部可变局面数据生成快照。
     private ChaseSnapshot SaveAll()
     {
         return new ChaseSnapshot
@@ -143,6 +160,7 @@ public unsafe sealed partial class Position
         };
     }
 
+    // 从快照恢复棋盘、位棋盘、计数、行棋方及历史状态。
     private void RestoreAll(in ChaseSnapshot s)
     {
         Array.Copy(s.Board, _board, _board.Length);
@@ -173,6 +191,7 @@ public unsafe sealed partial class Position
         return captured;
     }
 
+    // 撤销长捉判定用的轻量走子并恢复棋盘与编号。
     private void LightUndoMove(Move m, Piece captured, byte id)
     {
         _sideToMove = _sideToMove.Flip();
@@ -183,6 +202,7 @@ public unsafe sealed partial class Position
         if (captured != Piece.NoPiece) PutPiece(captured, to);
     }
 
+    // 判断长捉检测中的着法是否合法即走完不使己方王被将军。
     private bool ChaseLegal(Move m)
     {
         Square from = m.FromSquare(), to = m.ToSquare();

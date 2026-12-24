@@ -10,15 +10,23 @@ namespace KFramework.Pikafish.Engine.NNUE;
 
 public sealed class Network
 {
+    /// <summary>期望的权重文件头哈希，由各组件架构哈希组合而成。</summary>
     public static readonly uint ExpectedHeaderHash;
 
+    /// <summary>当前加载的特征变换器实例。</summary>
     public FeatureTransformer FeatureTransformer = null!;
+    /// <summary>按存储层栈索引排列的各前向网络。</summary>
     public NetworkArchitecture[] NetworkStacks = null!;
+    /// <summary>来自权重文件的原始层栈到实际层栈映射表。</summary>
     public ushort[] LayerStackFallback = new ushort[NnueCommon.RawLayerStacks];
+    /// <summary>压缩后的层栈索引表。</summary>
     public ushort[] LayerStackIndex = new ushort[NnueCommon.RawLayerStacks];
+    /// <summary>权重文件中实际存储的层栈数量。</summary>
     public uint StoredLayerStacks;
+    /// <summary>网络是否已完成加载初始化。</summary>
     public bool IsInitialized;
 
+    // 静态构造函数：组合特征变换器、网络架构与层栈表的哈希得到文件头期望哈希。
     static Network()
     {
         ExpectedHeaderHash = FeatureTransformer.GetHashValue()
@@ -26,8 +34,10 @@ public sealed class Network
                            ^ NnueCommon.LayerStackTableHash;
     }
 
+    /// <summary>按双方车、马炮数量划分层栈的查找表。</summary>
     public static readonly byte[,,,] LayerStackBuckets = CreateLayerStackBuckets();
 
+    // 构造层栈分桶表，依据双方车与马炮数量映射到 32 个层栈之一。
     private static byte[,,,] CreateLayerStackBuckets()
     {
         var v = new byte[3, 3, 5, 5];
@@ -51,12 +61,14 @@ public sealed class Network
         return LoadFromBytes(compressed);
     }
 
+    /// <summary>从字节内容加载网络（自动识别 zstd 压缩）。</summary>
     public static Network LoadFromBytes(ReadOnlySpan<byte> fileBytes)
     {
         byte[] raw = DecompressIfNeeded(fileBytes);
         return ParseRaw(raw);
     }
 
+    // 检测 zstd 帧魔数并解压，否则原样返回字节数组。
     private static byte[] DecompressIfNeeded(ReadOnlySpan<byte> data)
     {
         // zstd 帧魔数：28 B5 2F FD
@@ -71,6 +83,7 @@ public sealed class Network
         return data.ToArray();
     }
 
+    /// <summary>解析解压后的原始权重并校验文件头哈希与长度。</summary>
     public static Network ParseRaw(ReadOnlySpan<byte> raw)
     {
         var net = new Network { IsInitialized = true };
@@ -79,6 +92,7 @@ public sealed class Network
         return net;
     }
 
+    // 读取并校验 12 字节头部（版本号、哈希值与描述长度）。
     private bool ReadHeader(ReadOnlySpan<byte> data, ref int offset, out uint hashValue)
     {
         hashValue = 0;
@@ -93,6 +107,7 @@ public sealed class Network
         return true;
     }
 
+    // 读取层栈表、特征变换器与各层栈参数，并校验全部哈希与长度。
     private bool ReadParameters(ReadOnlySpan<byte> data)
     {
         int offset = 0;
@@ -148,6 +163,7 @@ public sealed class Network
         return offset == data.Length;
     }
 
+    /// <summary>根据当前局面的子力配置返回应使用的层栈索引。</summary>
     public int LayerStack(Position pos)
     {
         Color us = pos.SideToMove;
@@ -158,6 +174,7 @@ public sealed class Network
         return LayerStackIndex[LayerStackBuckets[usRook, oppRook, usNC, oppNC]];
     }
 
+    /// <summary>对局面执行完整 NNUE 评估，返回缩放后的分值。</summary>
     public int Evaluate(Position pos, AccumulatorStack accumulatorStack, AccumulatorCaches cache)
     {
         Span<byte> transformed = stackalloc byte[FeatureTransformer.BufferSize];
@@ -167,6 +184,7 @@ public sealed class Network
         return NetworkStacks[bucket].Propagate(transformed, nnz);
     }
 
+    /// <summary>依次计算所有层栈的输出分值，用于调试追踪。</summary>
     public int[] TraceEvaluate(Position pos, AccumulatorStack accumulatorStack, AccumulatorCaches cache)
     {
         Span<byte> transformed = stackalloc byte[FeatureTransformer.BufferSize];
@@ -178,6 +196,7 @@ public sealed class Network
         return result;
     }
 
+    /// <summary>计算整个网络（特征变换器、层栈映射与各层栈）的内容哈希。</summary>
     public ulong GetContentHash()
     {
         if (!IsInitialized) return 0;
@@ -194,10 +213,14 @@ public sealed class Network
 /// </summary>
 public sealed class NetworkManager
 {
+    // 当前生效的网络实例，通过原子读写支持热替换。
     private Network? _current;
+    /// <summary>当前网络对应的权重文件路径或标识。</summary>
     public string? EvalFilePath { get; private set; }
+    /// <summary>线程安全地获取当前已加载的网络。</summary>
     public Network? Current => Volatile.Read(ref _current);
 
+    /// <summary>从文件加载网络并原子替换当前实例。</summary>
     public bool Load(string evalFilePath)
     {
         Network loaded = Network.LoadFromFile(evalFilePath);
@@ -206,6 +229,7 @@ public sealed class NetworkManager
         return true;
     }
 
+    /// <summary>尝试从字节流加载网络并热替换，解析失败时返回 false。</summary>
     public bool TryLoad(ReadOnlySpan<byte> zstdBytes, string tag = "reloaded")
     {
         try
@@ -221,6 +245,7 @@ public sealed class NetworkManager
         }
     }
 
+    /// <summary>获取当前网络，未加载时抛出异常。</summary>
     public Network Require()
     {
         Network? net = Volatile.Read(ref _current);

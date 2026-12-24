@@ -5,10 +5,14 @@ using System.Runtime.CompilerServices;
 
 namespace KFramework.Pikafish.Engine.Core;
 
+/// <summary>象棋攻击判定与预计算表（滑行射线、蹩腿塞象眼、九宫限制等）。</summary>
 public static class Attacks
 {
+    // 车/炮滑行的四个直线方向：北、南、东、西。
     private static readonly int[] OrthDirs = { (int)Direction.North, (int)Direction.South, (int)Direction.East, (int)Direction.West };
+    // 象/相斜行的四个方向，按两倍步长编码（东北、东南、西南、西北）。
     private static readonly int[] BishopDirs = { 2 * (int)Direction.NorthEast, 2 * (int)Direction.SouthEast, 2 * (int)Direction.SouthWest, 2 * (int)Direction.NorthWest };
+    // 马走“日”字的八个位移方向（两倍直线方向加一倍横向方向）。
     private static readonly int[] KnightDirs =
     {
         2 * (int)Direction.South + (int)Direction.West,
@@ -48,6 +52,7 @@ public static class Attacks
     }
 
     /// <summary>与 C++ lame_leaper_path&lt;pt&gt;(Direction, Square) 逐行等价。</summary>
+    // 计算从 s 沿方向 d 走马/相一步时被蹩腿或塞象眼的关键格（越界返回空）。
     private static Bitboard LameLeaperPath(Direction d, Square s, bool knightTo)
     {
         Square to = s.Add(d);
@@ -73,6 +78,7 @@ public static class Attacks
         return leg.IsOk() ? Bitboards.SquareBb(leg) : default;
     }
 
+    // 汇总某格上马或相朝各方向移动时的蹩腿/塞象眼关键格（相限制在本方半场）。
     private static Bitboard LameLeaperPath(PieceType pt, Square s)
     {
         Bitboard b = default;
@@ -83,6 +89,7 @@ public static class Attacks
         return b;
     }
 
+    // 结合占位图计算马/相在 s 格的攻击格，并排除被蹩腿或塞象眼的方向。
     private static Bitboard LameLeaperAttack(PieceType pt, Square s, Bitboard occupied)
     {
         bool knightTo = pt == PieceType.KnightTo;
@@ -99,6 +106,7 @@ public static class Attacks
         return b;
     }
 
+    // 计算颜色 c 的兵/卒位于 s 格时的攻击目标（过河后可左右横走）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard PawnAttacks(Square s, Color c)
     {
@@ -110,6 +118,7 @@ public static class Attacks
         return attack;
     }
 
+    // 反向计算颜色 c 的兵/卒从哪些格子可以攻击到 s 格。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard PawnAttacksTo(Square s, Color c)
     {
@@ -121,6 +130,7 @@ public static class Attacks
         return attack;
     }
 
+    // 按线性偏移 step 从 s 走一格，若未越界且距离合法则返回目标格位棋盘。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard SafeDestination(Square s, int step)
     {
@@ -131,6 +141,7 @@ public static class Attacks
     /// <summary>空棋盘伪合法攻击（PseudoAttacks 表，索引 KING+3 / ADVISOR+1 为无宫限制版本）。</summary>
     public static readonly Bitboard[,] PseudoAttacks = CreatePseudoAttacks();
 
+    // 预生成空棋盘上各棋子类型、各起点的伪合法攻击表。
     private static Bitboard[,] CreatePseudoAttacks()
     {
         int tableSize = (int)PieceType.PieceTypeNb + 3;
@@ -163,6 +174,7 @@ public static class Attacks
         return table;
     }
 
+    // 查表返回棋子 pt 在 s 格的无占位伪合法攻击（兵/卒需按颜色 c 区分方向）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard AttacksBb(PieceType pt, Square s, Color c = Color.ColorNb)
     {
@@ -173,6 +185,7 @@ public static class Attacks
         return PseudoAttacks[c == Color.White ? (int)PieceType.PawnTo - 1 : (int)PieceType.PawnTo, (byte)s];
     }
 
+    // 在占位 occupied 下计算棋子 pt 位于 s 格的真实攻击格（车炮滑行、马相受限腿）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard AttacksBb(PieceType pt, Square s, Bitboard occupied)
     {
@@ -184,6 +197,7 @@ public static class Attacks
         };
     }
 
+    // 获取不受九宫限制的将/士及其他棋子的攻击格。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard UnconstrainedAttacksBb(PieceType pt, Square s)
     {
@@ -192,11 +206,16 @@ public static class Attacks
              : PseudoAttacks[(int)pt, (byte)s];
     }
 
+    // 两格共线的整条直线/横线位棋盘表（用于同线判定）。
     public static readonly Bitboard[,] LineBB = CreateLineBB();
+    // 两格之间路径位棋盘表（含终点，用于阻挡与将军判断）。
     public static readonly Bitboard[,] BetweenBB = CreateBetweenBB();
+    // 反向炮隔山路径表：记录炮以某格为炮架时能攻击到的格子。
     public static readonly Bitboard[,] InverseRayPassBB = CreateInverseRayPassBB();
+    // 将/士移动后对马、相蹩腿与塞象眼影响的间接阻挡表。
     public static readonly Bitboard[,] LeaperPassBB = CreateLeaperPassBB();
 
+    // 构建 LineBB 共线直线位棋盘表。
     private static Bitboard[,] CreateLineBB()
     {
         var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
@@ -208,6 +227,7 @@ public static class Attacks
         return t;
     }
 
+    // 构建 BetweenBB 两格间路径位棋盘表（含终点）。
     private static Bitboard[,] CreateBetweenBB()
     {
         var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
@@ -224,6 +244,7 @@ public static class Attacks
         return t;
     }
 
+    // 构建 InverseRayPassBB 反向炮隔山路径表。
     private static Bitboard[,] CreateInverseRayPassBB()
     {
         var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
@@ -234,6 +255,7 @@ public static class Attacks
         return t;
     }
 
+    // 构建 LeaperPassBB 将/士对马、相蹩腿的间接阻挡表。
     private static Bitboard[,] CreateLeaperPassBB()
     {
         var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
@@ -250,18 +272,23 @@ public static class Attacks
         return t;
     }
 
+    // 查询 s1 与 s2 所在的整条直线/横线位棋盘（两格不同线时为空）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard LineBb(Square s1, Square s2) => LineBB[(byte)s1, (byte)s2];
 
+    // 查询 s1 到 s2 之间的路径位棋盘（含终点 s2）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard BetweenBb(Square s1, Square s2) => BetweenBB[(byte)s1, (byte)s2];
 
+    // 查询炮在 s1、s2 之间隔一子形成炮架时的反向穿透格。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard RayPassBb(Square s1, Square s2) => InverseRayPassBB[(byte)s2, (byte)s1];
 
+    // 查询 s1 到 s2 时受将/士阻挡影响的马、相通行格。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Bitboard LeaperPassBb(Square s1, Square s2) => LeaperPassBB[(byte)s1, (byte)s2];
 
+    // 判断 s3 是否与 s1、s2 处于同一直线或横线上（即共线）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool Aligned(Square s1, Square s2, Square s3) => LineBb(s1, s2) & s3;
 }

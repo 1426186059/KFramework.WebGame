@@ -3,14 +3,20 @@ using KFramework.Pikafish.Engine.Core;
 
 namespace KFramework.Pikafish.Engine.Board;
 
+/// <summary>着法生成类型。</summary>
 public enum GenType
 {
+    /// <summary>仅生成吃子着法。</summary>
     Captures,
+    /// <summary>仅生成非吃子的安静着法。</summary>
     Quiets,
+    /// <summary>生成应将着法。</summary>
     Evasions,
+    /// <summary>生成全部合法着法。</summary>
     All,
 }
 
+/// <summary>中国象棋着法生成器。</summary>
 public static class Movegen
 {
     /// <summary>生成指定类型的全部合法着法，返回数量。</summary>
@@ -28,6 +34,7 @@ public static class Movegen
         return GenerateTyped(pos, type, moveList, ref n);
     }
 
+    /// <summary>按指定类型生成着法并计算王的安全目标格。</summary>
     private static int GenerateTyped(Position pos, GenType type, Span<Move> moveList, ref int n)
     {
         Color us = pos.SideToMove;
@@ -67,6 +74,7 @@ public static class Movegen
         return n;
     }
 
+    /// <summary>剔除会导致己方被将军的目标格，得到安全目标位棋盘。</summary>
     private static Bitboard LegalTargets(Position pos, Bitboard occupied, Bitboard checkers,
                                          Bitboard target, GenType type)
     {
@@ -93,6 +101,7 @@ public static class Movegen
         return target;
     }
 
+    /// <summary>为指定兵种生成着法并过滤被牵制棋子的非法目标。</summary>
     private static void GenerateForPiece(Position pos, PieceType pt, GenType type,
                                          Span<Move> moveList, ref int n,
                                          Bitboard target, Color us, Bitboard constrained, Bitboard safeTarget)
@@ -127,6 +136,7 @@ public static class Movegen
         }
     }
 
+    /// <summary>生成当前局面的全部着法并返回数组。</summary>
     public static Move[] GenerateAll(Position pos)
     {
         Span<Move> buffer = stackalloc Move[Values.MaxMoves];

@@ -10,13 +10,19 @@ namespace KFramework.Pikafish.Engine.NNUE.Features;
 /// </summary>
 public static class FullThreats
 {
+    /// <summary>FullThreats 架构的哈希标识。</summary>
     public const uint HashValue = 0x2C41EAEAu;
+    /// <summary>威胁特征的总维度（45547）。</summary>
     public const uint Dimensions = 45547;
+    /// <summary>局面中活动威胁特征的最大数量。</summary>
     public const uint MaxActiveDimensions = 64;
 
+    // 合法的攻击者与被攻击者棋子组合表。
     private static readonly bool[,] ValidPairs = CreateValidPairs();
+    // 威胁关系（攻击者、起点、终点、被攻击者）到特征索引的映射表。
     private static readonly ushort[,,,] ThreatOffsets = CreateThreatOffsets();
 
+    // 从字符串表解析合法棋子配对关系。
     private static bool[,] CreateValidPairs()
     {
         // clang-format off
@@ -47,6 +53,7 @@ public static class FullThreats
         return v;
     }
 
+    // 枚举所有合法威胁并为每个组合分配紧凑特征偏移。
     private static ushort[,,,] CreateThreatOffsets()
     {
         var offsets = new ushort[(int)Piece.PieceNb, (int)Square.SquareNb, (int)Square.SquareNb, (int)Piece.PieceNb];
@@ -92,6 +99,7 @@ public static class FullThreats
         return offsets;
     }
 
+    /// <summary>按视角与镜像将威胁关系映射为特征索引。</summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public static uint MakeIndex(Color perspective, Piece attacker, Square from, Square to,
                                  Piece attacked, bool mirror)
@@ -107,6 +115,7 @@ public static class FullThreats
         return ThreatOffsets[(byte)attacker, (byte)from, (byte)to, (byte)attacked];
     }
 
+    /// <summary>枚举局面中当前生效的全部威胁特征并追加到索引列表。</summary>
     public static void AppendActiveIndices(Color perspective, Position pos, ref IndexList active)
     {
         Square ksq = pos.KingSquare(perspective);
@@ -131,6 +140,7 @@ public static class FullThreats
         }
     }
 
+    /// <summary>将脏威胁记录转为指定视角的删除/新增特征索引。</summary>
     public static void AppendChangedIndices(Color perspective, bool mirror, in DirtyThreats diff,
                                             ref IndexList removed, ref IndexList added)
     {
@@ -143,6 +153,7 @@ public static class FullThreats
         }
     }
 
+    /// <summary>将脏威胁记录同时转为黑白两视角的删除/新增特征索引。</summary>
     public static void AppendChangedIndicesBoth(bool whiteMirror, bool blackMirror, in DirtyThreats diff,
                                                 ref IndexList whiteRemoved, ref IndexList whiteAdded,
                                                 ref IndexList blackRemoved, ref IndexList blackAdded)

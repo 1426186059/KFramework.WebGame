@@ -8,6 +8,7 @@ namespace KFramework.Pikafish.Engine.Search;
 /// <summary>使用 NNUE 层栈评估，并按子力与 60 步规则做缩放。</summary>
 public static class Evaluator
 {
+    /// <summary>按子力与 60 步规则缩放 NNUE 评估并限制在合法范围。</summary>
     public static int ScaleEvaluation(int nnue, Position pos)
     {
         int v = nnue;
@@ -27,6 +28,7 @@ public static class Evaluator
         return ScaleEvaluation(nnue, pos);
     }
 
+    /// <summary>生成 NNUE 原始与缩放后评估的调试文本。</summary>
     public static string Trace(Position pos, Network network)
     {
         if (pos.Checkers().NonZero)

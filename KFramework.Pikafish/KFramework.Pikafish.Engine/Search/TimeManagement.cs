@@ -6,32 +6,47 @@ namespace KFramework.Pikafish.Engine.Search;
 /// <summary>根据时限、增量、步数、节点速度计算最优/最大思考时间。</summary>
 public sealed class TimeManagement
 {
+    // 未设置时间限制时的哨兵值
     public const long NoBound = long.MaxValue / 2;
 
+    // 搜索开始时间（TickCount64）
     private long _startTime;
+    // 本步最优思考时间
     private long _optimumTime = NoBound;
+    // 本步最大可用思考时间
     private long _maximumTime = NoBound;
+    // 是否按节点数换算时间（nodestime）
     private bool _useNodesTime;
+    // 按节点计时的剩余可用节点数
     private long _availableNodes = -1;
+    // 上次记录的 MovesToGo，用于循环加时
     private int _previousMovesToGo;
+    // 按节点计时时每个周期的预算节点数
     private long _cyclicBudget;
 
+    /// <summary>返回本步最优思考时间。</summary>
     public long Optimum() => _optimumTime;
+    /// <summary>返回本步最大思考时间。</summary>
     public long Maximum() => _maximumTime;
+    /// <summary>返回自搜索开始以来的实际耗时（毫秒）。</summary>
     public long ElapsedTime() => Environment.TickCount64 - _startTime;
+    /// <summary>返回已用时间：节点计时模式取节点数，否则取实际耗时。</summary>
     public long Elapsed(Func<long> nodes) => _useNodesTime ? nodes() : ElapsedTime();
 
+    /// <summary>重置按节点计时的周期状态。</summary>
     public void Clear()
     {
         _availableNodes = -1;
         _previousMovesToGo = 0;
     }
 
+    /// <summary>从可用节点时间预算中扣除已搜索节点。</summary>
     public void AdvanceNodesTime(long nodes)
     {
         _availableNodes = Math.Max(0, _availableNodes - nodes);
     }
 
+    /// <summary>根据时限、增量、步数与选项计算最优/最大思考时间。</summary>
     public void Init(SearchLimits limits, Color us, int ply, UciOptions options, ref double originalTimeAdjust)
     {
         long npmsec = options.Nodestime;

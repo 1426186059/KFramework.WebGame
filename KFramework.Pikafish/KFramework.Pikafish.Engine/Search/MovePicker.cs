@@ -7,31 +7,55 @@ namespace KFramework.Pikafish.Engine.Search;
 /// <summary>与 C++ MovePicker 完全一致的分阶段着法选择器（值类型，栈上分配）。</summary>
 public unsafe struct MovePicker
 {
+    /// <summary>着法选择阶段。</summary>
     private enum Stage : sbyte
     {
+        // 置换表着法阶段
         TT,
+        // 初始化首个阶段
         INIT_FIRST_STAGE,
+        // 好的吃子着法
         GOOD_CAPTURE,
+        // 好的安静着法
         GOOD_QUIET,
+        // 剩余（差）着法
         BAD_MOVES,
+        // 静态搜索阶段
         QSEARCH,
+        // 应将阶段
         EVASION,
+        // 概率剪枝阶段
         PROBCUT,
     }
 
+    // 当前搜索局面
     private readonly Position _pos;
+    // 历史启发容器
     private readonly History _history;
+    // 置换表给出的优先着法
     private readonly Move _ttMove;
+    // 当前搜索深度
     private readonly int _depth;
+    // 当前搜索层数（ply）
     private readonly int _ply;
+    // ProbCut 的 SEE 阈值
     private readonly int _threshold;
     // continuationHistory 指针索引：ch0=(ss-1)、ch1=(ss-2)、ch2=(ss-3)、ch3=(ss-4)、ch5=(ss-6)
     private readonly int _ch0, _ch1, _ch2, _ch3, _ch5;
+    // 当前选择阶段
     private Stage _stage;
+    // 初始化后的首个阶段
     private Stage _firstStage;
+    // 是否跳过安静着法
     private bool _skipQuiets;
+    // 当前读取位置
+    // 当前阶段着法结束位置
+    // 差吃子着法区的结束位置
+    // 差着法区的结束位置
     private int _cur, _endCur, _endBadCaptures, _endBadMoves;
+    // 候选着法编码缓存
     private fixed ushort _moveRaw[Values.MaxMoves];
+    // 候选着法排序分值缓存
     private fixed int _value[Values.MaxMoves];
 
     /// <summary>主搜索与静态搜索构造函数，对应 movepick.cpp 第一个构造函数。</summary>
@@ -150,6 +174,7 @@ public unsafe struct MovePicker
         }
     }
 
+    // 选出满足 SEE 阈值的吃子着法，否则归入差着法区
     private Move SelectGoodCapture()
     {
         for (; _cur < _endCur; ++_cur)
@@ -169,6 +194,7 @@ public unsafe struct MovePicker
         return Move.None;
     }
 
+    // 选出排序分值高于阈值的安静着法，否则归入差着法区
     private Move SelectGoodQuiet()
     {
         for (; _cur < _endCur; ++_cur)
@@ -189,6 +215,7 @@ public unsafe struct MovePicker
         return Move.None;
     }
 
+    // 按当前排序顺序返回下一个剩余着法
     private Move SelectAll()
     {
         for (; _cur < _endCur; ++_cur)
@@ -201,6 +228,7 @@ public unsafe struct MovePicker
         return Move.None;
     }
 
+    // 选出满足 ProbCut SEE 阈值的吃子着法
     private Move SelectProbCut()
     {
         for (; _cur < _endCur; ++_cur)
