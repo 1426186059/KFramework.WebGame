@@ -102,7 +102,10 @@ public unsafe sealed partial class Position
     /// <summary>初始化空棋盘并设置为标准初始局面。</summary>
     public Position()
     {
-        for (int i = 0; i < _stateInfos.Length; ++i) _stateInfos[i] = new StateInfo();
+        for (int i = 0; i < _stateInfos.Length; ++i)
+        {
+            _stateInfos[i] = new StateInfo();
+        }
         Set(StartFen);
     }
 
