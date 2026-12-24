@@ -73,38 +73,11 @@ function findGameHost(exports) {
     return undefined;
 }
 /**
- * 帧回调 JSBind_GameUpdate.Frame 定义在 KFramework.MonoGame 程序集里，
- * 而 config.mainAssemblyName 是游戏程序集，因此需要在多个程序集中查找。
- */
-async function resolveGameHost(getAssemblyExports, config) {
-    const candidates = [];
-    const mainName = config?.mainAssemblyName;
-    if (typeof mainName === 'string' && mainName.length > 0)
-        candidates.push(mainName);
-    if (!candidates.includes(FRAMEWORK_ASSEMBLY_NAME))
-        candidates.push(FRAMEWORK_ASSEMBLY_NAME);
-    if (!candidates.includes('KFramework.MonoGame.dll'))
-        candidates.push('KFramework.MonoGame.dll');
-    for (const assemblyName of candidates) {
-        try {
-            const host = findGameHost(await getAssemblyExports(assemblyName));
-            if (host) {
-                console.log('[csharp_js_export] 已定位帧回调:', assemblyName);
-                return host;
-            }
-        }
-        catch (error) {
-            console.warn('[csharp_js_export] 读取程序集导出失败:', assemblyName, error);
-        }
-    }
-    return undefined;
-}
-/**
  * 启动时接线 JS → C# 的 [JSExport] 导出：取框架程序集导出树、注入依赖模块、
  * 绑定网络事件回调与每帧回调。
  */
-export async function registerCSharpJsExports(getAssemblyExports, config) {
-    // KFramework.MonoGame 程序集承载所有 JSBind_* 绑定。这里统一取一次导出，再分发给各模块；
+export async function registerCSharpJsExports(getAssemblyExports) {
+    // KFramework.MonoGame 程序集承载所有 JSBind_* 绑定：只读取一次导出，再分发给各模块；
     // 网络层经 setHandlers 注册的 [JSExport] 回调把 WebSocket 事件推回 C#。
     // （文本输入覆盖层 input_html_ime 为纯 Pull：C# 主动 show/hide 并每帧 getValue，无需注册回调。）
     const mono = await getMonoGameExports(getAssemblyExports);
@@ -131,7 +104,7 @@ export async function registerCSharpJsExports(getAssemblyExports, config) {
     else {
         console.warn('[csharp_js_export] 网络层导出未找到: JSBind_Net_WebSocket');
     }
-    const host = await resolveGameHost(getAssemblyExports, config);
+    const host = findGameHost(mono);
     if (!host) {
         console.error('[csharp_js_export] 找不到 JSBind_GameUpdate 导出，画面不会刷新');
     }

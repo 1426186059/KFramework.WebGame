@@ -11,14 +11,14 @@ import { registerCSharpJsExports } from './csharp_js_export.js';
 
 
 async function AsyncMain(): Promise<void> {
-    const { setModuleImports, getAssemblyExports, getConfig, runMain } = await dotnet
+    const { setModuleImports, getAssemblyExports, runMain } = await dotnet
         .withApplicationArguments('start')
         .create();
 
     // 注册 C# [JSImport] 使用的全部 JS 模块。
     registerCSharpJsImports(setModuleImports);
     // 接线 JS → C# 的 [JSExport] 导出：框架导出树注入、网络事件、帧回调。
-    await registerCSharpJsExports(getAssemblyExports, getConfig());
+    await registerCSharpJsExports(getAssemblyExports);
 
     document.getElementById('boot')?.remove();
     await runMain();
