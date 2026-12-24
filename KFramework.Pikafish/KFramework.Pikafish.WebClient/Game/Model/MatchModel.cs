@@ -91,7 +91,7 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>加载进度（0~1），网络下载阶段按字节比例更新。</summary>
         public float LoadProgress { get; private set; }
         /// <summary>开始界面选中的引擎类型：WASM 引擎 / C# NNUE 引擎。</summary>
-        public EngineKind EngineKindChoice { get; private set; } = EngineKind.Wasm;
+        public EngineKind EngineKindChoice { get; private set; } = EngineKind.CppNnue;
         /// <summary>开始界面选中的构建策略（仅 WASM 引擎使用）：auto / threads-simd / single-simd / single-nosimd。</summary>
         public string BuildChoice { get; private set; } = "auto";
         /// <summary>引擎类型的中文展示名。</summary>
@@ -351,7 +351,7 @@ namespace KFramework.Pikafish.WebClient
         public void CycleEngineKind()
         {
             if (Loading) return;
-            EngineKindChoice = EngineKindChoice == EngineKind.Wasm ? EngineKind.CSharpNnue : EngineKind.Wasm;
+            EngineKindChoice = EngineKindChoice == EngineKind.CppNnue ? EngineKind.CSharpNnue : EngineKind.CppNnue;
             Announce("切换引擎：" + EngineKindLabel);
             _ = InitializeAsync();
         }
@@ -359,7 +359,7 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>循环切换 WASM 构建策略（auto → threads-simd → single-simd → single-nosimd），切换后立即重新初始化。</summary>
         public void CycleBuild()
         {
-            if (Loading || EngineKindChoice != EngineKind.Wasm) return;
+            if (Loading || EngineKindChoice != EngineKind.CppNnue) return;
             string[] choices = { "auto", "threads-simd", "single-simd", "single-nosimd" };
             int index = Array.IndexOf(choices, BuildChoice);
             BuildChoice = choices[(index + 1) % choices.Length];

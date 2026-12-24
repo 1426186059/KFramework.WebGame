@@ -61,7 +61,7 @@ namespace KFramework.Pikafish.WebClient
         public event Action<string>? Stderr;
         public event Action<PikafishError>? Error;
 
-        public EngineKind Kind => EngineKind.Wasm;
+        public EngineKind Kind => EngineKind.CppNnue;
         public string DisplayLabel => "C++ NNUE 引擎（" + Caps.BuildLabel(_build) + "）";
         public Capabilities Capabilities => _capabilities;
         public BuildName Build => _build;

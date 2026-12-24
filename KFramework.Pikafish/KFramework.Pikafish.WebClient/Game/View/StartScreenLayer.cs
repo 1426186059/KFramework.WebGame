@@ -202,7 +202,7 @@ namespace KFramework.Pikafish.WebClient
             _root.activeSelf = Visible;
             bool enabled = Visible && !_model.Loading;
             for (int i = 0; i < _buttons.Count; i++) _buttons[i].Interactable = enabled;
-            bool wasmKind = _model.EngineKindChoice == EngineKind.Wasm;
+            bool wasmKind = _model.EngineKindChoice == EngineKind.CppNnue;
             _btnBuild.Interactable = enabled && wasmKind;
             if (!Visible) return;
 
