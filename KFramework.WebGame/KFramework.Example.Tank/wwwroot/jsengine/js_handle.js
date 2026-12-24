@@ -52,3 +52,4 @@ export const audioBufferHandles = new HandleTable();
 export const audioInstanceHandles = new HandleTable();
 export const webSocketHandles = new HandleTable();
 export const canvas2dTextureHandles = new HandleTable();
+export const csharpWorkerHandles = new HandleTable();

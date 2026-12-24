@@ -1,0 +1,89 @@
+// 【依赖 C#】主线程侧的通用外部 Worker 桥接模块，对应 KFramework.MonoGame.JSBind_Worker 的
+// [JSImport("...", "csharp_worker_bridge")]；由 src/csharp_js_import.ts 在 registerCSharpJsImports 里注册。
+//
+// 本模块不实现 Worker 任务，只负责：创建/销毁/持有多个 Worker、按 id 管理各 Worker 的请求、
+// 把 Promise 结果（原样字符串）交给 C#，以及把主动事件转给 OnEvent（携带来源 Worker 句柄）。
+// Worker 入口由通用脚本 src/csharp_worker_host.ts 提供；协议约定见 JSBind_Worker.cs。
+import { resolveModuleUrl } from './cusotm_func.js';
+import { JSBind_Worker } from './csharp_js_export.js';
+import { csharpWorkerHandles } from './js_handle.js';
+function isAbsoluteUrl(specifier) {
+    return /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(specifier) || specifier.startsWith('/');
+}
+/** 创建一个模块 Worker 并返回其句柄 id；可同时创建多个，互不影响。 */
+export function createWorker(workerUrl) {
+    const url = isAbsoluteUrl(workerUrl) ? workerUrl : resolveModuleUrl(workerUrl);
+    const worker = new Worker(url, { type: 'module' });
+    const entry = { id: 0, worker, seq: 0, pending: new Map() };
+    entry.id = csharpWorkerHandles.create(entry);
+    worker.onmessage = (event) => onWorkerMessage(entry, event);
+    worker.onerror = (event) => onWorkerError(entry, event);
+    return entry.id;
+}
+/** 销毁指定句柄的 Worker：终止线程并拒绝该 Worker 所有未完成调用。 */
+export function destroyWorker(workerId) {
+    const entry = csharpWorkerHandles.get(workerId);
+    if (!entry)
+        return;
+    csharpWorkerHandles.delete(workerId);
+    entry.worker.terminate();
+    failAll(entry, new Error('Worker 已销毁'));
+}
+/** 指定句柄的 Worker 是否存活。 */
+export function isReady(workerId) {
+    return csharpWorkerHandles.has(workerId);
+}
+/** 解析 Worker 消息：Worker 侧统一发送 JSON 字符串，兼容已解析对象。 */
+function parseWorkerMessage(raw) {
+    return (typeof raw === 'string' ? JSON.parse(raw) : raw);
+}
+function onWorkerMessage(entry, event) {
+    const data = parseWorkerMessage(event.data);
+    const kind = data.type;
+    if (kind === 'event') {
+        const evt = data;
+        JSBind_Worker?.OnEvent(entry.id, evt.name, evt.payload);
+        return;
+    }
+    const reply = data;
+    const p = entry.pending.get(reply.id);
+    if (!p)
+        return;
+    entry.pending.delete(reply.id);
+    if (p.timeout !== undefined)
+        clearTimeout(p.timeout);
+    if (reply.ok)
+        p.resolve(reply.result ?? '');
+    else
+        p.reject(new Error(reply.error || 'Worker 调用失败'));
+}
+function onWorkerError(entry, event) {
+    failAll(entry, new Error('csharp_worker_bridge 出错：' + event.message));
+}
+function failAll(entry, err) {
+    for (const p of entry.pending.values()) {
+        if (p.timeout !== undefined)
+            clearTimeout(p.timeout);
+        p.reject(err);
+    }
+    entry.pending.clear();
+}
+/** C# -> 指定 Worker：eventId 为事件名，payload 约定为 JSON 字符串；resolve 时回传 result 字符串。 */
+export function callAsync(workerId, eventId, payload, timeoutMs = 60000) {
+    const entry = csharpWorkerHandles.get(workerId);
+    if (!entry)
+        return Promise.reject(new Error('Worker 不存在或已销毁，请先调用 Create(workerUrl)'));
+    const id = ++entry.seq;
+    return new Promise((resolve, reject) => {
+        const pending = { resolve, reject };
+        if (timeoutMs > 0) {
+            pending.timeout = setTimeout(() => {
+                if (entry.pending.delete(id))
+                    reject(new Error('Worker 调用超时: ' + eventId));
+            }, timeoutMs);
+        }
+        entry.pending.set(id, pending);
+        const request = { id, eventId, payload };
+        entry.worker.postMessage(JSON.stringify(request));
+    });
+}

@@ -41,11 +41,10 @@ workerGlobal.onmessage = (event) => {
     else
         pendingRequests.push(msg);
 };
-const { getAssemblyExports, getConfig } = await dotnet.create();
-const config = getConfig();
 // 加载 app 程序集（触发其模块初始化器注册 Worker 方法）→ 取框架 JSBind_WorkerHost。
 // 不在顶层静态导入 csharp_js_export：Worker 没有 window，而它依赖主线程模块。
-const mainAssemblyName = config.mainAssemblyName;
+const { getAssemblyExports, getConfig } = await dotnet.create();
+const mainAssemblyName = getConfig().mainAssemblyName;
 if (!mainAssemblyName)
     throw new Error('dotnet config 缺少 mainAssemblyName');
 await getAssemblyExports(mainAssemblyName);
