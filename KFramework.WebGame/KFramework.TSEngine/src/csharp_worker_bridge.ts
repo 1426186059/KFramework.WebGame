@@ -6,7 +6,7 @@
 // Worker 入口由通用脚本 src/csharp_worker_host.ts 提供；协议约定见 JSBind_Worker.cs。
 
 import { resolveModuleUrl } from './cusotm_func.js';
-import { getMonoGameBinding } from './csharp_js_export.js';
+import { JSBind_Worker } from './csharp_js_export.js';
 import { csharpWorkerHandles, CSharpWorkerHandle, CSharpWorkerPending } from './js_handle.js';
 
 interface WorkerReply {
@@ -26,18 +26,6 @@ interface WorkerRequest {
     id: number;
     eventId: string;
     payload: string;
-}
-
-interface WorkerBinding {
-    OnEvent: (workerId: number, name: string, payload: string) => void;
-}
-
-/** KFramework.MonoGame 导出树，用于回调主线程 C#。 */
-let _exports: unknown = null;
-
-/** 由 csharp_js_export.ts 注入 KFramework.MonoGame 的导出树，供 OnEvent 回调 C#。 */
-export function setExports(exports: unknown): void {
-    _exports = exports;
 }
 
 function isAbsoluteUrl(specifier: string): boolean {
@@ -80,8 +68,7 @@ function onWorkerMessage(entry: CSharpWorkerHandle, event: MessageEvent<unknown>
 
     if (kind === 'event') {
         const evt = data as WorkerEvent;
-        const binding = getMonoGameBinding(_exports, 'JSBind_Worker') as WorkerBinding | undefined;
-        if (binding) binding.OnEvent(entry.id, evt.name, evt.payload);
+        JSBind_Worker?.OnEvent(entry.id, evt.name, evt.payload);
         return;
     }
 

@@ -24,15 +24,8 @@
 
 import { sharedBytesOf } from './custom_data_byte_cache.js';
 import { webSocketHandles, WebSocketHandle } from './js_handle.js';
+import { JSBind_Net_WebSocket } from './csharp_js_export.js';
 
-export interface NetHandlers {
-    onOpen: (handle: number) => void;
-    onBinaryMessage: (handle: number, data: Uint8Array) => void;
-    onClose: (handle: number, code: number) => void;
-    onError: (handle: number, message: string) => void;
-}
-
-let handlers: NetHandlers | null = null;
 /** 文本帧编码复用同一个 TextEncoder（每帧 new 一个纯属浪费）。 */
 const utf8 = new TextEncoder();
 
@@ -86,7 +79,7 @@ class NetSocket implements WebSocketHandle {
             this.ws.send(payload);
             return true;
         } catch (e) {
-            handlers?.onError(this.handle, String(e));
+            JSBind_Net_WebSocket?.OnError(this.handle, String(e));
             return false;
         }
     }
@@ -98,7 +91,7 @@ class NetSocket implements WebSocketHandle {
 
     /** 连接建立。 */
     private onOpen(): void {
-        handlers?.onOpen(this.handle);
+        JSBind_Net_WebSocket?.OnOpen(this.handle);
     }
 
     /** 收到一帧（文本帧先编码成 UTF-8 字节，与二进制帧走同一条上报路径）。 */
@@ -107,7 +100,7 @@ class NetSocket implements WebSocketHandle {
 
         // 文本帧：编码成 UTF-8 字节（这一步必然产生新数组，省不掉）
         if (typeof raw === 'string') {
-            handlers?.onBinaryMessage(this.handle, utf8.encode(raw));
+            JSBind_Net_WebSocket?.OnBinaryMessage(this.handle, utf8.encode(raw));
             return;
         }
 
@@ -115,28 +108,23 @@ class NetSocket implements WebSocketHandle {
         // （运行时会断言 “Value is not an Array or Uint8Array”），裸 ArrayBuffer 传过去会直接抛错。
         // 这里的 new Uint8Array(raw) 是零拷贝视图，只多一个几十字节的视图头。
         if (raw instanceof ArrayBuffer) {
-            handlers?.onBinaryMessage(this.handle, new Uint8Array(raw));
+            JSBind_Net_WebSocket?.OnBinaryMessage(this.handle, new Uint8Array(raw));
             return;
         }
 
         // 走到这里说明 binaryType 被改过或收到了 Blob，明确报错好过静默丢包
-        handlers?.onError(this.handle, `[net] 不支持的消息类型：${Object.prototype.toString.call(raw)}`);
+        JSBind_Net_WebSocket?.OnError(this.handle, `[net] 不支持的消息类型：${Object.prototype.toString.call(raw)}`);
     }
 
     /** 连接关闭。 */
     private onClose(ev: CloseEvent): void {
-        handlers?.onClose(this.handle, ev.code);
+        JSBind_Net_WebSocket?.OnClose(this.handle, ev.code);
     }
 
     /** 连接出错（浏览器的 error 事件不带原因，给固定文案）。 */
     private onError(): void {
-        handlers?.onError(this.handle, 'websocket error');
+        JSBind_Net_WebSocket?.OnError(this.handle, 'websocket error');
     }
-}
-
-/** C# 侧注册事件回调（由 csharp_js_export.ts 在拿到程序集导出后调用一次）。 */
-export function setHandlers(h: NetHandlers): void {
-    handlers = h;
 }
 
 // ---------------- 模块入口：形状由 C# 侧 [JSImport] 的名字决定，勿改 ----------------
@@ -155,7 +143,7 @@ export function netCreate(url: string): number {
             close: () => { },
         };
         failed.handle = webSocketHandles.create(failed);
-        handlers?.onError(failed.handle, String(e));
+        JSBind_Net_WebSocket?.OnError(failed.handle, String(e));
         return failed.handle;
     }
 

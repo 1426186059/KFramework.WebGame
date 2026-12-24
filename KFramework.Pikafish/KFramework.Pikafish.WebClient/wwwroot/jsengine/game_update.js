@@ -4,11 +4,8 @@
 // 由 KFramework.MonoGame.JSBind_GameUpdate 经 [JSImport(module: "game_update")] 调用，C# 侧无需改动。
 //
 // 画布相关见 ./html_canvas.ts（对应 C# 侧 HTML_Canvas）；窗口 / 环境查询见 ./html_window.ts（对应 HTML_Window）。
-let frameCallback = null;
+import { JSBind_GameUpdate } from './csharp_js_export.js';
 let running = false;
-export function setFrameCallback(callback) {
-    frameCallback = callback;
-}
 // ---------- 呈现间隔（对应 MonoGame 的 swapInterval） ----------
 // 照 MonoGame：PresentationInterval → GL 的 swapInterval（Graphics/GraphicsExtensions.cs 的 GetSwapInterval：
 // Immediate=0 / One=1 / Two=2 / Default=-1）。浏览器没有 swapInterval 可调，但 requestAnimationFrame
@@ -32,7 +29,7 @@ function renderLoopTick(timestamp) {
     // 跳过的帧仍然继续排队 rAF：只是这一帧不进游戏循环（逻辑时间按 timestamp 差值照常推进）
     frameCounter++;
     if (frameCounter % frameInterval === 0)
-        frameCallback?.(timestamp);
+        JSBind_GameUpdate?.Frame(timestamp);
     requestAnimationFrame(renderLoopTick);
 }
 export function startRenderLoop() {

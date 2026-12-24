@@ -5,14 +5,9 @@
 //
 // 画布相关见 ./html_canvas.ts（对应 C# 侧 HTML_Canvas）；窗口 / 环境查询见 ./html_window.ts（对应 HTML_Window）。
 
-type FrameCallback = (timestamp: number) => void;
+import { JSBind_GameUpdate } from './csharp_js_export.js';
 
-let frameCallback: FrameCallback | null = null;
 let running = false;
-
-export function setFrameCallback(callback: FrameCallback | null): void {
-    frameCallback = callback;
-}
 
 // ---------- 呈现间隔（对应 MonoGame 的 swapInterval） ----------
 
@@ -40,7 +35,7 @@ function renderLoopTick(timestamp: number): void {
 
     // 跳过的帧仍然继续排队 rAF：只是这一帧不进游戏循环（逻辑时间按 timestamp 差值照常推进）
     frameCounter++;
-    if (frameCounter % frameInterval === 0) frameCallback?.(timestamp);
+    if (frameCounter % frameInterval === 0) JSBind_GameUpdate?.Frame(timestamp);
 
     requestAnimationFrame(renderLoopTick);
 }

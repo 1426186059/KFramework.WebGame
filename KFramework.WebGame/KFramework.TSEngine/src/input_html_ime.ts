@@ -3,32 +3,10 @@
 // 作用：在 canvas 之上叠加一个透明的 DOM <input>/<textarea>，承接键盘 / IME 捕获。
 // 文字一律由引擎在 canvas 自绘（见 TextBoxRenderer / TextCaret），DOM 元素只作输入代理。
 //
-import { getMonoGameBinding } from './csharp_js_export.js';
+import { JSBind_Input_IME } from './csharp_js_export.js';
 import { getInputCanvas } from './input_common.js';
 
-// 引擎在 csharp_js_export.ts 解析出程序集导出树后，通过 init() 把该对象注入本模块。
-// 覆盖层需要在 JS 侧把原生编辑结果 / 控制键回调给 C# 的 [JSExport]（合并于 JSBind_Input_IME）。
-// 注意：host 并非全局变量，必须显式注入，否则 host.exports... 会抛 ReferenceError，导致 input 事件回传失效。
-let exportRoot: any = null;
-export function init(root: any): void { exportRoot = root; }
-
-// 在导出树里查找 JSBind_Input_IME（[JSExport] 类型，含 OnDomValue / OnKeyDown）。
-// 优先走合并后的直接路径，失败再递归兜底，避免不同 .NET 版本导出结构差异导致找不到。
-function findIme(node: any): any {
-    if (!node || typeof node !== 'object') return null;
-    if (typeof node.OnDomValue === 'function' && typeof node.OnKeyDown === 'function') return node;
-    for (const v of Object.values(node)) {
-        const r = findIme(v);
-        if (r) return r;
-    }
-    return null;
-}
-function ime(): any {
-    if (!exportRoot) return null;
-    const direct = getMonoGameBinding(exportRoot, 'JSBind_Input_IME') as any;
-    if (direct && typeof direct.OnDomValue === 'function' && typeof direct.OnKeyDown === 'function') return direct;
-    return findIme(exportRoot);
-}
+// C# 的 [JSExport] 回调（JSBind_Input_IME）经 csharp_js_export.ts 导出的绑定变量直接调用。
 
 type InputEl = HTMLInputElement | HTMLTextAreaElement;
 
@@ -140,14 +118,14 @@ function attach(el: InputEl): void {
         const controlKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter', 'Escape', 'Tab'];
         if (ctrl && (k === 'a' || k === 'A')) 
         {
-            ime()?.OnKeyDown(k, ctrl, shift, alt);
+            JSBind_Input_IME?.OnKeyDown(k, ctrl, shift, alt);
             ke.preventDefault();
             ke.stopPropagation();
             return;
         }
         if (controlKeys.indexOf(k) !== -1) 
         {
-            ime()?.OnKeyDown(k, ctrl, shift, alt);
+            JSBind_Input_IME?.OnKeyDown(k, ctrl, shift, alt);
             ke.preventDefault();
             ke.stopPropagation();
             return;
@@ -161,13 +139,13 @@ function attach(el: InputEl): void {
         if (!el2) return;
         const ke = e as InputEvent;
         // 带上 DOM 真实光标位置，让引擎按此镜像 text / 光标，保证光标停在末尾而非开头。
-        ime()?.OnDomValue(el2.value, el2.selectionStart, el2.selectionEnd, ke.isComposing === true);
+        JSBind_Input_IME?.OnDomValue(el2.value, el2.selectionStart ?? 0, el2.selectionEnd ?? 0, ke.isComposing === true);
     });
 
     // 跟踪 IME 组字状态（比单纯依赖 keydown.isComposing 更稳，覆盖部分浏览器边缘）。
     el.addEventListener('compositionupdate', () => {
         const el2 = activeEl();
-        if (el2) ime()?.OnDomValue(el2.value, el2.selectionStart, el2.selectionEnd, true);
+        if (el2) JSBind_Input_IME?.OnDomValue(el2.value, el2.selectionStart ?? 0, el2.selectionEnd ?? 0, true);
     });
     el.addEventListener('compositionstart', () => { composing = true; });
     el.addEventListener('compositionend', () => {
@@ -176,7 +154,7 @@ function attach(el: InputEl): void {
         // 否则在启用输入法（即使处于英文模式，每次按键也走 composition）时，引擎侧组字状态会卡死，
         // 导致退格 / 回车永远被当作组字中而失效。
         const el2 = activeEl();
-        if (el2) ime()?.OnDomValue(el2.value, el2.selectionStart, el2.selectionEnd, false);
+        if (el2) JSBind_Input_IME?.OnDomValue(el2.value, el2.selectionStart ?? 0, el2.selectionEnd ?? 0, false);
     });
     el.addEventListener('blur', () => {
         if (last && el.style.display !== 'none') {

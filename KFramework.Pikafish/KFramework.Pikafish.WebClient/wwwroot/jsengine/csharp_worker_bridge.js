@@ -5,14 +5,8 @@
 // 把 Promise 结果（原样字符串）交给 C#，以及把主动事件转给 OnEvent（携带来源 Worker 句柄）。
 // Worker 入口由通用脚本 src/csharp_worker_host.ts 提供；协议约定见 JSBind_Worker.cs。
 import { resolveModuleUrl } from './cusotm_func.js';
-import { getMonoGameBinding } from './csharp_js_export.js';
+import { JSBind_Worker } from './csharp_js_export.js';
 import { csharpWorkerHandles } from './js_handle.js';
-/** KFramework.MonoGame 导出树，用于回调主线程 C#。 */
-let _exports = null;
-/** 由 csharp_js_export.ts 注入 KFramework.MonoGame 的导出树，供 OnEvent 回调 C#。 */
-export function setExports(exports) {
-    _exports = exports;
-}
 function isAbsoluteUrl(specifier) {
     return /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(specifier) || specifier.startsWith('/');
 }
@@ -48,9 +42,7 @@ function onWorkerMessage(entry, event) {
     const kind = data.type;
     if (kind === 'event') {
         const evt = data;
-        const binding = getMonoGameBinding(_exports, 'JSBind_Worker');
-        if (binding)
-            binding.OnEvent(entry.id, evt.name, evt.payload);
+        JSBind_Worker?.OnEvent(entry.id, evt.name, evt.payload);
         return;
     }
     const reply = data;
