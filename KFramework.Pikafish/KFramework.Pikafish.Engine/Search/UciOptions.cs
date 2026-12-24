@@ -7,9 +7,12 @@ namespace KFramework.Pikafish.Engine.Search;
 /// <summary>UCI 选项集合，大小写不敏感，支持变更回调（热替换权重、调整 TT 大小）。</summary>
 public sealed class UciOptions
 {
+    /// <summary>Hash 选项允许的最大值（MB）。</summary>
     public const int MaxHashMb = 33554432;
+    /// <summary>EvalFile 选项的默认权重文件名。</summary>
     public const string EvalFileDefaultName = "pikafish.nnue";
 
+    /// <summary>单个 UCI 选项的元数据与当前值。</summary>
     private sealed class Option
     {
         public string Type = "";
@@ -20,25 +23,42 @@ public sealed class UciOptions
         public int Order;
     }
 
+    /// <summary>选项表：名称大小写不敏感，值统一以字符串保存。</summary>
     private readonly Dictionary<string, Option> _options = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>选项加入顺序（用于 PrintUci 输出顺序）。</summary>
     private int _order;
 
+    /// <summary>置换表大小（MB）。</summary>
     public int Hash => GetInt("Hash");
+    /// <summary>搜索线程数。</summary>
     public int Threads => GetInt("Threads");
+    /// <summary>多主变路数。</summary>
     public int MultiPV => GetInt("MultiPV");
+    /// <summary>走子计时预留开销（毫秒）。</summary>
     public int MoveOverhead => GetInt("Move Overhead");
+    /// <summary>按节点数换算时间的基准值。</summary>
     public int Nodestime => GetInt("nodestime");
+    /// <summary>是否开启后台思考（ponder）。</summary>
     public bool Ponder => GetBool("Ponder");
+    /// <summary>info 行是否输出 WDL 胜率统计。</summary>
     public bool UciShowWdl => GetBool("UCI_ShowWDL");
+    /// <summary>NNUE 权重文件路径。</summary>
     public string EvalFile => GetString("EvalFile");
+    /// <summary>调试日志文件路径。</summary>
     public string DebugLogFile => GetString("Debug Log File");
 
+    /// <summary>收到 "Clear Hash" 按钮时触发（清空置换表）。</summary>
     public Action? OnClearHash;
+    /// <summary>EvalFile 变更时触发（热重载权重）。</summary>
     public Action<string>? OnEvalFileChanged;
+    /// <summary>Hash 变更时触发（重新分配置换表）。</summary>
     public Action<int>? OnHashChanged;
+    /// <summary>Threads 变更时触发（增删搜索线程）。</summary>
     public Action<int>? OnThreadsChanged;
+    /// <summary>向界面输出一行 info/文本消息的回调。</summary>
     public Action<string>? OnInfo;
 
+    /// <summary>注册全部内置 UCI 选项及其默认值/回调。</summary>
     public UciOptions()
     {
         AddString("Debug Log File", "");
@@ -53,15 +73,18 @@ public sealed class UciOptions
         AddString("EvalFile", EvalFileDefaultName, v => OnEvalFileChanged?.Invoke(v));
     }
 
+    /// <summary>把选项加入表里并记录顺序。</summary>
     private void Add(string name, Option option)
     {
         option.Order = _order++;
         _options[name] = option;
     }
 
+    /// <summary>注册字符串类型选项（未设置时允许为空，默认可填 &lt;empty&gt;）。</summary>
     public void AddString(string name, string value, Action<string>? onChange = null) =>
         Add(name, new Option { Type = "string", Default = value, Current = value, OnChange = onChange });
 
+    /// <summary>注册布尔开关选项（值为 "true" / "false"）。</summary>
     public void AddCheck(string name, bool value, Action<string>? onChange = null) =>
         Add(name, new Option
         {
@@ -71,6 +94,7 @@ public sealed class UciOptions
             OnChange = onChange,
         });
 
+    /// <summary>注册整数范围选项，仅接受 [min, max] 内的值，回调收到解析后的整数。</summary>
     public void AddSpin(string name, int value, int min, int max, Action<int>? onChange = null) =>
         Add(name, new Option
         {
@@ -82,11 +106,14 @@ public sealed class UciOptions
             OnChange = _ => onChange?.Invoke(GetInt(name)),
         });
 
+    /// <summary>注册按钮选项（无值，触发一次回调）。</summary>
     public void AddButton(string name, Action<string>? onChange) =>
         Add(name, new Option { Type = "button", OnChange = onChange });
 
+    /// <summary>是否存在指定名称的选项。</summary>
     public bool Contains(string name) => _options.ContainsKey(name);
 
+    /// <summary>按整数读取选项值；check 类型返回 1/0，不存在或非法返回 0。</summary>
     public int GetInt(string name)
     {
         if (!_options.TryGetValue(name, out Option? o)) return 0;
@@ -94,11 +121,14 @@ public sealed class UciOptions
             ? v : o.Type == "check" && o.Current == "true" ? 1 : 0;
     }
 
+    /// <summary>按布尔读取选项值（GetInt 非 0 即为 true）。</summary>
     public bool GetBool(string name) => GetInt(name) != 0;
 
+    /// <summary>按字符串读取选项当前值；不存在返回空串。</summary>
     public string GetString(string name) =>
         _options.TryGetValue(name, out Option? o) ? o.Current : "";
 
+    /// <summary>设置选项值并触发变更回调；名称不存在、值类型/范围非法时返回 false。</summary>
     public bool SetOption(string name, string value)
     {
         if (!_options.TryGetValue(name, out Option? o)) return false;
@@ -127,6 +157,7 @@ public sealed class UciOptions
         return SetOption(name, value);
     }
 
+    /// <summary>按注册顺序拼出 UCI "option ..." 声明文本（供 uci 命令输出）。</summary>
     public string PrintUci()
     {
         var sb = new System.Text.StringBuilder();

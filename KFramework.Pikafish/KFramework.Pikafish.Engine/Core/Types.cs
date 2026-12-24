@@ -445,6 +445,8 @@ public readonly struct DirtyThreat
     public uint Raw => _data;
 }
 
+//[InlineArray(96)] 的核心用处是：
+//在栈上（或嵌入其他类型内部）获得一块固定大小、连续布局的内存，从而完全避免堆分配和 GC 压力。
 [InlineArray(96)]
 public struct DirtyThreatArray
 {
