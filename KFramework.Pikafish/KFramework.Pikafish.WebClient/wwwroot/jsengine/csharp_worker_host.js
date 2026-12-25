@@ -18,16 +18,16 @@ self.onmessage = (event) => {
     OnJSWorkEvent(typeof msg.workerId === 'number' ? msg.workerId : 0, msg.eventId, msg.payload);
 };
 async function OnJSWorkEvent(workerId, eventId, payload) {
-    if (JSBind_WorkerHost == null) {
-        JSBind_WorkerHost = await InitWorkerHost();
+    if (!JSBind_WorkerHost) {
+        await InitWorkerHost();
     }
     if (!JSBind_WorkerHost)
         throw new Error('未找到框架 Worker 入口（JSBind_WorkerHost）');
     JSBind_WorkerHost.OnJSWorkEvent(workerId, eventId, payload);
 }
 async function InitWorkerHost() {
-    // 注册 Worker 内 C# [JSImport] 用到的 postEvent 模块 → 加载 app 程序集（触发模块初始化器注册 Worker 方法）→ 取框架 JSBind_WorkerHost。
-    // 不在顶层静态导入 csharp_js_export：Worker 没有 window，而它依赖主线程模块。
+    //JS Worker 必须拥有独立的.Net运行时环境。刚好和主线程的C#隔离开来，
+    //Worker的.Net运行时环境复用主线程已有的_framework/dotnet.js和本地程序集。
     const { setModuleImports, getAssemblyExports, getConfig } = await dotnet.create();
     setModuleImports('csharp_worker_host_postEvent', { postEvent });
     const mainAssemblyName = getConfig().mainAssemblyName;
@@ -35,5 +35,5 @@ async function InitWorkerHost() {
         throw new Error('dotnet config 缺少 mainAssemblyName');
     await getAssemblyExports(mainAssemblyName);
     const monoExports = (await getAssemblyExports('KFramework.MonoGame'));
-    return monoExports?.KFramework?.MonoGame?.JSBind_WorkerHost ?? null;
+    JSBind_WorkerHost = await monoExports?.KFramework?.MonoGame?.JSBind_WorkerHost ?? null;
 }
