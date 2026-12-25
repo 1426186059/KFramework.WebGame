@@ -1,21 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace KFramework.Pikafish.WebClient
+namespace KFramework.MonoGameExtend
 {
-    /// <summary>事件回调：事件经 <c>in</c> 传入，结构体事件零复制、零装箱。</summary>
     public delegate void EventHandler<T>(in T evt) where T : struct;
 
-    /// <summary>
-    /// 通用高性能事件管理器（单线程主循环使用）。
-    /// <para>
-    /// 设计要点：
-    /// 1. 按事件类型静态泛型分道（<see cref="EventChannel{T}"/>），发布路径没有字典查找、反射或装箱；
-    /// 2. 订阅/退订采用写时复制数组，发布时只遍历当前快照并传 <c>in</c>，无任何堆分配，
-    ///    且允许回调内继续订阅/退订而不影响本次分发；
-    /// 3. 事件推荐使用只读结构体（<c>readonly struct</c>）。
-    /// </para>
-    /// </summary>
     public static class EventManager
     {
         /// <summary>订阅事件；同一回调重复订阅会被忽略。</summary>
