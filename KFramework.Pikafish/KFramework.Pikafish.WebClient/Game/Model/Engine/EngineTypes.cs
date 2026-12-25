@@ -179,6 +179,10 @@ namespace KFramework.Pikafish.WebClient
         public System.Threading.CancellationToken CancellationToken { get; set; }
     }
 
+    //在棋类引擎分析中，“厘兵分”通常指以 “厘兵” 为单位的局面评分。
+    //定义：100 厘兵 = 1 个兵的价值。它是引擎用来量化局面优劣的精细单位。
+    //视角：评分通常是 “走子方视角”。正数表示轮到走棋的一方占优，负数表示劣势。
+    //用途：用于计算机辅助复盘，能比“均势/优势”更精确地排序局面或区分着法质量。
     /// <summary>引擎评分类型；数值与 engine.worker.js 中的 score.type 映射一致。</summary>
     public enum ScoreType
     {

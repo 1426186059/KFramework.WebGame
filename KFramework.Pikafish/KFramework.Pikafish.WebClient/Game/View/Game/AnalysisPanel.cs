@@ -17,12 +17,8 @@ namespace KFramework.Pikafish.WebClient
         private static readonly Vector2 Half = new Vector2(0.5f, 0.5f);
 
         private MatchModel _model;
-        private GameUiPanel _ui;
-        private Texture2D _white;
-        private IFont _small;
-        private IFont _tiny;
-        private IFont _heading;
-        private IFont _eval;
+        private UIManager _ui;
+
 
         private KImage _bg = null!;
         private KLabel _title = null!;
@@ -43,7 +39,7 @@ namespace KFramework.Pikafish.WebClient
             public string PvText = string.Empty;
         }
 
-        public AnalysisPanel(MatchModel model, GameUiPanel ui)
+        public AnalysisPanel(MatchModel model, UIManager ui)
         {
             _model = model;
             _ui = ui;
@@ -58,23 +54,18 @@ namespace KFramework.Pikafish.WebClient
             MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
             AnchorOffset = AnchorRectOffset.Zero;
             AnchorPosition = Vector2.Zero;
-            _white = UiTheme.WhiteTexture();
-            _small = UiTheme.Font(11.5f, UiTheme.BodyFont);
-            _tiny = UiTheme.Font(10.5f, UiTheme.BodyFont);
-            _heading = UiTheme.Font(15f, UiTheme.DisplayFont, bold: true);
-            _eval = UiTheme.Font(27f, UiTheme.DisplayFont);
 
-            _bg = NewImage(_white);
-            _title = NewLabel("分析", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _score = NewLabel("--", UiTheme.Text, _eval, TextAnchor.UpperLeft);
-            _meta = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            _empty = NewLabel("开启分析后显示引擎主变。", UiTheme.Muted, _small, TextAnchor.UpperLeft);
+            _bg = NewImage(GameAssets.White);
+            _title = NewLabel("分析", UiTheme.Text, GameFonts.Heading, TextAnchor.UpperLeft);
+            _score = NewLabel("--", UiTheme.Text, GameFonts.Eval, TextAnchor.UpperLeft);
+            _meta = NewLabel(string.Empty, UiTheme.Muted, GameFonts.Tiny, TextAnchor.UpperLeft);
+            _empty = NewLabel("开启分析后显示引擎主变。", UiTheme.Muted, GameFonts.Small, TextAnchor.UpperLeft);
             for (int i = 0; i < RowCount; i++)
             {
-                _rowLines[i] = NewImage(_white);
-                _rowRank[i] = NewLabel(string.Empty, UiTheme.Gold, _tiny, TextAnchor.UpperLeft);
-                _rowScore[i] = NewLabel(string.Empty, UiTheme.Red, _tiny, TextAnchor.UpperLeft);
-                _rowPv[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
+                _rowLines[i] = NewImage(GameAssets.White);
+                _rowRank[i] = NewLabel(string.Empty, UiTheme.Gold, GameFonts.Tiny, TextAnchor.UpperLeft);
+                _rowScore[i] = NewLabel(string.Empty, UiTheme.Red, GameFonts.Tiny, TextAnchor.UpperLeft);
+                _rowPv[i] = NewLabel(string.Empty, UiTheme.Muted, GameFonts.Tiny, TextAnchor.UpperLeft);
             }
 
             EventManager.Subscribe<AnalysisUpdatedEvent>(OnAnalysisUpdated);
@@ -116,7 +107,7 @@ namespace KFramework.Pikafish.WebClient
         public void Tick(Rectangle rect)
         {
             UiTheme.PlacePanel(_bg, rect.X, rect.Y, rect.Width, rect.Height, 18);
-            PutLabel(_title, "分析", rect.X + 16, rect.Y + 15, rect.Width - 80, _heading.LineSpacing, UiTheme.Text);
+            PutLabel(_title, "分析", rect.X + 16, rect.Y + 15, rect.Width - 80, GameFonts.Heading.LineSpacing, UiTheme.Text);
             _ui.PlaceAnalysis(new Rectangle(rect.Right - 16 - 44, rect.Y + 14, 44, 24));
 
             int x = rect.X + 16;
@@ -125,17 +116,17 @@ namespace KFramework.Pikafish.WebClient
 
             AnalysisInfo? primary = _slots.Count > 0 ? _slots[0].Info : null;
             PutLabel(_score, primary != null ? MatchModel.FormatScore(primary) : "--",
-                x, y, 120, _eval.LineSpacing, UiTheme.Text);
+                x, y, 120, GameFonts.Eval.LineSpacing, UiTheme.Text);
             string meta = primary == null
                 ? (_model.EngineReady ? "等待分析" : "引擎加载中")
                 : (primary.Depth.HasValue ? "深度 " + primary.Depth : "分析中")
                   + (primary.Nps.HasValue ? " · " + MatchModel.FormatNps(primary.Nps.Value) : "");
-            PutLabel(_meta, meta, x + 98, y + 15, MathF.Max(40f, w - 98f), _tiny.LineSpacing, UiTheme.Muted);
+            PutLabel(_meta, meta, x + 98, y + 15, MathF.Max(40f, w - 98f), GameFonts.Tiny.LineSpacing, UiTheme.Muted);
             y += 42;
 
             if (primary == null)
             {
-                PutLabel(_empty, "开启分析后显示引擎主变。", x, y, w, _small.LineSpacing, UiTheme.Muted);
+                PutLabel(_empty, "开启分析后显示引擎主变。", x, y, w, GameFonts.Small.LineSpacing, UiTheme.Muted);
                 _empty.activeSelf = true;
                 for (int i = 0; i < RowCount; i++) SetRow(i, false);
                 return;
@@ -146,11 +137,11 @@ namespace KFramework.Pikafish.WebClient
             {
                 if (row >= RowCount || y > rect.Bottom - 20) break;
                 AnalysisSlot slot = _slots[i];
-                PutRect(_rowLines[row], _white, x, y - 3, w, 1, UiTheme.Line);
-                PutLabel(_rowRank[row], slot.Multipv.ToString(), x, y, 16, _tiny.LineSpacing, UiTheme.Gold);
-                PutLabel(_rowScore[row], MatchModel.FormatScore(slot.Info), x + 16, y, 56, _tiny.LineSpacing, UiTheme.Red);
-                string pvText = Ellipsize(_tiny, string.IsNullOrEmpty(slot.PvText) ? "计算中…" : slot.PvText, w - 72);
-                PutLabel(_rowPv[row], pvText, x + 72, y, MathF.Max(1f, w - 72), _tiny.LineSpacing, UiTheme.Muted);
+                PutRect(_rowLines[row], GameAssets.White, x, y - 3, w, 1, UiTheme.Line);
+                PutLabel(_rowRank[row], slot.Multipv.ToString(), x, y, 16, GameFonts.Tiny.LineSpacing, UiTheme.Gold);
+                PutLabel(_rowScore[row], MatchModel.FormatScore(slot.Info), x + 16, y, 56, GameFonts.Tiny.LineSpacing, UiTheme.Red);
+                string pvText = Ellipsize(GameFonts.Tiny, string.IsNullOrEmpty(slot.PvText) ? "计算中…" : slot.PvText, w - 72);
+                PutLabel(_rowPv[row], pvText, x + 72, y, MathF.Max(1f, w - 72), GameFonts.Tiny.LineSpacing, UiTheme.Muted);
                 SetRow(row, true);
                 y += 20;
                 row++;

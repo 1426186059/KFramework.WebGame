@@ -7,7 +7,7 @@ namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 象棋主场景：负责对局/引擎生命周期、开局与终局弹层调度、棋盘点击与键盘输入。
-    /// 全部界面与特效由 GameUiPanel（KCanvas 下的 KImage / KLabel / KButton / KProgressBar 组件）
+    /// 全部界面与特效由 UIManager（KCanvas 下的 KImage / KLabel / KButton / KProgressBar 组件）
     /// 与 GamePagePanel（页面主体组件）经 KCanvas 自动合批绘制，本场景不直接触碰 SpriteBatch。
     /// </summary>
     public sealed class MainScene : KSceneBase
@@ -18,8 +18,7 @@ namespace KFramework.Pikafish.WebClient
 
         private readonly MatchModel _model = new MatchModel();
 
-        private GameAssets _assets = null!;
-        private GameUiPanel _ui = null!;
+        private UIManager _ui = null!;
         private GamePagePanel _page = null!;
 
         private bool _wasLoading = true;
@@ -34,20 +33,15 @@ namespace KFramework.Pikafish.WebClient
         {
             // 框架音频默认主音量只有 0.35（audio.js MASTER_VOLUME），这里拉到 100%。
             AudioMaster.Volume = 1f;
-            _assets = await GameAssets.LoadAsync();
+            await GameAssets.LoadAsync();
 
-            IFont body = UiTheme.Font(12f, UiTheme.BodyFont);
-            IFont small = UiTheme.Font(11.5f, UiTheme.BodyFont);
-            IFont tiny = UiTheme.Font(10.5f, UiTheme.BodyFont);
-            IFont heading = UiTheme.Font(15f, UiTheme.DisplayFont, bold: true);
-
-            _ui = new GameUiPanel(_model, body, small, tiny, heading);
+            _ui = new UIManager(_model);
             _ui.NewGameRequested = NewGameWithIntro;
             _ui.StartGameRequested = StartGameFromMenu;
             _ui.SettingsRequested = OpenStartScreen;
             _ui.DismissResultRequested = DismissResult;
 
-            _page = new GamePagePanel(_ui, _model, _assets) { Parent = _ui.PageRoot };
+            _page = new GamePagePanel(_ui, _model) { Parent = _ui.PageRoot };
 
             EventManager.Subscribe<SoundEvent>(OnSound);
             EventManager.Subscribe<GameEndedEvent>(OnGameEnded);
@@ -77,7 +71,7 @@ namespace KFramework.Pikafish.WebClient
 
         private void OnSound(in SoundEvent evt)
         {
-            _assets.Sound(evt.Key)?.Play();
+            GameAssets.Sound(evt.Key)?.Play();
         }
 
         private void OnGameEnded(in GameEndedEvent evt)
@@ -132,7 +126,7 @@ namespace KFramework.Pikafish.WebClient
             if (_ui.ResultVisible) _ui.HideResult();
             if (_ui.IntroVisible) { _ui.HideIntro(); _page.CancelIntro(); }
             _ui.HideStartScreen();
-            _model.StartNewGame(GameUiPanel.IntroEngineDelayMs);
+            _model.StartNewGame(IntroPanel.EngineDelayMs);
             StartIntroFx();
         }
 
@@ -155,7 +149,7 @@ namespace KFramework.Pikafish.WebClient
             _resultStatus = null;
             _resultDismissed = false;
             _ui.HideStartScreen();
-            _model.StartNewGame(GameUiPanel.IntroEngineDelayMs);
+            _model.StartNewGame(IntroPanel.EngineDelayMs);
             if (_ui.ResultVisible) _ui.HideResult();
             StartIntroFx();
         }

@@ -27,12 +27,6 @@ namespace KFramework.Pikafish.WebClient
         private static readonly Vector2 Half = new Vector2(0.5f, 0.5f);
 
         private KCanvas _canvas = null!;
-        private Texture2D _white;
-        private Texture2D _glow;
-        private Texture2D _ringTex;
-        private Texture2D _rayTex;
-        private Texture2D _fadeTex;
-        private IFont _body;
         private Action _onRestart;
         private Action _onStartScreen;
 
@@ -61,16 +55,8 @@ namespace KFramework.Pikafish.WebClient
 
         public bool Visible => _active;
 
-        public ResultOverlayPanel(
-            Texture2D white, Texture2D glow, Texture2D ringTex, Texture2D rayTex, Texture2D fadeTex,
-            IFont body, Action onRestart, Action onStartScreen)
+        public ResultOverlayPanel(Action onRestart, Action onStartScreen)
         {
-            _white = white;
-            _glow = glow;
-            _ringTex = ringTex;
-            _rayTex = rayTex;
-            _fadeTex = fadeTex;
-            _body = body;
             _onRestart = onRestart;
             _onStartScreen = onStartScreen;
             Init();
@@ -80,14 +66,8 @@ namespace KFramework.Pikafish.WebClient
         {
             if (bInit) return;
             base.Init();
-            IFont titleFont = UiTheme.Font(42f, UiTheme.DisplayFont, bold: true);
-            IFont sealFont = UiTheme.Font(38f, UiTheme.DisplayFont, bold: true);
-            IFont subFont = UiTheme.Font(15f, UiTheme.BodyFont);
-            IFont infoFont = UiTheme.Font(12f, UiTheme.BodyFont);
-            IFont hintFont = UiTheme.Font(11.5f, UiTheme.BodyFont);
-
             // 全屏根节点：本面板继承 KUIBase（KWidget），Parent 由调用方挂到 canvas，这里铺满父容器。
-            _canvas = Parent as KCanvas ?? KUIRoot.Instance.GetCanvas(GameUiPanel.CanvasLayer);
+            _canvas = Parent as KCanvas ?? KUIRoot.Instance.GetCanvas(UIManager.CanvasLayer);
             Pivot = Vector2.Zero;
             MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
             AnchorOffset = AnchorRectOffset.Zero;
@@ -96,13 +76,13 @@ namespace KFramework.Pikafish.WebClient
 
             // ---- 背景特效（KTweenEx 直接补间 KImage）----
             _dim = NewStretch(new Color(0, 0, 0, 0));
-            _glowFx = NewFx(_glow, Half);
+            _glowFx = NewFx(GameAssets.Glow, Half);
             for (int i = 0; i < RayCount; i++)
-                _rays[i] = NewFx(_rayTex, new Vector2(0f, 0.5f));
+                _rays[i] = NewFx(GameAssets.Ray, new Vector2(0f, 0.5f));
             for (int i = 0; i < RingCount; i++)
-                _rings[i] = NewFx(_ringTex, Half);
+                _rings[i] = NewFx(GameAssets.Ring, Half);
             for (int i = 0; i < BackBitCount; i++)
-                _backBits[i] = NewFx(_glow, Half);
+                _backBits[i] = NewFx(GameAssets.Glow, Half);
 
             // 卡片容器：整体滑入由 KTweenEx.moveLocal(_panel, ...) 驱动，子元素相对卡片中心布局。
             _panel = new KWidget
@@ -118,7 +98,7 @@ namespace KFramework.Pikafish.WebClient
             _card = new KImage
             {
                 Parent = _panel,
-                Sprite = new KSprite(_white),
+                Sprite = new KSprite(GameAssets.White),
                 Size = new Vector2(430, 342),
                 Anchor = Half,
                 Pivot = Half,
@@ -127,13 +107,13 @@ namespace KFramework.Pikafish.WebClient
             _sealImg = new KImage
             {
                 Parent = _panel,
-                Sprite = new KSprite(_white),
+                Sprite = new KSprite(GameAssets.White),
                 Size = new Vector2(78, 78),
                 Anchor = Half,
                 Pivot = Half,
                 AnchorPosition = Vector2.Zero,
             };
-            _sealLabel = new KLabel("胜", new Color(255, 244, 224), sealFont)
+            _sealLabel = new KLabel("胜", new Color(255, 244, 224), GameFonts.ResultSeal)
             {
                 Parent = _panel,
                 Size = new Vector2(78, 78),
@@ -142,7 +122,7 @@ namespace KFramework.Pikafish.WebClient
                 AnchorPosition = Vector2.Zero,
                 Alignment = TextAnchor.MiddleCenter,
             };
-            _title = new KLabel("胜利", UiTheme.Text, titleFont)
+            _title = new KLabel("胜利", UiTheme.Text, GameFonts.ResultTitle)
             {
                 Parent = _panel,
                 Size = new Vector2(430, 64),
@@ -151,7 +131,7 @@ namespace KFramework.Pikafish.WebClient
                 AnchorPosition = Vector2.Zero,
                 Alignment = TextAnchor.MiddleCenter,
             };
-            _sub = new KLabel(string.Empty, UiTheme.Text, subFont)
+            _sub = new KLabel(string.Empty, UiTheme.Text, GameFonts.Body15)
             {
                 Parent = _panel,
                 Size = new Vector2(430, 24),
@@ -160,7 +140,7 @@ namespace KFramework.Pikafish.WebClient
                 AnchorPosition = Vector2.Zero,
                 Alignment = TextAnchor.MiddleCenter,
             };
-            _info = new KLabel(string.Empty, UiTheme.Muted, infoFont)
+            _info = new KLabel(string.Empty, UiTheme.Muted, GameFonts.Body)
             {
                 Parent = _panel,
                 Size = new Vector2(430, 18),
@@ -169,7 +149,7 @@ namespace KFramework.Pikafish.WebClient
                 AnchorPosition = Vector2.Zero,
                 Alignment = TextAnchor.MiddleCenter,
             };
-            _hint = new KLabel("Enter / N 再来一把 · Esc 返回开始界面", UiTheme.Muted, hintFont)
+            _hint = new KLabel("Enter / N 再来一把 · Esc 返回开始界面", UiTheme.Muted, GameFonts.Small)
             {
                 Parent = _panel,
                 Size = new Vector2(430, 18),
@@ -186,7 +166,7 @@ namespace KFramework.Pikafish.WebClient
                 Anchor = Half,
                 Pivot = Vector2.Zero,
                 AnchorPosition = Vector2.Zero,
-                Label = new KLabel("再来一把", new Color(255, 244, 222), _body) { Alignment = TextAnchor.MiddleCenter },
+                Label = new KLabel("再来一把", new Color(255, 244, 222), GameFonts.Body) { Alignment = TextAnchor.MiddleCenter },
             };
             _btnRestart.PointerClickEvent += (_, _) => _onRestart();
             _btnStartScreen = new KButton
@@ -196,7 +176,7 @@ namespace KFramework.Pikafish.WebClient
                 Anchor = Half,
                 Pivot = Vector2.Zero,
                 AnchorPosition = Vector2.Zero,
-                Label = new KLabel("返回开始界面", UiTheme.Text, _body) { Alignment = TextAnchor.MiddleCenter },
+                Label = new KLabel("返回开始界面", UiTheme.Text, GameFonts.Body) { Alignment = TextAnchor.MiddleCenter },
             };
             _btnStartScreen.PointerClickEvent += (_, _) => _onStartScreen();
             // 弹层初始隐藏：按钮必须处于不可交互状态，避免隐藏期间仍被指针射线命中。
@@ -206,7 +186,7 @@ namespace KFramework.Pikafish.WebClient
             // ---- 前景特效 ----
             _flash = NewStretch(new Color(0, 0, 0, 0));
             for (int i = 0; i < FrontBitCount; i++)
-                _frontBits[i] = NewFx(_glow, Half);
+                _frontBits[i] = NewFx(GameAssets.Glow, Half);
 
             _tweenNodes.Add(this);
             _tweenNodes.Add(_panel);
@@ -244,7 +224,7 @@ namespace KFramework.Pikafish.WebClient
             return new KImage
             {
                 Parent = this,
-                Sprite = new KSprite(_white),
+                Sprite = new KSprite(GameAssets.White),
                 Color = color,
                 Pivot = Vector2.Zero,
                 MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
@@ -339,7 +319,7 @@ namespace KFramework.Pikafish.WebClient
             KTweenEx.color(_dim, WithAlpha(dimCol, dimAlpha), 0.30f);
 
             _glowFx.activeSelf = true;
-            _glowFx.Sprite = new KSprite(_glow);
+            _glowFx.Sprite = new KSprite(GameAssets.Glow);
             _glowFx.Size = new Vector2(minDim * 1.45f, minDim * 1.45f);
             _glowFx.LocalPosition = new Vector2(cx, cy - 10f);
             _glowFx.LocalRotation = 0f;
@@ -363,7 +343,7 @@ namespace KFramework.Pikafish.WebClient
                 float len = minDim * (1.12f + 0.08f * (i % 3));
                 float width = 84f + 26f * (i % 4);
                 KImage ray = _rays[i];
-                ray.Sprite = new KSprite(_rayTex);
+                ray.Sprite = new KSprite(GameAssets.Ray);
                 ray.Size = new Vector2(len, width);
                 ray.LocalPosition = new Vector2(cx, cy - 6f);
                 ray.LocalRotation = baseRot;
@@ -498,7 +478,7 @@ namespace KFramework.Pikafish.WebClient
             float finalRadius = baseRadius + extraRadius;
             float finalHalf = finalRadius / 0.93f;
             float startRatio = baseRadius / finalRadius;
-            ring.Sprite = new KSprite(_ringTex);
+            ring.Sprite = new KSprite(GameAssets.Ring);
             ring.Size = new Vector2(finalHalf * 2f, finalHalf * 2f);
             ring.LocalPosition = new Vector2(cx, cy);
             ring.LocalRotation = index * 0.9f;
@@ -543,7 +523,7 @@ namespace KFramework.Pikafish.WebClient
                     : idx % 5 == 2 ? new Color(255, 214, 130)
                     : idx % 5 == 3 ? new Color(206, 72, 52) : new Color(240, 214, 170);
                 float sz = 9f + (idx % 4) * 4f;
-                SetupResultBit(bit, streak ? _fadeTex : _glow,
+                SetupResultBit(bit, streak ? GameAssets.FadeLine : GameAssets.Glow,
                     streak ? new Vector2(22f + (idx % 4) * 6f, 5f) : new Vector2(sz, sz),
                     c, 0.85f * 0.86f, 0.82f, 0.24f + seedS * 0.5f);
                 int spinCycles = Math.Max(1, (int)MathF.Round((1.6f + seedS * 2.6f) * period / (MathF.PI * 2f)));
@@ -572,7 +552,7 @@ namespace KFramework.Pikafish.WebClient
                     : idx % 4 == 1 ? new Color(150, 118, 96)
                     : idx % 4 == 2 ? new Color(108, 92, 84) : new Color(176, 52, 38);
                 float sz = 8f + (idx % 4) * 5f;
-                SetupResultBit(bit, _glow, new Vector2(sz, sz), c, 0.70f * 0.625f, 0.82f, 0.24f + seedS * 0.5f);
+                SetupResultBit(bit, GameAssets.Glow, new Vector2(sz, sz), c, 0.70f * 0.625f, 0.82f, 0.24f + seedS * 0.5f);
                 float swayOmega = Math.Max(1, (int)MathF.Round((0.5f + seedS * 0.6f) * period / (MathF.PI * 2f))) * MathF.PI * 2f / period;
                 bit.LocalRotation = 0f;
                 KTween.AddTween(bit, period, f =>
@@ -596,7 +576,7 @@ namespace KFramework.Pikafish.WebClient
                     : idx % 4 == 1 ? new Color(120, 176, 148)
                     : idx % 4 == 2 ? new Color(224, 206, 160) : new Color(150, 196, 168);
                 float sz = 10f + (idx % 4) * 5f;
-                SetupResultBit(bit, _glow, new Vector2(sz, sz), c, 0.62f * 0.675f, 0.82f, 0.24f + seedS * 0.5f);
+                SetupResultBit(bit, GameAssets.Glow, new Vector2(sz, sz), c, 0.62f * 0.675f, 0.82f, 0.24f + seedS * 0.5f);
                 float swayOmega = Math.Max(1, (int)MathF.Round((0.55f + seedS * 0.5f) * period / (MathF.PI * 2f))) * MathF.PI * 2f / period;
                 bit.LocalRotation = 0f;
                 KTween.AddTween(bit, period, f =>
@@ -629,7 +609,7 @@ namespace KFramework.Pikafish.WebClient
                 Color c = idx % 3 == 0 ? new Color(255, 244, 214)
                     : idx % 3 == 1 ? new Color(255, 216, 140) : new Color(255, 232, 196);
                 float sz = 9f + (idx % 3) * 4f;
-                SetupResultBit(bit, streak ? _fadeTex : _glow,
+                SetupResultBit(bit, streak ? GameAssets.FadeLine : GameAssets.Glow,
                     streak ? new Vector2(18f + (idx % 4) * 5f, 4f) : new Vector2(sz, sz),
                     c, (0.40f + 0.60f * 0.5f) * 0.9f, 0.85f, 0.18f + seedS * 0.32f);
                 int spinCycles = Math.Max(1, (int)MathF.Round((2.4f + seedS * 2.8f) * period / (MathF.PI * 2f)));
@@ -656,7 +636,7 @@ namespace KFramework.Pikafish.WebClient
                 float period = cycle / sp;
                 Color c = idx % 2 == 0 ? new Color(220, 96, 64) : new Color(160, 124, 102);
                 float sz = 7f + (idx % 3) * 4f;
-                SetupResultBit(bit, _glow, new Vector2(sz, sz), c, (0.3f + 0.7f * 0.5f) * 0.60f, 0.85f, 0.18f + seedS * 0.32f);
+                SetupResultBit(bit, GameAssets.Glow, new Vector2(sz, sz), c, (0.3f + 0.7f * 0.5f) * 0.60f, 0.85f, 0.18f + seedS * 0.32f);
                 float swayOmega = Math.Max(1, (int)MathF.Round((0.7f + seedS) * period / (MathF.PI * 2f))) * MathF.PI * 2f / period;
                 bit.LocalRotation = 0f;
                 KTween.AddTween(bit, period, f =>
@@ -679,7 +659,7 @@ namespace KFramework.Pikafish.WebClient
                 Color c = idx % 3 == 0 ? new Color(214, 236, 222)
                     : idx % 3 == 1 ? new Color(140, 190, 164) : new Color(230, 212, 168);
                 float sz = 8f + (idx % 3) * 4f;
-                SetupResultBit(bit, _glow, new Vector2(sz, sz), c, (0.3f + 0.7f * 0.5f) * 0.60f, 0.85f, 0.18f + seedS * 0.32f);
+                SetupResultBit(bit, GameAssets.Glow, new Vector2(sz, sz), c, (0.3f + 0.7f * 0.5f) * 0.60f, 0.85f, 0.18f + seedS * 0.32f);
                 float swayOmega = Math.Max(1, (int)MathF.Round((0.8f + seedS * 0.6f) * period / (MathF.PI * 2f))) * MathF.PI * 2f / period;
                 bit.LocalRotation = 0f;
                 KTween.AddTween(bit, period, f =>

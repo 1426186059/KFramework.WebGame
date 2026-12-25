@@ -724,18 +724,35 @@ namespace KFramework.Pikafish.WebClient
             return string.Join(" ", parts);
         }
 
-        /// <summary>把引擎评分格式化为界面文本（厘兵分两位小数，或将杀显示为 M 步数）。</summary>
+        /// <summary>
+        /// 把引擎评分格式化为界面显示文本。
+        /// 输出规则（符号均以“行棋方/引擎思考方”为视角）：
+        /// <list type="bullet">
+        /// <item><description>无评分（<c>info</c> 或 <c>score</c> 为空）：返回 <c>"--"</c> 占位，表示引擎尚未给出评估。</description></item>
+        /// <item><description>将杀评分（<see cref="ScoreType.Mate"/>）：<c>Value</c> 为“将杀所需步数”。
+        /// <c>Value &gt; 0</c> 表示行棋方可以强制将死对手，输出 <c>"+M步数"</c>（如 <c>+M3</c>）；
+        /// <c>Value &lt; 0</c> 表示行棋方将被对手将死，输出 <c>"-M步数"</c>（如 <c>-M3</c>）；
+        /// <c>Value == 0</c> 表示已经处于将杀状态，输出 <c>"杀"</c>。</description></item>
+        /// <item><description>普通评分（<see cref="ScoreType.Cp"/>）：<c>Value</c> 单位为“厘兵分”（100 = 1 个兵的优势），
+        /// 除以 100 换算成兵数并保留两位小数。优势（正数）带 <c>"+"</c> 前缀，如 <c>"+1.25"</c>；
+        /// 劣势（负数）自带 <c>"-"</c> 前缀，如 <c>"-0.50"</c>（<c>"-0.00"</c> 这类情况按零分显示 <c>"0.00"</c>）；
+        /// <c>0</c> 显示 <c>"0.00"</c> 表示均势。因此 <c>+</c> = 优势、<c>-</c> = 劣势、<c>--</c> = 暂无评分。</description></item>
+        /// </list>
+        /// </summary>
         public static string FormatScore(AnalysisInfo? info)
         {
             ScoreInfo? score = info?.Score;
             if (score == null) return "--";
             if (score.Type == ScoreType.Mate)
             {
+                // 将杀步数：0 = 已杀，正 = 己方可杀对方，负 = 己方被杀。
                 if (score.Value == 0) return "杀";
-                return (score.Value > 0 ? "+" : "−") + "M" + Math.Abs(score.Value);
+                return (score.Value > 0 ? "+" : "-") + "M" + Math.Abs(score.Value);
             }
+            // 厘兵分 → 兵数（两位小数）；正数补 "+"，负数使用 ASCII '-'，-0.00 归一为 0.00。
             double value = score.Value / 100.0;
-            return (value > 0 ? "+" : "") + value.ToString("F2", CultureInfo.InvariantCulture);
+            string text = value.ToString("F2", CultureInfo.InvariantCulture);
+            return value > 0 ? "+" + text : text == "-0.00" ? "0.00" : text;
         }
 
         /// <summary>把每秒节点数格式化为 K/M 单位文本。</summary>

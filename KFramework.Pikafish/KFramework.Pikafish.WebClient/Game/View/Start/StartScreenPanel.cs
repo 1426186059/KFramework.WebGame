@@ -15,18 +15,7 @@ namespace KFramework.Pikafish.WebClient
 
         private MatchModel _model;
         private Action _startRequested;
-        private Texture2D _white;
-        private Texture2D _disc;
         private List<KButton> _buttons = new List<KButton>();
-
-        private IFont _display;
-        private IFont _heading;
-        private IFont _body;
-        private IFont _bodyBold;
-        private IFont _small;
-        private IFont _tiny;
-        private IFont _sealFont;
-        private IFont _chipFont;
 
         private KImage _bg;
         private KImage _sealImg;
@@ -78,18 +67,6 @@ namespace KFramework.Pikafish.WebClient
             MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
             AnchorOffset = AnchorRectOffset.Zero;
             AnchorPosition = Vector2.Zero;
-            _white = UiTheme.WhiteTexture();
-            _disc = UiTheme.DiscTexture();
-
-            _display = UiTheme.Font(24f, UiTheme.DisplayFont, bold: true);
-            _heading = UiTheme.Font(16f, UiTheme.DisplayFont, bold: true);
-            _body = UiTheme.Font(13f, UiTheme.BodyFont);
-            _bodyBold = UiTheme.Font(13f, UiTheme.BodyFont, bold: true);
-            _small = UiTheme.Font(11.5f, UiTheme.BodyFont);
-            _tiny = UiTheme.Font(10.5f, UiTheme.BodyFont);
-            _sealFont = UiTheme.Font(26f, UiTheme.DisplayFont, bold: true);
-            _chipFont = UiTheme.Font(14f, UiTheme.BodyFont, bold: true);
-
             _bg = new KImage
             {
                 Parent = this,
@@ -100,43 +77,43 @@ namespace KFramework.Pikafish.WebClient
                 AnchorPosition = Vector2.Zero,
             };
 
-            _sealImg = NewImage(_white);
-            _sealLabel = NewLabel("象", new Color(251, 235, 209), _sealFont, TextAnchor.MiddleCenter);
-            _titleLabel = NewLabel("Pikafish 象棋", UiTheme.Text, _display, TextAnchor.UpperLeft);
-            _subLabel = NewLabel("人机对弈 · 浏览器内推理，不发送棋局数据", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _pillBg = NewImage(_white);
-            _pillGlow = NewImage(_disc);
-            _pillDot = NewImage(_disc);
-            _pillLabel = NewLabel("引擎加载中", UiTheme.Muted, _small, TextAnchor.MiddleLeft);
+            _sealImg = NewImage(GameAssets.White);
+            _sealLabel = NewLabel("象", new Color(251, 235, 209), GameFonts.StartSeal, TextAnchor.MiddleCenter);
+            _titleLabel = NewLabel("Pikafish 象棋", UiTheme.Text, GameFonts.StartDisplay, TextAnchor.UpperLeft);
+            _subLabel = NewLabel("人机对弈 · 浏览器内推理，不发送棋局数据", UiTheme.Muted, GameFonts.Small, TextAnchor.UpperLeft);
+            _pillBg = NewImage(GameAssets.White);
+            _pillGlow = NewImage(GameAssets.Disc);
+            _pillDot = NewImage(GameAssets.Disc);
+            _pillLabel = NewLabel("引擎加载中", UiTheme.Muted, GameFonts.Small, TextAnchor.MiddleLeft);
 
-            _cardBg = NewImage(_white);
-            _settingsTitle = NewLabel("对局设置", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _settingsHint = NewLabel("选择难度与执子，然后开始对弈", UiTheme.Muted, _small, TextAnchor.UpperRight);
-            _diffLabel = NewLabel("难度", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _diffCurrent = NewLabel(string.Empty, UiTheme.Gold, _small, TextAnchor.UpperRight);
+            _cardBg = NewImage(GameAssets.White);
+            _settingsTitle = NewLabel("对局设置", UiTheme.Text, GameFonts.StartHeading, TextAnchor.UpperLeft);
+            _settingsHint = NewLabel("选择难度与执子，然后开始对弈", UiTheme.Muted, GameFonts.Small, TextAnchor.UpperRight);
+            _diffLabel = NewLabel("难度", UiTheme.Muted, GameFonts.Small, TextAnchor.UpperLeft);
+            _diffCurrent = NewLabel(string.Empty, UiTheme.Gold, GameFonts.Small, TextAnchor.UpperRight);
 
             _chips = new KButton[MatchModel.Levels.Length];
             for (int i = 0; i < _chips.Length; i++)
             {
                 int level = i + 1;
-                _chips[i] = NewButton(level.ToString(), _chipFont, () => _model.SetDifficulty(level));
+                _chips[i] = NewButton(level.ToString(), GameFonts.Chip, () => _model.SetDifficulty(level));
             }
 
-            _diffDesc = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            _div1 = NewImage(_white);
-            _div2 = NewImage(_white);
-            _sideLabel = NewLabel("执子", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _sideHint = NewLabel("红方先行，黑方后手", UiTheme.Muted, _tiny, TextAnchor.UpperRight);
-            _btnRed = NewButton("帅 · 红方", _bodyBold, () => _model.SetPlayerSide(Side.Red));
-            _btnBlack = NewButton("将 · 黑方", _bodyBold, () => _model.SetPlayerSide(Side.Black));
+            _diffDesc = NewLabel(string.Empty, UiTheme.Muted, GameFonts.Tiny, TextAnchor.UpperLeft);
+            _div1 = NewImage(GameAssets.White);
+            _div2 = NewImage(GameAssets.White);
+            _sideLabel = NewLabel("执子", UiTheme.Muted, GameFonts.Small, TextAnchor.UpperLeft);
+            _sideHint = NewLabel("红方先行，黑方后手", UiTheme.Muted, GameFonts.Tiny, TextAnchor.UpperRight);
+            _btnRed = NewButton("帅 · 红方", GameFonts.Body13Bold, () => _model.SetPlayerSide(Side.Red));
+            _btnBlack = NewButton("将 · 黑方", GameFonts.Body13Bold, () => _model.SetPlayerSide(Side.Black));
 
-            _engineTitle = NewLabel("引擎", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _engineBadge = NewLabel("Pikafish · AGPL-3.0", UiTheme.Muted, _tiny, TextAnchor.UpperRight);
-            _btnEngineKind = NewButton(string.Empty, _body, () => _model.CycleEngineKind());
-            _btnBuild = NewButton(string.Empty, _body, () => _model.CycleBuild());
-            _btnAnalysis = NewButton(string.Empty, _small, () => _model.ToggleAnalysis());
-            _engineInfo = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            _engineNote = new KLabel(string.Empty, UiTheme.Muted, _tiny)
+            _engineTitle = NewLabel("引擎", UiTheme.Text, GameFonts.StartHeading, TextAnchor.UpperLeft);
+            _engineBadge = NewLabel("Pikafish · AGPL-3.0", UiTheme.Muted, GameFonts.Tiny, TextAnchor.UpperRight);
+            _btnEngineKind = NewButton(string.Empty, GameFonts.Body13, () => _model.CycleEngineKind());
+            _btnBuild = NewButton(string.Empty, GameFonts.Body13, () => _model.CycleBuild());
+            _btnAnalysis = NewButton(string.Empty, GameFonts.Small, () => _model.ToggleAnalysis());
+            _engineInfo = NewLabel(string.Empty, UiTheme.Muted, GameFonts.Tiny, TextAnchor.UpperLeft);
+            _engineNote = new KLabel(string.Empty, UiTheme.Muted, GameFonts.Tiny)
             {
                 Parent = this,
                 Alignment = TextAnchor.UpperLeft,
@@ -144,8 +121,8 @@ namespace KFramework.Pikafish.WebClient
                 VerticalWrap = VerticalWrapMode.Truncate,
             };
 
-            _btnStart = NewButton("开始对弈", UiTheme.Font(15f, UiTheme.BodyFont, bold: true), () => _startRequested());
-            _footer = NewLabel("项目源码 · 上游引擎 · AGPL-3.0 · 基准测试 · 项目文档", UiTheme.Muted, _tiny, TextAnchor.MiddleCenter);
+            _btnStart = NewButton("开始对弈", GameFonts.Button, () => _startRequested());
+            _footer = NewLabel("项目源码 · 上游引擎 · AGPL-3.0 · 基准测试 · 项目文档", UiTheme.Muted, GameFonts.Tiny, TextAnchor.MiddleCenter);
         }
 
         private KImage NewImage(Texture2D tex)
@@ -262,12 +239,12 @@ namespace KFramework.Pikafish.WebClient
 
             string pillText = _model.EngineReady ? "引擎就绪" : _model.Loading ? "引擎加载中" : "引擎不可用";
             Color dot = _model.EngineReady ? UiTheme.Green : _model.Loading ? UiTheme.Gold : UiTheme.Red;
-            float pw = MathF.Max(92f, _small.MeasureString(pillText).X + 40f);
+            float pw = MathF.Max(92f, GameFonts.Small.MeasureString(pillText).X + 40f);
             float px = cardX + cardW - pw;
             float py = 28f;
             Put(_pillBg, UiTheme.RoundTexture((int)pw, 32, 16, UiTheme.PanelSolid, UiTheme.Line), px, py, pw, 32f);
-            Put(_pillGlow, _disc, px + 16f, py + 16f, 15f, 15f, new Color(dot.R, dot.G, dot.B, (byte)34));
-            Put(_pillDot, _disc, px + 16f, py + 16f, 7f, 7f, dot);
+            Put(_pillGlow, GameAssets.Disc, px + 16f, py + 16f, 15f, 15f, new Color(dot.R, dot.G, dot.B, (byte)34));
+            Put(_pillDot, GameAssets.Disc, px + 16f, py + 16f, 7f, 7f, dot);
             PutLabel(_pillLabel, pillText, px + 28f, py, pw - 28f, 32f, UiTheme.Muted);
 
             // 设置卡片
@@ -302,7 +279,7 @@ namespace KFramework.Pikafish.WebClient
                 : current.Name + " · 搜索深度 " + current.Depth + " · 最多 " + current.Movetime + " ms";
             PutLabel(_diffDesc, desc, ix, cardY + levelDescRel, innerW, 20f, UiTheme.Muted);
 
-            Put(_div1, _white, ix, cardY + div1Rel, innerW, 1f, UiTheme.Line);
+            Put(_div1, GameAssets.White, ix, cardY + div1Rel, innerW, 1f, UiTheme.Line);
 
             PutLabel(_sideLabel, "执子", ix, cardY + sideLabelRel, 80f, 20f, UiTheme.Muted);
             PutLabel(_sideHint, innerW >= 420 ? "红方先行，黑方后手" : string.Empty,
@@ -321,7 +298,7 @@ namespace KFramework.Pikafish.WebClient
                 Color.White, Color.White, new Color(226, 216, 202), new Color(232, 224, 212, 170),
                 !isRed ? UiTheme.Text : UiTheme.Muted);
 
-            Put(_div2, _white, ix, cardY + div2Rel, innerW, 1f, UiTheme.Line);
+            Put(_div2, GameAssets.White, ix, cardY + div2Rel, innerW, 1f, UiTheme.Line);
 
             PutLabel(_engineTitle, "引擎", ix, cardY + engineHeadRel, 120f, 26f, UiTheme.Text);
             PutLabel(_engineBadge, "Pikafish · AGPL-3.0", ix, cardY + engineHeadRel + 3f, innerW, 20f, UiTheme.Muted);

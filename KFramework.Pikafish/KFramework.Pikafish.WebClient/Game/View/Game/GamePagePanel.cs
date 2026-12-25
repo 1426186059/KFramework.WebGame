@@ -12,22 +12,9 @@ namespace KFramework.Pikafish.WebClient
     internal sealed class GamePagePanel : KUIBase
     {
         private MatchModel _model;
-        private GameUiPanel _ui;
+        private UIManager _ui;
         private AnalysisPanel _analysisPanel;
         private HistoryPanel _historyPanel;
-        private GameAssets _assets;
-        private Texture2D _white;
-        private Texture2D _disc;
-        private Texture2D _glow;
-        private Texture2D _ringTex;
-        private Texture2D _haloTex;
-
-        private IFont _body;
-        private IFont _small;
-        private IFont _tiny;
-        private IFont _heading;
-        private IFont _display;
-        private IFont _seal;
 
         private const float BoardLogicalWidth = 500f;
         private const float BoardLogicalHeight = 550f;
@@ -151,26 +138,26 @@ namespace KFramework.Pikafish.WebClient
 
         private void InitTopbar()
         {
-            _sealImg = NewImage(_white);
-            _sealLabel = NewLabel("象", new Color(251, 235, 209), _seal, TextAnchor.MiddleCenter);
-            _titleLabel = NewLabel("Pikafish 象棋", UiTheme.Text, _display, TextAnchor.UpperLeft);
-            _subLabel = NewLabel("人机对弈 · 浏览器内的中国象棋引擎", UiTheme.Muted, _small, TextAnchor.UpperLeft);
+            _sealImg = NewImage(GameAssets.White);
+            _sealLabel = NewLabel("象", new Color(251, 235, 209), GameFonts.Seal, TextAnchor.MiddleCenter);
+            _titleLabel = NewLabel("Pikafish 象棋", UiTheme.Text, GameFonts.Display, TextAnchor.UpperLeft);
+            _subLabel = NewLabel("人机对弈 · 浏览器内的中国象棋引擎", UiTheme.Muted, GameFonts.Small, TextAnchor.UpperLeft);
         }
 
         private void InitBoard()
         {
-            _boardPanelBg = NewImage(_white);
-            _blackChipDot = NewImage(_disc);
-            _blackChipLabel = NewLabel("黑方", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _redChipLabel = NewLabel("红方", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            _redChipDot = NewImage(_disc);
-            _turnPillBg = NewImage(_white);
-            _turnPillLabel = NewLabel(string.Empty, UiTheme.Muted, _small, TextAnchor.MiddleCenter);
-            _boardShadow = NewImage(_white);
-            _boardImg = NewImage(_assets.Board);
-            _fromMarker = NewImage(_assets.From, false);
-            _toMarker = NewImage(_assets.To, false);
-            _selectShadow = NewImage(_glow, false);
+            _boardPanelBg = NewImage(GameAssets.White);
+            _blackChipDot = NewImage(GameAssets.Disc);
+            _blackChipLabel = NewLabel("黑方", UiTheme.Muted, GameFonts.Small, TextAnchor.UpperLeft);
+            _redChipLabel = NewLabel("红方", UiTheme.Muted, GameFonts.Small, TextAnchor.UpperLeft);
+            _redChipDot = NewImage(GameAssets.Disc);
+            _turnPillBg = NewImage(GameAssets.White);
+            _turnPillLabel = NewLabel(string.Empty, UiTheme.Muted, GameFonts.Small, TextAnchor.MiddleCenter);
+            _boardShadow = NewImage(GameAssets.White);
+            _boardImg = NewImage(GameAssets.Board);
+            _fromMarker = NewImage(GameAssets.From, false);
+            _toMarker = NewImage(GameAssets.To, false);
+            _selectShadow = NewImage(GameAssets.Glow, false);
             _selectShadow.Color = new Color(0, 0, 0, 0);
             for (int rank = 0; rank < 10; rank++)
             {
@@ -193,7 +180,7 @@ namespace KFramework.Pikafish.WebClient
                     {
                         Parent = select,
                         Pivot = Half,
-                        Sprite = new KSprite(_white),
+                        Sprite = new KSprite(GameAssets.White),
                         activeSelf = true,
                     };
                     select.AnchorPosition = Vector2.Zero;
@@ -204,27 +191,27 @@ namespace KFramework.Pikafish.WebClient
                     _pieces[rank, file] = piece;
                 }
             }
-            _victimShadow = NewImage(_glow, false);
-            _victimImg = NewImage(_white, false);
-            _moveShadow = NewImage(_glow, false);
-            _moveImg = NewImage(_white, false);
-            _halo = NewImage(_haloTex, false);
-            _selMarker = NewImage(_assets.Selection, false);
-            for (int i = 0; i < PathMarkPool; i++) _pathMarks[i] = NewImage(_assets.PathGo, false);
-            for (int i = 0; i < HintDashPool; i++) _hintDashes[i] = NewImage(_white, false);
-            _hintSel = NewImage(_assets.Selection, false);
-            _hintGo = NewImage(_assets.PathGo, false);
-            _focusRing = NewImage(_ringTex, false);
-            _checkGlow = NewImage(_glow, false);
-            _checkRing = NewImage(_ringTex, false);
-            _checkPulseGlow = NewImage(_glow, false);
-            _checkPulseRing = NewImage(_ringTex, false);
-            _mateGlow = NewImage(_glow, false);
-            _mateRing1 = NewImage(_ringTex, false);
-            _mateRing2 = NewImage(_ringTex, false);
-            _statusGlow = NewImage(_disc);
-            _statusDot = NewImage(_disc);
-            _statusLabel = NewLabel(string.Empty, UiTheme.Muted, _small, TextAnchor.UpperLeft);
+            _victimShadow = NewImage(GameAssets.Glow, false);
+            _victimImg = NewImage(GameAssets.White, false);
+            _moveShadow = NewImage(GameAssets.Glow, false);
+            _moveImg = NewImage(GameAssets.White, false);
+            _halo = NewImage(GameAssets.Halo, false);
+            _selMarker = NewImage(GameAssets.Selection, false);
+            for (int i = 0; i < PathMarkPool; i++) _pathMarks[i] = NewImage(GameAssets.PathGo, false);
+            for (int i = 0; i < HintDashPool; i++) _hintDashes[i] = NewImage(GameAssets.White, false);
+            _hintSel = NewImage(GameAssets.Selection, false);
+            _hintGo = NewImage(GameAssets.PathGo, false);
+            _focusRing = NewImage(GameAssets.Ring, false);
+            _checkGlow = NewImage(GameAssets.Glow, false);
+            _checkRing = NewImage(GameAssets.Ring, false);
+            _checkPulseGlow = NewImage(GameAssets.Glow, false);
+            _checkPulseRing = NewImage(GameAssets.Ring, false);
+            _mateGlow = NewImage(GameAssets.Glow, false);
+            _mateRing1 = NewImage(GameAssets.Ring, false);
+            _mateRing2 = NewImage(GameAssets.Ring, false);
+            _statusGlow = NewImage(GameAssets.Disc);
+            _statusDot = NewImage(GameAssets.Disc);
+            _statusLabel = NewLabel(string.Empty, UiTheme.Muted, GameFonts.Small, TextAnchor.UpperLeft);
         }
 
         public void Tick(int viewW, int viewH)
@@ -363,9 +350,9 @@ namespace KFramework.Pikafish.WebClient
 
             UiTheme.PlaceSeal(_sealImg, pageX, 26 + oy, 46, 46, 12, Color.White);
             PutLabel(_sealLabel, "象", pageX, 26 + oy, 46, 46, new Color(251, 235, 209));
-            PutLabel(_titleLabel, "Pikafish 象棋", pageX + 58, 28 + oy, 320, _display.LineSpacing, UiTheme.Text);
+            PutLabel(_titleLabel, "Pikafish 象棋", pageX + 58, 28 + oy, 320, GameFonts.Display.LineSpacing, UiTheme.Text);
             string engineName = _model.EngineBuildLabel ?? _model.EngineKindLabel;
-            PutLabel(_subLabel, "人机对弈 · 当前引擎：" + engineName, pageX + 59, 58 + oy, 520, _small.LineSpacing, UiTheme.Muted);
+            PutLabel(_subLabel, "人机对弈 · 当前引擎：" + engineName, pageX + 59, 58 + oy, 520, GameFonts.Small.LineSpacing, UiTheme.Muted);
         }
 
         private void TickBoardPanel()
@@ -378,24 +365,24 @@ namespace KFramework.Pikafish.WebClient
             bool blackActive = !status.Over && _model.Game.Turn == Side.Black;
             bool redActive = !status.Over && _model.Game.Turn == Side.Red;
 
-            Vector2 bs = _small.MeasureString("黑方");
+            Vector2 bs = GameFonts.Small.MeasureString("黑方");
             float edgeX = _boardPanel.X + 20;
-            PutLabel(_blackChipLabel, "黑方", edgeX + 15, topY + 8, bs.X + 4, _small.LineSpacing,
+            PutLabel(_blackChipLabel, "黑方", edgeX + 15, topY + 8, bs.X + 4, GameFonts.Small.LineSpacing,
                 blackActive ? UiTheme.Text : UiTheme.Muted);
-            Put(_blackChipDot, _disc, edgeX + 4, topY + 15, 8, 8,
+            Put(_blackChipDot, GameAssets.Disc, edgeX + 4, topY + 15, 8, 8,
                 new Color(37, 32, 27, blackActive ? 255 : 102));
 
-            Vector2 rs = _small.MeasureString("红方");
+            Vector2 rs = GameFonts.Small.MeasureString("红方");
             edgeX = _boardPanel.Right - 20;
-            PutLabel(_redChipLabel, "红方", edgeX - rs.X - 15, topY + 8, rs.X + 4, _small.LineSpacing,
+            PutLabel(_redChipLabel, "红方", edgeX - rs.X - 15, topY + 8, rs.X + 4, GameFonts.Small.LineSpacing,
                 redActive ? UiTheme.Text : UiTheme.Muted);
-            Put(_redChipDot, _disc, edgeX - 4, topY + 15, 8, 8,
+            Put(_redChipDot, GameAssets.Disc, edgeX - 4, topY + 15, 8, 8,
                 new Color(UiTheme.Red.R, UiTheme.Red.G, UiTheme.Red.B, redActive ? (byte)255 : (byte)102));
 
             string turnText = status.Over ? "对局结束"
                 : _model.Thinking ? "引擎思考中"
                 : (_model.Game.Turn == Side.Red ? "红方行棋" : "黑方行棋");
-            Vector2 turnSize = _small.MeasureString(turnText);
+            Vector2 turnSize = GameFonts.Small.MeasureString(turnText);
             float tw = (int)(turnSize.X + 28);
             float tx = _boardPanel.X + _boardPanel.Width / 2f - tw / 2f;
             float ty = topY + 2;
@@ -420,7 +407,7 @@ namespace KFramework.Pikafish.WebClient
             int bw = _boardRect.Width, bh = _boardRect.Height;
 
             UiTheme.PlaceShadow(_boardShadow, bx, by, bw, bh, 6, Color.White);
-            Put(_boardImg, _assets.Board, bx + bw * 0.5f, by + bh * 0.5f, bw, bh, Color.White);
+            Put(_boardImg, GameAssets.Board, bx + bw * 0.5f, by + bh * 0.5f, bw, bh, Color.White);
 
             MoveRecord? last = _model.Game.LastMove;
             if (last != null)
@@ -428,8 +415,8 @@ namespace KFramework.Pikafish.WebClient
                 Vector2 from = SquarePoint(last.Move.From);
                 Vector2 to = SquarePoint(last.Move.To);
                 float msize = PieceSize * _scale;
-                Put(_fromMarker, _assets.From, from.X, from.Y, msize, msize, Color.White);
-                Put(_toMarker, _assets.To, to.X, to.Y, msize, msize, Color.White);
+                Put(_fromMarker, GameAssets.From, from.X, from.Y, msize, msize, Color.White);
+                Put(_toMarker, GameAssets.To, to.X, to.Y, msize, msize, Color.White);
             }
             else
             {
@@ -448,7 +435,7 @@ namespace KFramework.Pikafish.WebClient
             if (!_shadowSquare.HasValue || !_selectShadow.activeSelf) return;
             Vector2 sc = SquarePoint(_shadowSquare.Value) + new Vector2(1.5f, 5.5f) * _scale;
             float r = PieceSize * 0.68f * _scale;
-            if (!ReferenceEquals(_selectShadow.Sprite.Texture, _glow)) _selectShadow.Sprite = new KSprite(_glow);
+            if (!ReferenceEquals(_selectShadow.Sprite.Texture, GameAssets.Glow)) _selectShadow.Sprite = new KSprite(GameAssets.Glow);
             _selectShadow.Size = new Vector2(r * 2f, r * 2f);
             _selectShadow.LocalPosition = sc;
             // Color / activeSelf 由选中与取消选中的 KTweenEx.color 补间控制，这里不覆盖。
@@ -473,7 +460,7 @@ namespace KFramework.Pikafish.WebClient
             slot.LocalPosition = SquarePoint(sq);
             float d = PieceSize * _scale;
             KImage img = _pieces[rank, file];
-            Texture2D tex = _assets.Piece(piece.Value.Side, piece.Value.Type);
+            Texture2D tex = GameAssets.Piece(piece.Value.Side, piece.Value.Type);
             if (!ReferenceEquals(img.Sprite.Texture, tex)) img.Sprite = new KSprite(tex);
             img.Size = new Vector2(d, d);
             // img 的 LocalPosition / LocalScale / LocalRotation / Color 归补间所有，布局不再覆盖。
@@ -534,7 +521,7 @@ namespace KFramework.Pikafish.WebClient
             }
 
             float d = PieceSize * sc;
-            _moveImg.Sprite = new KSprite(_assets.Piece(record.Piece.Side, record.Piece.Type));
+            _moveImg.Sprite = new KSprite(GameAssets.Piece(record.Piece.Side, record.Piece.Type));
             _moveImg.Size = new Vector2(d, d);
             _moveImg.LocalPosition = path[0];
             _moveImg.LocalRotation = 0f;
@@ -543,7 +530,7 @@ namespace KFramework.Pikafish.WebClient
             _moveImg.activeSelf = true;
 
             float sr = PieceSize * 0.64f * sc;
-            _moveShadow.Sprite = new KSprite(_glow);
+            _moveShadow.Sprite = new KSprite(GameAssets.Glow);
             _moveShadow.Size = new Vector2(sr * 2f, sr * 2f);
             _moveShadow.LocalPosition = shadowPath[0];
             _moveShadow.LocalRotation = 0f;
@@ -575,7 +562,7 @@ namespace KFramework.Pikafish.WebClient
             }
             Vector2 c = SquarePoint(last.Move.To);
             float s = PieceSize * HaloScale * _scale;
-            Put(_halo, _haloTex, c.X, c.Y, s, s, Color.White);
+            Put(_halo, GameAssets.Halo, c.X, c.Y, s, s, Color.White);
             // 旋转由 StartIdleAnimations 中的 KTweenEx.rotateAroundLocal 循环补间驱动。
         }
 
@@ -586,7 +573,7 @@ namespace KFramework.Pikafish.WebClient
             {
                 Vector2 c = SquarePoint(sel.Value);
                 float size = PieceSize * _scale;
-                Put(_selMarker, _assets.Selection, c.X, c.Y, size, size, Color.White);
+                Put(_selMarker, GameAssets.Selection, c.X, c.Y, size, size, Color.White);
             }
             else _selMarker.activeSelf = false;
 
@@ -597,7 +584,7 @@ namespace KFramework.Pikafish.WebClient
             {
                 if (i >= count) { _pathMarks[i].activeSelf = false; continue; }
                 Vector2 c = SquarePoint(targets[i].To);
-                Put(_pathMarks[i], _assets.PathGo, c.X, c.Y, ts, ts, Color.White);
+                Put(_pathMarks[i], GameAssets.PathGo, c.X, c.Y, ts, ts, Color.White);
             }
             TickHint();
             TickFocusRing();
@@ -628,7 +615,7 @@ namespace KFramework.Pikafish.WebClient
                 {
                     float e = MathF.Min(s + dash, len);
                     Vector2 mid = a + dir * ((s + e) * 0.5f);
-                    Put(_hintDashes[used], _white, mid.X, mid.Y, e - s, thickness, col);
+                    Put(_hintDashes[used], GameAssets.White, mid.X, mid.Y, e - s, thickness, col);
                     _hintDashes[used].LocalRotation = rot;
                     used++;
                 }
@@ -636,8 +623,8 @@ namespace KFramework.Pikafish.WebClient
             for (int i = used; i < HintDashPool; i++) _hintDashes[i].activeSelf = false;
             float ps = PieceSize * _scale;
             float gs = GridStep * 1.25f * _scale;
-            Put(_hintSel, _assets.Selection, a.X, a.Y, ps, ps, Color.White);
-            Put(_hintGo, _assets.PathGo, b.X, b.Y, gs, gs, Color.White);
+            Put(_hintSel, GameAssets.Selection, a.X, a.Y, ps, ps, Color.White);
+            Put(_hintGo, GameAssets.PathGo, b.X, b.Y, gs, gs, Color.White);
         }
 
         private void TickFocusRing()
@@ -649,7 +636,7 @@ namespace KFramework.Pikafish.WebClient
             }
             Vector2 c = SquarePoint(_model.FocusSquare);
             float half = GridStep * 0.52f * _scale / 0.93f;
-            Put(_focusRing, _ringTex, c.X, c.Y, half * 2f, half * 2f, new Color(96, 58, 25, 120));
+            Put(_focusRing, GameAssets.Ring, c.X, c.Y, half * 2f, half * 2f, new Color(96, 58, 25, 120));
             _focusRing.LocalRotation = 0f;
         }
 
@@ -684,9 +671,9 @@ namespace KFramework.Pikafish.WebClient
             // 呼吸缩放由 StartIdleAnimations 中 KTweenEx.scale 的 ping-pong 循环补间驱动：
             // 基础尺寸取 breathe=0 对应值，LocalScale 在 1 → 1.0735 间往返即对应 0.68 → 0.73 的半径变化。
             float gr = GridStep * 0.68f * 2f * _scale;
-            Put(_checkGlow, _glow, c.X, c.Y, gr, gr, new Color(169, 46, 36, 175));
+            Put(_checkGlow, GameAssets.Glow, c.X, c.Y, gr, gr, new Color(169, 46, 36, 175));
             float rHalf = GridStep * 0.50f * _scale / 0.93f;
-            Put(_checkRing, _ringTex, c.X, c.Y, rHalf * 2f, rHalf * 2f, new Color(169, 46, 36, 205));
+            Put(_checkRing, GameAssets.Ring, c.X, c.Y, rHalf * 2f, rHalf * 2f, new Color(169, 46, 36, 205));
             _checkRing.LocalRotation = 0f;
             // 单次扩散脉冲（_checkPulse*）与将杀闪光（_mate*）在 StartCheckFx / StartMateFlash 中用
             // KTweenEx.scale + KTweenEx.color 启动，按各自时长自动隐藏，不再逐帧计算。
@@ -701,8 +688,8 @@ namespace KFramework.Pikafish.WebClient
                 : status.InCheck ? UiTheme.Red : UiTheme.Green;
             float dcx = _boardPanel.X + 20;
             float dcy = fy + 16;
-            Put(_statusGlow, _disc, dcx, dcy, 15, 15, new Color(dot.R, dot.G, dot.B, (byte)34));
-            Put(_statusDot, _disc, dcx, dcy, 7, 7, dot);
+            Put(_statusGlow, GameAssets.Disc, dcx, dcy, 15, 15, new Color(dot.R, dot.G, dot.B, (byte)34));
+            Put(_statusDot, GameAssets.Disc, dcx, dcy, 7, 7, dot);
 
             const int BtnW = 52;
             const int BtnGap = 6;
@@ -711,7 +698,7 @@ namespace KFramework.Pikafish.WebClient
             int bx = _boardPanel.Right - 14 - totalBtnW;
             float labelX = _boardPanel.X + 32;
             float labelW = MathF.Max(40f, bx - 6f - labelX);
-            PutLabel(_statusLabel, StatusText(), labelX, fy + 9, labelW, _small.LineSpacing, UiTheme.Muted);
+            PutLabel(_statusLabel, StatusText(), labelX, fy + 9, labelW, GameFonts.Small.LineSpacing, UiTheme.Muted);
 
             _ui.PlaceUndo(new Rectangle(bx, fy, BtnW, 32));
             _ui.PlaceHint(new Rectangle(bx + BtnW + BtnGap, fy, BtnW, 32));
@@ -749,11 +736,10 @@ namespace KFramework.Pikafish.WebClient
             _historyPanel.Tick(new Rectangle(_sidebar.X, _sidebar.Y + ah + Gap, _sidebar.Width, mh));
         }
 
-        public GamePagePanel(GameUiPanel ui, MatchModel match, GameAssets assets)
+        public GamePagePanel(UIManager ui, MatchModel match)
         {
             _ui = ui;
             _model = match;
-            _assets = assets;
             Init();
         }
 
@@ -765,19 +751,6 @@ namespace KFramework.Pikafish.WebClient
             MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
             AnchorOffset = AnchorRectOffset.Zero;
             AnchorPosition = Vector2.Zero;
-            _white = UiTheme.WhiteTexture();
-            _disc = UiTheme.DiscTexture();
-            _glow = UiTheme.GlowTexture();
-            _ringTex = UiTheme.RingTexture();
-            _haloTex = UiTheme.HaloTexture();
-
-            _body = UiTheme.Font(12f, UiTheme.BodyFont);
-            _small = UiTheme.Font(11.5f, UiTheme.BodyFont);
-            _tiny = UiTheme.Font(10.5f, UiTheme.BodyFont);
-            _heading = UiTheme.Font(15f, UiTheme.DisplayFont, bold: true);
-            _display = UiTheme.Font(22f, UiTheme.DisplayFont, bold: true);
-            _seal = UiTheme.Font(27f, UiTheme.DisplayFont, bold: true);
-
             _bg = new KImage
             {
                 Parent = this,
@@ -941,7 +914,7 @@ namespace KFramework.Pikafish.WebClient
             }
 
             float sr = PieceSize * 0.6f * sc;
-            _victimShadow.Sprite = new KSprite(_glow);
+            _victimShadow.Sprite = new KSprite(GameAssets.Glow);
             _victimShadow.Size = new Vector2(sr * 2f, sr * 2f);
             _victimShadow.LocalPosition = shadowPath[0];
             _victimShadow.LocalRotation = 0f;
@@ -950,7 +923,7 @@ namespace KFramework.Pikafish.WebClient
             _victimShadow.activeSelf = true;
 
             float d = PieceSize * sc;
-            _victimImg.Sprite = new KSprite(_assets.Piece(piece.Side, piece.Type));
+            _victimImg.Sprite = new KSprite(GameAssets.Piece(piece.Side, piece.Type));
             _victimImg.Size = new Vector2(d, d);
             _victimImg.LocalPosition = path[0];
             _victimImg.LocalRotation = 0f;
@@ -998,7 +971,7 @@ namespace KFramework.Pikafish.WebClient
             KTween.Cancel(_checkPulseRing);
             float finalR = GridStep * 1.30f * sc;
             float startRatio = 0.45f / 1.30f;
-            _checkPulseGlow.Sprite = new KSprite(_glow);
+            _checkPulseGlow.Sprite = new KSprite(GameAssets.Glow);
             _checkPulseGlow.Size = new Vector2(finalR * 2f, finalR * 2f);
             _checkPulseGlow.LocalPosition = c;
             _checkPulseGlow.LocalRotation = 0f;
@@ -1011,7 +984,7 @@ namespace KFramework.Pikafish.WebClient
                 .SetOnCompleteFunc(() => _checkPulseGlow.activeSelf = false);
 
             float finalHalf = finalR / 0.93f;
-            _checkPulseRing.Sprite = new KSprite(_ringTex);
+            _checkPulseRing.Sprite = new KSprite(GameAssets.Ring);
             _checkPulseRing.Size = new Vector2(finalHalf * 2f, finalHalf * 2f);
             _checkPulseRing.LocalPosition = c;
             _checkPulseRing.LocalRotation = 0f;
@@ -1033,7 +1006,7 @@ namespace KFramework.Pikafish.WebClient
             KTween.Cancel(_mateRing2);
 
             float glowFinal = GridStep * 2.0f * sc;
-            _mateGlow.Sprite = new KSprite(_glow);
+            _mateGlow.Sprite = new KSprite(GameAssets.Glow);
             _mateGlow.Size = new Vector2(glowFinal * 2f, glowFinal * 2f);
             _mateGlow.LocalPosition = c;
             _mateGlow.LocalRotation = 0f;
@@ -1056,7 +1029,7 @@ namespace KFramework.Pikafish.WebClient
             float startRatio = 0.55f / 2.10f;
             Action start = () =>
             {
-                ring.Sprite = new KSprite(_ringTex);
+                ring.Sprite = new KSprite(GameAssets.Ring);
                 ring.Size = new Vector2(finalHalf * 2f, finalHalf * 2f);
                 ring.LocalPosition = c;
                 ring.LocalRotation = 0f;

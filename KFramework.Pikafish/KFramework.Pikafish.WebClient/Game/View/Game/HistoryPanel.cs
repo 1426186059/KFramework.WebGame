@@ -17,10 +17,6 @@ namespace KFramework.Pikafish.WebClient
         private static readonly Vector2 Half = new Vector2(0.5f, 0.5f);
 
         private MatchModel _model;
-        private Texture2D _white;
-        private IFont _small;
-        private IFont _tiny;
-        private IFont _heading;
 
         private KImage _bg = null!;
         private KLabel _title = null!;
@@ -46,22 +42,18 @@ namespace KFramework.Pikafish.WebClient
             MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
             AnchorOffset = AnchorRectOffset.Zero;
             AnchorPosition = Vector2.Zero;
-            _white = UiTheme.WhiteTexture();
-            _small = UiTheme.Font(11.5f, UiTheme.BodyFont);
-            _tiny = UiTheme.Font(10.5f, UiTheme.BodyFont);
-            _heading = UiTheme.Font(15f, UiTheme.DisplayFont, bold: true);
 
-            _bg = NewImage(_white);
-            _title = NewLabel("棋谱", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _badgeBg = NewImage(_white);
-            _badgeLabel = NewLabel(string.Empty, UiTheme.Red, _tiny, TextAnchor.MiddleCenter);
-            _empty = NewLabel("尚未行棋", UiTheme.Muted, _small, TextAnchor.UpperLeft);
+            _bg = NewImage(GameAssets.White);
+            _title = NewLabel("棋谱", UiTheme.Text, GameFonts.Heading, TextAnchor.UpperLeft);
+            _badgeBg = NewImage(GameAssets.White);
+            _badgeLabel = NewLabel(string.Empty, UiTheme.Red, GameFonts.Tiny, TextAnchor.MiddleCenter);
+            _empty = NewLabel("尚未行棋", UiTheme.Muted, GameFonts.Small, TextAnchor.UpperLeft);
             for (int i = 0; i < MoveRowCount; i++)
             {
-                _lines[i] = NewImage(_white);
-                _index[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-                _leftNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
-                _rightNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
+                _lines[i] = NewImage(GameAssets.White);
+                _index[i] = NewLabel(string.Empty, UiTheme.Muted, GameFonts.Tiny, TextAnchor.UpperLeft);
+                _leftNot[i] = NewLabel(string.Empty, UiTheme.Text, GameFonts.Small, TextAnchor.UpperLeft);
+                _rightNot[i] = NewLabel(string.Empty, UiTheme.Text, GameFonts.Small, TextAnchor.UpperLeft);
             }
         }
 
@@ -83,7 +75,7 @@ namespace KFramework.Pikafish.WebClient
             IReadOnlyList<MoveRecord> history = _model.Game.History;
             if (history.Count == 0)
             {
-                PutLabel(_empty, "尚未行棋", x, y, w, _small.LineSpacing, UiTheme.Muted);
+                PutLabel(_empty, "尚未行棋", x, y, w, GameFonts.Small.LineSpacing, UiTheme.Muted);
                 _empty.activeSelf = true;
                 for (int i = 0; i < MoveRowCount; i++) SetRow(i, false);
                 return;
@@ -95,20 +87,20 @@ namespace KFramework.Pikafish.WebClient
             int row = 0;
             for (int i = start * 2; i < history.Count && row < MoveRowCount; i += 2)
             {
-                PutLabel(_index[row], (i / 2 + 1).ToString(), x, y + 2, 28, _tiny.LineSpacing, UiTheme.Muted);
+                PutLabel(_index[row], (i / 2 + 1).ToString(), x, y + 2, 28, GameFonts.Tiny.LineSpacing, UiTheme.Muted);
                 MoveRecord leftMove = history[i];
                 Color leftColor = leftMove.Piece.Side == Side.Red ? UiTheme.Red : UiTheme.Ink;
                 string leftText = (leftMove.Piece.Side == _model.PlayerColor ? "己方: " : "敌方: ") + leftMove.Notation;
-                PutLabel(_leftNot[row], leftText, x + 28, y, (int)col2 - 28, _small.LineSpacing, leftColor);
+                PutLabel(_leftNot[row], leftText, x + 28, y, (int)col2 - 28, GameFonts.Small.LineSpacing, leftColor);
                 bool hasRight = i + 1 < history.Count;
                 if (hasRight)
                 {
                     MoveRecord rightMove = history[i + 1];
                     Color rightColor = rightMove.Piece.Side == Side.Red ? UiTheme.Red : UiTheme.Ink;
                     string rightText = (rightMove.Piece.Side == _model.PlayerColor ? "己方: " : "敌方: ") + rightMove.Notation;
-                    PutLabel(_rightNot[row], rightText, x + (int)col2, y, w - (int)col2, _small.LineSpacing, rightColor);
+                    PutLabel(_rightNot[row], rightText, x + (int)col2, y, w - (int)col2, GameFonts.Small.LineSpacing, rightColor);
                 }
-                PutRect(_lines[row], _white, x, y + 19, w, 1, UiTheme.Line);
+                PutRect(_lines[row], GameAssets.White, x, y + 19, w, 1, UiTheme.Line);
                 SetRow(row, true);
                 if (!hasRight)
                 {
@@ -123,14 +115,14 @@ namespace KFramework.Pikafish.WebClient
         private void TickPanelBase(Rectangle rect, string? badge, bool resultBadge)
         {
             UiTheme.PlacePanel(_bg, rect.X, rect.Y, rect.Width, rect.Height, 18);
-            PutLabel(_title, "棋谱", rect.X + 16, rect.Y + 15, rect.Width - 80, _heading.LineSpacing, UiTheme.Text);
+            PutLabel(_title, "棋谱", rect.X + 16, rect.Y + 15, rect.Width - 80, GameFonts.Heading.LineSpacing, UiTheme.Text);
             if (string.IsNullOrEmpty(badge))
             {
                 _badgeBg.activeSelf = false;
                 _badgeLabel.activeSelf = false;
                 return;
             }
-            Vector2 size = _small.MeasureString(badge);
+            Vector2 size = GameFonts.Small.MeasureString(badge);
             float bw = (int)size.X + 18;
             float bx = rect.Right - 16 - bw;
             float by = rect.Y + 12;
