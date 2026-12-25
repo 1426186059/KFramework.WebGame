@@ -16,7 +16,7 @@ namespace KFramework.Pikafish.WebClient
     /// 直接调用 KFramework.Pikafish.Engine），
     /// 主线程只负责装载进度、搜索编排与结果派发，不再被 NNUE 推理/搜索阻塞。
     /// 流程：Worker 下载 NNUE → Worker 内 SHA-256 校验并解压加载 → AnalyzeAsync 发送 Go →
-    /// Worker 推送 info 事件（经 JSBind_Worker.Message）→ Pump 排空到更新流与结果任务。
+    /// Worker 推送 info 事件（经 JSBind_Worker.JSWorkEvent）→ Pump 排空到更新流与结果任务。
     ///
     /// 单线程 Worker 的约束：一次 Go 在 Worker 里同步执行，无法从外部打断；
     /// 因此单次搜索限时切块（走子/提示截到 <see cref="MoveSearchSliceMs"/>，后台分析切成
@@ -24,9 +24,6 @@ namespace KFramework.Pikafish.WebClient
     /// </summary>
     public sealed class CSharpEngineSession : IEngineSession
     {
-        /// <summary>C# Worker 入口脚本（相对 jsengine/ 解析到页面 wwwroot/custom_js/）。</summary>
-        private const string WorkerScriptUrl = "./csharp_worker_host.js";
-
         // 单次 Go 的时长切块：Worker 内的搜索是同步阻塞调用，不能外部中止；
         // 限时后 Go 自然返回，UI 操作（悔棋/新局/切换请求）最多等待一个切片。
         private const int MoveSearchSliceMs = 1500;
@@ -130,14 +127,14 @@ namespace KFramework.Pikafish.WebClient
                 throw new PikafishError("Provide netUrl.", EngineErrorCode.NetSourceInvalid);
 
             CSharpEngineSession session = new CSharpEngineSession(options, netUrl);
-            JSBind_Worker.Message += session.HandleWorkerMessage;
+            JSBind_Worker.JSWorkEvent += session.HandleJSWorkEvent;
             try
             {
-                session._workerId = JSBind_Worker.Create(WorkerScriptUrl);
+                session._workerId = JSBind_Worker.Create();
             }
             catch
             {
-                JSBind_Worker.Message -= session.HandleWorkerMessage;
+                JSBind_Worker.JSWorkEvent -= session.HandleJSWorkEvent;
                 throw;
             }
             session.StartFetch();
@@ -423,7 +420,7 @@ namespace KFramework.Pikafish.WebClient
         {
             if (_disposed) return;
             _disposed = true;
-            JSBind_Worker.Message -= HandleWorkerMessage;
+            JSBind_Worker.JSWorkEvent -= HandleJSWorkEvent;
 
             PikafishError disposedError = new PikafishError("Engine disposed.", EngineErrorCode.Disposed);
             SearchRun? active = _activeRun;
@@ -543,10 +540,10 @@ namespace KFramework.Pikafish.WebClient
 
         // ---- Worker 事件（JS 回调进入；只入队/记录，不驱动搜索流程） ----
 
-        private void HandleWorkerMessage(int workerId, string name, string payload)
+        private void HandleJSWorkEvent(int workerId, string eventId, string payload)
         {
             if (_disposed || workerId != _workerId) return;
-            switch (name)
+            switch (eventId)
             {
                 case CSharpEngineWorkerEvents.FetchDone:
                     HandleFetchDone(payload);

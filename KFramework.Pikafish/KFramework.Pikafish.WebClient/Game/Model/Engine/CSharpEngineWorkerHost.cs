@@ -14,8 +14,8 @@ namespace KFramework.Pikafish.WebClient
     /// <summary>
     /// Worker 侧 C# 入口：运行在独立 .NET WASM Worker 中（ Worker 直接加载本应用已有的
     /// _framework/dotnet.js 与本地程序集），内部直接调用 KFramework.Pikafish.Engine 的纯 C# NNUE 引擎。
-    /// 本类在模块初始化器里向框架 <see cref="JSBind_WorkerHost"/> 注册 fetchNet/Init/Go 处理器，
-    /// 通用 Worker 入口（jsengine/csharp_worker_host.js）只做协议转发，统一调框架的 JSBind_WorkerHost.Invoke 分发。
+    /// 本类在模块初始化器里订阅框架 <see cref="JSBind_WorkerHost.JSWorkEvent"/>，按 eventId 分发 fetchNet/Init/Go；
+    /// 通用 Worker 入口（jsengine/csharp_worker_host.js）只做协议转发，统一调框架的 JSBind_WorkerHost.OnJSWorkEvent。
     /// 事件统一经 <see cref="JSBind_WorkerHost.PostEvent"/> 推回主线程，上层引擎逻辑不写任何 [JSImport] / [JSExport]。
     ///
     /// 协议（payload/result 均为 JSON 字符串，结果统一由本类 PostEvent 推回主线程）：
@@ -32,13 +32,27 @@ namespace KFramework.Pikafish.WebClient
     /// </summary>
     public static partial class CSharpEngineWorkerHost
     {
-        /// <summary>模块初始化器：程序集加载时把 Worker 方法注册进框架，上层无需写 JSExport。</summary>
+        /// <summary>模块初始化器：程序集加载时订阅框架 Worker 事件，按 eventId 分发。</summary>
         [ModuleInitializer]
-        internal static void RegisterWorkerMethods()
+        internal static void RegisterWorkerEvents()
         {
-            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.FetchNet, JSWorkFunc_StartFetchNet);
-            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.Init, JSWorkFunc_Init);
-            JSBind_WorkerHost.Register(CSharpEngineWorkerEvents.Go, JSWorkFunc_Go);
+            JSBind_WorkerHost.JSWorkEvent += HandleJSWorkEvent;
+        }
+
+        private static void HandleJSWorkEvent(int workerId, string eventId, string payload)
+        {
+            switch (eventId)
+            {
+                case CSharpEngineWorkerEvents.FetchNet:
+                    JSWorkFunc_StartFetchNet(payload);
+                    break;
+                case CSharpEngineWorkerEvents.Init:
+                    JSWorkFunc_Init(payload);
+                    break;
+                case CSharpEngineWorkerEvents.Go:
+                    JSWorkFunc_Go(payload);
+                    break;
+            }
         }
 
         private static readonly SearchCallbacks Callbacks = CreateCallbacks();

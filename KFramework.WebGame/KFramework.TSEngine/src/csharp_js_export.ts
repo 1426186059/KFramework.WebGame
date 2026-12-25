@@ -28,11 +28,11 @@ interface InputImeExport {
 }
 
 interface WorkerExport {
-    OnEvent: (workerId: number, name: string, payload: string) => void;
+    OnJSWorkEvent: (workerId: number, eventId: string, payload: string) => void;
 }
 
 interface WorkerHost {
-    Invoke: (eventId: string, payload: string) => string;
+    OnJSWorkEvent: (workerId: number, eventId: string, payload: string) => void;
 }
 
 // KFramework.MonoGame 程序集导出的 JSBind_* 绑定集合。
