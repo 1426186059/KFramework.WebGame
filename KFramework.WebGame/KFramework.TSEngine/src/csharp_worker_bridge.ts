@@ -7,7 +7,7 @@
 // Worker 处理结果也由 Worker 侧 C# 用 PostEvent 推回（事件名由业务约定）。
 // Worker 入口由通用脚本 src/csharp_worker_host.ts 提供；协议约定见 JSBind_Worker.cs。
 
-import { resolveModuleUrl } from './cusotm_func.js';
+import { error, resolveModuleUrl } from './cusotm_func.js';
 import { JSBind_Worker } from './csharp_js_export.js';
 import { csharpWorkerHandles, CSharpWorkerHandle } from './js_handle.js';
 
@@ -23,9 +23,6 @@ interface WorkerRequest {
     payload: string;
 }
 
-/** 桥接层自身错误（Worker onerror / Worker 不存在）统一用该事件名推给 C#。 */
-const WORKER_ERROR_EVENT = 'workerError';
-
 /** Worker 入口脚本：固定为与桥接模块同目录的 csharp_worker_host.js。 */
 const WORKER_SCRIPT_URL = './csharp_worker_host.js';
 
@@ -35,7 +32,9 @@ export function createWorker(): number {
     const entry: CSharpWorkerHandle = { id: 0, worker };
     entry.id = csharpWorkerHandles.create(entry);
     worker.onmessage = (event) => onWorkerMessage(entry, event);
-    worker.onerror = (event) => onWorkerError(entry, event);
+    worker.onerror = (event) => {
+        error('csharp_worker_bridge Worker 出错：' + event.message);
+    };
     return entry.id;
 }
 
@@ -59,19 +58,11 @@ function onWorkerMessage(entry: CSharpWorkerHandle, event: MessageEvent<unknown>
     JSBind_Worker?.OnJSWorkEvent(entry.id, data.eventId, typeof data.payload === 'string' ? data.payload : '');
 }
 
-function errorPayload(message: string): string {
-    return JSON.stringify({ ok: false, code: 'WorkerError', message });
-}
-
-function onWorkerError(entry: CSharpWorkerHandle, event: ErrorEvent): void {
-    JSBind_Worker?.OnJSWorkEvent(entry.id, WORKER_ERROR_EVENT, errorPayload('Worker 出错：' + event.message));
-}
-
 /** C# -> 指定 Worker：发送一次调用（无返回值），处理结果由 Worker 以 name = eventId 的事件推回主线程。 */
 export function callAsync(workerId: number, eventId: string, payload: string): void {
     const entry = csharpWorkerHandles.get(workerId);
     if (!entry) {
-        JSBind_Worker?.OnJSWorkEvent(workerId, WORKER_ERROR_EVENT, errorPayload('Worker 不存在或已销毁，请先调用 Create(workerUrl)'));
+        error('csharp_worker_bridge 出错：Worker 不存在或已销毁，请先调用 Create()');
         return;
     }
     const request: WorkerRequest = { workerId, eventId, payload };
