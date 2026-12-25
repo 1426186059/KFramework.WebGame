@@ -15,10 +15,11 @@ function start(workerUrl, initJson) {
     });
     return;
   }
+  const resolvedWorkerUrl = resolveModuleUrl(workerUrl);
   try {
-    engineWorker = new Worker(workerUrl, { type: 'classic', name: 'pikafish-engine' });
+    engineWorker = new Worker(resolvedWorkerUrl, { type: 'classic', name: 'pikafish-engine' });
   } catch (error) {
-    console.error('[pikafish-bridge] 创建 Worker 失败:', workerUrl, error);
+    console.error('[pikafish-bridge] 创建 Worker 失败:', resolvedWorkerUrl, error);
     pendingMessages.push({
       type: MESSAGE_TYPE.ERROR, code: ERROR_CODE.WORKER_ERROR, message: String(error),
     });
@@ -36,15 +37,16 @@ function start(workerUrl, initJson) {
     pendingMessages.push(event.data);
   };
   engineWorker.onerror = (event) => {
-    console.error('[pikafish-bridge] Worker 错误:', workerUrl, event.message || event);
+    console.error('[pikafish-bridge] Worker 错误:', resolvedWorkerUrl, event.message || event);
     pendingMessages.push({
       type: MESSAGE_TYPE.ERROR, code: ERROR_CODE.WORKER_ERROR, message: event.message || 'Engine worker crashed.',
     });
   };
   // Worker 内 importScripts()/fetch() 的相对路径相对 /custom_js/engine.worker.js 解析，
-  // 而配置里的路径是相对页面根，必须在主线程先转成绝对 URL（对应 TS 版 absoluteUrl）。
+  // 而配置里的路径是相对页面根，必须在主线程先转成绝对 URL（对应 TS 版 absoluteUrl）；
+  // jsUrl 在指纹化发布版会被改名，需再走页面 import map 解析成真实文件名。
   const init = JSON.parse(initJson);
-  init.jsUrl = absoluteUrl(init.jsUrl);
+  init.jsUrl = resolveModuleUrl(init.jsUrl);
   init.wasmUrl = absoluteUrl(init.wasmUrl);
   if (init.net && init.net.url) init.net.url = absoluteUrl(init.net.url);
   engineWorker.postMessage(init);
@@ -57,6 +59,21 @@ function absoluteUrl(value) {
   } catch {
     return value;
   }
+}
+
+// 指纹化部署下 JS 资产（如 engine.worker.js / pikafish.js）被改名为 xxx.<指纹>.js，
+// 页面 import map 里有明文→指纹的映射（只对页面 realm 生效）。这里把按页面根解析出的绝对 URL
+// 再经 import.meta.resolve（走页面 import map）拿到真实文件名；未指纹化或浏览器不支持时退回原 URL。
+function resolveModuleUrl(value) {
+  const absolute = absoluteUrl(value);
+  try {
+    const meta = import.meta;
+    if (typeof meta.resolve === 'function' && /^https?:/i.test(absolute)) {
+      return meta.resolve(absolute);
+    }
+  } catch {
+  }
+  return absolute;
 }
 
 function sendCommand(command) {
