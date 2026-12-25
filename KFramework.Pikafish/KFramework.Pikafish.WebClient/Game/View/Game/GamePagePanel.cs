@@ -9,25 +9,25 @@ namespace KFramework.Pikafish.WebClient
     /// 页面主体组件层：背景、顶栏、棋盘（底图/棋子/标记/走子吃子/光环/将军绝杀特效）、
     /// 侧栏四块面板、页脚全部用 KCanvas 下的 KImage / KLabel 组件节点构成，由 KCanvas 自动合批绘制。
     /// </summary>
-    internal sealed class GamePageLayer : IDisposable
+    internal sealed class GamePagePanel : KUIBase
     {
-        private readonly KWidget _root;
-        private readonly MatchModel _model;
-        private readonly GameUiLayer _ui;
-        private readonly GameAssets _assets;
-        private readonly Texture2D _white;
-        private readonly Texture2D _disc;
-        private readonly Texture2D _glow;
-        private readonly Texture2D _ringTex;
-        private readonly Texture2D _haloTex;
+        private MatchModel _model;
+        private GameUiPanel _ui;
+        private AnalysisPanel _analysisPanel;
+        private HistoryPanel _historyPanel;
+        private GameAssets _assets;
+        private Texture2D _white;
+        private Texture2D _disc;
+        private Texture2D _glow;
+        private Texture2D _ringTex;
+        private Texture2D _haloTex;
 
-        private readonly IFont _body;
-        private readonly IFont _small;
-        private readonly IFont _tiny;
-        private readonly IFont _heading;
-        private readonly IFont _display;
-        private readonly IFont _eval;
-        private readonly IFont _seal;
+        private IFont _body;
+        private IFont _small;
+        private IFont _tiny;
+        private IFont _heading;
+        private IFont _display;
+        private IFont _seal;
 
         private const float BoardLogicalWidth = 500f;
         private const float BoardLogicalHeight = 550f;
@@ -38,7 +38,6 @@ namespace KFramework.Pikafish.WebClient
         private const int Gap = 14;
         private const int PathMarkPool = 48;
         private const int HintDashPool = 32;
-        private const int MoveRowCount = 4;
 
         private const float MoveAnimSeconds = 0.2f;
         private const float LandBounceSeconds = 0.22f;
@@ -97,26 +96,6 @@ namespace KFramework.Pikafish.WebClient
         private KImage _statusDot = null!;
         private KLabel _statusLabel = null!;
 
-        private KImage _apBg = null!;
-        private KLabel _apTitle = null!;
-        private KLabel _apScore = null!;
-        private KLabel _apMeta = null!;
-        private KLabel _apEmpty = null!;
-        private KImage[] _apRowLines = new KImage[2];
-        private KLabel[] _apRowRank = new KLabel[2];
-        private KLabel[] _apRowScore = new KLabel[2];
-        private KLabel[] _apRowPv = new KLabel[2];
-
-        private KImage _mpBg = null!;
-        private KLabel _mpTitle = null!;
-        private KImage _mpBadgeBg = null!;
-        private KLabel _mpBadgeLabel = null!;
-        private KLabel _mpEmpty = null!;
-        private KImage[] _mpLines = new KImage[MoveRowCount];
-        private KLabel[] _mpIndex = new KLabel[MoveRowCount];
-        private KLabel[] _mpLeftNot = new KLabel[MoveRowCount];
-        private KLabel[] _mpRightNot = new KLabel[MoveRowCount];
-
         // ---- layout ----
         private bool _narrow;
         private Rectangle _boardPanel;
@@ -128,35 +107,27 @@ namespace KFramework.Pikafish.WebClient
         private float _scrollY;
 
         // ---- frame / fx state ----
-        private sealed class AnalysisSlot
-        {
-            public int Multipv;
-            public AnalysisInfo Info = null!;
-            public string PvText = string.Empty;
-        }
-
         // ---- 动效状态（全部由 KTween / KTweenEx 驱动，Tick 中不再手写时间差与缓动）----
         private MoveRecord? _moveAnimRecord;
         private GameStatus? _moveStatus;
-        private readonly List<AnalysisSlot> _analysisSlots = new List<AnalysisSlot>();
         private Square? _selectedSquare;
         private Square? _shadowSquare;
         private Square? _landedSquare;
         private Vector2 _boardShake;
         private KTween.Handle _shakeTween;
         // 三层棋子节点：_pieceSlots 负责布局定位；_pieceSelect 负责选中抬起/缩放；_pieces 负责棋子本体（入场/落子弹跳/将军颤动）。
-        private readonly KWidget[,] _pieceSlots = new KWidget[10, 9];
-        private readonly KWidget[,] _pieceSelect = new KWidget[10, 9];
+        private KWidget[,] _pieceSlots = new KWidget[10, 9];
+        private KWidget[,] _pieceSelect = new KWidget[10, 9];
 
         public float ScrollY => _scrollY;
         public Rectangle BoardRect => _boardRect;
         public float Scale => _scale;
 
         private KImage NewImage(Texture2D tex, bool active = true)
-            => new KImage { Parent = _root, Sprite = new KSprite(tex), Pivot = Half, activeSelf = active };
+            => new KImage { Parent = this, Sprite = new KSprite(tex), Pivot = Half, activeSelf = active };
 
         private KLabel NewLabel(string text, Color color, IFont font, TextAnchor align)
-            => new KLabel(text, color, font) { Parent = _root, Alignment = align };
+            => new KLabel(text, color, font) { Parent = this, Alignment = align };
 
         private static void Put(KImage img, Texture2D tex, float cx, float cy, float w, float h, Color color)
         {
@@ -178,7 +149,7 @@ namespace KFramework.Pikafish.WebClient
             label.Color = color;
         }
 
-        private void BuildTopbar()
+        private void InitTopbar()
         {
             _sealImg = NewImage(_white);
             _sealLabel = NewLabel("象", new Color(251, 235, 209), _seal, TextAnchor.MiddleCenter);
@@ -186,7 +157,7 @@ namespace KFramework.Pikafish.WebClient
             _subLabel = NewLabel("人机对弈 · 浏览器内的中国象棋引擎", UiTheme.Muted, _small, TextAnchor.UpperLeft);
         }
 
-        private void BuildBoard()
+        private void InitBoard()
         {
             _boardPanelBg = NewImage(_white);
             _blackChipDot = NewImage(_disc);
@@ -207,7 +178,7 @@ namespace KFramework.Pikafish.WebClient
                 {
                     KWidget slot = new KWidget
                     {
-                        Parent = _root,
+                        Parent = this,
                         Pivot = Half,
                         activeSelf = false,
                     };
@@ -336,31 +307,6 @@ namespace KFramework.Pikafish.WebClient
             CancelLandingBounce();
             CancelPulseAndMate();
             StartMoveAnimation(record);
-        }
-
-        private void OnAnalysisUpdated(in AnalysisUpdatedEvent evt)
-        {
-            int index = -1;
-            for (int i = 0; i < _analysisSlots.Count; i++)
-            {
-                if (_analysisSlots[i].Multipv == evt.Multipv) { index = i; break; }
-            }
-            if (index < 0)
-            {
-                AnalysisSlot added = new AnalysisSlot { Multipv = evt.Multipv };
-                int insert = _analysisSlots.Count;
-                while (insert > 0 && _analysisSlots[insert - 1].Multipv > evt.Multipv) insert--;
-                _analysisSlots.Insert(insert, added);
-                index = insert;
-            }
-            AnalysisSlot slot = _analysisSlots[index];
-            slot.Info = evt.Info;
-            slot.PvText = evt.PvText;
-        }
-
-        private void OnAnalysisCleared(in AnalysisClearedEvent evt)
-        {
-            _analysisSlots.Clear();
         }
 
         private void ComputeLayout(int vw, int vh)
@@ -791,211 +737,34 @@ namespace KFramework.Pikafish.WebClient
             return baseText;
         }
 
-        private void BuildRightSidebar()
+        private void InitRightSidebar()
         {
-            // 分析面板
-            _apBg = NewImage(_white);
-            _apTitle = NewLabel("分析", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _apScore = NewLabel("--", UiTheme.Text, _eval, TextAnchor.UpperLeft);
-            _apMeta = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            _apEmpty = NewLabel("开启分析后显示引擎主变。", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            for (int i = 0; i < 2; i++)
-            {
-                _apRowLines[i] = NewImage(_white);
-                _apRowRank[i] = NewLabel(string.Empty, UiTheme.Gold, _tiny, TextAnchor.UpperLeft);
-                _apRowScore[i] = NewLabel(string.Empty, UiTheme.Red, _tiny, TextAnchor.UpperLeft);
-                _apRowPv[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-            }
-
-            // 棋谱面板
-            _mpBg = NewImage(_white);
-            _mpTitle = NewLabel("棋谱", UiTheme.Text, _heading, TextAnchor.UpperLeft);
-            _mpBadgeBg = NewImage(_white);
-            _mpBadgeLabel = NewLabel(string.Empty, UiTheme.Red, _tiny, TextAnchor.MiddleCenter);
-            _mpEmpty = NewLabel("尚未行棋", UiTheme.Muted, _small, TextAnchor.UpperLeft);
-            for (int i = 0; i < MoveRowCount; i++)
-            {
-                _mpLines[i] = NewImage(_white);
-                _mpIndex[i] = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
-                _mpLeftNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
-                _mpRightNot[i] = NewLabel(string.Empty, UiTheme.Text, _small, TextAnchor.UpperLeft);
-            }
+            _historyPanel = new HistoryPanel(_model) { Parent = this };
         }
 
         private void TickSidebar(int vw, int vh)
         {
             const int ah = 196, mh = 280;
-            TickAnalysisPanel(new Rectangle(_sidebar.X, _sidebar.Y, _sidebar.Width, ah));
-            TickMovesPanel(new Rectangle(_sidebar.X, _sidebar.Y + ah + Gap, _sidebar.Width, mh));
+            _analysisPanel.Tick(new Rectangle(_sidebar.X, _sidebar.Y, _sidebar.Width, ah));
+            _historyPanel.Tick(new Rectangle(_sidebar.X, _sidebar.Y + ah + Gap, _sidebar.Width, mh));
         }
 
-        private void TickPanelBase(KImage bg, KLabel title, KImage? badgeBg, KLabel? badgeLabel,
-            Rectangle rect, string titleText, string? badge, bool resultBadge = false)
-        {
-            UiTheme.PlacePanel(bg, rect.X, rect.Y, rect.Width, rect.Height, 18);
-            PutLabel(title, titleText, rect.X + 16, rect.Y + 15, rect.Width - 80, _heading.LineSpacing, UiTheme.Text);
-            if (string.IsNullOrEmpty(badge) || badgeBg == null || badgeLabel == null)
-            {
-                if (badgeBg != null) badgeBg.activeSelf = false;
-                if (badgeLabel != null) badgeLabel.activeSelf = false;
-                return;
-            }
-            Vector2 size = _small.MeasureString(badge);
-            float bw = (int)size.X + 18;
-            float bx = rect.Right - 16 - bw;
-            float by = rect.Y + 12;
-            Color border = resultBadge ? new Color(169, 46, 36, 70) : UiTheme.Line;
-            PutRect(badgeBg, UiTheme.RoundTexture((int)bw, 23, 11, new Color(255, 250, 240, 0), border),
-                bx, by, bw, 23, Color.White);
-            PutLabel(badgeLabel, badge, bx, by, bw, 23, resultBadge ? UiTheme.Red : UiTheme.Muted);
-        }
-
-        private static int WrappedLineCount(IFont font, string text, float maxWidth, int maxLines)
-        {
-            int line = 0;
-            int start = 0;
-            while (start < text.Length && line < maxLines)
-            {
-                int end = start + 1;
-                while (end < text.Length && font.MeasureString(text.Substring(start, end - start)).X <= maxWidth)
-                    end++;
-                if (end > start + 1) end--;
-                start = end;
-                line++;
-            }
-            return Math.Max(1, line);
-        }
-
-        private static void PutWrapped(KLabel label, string text, float x, float y, float w, int lines)
-        {
-            label.Text = text;
-            label.Size = new Vector2(w, lines * 16f);
-            label.LocalPosition = new Vector2(x, y);
-            label.Color = UiTheme.Muted;
-        }
-
-        private void TickAnalysisPanel(Rectangle rect)
-        {
-            TickPanelBase(_apBg, _apTitle, null, null, rect, "分析", null);
-            int x = rect.X + 16;
-            int w = rect.Width - 32;
-            int y = rect.Y + 48;
-            _ui.PlaceAnalysis(new Rectangle(rect.Right - 16 - 44, rect.Y + 14, 44, 24));
-
-            AnalysisInfo? primary = _analysisSlots.Count > 0 ? _analysisSlots[0].Info : null;
-            PutLabel(_apScore, primary != null ? MatchModel.FormatScore(primary) : "--",
-                x, y, 120, _eval.LineSpacing, UiTheme.Text);
-            string meta = primary == null
-                ? (_model.EngineReady ? "等待分析" : "引擎加载中")
-                : (primary.Depth.HasValue ? "深度 " + primary.Depth : "分析中")
-                  + (primary.Nps.HasValue ? " · " + MatchModel.FormatNps(primary.Nps.Value) : "");
-            PutLabel(_apMeta, meta, x + 98, y + 15, MathF.Max(40f, w - 98f), _tiny.LineSpacing, UiTheme.Muted);
-            y += 42;
-
-            if (primary == null)
-            {
-                PutLabel(_apEmpty, "开启分析后显示引擎主变。", x, y, w, _small.LineSpacing, UiTheme.Muted);
-                _apEmpty.activeSelf = true;
-                for (int i = 0; i < 2; i++) SetAnalysisRow(i, false);
-                return;
-            }
-            _apEmpty.activeSelf = false;
-            int row = 0;
-            for (int i = 0; i < _analysisSlots.Count; i++)
-            {
-                if (row >= 2 || y > rect.Bottom - 20) break;
-                AnalysisSlot slot = _analysisSlots[i];
-                PutRect(_apRowLines[row], _white, x, y - 3, w, 1, UiTheme.Line);
-                PutLabel(_apRowRank[row], slot.Multipv.ToString(), x, y, 16, _tiny.LineSpacing, UiTheme.Gold);
-                PutLabel(_apRowScore[row], MatchModel.FormatScore(slot.Info), x + 16, y, 56, _tiny.LineSpacing, UiTheme.Red);
-                string pvText = Ellipsize(_tiny, string.IsNullOrEmpty(slot.PvText) ? "计算中…" : slot.PvText, w - 72);
-                PutLabel(_apRowPv[row], pvText, x + 72, y, MathF.Max(1f, w - 72), _tiny.LineSpacing, UiTheme.Muted);
-                SetAnalysisRow(row, true);
-                y += 20;
-                row++;
-            }
-            for (int i = row; i < 2; i++) SetAnalysisRow(i, false);
-        }
-
-        private void SetAnalysisRow(int i, bool active)
-        {
-            _apRowLines[i].activeSelf = active;
-            _apRowRank[i].activeSelf = active;
-            _apRowScore[i].activeSelf = active;
-            _apRowPv[i].activeSelf = active;
-        }
-
-        private static string Ellipsize(IFont font, string text, float maxWidth)
-        {
-            if (font.MeasureString(text).X <= maxWidth) return text;
-            string dots = "…";
-            int len = text.Length;
-            while (len > 0 && font.MeasureString(text.Substring(0, len) + dots).X > maxWidth) len--;
-            return text.Substring(0, len) + dots;
-        }
-
-        private void TickMovesPanel(Rectangle rect)
-        {
-            GameStatus status = _model.Game.Status();
-            TickPanelBase(_mpBg, _mpTitle, _mpBadgeBg, _mpBadgeLabel, rect, "棋谱",
-                status.Over ? MatchModel.ResultSentence(status) : null, resultBadge: status.Over);
-            int x = rect.X + 16;
-            int w = rect.Width - 32;
-            int y = rect.Y + 50;
-            IReadOnlyList<MoveRecord> history = _model.Game.History;
-            if (history.Count == 0)
-            {
-                PutLabel(_mpEmpty, "尚未行棋", x, y, w, _small.LineSpacing, UiTheme.Muted);
-                _mpEmpty.activeSelf = true;
-                for (int i = 0; i < MoveRowCount; i++) SetMoveRow(i, false);
-                return;
-            }
-            _mpEmpty.activeSelf = false;
-            int maxRows = Math.Max(1, (rect.Bottom - 12 - y) / 24);
-            int start = Math.Max(0, (history.Count + 1) / 2 - maxRows);
-            float col2 = w * 0.45f + 20f;
-            int row = 0;
-            for (int i = start * 2; i < history.Count && row < MoveRowCount; i += 2)
-            {
-                PutLabel(_mpIndex[row], (i / 2 + 1).ToString(), x, y + 2, 28, _tiny.LineSpacing, UiTheme.Muted);
-                MoveRecord leftMove = history[i];
-                Color leftColor = leftMove.Piece.Side == Side.Red ? UiTheme.Red : UiTheme.Ink;
-                string leftText = (leftMove.Piece.Side == _model.PlayerColor ? "己方: " : "敌方: ") + leftMove.Notation;
-                PutLabel(_mpLeftNot[row], leftText, x + 28, y, (int)col2 - 28, _small.LineSpacing, leftColor);
-                bool hasRight = i + 1 < history.Count;
-                if (hasRight)
-                {
-                    MoveRecord rightMove = history[i + 1];
-                    Color rightColor = rightMove.Piece.Side == Side.Red ? UiTheme.Red : UiTheme.Ink;
-                    string rightText = (rightMove.Piece.Side == _model.PlayerColor ? "己方: " : "敌方: ") + rightMove.Notation;
-                    PutLabel(_mpRightNot[row], rightText, x + (int)col2, y, w - (int)col2, _small.LineSpacing, rightColor);
-                }
-                PutRect(_mpLines[row], _white, x, y + 19, w, 1, UiTheme.Line);
-                SetMoveRow(row, true);
-                if (!hasRight)
-                {
-                    _mpRightNot[row].activeSelf = false;
-                }
-                y += 24;
-                row++;
-            }
-            for (int i = row; i < MoveRowCount; i++) SetMoveRow(i, false);
-        }
-
-        private void SetMoveRow(int i, bool active)
-        {
-            _mpLines[i].activeSelf = active;
-            _mpIndex[i].activeSelf = active;
-            _mpLeftNot[i].activeSelf = active;
-            _mpRightNot[i].activeSelf = active;
-        }
-
-        public GamePageLayer(GameUiLayer ui, MatchModel match, GameAssets assets)
+        public GamePagePanel(GameUiPanel ui, MatchModel match, GameAssets assets)
         {
             _ui = ui;
-            _root = ui.PageRoot;
             _model = match;
             _assets = assets;
+            Init();
+        }
+
+        protected override void Init()
+        {
+            if (bInit) return;
+            base.Init();
+            Pivot = Vector2.Zero;
+            MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
+            AnchorOffset = AnchorRectOffset.Zero;
+            AnchorPosition = Vector2.Zero;
             _white = UiTheme.WhiteTexture();
             _disc = UiTheme.DiscTexture();
             _glow = UiTheme.GlowTexture();
@@ -1007,27 +776,25 @@ namespace KFramework.Pikafish.WebClient
             _tiny = UiTheme.Font(10.5f, UiTheme.BodyFont);
             _heading = UiTheme.Font(15f, UiTheme.DisplayFont, bold: true);
             _display = UiTheme.Font(22f, UiTheme.DisplayFont, bold: true);
-            _eval = UiTheme.Font(27f, UiTheme.DisplayFont);
             _seal = UiTheme.Font(27f, UiTheme.DisplayFont, bold: true);
 
             _bg = new KImage
             {
-                Parent = _root,
+                Parent = this,
                 Sprite = new KSprite(UiTheme.BackgroundTexture()),
-                AnchorPosition = Vector2.Zero,
-                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
                 Pivot = Vector2.Zero,
+                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
                 AnchorOffset = AnchorRectOffset.Zero,
+                AnchorPosition = Vector2.Zero,
             };
-            BuildTopbar();
-            BuildBoard();
-            BuildRightSidebar();
+            InitTopbar();
+            InitBoard();
+            InitRightSidebar();
+            _analysisPanel = new AnalysisPanel(_model, _ui) { Parent = this };
 
             EventManager.Subscribe<SelectionChangedEvent>(OnSelectionChanged);
             EventManager.Subscribe<GameResetEvent>(OnGameReset);
             EventManager.Subscribe<MoveMadeEvent>(OnMoveMade);
-            EventManager.Subscribe<AnalysisUpdatedEvent>(OnAnalysisUpdated);
-            EventManager.Subscribe<AnalysisClearedEvent>(OnAnalysisCleared);
 
             StartIdleAnimations();
         }
@@ -1311,7 +1078,7 @@ namespace KFramework.Pikafish.WebClient
         {
             _shakeTween.Cancel();
             _boardShake = Vector2.Zero;
-            KTween.TweenItem item = KTween.AddTween(_root, duration, f =>
+            KTween.TweenItem item = KTween.AddTween(this, duration, f =>
             {
                 float amp = strength * (1f - f) * (1f - f) * _scale;
                 _boardShake = new Vector2(MathF.Sin(f * duration * 95f) * amp, MathF.Cos(f * duration * 71f) * amp * 0.65f);
@@ -1320,17 +1087,17 @@ namespace KFramework.Pikafish.WebClient
             _shakeTween = item.GetHandle();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             EventManager.Unsubscribe<SelectionChangedEvent>(OnSelectionChanged);
             EventManager.Unsubscribe<GameResetEvent>(OnGameReset);
             EventManager.Unsubscribe<MoveMadeEvent>(OnMoveMade);
-            EventManager.Unsubscribe<AnalysisUpdatedEvent>(OnAnalysisUpdated);
-            EventManager.Unsubscribe<AnalysisClearedEvent>(OnAnalysisCleared);
+            _analysisPanel.Dispose();
             ResetEffects();
             KTween.Cancel(_halo);
             KTween.Cancel(_checkGlow);
             KTween.Cancel(_checkRing);
+            base.Dispose();
         }
 
     }

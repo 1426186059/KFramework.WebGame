@@ -9,66 +9,75 @@ namespace KFramework.Pikafish.WebClient
     /// 开始游戏界面（参考 xiangqiai.com 对弈前设置页）：集中放置引擎设置（网络 / 构建 / 分析）、
     /// 对局设置（难度 / 执子）与「开始对弈」入口；进入对局后由对弈页只保留棋盘与少量操作按钮。
     /// </summary>
-    internal sealed class StartScreenLayer : IDisposable
+    internal sealed class StartScreenPanel : KUIBase
     {
         private static readonly Vector2 Half = new Vector2(0.5f, 0.5f);
 
-        private readonly KWidget _root;
-        private readonly MatchModel _model;
-        private readonly Action _startRequested;
-        private readonly Texture2D _white;
-        private readonly Texture2D _disc;
-        private readonly List<KButton> _buttons = new List<KButton>();
+        private MatchModel _model;
+        private Action _startRequested;
+        private Texture2D _white;
+        private Texture2D _disc;
+        private List<KButton> _buttons = new List<KButton>();
 
-        private readonly IFont _display;
-        private readonly IFont _heading;
-        private readonly IFont _body;
-        private readonly IFont _bodyBold;
-        private readonly IFont _small;
-        private readonly IFont _tiny;
-        private readonly IFont _sealFont;
-        private readonly IFont _chipFont;
+        private IFont _display;
+        private IFont _heading;
+        private IFont _body;
+        private IFont _bodyBold;
+        private IFont _small;
+        private IFont _tiny;
+        private IFont _sealFont;
+        private IFont _chipFont;
 
-        private readonly KImage _bg;
-        private readonly KImage _sealImg;
-        private readonly KLabel _sealLabel;
-        private readonly KLabel _titleLabel;
-        private readonly KLabel _subLabel;
-        private readonly KImage _pillBg;
-        private readonly KImage _pillGlow;
-        private readonly KImage _pillDot;
-        private readonly KLabel _pillLabel;
+        private KImage _bg;
+        private KImage _sealImg;
+        private KLabel _sealLabel;
+        private KLabel _titleLabel;
+        private KLabel _subLabel;
+        private KImage _pillBg;
+        private KImage _pillGlow;
+        private KImage _pillDot;
+        private KLabel _pillLabel;
 
-        private readonly KImage _cardBg;
-        private readonly KLabel _settingsTitle;
-        private readonly KLabel _settingsHint;
-        private readonly KLabel _diffLabel;
-        private readonly KLabel _diffCurrent;
-        private readonly KButton[] _chips;
-        private readonly KLabel _diffDesc;
-        private readonly KImage _div1;
-        private readonly KImage _div2;
-        private readonly KLabel _sideLabel;
-        private readonly KLabel _sideHint;
-        private readonly KButton _btnRed;
-        private readonly KButton _btnBlack;
-        private readonly KLabel _engineTitle;
-        private readonly KLabel _engineBadge;
-        private readonly KButton _btnEngineKind;
-        private readonly KButton _btnBuild;
-        private readonly KButton _btnAnalysis;
-        private readonly KLabel _engineInfo;
-        private readonly KLabel _engineNote;
-        private readonly KButton _btnStart;
-        private readonly KLabel _footer;
+        private KImage _cardBg;
+        private KLabel _settingsTitle;
+        private KLabel _settingsHint;
+        private KLabel _diffLabel;
+        private KLabel _diffCurrent;
+        private KButton[] _chips;
+        private KLabel _diffDesc;
+        private KImage _div1;
+        private KImage _div2;
+        private KLabel _sideLabel;
+        private KLabel _sideHint;
+        private KButton _btnRed;
+        private KButton _btnBlack;
+        private KLabel _engineTitle;
+        private KLabel _engineBadge;
+        private KButton _btnEngineKind;
+        private KButton _btnBuild;
+        private KButton _btnAnalysis;
+        private KLabel _engineInfo;
+        private KLabel _engineNote;
+        private KButton _btnStart;
+        private KLabel _footer;
 
         public bool Visible { get; set; }
 
-        public StartScreenLayer(KWidget root, MatchModel model, Action startRequested)
+        public StartScreenPanel(MatchModel model, Action startRequested)
         {
-            _root = root;
             _model = model;
             _startRequested = startRequested;
+            Init();
+        }
+
+        protected override void Init()
+        {
+            if (bInit) return;
+            base.Init();
+            Pivot = Vector2.Zero;
+            MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
+            AnchorOffset = AnchorRectOffset.Zero;
+            AnchorPosition = Vector2.Zero;
             _white = UiTheme.WhiteTexture();
             _disc = UiTheme.DiscTexture();
 
@@ -83,12 +92,12 @@ namespace KFramework.Pikafish.WebClient
 
             _bg = new KImage
             {
-                Parent = _root,
+                Parent = this,
                 Sprite = new KSprite(UiTheme.BackgroundTexture()),
-                AnchorPosition = Vector2.Zero,
-                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
                 Pivot = Vector2.Zero,
+                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
                 AnchorOffset = AnchorRectOffset.Zero,
+                AnchorPosition = Vector2.Zero,
             };
 
             _sealImg = NewImage(_white);
@@ -129,7 +138,7 @@ namespace KFramework.Pikafish.WebClient
             _engineInfo = NewLabel(string.Empty, UiTheme.Muted, _tiny, TextAnchor.UpperLeft);
             _engineNote = new KLabel(string.Empty, UiTheme.Muted, _tiny)
             {
-                Parent = _root,
+                Parent = this,
                 Alignment = TextAnchor.UpperLeft,
                 HorizontalWrap = HorizontalWrapMode.Wrap,
                 VerticalWrap = VerticalWrapMode.Truncate,
@@ -140,16 +149,16 @@ namespace KFramework.Pikafish.WebClient
         }
 
         private KImage NewImage(Texture2D tex)
-            => new KImage { Parent = _root, Sprite = new KSprite(tex), Pivot = Vector2.Zero };
+            => new KImage { Parent = this, Sprite = new KSprite(tex), Pivot = Vector2.Zero };
 
         private KLabel NewLabel(string text, Color color, IFont font, TextAnchor align)
-            => new KLabel(text, color, font) { Parent = _root, Alignment = align };
+            => new KLabel(text, color, font) { Parent = this, Alignment = align };
 
         private KButton NewButton(string text, IFont font, Action onClick)
         {
             KButton b = new KButton
             {
-                Parent = _root,
+                Parent = this,
                 Label = new KLabel(text, UiTheme.Text, font) { Alignment = TextAnchor.MiddleCenter },
             };
             b.PointerClickEvent += (_, _) => onClick();
@@ -199,7 +208,7 @@ namespace KFramework.Pikafish.WebClient
 
         public void Tick(int viewW, int viewH)
         {
-            _root.activeSelf = Visible;
+            activeSelf = Visible;
             bool enabled = Visible && !_model.Loading;
             for (int i = 0; i < _buttons.Count; i++) _buttons[i].Interactable = enabled;
             bool wasmKind = _model.EngineKindChoice == EngineKind.CppNnue;
@@ -369,10 +378,11 @@ namespace KFramework.Pikafish.WebClient
                 cardX, footerY, cardW, 16f, UiTheme.Muted);
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             for (int i = 0; i < _buttons.Count; i++) _buttons[i].Unregister();
             _buttons.Clear();
+            base.Dispose();
         }
     }
 }

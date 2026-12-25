@@ -89,6 +89,12 @@ namespace KFramework.MonoGameExtend
             }
         }
 
+        public bool Visible
+        {
+            get { return activeInHierarchy; }
+            set { activeSelf = value; }
+        }
+
         public bool activeSelf
         {
             get { return _cacheActive; }

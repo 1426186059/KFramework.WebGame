@@ -2,6 +2,17 @@ using KFramework.MonoGame;
 
 namespace KFramework.MonoGameExtend
 {
+    /// <summary>
+    /// UI 控件基类（锚点布局节点）。
+    /// 重要约定：设置锚点相关属性时必须严格按以下顺序，否则布局计算结果不正确：
+    ///     1. Pivot
+    ///     2. MinMaxAnchor
+    ///     3. AnchorOffset
+    ///     4. AnchorPosition
+    /// 原因：这些属性的 setter 相互依赖缓存状态——AnchorPosition 的 setter 会依据当前锚点矩形换算 LocalPosition
+    /// 并回写 AnchorOffset；Pivot 的 setter 会按新旧中心点平移 LocalPosition；MinMaxAnchor / AnchorOffset
+    /// 变化会触发布局重算，因此必须先固定 Pivot 与锚点范围，再修正偏移，最后指定位置。
+    /// </summary>
     public class KWidget : KTransform
     {
         public KCamera Camera { get; set; } = KCamera.Main;

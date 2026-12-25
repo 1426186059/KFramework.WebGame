@@ -7,8 +7,8 @@ namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 象棋主场景：负责对局/引擎生命周期、开局与终局弹层调度、棋盘点击与键盘输入。
-    /// 全部界面与特效由 GameUiLayer（KCanvas 下的 KImage / KLabel / KButton / KProgressBar 组件）
-    /// 与 GamePageLayer（页面主体组件）经 KCanvas 自动合批绘制，本场景不直接触碰 SpriteBatch。
+    /// 全部界面与特效由 GameUiPanel（KCanvas 下的 KImage / KLabel / KButton / KProgressBar 组件）
+    /// 与 GamePagePanel（页面主体组件）经 KCanvas 自动合批绘制，本场景不直接触碰 SpriteBatch。
     /// </summary>
     public sealed class MainScene : KSceneBase
     {
@@ -19,8 +19,8 @@ namespace KFramework.Pikafish.WebClient
         private readonly MatchModel _model = new MatchModel();
 
         private GameAssets _assets = null!;
-        private GameUiLayer _ui = null!;
-        private GamePageLayer _page = null!;
+        private GameUiPanel _ui = null!;
+        private GamePagePanel _page = null!;
 
         private bool _wasLoading = true;
         private KTween.Handle _resultTimer;
@@ -41,13 +41,13 @@ namespace KFramework.Pikafish.WebClient
             IFont tiny = UiTheme.Font(10.5f, UiTheme.BodyFont);
             IFont heading = UiTheme.Font(15f, UiTheme.DisplayFont, bold: true);
 
-            _ui = new GameUiLayer(_model, body, small, tiny, heading);
+            _ui = new GameUiPanel(_model, body, small, tiny, heading);
             _ui.NewGameRequested = NewGameWithIntro;
             _ui.StartGameRequested = StartGameFromMenu;
             _ui.SettingsRequested = OpenStartScreen;
             _ui.DismissResultRequested = DismissResult;
 
-            _page = new GamePageLayer(_ui, _model, _assets);
+            _page = new GamePagePanel(_ui, _model, _assets) { Parent = _ui.PageRoot };
 
             EventManager.Subscribe<SoundEvent>(OnSound);
             EventManager.Subscribe<GameEndedEvent>(OnGameEnded);
@@ -132,7 +132,7 @@ namespace KFramework.Pikafish.WebClient
             if (_ui.ResultVisible) _ui.HideResult();
             if (_ui.IntroVisible) { _ui.HideIntro(); _page.CancelIntro(); }
             _ui.HideStartScreen();
-            _model.StartNewGame(GameUiLayer.IntroEngineDelayMs);
+            _model.StartNewGame(GameUiPanel.IntroEngineDelayMs);
             StartIntroFx();
         }
 
@@ -155,7 +155,7 @@ namespace KFramework.Pikafish.WebClient
             _resultStatus = null;
             _resultDismissed = false;
             _ui.HideStartScreen();
-            _model.StartNewGame(GameUiLayer.IntroEngineDelayMs);
+            _model.StartNewGame(GameUiPanel.IntroEngineDelayMs);
             if (_ui.ResultVisible) _ui.HideResult();
             StartIntroFx();
         }

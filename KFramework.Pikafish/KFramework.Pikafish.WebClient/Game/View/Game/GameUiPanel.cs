@@ -7,9 +7,9 @@ namespace KFramework.Pikafish.WebClient
 {
     /// <summary>
     /// 组件化界面层：加载、开局演出、提示条与 HUD/侧栏交互控件由 KCanvas / KImage / KLabel / KButton / KProgressBar 构成；
-    /// 终局胜利/失败/和棋弹层拆到独立视图 <see cref="ResultOverlayLayer"/>。
+    /// 终局胜利/失败/和棋弹层拆到独立视图 <see cref="ResultOverlayPanel"/>。
     /// </summary>
-    internal sealed class GameUiLayer : IDisposable
+    internal sealed class GameUiPanel : KUIBase
     {
         public const float IntroSeconds = 1.45f;
         public const float IntroBlockSeconds = 0.85f;
@@ -17,38 +17,38 @@ namespace KFramework.Pikafish.WebClient
 
         private enum ButtonKind { Secondary, Primary, Select, Toggle }
 
-        private readonly MatchModel _model;
-        private readonly Texture2D _white;
-        private readonly Texture2D _disc;
-        private readonly Texture2D _glow;
-        private readonly IFont _body;
-        private readonly IFont _small;
-        private readonly IFont _tiny;
-        private readonly IFont _heading;
+        private MatchModel _model;
+        private Texture2D _white;
+        private Texture2D _disc;
+        private Texture2D _glow;
+        private IFont _body;
+        private IFont _small;
+        private IFont _tiny;
+        private IFont _heading;
 
-        private readonly IFont _introTitleFont;
-        private readonly IFont _introSubFont;
-        private readonly IFont _introHintFont;
-        private readonly IFont _loadingSealFont;
+        private IFont _introTitleFont;
+        private IFont _introSubFont;
+        private IFont _introHintFont;
+        private IFont _loadingSealFont;
 
-        private readonly KCanvas _canvas;
-        private readonly KWidget _pageRoot;
-        private readonly KWidget _hudRoot;
-        private readonly KWidget _startRoot;
-        private readonly KWidget _toastRoot;
-        private readonly KWidget _loadingRoot;
-        private readonly KWidget _introRoot;
-        private readonly StartScreenLayer _startScreen;
-        private readonly ResultOverlayLayer _resultOverlay;
+        private KCanvas _canvas;
+        private KWidget _pageRoot;
+        private KWidget _hudRoot;
+        private KWidget _startRoot;
+        private KWidget _toastRoot;
+        private KWidget _loadingRoot;
+        private KWidget _introRoot;
+        private StartScreenPanel _startScreen;
+        private ResultOverlayPanel _resultOverlay;
         private bool _startScreenVisible = true;
 
-        private const int CanvasLayer = 10;
+        internal const int CanvasLayer = 10;
         /// <summary>参考分辨率：配合 matchWidthOrHeight = 1（匹配屏幕高度）等比缩放；1080 高可容纳完整页面。</summary>
         public static readonly Vector2 DesignResolution = new Vector2(1920f, 1080f);
 
-        private readonly Texture2D _ringTex;
-        private readonly Texture2D _rayTex;
-        private readonly Texture2D _fadeTex;
+        private Texture2D _ringTex;
+        private Texture2D _rayTex;
+        private Texture2D _fadeTex;
 
         private const int IntroRayCount = 8;
         private const int IntroRingCount = 3;
@@ -57,12 +57,12 @@ namespace KFramework.Pikafish.WebClient
 
         private static readonly Vector2 Half = new Vector2(0.5f, 0.5f);
 
-        private readonly KButton _btnUndo;
-        private readonly KButton _btnHint;
-        private readonly KButton _btnFlip;
-        private readonly KButton _btnSettings;
-        private readonly KButton _btnAnalysis;
-        private readonly List<KButton> _hudButtons = new List<KButton>();
+        private KButton _btnUndo;
+        private KButton _btnHint;
+        private KButton _btnFlip;
+        private KButton _btnSettings;
+        private KButton _btnAnalysis;
+        private List<KButton> _hudButtons = new List<KButton>();
 
         private Rectangle _undoRect;
         private Rectangle _hintRect;
@@ -70,19 +70,19 @@ namespace KFramework.Pikafish.WebClient
         private Rectangle _settingsRect;
         private Rectangle _analysisRect;
 
-        private readonly KImage _toastBg;
-        private readonly KLabel _toastLabel;
+        private KImage _toastBg;
+        private KLabel _toastLabel;
         private KTween.Handle _toastTimer;
 
-        private readonly KImage _loadingDim;
-        private readonly KImage _loadingCard;
-        private readonly KImage _loadingSealImg;
-        private readonly KLabel _loadingSealLabel;
-        private readonly KLabel _loadingTitle;
-        private readonly KLabel _loadingSubtitle;
-        private readonly KLabel _loadingDetail;
-        private readonly KLabel _loadingHint;
-        private readonly KProgressBar _loadingBar;
+        private KImage _loadingDim;
+        private KImage _loadingCard;
+        private KImage _loadingSealImg;
+        private KLabel _loadingSealLabel;
+        private KLabel _loadingTitle;
+        private KLabel _loadingSubtitle;
+        private KLabel _loadingDetail;
+        private KLabel _loadingHint;
+        private KProgressBar _loadingBar;
         private float _loadingShownProgress;
         private float _loadingProgressTarget;
         private KTween.Handle _loadingProgressTween;
@@ -90,15 +90,15 @@ namespace KFramework.Pikafish.WebClient
         // ---- 开局演出特效：全部是 KCanvas 下的 KImage 组件节点（遮罩 / 中心辉光 / 旋转光束 / 装饰光带 / 涟漪 / 微尘 / 闪白）----
         private KImage _introDim = null!;
         private KImage _introGlow = null!;
-        private readonly KImage[] _introRays = new KImage[IntroRayCount];
-        private readonly KImage[] _introLines = new KImage[2];
-        private readonly KImage[] _introRings = new KImage[IntroRingCount];
-        private readonly KImage[] _introBackDust = new KImage[IntroBackDustCount];
+        private KImage[] _introRays = new KImage[IntroRayCount];
+        private KImage[] _introLines = new KImage[2];
+        private KImage[] _introRings = new KImage[IntroRingCount];
+        private KImage[] _introBackDust = new KImage[IntroBackDustCount];
         private KImage _introFlash = null!;
-        private readonly KImage[] _introFrontDust = new KImage[IntroFrontDustCount];
-        private readonly KLabel _introTitle;
-        private readonly KLabel _introSub;
-        private readonly KLabel _introHint;
+        private KImage[] _introFrontDust = new KImage[IntroFrontDustCount];
+        private KLabel _introTitle;
+        private KLabel _introSub;
+        private KLabel _introHint;
         private bool _introActive;
         private bool _introBlocking;
         private const float IntroInSeconds = 0.30f;
@@ -121,17 +121,24 @@ namespace KFramework.Pikafish.WebClient
         public KWidget PageRoot => _pageRoot;
         public KCanvas Canvas => _canvas;
 
-        public GameUiLayer(MatchModel match,
+        public GameUiPanel(MatchModel match,
             IFont body, IFont small, IFont tiny, IFont heading)
         {
             _model = match;
-            _white = UiTheme.WhiteTexture();
-            _disc = UiTheme.DiscTexture();
-            _glow = UiTheme.GlowTexture();
             _body = body;
             _small = small;
             _tiny = tiny;
             _heading = heading;
+            Init();
+        }
+
+        protected override void Init()
+        {
+            if (bInit) return;
+            base.Init();
+            _white = UiTheme.WhiteTexture();
+            _disc = UiTheme.DiscTexture();
+            _glow = UiTheme.GlowTexture();
 
             _introTitleFont = UiTheme.Font(46f, UiTheme.DisplayFont, bold: true);
             _introSubFont = UiTheme.Font(16f, UiTheme.DisplayFont);
@@ -144,6 +151,11 @@ namespace KFramework.Pikafish.WebClient
             _canvas.matchWidthOrHeight = 1f;
             _canvas.referenceResolution = DesignResolution;
             _canvas.OnWindowSizeChanged(_canvas, EventArgs.Empty);
+            Parent = _canvas;
+            Pivot = Vector2.Zero;
+            MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
+            AnchorOffset = AnchorRectOffset.Zero;
+            AnchorPosition = Vector2.Zero;
             _pageRoot = AddGroup(false);
             _hudRoot = AddGroup(false);
             _startRoot = AddGroup(true);
@@ -161,8 +173,9 @@ namespace KFramework.Pikafish.WebClient
             _btnSettings = MakeHudButton("设置", _small, UiTheme.Text, () => SettingsRequested?.Invoke());
             _btnAnalysis = MakeHudButton("关", _tiny, UiTheme.Muted, () => _model.ToggleAnalysis());
 
-            _startScreen = new StartScreenLayer(_startRoot, _model, () => StartGameRequested?.Invoke())
+            _startScreen = new StartScreenPanel(_model, () => StartGameRequested?.Invoke())
             {
+                Parent = _startRoot,
                 Visible = _startScreenVisible,
             };
 
@@ -207,7 +220,7 @@ namespace KFramework.Pikafish.WebClient
             _loadingBar.Parent = _loadingRoot;
             _loadingBar.SetTextVisible(false);
 
-            BuildIntroBack();
+            InitIntroBack();
             _introTitle = CenterChild(new KLabel("楚河汉界", new Color(255, 244, 222), _introTitleFont)
             {
                 Alignment = TextAnchor.MiddleCenter,
@@ -220,10 +233,13 @@ namespace KFramework.Pikafish.WebClient
             {
                 Alignment = TextAnchor.MiddleCenter,
             }, _introRoot);
-            BuildIntroFront();
+            InitIntroFront();
 
-            _resultOverlay = new ResultOverlayLayer(_canvas, _white, _glow, _ringTex, _rayTex, _fadeTex, _body,
-                () => NewGameRequested?.Invoke(), () => SettingsRequested?.Invoke());
+            _resultOverlay = new ResultOverlayPanel(_white, _glow, _ringTex, _rayTex, _fadeTex, _body,
+                () => NewGameRequested?.Invoke(), () => SettingsRequested?.Invoke())
+            {
+                Parent = _canvas,
+            };
             EventManager.Subscribe<ToastEvent>(OnToast);
         }
 
@@ -246,15 +262,15 @@ namespace KFramework.Pikafish.WebClient
             {
                 Sprite = new KSprite(tex),
                 Color = color,
-                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
                 Pivot = Vector2.Zero,
+                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
                 AnchorOffset = AnchorRectOffset.Zero,
             };
             img.Parent = parent;
             return img;
         }
 
-        private void BuildIntroBack()
+        private void InitIntroBack()
         {
             _introDim = NewStretch(_introRoot, _white, new Color(0, 0, 0, 0));
             _introGlow = NewFx(_introRoot, _glow, Half);
@@ -268,7 +284,7 @@ namespace KFramework.Pikafish.WebClient
                 _introBackDust[i] = NewFx(_introRoot, _glow, Half);
         }
 
-        private void BuildIntroFront()
+        private void InitIntroFront()
         {
             _introFlash = NewStretch(_introRoot, _white, new Color(0, 0, 0, 0));
             for (int i = 0; i < IntroFrontDustCount; i++)
@@ -279,11 +295,11 @@ namespace KFramework.Pikafish.WebClient
         {
             return new KWidget
             {
-                Parent = _canvas,
-                AnchorPosition = Vector2.Zero,
-                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
+                Parent = this,
                 Pivot = Vector2.Zero,
+                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
                 AnchorOffset = AnchorRectOffset.Zero,
+                AnchorPosition = Vector2.Zero,
                 activeSelf = active,
             };
         }
@@ -291,8 +307,8 @@ namespace KFramework.Pikafish.WebClient
         private static T StretchChild<T>(T w, KTransform parent) where T : KWidget
         {
             w.Parent = parent;
-            w.MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
             w.Pivot = Vector2.Zero;
+            w.MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
             w.AnchorOffset = AnchorRectOffset.Zero;
             return w;
         }
@@ -300,8 +316,8 @@ namespace KFramework.Pikafish.WebClient
         private static T CenterChild<T>(T w, KTransform parent) where T : KWidget
         {
             w.Parent = parent;
-            w.Anchor = Half;
             w.Pivot = Half;
+            w.Anchor = Half;
             w.AnchorPosition = Vector2.Zero;
             return w;
         }
@@ -309,8 +325,8 @@ namespace KFramework.Pikafish.WebClient
         private static T AnchorChild<T>(T w, KTransform parent, Vector2 anchor, Vector2 pivot) where T : KWidget
         {
             w.Parent = parent;
-            w.Anchor = anchor;
             w.Pivot = pivot;
+            w.Anchor = anchor;
             w.AnchorPosition = Vector2.Zero;
             return w;
         }
@@ -658,7 +674,7 @@ namespace KFramework.Pikafish.WebClient
 
         public void HideResult() => _resultOverlay.Hide();
 
-        public void Dispose()
+        public override void Dispose()
         {
             EventManager.Unsubscribe<ToastEvent>(OnToast);
             _toastTimer.Cancel();
@@ -674,6 +690,7 @@ namespace KFramework.Pikafish.WebClient
             {
                 if (root != null) root.Parent = null;
             }
+            base.Dispose();
         }
 
         private static void PlaceCentered(KWidget w, Vector2 size, Vector2 offset)

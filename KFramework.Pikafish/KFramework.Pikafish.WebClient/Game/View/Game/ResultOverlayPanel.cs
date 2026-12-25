@@ -17,7 +17,7 @@ namespace KFramework.Pikafish.WebClient
     /// 入场滑入、淡入、卡片标题缩放、背景光束/圆环/粒子等动画全部由 KTweenEx / KTween 驱动，
     /// 不再在 Tick 中手写时间差与缓动公式。
     /// </summary>
-    internal sealed class ResultOverlayLayer : IDisposable
+    internal sealed class ResultOverlayPanel : KUIBase
     {
         private const int RayCount = 10;
         private const int RingCount = 3;
@@ -26,35 +26,34 @@ namespace KFramework.Pikafish.WebClient
 
         private static readonly Vector2 Half = new Vector2(0.5f, 0.5f);
 
-        private readonly KCanvas _canvas;
-        private readonly Texture2D _white;
-        private readonly Texture2D _glow;
-        private readonly Texture2D _ringTex;
-        private readonly Texture2D _rayTex;
-        private readonly Texture2D _fadeTex;
-        private readonly IFont _body;
-        private readonly Action _onRestart;
-        private readonly Action _onStartScreen;
+        private KCanvas _canvas = null!;
+        private Texture2D _white;
+        private Texture2D _glow;
+        private Texture2D _ringTex;
+        private Texture2D _rayTex;
+        private Texture2D _fadeTex;
+        private IFont _body;
+        private Action _onRestart;
+        private Action _onStartScreen;
 
-        private readonly KWidget _root;
-        private readonly KWidget _panel;
-        private readonly KImage _dim;
-        private readonly KImage _glowFx;
-        private readonly KImage[] _rays = new KImage[RayCount];
-        private readonly KImage[] _rings = new KImage[RingCount];
-        private readonly KImage[] _backBits = new KImage[BackBitCount];
-        private readonly KImage _flash;
-        private readonly KImage[] _frontBits = new KImage[FrontBitCount];
-        private readonly KImage _card;
-        private readonly KImage _sealImg;
-        private readonly KLabel _sealLabel;
-        private readonly KLabel _title;
-        private readonly KLabel _sub;
-        private readonly KLabel _info;
-        private readonly KLabel _hint;
-        private readonly KButton _btnRestart;
-        private readonly KButton _btnStartScreen;
-        private readonly List<KTransform> _tweenNodes = new List<KTransform>();
+        private KWidget _panel;
+        private KImage _dim;
+        private KImage _glowFx;
+        private KImage[] _rays = new KImage[RayCount];
+        private KImage[] _rings = new KImage[RingCount];
+        private KImage[] _backBits = new KImage[BackBitCount];
+        private KImage _flash;
+        private KImage[] _frontBits = new KImage[FrontBitCount];
+        private KImage _card;
+        private KImage _sealImg;
+        private KLabel _sealLabel;
+        private KLabel _title;
+        private KLabel _sub;
+        private KLabel _info;
+        private KLabel _hint;
+        private KButton _btnRestart;
+        private KButton _btnStartScreen;
+        private List<KTransform> _tweenNodes = new List<KTransform>();
 
         private ResultOutcome _outcome;
         private bool _active;
@@ -62,11 +61,10 @@ namespace KFramework.Pikafish.WebClient
 
         public bool Visible => _active;
 
-        public ResultOverlayLayer(KCanvas canvas,
+        public ResultOverlayPanel(
             Texture2D white, Texture2D glow, Texture2D ringTex, Texture2D rayTex, Texture2D fadeTex,
             IFont body, Action onRestart, Action onStartScreen)
         {
-            _canvas = canvas;
             _white = white;
             _glow = glow;
             _ringTex = ringTex;
@@ -75,23 +73,26 @@ namespace KFramework.Pikafish.WebClient
             _body = body;
             _onRestart = onRestart;
             _onStartScreen = onStartScreen;
+            Init();
+        }
 
+        protected override void Init()
+        {
+            if (bInit) return;
+            base.Init();
             IFont titleFont = UiTheme.Font(42f, UiTheme.DisplayFont, bold: true);
             IFont sealFont = UiTheme.Font(38f, UiTheme.DisplayFont, bold: true);
             IFont subFont = UiTheme.Font(15f, UiTheme.BodyFont);
             IFont infoFont = UiTheme.Font(12f, UiTheme.BodyFont);
             IFont hintFont = UiTheme.Font(11.5f, UiTheme.BodyFont);
 
-            // 全屏根节点：与 TestScreen 的根节点写法一致（Parent → AnchorPosition → MinMaxAnchor → AnchorOffset）。
-            _root = new KWidget
-            {
-                Parent = canvas,
-                AnchorPosition = Vector2.Zero,
-                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
-                AnchorOffset = AnchorRectOffset.Zero,
-                Pivot = Vector2.Zero,
-                activeSelf = false,
-            };
+            // 全屏根节点：本面板继承 KUIBase（KWidget），Parent 由调用方挂到 canvas，这里铺满父容器。
+            _canvas = Parent as KCanvas ?? KUIRoot.Instance.GetCanvas(GameUiPanel.CanvasLayer);
+            Pivot = Vector2.Zero;
+            MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
+            AnchorOffset = AnchorRectOffset.Zero;
+            AnchorPosition = Vector2.Zero;
+            activeSelf = false;
 
             // ---- 背景特效（KTweenEx 直接补间 KImage）----
             _dim = NewStretch(new Color(0, 0, 0, 0));
@@ -106,7 +107,7 @@ namespace KFramework.Pikafish.WebClient
             // 卡片容器：整体滑入由 KTweenEx.moveLocal(_panel, ...) 驱动，子元素相对卡片中心布局。
             _panel = new KWidget
             {
-                Parent = _root,
+                Parent = this,
                 Size = new Vector2(430f, 342f),
                 Anchor = Half,
                 Pivot = Half,
@@ -185,7 +186,7 @@ namespace KFramework.Pikafish.WebClient
                 Anchor = Half,
                 Pivot = Vector2.Zero,
                 AnchorPosition = Vector2.Zero,
-                Label = new KLabel("再来一把", new Color(255, 244, 222), body) { Alignment = TextAnchor.MiddleCenter },
+                Label = new KLabel("再来一把", new Color(255, 244, 222), _body) { Alignment = TextAnchor.MiddleCenter },
             };
             _btnRestart.PointerClickEvent += (_, _) => _onRestart();
             _btnStartScreen = new KButton
@@ -195,7 +196,7 @@ namespace KFramework.Pikafish.WebClient
                 Anchor = Half,
                 Pivot = Vector2.Zero,
                 AnchorPosition = Vector2.Zero,
-                Label = new KLabel("返回开始界面", UiTheme.Text, body) { Alignment = TextAnchor.MiddleCenter },
+                Label = new KLabel("返回开始界面", UiTheme.Text, _body) { Alignment = TextAnchor.MiddleCenter },
             };
             _btnStartScreen.PointerClickEvent += (_, _) => _onStartScreen();
             // 弹层初始隐藏：按钮必须处于不可交互状态，避免隐藏期间仍被指针射线命中。
@@ -207,7 +208,7 @@ namespace KFramework.Pikafish.WebClient
             for (int i = 0; i < FrontBitCount; i++)
                 _frontBits[i] = NewFx(_glow, Half);
 
-            _tweenNodes.Add(_root);
+            _tweenNodes.Add(this);
             _tweenNodes.Add(_panel);
             _tweenNodes.Add(_card);
             _tweenNodes.Add(_sealImg);
@@ -227,13 +228,11 @@ namespace KFramework.Pikafish.WebClient
             for (int i = 0; i < FrontBitCount; i++) _tweenNodes.Add(_frontBits[i]);
         }
 
-        private KWidget Root => _root;
-
         private KImage NewFx(Texture2D tex, Vector2 pivot)
         {
             return new KImage
             {
-                Parent = _root,
+                Parent = this,
                 Sprite = new KSprite(tex),
                 Pivot = pivot,
                 Color = new Color(255, 255, 255, 0),
@@ -244,11 +243,11 @@ namespace KFramework.Pikafish.WebClient
         {
             return new KImage
             {
-                Parent = _root,
+                Parent = this,
                 Sprite = new KSprite(_white),
                 Color = color,
-                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
                 Pivot = Vector2.Zero,
+                MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f),
                 AnchorOffset = AnchorRectOffset.Zero,
             };
         }
@@ -290,7 +289,7 @@ namespace KFramework.Pikafish.WebClient
             }
             _sub.Text = MatchModel.ResultSentence(status);
             _info.Text = $"共 {Math.Max(1, rounds)} 回合 · {difficultyLabel}";
-            _root.activeSelf = true;
+            activeSelf = true;
             _btnRestart.Interactable = false;
             _btnStartScreen.Interactable = false;
 
@@ -468,21 +467,22 @@ namespace KFramework.Pikafish.WebClient
             });
         }
 
-        public void Hide()
+        public override void Hide()
         {
             _active = false;
             CancelTweens();
-            _root.activeSelf = false;
+            activeSelf = false;
             _btnRestart.Interactable = false;
             _btnStartScreen.Interactable = false;
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             CancelTweens();
             _btnRestart.Unregister();
             _btnStartScreen.Unregister();
-            Root.Parent = null;
+            Parent = null;
+            base.Dispose();
         }
 
         private void CancelTweens()

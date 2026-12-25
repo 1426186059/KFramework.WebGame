@@ -43,8 +43,10 @@ namespace KFramework.Example.Mario
         }
 
         private SpriteSheet _spriteSheet;
-        public override void Init()
+        protected override void Init()
         {
+            if (bInit) return;
+            base.Init();
             if (contentManager == null)
             {
                 contentManager = ContentManager.Default;
