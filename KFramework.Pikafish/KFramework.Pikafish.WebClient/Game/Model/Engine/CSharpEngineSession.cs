@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Channels;
@@ -51,8 +50,8 @@ namespace KFramework.Pikafish.WebClient
             public List<string>? Moves;
             /// <summary>请求参数：主变路数。</summary>
             public int MultiPv = 1;
-            /// <summary>请求参数：发给 Worker 的 Go JSON。</summary>
-            public string PayloadJson = string.Empty;
+            /// <summary>请求参数：发给 Worker 的 Go DTO。</summary>
+            public CSharpWorkerGoRequest Request = new CSharpWorkerGoRequest();
             /// <summary>最近一条 info。</summary>
             public AnalysisInfo? LastInfo;
             /// <summary>Worker 返回的最佳着法（客户端坐标）。</summary>
@@ -166,7 +165,8 @@ namespace KFramework.Pikafish.WebClient
         {
             try
             {
-                string payload = "{\"netUrl\":" + JsonString(ResolveNetUrl()) + "}";
+                CSharpWorkerFetchNetRequest request = new CSharpWorkerFetchNetRequest { NetUrl = ResolveNetUrl() };
+                string payload = JsonTool.ToJson(request, CSharpEngineJsonContext.Default.CSharpWorkerFetchNetRequest);
                 JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.FetchNet, payload);
             }
             catch (Exception ex)
@@ -194,25 +194,20 @@ namespace KFramework.Pikafish.WebClient
             if (_disposed || _initFailed) return;
             try
             {
-                bool ok;
-                long loaded = 0, total = 0;
-                string code = string.Empty;
-                string message = string.Empty;
-                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload))
+                CSharpWorkerFetchDone? result = JsonTool.FromJson(payload, CSharpEngineJsonContext.Default.CSharpWorkerFetchDone);
+                if (result == null)
                 {
-                    JsonElement root = doc.RootElement;
-                    ok = root.TryGetProperty("ok", out JsonElement okEl) && okEl.ValueKind == JsonValueKind.True;
-                    if (root.TryGetProperty("loaded", out JsonElement le) && le.TryGetInt64(out long lv)) loaded = lv;
-                    if (root.TryGetProperty("total", out JsonElement te) && te.TryGetInt64(out long tv)) total = tv;
-                    if (root.TryGetProperty("code", out JsonElement ce) && ce.ValueKind == JsonValueKind.String) code = ce.GetString() ?? string.Empty;
-                    if (root.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String) message = me.GetString() ?? string.Empty;
-                }
-                if (!ok)
-                {
-                    FailInit(message.Length > 0 ? message : "下载 NNUE 权重失败。", MapErrorCode(code, EngineErrorCode.NetLoadFailed));
+                    FailInit("解析下载结果失败：内容为空。", EngineErrorCode.NetLoadFailed);
                     return;
                 }
-                if (total <= 0) total = loaded;
+                if (!result.Ok)
+                {
+                    string message = string.IsNullOrEmpty(result.Message) ? "下载 NNUE 权重失败。" : result.Message;
+                    FailInit(message, MapErrorCode(result.Code ?? string.Empty, EngineErrorCode.NetLoadFailed));
+                    return;
+                }
+                long loaded = result.Loaded;
+                long total = result.Total > 0 ? result.Total : loaded;
                 _latestProgress = new NetProgress { Loaded = loaded, Total = total, Cached = false };
                 StartInit();
             }
@@ -230,10 +225,14 @@ namespace KFramework.Pikafish.WebClient
                 int hashMb = _options.HashMB.HasValue && _options.HashMB.Value > 0
                     ? Math.Clamp(_options.HashMB.Value, 1, 512)
                     : 32;
-                string payload = "{\"netUrl\":" + JsonString(_netUrl)
-                    + ",\"netSha256\":" + JsonString(_options.NetSha256 ?? string.Empty)
-                    + ",\"verifyNet\":" + (_options.VerifyNet ? "true" : "false")
-                    + ",\"hashMb\":" + hashMb.ToString(CultureInfo.InvariantCulture) + "}";
+                CSharpWorkerInitRequest request = new CSharpWorkerInitRequest
+                {
+                    NetUrl = _netUrl,
+                    NetSha256 = _options.NetSha256 ?? string.Empty,
+                    VerifyNet = _options.VerifyNet,
+                    HashMb = hashMb,
+                };
+                string payload = JsonTool.ToJson(request, CSharpEngineJsonContext.Default.CSharpWorkerInitRequest);
                 JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.Init, payload);
             }
             catch (Exception ex)
@@ -249,35 +248,28 @@ namespace KFramework.Pikafish.WebClient
             if (_disposed || _initFailed) return;
             try
             {
-                bool ok;
-                string code = string.Empty;
-                string message = string.Empty;
-                long netBytes = 0;
-                int usedHash = 32;
-                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload))
+                CSharpWorkerInitResult? result = JsonTool.FromJson(payload, CSharpEngineJsonContext.Default.CSharpWorkerInitResult);
+                if (result == null)
                 {
-                    JsonElement root = doc.RootElement;
-                    ok = root.TryGetProperty("ok", out JsonElement okEl) && okEl.ValueKind == JsonValueKind.True;
-                    if (root.TryGetProperty("code", out JsonElement ce) && ce.ValueKind == JsonValueKind.String) code = ce.GetString() ?? string.Empty;
-                    if (root.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String) message = me.GetString() ?? string.Empty;
-                    if (root.TryGetProperty("netBytes", out JsonElement ne) && ne.TryGetInt64(out long nb)) netBytes = nb;
-                    if (root.TryGetProperty("hashMb", out JsonElement he) && he.TryGetInt32(out int hm)) usedHash = hm;
+                    FailInit("解析初始化结果失败：内容为空。", EngineErrorCode.EngineInitFailed);
+                    return;
                 }
-                if (!ok)
+                if (!result.Ok)
                 {
-                    FailInit(message.Length > 0 ? message : "初始化 C# 引擎失败。", MapErrorCode(code, EngineErrorCode.EngineInitFailed));
+                    string message = string.IsNullOrEmpty(result.Message) ? "初始化 C# 引擎失败。" : result.Message;
+                    FailInit(message, MapErrorCode(result.Code ?? string.Empty, EngineErrorCode.EngineInitFailed));
                     return;
                 }
                 _readyInfo = new ReadyInfo
                 {
                     Build = BuildName.SingleNoSimd,
                     Threads = 1,
-                    HashMB = usedHash,
-                    NetBytes = netBytes,
+                    HashMB = result.HashMb,
+                    NetBytes = result.NetBytes,
                     NetCached = false,
                 };
             }
-            catch (Exception ex)
+            catch (JsonException ex)
             {
                 FailInit("初始化 C# 引擎失败：" + ex.Message, EngineErrorCode.EngineInitFailed);
             }
@@ -353,7 +345,18 @@ namespace KFramework.Pikafish.WebClient
                 Fen = parameters.Fen,
                 Moves = moves,
                 MultiPv = multiPv,
-                PayloadJson = BuildGoPayload(runId, parameters.Fen, moves, multiPv, limits),
+                Request = new CSharpWorkerGoRequest
+                {
+                    RunId = runId,
+                    Fen = parameters.Fen,
+                    Moves = moves,
+                    Depth = limits.Depth,
+                    Movetime = limits.Movetime,
+                    Nodes = limits.Nodes,
+                    Infinite = limits.Infinite,
+                    Multipv = multiPv,
+                    SearchMoves = limits.SearchMoves,
+                },
             };
             if (parameters.CancellationToken.CanBeCanceled)
             {
@@ -498,46 +501,6 @@ namespace KFramework.Pikafish.WebClient
             return limits;
         }
 
-        private static string BuildGoPayload(long runId, string fen, List<string>? moves, int multiPv, WireLimits limits)
-        {
-            StringBuilder sb = new StringBuilder(256);
-            sb.Append("{\"runId\":").Append(runId.ToString(CultureInfo.InvariantCulture));
-            sb.Append(",\"fen\":").Append(JsonString(fen));
-            sb.Append(",\"moves\":");
-            AppendStringList(sb, moves);
-            sb.Append(",\"depth\":").Append(limits.Depth.ToString(CultureInfo.InvariantCulture));
-            sb.Append(",\"movetime\":").Append(limits.Movetime.ToString(CultureInfo.InvariantCulture));
-            sb.Append(",\"nodes\":").Append(limits.Nodes.ToString(CultureInfo.InvariantCulture));
-            sb.Append(",\"infinite\":").Append(limits.Infinite ? "true" : "false");
-            sb.Append(",\"multipv\":").Append(multiPv.ToString(CultureInfo.InvariantCulture));
-            sb.Append(",\"searchMoves\":");
-            AppendStringList(sb, limits.SearchMoves);
-            sb.Append('}');
-            return sb.ToString();
-        }
-
-        private static void AppendStringList(StringBuilder sb, List<string>? list)
-        {
-            if (list == null)
-            {
-                sb.Append("null");
-                return;
-            }
-            sb.Append('[');
-            for (int i = 0; i < list.Count; i++)
-            {
-                if (i > 0) sb.Append(',');
-                sb.Append(JsonString(list[i]));
-            }
-            sb.Append(']');
-        }
-
-        private static string JsonString(string value)
-        {
-            // JsonEncodedText.Encode 只做转义、不反射，WASM/裁剪下可用。
-            return "\"" + JsonEncodedText.Encode(value).ToString() + "\"";
-        }
-
         // ---- Worker 事件（JS 回调进入；只入队/记录，不驱动搜索流程） ----
 
         private void HandleJSWorkEvent(int workerId, string eventId, string payload)
@@ -573,14 +536,8 @@ namespace KFramework.Pikafish.WebClient
             string message = "Worker 出错。";
             try
             {
-                using (JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload))
-                {
-                    if (doc.RootElement.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String)
-                    {
-                        string text = me.GetString() ?? string.Empty;
-                        if (text.Length > 0) message = text;
-                    }
-                }
+                CSharpWorkerError? error = JsonTool.FromJson(payload, CSharpEngineJsonContext.Default.CSharpWorkerError);
+                if (!string.IsNullOrEmpty(error?.Message)) message = error.Message;
             }
             catch (JsonException)
             {
@@ -606,11 +563,9 @@ namespace KFramework.Pikafish.WebClient
         {
             try
             {
-                using JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(payload) ? "{}" : payload);
-                JsonElement root = doc.RootElement;
-                long loaded = root.TryGetProperty("loaded", out JsonElement le) && le.TryGetInt64(out long lv) ? lv : 0;
-                long total = root.TryGetProperty("total", out JsonElement te) && te.TryGetInt64(out long tv) ? tv : 0;
-                _latestProgress = new NetProgress { Loaded = loaded, Total = total, Cached = false };
+                CSharpWorkerNetProgress? progress = JsonTool.FromJson(payload, CSharpEngineJsonContext.Default.CSharpWorkerNetProgress);
+                if (progress == null) return;
+                _latestProgress = new NetProgress { Loaded = progress.Loaded, Total = progress.Total, Cached = false };
             }
             catch (JsonException)
             {
@@ -621,64 +576,48 @@ namespace KFramework.Pikafish.WebClient
         {
             try
             {
-                long runId;
-                AnalysisInfo info;
-                using (JsonDocument doc = JsonDocument.Parse(payload))
-                {
-                    JsonElement root = doc.RootElement;
-                    runId = root.TryGetProperty("runId", out JsonElement re) && re.TryGetInt64(out long rv) ? rv : -1;
-                    info = ParseAnalysisInfo(root);
-                }
+                CSharpWorkerInfo? info = JsonTool.FromJson(payload, CSharpEngineJsonContext.Default.CSharpWorkerInfo);
+                if (info == null) return;
                 SearchRun? run = _activeRun;
-                if (run == null || run.RunId != runId) return;
-                EnqueueInfo(run, info);
+                if (run == null || run.RunId != info.RunId) return;
+                EnqueueInfo(run, ParseAnalysisInfo(info));
             }
             catch (JsonException)
             {
             }
         }
 
-        private static AnalysisInfo ParseAnalysisInfo(JsonElement root)
+        private static AnalysisInfo ParseAnalysisInfo(CSharpWorkerInfo dto)
         {
             AnalysisInfo info = new AnalysisInfo();
-            if (root.TryGetProperty("depth", out JsonElement el) && el.TryGetInt32(out int depth)) info.Depth = depth;
-            if (root.TryGetProperty("seldepth", out el) && el.TryGetInt32(out int seldepth)) info.Seldepth = seldepth;
-            if (root.TryGetProperty("multipv", out el) && el.TryGetInt32(out int multipv)) info.Multipv = multipv;
-            if (root.TryGetProperty("scoreType", out el) && el.TryGetInt32(out int scoreType)
-                && root.TryGetProperty("scoreValue", out JsonElement valueEl) && valueEl.TryGetInt32(out int scoreValue))
+            info.Depth = dto.Depth;
+            info.Seldepth = dto.Seldepth;
+            info.Multipv = dto.Multipv;
+            if (dto.ScoreType.HasValue && dto.ScoreValue.HasValue)
             {
                 ScoreInfo score = new ScoreInfo
                 {
-                    Type = scoreType == (int)ScoreType.Mate ? ScoreType.Mate : ScoreType.Cp,
-                    Value = scoreValue,
+                    Type = dto.ScoreType.Value == (int)ScoreType.Mate ? ScoreType.Mate : ScoreType.Cp,
+                    Value = dto.ScoreValue.Value,
                 };
-                if (root.TryGetProperty("bound", out el) && el.TryGetInt32(out int bound))
+                if (dto.Bound.HasValue)
                 {
-                    score.Bound = bound == (int)ScoreBound.Lower ? ScoreBound.Lower
-                        : bound == (int)ScoreBound.Upper ? ScoreBound.Upper
+                    score.Bound = dto.Bound.Value == (int)ScoreBound.Lower ? ScoreBound.Lower
+                        : dto.Bound.Value == (int)ScoreBound.Upper ? ScoreBound.Upper
                         : (ScoreBound?)null;
                 }
                 info.Score = score;
             }
-            if (root.TryGetProperty("nodes", out el) && el.TryGetInt32(out int nodes)) info.Nodes = nodes;
-            if (root.TryGetProperty("nps", out el) && el.TryGetInt32(out int nps)) info.Nps = nps;
-            if (root.TryGetProperty("hashfull", out el) && el.TryGetInt32(out int hashfull)) info.Hashfull = hashfull;
-            if (root.TryGetProperty("tbhits", out el) && el.TryGetInt32(out int tbhits)) info.Tbhits = tbhits;
-            if (root.TryGetProperty("time", out el) && el.TryGetInt32(out int time)) info.Time = time;
-            if (root.TryGetProperty("wdl", out el) && el.ValueKind == JsonValueKind.String)
-            {
-                string wdl = el.GetString() ?? string.Empty;
-                if (!string.IsNullOrWhiteSpace(wdl)) info.Wdl = ParseWdl(wdl);
-            }
-            if (root.TryGetProperty("pv", out el) && el.ValueKind == JsonValueKind.String)
-                info.Pv = ParsePv(el.GetString() ?? string.Empty);
-            if (root.TryGetProperty("currmove", out el) && el.ValueKind == JsonValueKind.String)
-                info.Currmove = RulesTypes.ParseUcci(el.GetString() ?? string.Empty);
-            if (root.TryGetProperty("currmovenumber", out el) && el.TryGetInt32(out int currmovenumber))
-                info.Currmovenumber = currmovenumber;
-            info.Raw = root.TryGetProperty("raw", out el) && el.ValueKind == JsonValueKind.String
-                ? el.GetString() ?? string.Empty
-                : string.Empty;
+            info.Nodes = dto.Nodes;
+            info.Nps = dto.Nps;
+            info.Hashfull = dto.Hashfull;
+            info.Tbhits = dto.Tbhits;
+            info.Time = dto.Time;
+            if (!string.IsNullOrWhiteSpace(dto.Wdl)) info.Wdl = ParseWdl(dto.Wdl);
+            if (dto.Pv != null) info.Pv = ParsePv(dto.Pv);
+            if (dto.Currmove != null) info.Currmove = RulesTypes.ParseUcci(dto.Currmove);
+            info.Currmovenumber = dto.Currmovenumber;
+            info.Raw = dto.Raw ?? string.Empty;
             return info;
         }
 
@@ -817,7 +756,8 @@ namespace KFramework.Pikafish.WebClient
             _activeRun = run;
             try
             {
-                JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.Go, run.PayloadJson);
+                string payload = JsonTool.ToJson(run.Request, CSharpEngineJsonContext.Default.CSharpWorkerGoRequest);
+                JSBind_Worker.CallAsync(_workerId, CSharpEngineWorkerEvents.Go, payload);
             }
             catch (Exception ex)
             {
@@ -839,52 +779,37 @@ namespace KFramework.Pikafish.WebClient
             if (_disposed) return;
             SearchRun? run = _activeRun;
             if (run == null) return;
-            ParseGoResult(payload, out bool ok, out Move? bestmove, out Move? ponder, out long elapsedMs,
-                out string code, out string message);
-            lock (run.Gate)
-            {
-                if (run.Finished) return;
-                if (!ok)
-                {
-                    run.Error = new PikafishError(message.Length > 0 ? message : "搜索失败。",
-                        MapErrorCode(code, EngineErrorCode.EngineCrashed));
-                }
-                else
-                {
-                    run.Bestmove = bestmove;
-                    run.Ponder = ponder;
-                    run.WorkerElapsedMs = elapsedMs;
-                }
-                run.Finished = true;
-            }
-        }
-
-        private static void ParseGoResult(string result, out bool ok, out Move? bestmove, out Move? ponder,
-            out long elapsedMs, out string code, out string message)
-        {
-            ok = false;
-            bestmove = null;
-            ponder = null;
-            elapsedMs = 0;
-            code = string.Empty;
-            message = string.Empty;
+            CSharpWorkerGoResult? result = null;
+            string parseError = string.Empty;
             try
             {
-                using JsonDocument doc = JsonDocument.Parse(string.IsNullOrEmpty(result) ? "{}" : result);
-                JsonElement root = doc.RootElement;
-                ok = root.TryGetProperty("ok", out JsonElement okEl) && okEl.ValueKind == JsonValueKind.True;
-                if (root.TryGetProperty("code", out JsonElement ce) && ce.ValueKind == JsonValueKind.String) code = ce.GetString() ?? string.Empty;
-                if (root.TryGetProperty("message", out JsonElement me) && me.ValueKind == JsonValueKind.String) message = me.GetString() ?? string.Empty;
-                if (root.TryGetProperty("elapsedMs", out JsonElement ee) && ee.TryGetInt64(out long ev)) elapsedMs = ev;
-                if (root.TryGetProperty("bestmove", out JsonElement be) && be.ValueKind == JsonValueKind.String)
-                    bestmove = RulesTypes.ParseUcci(be.GetString() ?? string.Empty);
-                if (root.TryGetProperty("ponder", out JsonElement pe) && pe.ValueKind == JsonValueKind.String)
-                    ponder = RulesTypes.ParseUcci(pe.GetString() ?? string.Empty);
+                result = JsonTool.FromJson(payload, CSharpEngineJsonContext.Default.CSharpWorkerGoResult);
             }
             catch (JsonException ex)
             {
-                ok = false;
-                message = "解析 Worker 结果失败：" + ex.Message;
+                parseError = "解析 Worker 结果失败：" + ex.Message;
+            }
+            lock (run.Gate)
+            {
+                if (run.Finished) return;
+                if (result == null)
+                {
+                    run.Error = new PikafishError(
+                        parseError.Length > 0 ? parseError : "解析 Worker 结果失败：内容为空。",
+                        EngineErrorCode.EngineCrashed);
+                }
+                else if (!result.Ok)
+                {
+                    string message = string.IsNullOrEmpty(result.Message) ? "搜索失败。" : result.Message;
+                    run.Error = new PikafishError(message, MapErrorCode(result.Code ?? string.Empty, EngineErrorCode.EngineCrashed));
+                }
+                else
+                {
+                    run.Bestmove = result.Bestmove != null ? RulesTypes.ParseUcci(result.Bestmove) : null;
+                    run.Ponder = result.Ponder != null ? RulesTypes.ParseUcci(result.Ponder) : null;
+                    run.WorkerElapsedMs = result.ElapsedMs;
+                }
+                run.Finished = true;
             }
         }
 
