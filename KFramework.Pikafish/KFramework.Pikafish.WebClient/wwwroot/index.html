@@ -9,10 +9,12 @@
          dotnet run（WasmAppHost --apply-cop-headers）只给 HTML 补 COOP/COEP，静态 JS 响应没有
          Cross-Origin-Resource-Policy，COEP 下 Worker 脚本会被浏览器拦截，因此这里始终注册 SW，
          由它给同源响应统一补上 CORP/COOP/COEP。 -->
-    <script>
+    <script type="module">
       // 必须等 SW 激活并接管后再 reload，否则 engine.worker.js / pikafish.js 等响应
       // 可能拿不到 SW 补的 COEP/CORP 头而被拦截。SW 必须放在站点根目录（Service Worker 默认 scope
       // 受脚本所在目录限制，放在 custom_js 下无法以 ./ 接管全站，服务器也不会发送 Service-Worker-Allowed）。
+      // 指纹化发布后文件名为 coi-serviceworker.<指纹>.js：SW 注册不走 import map，
+      // 故用 import.meta.resolve（走页面 import map）拿到真实文件名，不支持时退回明文名。
       (function () {
         if (!('serviceWorker' in navigator)) return;
         var flag = 'pikafish-coi2-reloaded';
@@ -23,7 +25,10 @@
         }
         if (navigator.serviceWorker.controller) return;
         navigator.serviceWorker.addEventListener('controllerchange', reloadOnce);
-        navigator.serviceWorker.register('./coi-serviceworker.js', { scope: './' }).then(function (reg) {
+        var swUrl = typeof import.meta.resolve === 'function'
+          ? import.meta.resolve('./coi-serviceworker.js')
+          : './coi-serviceworker.js';
+        navigator.serviceWorker.register(swUrl, { scope: './' }).then(function (reg) {
           if (reg.active && !navigator.serviceWorker.controller) reloadOnce();
         }).catch(function () {});
       })();

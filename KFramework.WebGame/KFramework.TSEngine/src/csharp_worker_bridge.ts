@@ -26,16 +26,53 @@ interface WorkerRequest {
 /** Worker 入口脚本：固定为与桥接模块同目录的 csharp_worker_host.js。 */
 const WORKER_SCRIPT_URL = './csharp_worker_host.js';
 
+/** Worker 运行时/加载错误事件名，主线程经此把错误细节推给 C#。 */
+const WORKER_ERROR_EVENT = 'workerError';
+
+/**
+ * Worker 入口内需要动态加载的依赖模块：Worker realm 拿不到页面 import map，
+ * 明文相对路径在指纹化发布版会 404，故由主线程用 resolveModuleUrl 预解析成带指纹的真实 URL，
+ * 随 init 消息发给 Worker 再动态 import。
+ */
+const WORKER_MODULES = {
+    dotnet: '../_framework/dotnet.js',
+    postEvent: './csharp_worker_host_postEvent.js',
+    httpFunc: './http_func.js',
+} as const;
+
+interface WorkerInitMessage {
+    type: 'init';
+    modules: Record<keyof typeof WORKER_MODULES, string>;
+}
+
 /** 创建一个模块 Worker 并返回其句柄 id；可同时创建多个，互不影响。 */
 export function createWorker(): number {
     const worker = new Worker(resolveModuleUrl(WORKER_SCRIPT_URL), { type: 'module' });
     const entry: CSharpWorkerHandle = { id: 0, worker };
     entry.id = csharpWorkerHandles.create(entry);
     worker.onmessage = (event) => onWorkerMessage(entry, event);
-    worker.onerror = (event) => {
-        error('csharp_worker_bridge Worker 出错：' + event.message);
-    };
+    worker.onerror = (event) => onWorkerError(entry, event);
+
+    // 必须在任何请求之前发出：Worker 收到 init 后才知道去哪动态加载 dotnet / postEvent / http_func。
+    const modules = {} as Record<keyof typeof WORKER_MODULES, string>;
+    for (const key of Object.keys(WORKER_MODULES) as (keyof typeof WORKER_MODULES)[]) {
+        modules[key] = resolveModuleUrl(WORKER_MODULES[key]);
+    }
+    const init: WorkerInitMessage = { type: 'init', modules };
+    worker.postMessage(JSON.stringify(init));
     return entry.id;
+}
+
+/** Worker 脚本加载/执行失败（例如模块 404）：把错误作为 workerError 事件推给 C#。 */
+function onWorkerError(entry: CSharpWorkerHandle, event: ErrorEvent): void {
+    event.preventDefault();
+    const location = event.filename ? '（' + event.filename + ':' + event.lineno + ':' + event.colno + '）' : '';
+    const message = event.message
+        ? event.message + location
+        : 'Worker 脚本加载或执行失败（可能是模块 404 或语法错误）' + location;
+
+    JSBind_Worker?.OnJSWorkEvent(entry.id, WORKER_ERROR_EVENT, JSON.stringify({ message }));
+    error('csharp_worker_bridge Worker 出错：' + message);
 }
 
 /** 销毁指定句柄的 Worker：终止线程并从句柄表移除。 */
@@ -55,10 +92,12 @@ export function isReady(workerId: number): boolean {
 function onWorkerMessage(entry: CSharpWorkerHandle, event: MessageEvent<unknown>): void {
     const data = (typeof event.data === 'string' ? JSON.parse(event.data) : event.data) as Partial<WorkerEvent> | null;
     if (!data || data.type !== 'event' || typeof data.eventId !== 'string') return;
-    JSBind_Worker?.OnJSWorkEvent(entry.id, data.eventId, typeof data.payload === 'string' ? data.payload : '');
+    const payload = typeof data.payload === 'string' ? data.payload : '';
+    JSBind_Worker?.OnJSWorkEvent(entry.id, data.eventId, payload);
+    if (data.eventId === WORKER_ERROR_EVENT) error('csharp_worker_bridge Worker 上报错误：' + payload);
 }
 
-/** C# -> 指定 Worker：发送一次调用（无返回值），处理结果由 Worker 以 name = eventId 的事件推回主线程。 */
+/** C# -> 指定 Worker：发送一次调用（无返回值），处理结果由 Worker 以同 eventId 的事件推回主线程。 */
 export function callAsync(workerId: number, eventId: string, payload: string): void {
     const entry = csharpWorkerHandles.get(workerId);
     if (!entry) {

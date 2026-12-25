@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using System.Runtime.InteropServices.JavaScript;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -59,8 +58,6 @@ namespace KFramework.Pikafish.WebClient
         private static CSharpPikafishEngine? _engine;
         private static byte[]? _netBytes;
         private static bool _fetching;
-        /// <summary>Worker 内是否已动态加载 http_func 模块（框架 JSBind_Http 的 JS 实现）。</summary>
-        private static bool _httpFuncLoaded;
         private static int _hashMb = 32;
 
         // 当前搜索的汇总状态（搜索是同步阻塞调用，worker 单线程下不会并发）。
@@ -209,12 +206,7 @@ namespace KFramework.Pikafish.WebClient
                     string url = uri.AbsoluteUri;
                     try
                     {
-                        // Worker 是独立 JS 域，按需动态加载框架的 http_func 模块供 JSBind_Http 使用。
-                        if (!_httpFuncLoaded)
-                        {
-                            await JSHost.ImportAsync("http_func", "../jsengine/http_func.js").ConfigureAwait(false);
-                            _httpFuncLoaded = true;
-                        }
+                        // http_func 模块已由 Worker 入口（csharp_worker_host.js）在初始化时注册到 setModuleImports。
                         // 不走 HTTP 缓存：权重 URL 不带指纹，避免旧缓存与新 netSha256 不匹配。
                         int length = await JSBind_Http.FetchBytesAsync(url, false).ConfigureAwait(false);
                         if (length <= 0)
