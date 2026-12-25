@@ -56,7 +56,11 @@ namespace KFramework.Pikafish.WebClient
             public AnalysisInfo? LastInfo;
             /// <summary>Worker 返回的最佳着法（客户端坐标）。</summary>
             public Move? Bestmove;
-            /// <summary>Worker 返回的 ponder 着法（客户端坐标）。</summary>
+            /// <summary>
+            /// Worker 返回的 ponder 着法（客户端坐标）。
+            /// 引擎在走完自己的【最佳着法】后，猜测对手接下来最可能走哪一步。
+            /// 引擎会利用对手思考的时间，提前对这个猜测局面进行“后台思考”。
+            /// </summary>
             public Move? Ponder;
             /// <summary>Worker 汇报的搜索耗时（毫秒）。</summary>
             public long WorkerElapsedMs;
@@ -113,6 +117,35 @@ namespace KFramework.Pikafish.WebClient
         {
             _options = options;
             _netUrl = netUrl;
+        }
+
+
+        // ---- Worker 事件（JS 回调进入；只入队/记录，不驱动搜索流程） ----
+
+        private void HandleJSWorkEvent(int workerId, string eventId, string payload)
+        {
+            if (_disposed || workerId != _workerId) return;
+            switch (eventId)
+            {
+                case CSharpEngineWorkerEvents.FetchDone:
+                    HandleFetchDone(payload);
+                    break;
+                case CSharpEngineWorkerEvents.NetProgress:
+                    HandleNetProgress(payload);
+                    break;
+                case CSharpEngineWorkerEvents.Init:
+                    HandleInitResult(payload);
+                    break;
+                case CSharpEngineWorkerEvents.Go:
+                    HandleGoResult(payload);
+                    break;
+                case CSharpEngineWorkerEvents.Info:
+                    HandleInfo(payload);
+                    break;
+                case CSharpEngineWorkerEvents.WorkerError:
+                    HandleWorkerError(payload);
+                    break;
+            }
         }
 
         /// <summary>
@@ -499,34 +532,6 @@ namespace KFramework.Pikafish.WebClient
                 foreach (Move move in parameters.SearchMoves) limits.SearchMoves.Add(RulesTypes.MoveToUcci(move));
             }
             return limits;
-        }
-
-        // ---- Worker 事件（JS 回调进入；只入队/记录，不驱动搜索流程） ----
-
-        private void HandleJSWorkEvent(int workerId, string eventId, string payload)
-        {
-            if (_disposed || workerId != _workerId) return;
-            switch (eventId)
-            {
-                case CSharpEngineWorkerEvents.FetchDone:
-                    HandleFetchDone(payload);
-                    break;
-                case CSharpEngineWorkerEvents.NetProgress:
-                    HandleNetProgress(payload);
-                    break;
-                case CSharpEngineWorkerEvents.Init:
-                    HandleInitResult(payload);
-                    break;
-                case CSharpEngineWorkerEvents.Go:
-                    HandleGoResult(payload);
-                    break;
-                case CSharpEngineWorkerEvents.Info:
-                    HandleInfo(payload);
-                    break;
-                case CSharpEngineWorkerEvents.WorkerError:
-                    HandleWorkerError(payload);
-                    break;
-            }
         }
 
         /// <summary>Worker 运行时/桥接错误：初始化前按加载失败上报，就绪后按搜索失败收束当前搜索。</summary>
