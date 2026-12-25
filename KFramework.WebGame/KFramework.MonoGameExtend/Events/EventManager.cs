@@ -3,19 +3,19 @@ using System.Collections.Generic;
 
 namespace KFramework.MonoGameExtend
 {
-    public delegate void EventHandler<T>(in T evt) where T : struct;
+    public delegate void EventManagerHandler<T>(in T evt) where T : struct;
 
     public static class EventManager
     {
         /// <summary>订阅事件；同一回调重复订阅会被忽略。</summary>
-        public static void Subscribe<T>(EventHandler<T> handler) where T : struct
+        public static void Subscribe<T>(EventManagerHandler<T> handler) where T : struct
         {
             if (handler == null) throw new ArgumentNullException(nameof(handler));
             EventChannel<T>.Subscribe(handler);
         }
 
         /// <summary>退订事件；未订阅时安全忽略。</summary>
-        public static void Unsubscribe<T>(EventHandler<T> handler) where T : struct
+        public static void Unsubscribe<T>(EventManagerHandler<T> handler) where T : struct
         {
             if (handler == null) return;
             EventChannel<T>.Unsubscribe(handler);
@@ -38,71 +38,51 @@ namespace KFramework.MonoGameExtend
         public static void ResetAll() => EventChannelRegistry.ResetAll();
     }
 
-    /// <summary>单事件类型的监听表：写时复制快照 + 顺序分发。</summary>
+    /// <summary>单事件类型的监听表：List 存储（容量内订阅/退订不分配）；发布倒序遍历，回调中退订自身也不会跳过未处理项。</summary>
     internal static class EventChannel<T> where T : struct
     {
-        private static EventHandler<T>[] _handlers = Array.Empty<EventHandler<T>>();
-        private static int _count;
+        private static readonly List<EventManagerHandler<T>> Handlers = new List<EventManagerHandler<T>>();
 
         static EventChannel()
         {
             EventChannelRegistry.Register(Reset);
         }
 
-        public static int Count => _count;
+        public static int Count => Handlers.Count;
 
-        public static void Subscribe(EventHandler<T> handler)
+        public static void Subscribe(EventManagerHandler<T> handler)
         {
-            for (int i = 0; i < _count; i++)
-                if (Equals(_handlers[i], handler)) return;
-
-            int nextCount = _count + 1;
-            EventHandler<T>[] next = new EventHandler<T>[nextCount];
-            if (_count > 0) Array.Copy(_handlers, next, _count);
-            next[_count] = handler;
-            _handlers = next;
-            _count = nextCount;
+            for (int i = 0; i < Handlers.Count; i++)
+            {
+                if (Equals(Handlers[i], handler)) return;
+            }
+            Handlers.Add(handler);
         }
 
-        public static void Unsubscribe(EventHandler<T> handler)
+        public static void Unsubscribe(EventManagerHandler<T> handler)
         {
-            int index = -1;
-            for (int i = 0; i < _count; i++)
+            for (int i = 0; i < Handlers.Count; i++)
             {
-                if (Equals(_handlers[i], handler)) { index = i; break; }
+                if (Equals(Handlers[i], handler))
+                {
+                    Handlers.RemoveAt(i);
+                    return;
+                }
             }
-            if (index < 0) return;
-
-            int nextCount = _count - 1;
-            if (nextCount == 0)
-            {
-                _handlers = Array.Empty<EventHandler<T>>();
-                _count = 0;
-                return;
-            }
-
-            EventHandler<T>[] next = new EventHandler<T>[nextCount];
-            if (index > 0) Array.Copy(_handlers, 0, next, 0, index);
-            if (index < nextCount) Array.Copy(_handlers, index + 1, next, index, nextCount - index);
-            _handlers = next;
-            _count = nextCount;
         }
 
         public static void Publish(in T evt)
         {
-            EventHandler<T>[] handlers = _handlers;
-            int count = _count;
-            if (count == 0) return;
-            for (int i = 0; i < count; i++)
+            // 倒序：处理器在回调里退订自己（RemoveAt 当前下标）时，前面未处理的元素下标不变。
+            for (int i = Handlers.Count - 1; i >= 0; i--)
             {
-                handlers[i](in evt);
+                Handlers[i](in evt);
             }
         }
 
         public static void Reset()
         {
-            _handlers = Array.Empty<EventHandler<T>>();
-            _count = 0;
+            Handlers.Clear();
         }
     }
 
