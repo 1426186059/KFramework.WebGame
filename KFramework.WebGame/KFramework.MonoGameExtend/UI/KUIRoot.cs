@@ -6,6 +6,11 @@ namespace KFramework.MonoGameExtend
     {
         private readonly Dictionary<int, KCanvas> mLayerCanvasDic = new Dictionary<int, KCanvas>();
 
+        public KCanvas GetCanvas(KCanvasLayer nLayer)
+        {
+            return GetCanvas((int)nLayer);
+        }
+
         public KCanvas GetCanvas(int nLayer)
         {
             KCanvas mCanvas = null;

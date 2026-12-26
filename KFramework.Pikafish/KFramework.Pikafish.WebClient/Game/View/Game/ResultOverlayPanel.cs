@@ -67,7 +67,7 @@ namespace KFramework.Pikafish.WebClient
             if (bInit) return;
             base.Init();
             // 全屏根节点：本面板继承 KUIBase（KWidget），Parent 由调用方挂到 canvas，这里铺满父容器。
-            _canvas = Parent as KCanvas ?? KUIRoot.Instance.GetCanvas(UIManager.CanvasLayer);
+            _canvas = Parent as KCanvas ?? KUIRoot.Instance.GetCanvas(KCanvasLayer.Main);
             Pivot = Vector2.Zero;
             MinMaxAnchor = RectangleF.MinMax(0f, 0f, 1f, 1f);
             AnchorOffset = AnchorRectOffset.Zero;

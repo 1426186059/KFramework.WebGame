@@ -13,8 +13,6 @@ namespace KFramework.Pikafish.WebClient
     /// </summary>
     internal sealed class UIManager : KUIBase
     {
-        internal const int CanvasLayer = 10;
-
         /// <summary>参考分辨率：配合 matchWidthOrHeight = 1（匹配屏幕高度）等比缩放；1080 高可容纳完整页面。</summary>
         public static readonly Vector2 DesignResolution = new Vector2(1920f, 1080f);
 
@@ -58,7 +56,7 @@ namespace KFramework.Pikafish.WebClient
         {
             if (bInit) return;
             base.Init();
-            _canvas = KUIRoot.Instance.GetCanvas(CanvasLayer);
+            _canvas = KUIRoot.Instance.GetCanvas(KCanvasLayer.Main);
             _canvas.uiScaleMode = KCanvas.ScaleMode.ScaleWithScreenSize;
             _canvas.screenMatchMode = KCanvas.ScreenMatchMode.MatchWidthOrHeight;
             _canvas.matchWidthOrHeight = 1f;
