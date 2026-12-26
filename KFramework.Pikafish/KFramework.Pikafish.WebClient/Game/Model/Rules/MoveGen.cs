@@ -66,6 +66,7 @@ namespace KFramework.Pikafish.WebClient
             {
                 case PieceType.King:
                 {
+                    // 将/帅：沿上下左右在九宫内走一步。
                     foreach (var (df, dr) in Orthogonal)
                     {
                         Square to = new Square(from.File + df, from.Rank + dr);
@@ -89,6 +90,7 @@ namespace KFramework.Pikafish.WebClient
                 }
                 case PieceType.Advisor:
                 {
+                    // 仕/士：沿四条斜线在九宫内走一步。
                     foreach (var (df, dr) in Diagonal)
                     {
                         Square to = new Square(from.File + df, from.Rank + dr);
@@ -98,6 +100,7 @@ namespace KFramework.Pikafish.WebClient
                 }
                 case PieceType.Bishop:
                 {
+                    // 相/象：沿四条斜线走“田”字（2×2），不得过河，且田字中心（象眼）须为空。
                     foreach (var (df, dr) in Diagonal)
                     {
                         Square to = new Square(from.File + df * 2, from.Rank + dr * 2);
@@ -111,6 +114,7 @@ namespace KFramework.Pikafish.WebClient
                 }
                 case PieceType.Knight:
                 {
+                    // 马：走“日”字，八个方向，起跳方向相邻的“马腿”格须为空。
                     foreach (var (df, dr, lf, lr) in Knight)
                     {
                         Square leg = new Square(from.File + lf, from.Rank + lr);
@@ -121,6 +125,7 @@ namespace KFramework.Pikafish.WebClient
                 }
                 case PieceType.Rook:
                 {
+                    // 车：沿上下左右直线滑行，遇首个棋子可吃（敌方）或停止（己方）。
                     foreach (var (df, dr) in Orthogonal)
                     {
                         for (int step = 1; step < 10; step++)
@@ -141,6 +146,7 @@ namespace KFramework.Pikafish.WebClient
                 }
                 case PieceType.Cannon:
                 {
+                    // 炮：沿直线滑行；不吃子时需经过空格，吃子时须恰好隔一个棋子（炮架）且目标为敌方。
                     foreach (var (df, dr) in Orthogonal)
                     {
                         bool screen = false;
@@ -172,6 +178,7 @@ namespace KFramework.Pikafish.WebClient
                 }
                 case PieceType.Pawn:
                 {
+                    // 兵/卒：始终可向前走一步；过河后还可左右横走一步，不可后退。
                     AddMove(board, moves, from, piece, from.File, from.Rank + forward);
                     if (CrossedRiver(from, piece.Side))
                     {

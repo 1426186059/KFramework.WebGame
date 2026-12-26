@@ -203,6 +203,7 @@ namespace KFramework.Pikafish.WebClient
                     Square sq = new Square(file, rank);
                     if (RulesTypes.InBounds(sq))
                     {
+                        //选中棋子
                         _model.OnSquare(sq);
                     }
                 }
