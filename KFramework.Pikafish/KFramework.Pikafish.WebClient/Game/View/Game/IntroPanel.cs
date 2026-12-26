@@ -41,8 +41,20 @@ namespace KFramework.Pikafish.WebClient
         private bool _active;
         private bool _blocking;
 
-        public bool Visible => _active;
-        public bool Blocking => _blocking;
+        public bool Visible
+        {
+            get
+            {
+                return _active;
+            }
+        }
+        public bool Blocking
+        {
+            get
+            {
+                return _blocking;
+            }
+        }
 
         public IntroPanel(KCanvas canvas)
         {
@@ -391,10 +403,15 @@ namespace KFramework.Pikafish.WebClient
             img.activeSelf = true;
         }
 
-        private static float Frac(float v) => v - MathF.Floor(v);
+        private static float Frac(float v)
+        {
+            return v - MathF.Floor(v);
+        }
 
         private static Color WithAlpha(Color c, float a)
-            => new Color(c.R, c.G, c.B, (byte)MathF.Round(Math.Clamp(a, 0f, 1f) * 255f));
+        {
+            return new Color(c.R, c.G, c.B, (byte)MathF.Round(Math.Clamp(a, 0f, 1f) * 255f));
+        }
 
         public override void Dispose()
         {

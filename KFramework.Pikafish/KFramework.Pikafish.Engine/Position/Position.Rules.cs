@@ -101,11 +101,16 @@ public unsafe sealed partial class Position
     }
 
     // 获取往前第 d 步的历史状态。
-    private StateInfo Previous(int d) => _stateInfos[(_stateIdx - d) & (Values.MaxHist - 1)];
+    private StateInfo Previous(int d)
+    {
+        return _stateInfos[(_stateIdx - d) & (Values.MaxHist - 1)];
+    }
 
     // 判断两个历史状态的棋盘棋子布局是否完全相同。
-    private bool SamePlacement(StateInfo a, StateInfo b) =>
-        a.PiecePlacement.AsSpan().SequenceEqual(b.PiecePlacement);
+    private bool SamePlacement(StateInfo a, StateInfo b)
+    {
+        return a.PiecePlacement.AsSpan().SequenceEqual(b.PiecePlacement);
+    }
 
     // 判断当前局面是否存在至少一个合法着法。
     public bool HasAnyLegalMove()

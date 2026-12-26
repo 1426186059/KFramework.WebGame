@@ -1,4 +1,4 @@
-﻿using KFramework.MonoGame;
+using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 using System.Collections.Generic;
@@ -126,10 +126,14 @@ namespace KFramework.Pikafish.WebClient
         }
 
         private KImage NewImage(Texture2D tex)
-            => new KImage { Parent = this, Sprite = new KSprite(tex), Pivot = Vector2.Zero };
+        {
+            return new KImage { Parent = this, Sprite = new KSprite(tex), Pivot = Vector2.Zero };
+        }
 
         private KLabel NewLabel(string text, Color color, IFont font, TextAnchor align)
-            => new KLabel(text, color, font) { Parent = this, Alignment = align };
+        {
+            return new KLabel(text, color, font) { Parent = this, Alignment = align };
+        }
 
         private KButton NewButton(string text, IFont font, Action onClick)
         {

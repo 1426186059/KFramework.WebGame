@@ -1,4 +1,4 @@
-﻿using KFramework.MonoGame;
+using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 using System.Collections.Generic;
@@ -105,15 +105,37 @@ namespace KFramework.Pikafish.WebClient
         private KWidget[,] _pieceSlots = new KWidget[10, 9];
         private KWidget[,] _pieceSelect = new KWidget[10, 9];
 
-        public float ScrollY => _scrollY;
-        public Rectangle BoardRect => _boardRect;
-        public float Scale => _scale;
+        public float ScrollY
+        {
+            get
+            {
+                return _scrollY;
+            }
+        }
+        public Rectangle BoardRect
+        {
+            get
+            {
+                return _boardRect;
+            }
+        }
+        public float Scale
+        {
+            get
+            {
+                return _scale;
+            }
+        }
 
         private KImage NewImage(Texture2D tex, bool active = true)
-            => new KImage { Parent = this, Sprite = new KSprite(tex), Pivot = Half, activeSelf = active };
+        {
+            return new KImage { Parent = this, Sprite = new KSprite(tex), Pivot = Half, activeSelf = active };
+        }
 
         private KLabel NewLabel(string text, Color color, IFont font, TextAnchor align)
-            => new KLabel(text, color, font) { Parent = this, Alignment = align };
+        {
+            return new KLabel(text, color, font) { Parent = this, Alignment = align };
+        }
 
         private static void Put(KImage img, Texture2D tex, float cx, float cy, float w, float h, Color color)
         {
@@ -125,7 +147,9 @@ namespace KFramework.Pikafish.WebClient
         }
 
         private static void PutRect(KImage img, Texture2D tex, float x, float y, float w, float h, Color color)
-            => Put(img, tex, x + w * 0.5f, y + h * 0.5f, w, h, color);
+        {
+            Put(img, tex, x + w * 0.5f, y + h * 0.5f, w, h, color);
+        }
 
         private static void PutLabel(KLabel label, string text, float x, float y, float w, float h, Color color)
         {

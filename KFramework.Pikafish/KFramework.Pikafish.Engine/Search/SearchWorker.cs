@@ -31,13 +31,31 @@ public sealed class PvMoves
     public int Length;
 
     // 按索引获取主变中的着法
-    public Move this[int i] => _moves[i];
+    public Move this[int i]
+    {
+        get
+        {
+            return _moves[i];
+        }
+    }
     // 主变是否为空
-    public bool Empty => Length == 0;
+    public bool Empty
+    {
+        get
+        {
+            return Length == 0;
+        }
+    }
     // 清空主变长度
-    public void Clear() => Length = 0;
+    public void Clear()
+    {
+        Length = 0;
+    }
     // 在末尾追加一个着法
-    public void Push(Move m) => _moves[Length++] = m;
+    public void Push(Move m)
+    {
+        _moves[Length++] = m;
+    }
 
     // 用着法 m 拼接子节点主变生成新主变
     public void Update(Move m, PvMoves? child)
@@ -150,11 +168,26 @@ public sealed class RootMove
     }
 
     // 得分是否因窗口裁剪而不精确
-    public bool IsInexact => InexactLower || InexactUpper;
+    public bool IsInexact
+    {
+        get
+        {
+            return InexactLower || InexactUpper;
+        }
+    }
     // 是否为确定被杀死的负分
-    public bool IsExactLoss => Score != -Values.Infinite && Values.IsLoss(Score) && !IsInexact;
+    public bool IsExactLoss
+    {
+        get
+        {
+            return Score != -Values.Infinite && Values.IsLoss(Score) && !IsInexact;
+        }
+    }
     // 清除上下界不精确标记
-    public void UnsetInexact() => InexactLower = InexactUpper = false;
+    public void UnsetInexact()
+    {
+        InexactLower = InexactUpper = false;
+    }
 
     // 更新得分、UCI 得分、选择深度与主变
     public void UpdatePv(int value, int alpha, int beta, int selectiveDepth, PvMoves childPv)
@@ -297,17 +330,53 @@ public sealed class SearchWorker
     // 下一迭代是否加深搜索
     public bool IncreaseDepth = true;
     // 当前已搜索节点数
-    public long Nodes => _nodes;
+    public long Nodes
+    {
+        get
+        {
+            return _nodes;
+        }
+    }
     // 被搜索的局面
-    public Position Position => _pos;
+    public Position Position
+    {
+        get
+        {
+            return _pos;
+        }
+    }
     // 置换表
-    public TranspositionTable Tt => _tt;
+    public TranspositionTable Tt
+    {
+        get
+        {
+            return _tt;
+        }
+    }
     // 当前迭代深度
-    public int RootDepth => _rootDepth;
+    public int RootDepth
+    {
+        get
+        {
+            return _rootDepth;
+        }
+    }
     // 根着法列表
-    public List<RootMove> RootMoves => _rootMoves;
+    public List<RootMove> RootMoves
+    {
+        get
+        {
+            return _rootMoves;
+        }
+    }
     // 时间管理器
-    public TimeManagement TimeManager => _tm;
+    public TimeManagement TimeManager
+    {
+        get
+        {
+            return _tm;
+        }
+    }
 
     // 初始化搜索器并绑定共享组件
     public SearchWorker(Position pos, History history, TranspositionTable tt, Network network,
@@ -347,7 +416,10 @@ public sealed class SearchWorker
     }
 
     // 按相对层数偏移访问搜索栈帧
-    private SearchStack Ss(int index) => _stack[StackOffset + index];
+    private SearchStack Ss(int index)
+    {
+        return _stack[StackOffset + index];
+    }
 
     // 重置历史表、缓存与搜索状态
     public void Clear()
@@ -579,8 +651,10 @@ public sealed class SearchWorker
     }
 
     // 根着法排序比较：得分高优先，同分按上一得分
-    private static int CompareRootMoves(RootMove a, RootMove b) =>
-        a.Score != b.Score ? b.Score.CompareTo(a.Score) : b.PreviousScore.CompareTo(a.PreviousScore);
+    private static int CompareRootMoves(RootMove a, RootMove b)
+    {
+        return a.Score != b.Score ? b.Score.CompareTo(a.Score) : b.PreviousScore.CompareTo(a.PreviousScore);
+    }
 
     /// <summary>稳定插入排序，对应 C++ std::stable_sort 的部分区间排序。</summary>
     private static void SortRange(List<RootMove> moves, int start, int count)
@@ -599,12 +673,16 @@ public sealed class SearchWorker
     }
 
     // 按 double 横坐标做线性插值
-    private static double Interpolate(double x, double x1, double x2, double y1, double y2) =>
-        y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+    private static double Interpolate(double x, double x1, double x2, double y1, double y2)
+    {
+        return y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+    }
 
     // 按 long 横坐标做线性插值
-    private static double Interpolate(long x, long x1, long x2, double y1, double y2) =>
-        y1 + (y2 - y1) * (x - x1) / (double)(x2 - x1);
+    private static double Interpolate(long x, long x1, long x2, double y1, double y2)
+    {
+        return y1 + (y2 - y1) * (x - x1) / (double)(x2 - x1);
+    }
 
     // 以历史平均分为中心的 aspiration window 搜索循环
     private void SearchAspirationWindow(int searchAgainCounter)
@@ -665,17 +743,23 @@ public sealed class SearchWorker
     }
 
     // 将校正值应用到静态评估并限制在合法范围内
-    private static int ToCorrectedStaticEval(int v, int cv) =>
-        Math.Clamp(v + cv / 131072, Values.MatedInMaxPly + 1, Values.MateInMaxPly - 1);
+    private static int ToCorrectedStaticEval(int v, int cv)
+    {
+        return Math.Clamp(v + cv / 131072, Values.MatedInMaxPly + 1, Values.MateInMaxPly - 1);
+    }
 
     // 判断置换表得分是否可用于修正静态评估
-    private static bool SupportsEvalAdjustment(TTData ttData, int staticEval) =>
-        Values.IsValid(ttData.Value) &&
-        (ttData.Bound & (ttData.Value > staticEval ? Bound.Lower : Bound.Upper)) != 0;
+    private static bool SupportsEvalAdjustment(TTData ttData, int staticEval)
+    {
+        return Values.IsValid(ttData.Value) &&
+            (ttData.Bound & (ttData.Value > staticEval ? Bound.Lower : Bound.Upper)) != 0;
+    }
 
     // 将搜索得分转换为置换表存储值（胜负分按 ply 调整）
-    private static int ValueToTt(int v, int ply) =>
-        Values.IsWin(v) ? v + ply : Values.IsLoss(v) ? v - ply : v;
+    private static int ValueToTt(int v, int ply)
+    {
+        return Values.IsWin(v) ? v + ply : Values.IsLoss(v) ? v - ply : v;
+    }
 
     // 将置换表得分还原为当前 ply 的得分
     private static int ValueFromTt(int v, int ply, int r60c)
@@ -689,11 +773,16 @@ public sealed class SearchWorker
     }
 
     // 返回带节点奇偶微差的和棋分
-    private static int ValueDraw(long nodes) => Values.Draw - 1 + (int)(nodes & 0x2);
+    private static int ValueDraw(long nodes)
+    {
+        return Values.Draw - 1 + (int)(nodes & 0x2);
+    }
 
     // 按当前深度缩放历史值用于 LMR 调整
-    private static int LmrHistory(int history, int depth) =>
-        (int)((long)history * LmrMultipliers[Math.Min(depth, 16)] / (1L << 32));
+    private static int LmrHistory(int history, int depth)
+    {
+        return (int)((long)history * LmrMultipliers[Math.Min(depth, 16)] / (1L << 32));
+    }
 
     // 计算 LMR 基础降深（未改进时加大降深）
     private static int Reduction(bool improving, int d, int mn)
@@ -713,10 +802,16 @@ public sealed class SearchWorker
     }
 
     // 调用 NNUE 评估当前局面静态分
-    private int Evaluate() => Evaluator.Evaluate(_network, _pos, _accumulatorStack, _refreshTable);
+    private int Evaluate()
+    {
+        return Evaluator.Evaluate(_network, _pos, _accumulatorStack, _refreshTable);
+    }
 
     // 获取已用搜索时间（毫秒）
-    private long Elapsed() => _tm.Elapsed(() => _nodes);
+    private long Elapsed()
+    {
+        return _tm.Elapsed(() => _nodes);
+    }
 
     // 周期性检查时间与节点限制并决定是否停止
     private void CheckTime()
@@ -768,7 +863,10 @@ public sealed class SearchWorker
     }
 
     // 撤销空着
-    private void UndoNullMove() => _pos.UndoNullMove();
+    private void UndoNullMove()
+    {
+        _pos.UndoNullMove();
+    }
 
     /// <summary>alpha-beta 主搜索，对应 C++ Worker::search&lt;nodeType&gt;。</summary>
     private int Search(NodeType nodeType, int ssIdx, int alpha, int beta, int depth, bool cutNode)

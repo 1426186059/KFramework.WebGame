@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace KFramework.Pikafish.WebClient
@@ -88,7 +88,10 @@ namespace KFramework.Pikafish.WebClient
             foreach (Side color in new[] { Side.Red, Side.Black })
             {
                 Dictionary<PieceType, int> c = counts[color];
-                int Get(PieceType t) => c.TryGetValue(t, out int n) ? n : 0;
+                int Get(PieceType t)
+                {
+                    return c.TryGetValue(t, out int n) ? n : 0;
+                }
                 if (Get(PieceType.Rook) > 0 || Get(PieceType.Knight) > 0
                     || Get(PieceType.Cannon) > 0 || Get(PieceType.Pawn) > 0)
                 {
@@ -202,22 +205,58 @@ namespace KFramework.Pikafish.WebClient
         }
 
         /// <summary>当前局面对象。</summary>
-        public Position Position => _current;
+        public Position Position
+        {
+            get
+            {
+                return _current;
+            }
+        }
 
         /// <summary>当前局面的 FEN 文本。</summary>
-        public string Fen => BoardTools.ToFen(_current);
+        public string Fen
+        {
+            get
+            {
+                return BoardTools.ToFen(_current);
+            }
+        }
 
         /// <summary>当前轮到行棋的一方。</summary>
-        public Side Turn => _current.Turn;
+        public Side Turn
+        {
+            get
+            {
+                return _current.Turn;
+            }
+        }
 
         /// <summary>当前棋盘数组的克隆（外部修改不影响内部状态）。</summary>
-        public Piece?[,] Board => BoardUtil.CloneBoard(_current.Board);
+        public Piece?[,] Board
+        {
+            get
+            {
+                return BoardUtil.CloneBoard(_current.Board);
+            }
+        }
 
         /// <summary>只读的着法历史列表。</summary>
-        public IReadOnlyList<MoveRecord> History => _records;
+        public IReadOnlyList<MoveRecord> History
+        {
+            get
+            {
+                return _records;
+            }
+        }
 
         /// <summary>最近一步着法记录；尚无走子时为 null。</summary>
-        public MoveRecord? LastMove => _records.Count > 0 ? _records[_records.Count - 1] : null;
+        public MoveRecord? LastMove
+        {
+            get
+            {
+                return _records.Count > 0 ? _records[_records.Count - 1] : null;
+            }
+        }
 
         /// <summary>生成当前行棋方的全部合法着法。</summary>
         public List<Move> LegalMoves()

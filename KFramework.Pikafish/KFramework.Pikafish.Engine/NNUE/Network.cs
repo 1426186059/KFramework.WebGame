@@ -218,7 +218,13 @@ public sealed class NetworkManager
     /// <summary>当前网络对应的权重文件路径或标识。</summary>
     public string? EvalFilePath { get; private set; }
     /// <summary>线程安全地获取当前已加载的网络。</summary>
-    public Network? Current => Volatile.Read(ref _current);
+    public Network? Current
+    {
+        get
+        {
+            return Volatile.Read(ref _current);
+        }
+    }
 
     /// <summary>从文件加载网络并原子替换当前实例。</summary>
     public bool Load(string evalFilePath)

@@ -92,27 +92,45 @@ public static class Bitboards
 
     // 获取指定格子对应的单格位棋盘。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Bitboard SquareBb(Square s) => SquareBB[(byte)s];
+    public static Bitboard SquareBb(Square s)
+    {
+        return SquareBB[(byte)s];
+    }
 
     // 获取指定行的位棋盘。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Bitboard RankBb(Rank r) => RankBB[(byte)r];
+    public static Bitboard RankBb(Rank r)
+    {
+        return RankBB[(byte)r];
+    }
 
     // 获取指定格子所在行的位棋盘。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Bitboard RankBb(Square s) => RankBB[(byte)s.RankOf()];
+    public static Bitboard RankBb(Square s)
+    {
+        return RankBB[(byte)s.RankOf()];
+    }
 
     // 获取指定列的位棋盘。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Bitboard FileBb(File f) => FileBB[(byte)f];
+    public static Bitboard FileBb(File f)
+    {
+        return FileBB[(byte)f];
+    }
 
     // 获取指定格子所在列的位棋盘。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Bitboard FileBb(Square s) => FileBB[(byte)s.FileOf()];
+    public static Bitboard FileBb(Square s)
+    {
+        return FileBB[(byte)s.FileOf()];
+    }
 
     // 判断位棋盘中是否至少有 2 个格子被置位。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool MoreThanOne(Bitboard b) => (b & (b - new Bitboard(1UL, 0UL))).NonZero;
+    public static bool MoreThanOne(Bitboard b)
+    {
+        return (b & (b - new Bitboard(1UL, 0UL))).NonZero;
+    }
 
     // 将位棋盘按指定方向整体平移（自动屏蔽越界行列）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -136,11 +154,17 @@ public static class Bitboards
 
     // 计算两格之间的横向（列）距离。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int FileDistance(Square x, Square y) => Math.Abs((int)x.FileOf() - (int)y.FileOf());
+    public static int FileDistance(Square x, Square y)
+    {
+        return Math.Abs((int)x.FileOf() - (int)y.FileOf());
+    }
 
     // 计算两格之间的纵向（行）距离。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int RankDistance(Square x, Square y) => Math.Abs((int)x.RankOf() - (int)y.RankOf());
+    public static int RankDistance(Square x, Square y)
+    {
+        return Math.Abs((int)x.RankOf() - (int)y.RankOf());
+    }
 
     // 预计算的两格切比雪夫距离表（横向与纵向距离的最大值）。
     public static readonly byte[,] SquareDistance = CreateSquareDistance();
@@ -157,7 +181,10 @@ public static class Bitboards
 
     // 获取两格之间的切比雪夫距离。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int Distance(Square x, Square y) => SquareDistance[(byte)x, (byte)y];
+    public static int Distance(Square x, Square y)
+    {
+        return SquareDistance[(byte)x, (byte)y];
+    }
 
     // 将位棋盘格式化为 9x10 的文本棋盘，便于调试打印。
     public static string Pretty(Bitboard b)

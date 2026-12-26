@@ -31,9 +31,15 @@ public static class NnueCommon
     public const uint LayerStackTableHash = 0x5A7AB1E5u;
 
     /// <summary>将整数向上取整到指定基数的倍数。</summary>
-    public static int CeilToMultiple(int n, int baseValue) => (n + baseValue - 1) / baseValue * baseValue;
+    public static int CeilToMultiple(int n, int baseValue)
+    {
+        return (n + baseValue - 1) / baseValue * baseValue;
+    }
     /// <summary>将无符号整数向上取整到指定基数的倍数。</summary>
-    public static uint CeilToMultiple(uint n, uint baseValue) => (n + baseValue - 1) / baseValue * baseValue;
+    public static uint CeilToMultiple(uint n, uint baseValue)
+    {
+        return (n + baseValue - 1) / baseValue * baseValue;
+    }
 
     /// <summary>等价于 C++ FeatureTransformer::combine_hash 的位旋转异或。</summary>
     public static uint CombineHash(params uint[] hashes)
@@ -48,5 +54,8 @@ public static class NnueCommon
     }
 
     /// <summary>32 位循环左移。</summary>
-    public static uint Rotl(uint v, int shift) => (v << shift) | (v >> (32 - shift));
+    public static uint Rotl(uint v, int shift)
+    {
+        return (v << shift) | (v >> (32 - shift));
+    }
 }

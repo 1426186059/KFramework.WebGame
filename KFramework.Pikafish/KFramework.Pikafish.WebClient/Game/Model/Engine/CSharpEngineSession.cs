@@ -1,4 +1,4 @@
-﻿using KFramework.MonoGame;
+using KFramework.MonoGame;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -106,10 +106,34 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>等待启动的最新请求（同一时间只允许一个活动搜索）。</summary>
         private SearchRun? _pendingRun;
 
-        public EngineKind Kind => EngineKind.CSharpNnue;
-        public string DisplayLabel => "C# NNUE 引擎";
-        public bool IsInitialized => _readyInfo != null;
-        public ReadyInfo? InfoReady => _readyInfo;
+        public EngineKind Kind
+        {
+            get
+            {
+                return EngineKind.CSharpNnue;
+            }
+        }
+        public string DisplayLabel
+        {
+            get
+            {
+                return "C# NNUE 引擎";
+            }
+        }
+        public bool IsInitialized
+        {
+            get
+            {
+                return _readyInfo != null;
+            }
+        }
+        public ReadyInfo? InfoReady
+        {
+            get
+            {
+                return _readyInfo;
+            }
+        }
 
         public event Action<PikafishError>? Error;
 
@@ -317,15 +341,18 @@ namespace KFramework.Pikafish.WebClient
             Error?.Invoke(new PikafishError(message, code));
         }
 
-        private static EngineErrorCode MapErrorCode(string code, EngineErrorCode fallback) => code switch
+        private static EngineErrorCode MapErrorCode(string code, EngineErrorCode fallback)
         {
-            "NetLoadFailed" => EngineErrorCode.NetLoadFailed,
-            "NetHashMismatch" => EngineErrorCode.NetHashMismatch,
-            "InvalidFen" => EngineErrorCode.InvalidFen,
-            "EngineCrashed" => EngineErrorCode.EngineCrashed,
-            "EngineInitFailed" => EngineErrorCode.EngineInitFailed,
-            _ => fallback,
-        };
+            return code switch
+            {
+                "NetLoadFailed" => EngineErrorCode.NetLoadFailed,
+                "NetHashMismatch" => EngineErrorCode.NetHashMismatch,
+                "InvalidFen" => EngineErrorCode.InvalidFen,
+                "EngineCrashed" => EngineErrorCode.EngineCrashed,
+                "EngineInitFailed" => EngineErrorCode.EngineInitFailed,
+                _ => fallback,
+            };
+        }
 
         // ---- 搜索请求（全部在主线程调用） ----
 

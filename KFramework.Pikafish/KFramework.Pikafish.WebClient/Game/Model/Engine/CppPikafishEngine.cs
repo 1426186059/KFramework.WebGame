@@ -1,4 +1,4 @@
-﻿using KFramework.MonoGame;
+using KFramework.MonoGame;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -61,15 +61,69 @@ namespace KFramework.Pikafish.WebClient
         public event Action<string>? Stderr;
         public event Action<PikafishError>? Error;
 
-        public EngineKind Kind => EngineKind.CppNnue;
-        public string DisplayLabel => "C++ NNUE 引擎（" + Caps.BuildLabel(_build) + "）";
-        public Capabilities Capabilities => _capabilities;
-        public BuildName Build => _build;
-        public string Variant => _variant;
-        public ReadyInfo? InfoReady => _readyInfo;
-        public bool IsInitialized => _readyInfo != null;
-        public bool IsDisposed => _disposed;
-        public IReadOnlyList<string> DebugLog => _debugLines;
+        public EngineKind Kind
+        {
+            get
+            {
+                return EngineKind.CppNnue;
+            }
+        }
+        public string DisplayLabel
+        {
+            get
+            {
+                return "C++ NNUE 引擎（" + Caps.BuildLabel(_build) + "）";
+            }
+        }
+        public Capabilities Capabilities
+        {
+            get
+            {
+                return _capabilities;
+            }
+        }
+        public BuildName Build
+        {
+            get
+            {
+                return _build;
+            }
+        }
+        public string Variant
+        {
+            get
+            {
+                return _variant;
+            }
+        }
+        public ReadyInfo? InfoReady
+        {
+            get
+            {
+                return _readyInfo;
+            }
+        }
+        public bool IsInitialized
+        {
+            get
+            {
+                return _readyInfo != null;
+            }
+        }
+        public bool IsDisposed
+        {
+            get
+            {
+                return _disposed;
+            }
+        }
+        public IReadOnlyList<string> DebugLog
+        {
+            get
+            {
+                return _debugLines;
+            }
+        }
 
         private CppPikafishEngine(EngineOptions options, Capabilities capabilities, BuildName build,
             string variant, string workerUrl)

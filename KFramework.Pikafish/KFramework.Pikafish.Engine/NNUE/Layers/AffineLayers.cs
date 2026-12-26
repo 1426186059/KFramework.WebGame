@@ -38,7 +38,10 @@ public unsafe sealed class AffineTransformSparseInput
     }
 
     /// <summary>以默认输出维度计算层架构哈希。</summary>
-    public static uint GetHashValue(uint prevHash) => GetHashValue(prevHash, OutputDimensionsConst);
+    public static uint GetHashValue(uint prevHash)
+    {
+        return GetHashValue(prevHash, OutputDimensionsConst);
+    }
 
     /// <summary>按给定输出维度计算层架构哈希。</summary>
     public static uint GetHashValue(uint prevHash, int outputDims)

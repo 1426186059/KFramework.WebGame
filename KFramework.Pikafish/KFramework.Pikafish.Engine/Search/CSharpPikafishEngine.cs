@@ -1,4 +1,4 @@
-﻿// 移植自 Pikafish/src/engine.h、engine.cpp 与 uci.h、uci.cpp
+// 移植自 Pikafish/src/engine.h、engine.cpp 与 uci.h、uci.cpp
 // 提供完整 UCI 命令处理与结构化 InfoShort/InfoFull/InfoIteration/Bestmove 回调。
 using System.Globalization;
 using KFramework.Pikafish.Engine.Board;
@@ -11,8 +11,10 @@ namespace KFramework.Pikafish.Engine.Search;
 public static class UciFormatter
 {
     /// <summary>格式化简短 info 行（depth 与 score）。</summary>
-    public static string FormatInfo(InfoShort info) =>
-        $"info depth {info.Depth} score {ScoreUtil.FormatScore(info.Score)}";
+    public static string FormatInfo(InfoShort info)
+    {
+        return $"info depth {info.Depth} score {ScoreUtil.FormatScore(info.Score)}";
+    }
 
     /// <summary>格式化完整 info 行并可按需附带 WDL。</summary>
     public static string FormatInfo(InfoFull info, bool showWdl = false)
@@ -34,13 +36,17 @@ public static class UciFormatter
     }
 
     /// <summary>格式化当前迭代着法的 info 行。</summary>
-    public static string FormatIter(InfoIteration info) =>
-        $"info depth {info.Depth} currmove {info.Currmove} currmovenumber {info.CurrmoveNumber}";
+    public static string FormatIter(InfoIteration info)
+    {
+        return $"info depth {info.Depth} currmove {info.Currmove} currmovenumber {info.CurrmoveNumber}";
+    }
 
     /// <summary>格式化 bestmove 行并可选附带 ponder 着法。</summary>
-    public static string FormatBestmove(BestmoveInfo info) =>
-        info.Ponder.HasValue ? $"bestmove {info.Bestmove} ponder {info.Ponder.Value}"
-                             : $"bestmove {info.Bestmove}";
+    public static string FormatBestmove(BestmoveInfo info)
+    {
+        return info.Ponder.HasValue ? $"bestmove {info.Bestmove} ponder {info.Ponder.Value}"
+                                 : $"bestmove {info.Bestmove}";
+    }
 }
 
 /// <summary>完整 C# 引擎门面：持有棋盘、NNUE、置换表、历史、搜索器，处理 UCI 命令。</summary>
@@ -70,19 +76,61 @@ public sealed class CSharpPikafishEngine
     private string _baseDirectory = ".";
 
     /// <summary>当前棋盘局面。</summary>
-    public Position Position => _pos;
+    public Position Position
+    {
+        get
+        {
+            return _pos;
+        }
+    }
     /// <summary>UCI 选项集合。</summary>
-    public UciOptions Options => _options;
+    public UciOptions Options
+    {
+        get
+        {
+            return _options;
+        }
+    }
     /// <summary>置换表实例。</summary>
-    public TranspositionTable TranspositionTable => _tt;
+    public TranspositionTable TranspositionTable
+    {
+        get
+        {
+            return _tt;
+        }
+    }
     /// <summary>NNUE 网络管理器。</summary>
-    public NetworkManager Networks => _networks;
+    public NetworkManager Networks
+    {
+        get
+        {
+            return _networks;
+        }
+    }
     /// <summary>搜索回调集合。</summary>
-    public SearchCallbacks Callbacks => _callbacks;
+    public SearchCallbacks Callbacks
+    {
+        get
+        {
+            return _callbacks;
+        }
+    }
     /// <summary>当前搜索工作线程（未创建时为 null）。</summary>
-    public SearchWorker? Worker => _worker;
+    public SearchWorker? Worker
+    {
+        get
+        {
+            return _worker;
+        }
+    }
     /// <summary>当前局面的 FEN 文本。</summary>
-    public string Fen => _pos.Fen();
+    public string Fen
+    {
+        get
+        {
+            return _pos.Fen();
+        }
+    }
 
     /// <summary>创建引擎；evalFilePath 为空时需在 setoption EvalFile 或 LoadNetwork 中加载权重。</summary>
     public CSharpPikafishEngine(string? evalFilePath = null, string baseDirectory = ".", SearchCallbacks? callbacks = null)
@@ -101,10 +149,12 @@ public sealed class CSharpPikafishEngine
     }
 
     // 解析权重路径：相对路径或默认文件名时基于基准目录
-    private string ResolveEvalPath(string file) =>
-        System.IO.Path.IsPathRooted(file) || file == UciOptions.EvalFileDefaultName && !System.IO.File.Exists(file)
-            ? System.IO.Path.Combine(_baseDirectory, file)
-            : file;
+    private string ResolveEvalPath(string file)
+    {
+        return System.IO.Path.IsPathRooted(file) || file == UciOptions.EvalFileDefaultName && !System.IO.File.Exists(file)
+                ? System.IO.Path.Combine(_baseDirectory, file)
+                : file;
+    }
 
     /// <summary>从磁盘加载 NNUE 权重并重建搜索工作线程。</summary>
     public void LoadNetwork(string path)
@@ -135,7 +185,10 @@ public sealed class CSharpPikafishEngine
     }
 
     /// <summary>请求停止当前搜索。</summary>
-    public void Stop() => _worker?.Stop = true;
+    public void Stop()
+    {
+        _worker?.Stop = true;
+    }
     /// <summary>设置后台思考命中标志。</summary>
     public void SetPonderHit(bool b) { if (_worker != null) _worker.Ponder = b; }
 

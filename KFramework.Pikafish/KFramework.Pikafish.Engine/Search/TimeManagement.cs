@@ -25,13 +25,25 @@ public sealed class TimeManagement
     private long _cyclicBudget;
 
     /// <summary>返回本步最优思考时间。</summary>
-    public long Optimum() => _optimumTime;
+    public long Optimum()
+    {
+        return _optimumTime;
+    }
     /// <summary>返回本步最大思考时间。</summary>
-    public long Maximum() => _maximumTime;
+    public long Maximum()
+    {
+        return _maximumTime;
+    }
     /// <summary>返回自搜索开始以来的实际耗时（毫秒）。</summary>
-    public long ElapsedTime() => Environment.TickCount64 - _startTime;
+    public long ElapsedTime()
+    {
+        return Environment.TickCount64 - _startTime;
+    }
     /// <summary>返回已用时间：节点计时模式取节点数，否则取实际耗时。</summary>
-    public long Elapsed(Func<long> nodes) => _useNodesTime ? nodes() : ElapsedTime();
+    public long Elapsed(Func<long> nodes)
+    {
+        return _useNodesTime ? nodes() : ElapsedTime();
+    }
 
     /// <summary>重置按节点计时的周期状态。</summary>
     public void Clear()

@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -377,24 +377,34 @@ namespace KFramework.Pikafish.WebClient
             return sb.ToString();
         }
 
-        private static string Error(string code, string message) =>
-            "{\"ok\":false,\"code\":" + JsonString(code) + ",\"message\":" + JsonString(message ?? string.Empty) + "}";
+        private static string Error(string code, string message)
+        {
+            return "{\"ok\":false,\"code\":" + JsonString(code) + ",\"message\":" + JsonString(message ?? string.Empty) + "}";
+        }
 
         // ---- payload 读取辅助 ----
 
-        private static string GetString(JsonElement root, string name) =>
-            root.TryGetProperty(name, out JsonElement el) && el.ValueKind == JsonValueKind.String ? el.GetString() ?? string.Empty : string.Empty;
+        private static string GetString(JsonElement root, string name)
+        {
+            return root.TryGetProperty(name, out JsonElement el) && el.ValueKind == JsonValueKind.String ? el.GetString() ?? string.Empty : string.Empty;
+        }
 
-        private static bool GetBool(JsonElement root, string name, bool fallback) =>
-            root.TryGetProperty(name, out JsonElement el)
-                ? el.ValueKind == JsonValueKind.True || (el.ValueKind == JsonValueKind.False ? false : fallback)
-                : fallback;
+        private static bool GetBool(JsonElement root, string name, bool fallback)
+        {
+            return root.TryGetProperty(name, out JsonElement el)
+                    ? el.ValueKind == JsonValueKind.True || (el.ValueKind == JsonValueKind.False ? false : fallback)
+                    : fallback;
+        }
 
-        private static int GetInt(JsonElement root, string name, int fallback) =>
-            root.TryGetProperty(name, out JsonElement el) && el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out int v) ? v : fallback;
+        private static int GetInt(JsonElement root, string name, int fallback)
+        {
+            return root.TryGetProperty(name, out JsonElement el) && el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out int v) ? v : fallback;
+        }
 
-        private static long GetLong(JsonElement root, string name, long fallback) =>
-            root.TryGetProperty(name, out JsonElement el) && el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out long v) ? v : fallback;
+        private static long GetLong(JsonElement root, string name, long fallback)
+        {
+            return root.TryGetProperty(name, out JsonElement el) && el.ValueKind == JsonValueKind.Number && el.TryGetInt64(out long v) ? v : fallback;
+        }
 
         private static List<string>? GetStringList(JsonElement root, string name)
         {

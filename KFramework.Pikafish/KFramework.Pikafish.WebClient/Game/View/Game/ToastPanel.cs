@@ -119,7 +119,9 @@ namespace KFramework.Pikafish.WebClient
         }
 
         private static Color WithAlpha(Color c, float a)
-            => new Color(c.R, c.G, c.B, (byte)MathF.Round(Math.Clamp(a, 0f, 1f) * 255f));
+        {
+            return new Color(c.R, c.G, c.B, (byte)MathF.Round(Math.Clamp(a, 0f, 1f) * 255f));
+        }
 
         public override void Dispose()
         {

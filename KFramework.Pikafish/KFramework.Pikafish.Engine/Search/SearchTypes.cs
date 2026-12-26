@@ -14,9 +14,15 @@ public readonly struct Score
     // 构造内部或杀棋分值
     private Score(bool isMate, int value) { IsMate = isMate; Value = value; }
     // 创建百分之一兵价值分值
-    public static Score Cp(int cp) => new(false, cp);
+    public static Score Cp(int cp)
+    {
+        return new(false, cp);
+    }
     // 创建杀棋步数分值
-    public static Score Mate(int plies) => new(true, plies);
+    public static Score Mate(int plies)
+    {
+        return new(true, plies);
+    }
 }
 
 /// <summary>带 WDL 参数的评估换算（与 C++ UCIEngine::to_cp / wdl 完全一致）。</summary>
@@ -35,7 +41,10 @@ public static class ScoreUtil
     }
 
     // 将内部评估分换算为百分之一兵价值
-    public static int ToCp(int value, Position pos) => (int)Math.Round(100.0 * value / WinRateParams(pos).A);
+    public static int ToCp(int value, Position pos)
+    {
+        return (int)Math.Round(100.0 * value / WinRateParams(pos).A);
+    }
 
     // 计算胜/和/负千分比概率
     public static (int W, int D, int L) Wdl(int value, Position pos)
@@ -95,7 +104,13 @@ public sealed class SearchLimits
     public long StartTime;
 
     // 是否启用时间管理（任一方时间非 0）
-    public bool UseTimeManagement => Time[0] != 0 || Time[1] != 0;
+    public bool UseTimeManagement
+    {
+        get
+        {
+            return Time[0] != 0 || Time[1] != 0;
+        }
+    }
 }
 
 /// <summary>简短搜索信息：深度与分值。</summary>

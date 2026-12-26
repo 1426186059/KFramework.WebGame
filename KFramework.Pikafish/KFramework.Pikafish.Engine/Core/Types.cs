@@ -98,27 +98,45 @@ public static class Values
 
     // 判断分值是否有效（不等于 None）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsValid(int value) => value != None;
+    public static bool IsValid(int value)
+    {
+        return value != None;
+    }
 
     // 判断分值是否达到胜势（将死对方区间）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsWin(int value) => value >= MateInMaxPly;
+    public static bool IsWin(int value)
+    {
+        return value >= MateInMaxPly;
+    }
 
     // 判断分值是否处于败势（被将死区间）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsLoss(int value) => value <= MatedInMaxPly;
+    public static bool IsLoss(int value)
+    {
+        return value <= MatedInMaxPly;
+    }
 
     // 判断分值是否为决定性结果（胜或负）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsDecisive(int value) => IsWin(value) || IsLoss(value);
+    public static bool IsDecisive(int value)
+    {
+        return IsWin(value) || IsLoss(value);
+    }
 
     // 构造在 ply 步内将死对方的分值。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int MateIn(int ply) => Mate - ply;
+    public static int MateIn(int ply)
+    {
+        return Mate - ply;
+    }
 
     // 构造在 ply 步内被对方将死的分值。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int MatedIn(int ply) => -Mate + ply;
+    public static int MatedIn(int ply)
+    {
+        return -Mate + ply;
+    }
 }
 
 /// <summary>棋子类型枚举（车、士、炮、兵、马、相、将等，以及特殊的反向计算类型）。</summary>
@@ -244,66 +262,114 @@ public static class SquareOps
 {
     // 切换颜色（红黑互换）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Color Flip(this Color c) => (Color)((byte)c ^ 1);
+    public static Color Flip(this Color c)
+    {
+        return (Color)((byte)c ^ 1);
+    }
 
     // 切换棋子颜色并保留棋子类型。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Piece Flip(this Piece pc) => (Piece)((byte)pc ^ 8);
+    public static Piece Flip(this Piece pc)
+    {
+        return (Piece)((byte)pc ^ 8);
+    }
 
     // 由列与行组合出格子编号。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Square MakeSquare(File f, Rank r) => (Square)((byte)r * (byte)File.FileNb + (byte)f);
+    public static Square MakeSquare(File f, Rank r)
+    {
+        return (Square)((byte)r * (byte)File.FileNb + (byte)f);
+    }
 
     // 由颜色与棋子类型组合出棋子编码。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Piece MakePiece(Color c, PieceType pt) => (Piece)(((byte)c << 3) + (byte)pt);
+    public static Piece MakePiece(Color c, PieceType pt)
+    {
+        return (Piece)(((byte)c << 3) + (byte)pt);
+    }
 
     // 取棋子编码中的棋子类型部分（低 3 位）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static PieceType TypeOf(this Piece pc) => (PieceType)((byte)pc & 7);
+    public static PieceType TypeOf(this Piece pc)
+    {
+        return (PieceType)((byte)pc & 7);
+    }
 
     // 取棋子编码中的颜色部分（高位）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Color ColorOf(this Piece pc) => (Color)((byte)pc >> 3);
+    public static Color ColorOf(this Piece pc)
+    {
+        return (Color)((byte)pc >> 3);
+    }
 
     // 判断格子是否在有效棋盘范围内。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsOk(this Square s) => s <= Square.SQ_I9;
+    public static bool IsOk(this Square s)
+    {
+        return s <= Square.SQ_I9;
+    }
 
     // 取格子所在列。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static File FileOf(this Square s) => (File)((byte)s % (byte)File.FileNb);
+    public static File FileOf(this Square s)
+    {
+        return (File)((byte)s % (byte)File.FileNb);
+    }
 
     // 取格子所在行。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Rank RankOf(this Square s) => (Rank)((byte)s / (byte)File.FileNb);
+    public static Rank RankOf(this Square s)
+    {
+        return (Rank)((byte)s / (byte)File.FileNb);
+    }
 
     // 将格子沿水平中线上下翻转（红黑视角互换）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Square FlipRank(this Square s) => MakeSquare(s.FileOf(), (Rank)((byte)Rank.Rank9 - (byte)s.RankOf()));
+    public static Square FlipRank(this Square s)
+    {
+        return MakeSquare(s.FileOf(), (Rank)((byte)Rank.Rank9 - (byte)s.RankOf()));
+    }
 
     // 将格子沿垂直中线左右翻转。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Square FlipFile(this Square s) => MakeSquare((File)((byte)File.FileI - (byte)s.FileOf()), s.RankOf());
+    public static Square FlipFile(this Square s)
+    {
+        return MakeSquare((File)((byte)File.FileI - (byte)s.FileOf()), s.RankOf());
+    }
 
     // 用种子经线性同余运算生成 64 位哈希键。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static ulong MakeKey(ulong seed) => unchecked(seed * 6364136223846793005UL + 1442695040888963407UL);
+    public static ulong MakeKey(ulong seed)
+    {
+        return unchecked(seed * 6364136223846793005UL + 1442695040888963407UL);
+    }
 
     // 格子沿指定方向偏移（不检查越界）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Square Add(this Square s, Direction d) => (Square)((byte)s + (sbyte)d);
+    public static Square Add(this Square s, Direction d)
+    {
+        return (Square)((byte)s + (sbyte)d);
+    }
 
     // 格子沿指定方向反向偏移（不检查越界）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Square Sub(this Square s, Direction d) => (Square)((byte)s - (sbyte)d);
+    public static Square Sub(this Square s, Direction d)
+    {
+        return (Square)((byte)s - (sbyte)d);
+    }
 
     // 取相反方向。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Direction Neg(this Direction d) => (Direction)(-(sbyte)d);
+    public static Direction Neg(this Direction d)
+    {
+        return (Direction)(-(sbyte)d);
+    }
 
     // 将格子转换为 UCI 坐标字符串（如 "a0"）。
-    public static string ToUci(this Square s) => $"{(char)('a' + (byte)s.FileOf())}{(byte)s.RankOf()}";
+    public static string ToUci(this Square s)
+    {
+        return $"{(char)('a' + (byte)s.FileOf())}{(byte)s.RankOf()}";
+    }
 
     // 解析 UCI 坐标字符串为格子，失败时返回 false。
     public static bool TryParseUci(string text, out Square square)
@@ -325,54 +391,105 @@ public readonly struct Move : IEquatable<Move>
     private readonly ushort _data;
 
     // 由原始 16 位编码构造着法。
-    public Move(ushort raw) => _data = raw;
+    public Move(ushort raw)
+    {
+        _data = raw;
+    }
 
     // 由起点格与终点格构造着法。
-    public Move(Square from, Square to) => _data = (ushort)(((byte)from << 7) + (byte)to);
+    public Move(Square from, Square to)
+    {
+        _data = (ushort)(((byte)from << 7) + (byte)to);
+    }
 
     // 创建从 from 到 to 的着法。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Move Make(Square from, Square to) => new(from, to);
+    public static Move Make(Square from, Square to)
+    {
+        return new(from, to);
+    }
 
     // 取着法的起点格。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Square FromSquare() => (Square)((_data >> 7) & 0x7F);
+    public Square FromSquare()
+    {
+        return (Square)((_data >> 7) & 0x7F);
+    }
 
     // 取着法的终点格。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Square ToSquare() => (Square)(_data & 0x7F);
+    public Square ToSquare()
+    {
+        return (Square)(_data & 0x7F);
+    }
 
     // 判断着法是否有效（既非空着法也非空步）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool IsOk() => _data != 0 && _data != 129;
+    public bool IsOk()
+    {
+        return _data != 0 && _data != 129;
+    }
 
     // 空着法（编码 0，表示没有着法）。
-    public static Move None => new(0);
+    public static Move None
+    {
+        get
+        {
+            return new(0);
+        }
+    }
     // 空步/跳过着法（编码 129，用于搜索空着裁剪）。
-    public static Move Null => new(129);
+    public static Move Null
+    {
+        get
+        {
+            return new(129);
+        }
+    }
 
     // 返回着法的原始 16 位编码。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ushort Raw() => _data;
+    public ushort Raw()
+    {
+        return _data;
+    }
 
     // 比较两条着法的编码是否相同。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool Equals(Move other) => _data == other._data;
+    public bool Equals(Move other)
+    {
+        return _data == other._data;
+    }
 
     // 装箱相等比较。
-    public override bool Equals(object? obj) => obj is Move m && _data == m._data;
+    public override bool Equals(object? obj)
+    {
+        return obj is Move m && _data == m._data;
+    }
     // 基于着法编码生成哈希值。
-    public override int GetHashCode() => unchecked((int)SquareOps.MakeKey(_data));
+    public override int GetHashCode()
+    {
+        return unchecked((int)SquareOps.MakeKey(_data));
+    }
 
     // 相等运算符：比较两条着法编码是否一致。
-    public static bool operator ==(Move left, Move right) => left._data == right._data;
+    public static bool operator ==(Move left, Move right)
+    {
+        return left._data == right._data;
+    }
     // 不等运算符：比较两条着法编码是否不同。
-    public static bool operator !=(Move left, Move right) => left._data != right._data;
+    public static bool operator !=(Move left, Move right)
+    {
+        return left._data != right._data;
+    }
 
     // 输出 UCI 着法字符串（无效着法输出 "0000" 或 "none"）。
-    public override string ToString() => IsOk()
-        ? FromSquare().ToUci() + ToSquare().ToUci()
-        : (_data == 129 ? "0000" : "none");
+    public override string ToString()
+    {
+        return IsOk()
+            ? FromSquare().ToUci() + ToSquare().ToUci()
+            : (_data == 129 ? "0000" : "none");
+    }
 }
 
 /// <summary>
@@ -395,9 +512,21 @@ public readonly struct Bitboard : IEquatable<Bitboard>
     }
 
     /// <summary>是否为空（90 个格子里没有任何一格对应比特为 1）。</summary>
-    public bool IsZero => (Lo | Hi) == 0;
+    public bool IsZero
+    {
+        get
+        {
+            return (Lo | Hi) == 0;
+        }
+    }
     /// <summary>是否非空（至少有一个格子对应比特为 1）。</summary>
-    public bool NonZero => (Lo | Hi) != 0;
+    public bool NonZero
+    {
+        get
+        {
+            return (Lo | Hi) != 0;
+        }
+    }
 
     /// <summary>生成只标记指定这一格的位棋盘（即仅该格对应比特为 1）。</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -417,7 +546,10 @@ public readonly struct Bitboard : IEquatable<Bitboard>
 
     /// <summary>共有多少个格子被置位（即值为 1 的比特个数；两半分别 popcount 后相加）。</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public int PopCount() => BitOperations.PopCount(Lo) + BitOperations.PopCount(Hi);
+    public int PopCount()
+    {
+        return BitOperations.PopCount(Lo) + BitOperations.PopCount(Hi);
+    }
 
     /// <summary>返回编号最小的被置位格（不修改位棋盘）。</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -444,19 +576,40 @@ public readonly struct Bitboard : IEquatable<Bitboard>
     }
 
     /// <summary>检测位棋盘是否包含指定格，等价于 Test(s)。</summary>
-    public static bool operator &(Bitboard b, Square s) => b.Test(s);
+    public static bool operator &(Bitboard b, Square s)
+    {
+        return b.Test(s);
+    }
     /// <summary>把指定格并入位棋盘。</summary>
-    public static Bitboard operator |(Bitboard b, Square s) => b | FromSquare(s);
+    public static Bitboard operator |(Bitboard b, Square s)
+    {
+        return b | FromSquare(s);
+    }
     /// <summary>用指定格翻转位棋盘中的对应位。</summary>
-    public static Bitboard operator ^(Bitboard b, Square s) => b ^ FromSquare(s);
+    public static Bitboard operator ^(Bitboard b, Square s)
+    {
+        return b ^ FromSquare(s);
+    }
     /// <summary>把指定格并入位棋盘（左操作数形式）。</summary>
-    public static Bitboard operator |(Square s, Bitboard b) => b | FromSquare(s);
+    public static Bitboard operator |(Square s, Bitboard b)
+    {
+        return b | FromSquare(s);
+    }
     /// <summary>按位与。</summary>
-    public static Bitboard operator &(Bitboard a, Bitboard b) => new(a.Lo & b.Lo, a.Hi & b.Hi);
+    public static Bitboard operator &(Bitboard a, Bitboard b)
+    {
+        return new(a.Lo & b.Lo, a.Hi & b.Hi);
+    }
     /// <summary>按位或。</summary>
-    public static Bitboard operator |(Bitboard a, Bitboard b) => new(a.Lo | b.Lo, a.Hi | b.Hi);
+    public static Bitboard operator |(Bitboard a, Bitboard b)
+    {
+        return new(a.Lo | b.Lo, a.Hi | b.Hi);
+    }
     /// <summary>按位异或。</summary>
-    public static Bitboard operator ^(Bitboard a, Bitboard b) => new(a.Lo ^ b.Lo, a.Hi ^ b.Hi);
+    public static Bitboard operator ^(Bitboard a, Bitboard b)
+    {
+        return new(a.Lo ^ b.Lo, a.Hi ^ b.Hi);
+    }
     /// <summary>128 位无符号加法，低位进位到高位（模 2^128）。</summary>
     public static Bitboard operator +(Bitboard a, Bitboard b)
     {
@@ -472,7 +625,10 @@ public readonly struct Bitboard : IEquatable<Bitboard>
         return new Bitboard(lo, hi);
     }
     /// <summary>按位取反。</summary>
-    public static Bitboard operator ~(Bitboard a) => new(~a.Lo, ~a.Hi);
+    public static Bitboard operator ~(Bitboard a)
+    {
+        return new(~a.Lo, ~a.Hi);
+    }
     /// <summary>左移；shift ≤ 0 原样返回，shift ≥ 128 返回空位棋盘。</summary>
     public static Bitboard operator <<(Bitboard a, int shift)
     {
@@ -492,19 +648,40 @@ public readonly struct Bitboard : IEquatable<Bitboard>
             : new Bitboard(a.Hi >> (shift - 64), 0);
     }
     /// <summary>逻辑非：是否为空位棋盘。</summary>
-    public static bool operator !(Bitboard a) => a.IsZero;
+    public static bool operator !(Bitboard a)
+    {
+        return a.IsZero;
+    }
     /// <summary>允许把 Square 隐式当作只含该格的位棋盘使用。</summary>
-    public static implicit operator Bitboard(Square s) => FromSquare(s);
+    public static implicit operator Bitboard(Square s)
+    {
+        return FromSquare(s);
+    }
     /// <summary>相等比较：低/高 64 位都相同。</summary>
-    public static bool operator ==(Bitboard a, Bitboard b) => a.Lo == b.Lo && a.Hi == b.Hi;
+    public static bool operator ==(Bitboard a, Bitboard b)
+    {
+        return a.Lo == b.Lo && a.Hi == b.Hi;
+    }
     /// <summary>不等比较：任一半不同即不等。</summary>
-    public static bool operator !=(Bitboard a, Bitboard b) => !(a == b);
+    public static bool operator !=(Bitboard a, Bitboard b)
+    {
+        return !(a == b);
+    }
     /// <summary>结构体相等实现。</summary>
-    public bool Equals(Bitboard other) => this == other;
+    public bool Equals(Bitboard other)
+    {
+        return this == other;
+    }
     /// <summary>装箱相等实现。</summary>
-    public override bool Equals(object? obj) => obj is Bitboard b && this == b;
+    public override bool Equals(object? obj)
+    {
+        return obj is Bitboard b && this == b;
+    }
     /// <summary>哈希值由低/高两半组合。</summary>
-    public override int GetHashCode() => HashCode.Combine(Lo, Hi);
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Lo, Hi);
+    }
 
     /// <summary>按编号升序枚举所有被置位的格子（即对应比特为 1 的格，与 C++ pop_lsb 迭代顺序一致）。</summary>
     public IEnumerable<Square> Squares()
@@ -568,17 +745,53 @@ public readonly struct DirtyThreat
     }
 
     // 发起威胁的移动棋子。
-    public Piece Pc => (Piece)((_data >> PcOffset) & 0xF);
+    public Piece Pc
+    {
+        get
+        {
+            return (Piece)((_data >> PcOffset) & 0xF);
+        }
+    }
     // 受到威胁的棋子。
-    public Piece ThreatenedPc => (Piece)((_data >> ThreatenedPcOffset) & 0xF);
+    public Piece ThreatenedPc
+    {
+        get
+        {
+            return (Piece)((_data >> ThreatenedPcOffset) & 0xF);
+        }
+    }
     // 受到威胁的格子。
-    public Square ThreatenedSq => (Square)((_data >> ThreatenedSqOffset) & 0xFF);
+    public Square ThreatenedSq
+    {
+        get
+        {
+            return (Square)((_data >> ThreatenedSqOffset) & 0xFF);
+        }
+    }
     // 发起威胁的棋子所在格。
-    public Square PcSq => (Square)((_data >> PcSqOffset) & 0xFF);
+    public Square PcSq
+    {
+        get
+        {
+            return (Square)((_data >> PcSqOffset) & 0xFF);
+        }
+    }
     // 是否为新增威胁（false 表示威胁移除）。
-    public bool Add => (_data >> AddOffset) != 0;
+    public bool Add
+    {
+        get
+        {
+            return (_data >> AddOffset) != 0;
+        }
+    }
     // 返回原始 32 位打包值。
-    public uint Raw => _data;
+    public uint Raw
+    {
+        get
+        {
+            return _data;
+        }
+    }
 }
 
 //[InlineArray(96)] 的核心用处是：
@@ -615,14 +828,35 @@ public struct IndexList
     private int _count;
 
     // 当前元素个数。
-    public int Count => _count;
+    public int Count
+    {
+        get
+        {
+            return _count;
+        }
+    }
     // 以 Span 暴露的 64 元素存储区。
-    public Span<ushort> Values => MemoryMarshal.CreateSpan(ref Unsafe.As<IndexArray64, ushort>(ref _values), 64);
+    public Span<ushort> Values
+    {
+        get
+        {
+            return MemoryMarshal.CreateSpan(ref Unsafe.As<IndexArray64, ushort>(ref _values), 64);
+        }
+    }
     // 按索引读取元素值。
-    public ushort this[int i] => Values[i];
+    public ushort this[int i]
+    {
+        get
+        {
+            return Values[i];
+        }
+    }
 
     // 清空列表（仅重置计数）。
-    public void Clear() => _count = 0;
+    public void Clear()
+    {
+        _count = 0;
+    }
 
     // 追加一个值到列表末尾并递增计数。
     public void Push(ushort value)
@@ -647,12 +881,27 @@ public struct DirtyThreats
     private int _count;
 
     // 当前威胁变化条数。
-    public int Count => _count;
+    public int Count
+    {
+        get
+        {
+            return _count;
+        }
+    }
     // 以 Span 暴露的 96 元素存储区。
-    public Span<DirtyThreat> List => MemoryMarshal.CreateSpan(ref Unsafe.As<DirtyThreatArray, DirtyThreat>(ref _values), 96);
+    public Span<DirtyThreat> List
+    {
+        get
+        {
+            return MemoryMarshal.CreateSpan(ref Unsafe.As<DirtyThreatArray, DirtyThreat>(ref _values), 96);
+        }
+    }
 
     // 清空威胁变化列表（仅重置计数）。
-    public void Clear() => _count = 0;
+    public void Clear()
+    {
+        _count = 0;
+    }
 
     // 追加一条威胁变化记录并递增计数。
     public void Push(DirtyThreat value)

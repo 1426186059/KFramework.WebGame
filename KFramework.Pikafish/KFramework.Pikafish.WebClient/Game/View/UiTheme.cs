@@ -1,4 +1,4 @@
-﻿using KFramework.MonoGame;
+using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System.Globalization;
 
@@ -529,8 +529,14 @@ namespace KFramework.Pikafish.WebClient
 
         // ---------- 数学工具 ----------
 
-        private static float Clamp01(float v) => v < 0f ? 0f : v > 1f ? 1f : v;
-        private static float Lerp(float a, float b, float t) => a + (b - a) * t;
+        private static float Clamp01(float v)
+        {
+            return v < 0f ? 0f : v > 1f ? 1f : v;
+        }
+        private static float Lerp(float a, float b, float t)
+        {
+            return a + (b - a) * t;
+        }
         private static float Smooth(float a, float b, float v)
         {
             float t = Clamp01((v - a) / (b - a));

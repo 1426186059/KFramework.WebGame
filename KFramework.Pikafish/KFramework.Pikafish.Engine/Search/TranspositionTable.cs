@@ -55,9 +55,18 @@ public sealed class TranspositionTable
         public short Eval16;
 
         // 条目是否已被占用
-        public readonly bool IsOccupied => Depth8 != 0;
+        public readonly bool IsOccupied
+        {
+            get
+            {
+                return Depth8 != 0;
+            }
+        }
         // 计算条目相对当前代际的年龄
-        public readonly byte RelativeAge(byte generation) => (byte)((generation - GenBound8) & GenerationMask);
+        public readonly byte RelativeAge(byte generation)
+        {
+            return (byte)((generation - GenBound8) & GenerationMask);
+        }
     }
 
     // 置换表簇：一个 64 位键打包与 3 个条目
@@ -82,7 +91,13 @@ public sealed class TranspositionTable
     /// <summary>置换表表观大小（MB）。</summary>
     public int SizeMb { get; private set; }
     /// <summary>当前搜索代际编号。</summary>
-    public byte Generation => _generation;
+    public byte Generation
+    {
+        get
+        {
+            return _generation;
+        }
+    }
 
     /// <summary>按指定大小（MB）重新分配并清空置换表。</summary>
     public void Resize(int mbSize)
@@ -101,7 +116,10 @@ public sealed class TranspositionTable
     }
 
     /// <summary>开始新搜索时递增代际编号。</summary>
-    public void NewSearch() => _generation = (byte)((_generation + 1) & GenerationMask);
+    public void NewSearch()
+    {
+        _generation = (byte)((_generation + 1) & GenerationMask);
+    }
 
     /// <summary>统计样本簇的占用率（千分比），可限定最大代际年龄。</summary>
     public int HashFull(int maxAge = 0)
@@ -121,8 +139,10 @@ public sealed class TranspositionTable
     }
 
     // 对应 C++ mul_hi64(key, clusterCount)
-    private int ClusterIndex(ulong key) =>
-        (int)(ulong)(((UInt128)key * (ulong)(uint)_table.Length) >> 64);
+    private int ClusterIndex(ulong key)
+    {
+        return (int)(ulong)(((UInt128)key * (ulong)(uint)_table.Length) >> 64);
+    }
 
     /// <summary>探测键对应的簇与条目，返回命中数据或待替换位置。</summary>
     public bool Probe(ulong key, out TTData data, out int clusterIndex, out int entryIndex)

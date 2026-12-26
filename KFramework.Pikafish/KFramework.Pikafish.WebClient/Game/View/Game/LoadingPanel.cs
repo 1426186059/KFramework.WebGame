@@ -27,7 +27,13 @@ namespace KFramework.Pikafish.WebClient
         private float _progressTarget;
         private KTween.Handle _progressTween;
 
-        public bool Visible => activeSelf;
+        public bool Visible
+        {
+            get
+            {
+                return activeSelf;
+            }
+        }
 
         public LoadingPanel(MatchModel model)
         {

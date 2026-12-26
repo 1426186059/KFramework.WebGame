@@ -1,4 +1,4 @@
-﻿using KFramework.MonoGame;
+using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 using System.Collections.Generic;
@@ -69,13 +69,25 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>当前选中的己方棋子坐标；未选中时为 null。</summary>
         public Square? Selected { get; private set; }
         /// <summary>当前选中棋子的全部合法目标着法。</summary>
-        public IReadOnlyList<Move> LegalTargets => _legalTargets;
+        public IReadOnlyList<Move> LegalTargets
+        {
+            get
+            {
+                return _legalTargets;
+            }
+        }
         /// <summary>当前提示着法（由“提示”按钮/引擎给出，超时或新走子后清空）。</summary>
         public Move? HintMove { get; private set; }
         /// <summary>最近一次分析得到的最新引擎信息行。</summary>
         public AnalysisInfo? LatestInfo { get; private set; }
         /// <summary>按主变序号索引的当前分析行集合。</summary>
-        public IReadOnlyDictionary<int, AnalysisInfo> AnalysisRows => _analysisRows;
+        public IReadOnlyDictionary<int, AnalysisInfo> AnalysisRows
+        {
+            get
+            {
+                return _analysisRows;
+            }
+        }
         /// <summary>底部状态栏展示的当前状态文案。</summary>
         public string StatusMessage { get; private set; } = "正在准备棋盘…";
         /// <summary>是否处于引擎资产加载阶段（加载期间禁止对局操作）。</summary>
@@ -91,11 +103,29 @@ namespace KFramework.Pikafish.WebClient
         /// <summary>开始界面选中的构建策略（仅 WASM 引擎使用）：auto / threads-simd / single-simd / single-nosimd。</summary>
         public string BuildChoice { get; private set; } = "auto";
         /// <summary>引擎类型的中文展示名。</summary>
-        public string EngineKindLabel => EngineKindChoice == EngineKind.CSharpNnue ? "C# NNUE 引擎" : "C++ NNUE 引擎";
+        public string EngineKindLabel
+        {
+            get
+            {
+                return EngineKindChoice == EngineKind.CSharpNnue ? "C# NNUE 引擎" : "C++ NNUE 引擎";
+            }
+        }
         /// <summary>引擎就绪后的构建/实现展示名；未就绪时为 null。</summary>
-        public string? EngineBuildLabel => EngineReady ? _engine?.DisplayLabel : null;
+        public string? EngineBuildLabel
+        {
+            get
+            {
+                return EngineReady ? _engine?.DisplayLabel : null;
+            }
+        }
         /// <summary>引擎就绪后回报的线程数、置换表与网络信息；未就绪时为 null。</summary>
-        public ReadyInfo? EngineInfo => _engine?.InfoReady;
+        public ReadyInfo? EngineInfo
+        {
+            get
+            {
+                return _engine?.InfoReady;
+            }
+        }
 
         /// <summary>发布一条界面音效事件。</summary>
         private static void EmitSound(string key)

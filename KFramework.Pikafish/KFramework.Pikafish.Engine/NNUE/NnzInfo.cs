@@ -15,10 +15,19 @@ public unsafe struct NnzInfo
     private fixed byte _bitset[32];
 
     /// <summary>以字节跨度暴露 32 字节位图。</summary>
-    public Span<byte> Bitset => MemoryMarshal.CreateSpan(ref _bitset[0], 32);
+    public Span<byte> Bitset
+    {
+        get
+        {
+            return MemoryMarshal.CreateSpan(ref _bitset[0], 32);
+        }
+    }
 
     /// <summary>清空全部非零块标记。</summary>
-    public void Clear() => Bitset.Clear();
+    public void Clear()
+    {
+        Bitset.Clear();
+    }
 
     /// <summary>将 32 字节变换输出的每个 4 字节块非零状态写入对应字节位。</summary>
     public void Record(ReadOnlySpan<byte> transformed, int perspective)
@@ -39,5 +48,8 @@ public unsafe struct NnzInfo
     }
 
     /// <summary>读取第 k 个 64 位小端字，供稀疏层按块遍历非零位。</summary>
-    public ulong Word(int k) => BinaryPrimitives.ReadUInt64LittleEndian(Bitset.Slice(k * 8, 8));
+    public ulong Word(int k)
+    {
+        return BinaryPrimitives.ReadUInt64LittleEndian(Bitset.Slice(k * 8, 8));
+    }
 }

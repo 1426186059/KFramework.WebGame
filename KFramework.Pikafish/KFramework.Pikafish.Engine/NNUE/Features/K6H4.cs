@@ -41,15 +41,30 @@ public static class K6H4
         }
 
         /// <summary>比较桶编号与镜像标志是否相同。</summary>
-        public bool Equals(K6H4Block other) => AttackBucket == other.AttackBucket && Mirror == other.Mirror;
+        public bool Equals(K6H4Block other)
+        {
+            return AttackBucket == other.AttackBucket && Mirror == other.Mirror;
+        }
         /// <summary>对象比较重写。</summary>
-        public override bool Equals(object? obj) => obj is K6H4Block b && Equals(b);
+        public override bool Equals(object? obj)
+        {
+            return obj is K6H4Block b && Equals(b);
+        }
         /// <summary>由桶编号与镜像标志生成哈希值。</summary>
-        public override int GetHashCode() => (AttackBucket << 1) | (Mirror ? 1 : 0);
+        public override int GetHashCode()
+        {
+            return (AttackBucket << 1) | (Mirror ? 1 : 0);
+        }
         /// <summary>块标识不等运算符。</summary>
-        public static bool operator !=(K6H4Block a, K6H4Block b) => !a.Equals(b);
+        public static bool operator !=(K6H4Block a, K6H4Block b)
+        {
+            return !a.Equals(b);
+        }
         /// <summary>块标识相等运算符。</summary>
-        public static bool operator ==(K6H4Block a, K6H4Block b) => a.Equals(b);
+        public static bool operator ==(K6H4Block a, K6H4Block b)
+        {
+            return a.Equals(b);
+        }
     }
 
     /// <summary>各类棋子合法摆放格子的位棋盘。</summary>
@@ -202,7 +217,10 @@ public static class K6H4
     }
 
     /// <summary>返回指定 PSQ 块在特征空间中的起始偏移。</summary>
-    public static uint BlockOffset(int block) => (uint)block * BlockDimensions;
+    public static uint BlockOffset(int block)
+    {
+        return (uint)block * BlockDimensions;
+    }
 
     /// <summary>根据双方帅与中线附近棋子编码判断是否需要中线镜像。</summary>
     public static bool RequiresMidMirror(Position pos, Color c)
@@ -250,10 +268,13 @@ public static class K6H4
     }
 
     /// <summary>获取局面黑白双方的块与镜像状态快照。</summary>
-    public static BlockState GetBlockState(Position pos) => new(Block(pos, Color.White),
-                                                                MakeKingBucket(Color.White, pos).Mirror,
-                                                                Block(pos, Color.Black),
-                                                                MakeKingBucket(Color.Black, pos).Mirror);
+    public static BlockState GetBlockState(Position pos)
+    {
+        return new(Block(pos, Color.White),
+                                                                    MakeKingBucket(Color.White, pos).Mirror,
+                                                                    Block(pos, Color.Black),
+                                                                    MakeKingBucket(Color.Black, pos).Mirror);
+    }
 
     /// <summary>黑白双方的 K6H4 块状态。</summary>
     public readonly struct BlockState
@@ -269,7 +290,13 @@ public static class K6H4
             Black = new K6H4Block((byte)blackBlock, blackMirror);
         }
         /// <summary>按颜色获取对应视角的块状态。</summary>
-        public K6H4Block this[Color c] => c == Color.White ? White : Black;
+        public K6H4Block this[Color c]
+        {
+            get
+            {
+                return c == Color.White ? White : Black;
+            }
+        }
     }
 
     /// <summary>帅移动或块状态变化时需要刷新累加器。</summary>

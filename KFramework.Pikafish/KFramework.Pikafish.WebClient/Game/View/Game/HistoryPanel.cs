@@ -58,10 +58,14 @@ namespace KFramework.Pikafish.WebClient
         }
 
         private KImage NewImage(Texture2D tex)
-            => new KImage { Parent = this, Sprite = new KSprite(tex), Pivot = Half, activeSelf = true };
+        {
+            return new KImage { Parent = this, Sprite = new KSprite(tex), Pivot = Half, activeSelf = true };
+        }
 
         private KLabel NewLabel(string text, Color color, IFont font, TextAnchor align)
-            => new KLabel(text, color, font) { Parent = this, Alignment = align };
+        {
+            return new KLabel(text, color, font) { Parent = this, Alignment = align };
+        }
 
         /// <summary>每帧按给定矩形绘制历史棋谱面板。</summary>
         public void Tick(Rectangle rect)

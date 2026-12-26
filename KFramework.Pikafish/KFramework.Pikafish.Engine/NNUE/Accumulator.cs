@@ -24,11 +24,16 @@ public unsafe struct Accumulator
     private bool _computedBlack;
 
     /// <summary>返回指定视角的累加值切片。</summary>
-    public Span<short> Accumulation(Color c) =>
-        MemoryMarshal.CreateSpan(ref _accumulation[(byte)c * Dimensions], Dimensions);
+    public Span<short> Accumulation(Color c)
+    {
+        return MemoryMarshal.CreateSpan(ref _accumulation[(byte)c * Dimensions], Dimensions);
+    }
 
     /// <summary>查询指定视角的累加值是否已标记为有效。</summary>
-    public bool IsComputed(Color c) => c == Color.White ? _computedWhite : _computedBlack;
+    public bool IsComputed(Color c)
+    {
+        return c == Color.White ? _computedWhite : _computedBlack;
+    }
     /// <summary>设置指定视角累加值的有效标记。</summary>
     public void SetComputed(Color c, bool value)
     {
@@ -108,7 +113,10 @@ public sealed class AccumulatorCaches
         new AccumulatorCacheEntry[K6H4.NumBlocks * CacheSlots * (int)Color.ColorNb];
 
     /// <summary>用特征变换器的偏置初始化全部 Finny 表缓存。</summary>
-    public AccumulatorCaches(FeatureTransformer ft) => Clear(ft);
+    public AccumulatorCaches(FeatureTransformer ft)
+    {
+        Clear(ft);
+    }
 
     /// <summary>将所有缓存条目重置为偏置值并清空棋子快照。</summary>
     public void Clear(FeatureTransformer ft)
@@ -123,8 +131,13 @@ public sealed class AccumulatorCaches
     }
 
     /// <summary>按 PSQ 块、帅缓存槽与视角获取缓存条目引用。</summary>
-    public ref AccumulatorCacheEntry this[int psqBlock, int cacheIndex, Color perspective] =>
-        ref _entries[(psqBlock * CacheSlots + cacheIndex) * (int)Color.ColorNb + (byte)perspective];
+    public ref AccumulatorCacheEntry this[int psqBlock, int cacheIndex, Color perspective]
+    {
+        get
+        {
+            return ref _entries[(psqBlock * CacheSlots + cacheIndex) * (int)Color.ColorNb + (byte)perspective];
+        }
+    }
 }
 
 /// <summary>NNUE 累加器栈，与搜索的 make/unmake 同步 push/pop。</summary>
@@ -138,7 +151,10 @@ public unsafe sealed class AccumulatorStack
     private int _size = 1;
 
     /// <summary>返回栈顶最新的累加器状态。</summary>
-    public AccumulatorState Latest() => _accumulators[_size - 1];
+    public AccumulatorState Latest()
+    {
+        return _accumulators[_size - 1];
+    }
 
     /// <summary>重置栈到初始单层状态并清除有效标记。</summary>
     public void Reset()
@@ -159,7 +175,10 @@ public unsafe sealed class AccumulatorStack
     }
 
     /// <summary>弹出栈顶层（撤销走子）。</summary>
-    public void Pop() => _size--;
+    public void Pop()
+    {
+        _size--;
+    }
 
     /// <summary>确保当前局面的黑白累加值有效，必要时增量更新或通过 Finny 表刷新。</summary>
     public void Evaluate(Position pos, FeatureTransformer ft, AccumulatorCaches cache)

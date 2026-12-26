@@ -1,4 +1,4 @@
-﻿using KFramework.MonoGame;
+using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 using System.Collections.Generic;
@@ -53,7 +53,13 @@ namespace KFramework.Pikafish.WebClient
         private bool _active;
         private Color _titleColor = UiTheme.Text;
 
-        public bool Visible => _active;
+        public bool Visible
+        {
+            get
+            {
+                return _active;
+            }
+        }
 
         public ResultOverlayPanel(Action onRestart, Action onStartScreen)
         {
@@ -697,10 +703,15 @@ namespace KFramework.Pikafish.WebClient
             b.DisabledColor = disabled;
         }
 
-        private static float Frac(float v) => v - MathF.Floor(v);
+        private static float Frac(float v)
+        {
+            return v - MathF.Floor(v);
+        }
 
         private static Color WithAlpha(Color c, float a)
-            => new Color(c.R, c.G, c.B, (byte)MathF.Round(Math.Clamp(a, 0f, 1f) * 255f));
+        {
+            return new Color(c.R, c.G, c.B, (byte)MathF.Round(Math.Clamp(a, 0f, 1f) * 255f));
+        }
 
         /// <summary>KLabel 颜色补间（KTweenEx.color 仅提供 KImage 重载）。</summary>
         private static KTween.TweenItem TweenLabelColor(KLabel label, Color from, Color to, float duration, float delay = 0f)

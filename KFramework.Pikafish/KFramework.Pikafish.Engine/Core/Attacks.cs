@@ -274,21 +274,36 @@ public static class Attacks
 
     // 查询 s1 与 s2 所在的整条直线/横线位棋盘（两格不同线时为空）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Bitboard LineBb(Square s1, Square s2) => LineBB[(byte)s1, (byte)s2];
+    public static Bitboard LineBb(Square s1, Square s2)
+    {
+        return LineBB[(byte)s1, (byte)s2];
+    }
 
     // 查询 s1 到 s2 之间的路径位棋盘（含终点 s2）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Bitboard BetweenBb(Square s1, Square s2) => BetweenBB[(byte)s1, (byte)s2];
+    public static Bitboard BetweenBb(Square s1, Square s2)
+    {
+        return BetweenBB[(byte)s1, (byte)s2];
+    }
 
     // 查询炮在 s1、s2 之间隔一子形成炮架时的反向穿透格。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Bitboard RayPassBb(Square s1, Square s2) => InverseRayPassBB[(byte)s2, (byte)s1];
+    public static Bitboard RayPassBb(Square s1, Square s2)
+    {
+        return InverseRayPassBB[(byte)s2, (byte)s1];
+    }
 
     // 查询 s1 到 s2 时受将/士阻挡影响的马、相通行格。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Bitboard LeaperPassBb(Square s1, Square s2) => LeaperPassBB[(byte)s1, (byte)s2];
+    public static Bitboard LeaperPassBb(Square s1, Square s2)
+    {
+        return LeaperPassBB[(byte)s1, (byte)s2];
+    }
 
     // 判断 s3 是否与 s1、s2 处于同一直线或横线上（即共线）。
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool Aligned(Square s1, Square s2, Square s3) => LineBb(s1, s2) & s3;
+    public static bool Aligned(Square s1, Square s2, Square s3)
+    {
+        return LineBb(s1, s2) & s3;
+    }
 }

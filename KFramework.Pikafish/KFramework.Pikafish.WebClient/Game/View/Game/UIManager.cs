@@ -1,4 +1,4 @@
-﻿using KFramework.MonoGame;
+using KFramework.MonoGame;
 using KFramework.MonoGameExtend;
 using System;
 
@@ -36,15 +36,57 @@ namespace KFramework.Pikafish.WebClient
         public Action? SettingsRequested;
         public Action? DismissResultRequested;
 
-        public bool StartScreenVisible => _startScreenVisible;
-        public bool ResultVisible => _resultOverlay.Visible;
-        public bool IntroVisible => _intro.Visible;
-        public bool IntroBlockingInput => _intro.Blocking;
-        public bool LoadingVisible => _loading.Visible;
+        public bool StartScreenVisible
+        {
+            get
+            {
+                return _startScreenVisible;
+            }
+        }
+        public bool ResultVisible
+        {
+            get
+            {
+                return _resultOverlay.Visible;
+            }
+        }
+        public bool IntroVisible
+        {
+            get
+            {
+                return _intro.Visible;
+            }
+        }
+        public bool IntroBlockingInput
+        {
+            get
+            {
+                return _intro.Blocking;
+            }
+        }
+        public bool LoadingVisible
+        {
+            get
+            {
+                return _loading.Visible;
+            }
+        }
 
         /// <summary>页面主体（背景 / 顶栏 / 棋盘 / 侧栏 / 页脚）的组件根：位于 HUD、弹层之下。</summary>
-        public KWidget PageRoot => _pageRoot;
-        public KCanvas Canvas => _canvas;
+        public KWidget PageRoot
+        {
+            get
+            {
+                return _pageRoot;
+            }
+        }
+        public KCanvas Canvas
+        {
+            get
+            {
+                return _canvas;
+            }
+        }
 
         public UIManager(MatchModel match)
         {
@@ -101,11 +143,26 @@ namespace KFramework.Pikafish.WebClient
 
         // ---------- 供 GamePagePanel / AnalysisPanel 摆放 HUD 按钮 ----------
 
-        public void PlaceUndo(Rectangle r) => _hud.PlaceUndo(r);
-        public void PlaceHint(Rectangle r) => _hud.PlaceHint(r);
-        public void PlaceFlip(Rectangle r) => _hud.PlaceFlip(r);
-        public void PlaceSettings(Rectangle r) => _hud.PlaceSettings(r);
-        public void PlaceAnalysis(Rectangle r) => _hud.PlaceAnalysis(r);
+        public void PlaceUndo(Rectangle r)
+        {
+            _hud.PlaceUndo(r);
+        }
+        public void PlaceHint(Rectangle r)
+        {
+            _hud.PlaceHint(r);
+        }
+        public void PlaceFlip(Rectangle r)
+        {
+            _hud.PlaceFlip(r);
+        }
+        public void PlaceSettings(Rectangle r)
+        {
+            _hud.PlaceSettings(r);
+        }
+        public void PlaceAnalysis(Rectangle r)
+        {
+            _hud.PlaceAnalysis(r);
+        }
 
         // ---------- 顶层显示调度（具体逻辑在各 Panel 内） ----------
 
@@ -123,13 +180,24 @@ namespace KFramework.Pikafish.WebClient
             _pageRoot.activeSelf = true;
         }
 
-        public void ShowIntro() => _intro.ShowIntro();
-        public void HideIntro() => _intro.HideIntro();
+        public void ShowIntro()
+        {
+            _intro.ShowIntro();
+        }
+        public void HideIntro()
+        {
+            _intro.HideIntro();
+        }
 
         public void ShowResult(GameStatus status, Side player, int rounds, string difficultyLabel)
-            => _resultOverlay.Show(status, player, rounds, difficultyLabel);
+        {
+            _resultOverlay.Show(status, player, rounds, difficultyLabel);
+        }
 
-        public void HideResult() => _resultOverlay.Hide();
+        public void HideResult()
+        {
+            _resultOverlay.Hide();
+        }
 
         public void Tick(int viewW, int viewH)
         {

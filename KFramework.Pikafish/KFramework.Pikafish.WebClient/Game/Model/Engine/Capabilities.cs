@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace KFramework.Pikafish.WebClient
@@ -50,7 +50,10 @@ namespace KFramework.Pikafish.WebClient
                     "Pikafish requires cross-origin isolation (COOP/COEP) and SharedArrayBuffer.",
                     EngineErrorCode.BuildUnavailable);
 
-            bool IsAvailable(BuildName b) => available == null || available.Count == 0 || available.Contains(b);
+            bool IsAvailable(BuildName b)
+            {
+                return available == null || available.Count == 0 || available.Contains(b);
+            }
             BuildName[] order = requested != null && requested != "auto"
                 ? new[]
                 {

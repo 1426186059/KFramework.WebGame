@@ -55,59 +55,149 @@ public unsafe sealed partial class Position
     }
 
     // 当前行棋方。
-    public Color SideToMove => _sideToMove;
+    public Color SideToMove
+    {
+        get
+        {
+            return _sideToMove;
+        }
+    }
     // 当前对局总步数。
-    public int GamePly => _gamePly;
+    public int GamePly
+    {
+        get
+        {
+            return _gamePly;
+        }
+    }
     // 当前局面状态。
-    public StateInfo State => _st;
+    public StateInfo State
+    {
+        get
+        {
+            return _st;
+        }
+    }
     // 棋盘各格子的棋子只读视图。
-    public ReadOnlySpan<Piece> PieceArray => _board;
+    public ReadOnlySpan<Piece> PieceArray
+    {
+        get
+        {
+            return _board;
+        }
+    }
     // 指定颜色的 NNUE 中间层编码值。
-    public ulong MidEncoding(Color c) => _midEncoding[(byte)c];
+    public ulong MidEncoding(Color c)
+    {
+        return _midEncoding[(byte)c];
+    }
 
     // 获取指定格子的棋子。
-    public Piece PieceOn(Square s) => _board[(byte)s];
+    public Piece PieceOn(Square s)
+    {
+        return _board[(byte)s];
+    }
     // 判断指定格子是否为空。
-    public bool Empty(Square s) => _board[(byte)s] == Piece.NoPiece;
+    public bool Empty(Square s)
+    {
+        return _board[(byte)s] == Piece.NoPiece;
+    }
     // 获取全部棋子的位棋盘。
-    public Bitboard Pieces() => _byTypeBB[(int)PieceType.AllPieces];
+    public Bitboard Pieces()
+    {
+        return _byTypeBB[(int)PieceType.AllPieces];
+    }
     // 获取指定颜色棋子的位棋盘。
-    public Bitboard Pieces(Color c) => _byColorBB[(byte)c];
+    public Bitboard Pieces(Color c)
+    {
+        return _byColorBB[(byte)c];
+    }
     // 获取指定兵种棋子的位棋盘。
-    public Bitboard Pieces(PieceType pt) => _byTypeBB[(int)pt];
+    public Bitboard Pieces(PieceType pt)
+    {
+        return _byTypeBB[(int)pt];
+    }
     // 获取两种兵种合并的位棋盘。
-    public Bitboard Pieces(PieceType pt1, PieceType pt2) => Pieces(pt1) | Pieces(pt2);
+    public Bitboard Pieces(PieceType pt1, PieceType pt2)
+    {
+        return Pieces(pt1) | Pieces(pt2);
+    }
     // 获取指定颜色指定兵种棋子的位棋盘。
-    public Bitboard Pieces(Color c, PieceType pt) => Pieces(c) & Pieces(pt);
+    public Bitboard Pieces(Color c, PieceType pt)
+    {
+        return Pieces(c) & Pieces(pt);
+    }
     // 获取指定颜色两种兵种棋子的位棋盘。
-    public Bitboard Pieces(Color c, PieceType pt1, PieceType pt2) => Pieces(c) & (Pieces(pt1) | Pieces(pt2));
+    public Bitboard Pieces(Color c, PieceType pt1, PieceType pt2)
+    {
+        return Pieces(c) & (Pieces(pt1) | Pieces(pt2));
+    }
     // 获取当前正在将军行棋方的棋子位棋盘。
-    public Bitboard Checkers() => _st.CheckersBB;
+    public Bitboard Checkers()
+    {
+        return _st.CheckersBB;
+    }
     // 获取指定颜色王被牵制时的阻挡棋子位棋盘。
-    public Bitboard BlockersForKing(Color c) => _st.BlockersForKing[(byte)c];
+    public Bitboard BlockersForKing(Color c)
+    {
+        return _st.BlockersForKing[(byte)c];
+    }
     // 获取指定颜色牵制对方王的棋子位棋盘。
-    public Bitboard Pinners(Color c) => _st.Pinners[(byte)c];
+    public Bitboard Pinners(Color c)
+    {
+        return _st.Pinners[(byte)c];
+    }
     // 获取指定兵种可将军对方王的格子位棋盘。
-    public Bitboard CheckSquares(PieceType pt) => _st.CheckSquares[(int)pt];
+    public Bitboard CheckSquares(PieceType pt)
+    {
+        return _st.CheckSquares[(int)pt];
+    }
     // 获取当前 60 步规则计数。
-    public int Rule60Count() => _st.Rule60;
+    public int Rule60Count()
+    {
+        return _st.Rule60;
+    }
     // 获取当前重复局面检测窗口长度。
-    public int RepWindow() => _st.RepWindow;
+    public int RepWindow()
+    {
+        return _st.RepWindow;
+    }
     // 获取指定颜色的大子子力价值总和。
-    public int MajorMaterial(Color c) => _st.MajorMaterial[(byte)c];
+    public int MajorMaterial(Color c)
+    {
+        return _st.MajorMaterial[(byte)c];
+    }
     // 获取双方大子子力价值总和。
-    public int MajorMaterial() => _st.MajorMaterial[0] + _st.MajorMaterial[1];
+    public int MajorMaterial()
+    {
+        return _st.MajorMaterial[0] + _st.MajorMaterial[1];
+    }
     // 获取上一步被吃掉的棋子。
-    public Piece CapturedPiece() => _st.CapturedPiece;
+    public Piece CapturedPiece()
+    {
+        return _st.CapturedPiece;
+    }
     // 获取走指定着法前位于起点格子的棋子。
-    public Piece MovedPiece(Move m) => _board[(byte)m.FromSquare()];
+    public Piece MovedPiece(Move m)
+    {
+        return _board[(byte)m.FromSquare()];
+    }
 
     // 获取指定棋子的数量。
-    public int Count(Piece pc) => _pieceCount[(byte)pc];
+    public int Count(Piece pc)
+    {
+        return _pieceCount[(byte)pc];
+    }
     // 获取指定颜色指定兵种棋子的数量。
-    public int Count(Color c, PieceType pt) => _pieceCount[(byte)SquareOps.MakePiece(c, pt)];
+    public int Count(Color c, PieceType pt)
+    {
+        return _pieceCount[(byte)SquareOps.MakePiece(c, pt)];
+    }
     // 获取指定兵种双方棋子的总数量。
-    public int Count(PieceType pt) => Count(Color.White, pt) + Count(Color.Black, pt);
+    public int Count(PieceType pt)
+    {
+        return Count(Color.White, pt) + Count(Color.Black, pt);
+    }
 
     // 获取指定颜色王所在格。
     public Square KingSquare(Color c)
@@ -127,11 +217,20 @@ public unsafe sealed partial class Position
     }
 
     // 获取加入行棋方因素的兵种哈希键。
-    public ulong PawnKey() => _st.PawnKey ^ (byte)_sideToMove;
+    public ulong PawnKey()
+    {
+        return _st.PawnKey ^ (byte)_sideToMove;
+    }
     // 获取加入行棋方因素的轻子哈希键。
-    public ulong MinorPieceKey() => _st.MinorPieceKey ^ (byte)_sideToMove;
+    public ulong MinorPieceKey()
+    {
+        return _st.MinorPieceKey ^ (byte)_sideToMove;
+    }
     // 获取指定颜色并加入行棋方因素的非兵子力哈希键。
-    public ulong NonPawnKey(Color c) => _st.NonPawnKey[(byte)c] ^ (byte)_sideToMove;
+    public ulong NonPawnKey(Color c)
+    {
+        return _st.NonPawnKey[(byte)c] ^ (byte)_sideToMove;
+    }
 
     // 获取指定兵种棋子受威胁的格子位棋盘。
     public Bitboard ThreatsBy(PieceType pt)
@@ -142,7 +241,10 @@ public unsafe sealed partial class Position
     }
 
     // 判断着法目标格是否已有棋子即是否为吃子着法。
-    public bool Capture(Move m) => !Empty(m.ToSquare());
+    public bool Capture(Move m)
+    {
+        return !Empty(m.ToSquare());
+    }
 
     /// <summary>严格校验并设置 FEN，与 C++ Position::set 规则一致。</summary>
     public string? Set(string fenStr)
@@ -422,7 +524,10 @@ public unsafe sealed partial class Position
     }
 
     // 获取当前棋盘占用下攻击指定格子的所有棋子。
-    public Bitboard AttackersTo(Square s) => AttackersTo(s, Pieces());
+    public Bitboard AttackersTo(Square s)
+    {
+        return AttackersTo(s, Pieces());
+    }
 
     // 在给定占用位棋盘下获取攻击指定格子的所有棋子。
     public Bitboard AttackersTo(Square s, Bitboard occupied)
@@ -438,7 +543,10 @@ public unsafe sealed partial class Position
     }
 
     // 获取当前棋盘占用下正在将军指定格子的指定颜色棋子。
-    public Bitboard CheckersTo(Color c, Square s) => CheckersTo(c, s, Pieces());
+    public Bitboard CheckersTo(Color c, Square s)
+    {
+        return CheckersTo(c, s, Pieces());
+    }
 
     // 在给定占用位棋盘下获取正在将军指定格子的指定颜色棋子。
     public Bitboard CheckersTo(Color c, Square s, Bitboard occupied)
