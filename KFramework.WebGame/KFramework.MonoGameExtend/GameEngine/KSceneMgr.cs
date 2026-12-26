@@ -137,11 +137,6 @@ namespace KFramework.MonoGameExtend
             mScene.Dispose();
         }
 
-        public static void GetScene()
-        {
-
-        }
-
         public static void OnScreenSizeChanged(object sender, EventArgs e)
         {
             ScreenSizeChanged?.Invoke(sender, e);

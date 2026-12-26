@@ -37,13 +37,19 @@ public static class Attacks
             while (s.IsOk() && Bitboards.Distance(s.Sub((Direction)d), s) == 1)
             {
                 if (pt == PieceType.Rook || hurdle)
+                {
                     attack |= s;
+                }
                 if (occupied & s)
                 {
                     if (pt == PieceType.Cannon && !hurdle)
+                    {
                         hurdle = true;
+                    }
                     else
+                    {
                         break;
+                    }
                 }
                 s = s.Add((Direction)d);
             }

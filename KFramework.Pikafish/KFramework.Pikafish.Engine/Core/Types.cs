@@ -139,32 +139,33 @@ public static class Values
     }
 }
 
+
 /// <summary>棋子类型枚举（车、士、炮、兵、马、相、将等，以及特殊的反向计算类型）。</summary>
 public enum PieceType : byte
 {
-    // 无棋子类型（占位）。
+    /// <summary>无棋子类型（占位）。</summary>
     NoPieceType = 0,
-    // 车。
+    ///<summary> 车。</summary>
     Rook = 1,
-    // 士/仕。
+    /// <summary>士/仕。</summary>
     Advisor = 2,
-    // 炮。
+    /// <summary>炮。</summary>    
     Cannon = 3,
-    // 兵/卒。
+    /// <summary>兵/卒。</summary>  
     Pawn = 4,
-    // 马/傌。
+    /// <summary>马/傌。</summary>  
     Knight = 5,
-    // 象/相。
+    /// <summary>象/相。</summary>  
     Bishop = 6,
-    // 将/帅。
+    /// <summary>将/帅。</summary>  
     King = 7,
-    // 马的目标侧类型（反向计算蹩腿用）。
+    /// <summary>马的目标侧类型（反向计算蹩腿用）。</summary>  
     KnightTo = 8,
-    // 兵的目标侧类型（反向计算攻击用）。
+    /// <summary>兵的目标侧类型（反向计算攻击用）。</summary>
     PawnTo = 9,
-    // 所有棋子的掩码/枚举，值同 NoPieceType。
+    /// <summary>所有棋子的掩码/枚举，值同 NoPieceType。</summary>
     AllPieces = 0,
-    // 棋子类型数量（不含特殊类型）。
+    /// <summary>棋子类型数量（不含特殊类型）。</summary>
     PieceTypeNb = 8,
 }
 
