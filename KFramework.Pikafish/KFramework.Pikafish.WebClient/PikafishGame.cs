@@ -30,9 +30,6 @@ namespace KFramework.Pikafish.WebClient
 
         protected override async Task LoadContentAsync()
         {
-            // 场景内 UI 文本需要默认字体
-            KDefaultRes.DefaultSpriteFont = new SpriteFont(22f);
-
             await KSceneMgr.SetMainSceneAsync(new MainScene());
         }
     }
