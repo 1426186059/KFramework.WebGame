@@ -12,10 +12,16 @@ namespace KFramework.MonoGameExtend
     {
         private readonly List<CoroutineEntry> _coroutines = new List<CoroutineEntry>();
 
-        private struct CoroutineEntry
+        private readonly struct CoroutineEntry
         {
-            public Coroutine Handle;
-            public IEnumerator Routine;
+            public readonly Coroutine Handle;
+            public readonly IEnumerator Routine;
+
+            public CoroutineEntry(Coroutine Handle, IEnumerator Routine)
+            {
+                this.Handle = Handle;
+                this.Routine = Routine;
+            }
         }
 
         /// <summary>启动协程（对标 Unity <c>MonoBehaviour.StartCoroutine</c>），返回协程句柄。</summary>
@@ -24,7 +30,7 @@ namespace KFramework.MonoGameExtend
             if (routine == null) return null;
             PruneFinished();
             Coroutine handle = CoroutineManager.Instance.StartCoroutine(routine);
-            _coroutines.Add(new CoroutineEntry { Handle = handle, Routine = routine });
+            _coroutines.Add(new CoroutineEntry(handle, routine));
             return handle;
         }
 
