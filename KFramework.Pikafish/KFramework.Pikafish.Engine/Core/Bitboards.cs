@@ -83,7 +83,10 @@ public static class Bitboards
     private static Bitboard[] CreateSquareBB()
     {
         var result = new Bitboard[(int)Square.SquareNb];
-        for (int s = 0; s < result.Length; ++s) result[s] = Bitboard.FromSquare((Square)s);
+        for (int s = 0; s < result.Length; ++s)
+        {
+            result[s] = Bitboard.FromSquare((Square)s);
+        }
         return result;
     }
 
@@ -164,7 +167,9 @@ public static class Bitboards
         for (int r = (int)Rank.Rank9; r >= 0; --r)
         {
             for (int f = (int)File.FileA; f <= (int)File.FileI; ++f)
+            {
                 sb.Append(b & SquareOps.MakeSquare((File)f, (Rank)r) ? "| X " : "|   ");
+            }
             sb.Append($"| {r}\n+---+---+---+---+---+---+---+---+---+\n");
         }
         sb.Append("  a   b   c   d   e   f   g   h   i\n");
@@ -190,6 +195,7 @@ public static class Zobrist
             s ^= s >> 27;
             return s * 2685821657736338717UL;
         }
+
         Piece[] pieces =
         {
             Piece.W_Rook, Piece.W_Advisor, Piece.W_Cannon, Piece.W_Pawn,
@@ -197,9 +203,14 @@ public static class Zobrist
             Piece.B_Rook, Piece.B_Advisor, Piece.B_Cannon, Piece.B_Pawn,
             Piece.B_Knight, Piece.B_Bishop, Piece.B_King,
         };
+
         foreach (Piece pc in pieces)
+        {
             for (int sq = 0; sq < (int)Square.SquareNb; ++sq)
+            {
                 k[(byte)pc, sq] = Next() << 1;
+            }
+        }
         return k;
     }
 
