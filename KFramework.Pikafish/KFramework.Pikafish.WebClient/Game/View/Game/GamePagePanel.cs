@@ -71,7 +71,6 @@ namespace KFramework.Pikafish.WebClient
         private KImage[] _hintDashes = new KImage[HintDashPool];
         private KImage _hintSel = null!;
         private KImage _hintGo = null!;
-        private KImage _focusRing = null!;
         private KImage _checkGlow = null!;
         private KImage _checkRing = null!;
         private KImage _checkPulseGlow = null!;
@@ -201,7 +200,6 @@ namespace KFramework.Pikafish.WebClient
             for (int i = 0; i < HintDashPool; i++) _hintDashes[i] = NewImage(GameAssets.White, false);
             _hintSel = NewImage(GameAssets.Selection, false);
             _hintGo = NewImage(GameAssets.PathGo, false);
-            _focusRing = NewImage(GameAssets.Ring, false);
             _checkGlow = NewImage(GameAssets.Glow, false);
             _checkRing = NewImage(GameAssets.Ring, false);
             _checkPulseGlow = NewImage(GameAssets.Glow, false);
@@ -587,7 +585,6 @@ namespace KFramework.Pikafish.WebClient
                 Put(_pathMarks[i], GameAssets.PathGo, c.X, c.Y, ts, ts, Color.White);
             }
             TickHint();
-            TickFocusRing();
         }
 
         private void TickHint()
@@ -625,19 +622,6 @@ namespace KFramework.Pikafish.WebClient
             float gs = GridStep * 1.25f * _scale;
             Put(_hintSel, GameAssets.Selection, a.X, a.Y, ps, ps, Color.White);
             Put(_hintGo, GameAssets.PathGo, b.X, b.Y, gs, gs, Color.White);
-        }
-
-        private void TickFocusRing()
-        {
-            if (!_model.BoardFocused)
-            {
-                _focusRing.activeSelf = false;
-                return;
-            }
-            Vector2 c = SquarePoint(_model.FocusSquare);
-            float half = GridStep * 0.52f * _scale / 0.93f;
-            Put(_focusRing, GameAssets.Ring, c.X, c.Y, half * 2f, half * 2f, new Color(96, 58, 25, 120));
-            _focusRing.LocalRotation = 0f;
         }
 
         private void HideCheckFx()

@@ -68,10 +68,6 @@ namespace KFramework.Pikafish.WebClient
         public bool Thinking { get; private set; }
         /// <summary>当前选中的己方棋子坐标；未选中时为 null。</summary>
         public Square? Selected { get; private set; }
-        /// <summary>键盘焦点所在棋盘格。</summary>
-        public Square FocusSquare { get; private set; } = new Square(4, 0);
-        /// <summary>棋盘是否已获得键盘/操作焦点。</summary>
-        public bool BoardFocused { get; private set; }
         /// <summary>当前选中棋子的全部合法目标着法。</summary>
         public IReadOnlyList<Move> LegalTargets => _legalTargets;
         /// <summary>当前提示着法（由“提示”按钮/引擎给出，超时或新走子后清空）。</summary>
@@ -308,35 +304,18 @@ namespace KFramework.Pikafish.WebClient
             EventManager.Publish(new ToastEvent(message));
         }
 
-        /// <summary>按文件/横线增量移动键盘焦点，并夹紧在棋盘范围内。</summary>
-        public void MoveFocus(int df, int dr)
-        {
-            FocusSquare = new Square(
-                Math.Clamp(FocusSquare.File + df, 0, 8),
-                Math.Clamp(FocusSquare.Rank + dr, 0, 9));
-            BoardFocused = true;
-        }
-
-        /// <summary>键盘确认焦点格：等价于鼠标点击该格。</summary>
-        public void ConfirmFocus()
-        {
-            BoardFocused = true;
-            OnSquare(FocusSquare);
-        }
-
         /// <summary>取消当前选子（不改变对局状态）。</summary>
         public void CancelSelection()
         {
             ClearSelection();
         }
 
-        /// <summary>仅切换执子（含棋盘翻转与焦点），不重置棋局；用于开始界面与开局前配置。</summary>
+        /// <summary>仅切换执子（含棋盘翻转），不重置棋局；用于开始界面与开局前配置。</summary>
         public void SetPlayerSide(Side side)
         {
             if (PlayerColor == side) return;
             PlayerColor = side;
             Flipped = side == Side.Black;
-            FocusSquare = new Square(4, side == Side.Red ? 0 : 9);
         }
 
         /// <summary>切换玩家执子并立即重开一局（用于开始界面确认执子）。</summary>
@@ -372,7 +351,6 @@ namespace KFramework.Pikafish.WebClient
         /// </summary>
         public void OnSquare(Square square)
         {
-            FocusSquare = square;
             if (Thinking || Game.Status().Over || Game.Turn != PlayerColor) return;
 
             if (Selected.HasValue)

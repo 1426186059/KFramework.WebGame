@@ -177,18 +177,7 @@ namespace KFramework.Pikafish.WebClient
 
         private void HandleInput()
         {
-            if (_ui.StartScreenVisible) return;
-            if (_ui.ResultVisible)
-            {
-                if (KInputMgr.GetKeyDown(Keys.Escape)) OpenStartScreen();
-                else if (KInputMgr.GetKeyDown(Keys.KeyN) || KInputMgr.GetKeyDown(Keys.Enter)) NewGameWithIntro();
-                return;
-            }
-            if (KInputMgr.GetKeyDown(Keys.Escape))
-            {
-                OpenStartScreen();
-                return;
-            }
+            if (_ui.StartScreenVisible || _ui.ResultVisible) return;
             if (_model.Loading || _ui.IntroBlockingInput) return;
 
             Rectangle boardRect = _page.BoardRect;
@@ -211,21 +200,6 @@ namespace KFramework.Pikafish.WebClient
                         _model.OnSquare(sq);
                     }
                 }
-            }
-
-            if (KInputMgr.GetKeyDown(Keys.ArrowLeft)) _model.MoveFocus(-1, 0);
-            if (KInputMgr.GetKeyDown(Keys.ArrowRight)) _model.MoveFocus(1, 0);
-            if (KInputMgr.GetKeyDown(Keys.ArrowUp)) _model.MoveFocus(0, _model.Flipped ? 1 : -1);
-            if (KInputMgr.GetKeyDown(Keys.ArrowDown)) _model.MoveFocus(0, _model.Flipped ? -1 : 1);
-            if (KInputMgr.GetKeyDown(Keys.Enter) || KInputMgr.GetKeyDown(Keys.Space)) _model.ConfirmFocus();
-            if (KInputMgr.GetKeyDown(Keys.KeyU)) _model.Undo();
-            if (KInputMgr.GetKeyDown(Keys.KeyN)) NewGameWithIntro();
-            if (KInputMgr.GetKeyDown(Keys.KeyH)) _model.ShowHint();
-            if (KInputMgr.GetKeyDown(Keys.KeyF)) _model.ToggleFlip();
-            if (KInputMgr.GetKeyDown(Keys.KeyA)) _model.ToggleAnalysis();
-            for (int d = 1; d <= MatchModel.Levels.Length; d++)
-            {
-                if (KInputMgr.GetKeyDown((Keys)((int)Keys.Digit1 + (d - 1)))) _model.SetDifficulty(d);
             }
         }
     }
