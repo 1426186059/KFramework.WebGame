@@ -177,6 +177,12 @@ namespace KFramework.Pikafish.WebClient
 
         private void HandleInput()
         {
+            if (KInputMgr.GetKeyDown(Keys.Escape))
+            {
+                OpenStartScreen();
+                return;
+            }
+
             if (_ui.StartScreenVisible || _ui.ResultVisible) return;
             if (_model.Loading || _ui.IntroBlockingInput) return;
 
