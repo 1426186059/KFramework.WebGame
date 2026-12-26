@@ -4,15 +4,12 @@ using System.Collections.Generic;
 
 namespace KFramework.MonoGameExtend
 {
-    public class KTransform : IDisposable
+    public partial class KTransform : IDisposable
     {
         // 本地属性
-        private readonly LinkedListNode<KTransform> mEntry;
         private Vector3 _cacheLocalPosition;
         private Vector2 _cacheLocalScale;
         private float _cacheLocalRotation;
-        private readonly LinkedList<KTransform> _cacheChildList = new LinkedList<KTransform>();
-        private KTransform _cacheParent;
         private bool _cacheActive;
         private bool _cacheDispose;
 
@@ -53,41 +50,6 @@ namespace KFramework.MonoGameExtend
             }
         }
 
-        public T GetParent<T>() where T : KTransform
-        {
-            return Parent as T;
-        }
-
-        public LinkedList<KTransform> ChildList
-        {
-            get { return _cacheChildList; }
-        }
-
-        public KTransform Parent
-        {
-            get { return _cacheParent; }
-            set
-            {
-                if (_cacheParent != value)
-                {
-                    KTransform oldParent = _cacheParent;
-                    _cacheParent = value;
-
-                    if (oldParent != null)
-                    {
-                        oldParent._cacheChildList.Remove(this.mEntry);
-                    }
-
-                    if (_cacheParent != null)
-                    {
-                        _cacheParent._cacheChildList.AddLast(this.mEntry);
-                    }
-
-                    SetDirty();
-                    this.OnParentChanged();
-                }
-            }
-        }
 
         public bool Visible
         {
