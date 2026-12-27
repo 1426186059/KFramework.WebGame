@@ -419,7 +419,7 @@ public unsafe sealed class AccumulatorStack
         Bitboard changed = default;
         for (int sq = 0; sq < (int)Square.SquareNb; ++sq)
             if (oldPieces[sq] != newPieces[sq])
-                changed |= (Square)sq;
+                changed |= Bitboards.SquareBb((Square)sq);
         return changed;
     }
 }

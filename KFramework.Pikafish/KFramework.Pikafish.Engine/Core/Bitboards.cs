@@ -195,7 +195,7 @@ public static class Bitboards
         {
             for (int f = (int)File.FileA; f <= (int)File.FileI; ++f)
             {
-                sb.Append(b & SquareOps.MakeSquare((File)f, (Rank)r) ? "| X " : "|   ");
+                sb.Append(b.Test(SquareOps.MakeSquare((File)f, (Rank)r)) ? "| X " : "|   ");
             }
             sb.Append($"| {r}\n+---+---+---+---+---+---+---+---+---+\n");
         }

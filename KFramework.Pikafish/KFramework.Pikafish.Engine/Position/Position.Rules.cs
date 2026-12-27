@@ -18,7 +18,7 @@ public unsafe sealed partial class Position
         swap = Values.PieceValue[(byte)PieceOn(from)] - swap;
         if (swap <= 0) return true;
 
-        Bitboard occupied = Pieces() ^ from ^ to;
+        Bitboard occupied = Pieces() ^ Bitboards.SquareBb(from) ^ Bitboards.SquareBb(to);
         Color stm = _sideToMove;
         Bitboard attackers = AttackersTo(to, occupied);
 
@@ -50,7 +50,7 @@ public unsafe sealed partial class Position
             if ((bb = stmAttackers & Pieces(PieceType.Pawn)).NonZero)
             {
                 if ((swap = Values.PawnValue - swap) < res) break;
-                occupied ^= bb.Lsb();
+                occupied ^= Bitboards.SquareBb(bb.Lsb());
 
                 nonCannons |= Attacks.AttacksBb(PieceType.Rook, to, occupied) &
                               (kingAttacks ? Pieces(PieceType.King, PieceType.Rook) : Pieces(PieceType.Rook));
@@ -60,12 +60,12 @@ public unsafe sealed partial class Position
             else if ((bb = stmAttackers & Pieces(PieceType.Bishop)).NonZero)
             {
                 if ((swap = Values.BishopValue - swap) < res) break;
-                occupied ^= bb.Lsb();
+                occupied ^= Bitboards.SquareBb(bb.Lsb());
             }
             else if ((bb = stmAttackers & Pieces(PieceType.Advisor)).NonZero)
             {
                 if ((swap = Values.AdvisorValue - swap) < res) break;
-                occupied ^= bb.Lsb();
+                occupied ^= Bitboards.SquareBb(bb.Lsb());
 
                 nonCannons |= Attacks.AttacksBb(PieceType.KnightTo, to, occupied) & Pieces(PieceType.Knight);
                 attackers = nonCannons | cannons;
@@ -73,7 +73,7 @@ public unsafe sealed partial class Position
             else if ((bb = stmAttackers & Pieces(PieceType.Cannon)).NonZero)
             {
                 if ((swap = Values.CannonValue - swap) < res) break;
-                occupied ^= bb.Lsb();
+                occupied ^= Bitboards.SquareBb(bb.Lsb());
 
                 cannons = Attacks.AttacksBb(PieceType.Cannon, to, occupied) & Pieces(PieceType.Cannon);
                 attackers = nonCannons | cannons;
@@ -81,12 +81,12 @@ public unsafe sealed partial class Position
             else if ((bb = stmAttackers & Pieces(PieceType.Knight)).NonZero)
             {
                 if ((swap = Values.KnightValue - swap) < res) break;
-                occupied ^= bb.Lsb();
+                occupied ^= Bitboards.SquareBb(bb.Lsb());
             }
             else if ((bb = stmAttackers & Pieces(PieceType.Rook)).NonZero)
             {
                 swap = Values.RookValue - swap;
-                occupied ^= bb.Lsb();
+                occupied ^= Bitboards.SquareBb(bb.Lsb());
 
                 nonCannons |= Attacks.AttacksBb(PieceType.Rook, to, occupied) &
                               (kingAttacks ? Pieces(PieceType.King, PieceType.Rook) : Pieces(PieceType.Rook));
@@ -211,7 +211,7 @@ public unsafe sealed partial class Position
     private bool ChaseLegal(Move m)
     {
         Square from = m.FromSquare(), to = m.ToSquare();
-        Bitboard occupied = (Pieces() ^ from) | to;
+        Bitboard occupied = (Pieces() ^ Bitboards.SquareBb(from)) | Bitboards.SquareBb(to);
         if (PieceOn(from).TypeOf() == PieceType.King)
             return CheckersTo(_sideToMove.Flip(), to, occupied).IsZero;
         return (CheckersTo(_sideToMove.Flip(), KingSquare(_sideToMove), occupied) & ~Bitboards.SquareBb(to)).IsZero;
@@ -229,11 +229,11 @@ public unsafe sealed partial class Position
         while (attackers.NonZero)
         {
             Square from = attackers.Lsb();
-            attackers ^= from;
+            attackers ^= Bitboards.SquareBb(from);
             PieceType attackerType = PieceOn(from).TypeOf();
             Bitboard attacks = Attacks.AttacksBb(attackerType, from, Pieces());
 
-            if (BlockersForKing(_sideToMove) & from)
+            if (BlockersForKing(_sideToMove).Test(from))
                 attacks &= Pinners(_sideToMove.Flip()) & ~Pieces(PieceType.King);
             else
                 attacks &= (Pieces(_sideToMove.Flip()) ^ Pieces(_sideToMove.Flip(), PieceType.King, PieceType.Pawn))
@@ -242,7 +242,7 @@ public unsafe sealed partial class Position
             while (attacks.NonZero)
             {
                 Square to = attacks.Lsb();
-                attacks ^= to;
+                attacks ^= Bitboards.SquareBb(to);
                 Move m = Move.Make(from, to);
                 if (!ChaseLegal(m)) continue;
 
@@ -260,7 +260,7 @@ public unsafe sealed partial class Position
                     while (recaptures.NonZero)
                     {
                         Square s = recaptures.Lsb();
-                        recaptures ^= s;
+                        recaptures ^= Bitboards.SquareBb(s);
                         if (ChaseLegal(Move.Make(s, to)))
                         {
                             trueChase = false;
@@ -276,7 +276,7 @@ public unsafe sealed partial class Position
                         {
                             _sideToMove = _sideToMove.Flip();
                             if ((attackerType == PieceType.Knight &&
-                                 ((Attacks.BetweenBb(from, to) ^ to) & Pieces()).NonZero)
+                                 ((Attacks.BetweenBb(from, to) ^ Bitboards.SquareBb(to)) & Pieces()).NonZero)
                                 || !ChaseLegal(Move.Make(to, from)))
                                 chase |= 1 << targetId;
                             _sideToMove = _sideToMove.Flip();

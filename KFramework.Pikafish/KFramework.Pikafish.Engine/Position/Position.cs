@@ -518,7 +518,7 @@ public unsafe sealed partial class Position
             if (b.NonZero && ((!isCannon && !Bitboards.MoreThanOne(b)) || (isCannon && b.PopCount() == 2)))
             {
                 _st.BlockersForKing[(byte)c] |= b;
-                if ((b & Pieces(c)).NonZero) _st.Pinners[(byte)(c.Flip())] |= sniperSq;
+                if ((b & Pieces(c)).NonZero) _st.Pinners[(byte)(c.Flip())] |= Bitboards.SquareBb(sniperSq);
             }
         }
     }
@@ -584,25 +584,25 @@ public unsafe sealed partial class Position
         Square from = m.FromSquare(), to = m.ToSquare();
         Piece pc = MovedPiece(m);
         if (pc == Piece.NoPiece || pc.ColorOf() != us) return false;
-        if (Pieces(us) & to) return false;
+        if (Pieces(us).Test(to)) return false;
 
         if (pc.TypeOf() == PieceType.Pawn)
         {
-            if (!(Attacks.AttacksBb(PieceType.Pawn, from, us) & to)) return false;
+            if (!(Attacks.AttacksBb(PieceType.Pawn, from, us) & Bitboards.SquareBb(to))) return false;
         }
         else if (pc.TypeOf() == PieceType.Cannon && !Capture(m))
         {
-            if (!(Attacks.AttacksBb(PieceType.Rook, from, Pieces()) & to)) return false;
+            if (!(Attacks.AttacksBb(PieceType.Rook, from, Pieces()) & Bitboards.SquareBb(to))) return false;
         }
-        else if (!(Attacks.AttacksBb(pc.TypeOf(), from, Pieces()) & to))
+        else if (!(Attacks.AttacksBb(pc.TypeOf(), from, Pieces()) & Bitboards.SquareBb(to)))
             return false;
 
         Bitboard occupied = (Pieces() ^ Bitboards.SquareBb(from)) | Bitboards.SquareBb(to);
         if (PieceOn(from).TypeOf() == PieceType.King)
-            return !(to & ThreatsBy(PieceType.AllPieces));
-        if (!Checkers().NonZero && !(BlockersForKing(us) & from))
+            return !(Bitboards.SquareBb(to) & ThreatsBy(PieceType.AllPieces));
+        if (!Checkers().NonZero && !BlockersForKing(us).Test(from))
         {
-            if (Capture(m) || !(Attacks.AttacksBb(PieceType.Rook, KingSquare(us)) & to))
+            if (Capture(m) || !(Attacks.AttacksBb(PieceType.Rook, KingSquare(us)) & Bitboards.SquareBb(to)))
                 return true;
             return !(Attacks.AttacksBb(PieceType.Cannon, KingSquare(us), occupied) & Pieces(us.Flip(), PieceType.Cannon));
         }
@@ -615,15 +615,15 @@ public unsafe sealed partial class Position
         Square from = m.FromSquare(), to = m.ToSquare();
         Square ksq = KingSquare(_sideToMove.Flip());
         PieceType pt = MovedPiece(m).TypeOf();
-        if (pt == PieceType.Cannon && (CheckSquares(PieceType.Rook) & from) &&
+        if (pt == PieceType.Cannon && CheckSquares(PieceType.Rook).Test(from) &&
             Attacks.Aligned(from, to, ksq))
         {
-            if (Capture(m) && (Attacks.RayPassBb(ksq, from) & to)) return true;
+            if (Capture(m) && Attacks.RayPassBb(ksq, from).Test(to)) return true;
         }
-        else if (CheckSquares(pt) & to)
+        else if (CheckSquares(pt).Test(to))
             return true;
 
-        if ((BlockersForKing(_sideToMove.Flip()) & from) &&
+        if (BlockersForKing(_sideToMove.Flip()).Test(from) &&
             (!Attacks.Aligned(from, to, ksq) || Capture(m)))
             return true;
         return false;

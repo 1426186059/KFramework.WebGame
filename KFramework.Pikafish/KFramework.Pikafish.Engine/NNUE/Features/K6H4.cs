@@ -211,7 +211,7 @@ public static class K6H4
         int cumulative = 0;
         foreach (Piece pc in AllPieces)
             for (int sq = 0; sq < (int)Square.SquareNb; ++sq)
-                if (ValidBB[(byte)pc] & (Square)sq)
+                if (ValidBB[(byte)pc].Test((Square)sq))
                     offsets[(byte)pc, sq] = (ushort)(cumulative++);
         return offsets;
     }

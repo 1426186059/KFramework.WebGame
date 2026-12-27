@@ -576,26 +576,6 @@ public readonly struct Bitboard : IEquatable<Bitboard>
         return (Square)(64 + h);
     }
 
-    /// <summary>检测位棋盘是否包含指定格，等价于 Test(s)。</summary>
-    public static bool operator &(Bitboard b, Square s)
-    {
-        return b.Test(s);
-    }
-    /// <summary>把指定格并入位棋盘。</summary>
-    public static Bitboard operator |(Bitboard b, Square s)
-    {
-        return b | FromSquare(s);
-    }
-    /// <summary>用指定格翻转位棋盘中的对应位。</summary>
-    public static Bitboard operator ^(Bitboard b, Square s)
-    {
-        return b ^ FromSquare(s);
-    }
-    /// <summary>把指定格并入位棋盘（左操作数形式）。</summary>
-    public static Bitboard operator |(Square s, Bitboard b)
-    {
-        return b | FromSquare(s);
-    }
     /// <summary>按位与。</summary>
     public static Bitboard operator &(Bitboard a, Bitboard b)
     {
@@ -652,11 +632,6 @@ public readonly struct Bitboard : IEquatable<Bitboard>
     public static bool operator !(Bitboard a)
     {
         return a.IsZero;
-    }
-    /// <summary>允许把 Square 隐式当作只含该格的位棋盘使用。</summary>
-    public static implicit operator Bitboard(Square s)
-    {
-        return FromSquare(s);
     }
     /// <summary>相等比较：低/高 64 位都相同。</summary>
     public static bool operator ==(Bitboard a, Bitboard b)

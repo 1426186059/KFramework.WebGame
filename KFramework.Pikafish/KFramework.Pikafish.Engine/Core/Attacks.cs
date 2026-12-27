@@ -45,10 +45,10 @@ public static class Attacks
                 {
                     //Square 隐式转为只含该格的 Bitboard，|= 表示把该格并入 attack
                     //隐式转换为: attack |= Bitboard(ulong s)
-                    attack |= s;
+                    attack |= Bitboards.SquareBb(s);
                 }
                 // 当前格有棋子占位
-                if (occupied & s)
+                if (occupied.Test(s))
                 {
                     // 炮遇到第一个棋子时将其当作炮架，继续向前扫
                     if (pt == PieceType.Cannon && !hurdle)
@@ -116,7 +116,7 @@ public static class Attacks
             Square to = s.Add((Direction)d);
             if (to.IsOk() && Bitboards.Distance(s, to) < 3 &&
                 !(LameLeaperPath((Direction)d, s, knightTo) & occupied))
-                b |= to;
+                b |= Bitboards.SquareBb(to);
         }
         if (pt == PieceType.Bishop)
             b &= Bitboards.HalfBB[(byte)s.RankOf() > (byte)Rank.Rank4 ? 1 : 0];
@@ -178,14 +178,14 @@ public static class Attacks
 
             foreach (int step in OrthDirs)
             {
-                if (Bitboards.Palace & s)
+                if (Bitboards.Palace.Test(s))
                     table[(int)PieceType.King, s1] |= SafeDestination(s, step) & Bitboards.Palace;
                 table[(int)PieceType.King + 3, s1] |= SafeDestination(s, step);
             }
             foreach (int step in new[] { (int)Direction.NorthWest, (int)Direction.NorthEast,
                                          (int)Direction.SouthWest, (int)Direction.SouthEast })
             {
-                if (Bitboards.Palace & s)
+                if (Bitboards.Palace.Test(s))
                     table[(int)PieceType.Advisor, s1] |= SafeDestination(s, step) & Bitboards.Palace;
                 table[(int)PieceType.Advisor + 1, s1] |= SafeDestination(s, step);
             }
@@ -240,9 +240,9 @@ public static class Attacks
         var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
         for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
             for (int s2 = 0; s2 < (int)Square.SquareNb; ++s2)
-                if (AttacksBb(PieceType.Rook, (Square)s1) & (Square)s2)
+                if (AttacksBb(PieceType.Rook, (Square)s1).Test((Square)s2))
                     t[s1, s2] = (AttacksBb(PieceType.Rook, (Square)s1) &
-                                 AttacksBb(PieceType.Rook, (Square)s2)) | (Square)s1 | (Square)s2;
+                                 AttacksBb(PieceType.Rook, (Square)s2)) | Bitboards.SquareBb((Square)s1) | Bitboards.SquareBb((Square)s2);
         return t;
     }
 
@@ -253,12 +253,12 @@ public static class Attacks
         for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
             for (int s2 = 0; s2 < (int)Square.SquareNb; ++s2)
             {
-                if (AttacksBb(PieceType.Rook, (Square)s1) & (Square)s2)
+                if (AttacksBb(PieceType.Rook, (Square)s1).Test((Square)s2))
                     t[s1, s2] = AttacksBb(PieceType.Rook, (Square)s1, Bitboards.SquareBb((Square)s2)) &
                                 AttacksBb(PieceType.Rook, (Square)s2, Bitboards.SquareBb((Square)s1));
-                if (AttacksBb(PieceType.Knight, (Square)s1) & (Square)s2)
+                if (AttacksBb(PieceType.Knight, (Square)s1).Test((Square)s2))
                     t[s1, s2] |= LameLeaperPath((Direction)(s2 - s1), (Square)s1, true);
-                t[s1, s2] |= (Square)s2;
+                t[s1, s2] |= Bitboards.SquareBb((Square)s2);
             }
         return t;
     }
@@ -269,7 +269,7 @@ public static class Attacks
         var t = new Bitboard[(int)Square.SquareNb, (int)Square.SquareNb];
         for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
             for (int s2 = 0; s2 < (int)Square.SquareNb; ++s2)
-                if (AttacksBb(PieceType.Rook, (Square)s1) & (Square)s2)
+                if (AttacksBb(PieceType.Rook, (Square)s1).Test((Square)s2))
                     t[s2, s1] = AttacksBb(PieceType.Cannon, (Square)s1, Bitboards.SquareBb((Square)s2));
         return t;
     }
@@ -281,10 +281,10 @@ public static class Attacks
         for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
             for (int s2 = 0; s2 < (int)Square.SquareNb; ++s2)
             {
-                if (UnconstrainedAttacksBb(PieceType.King, (Square)s1) & (Square)s2)
+                if (UnconstrainedAttacksBb(PieceType.King, (Square)s1).Test((Square)s2))
                     t[s1, s2] |= AttacksBb(PieceType.Knight, (Square)s1) &
                                  UnconstrainedAttacksBb(PieceType.Advisor, (Square)s2);
-                if (UnconstrainedAttacksBb(PieceType.Advisor, (Square)s1) & (Square)s2)
+                if (UnconstrainedAttacksBb(PieceType.Advisor, (Square)s1).Test((Square)s2))
                     t[s1, s2] |= AttacksBb(PieceType.Bishop, (Square)s1) &
                                  UnconstrainedAttacksBb(PieceType.Advisor, (Square)s2);
             }
@@ -323,6 +323,6 @@ public static class Attacks
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool Aligned(Square s1, Square s2, Square s3)
     {
-        return LineBb(s1, s2) & s3;
+        return LineBb(s1, s2).Test(s3);
     }
 }

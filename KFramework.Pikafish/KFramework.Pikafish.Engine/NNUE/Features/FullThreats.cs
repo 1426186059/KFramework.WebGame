@@ -69,7 +69,7 @@ public static class FullThreats
             PieceType pt = attacker.TypeOf();
             for (int from = 0; from < (int)Square.SquareNb; ++from)
             {
-                if (!(K6H4.ValidBB[(byte)attacker] & (Square)from)) continue;
+                if (!(K6H4.ValidBB[(byte)attacker] & Bitboards.SquareBb((Square)from))) continue;
                 Square fromSq = (Square)from;
                 Bitboard attacks = pt switch
                 {
