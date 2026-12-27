@@ -30,27 +30,38 @@ public static class Attacks
     public static Bitboard SlidingAttack(PieceType pt, Square sq, Bitboard occupied)
     {
         Bitboard attack = default;
+        // 沿上、下、左、右四个直线方向分别扫描
         foreach (int d in OrthDirs)
         {
+            // 炮是否已经越过炮架（车不使用该标记）
             bool hurdle = false;
+            // 从起点沿当前方向走一格
             Square s = sq.Add((Direction)d);
+            // s 在棋盘内，且相邻两格距离为 1（避免沿行尾越界串行到下一行）
             while (s.IsOk() && Bitboards.Distance(s.Sub((Direction)d), s) == 1)
             {
+                // 车沿途都算攻击格；炮只有越过炮架后才算攻击格
                 if (pt == PieceType.Rook || hurdle)
                 {
+                    //Square 隐式转为只含该格的 Bitboard，|= 表示把该格并入 attack
+                    //隐式转换为: attack |= Bitboard(Square s)
                     attack |= s;
                 }
+                // 当前格有棋子占位
                 if (occupied & s)
                 {
+                    // 炮遇到第一个棋子时将其当作炮架，继续向前扫
                     if (pt == PieceType.Cannon && !hurdle)
                     {
                         hurdle = true;
                     }
                     else
                     {
+                        // 车遇子停；炮遇第二个棋子（吃子目标）后停
                         break;
                     }
                 }
+                // 继续沿当前方向走下一格
                 s = s.Add((Direction)d);
             }
         }
