@@ -151,7 +151,7 @@ public static class Attacks
     private static Bitboard[,] CreatePseudoAttacks()
     {
         int tableSize = (int)PieceType.PieceTypeNb + 3;
-        var table = new Bitboard[tableSize, (int)Square.SquareNb];
+        Bitboard[,]? table = new Bitboard[tableSize, (int)Square.SquareNb];
         for (int s1 = 0; s1 < (int)Square.SquareNb; ++s1)
         {
             Square s = (Square)s1;
