@@ -98,38 +98,41 @@ public sealed class PvMoves
 /// <summary>按 ply 索引的搜索栈帧，对应 C++ Stack。</summary>
 public sealed class SearchStack
 {
-    // 该层用于收集主变的 PvMoves 对象
+    /// <summary>该层用于收集主变的 PvMoves 对象。</summary>
     public PvMoves? Pv;
-    public int ContHistBlock;       // continuationHistory[inCheck][capture][pc][to] 块编号
-    public int ContCorrBlock;       // continuationCorrectionHistory[pc][to] 块编号
-    public int CaptureIdx = -1;     // captureHistory 扁平索引（含判决，仅吃子时写入）
-    // 当前搜索层数（根节点为 0）
+    /// <summary>续着历史表块编号。</summary>
+    public int ContHistBlock;
+    /// <summary>续着校正历史表块编号。</summary>
+    public int ContCorrBlock;
+    /// <summary>吃子历史表扁平索引（仅吃子时写入）。</summary>
+    public int CaptureIdx = -1;
+    /// <summary>当前搜索层数（根节点为 0）。</summary>
     public int Ply;
-    // 到达本层所走的着法
+    /// <summary>到达本层所走的着法。</summary>
     public Move CurrentMove;
-    // 奇异扩展中排除验证的着法
+    /// <summary>奇异扩展中排除验证的着法。</summary>
     public Move ExcludedMove;
-    // 经校正后的静态评估值
+    /// <summary>经校正后的静态评估值。</summary>
     public int StaticEval;
-    // 着法排序统计分
+    /// <summary>着法排序统计分。</summary>
     public int StatScore;
-    // 本层已搜索的着法数
+    /// <summary>本层已搜索的着法数。</summary>
     public int MoveCount;
-    // 本层局面是否被将军
+    /// <summary>本层局面是否被将军。</summary>
     public bool InCheck;
-    // 该局面是否为 PV 节点
+    /// <summary>该局面是否为 PV 节点。</summary>
     public bool TtPv;
-    // 置换表是否命中该局面
+    /// <summary>置换表是否命中该局面。</summary>
     public bool TtHit;
-    // 是否沿上一迭代主变继续搜索
+    /// <summary>是否沿上一迭代主变继续搜索。</summary>
     public bool FollowPV;
-    // 子节点发生剪枝的计数
+    /// <summary>子节点发生剪枝的计数。</summary>
     public int CutoffCnt;
-    // 上一层施加的 LMR 降深
+    /// <summary>上一层施加的 LMR 降深。</summary>
     public int Reduction;
-    // 空着裁剪高分失败的前置累计次数
+    /// <summary>空着裁剪高分失败的前置累计次数。</summary>
     public int PriorNMPFailHigh;
-    // 记录用于判断评估提升的父层评估差
+    /// <summary>记录用于判断评估提升的父层评估差。</summary>
     public int EvalRecord;
 }
 
