@@ -160,6 +160,8 @@ public static class Attacks
             table[(int)PieceType.PawnTo - 1, s1] = PawnAttacksTo(s, Color.White);
             table[(int)PieceType.PawnTo, s1] = PawnAttacksTo(s, Color.Black);
             table[(int)PieceType.Rook, s1] = SlidingAttack(PieceType.Rook, s, default);
+            // 炮的攻击依赖棋盘占位与炮架，只能走带 occupied 的重载，空棋盘下显式保持为 0（与上游一致）。
+            table[(int)PieceType.Cannon, s1] = default;
             table[(int)PieceType.Bishop, s1] = LameLeaperAttack(PieceType.Bishop, s, default);
             table[(int)PieceType.Knight, s1] = LameLeaperAttack(PieceType.Knight, s, default);
 
