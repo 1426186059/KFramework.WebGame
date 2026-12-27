@@ -44,7 +44,7 @@ public static class Attacks
                 if (pt == PieceType.Rook || hurdle)
                 {
                     //Square 隐式转为只含该格的 Bitboard，|= 表示把该格并入 attack
-                    //隐式转换为: attack |= Bitboard(Square s)
+                    //隐式转换为: attack |= Bitboard(ulong s)
                     attack |= s;
                 }
                 // 当前格有棋子占位
