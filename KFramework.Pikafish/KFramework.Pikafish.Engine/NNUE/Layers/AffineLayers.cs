@@ -88,6 +88,7 @@ public unsafe sealed class AffineTransformSparseInput
             int baseChunk = k * 64;
             while (bits != 0)
             {
+                // 最低置位位下标（当前稀疏输入块索引），随后 bits &= bits - 1 清除该位继续遍历。
                 int bit = BitOperations.TrailingZeroCount(bits);
                 bits &= bits - 1;
                 int chunk = baseChunk + bit;

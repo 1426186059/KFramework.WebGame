@@ -202,7 +202,11 @@ public unsafe sealed partial class Position
     // 获取指定颜色王所在格。
     public Square KingSquare(Color c)
     {
+        // 所有王的占位位棋盘（红王通常在低 64 位、黑王通常在高 64 位）。
         Bitboard bb = Pieces(PieceType.King);
+        // 取对应一半中编号最小的置位格（王唯一，即该王的格子编号）。
+        // TrailingZeroCount 返回最低位 1 之前的 0 的个数，即最低置位位的下标（等价 C++ countr_zero）。
+        //末尾连续零位的数量（即从最低位开始，直到遇到第一个 1 为止的零的个数）。
         return c == Color.White
             ? (Square)System.Numerics.BitOperations.TrailingZeroCount(bb.Lo)
             : (Square)(64 + System.Numerics.BitOperations.TrailingZeroCount(bb.Hi));

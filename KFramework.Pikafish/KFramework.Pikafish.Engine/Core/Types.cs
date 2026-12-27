@@ -556,6 +556,7 @@ public readonly struct Bitboard : IEquatable<Bitboard>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Square Lsb()
     {
+        // TrailingZeroCount 返回最低置位位（最低位 1）的下标，即编号最小的置位格。
         return Lo != 0
             ? (Square)BitOperations.TrailingZeroCount(Lo)
             : (Square)(64 + BitOperations.TrailingZeroCount(Hi));
@@ -567,10 +568,12 @@ public readonly struct Bitboard : IEquatable<Bitboard>
     {
         if (lo != 0)
         {
+            // 最低置位位下标即该格编号；lo &= lo - 1 清除最低的 1 位。
             int b = BitOperations.TrailingZeroCount(lo);
             lo &= lo - 1;
             return (Square)b;
         }
+        // 低半为空时从高半取，编号需加 64。
         int h = BitOperations.TrailingZeroCount(hi);
         hi &= hi - 1;
         return (Square)(64 + h);
@@ -665,12 +668,14 @@ public readonly struct Bitboard : IEquatable<Bitboard>
         ulong lo = Lo, hi = Hi;
         while (lo != 0)
         {
+            // 最低置位位下标即当前格编号，枚举后清除该位继续下一个。
             int b = BitOperations.TrailingZeroCount(lo);
             yield return (Square)b;
             lo &= lo - 1;
         }
         while (hi != 0)
         {
+            // 高半的置位格编号需加 64。
             int b = BitOperations.TrailingZeroCount(hi);
             yield return (Square)(64 + b);
             hi &= hi - 1;
