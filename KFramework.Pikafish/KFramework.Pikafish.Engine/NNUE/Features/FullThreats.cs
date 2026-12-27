@@ -69,7 +69,11 @@ public static class FullThreats
             PieceType pt = attacker.TypeOf();
             for (int from = 0; from < (int)Square.SquareNb; ++from)
             {
-                if (!(K6H4.ValidBB[(byte)attacker] & Bitboards.SquareBb((Square)from))) continue;
+                // K6H4.ValidBB[attacker] 是这种棋子在规则上可能出现的全部格子（一个位棋盘集合）。
+                // Bitboards.SquareBb(from) 是仅含 from 格的单位棋盘；两者相“交”即判断 from
+                // 是否属于该棋子的合法格集合。改用 Test(from) 等价：落在集合内才继续，
+                // 否则该 (棋子, 起点) 组合不可能出现在真实局面中，不分配威胁特征偏移。
+                if (!K6H4.ValidBB[(byte)attacker].Test((Square)from)) continue;
                 Square fromSq = (Square)from;
                 Bitboard attacks = pt switch
                 {

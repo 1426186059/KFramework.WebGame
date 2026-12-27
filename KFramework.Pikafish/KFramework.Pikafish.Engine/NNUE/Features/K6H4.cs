@@ -79,26 +79,45 @@ public static class K6H4
     };
 
     // 构造各类棋子的合法摆放位置位棋盘。
+    // 数组下标与 Piece 枚举值一一对应（0..15 共 16 格）：
+    // 0=空位占位、1~7=红方 车/士/炮/兵/马/相/帅、8=空位占位、9~15=黑方 车/士/炮/卒/马/象/将。
+    // 这些位棋盘用于 PSQOffsets 紧凑编号：只有该棋子规则上可能出现的格子才分配特征偏移。
     private static Bitboard[] CreateValidBB()
     {
         return new[]
         {
-            default,                                                                                    // _
-            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],                                                  // R
-            ((Bitboards.Rank0BB | Bitboards.Rank2BB) & (Bitboards.FileDBB | Bitboards.FileFBB)) | (Bitboards.Rank1BB & Bitboards.FileEBB), // A
-            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],                                                  // C
-            Bitboards.PawnBB[0],                                                                        // P
-            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],                                                  // N
-            ((Bitboards.Rank0BB | Bitboards.Rank4BB) & (Bitboards.FileCBB | Bitboards.FileGBB)) | (Bitboards.Rank2BB & (Bitboards.FileABB | Bitboards.FileEBB | Bitboards.FileIBB)), // B
-            Bitboards.HalfBB[0] & Bitboards.Palace & ~Bitboards.FileFBB,                                // K
-            default,                                                                                    // _
-            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],                                                  // r
-            ((Bitboards.Rank7BB | Bitboards.Rank9BB) & (Bitboards.FileDBB | Bitboards.FileFBB)) | (Bitboards.Rank8BB & Bitboards.FileEBB), // a
-            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],                                                  // c
-            Bitboards.PawnBB[1],                                                                        // p
-            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],                                                  // n
-            ((Bitboards.Rank5BB | Bitboards.Rank9BB) & (Bitboards.FileCBB | Bitboards.FileGBB)) | (Bitboards.Rank7BB & (Bitboards.FileABB | Bitboards.FileEBB | Bitboards.FileIBB)), // b
-            Bitboards.HalfBB[1] & Bitboards.Palace,                                                     // k
+            // 0: 空占位
+            default,
+            // 1: 红车 R，全盘任意格
+            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],
+            // 2: 红士 A，红方九宫内 5 个斜线点（d0、f0、e1、d2、f2）
+            ((Bitboards.Rank0BB | Bitboards.Rank2BB) & (Bitboards.FileDBB | Bitboards.FileFBB)) | (Bitboards.Rank1BB & Bitboards.FileEBB),
+            // 3: 红炮 C，全盘任意格
+            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],
+            // 4: 红兵 P，过河前限兵列（A/C/E/G/I 列），过河后任意格，且不可后退
+            Bitboards.PawnBB[0],
+            // 5: 红马 N，全盘任意格
+            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],
+            // 6: 红相 B，7 个“田”字落点（c0、g0、a2、e2、i2、c4、g4）
+            ((Bitboards.Rank0BB | Bitboards.Rank4BB) & (Bitboards.FileCBB | Bitboards.FileGBB)) | (Bitboards.Rank2BB & (Bitboards.FileABB | Bitboards.FileEBB | Bitboards.FileIBB)),
+            // 7: 红帅 K，仅红方九宫 d、e 两列（f 列由中线镜像映射到 d 列，不重复分配偏移）
+            Bitboards.HalfBB[0] & Bitboards.Palace & ~Bitboards.FileFBB,
+            // 8: 空占位
+            default,
+            // 9: 黑车 r，全盘任意格
+            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],
+            // 10: 黑士 a，黑方九宫内 5 个斜线点（d7、f7、e8、d9、f9）
+            ((Bitboards.Rank7BB | Bitboards.Rank9BB) & (Bitboards.FileDBB | Bitboards.FileFBB)) | (Bitboards.Rank8BB & Bitboards.FileEBB),
+            // 11: 黑炮 c，全盘任意格
+            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],
+            // 12: 黑卒 p，过河前限兵列，过河后任意格，且不可后退
+            Bitboards.PawnBB[1],
+            // 13: 黑马 n，全盘任意格
+            Bitboards.HalfBB[0] | Bitboards.HalfBB[1],
+            // 14: 黑象 b，7 个“田”字落点（c5、g5、a7、e7、i7、c9、g9）
+            ((Bitboards.Rank5BB | Bitboards.Rank9BB) & (Bitboards.FileCBB | Bitboards.FileGBB)) | (Bitboards.Rank7BB & (Bitboards.FileABB | Bitboards.FileEBB | Bitboards.FileIBB)),
+            // 15: 黑将 k，黑方九宫内 d、e、f 三列
+            Bitboards.HalfBB[1] & Bitboards.Palace,
         };
     }
 
