@@ -39,6 +39,17 @@ public sealed class TranspositionTable
     // 每个簇的字节数
     private const int ClusterBytes = 32;
 
+    // 探测未命中时返回的默认空数据
+    private static readonly TTData MissData =
+        new(Move.None, Values.None, Values.None, Values.DepthNone, Bound.None, false);
+
+    // 置换表簇数组
+    private Cluster[] _table = Array.Empty<Cluster>();
+    // 当前搜索代际编号
+    private byte _generation;
+
+
+
     // 置换表条目（8 字节）
     private struct TTEntry
     {
@@ -78,15 +89,6 @@ public sealed class TranspositionTable
         // 第三个条目
         public TTEntry E0, E1, E2;
     }
-
-    // 探测未命中时返回的默认空数据
-    private static readonly TTData MissData =
-        new(Move.None, Values.None, Values.None, Values.DepthNone, Bound.None, false);
-
-    // 置换表簇数组
-    private Cluster[] _table = Array.Empty<Cluster>();
-    // 当前搜索代际编号
-    private byte _generation;
 
     /// <summary>置换表表观大小（MB）。</summary>
     public int SizeMb { get; private set; }
