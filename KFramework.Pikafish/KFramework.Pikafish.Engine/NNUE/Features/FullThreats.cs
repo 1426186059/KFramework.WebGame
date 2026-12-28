@@ -28,7 +28,7 @@ public static class FullThreats
         // clang-format off
         string[] rows =
         {
-            "0000000000000000", // _
+            "0000000000000000", // 0: NoPiece
             "0111111101111110", // R
             "0111010001011100", // A
             "0111111101111110", // C
@@ -36,7 +36,7 @@ public static class FullThreats
             "0111111101111110", // N
             "0101111101011100", // B
             "0000000000000000", // K
-            "0000000000000000", // _
+            "0000000000000000", // 8: Piece 枚举中不存在的空槽（保留索引以对齐 0~15 编码）
             "0111111001111111", // r
             "0101110001110101", // a
             "0111111001111111", // c
@@ -75,13 +75,24 @@ public static class FullThreats
                 // 否则该 (棋子, 起点) 组合不可能出现在真实局面中，不分配威胁特征偏移。
                 if (!K6H4.ValidBB[(byte)attacker].Test((Square)from)) continue;
                 Square fromSq = (Square)from;
-                Bitboard attacks = pt switch
+                // attacks：攻击者从 fromSq 出发能攻击到的所有目标格位棋盘（被攻击者是后面循环中的 attacked）。
+                Bitboard attacks;
+                switch (pt)
                 {
-                    PieceType.Pawn => Attacks.AttacksBb(PieceType.Pawn, fromSq, attacker.ColorOf()),
-                    PieceType.Cannon => Attacks.SlidingAttack(PieceType.Cannon, fromSq,
-                                            Attacks.UnconstrainedAttacksBb(PieceType.King, fromSq)),
-                    _ => Attacks.AttacksBb(pt, fromSq),
-                };
+                    case PieceType.Pawn:
+                        // 兵/卒按颜色区分前进/横走方向。
+                        attacks = Attacks.AttacksBb(PieceType.Pawn, fromSq, attacker.ColorOf());
+                        break;
+                    case PieceType.Cannon:
+                        // 把 fromSq 相邻四格当作炮架，使炮覆盖所有可能隔子打到的更远同线格。
+                        attacks = Attacks.SlidingAttack(PieceType.Cannon, fromSq,
+                                                        Attacks.UnconstrainedAttacksBb(PieceType.King, fromSq));
+                        break;
+                    default:
+                        // 其余棋子使用空棋盘伪合法攻击表。
+                        attacks = Attacks.AttacksBb(pt, fromSq);
+                        break;
+                }
                 foreach (Piece attacked in K6H4.AllPieces)
                 {
                     if (!ValidPairs[(byte)attacker, (byte)attacked]) continue;

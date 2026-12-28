@@ -79,14 +79,15 @@ public static class K6H4
     };
 
     // 构造各类棋子的合法摆放位置位棋盘。
-    // 数组下标与 Piece 枚举值一一对应（0..15 共 16 格）：
-    // 0=空位占位、1~7=红方 车/士/炮/兵/马/相/帅、8=空位占位、9~15=黑方 车/士/炮/卒/马/象/将。
+    // 数组下标与 Piece 编码对齐（共 16 槽）：
+    // 0=NoPiece、1~7=红方 车/士/炮/兵/马/相/帅、8=Piece 枚举中不存在的空槽（黑方编码从 9 开始）、
+    // 9~15=黑方 车/士/炮/卒/马/象/将。
     // 这些位棋盘用于 PSQOffsets 紧凑编号：只有该棋子规则上可能出现的格子才分配特征偏移。
     private static Bitboard[] CreateValidBB()
     {
         return new[]
         {
-            // 0: 空占位
+            // 0: NoPiece
             default,
             // 1: 红车 R，全盘任意格
             Bitboards.HalfBB[0] | Bitboards.HalfBB[1],
@@ -102,7 +103,7 @@ public static class K6H4
             ((Bitboards.Rank0BB | Bitboards.Rank4BB) & (Bitboards.FileCBB | Bitboards.FileGBB)) | (Bitboards.Rank2BB & (Bitboards.FileABB | Bitboards.FileEBB | Bitboards.FileIBB)),
             // 7: 红帅 K，仅红方九宫 d、e 两列（f 列由中线镜像映射到 d 列，不重复分配偏移）
             Bitboards.HalfBB[0] & Bitboards.Palace & ~Bitboards.FileFBB,
-            // 8: 空占位
+            // 8: Piece 枚举中不存在的空槽（数组仍保留该索引以对齐 0~15 编码）
             default,
             // 9: 黑车 r，全盘任意格
             Bitboards.HalfBB[0] | Bitboards.HalfBB[1],

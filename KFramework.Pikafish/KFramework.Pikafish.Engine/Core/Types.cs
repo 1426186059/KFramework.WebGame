@@ -172,37 +172,37 @@ public enum PieceType : byte
 /// <summary>带颜色的棋子编码：((颜色 &lt;&lt; 3) | 类型)。</summary>
 public enum Piece : byte
 {
-    // 空棋子。
+    /// <summary>空棋子。</summary>
     NoPiece = 0,
-    // 红方车。
+    /// <summary>红方车。</summary>
     W_Rook = 1,
-    // 红方士。
+    /// <summary>红方士。</summary>
     W_Advisor = 2,
-    // 红方炮。
+    /// <summary>红方炮。</summary>
     W_Cannon = 3,
-    // 红方兵。
+    /// <summary>红方兵。</summary>
     W_Pawn = 4,
-    // 红方马。
+    /// <summary>红方马。</summary>
     W_Knight = 5,
-    // 红方相。
+    /// <summary>红方相。</summary>
     W_Bishop = 6,
-    // 红方帅。
+    /// <summary>红方帅。</summary>
     W_King = 7,
-    // 黑方车。
+    /// <summary>黑方车。</summary>
     B_Rook = 9,
-    // 黑方士。
+    /// <summary>黑方士。</summary>
     B_Advisor = 10,
-    // 黑方炮。
+    /// <summary>黑方炮。</summary>
     B_Cannon = 11,
-    // 黑方卒。
+    /// <summary>黑方卒。</summary>
     B_Pawn = 12,
-    // 黑方马。
+    /// <summary>黑方马。</summary>
     B_Knight = 13,
-    // 黑方象。
+    /// <summary>黑方象。</summary>
     B_Bishop = 14,
-    // 黑方将。
+    /// <summary>黑方将。</summary>
     B_King = 15,
-    // 棋子编码总数。
+    /// <summary>棋子编码总数。</summary>
     PieceNb = 16,
 }
 
