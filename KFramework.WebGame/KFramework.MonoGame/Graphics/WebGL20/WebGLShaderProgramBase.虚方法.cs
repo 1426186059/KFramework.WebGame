@@ -56,7 +56,7 @@ namespace KFramework.MonoGame
         /// <summary>绑定本程序，写投影矩阵 + Effect 默认属性 + Block 覆盖属性。</summary>
         public virtual void ApplyShaderUniform(
             Texture2D mainTexture,
-            Matrix4x4 projection,
+            in Matrix4x4 projection,
             Material material,
             ShaderEffect effect,
             ShaderPropertyBlock? overrideblock)

@@ -140,7 +140,7 @@ namespace KFramework.MonoGame
         public void Draw2D_Default(
             Material material,
             Texture2D mainTexture,
-            Matrix4x4 transform,
+            in Matrix4x4 transform,
             VertexPositionColorTexture[] vertices,
             int start,
             int end,
@@ -166,7 +166,7 @@ namespace KFramework.MonoGame
         /// 硬件深度缓冲下的 3D 网格绘制：实现在独立的 <see cref="WebGPU_ShaderProgram_3D"/> 中（自带 WGSL 与 shader module），
         /// 这里只做接口转发，与 WebGL 侧的 <c>_mesh3D.Draw3D_Default</c> 分工一致。
         /// </summary>
-        public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
+        public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, in Matrix4x4 mvp, Texture2D texture)
         {
             _mesh3D.Draw3D_Default(vertices, indices, mvp, texture);
         }

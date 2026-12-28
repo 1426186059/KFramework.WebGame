@@ -89,12 +89,12 @@ namespace KFramework.MonoGame
         void Draw2D_Default(
             Material material,
             Texture2D mainTexture,
-            Matrix4x4 transform,
+            in Matrix4x4 transform,
             VertexPositionColorTexture[] vertices,
             int start,
             int end,
             ShaderPropertyBlock? block = null);
-        void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture);
+        void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, in Matrix4x4 mvp, Texture2D texture);
 
         // ============ 精灵着色器程序 ============
 
