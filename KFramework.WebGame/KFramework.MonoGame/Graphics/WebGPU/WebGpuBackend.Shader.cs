@@ -118,11 +118,6 @@ namespace KFramework.MonoGame
                 ?? throw new InvalidOperationException($"[webgpu] 期望 WebGPU 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
         }
 
-        public bool IsProgramAnimated(IShaderProgram program)
-        {
-            return AsWebGPU(program).IsAnimated;
-        }
-
         public int GetProgramCapacity(IShaderProgram program)
         {
             return 0;

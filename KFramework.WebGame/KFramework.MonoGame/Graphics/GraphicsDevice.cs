@@ -260,7 +260,7 @@ namespace KFramework.MonoGame
             };
             // 源码一并存进效果：GpuInstanceBatch / UrpBatch 要拿它去创建"它们那一路"的程序
             //（顶点输入不同，不能复用这个普通精灵程序）。
-            return new ShaderEffect(Backend, program, fragmentSource);
+            return new ShaderEffect(program, fragmentSource);
         }
 
         /// <summary>

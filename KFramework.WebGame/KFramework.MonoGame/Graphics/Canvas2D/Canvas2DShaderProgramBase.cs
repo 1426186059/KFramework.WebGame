@@ -13,11 +13,6 @@ namespace KFramework.MonoGame
             Backend = backend ?? throw new ArgumentNullException(nameof(backend));
         }
 
-        /// <summary>
-        /// 恒为 true：Canvas2D 的变换是模块级状态，画布改尺寸会清空它，必须每帧重新 Apply。
-        /// </summary>
-        public virtual bool IsAnimated => true;
-
         public virtual void Apply(Matrix4x4 projection, Material material, ShaderPropertyBlock? block)
         {
             int w = Math.Max(1, Backend.ViewportWidth);

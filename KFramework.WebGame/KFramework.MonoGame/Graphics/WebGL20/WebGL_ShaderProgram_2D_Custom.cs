@@ -48,8 +48,6 @@ void main()
                     $"当前设备后端是「{device.Backend.Name}」，不是 WebGL2，不能创建 WebGL 自定义着色器。");
         }
 
-        public override bool IsAnimated => true;
-
         /// <summary>
         /// 复用共享 2D VAO 回放精灵顶点：本类只换片元源码，顶点布局与默认程序一致。
         /// 投影 / 主贴图已由 ApplyProgram / ApplyMainTexture 下发，这里只负责上传顶点并发起索引绘制。

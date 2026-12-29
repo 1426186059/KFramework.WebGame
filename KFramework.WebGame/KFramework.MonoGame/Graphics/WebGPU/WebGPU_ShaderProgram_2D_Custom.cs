@@ -80,7 +80,5 @@ namespace KFramework.MonoGame
             if (hasProperties) Backend.MarkUniformSlotOverrides();
         }
 
-        /// <summary>与 WebGL 自定义精灵程序一致：逐帧动画效果不做材质去重短路。</summary>
-        public override bool IsAnimated => true;
     }
 }

@@ -67,7 +67,7 @@ namespace KFramework.MonoGame
             // 默认精灵程序在构造时编译 WGSL、持有 shader module；建管线时复用它的句柄。
             _default2D = new WebGPU_ShaderProgram_2D_Default(this);
             _ownedPrograms.Add(_default2D);
-            _defaultEffect = new ShaderEffect(this, _default2D);
+            _defaultEffect = new ShaderEffect(_default2D);
             _current2D = _default2D;
             // 3D 网格程序自带独立的 WGSL 与 shader module，管线缓存按键中的 module 区分。
             _mesh3D = new WebGPU_ShaderProgram_3D(this);

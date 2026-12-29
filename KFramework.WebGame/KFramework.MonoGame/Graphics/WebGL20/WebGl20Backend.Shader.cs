@@ -28,11 +28,6 @@ namespace KFramework.MonoGame
             }
         }
 
-        public bool IsProgramAnimated(IShaderProgram program)
-        { 
-            return AsWebGLShaderProgram(program).IsAnimated;
-        }
-
         public int GetProgramCapacity(IShaderProgram program)
         { 
             return AsWebGLShaderProgram(program).Capacity;

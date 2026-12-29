@@ -125,8 +125,6 @@ namespace KFramework.MonoGame
             Backend.VertexBump += vRun;
         }
 
-        public virtual bool IsAnimated => false;
-
         public virtual void Dispose()
         {
             if (_disposed)

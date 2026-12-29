@@ -101,9 +101,6 @@ namespace KFramework.MonoGame
         /// <summary>创建本后端的精灵程序（须在 <see cref="Initialize"/> 之后调用）。</summary>
         IShaderProgram CreateShaderProgram();
 
-        /// <summary>程序是否每帧需要重新 Apply（如 Canvas2D 的模块级变换）。</summary>
-        bool IsProgramAnimated(IShaderProgram program);
-
         /// <summary>GPU 实例化程序容量（不支持的程序返回 0）。</summary>
         int GetProgramCapacity(IShaderProgram program);
 

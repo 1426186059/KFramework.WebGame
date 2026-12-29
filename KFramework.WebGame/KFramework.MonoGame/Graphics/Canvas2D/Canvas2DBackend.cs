@@ -62,7 +62,7 @@ namespace KFramework.MonoGame
             Renderer = JSBind_Canvas2D.GetRenderer();
             MaxTextureSize = JSBind_Canvas2D.GetMaxTextureSize();
             _default2D = new Canvas2DShaderProgram(this);
-            _defaultEffect = new ShaderEffect(this, _default2D);
+            _defaultEffect = new ShaderEffect(_default2D);
         }
 
         public Task InitializeAsync()
@@ -91,11 +91,6 @@ namespace KFramework.MonoGame
         {
             return program as Canvas2DShaderProgramBase
                 ?? throw new InvalidOperationException($"[canvas2d] 期望 Canvas2D 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
-        }
-
-        public bool IsProgramAnimated(IShaderProgram program)
-        {
-            return AsCanvas2D(program).IsAnimated;
         }
 
         public int GetProgramCapacity(IShaderProgram program)
