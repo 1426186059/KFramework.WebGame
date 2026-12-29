@@ -39,7 +39,7 @@ const contextAttributes: WebGLContextAttributes = {
 // 纹理可达数 MB），共用会让一次大纹理上传把顶点那块撑到 MB 级并一直占着，反之亦然；
 // 分开才能各自稳定在自己该有的量级。
 // 容量上限默认 65535（ushort 最大值），小用途够用；但顶点 / 纹理远超它，必须显式放宽：
-//   顶点 —— 单批上限 = MaxBatchSize(4096) × 4 顶点 × 20 字节 ≈ 320KB，放宽到 1MB；
+//   顶点 —— 单批上限 = MaxBatchSize(4096) × 4 顶点 × 28 字节 ≈ 448KB，放宽到 1MB；
 //   纹理 —— 1024² RGBA 就是 4MB，放宽到 32MB（覆盖到 2048²）。
 const _cacheMatrix = new ByteCache(64);                       // uniformMatrix4fv：16 个 float，用默认上限
 const _cacheVertex = new ByteCache(64 * 1024, 1024 * 1024);   // bufferData / bufferSubData

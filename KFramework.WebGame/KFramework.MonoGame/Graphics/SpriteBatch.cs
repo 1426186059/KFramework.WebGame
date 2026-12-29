@@ -141,7 +141,6 @@ namespace KFramework.MonoGame
             _device._metrics._spriteCount += _batchItemCount;
             int batchIndex = 0;
             int batchCount = _batchItemCount;
-            int maxBatchSize = GraphicsDevice.MaxBatchSize;
 
             while (batchCount > 0)
             {
@@ -152,7 +151,7 @@ namespace KFramework.MonoGame
                 int blockVersion = -1;
                 bool batchStarted = false;
 
-                int numBatchesToProcess = Math.Min(batchCount, maxBatchSize);
+                int numBatchesToProcess = Math.Min(batchCount, GraphicsDevice.MaxBatchSize);
 
                 for (int i = 0; i < numBatchesToProcess; i++, batchIndex++, index += 4)
                 {

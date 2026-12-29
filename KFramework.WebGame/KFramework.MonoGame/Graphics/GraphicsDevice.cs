@@ -11,7 +11,16 @@ namespace KFramework.MonoGame
     {
         // ==================== 字段 ====================
 
-        /// <summary>单批最大精灵数，决定顶点/索引缓冲大小。</summary>
+        /// <summary>
+        /// 单次 draw call 最多提交的精灵（四边形）数；所有批处理器共用此上限，超出自动分批。
+        /// <para>
+        /// 定为 4096 是几个约束的折中：共享 2D VAO 的索引表以 <c>ushort</c>（UNSIGNED_SHORT）静态预生成，
+        /// 4096 × 4 = 16384 个顶点、最大下标 16383，低于 ushort 上限 65535（理论可到 16383 个四边形），
+        /// 留足余量且绘制时无需重传索引；同时预分配缓冲可控（顶点 4096 × 4 × 28 ≈ 448 KB +
+        /// 索引 4096 × 6 × 2 = 48 KB，共约 496 KB）。再大只增加 CPU 顶点展开与 JS 侧字节缓存压力，
+        /// 再小则 DrawCall 偏多。
+        /// </para>
+        /// </summary>
         public const int MaxBatchSize = 4096;
 
         /// <summary>渲染后端（WebGL 2.0 / WebGPU 二选一）。所有平台层调用都经它下发，本类不再直接碰具体图形 API。</summary>
