@@ -107,13 +107,13 @@ namespace KFramework.MonoGame
             int start,
             int end,
             Material material,
-            Matrix4x4 transform,
+            in Matrix4x4 mvpMatrix,
             ShaderPropertyBlock? block,
             Texture2D texture)
         {
             int vRun = end - start;
             if (vRun <= 0) return;
-            Backend.Draw2D_Default(material, texture, transform, vertices, start, end, block);
+            Backend.Draw2D_Default(material, texture, mvpMatrix, vertices, start, end, block);
             _metrics._drawCount++;
             _metrics._primitiveCount += vRun / 2;
         }
@@ -122,7 +122,7 @@ namespace KFramework.MonoGame
             Material material,
             Texture2D texture,
             IShaderProgram program,
-            in Matrix4x4 transform,
+            in Matrix4x4 mvpMatrix,
             Span<GpuInstance> instances,
             int count)
         {
@@ -130,7 +130,7 @@ namespace KFramework.MonoGame
             ArgumentNullException.ThrowIfNull(program);
             if (count <= 0) return;
 
-            Backend.Draw2D_GpuInstance(material, texture, program, transform, instances, count);
+            Backend.Draw2D_GpuInstance(material, texture, program, mvpMatrix, instances, count);
 
             Textures[0] = texture;
             _metrics._textureCount++;
@@ -147,7 +147,7 @@ namespace KFramework.MonoGame
             Material material,
             Texture2D texture,
             IShaderProgram program,
-            in Matrix4x4 transform,
+            in Matrix4x4 mvpMatrix,
             Span<UrpDrawData> draws,
             int count,
             in Vector4 materialColor,
@@ -157,7 +157,7 @@ namespace KFramework.MonoGame
             ArgumentNullException.ThrowIfNull(program);
             if (count <= 0) return;
 
-            Backend.Draw2D_URP(material, texture, program, transform, draws, count, materialColor, uploadMaterial);
+            Backend.Draw2D_URP(material, texture, program, mvpMatrix, draws, count, materialColor, uploadMaterial);
 
             Textures[0] = texture;
             _metrics._textureCount++;
@@ -168,7 +168,11 @@ namespace KFramework.MonoGame
             _metrics._spriteCount += count;
         }
 
-        public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
+        public void Draw3D_Default(
+            VertexPositionColorTexture[] vertices, 
+            ushort[] indices, 
+            in Matrix4x4 mvpMatrix, 
+            Texture2D texture)
         {
             if (vertices == null || indices == null) return;
 
@@ -180,10 +184,11 @@ namespace KFramework.MonoGame
             }
 
             ApplyMaterial_MainTexture(texture);
-            Backend.Draw3D_Default(vertices, indices, mvp, texture);
+            Backend.Draw3D_Default(vertices, indices, mvpMatrix, texture);
 
             _metrics._drawCount++;
             _metrics._primitiveCount += indices.Length / 3;
         }
+
     }
 }
