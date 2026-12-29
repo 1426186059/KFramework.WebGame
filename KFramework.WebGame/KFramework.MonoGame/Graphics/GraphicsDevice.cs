@@ -9,24 +9,26 @@ namespace KFramework.MonoGame
     /// </summary>
     public sealed partial class GraphicsDevice : IDisposable
     {
+        // ==================== 字段 ====================
+
         /// <summary>单批最大精灵数，决定顶点/索引缓冲大小。</summary>
         public const int MaxBatchSize = 4096;
 
         /// <summary>渲染后端（WebGL 2.0 / WebGPU 二选一）。所有平台层调用都经它下发，本类不再直接碰具体图形 API。</summary>
         internal readonly IGraphicsBackend Backend;
 
-        // 设备层只保存「当前期望 / 当前对外可见」的逻辑状态（MonoGame 兼容属性）。
-        // 真正的"已下发到 GPU 的状态"去重缓存放在各后端内部：只有后端知道如何映射与何时真正需要重发
-        // （WebGL 下发 GL 状态；Canvas2D 映射 2D 上下文；WebGPU 把状态烘焙进管线对象）。
-        private BlendState _blendState = null!;
-        private SamplerState _samplerState = null!;
-        private RasterizerState _rasterizerState = null!;
-        private DepthStencilState _depthStencilState = null!;
         private ulong _sortingKeySource = 1;
-
-
-
         private Viewport _viewport;
+        internal GraphicsMetrics _metrics;
+
+        // GC 统计基线：EndFrame 里用当前累计值减去上一帧基线，得到本帧回收次数与分配字节数。
+        private long _gcBaseline;
+        private long _gcAllocatedBaseline;
+
+        /// <summary>3D 网格绘制的默认材质：启用深度测试与写入，无自定义 Effect。</summary>
+        private readonly Material _default3DMaterial = new() { DepthStencil = DepthStencilState.Default };
+
+        // ==================== 属性 ====================
 
         /// <summary>
         /// 当前渲染视口（照 MonoGame：切换渲染目标时会被同步为目标尺寸，切回屏幕时恢复为画布尺寸）。
@@ -42,7 +44,6 @@ namespace KFramework.MonoGame
             }
         }
 
-
         /// <summary>
         /// 当前呈现参数：直接用 <see cref="Game.EngineRuntimeSetting"/> 的那一份，不再在设备里另存一份。
         /// 后备缓冲尺寸由 <see cref="ApplyCanvasSize"/> 从画布同步；<see cref="PresentationParameters.RenderTargetUsage"/>
@@ -51,21 +52,6 @@ namespace KFramework.MonoGame
         private PresentationParameters PresentationParameters =>
             Game.Current?.EngineRuntimeSetting.PresentationParameters
             ?? throw new InvalidOperationException("Game.Current 尚未初始化，无法读取呈现参数。");
-
-        /// <summary>
-        /// WebGL2 上下文是否带 MSAA（<c>antialias</c>）。
-        /// </summary>
-        /// <remarks>
-        /// 照 MonoGame：MSAA 是「创建设备时」决定的属性（SDL 里在窗口/上下文创建前设 MultiSampleSamples），
-        /// 上下文建好后就改不了 —— 所以只能在 <see cref="Game"/> / 本类构造时指定。
-        /// </remarks>
-        public bool Antialias { get; }
-
-        internal GraphicsMetrics _metrics;
-
-        // GC 统计基线：EndFrame 里用当前累计值减去上一帧基线，得到本帧回收次数与分配字节数。
-        private long _gcBaseline;
-        private long _gcAllocatedBaseline;
 
         /// <summary>
         /// 渲染统计快照，照 MonoGame 的 GraphicsDevice.Metrics。
@@ -77,31 +63,104 @@ namespace KFramework.MonoGame
 
         public string Renderer { get; }
 
-        public BlendState BlendState => _blendState;
-        public SamplerState SamplerState => _samplerState;
+        /// <summary>当前渲染后端名（"WebGL2" / "WebGPU" / "Canvas2D"）。</summary>
+        public string BackendName => Backend.Name;
 
-        /// <summary>光栅化状态（照 MonoGame 的 GraphicsDevice.RasterizerState）。setter 立即下发到 WebGL。</summary>
-        public RasterizerState RasterizerState
+        // ==================== 方法 ====================
+
+        public GraphicsDevice()
+            : this(CreateInitializedBackend(new WebGl20Backend()))
         {
-            get => _rasterizerState;
-            set
-            {
-                if (value == null) throw new ArgumentNullException(nameof(value));
-                _rasterizerState = value;
-                ApplyRasterizerState();
-            }
         }
 
-        /// <summary>深度/模板状态（照 MonoGame 的 GraphicsDevice.DepthStencilState）。setter 立即下发到 WebGL。</summary>
-        public DepthStencilState DepthStencilState
+        /// <summary>
+        /// 按指定后端<b>同步</b>创建图形设备（WebGL 2.0 / Canvas2D 的初始化都是同步完成的）。
+        /// WebGPU 的初始化是异步的，必须走 <see cref="CreateAsync(GraphicsBackendKind, bool)"/>。
+        /// </summary>
+        public GraphicsDevice(GraphicsBackendKind backend)
+            : this(CreateInitializedBackend(CreateBackend(backend)))
         {
-            get => _depthStencilState;
-            set
+        }
+
+        /// <summary>后端已初始化完毕后的构造入口（WebGL / WebGPU 共用）。</summary>
+        private GraphicsDevice(IGraphicsBackend backend)
+        {
+            // 画布必须在进入本构造前已创建（CreateAsync / 同步构造路径都会先 EnsureCanvas），
+            // 照 MonoGame：先有 GameWindow，再有 GraphicsDevice——后端 Initialize 只认已存在的画布。
+            if (HTML_Canvas.Current == null)
+                throw new InvalidOperationException(
+                    "画布尚未创建：GraphicsDevice 构造前必须先创建画布（照 MonoGame 先窗口后设备的顺序）。");
+
+            Backend = backend;
+            MaxTextureSize = Backend.MaxTextureSize;
+            Renderer = Backend.Renderer;
+
+            ApplyCanvasSize(true);
+            PrintTool.Log($"[KFramework.MonoGame] {Backend.Name} 就绪 | {Renderer} | 画布 {Viewport.Width}x{Viewport.Height} | 最大纹理 {MaxTextureSize}");
+        }
+
+        /// <summary>按后端种类创建实例（只 new，不初始化）。</summary>
+        private static IGraphicsBackend CreateBackend(GraphicsBackendKind kind)
+        {
+            return kind switch
             {
-                if (value == null) throw new ArgumentNullException(nameof(value));
-                _depthStencilState = value;
-                ApplyDepthStencilState();
+                GraphicsBackendKind.Canvas2D => new Canvas2DBackend(),
+                GraphicsBackendKind.WebGL20 => new WebGl20Backend(),
+                GraphicsBackendKind.WebGPU => throw new InvalidOperationException(
+                    "WebGPU 的初始化是异步的（requestAdapter / requestDevice），请使用 GraphicsDevice.CreateAsync。"),
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "未知的渲染后端。"),
+            };
+        }
+
+        /// <summary>
+        /// 同步初始化后端（仅供 WebGL 构造函数使用）：WebGL 的 InitializeAsync 返回的是已完成的 Task，
+        /// 因此这里不会真正阻塞。WebGPU 必须走 <see cref="CreateAsync"/>。
+        /// </summary>
+        private static IGraphicsBackend CreateInitializedBackend(IGraphicsBackend backend)
+        {
+            backend.InitializeAsync().GetAwaiter().GetResult();
+            return backend;
+        }
+
+        /// <summary>
+        /// 异步创建图形设备：优先 WebGPU，不可用时回落 WebGL 2.0。
+        /// <para>
+        /// WebGPU 的 requestAdapter / requestDevice 是<b>异步</b>的，因此必须走本工厂，
+        /// 不能像 WebGL 那样在构造函数里同步建好上下文。
+        /// </para>
+        /// </summary>
+        /// <param name="preferWebGpu">true（默认）：先试 WebGPU，失败则回落 WebGL 2.0。</param>
+        public static async Task<GraphicsDevice> CreateAsync(bool preferWebGpu = true)
+        {
+            return await CreateAsync(preferWebGpu ? GraphicsBackendKind.WebGPU : GraphicsBackendKind.WebGL20)
+                         .ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// 按指定后端<b>异步</b>创建图形设备（统一入口：WebGPU 的初始化本来就是异步的）。
+        /// <paramref name="backend"/> 为 WebGPU 且 <paramref name="allowFallback"/> 为 true 时，
+        /// 初始化失败会回落 WebGL 2.0；为 false 则把异常抛给调用方。
+        /// </summary>
+        public static async Task<GraphicsDevice> CreateAsync(GraphicsBackendKind backend, bool allowFallback = true)
+        {
+            if (backend == GraphicsBackendKind.WebGPU)
+            {
+                try
+                {
+                    var webgpu = new WebGpuBackend();
+                    await webgpu.InitializeAsync().ConfigureAwait(false);
+                    return new GraphicsDevice(webgpu);
+                }
+                catch (Exception ex) when (allowFallback)
+                {
+                    PrintTool.Log($"[KFramework.MonoGame] WebGPU 不可用，回落 WebGL 2.0：{ex.Message}");
+                    backend = GraphicsBackendKind.WebGL20;
+                }
             }
+
+            IGraphicsBackend created = CreateBackend(backend);
+            await created.InitializeAsync().ConfigureAwait(false);
+            return new GraphicsDevice(created);
         }
 
         /// <summary>
@@ -122,119 +181,6 @@ namespace KFramework.MonoGame
         {
             var v = Viewport;
             Backend.SetScissor(v.X, v.Y, v.Width, v.Height);
-        }
-
-
-
-        public GraphicsDevice(bool antialias = false)
-            : this(CreateInitializedBackend(new WebGl20Backend()), antialias)
-        {
-        }
-
-        /// <summary>
-        /// 按指定后端<b>同步</b>创建图形设备（WebGL 2.0 / Canvas2D 的初始化都是同步完成的）。
-        /// WebGPU 的初始化是异步的，必须走 <see cref="CreateAsync(GraphicsBackendKind, bool, bool)"/>。
-        /// </summary>
-        public GraphicsDevice(bool antialias, GraphicsBackendKind backend)
-            : this(CreateInitializedBackend(CreateBackend(backend)), antialias)
-        {
-        }
-
-        /// <summary>按后端种类创建实例（只 new，不初始化）。</summary>
-        private static IGraphicsBackend CreateBackend(GraphicsBackendKind kind)
-        {
-            return kind switch
-            {
-                GraphicsBackendKind.Canvas2D => new Canvas2DBackend(),
-                GraphicsBackendKind.WebGL20 => new WebGl20Backend(),
-                GraphicsBackendKind.WebGPU => throw new InvalidOperationException(
-                    "WebGPU 的初始化是异步的（requestAdapter / requestDevice），请使用 GraphicsDevice.CreateAsync。"),
-                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "未知的渲染后端。"),
-            };
-        }
-
-        /// <summary>
-        /// 异步创建图形设备：优先 WebGPU，不可用时回落 WebGL 2.0。
-        /// <para>
-        /// WebGPU 的 requestAdapter / requestDevice 是<b>异步</b>的，因此必须走本工厂，
-        /// 不能像 WebGL 那样在构造函数里同步建好上下文。
-        /// </para>
-        /// </summary>
-        /// <param name="canvasSelector">画布选择器或 DOM id。</param>
-        /// <param name="antialias">是否启用 MSAA。</param>
-        /// <param name="preferWebGpu">true（默认）：先试 WebGPU，失败则回落 WebGL 2.0。</param>
-        public static async Task<GraphicsDevice> CreateAsync(bool antialias = false, bool preferWebGpu = true)
-        {
-            return await CreateAsync(preferWebGpu ? GraphicsBackendKind.WebGPU : GraphicsBackendKind.WebGL20, antialias)
-                         .ConfigureAwait(false);
-        }
-
-        /// <summary>
-        /// 按指定后端<b>异步</b>创建图形设备（统一入口：WebGPU 的初始化本来就是异步的）。
-        /// <paramref name="backend"/> 为 WebGPU 且 <paramref name="allowFallback"/> 为 true 时，
-        /// 初始化失败会回落 WebGL 2.0；为 false 则把异常抛给调用方。
-        /// </summary>
-        public static async Task<GraphicsDevice> CreateAsync(GraphicsBackendKind backend, bool antialias = false,
-                                                            bool allowFallback = true)
-        {
-            if (backend == GraphicsBackendKind.WebGPU)
-            {
-                try
-                {
-                    var webgpu = new WebGpuBackend();
-                    await webgpu.InitializeAsync().ConfigureAwait(false);
-                    return new GraphicsDevice(webgpu, antialias);
-                }
-                catch (Exception ex) when (allowFallback)
-                {
-                    PrintTool.Log($"[KFramework.MonoGame] WebGPU 不可用，回落 WebGL 2.0：{ex.Message}");
-                    backend = GraphicsBackendKind.WebGL20;
-                }
-            }
-
-            IGraphicsBackend created = CreateBackend(backend);
-            await created.InitializeAsync().ConfigureAwait(false);
-            return new GraphicsDevice(created, antialias);
-        }
-
-        /// <summary>
-        /// 同步初始化后端（仅供 WebGL 构造函数使用）：WebGL 的 InitializeAsync 返回的是已完成的 Task，
-        /// 因此这里不会真正阻塞。WebGPU 必须走 <see cref="CreateAsync"/>。
-        /// </summary>
-        private static IGraphicsBackend CreateInitializedBackend(IGraphicsBackend backend)
-        {
-            backend.InitializeAsync().GetAwaiter().GetResult();
-            return backend;
-        }
-
-        /// <summary>后端已初始化完毕后的构造入口（WebGL / WebGPU 共用）。</summary>
-        private GraphicsDevice(IGraphicsBackend backend, bool antialias)
-        {
-            // 画布必须在进入本构造前已创建（CreateAsync / 同步构造路径都会先 EnsureCanvas），
-            // 照 MonoGame：先有 GameWindow，再有 GraphicsDevice——后端 Initialize 只认已存在的画布。
-            if (HTML_Canvas.Current == null)
-                throw new InvalidOperationException(
-                    "画布尚未创建：GraphicsDevice 构造前必须先创建画布（照 MonoGame 先窗口后设备的顺序）。");
-
-            Antialias = antialias;
-
-            // 呈现参数不再由设备另存一份，统一用 Game.EngineRuntimeSetting.PresentationParameters；
-            // 画布尺寸随后由 ApplyCanvasSize 同步进去。
-
-            Backend = backend;
-            MaxTextureSize = Backend.MaxTextureSize;
-            Renderer = Backend.Renderer;
-
-            ApplyCanvasSize(true);
-
-            // 照 MonoGame：绘制前把状态强制下发一次，保证 2D 绘制不受外部遗留状态影响。
-            _rasterizerState = RasterizerState.CullNone;
-            ApplyRasterizerState();
-            _depthStencilState = DepthStencilState.None;
-            ApplyDepthStencilState();
-            SetBlendState(BlendState.DefaultBlend);
-
-            PrintTool.Log($"[KFramework.MonoGame] {Backend.Name} 就绪 | {Renderer} | 画布 {Viewport.Width}x{Viewport.Height} | 最大纹理 {MaxTextureSize}");
         }
 
         /// <summary>
@@ -286,9 +232,6 @@ namespace KFramework.MonoGame
             _metrics = next;
         }
 
-        /// <summary>当前渲染后端名（"WebGL2" / "WebGPU" / "Canvas2D"）。</summary>
-        public string BackendName => Backend.Name;
-
         /// <summary>
         /// 用画布尺寸事件带来的数据同步后备缓冲与视口，返回是否发生了变化。
         /// <para>
@@ -311,9 +254,9 @@ namespace KFramework.MonoGame
 
             if (_currentRenderTargetCount > 0) return false;
             Viewport = new Viewport(
-                0, 
-                0, 
-                HTML_Canvas.Current.DrawSize.X, 
+                0,
+                0,
+                HTML_Canvas.Current.DrawSize.X,
                 HTML_Canvas.Current.DrawSize.Y);
             return true;
         }
@@ -328,11 +271,6 @@ namespace KFramework.MonoGame
             Backend.ReadPixel(x, y, Viewport.Height, rgba);
             return new Color(rgba[0], rgba[1], rgba[2], rgba[3]);
         }
-
-
-
-
-
 
         public void Dispose()
         {

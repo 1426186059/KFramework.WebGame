@@ -97,7 +97,7 @@ namespace KFramework.MonoGame
 
         /// <summary>
         /// 异步创建设备并搭建窗口（照 MonoGame 的 DoInitialize：Run 进入 Initialize 之前建好设备）。
-        /// WebGPU 走 <see cref="GraphicsDevice.CreateAsync(GraphicsBackendKind, bool, bool)"/>（不支持时回落 WebGL 2.0），
+        /// WebGPU 走 <see cref="GraphicsDevice.CreateAsync(GraphicsBackendKind, bool)"/>（不支持时回落 WebGL 2.0），
         /// WebGL 2.0 / Canvas2D 走同步构造（它们的初始化本来就是同步的）。
         /// <para>
         /// 画布抗锯齿开关来自后端专属的启动期设置（<see cref="EngineInitSetting.WebGLSetting.Antialias"/> /
@@ -107,17 +107,11 @@ namespace KFramework.MonoGame
         /// </summary>
         private async Task CreateDeviceAsync()
         {
-            bool antialias = EngineInitSetting.Backend switch
-            {
-                GraphicsBackendKind.WebGPU => EngineInitSetting.WebGPU.Multisampling > 1,
-                GraphicsBackendKind.Canvas2D => EngineInitSetting.Canvas2D.Antialias,
-                _ => EngineInitSetting.WebGL.Antialias,
-            };
             GraphicsDevice = EngineInitSetting.Backend switch
             {
-                GraphicsBackendKind.WebGPU => await GraphicsDevice.CreateAsync(antialias, preferWebGpu: true),
-                GraphicsBackendKind.Canvas2D => new GraphicsDevice(antialias, GraphicsBackendKind.Canvas2D),
-                _ => new GraphicsDevice(antialias),
+                GraphicsBackendKind.WebGPU => await GraphicsDevice.CreateAsync(preferWebGpu: true),
+                GraphicsBackendKind.Canvas2D => new GraphicsDevice(GraphicsBackendKind.Canvas2D),
+                _ => new GraphicsDevice(),
             };
             Window = new GameWindow(GraphicsDevice);
 

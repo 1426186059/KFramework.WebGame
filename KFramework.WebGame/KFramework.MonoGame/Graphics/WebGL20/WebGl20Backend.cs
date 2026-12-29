@@ -7,6 +7,7 @@ namespace KFramework.MonoGame
         public string Name => "WebGL2";
         public bool NeedsOffscreenYFlip => true;
         private readonly ShaderEffect _defaultEffect;
+        private readonly ShaderEffect _default3DEffect;
         private readonly ShaderEffect _defaultGpuInstanceEffect;
         private readonly ShaderEffect _defaultUrpEffect;
         public void EndFrame() { }
@@ -32,16 +33,13 @@ namespace KFramework.MonoGame
             Renderer = JSBind_WEBGL20.GetParameterString(JSBind_WEBGL20.RENDERER);
 
             // 默认 2D / 3D 程序从 WebGL_SharedVAOSet 取共享 VAO（每种类型全局只建一份）。
-            _default2D = new WebGL_ShaderProgram_2D_Default(this);
-            _mesh3D = new WebGL_ShaderProgram_3D(this);
-            _defaultEffect = new ShaderEffect(_default2D);
+            _defaultEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Default(this));
+            _default3DEffect = new ShaderEffect(new WebGL_ShaderProgram_3D(this));
             _defaultGpuInstanceEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_GpuInstance(this, null, GraphicsDevice.MaxBatchSize));
             _defaultUrpEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Urp(this, null));
 
             // 与 MonoGame 一致：正面 = 逆时针（CCW），供 3D 渲染使用。
             // 注意：本后端的正交投影会翻转 Y，2D 精灵四边形在窗口空间是顺时针绕序，
-            // 若按 CCW 正面 + 背面剔除会把所有精灵判为背面而整批剔除（表现为“啥都不渲染”），
-            // 因此 2D 精灵管线默认用 CullNone 关闭剔除（见 SpriteBatch）。
             JSBind_WEBGL20.FrontFace(JSBind_WEBGL20.CCW);
         }
 
@@ -50,8 +48,6 @@ namespace KFramework.MonoGame
             // 初始化已在构造函数中同步完成（WebGL 上下文创建是同步的）。
             return Task.CompletedTask;
         }
-
-
 
         public int GetError()
         {
@@ -290,8 +286,8 @@ namespace KFramework.MonoGame
                 JSBind_WEBGL20.DeleteFramebuffer(_jsHandle_framebuffer);
             _glFramebuffers.Clear();
 
-            _default2D.Dispose();
-            _mesh3D.Dispose();
+            _defaultEffect.Dispose();
+            _default3DEffect.Dispose();   // 释放 _mesh3D
             _defaultGpuInstanceEffect.Dispose();
             _defaultUrpEffect.Dispose();
 

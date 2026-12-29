@@ -16,84 +16,14 @@ namespace KFramework.MonoGame
                 color = color.PremultiplyTint();
             }
 
+            Backend.Clear(color);
+
             // 只累加清屏次数：整个统计快照在帧末（EndFrame）重置，照 MonoGame 在 Present 里重置。
             // 绝不能在这里 new GraphicsMetrics() —— 一帧内可能清多次屏（离屏 RT 逐块清 + 切回画布再清），
             // 那会把本帧已累积的 sprite / draw / primitive 计数全部抹掉，度量退化成"最后一次 Clear 之后"。
             _metrics._clearCount++;
-
-            Backend.Clear(color);
         }
 
-        internal void SetBlendState(BlendState state)
-        {
-            _blendState = state;
-            // 去重由后端做：设备层只记录逻辑状态，避免和后端的已应用状态各存一份。
-            Backend.SetBlendState(state);
-        }
-
-        /// <summary>
-        /// 把当前 <see cref="RasterizerState"/> 下发给后端（照 MonoGame 的 RasterizerState.Apply）。
-        /// <see cref="CullMode.Off"/> 关闭剔除；Front / Back 剔除对应朝向的面。
-        /// 每次 <see cref="SpriteBatch.Begin"/> / <see cref="GpuInstanceBatch.Begin"/> / <see cref="UrpBatch.Begin"/>
-        /// 都会重新设置，因此绘制前状态始终被强制回 2D 设定，不受外部遗留状态影响。
-        /// </summary>
-        private void ApplyRasterizerState()
-        {
-            Backend.ApplyRasterizerState(_rasterizerState);
-        }
-
-        /// <summary>
-        /// 把当前 <see cref="DepthStencilState"/> 下发给后端（照 MonoGame 的 DepthStencilState.Apply）。
-        /// 切换深度测试开关并下发写入掩码与比较函数；SpriteBatch 默认用
-        /// <see cref="DepthStencilState.None"/>（关闭深度测试）。
-        /// </summary>
-        private void ApplyDepthStencilState()
-        {
-            Backend.ApplyDepthStencilState(_depthStencilState);
-        }
-
-        /// <summary>
-        /// 记录当前期望的采样参数（不再直接下发：实际 texParameteri 在 <see cref="ApplyMaterial_MainTexture"/> 里
-        /// 按「每张纹理记住自己已应用的采样器」惰性下发，避免每次换纹理重发 4 次 texParameteri）。
-        /// </summary>
-        internal void SetSamplerState(SamplerState state)
-        {
-            _samplerState = state;
-        }
-
-        /// <summary>
-        /// 应用材质的主贴图（等价 Unity <c>material.mainTexture</c>）：实际 GPU 绑定下沉到当前 program 的
-        /// <see cref="IShaderProgram.ApplyMainTexture"/>，本方法只维护设备侧的 TextureCollection 镜像与统计。
-        /// </summary>
-        internal void ApplyMaterial_MainTexture(Texture2D texture)
-        {
-            // 2D 精灵路径已由 Backend.Draw2D_Default 统一绑定主纹理；这里只服务 GpuInstance / URP / 3D 路径。
-            Backend.BindTexture(texture);
-            SamplerState effectiveSampler = texture.ImportSetting.ResolveSampler(_samplerState);
-            if (!ReferenceEquals(texture._appliedSampler, effectiveSampler))
-            {
-                Backend.SetSamplerState(effectiveSampler);
-                texture._appliedSampler = effectiveSampler;
-            }
-
-            Textures[0] = texture;
-            _metrics._textureCount++;   // 照 MonoGame 的 TextureCollection：真正下发纹理绑定时计数
-            SamplerStates[0] = texture.ImportSetting.Sampler ?? _samplerState;
-        }
-
-        /// <summary>
-        /// 精灵类绘制共用的默认投影矩阵（<see cref="SpriteBatch"/> / <see cref="GpuInstanceBatch"/> / <see cref="UrpBatch"/> 三家一致）；
-        /// 各 Begin 也可传入自定义投影（如透视矩阵）覆盖本默认，使 2D 批绘制也能走透视渲染。
-        /// <para>
-        /// 离屏时是否改用 Y 向上投影，取决于后端的坐标系原点（详见 <see cref="IGraphicsBackend.NeedsOffscreenYFlip"/>）：
-        /// <list type="bullet">
-        ///   <item><description>WebGL —— FBO 原点在左下，"屏幕翻转"与"FBO 翻转"抵消后才对，故需要；</description></item>
-        ///   <item><description>WebGPU —— 附件原点与屏幕一致（都在左上），再翻一次就会上下颠倒，故不需要。</description></item>
-        /// </list>
-        /// WebGL 这条等价于 MonoGame GL 后端在顶点着色器里对离屏渲染做的 <c>posFixup.y *= -1</c>。
-        /// 注意：曾把 WebGL 的事实当成通用真理硬编码，导致 WebGPU 的离屏画面上下颠倒（症状：渲染目标里的文字是倒的）。
-        /// </para>
-        /// </summary>
         internal Matrix4x4 CreateSpriteProjection()
         {
             var viewport = Viewport;
@@ -132,9 +62,7 @@ namespace KFramework.MonoGame
 
             Backend.Draw2D_GpuInstance(material, texture, program, mvpMatrix, instances, count);
 
-            Textures[0] = texture;
             _metrics._textureCount++;
-            SamplerStates[0] = texture.ImportSetting.Sampler ?? material.BatchParam.Sampler;
 
             _metrics._drawCount++;
             _metrics._primitiveCount += count * 2;
@@ -159,9 +87,7 @@ namespace KFramework.MonoGame
 
             Backend.Draw2D_URP(material, texture, program, mvpMatrix, draws, count, materialColor, uploadMaterial);
 
-            Textures[0] = texture;
             _metrics._textureCount++;
-            SamplerStates[0] = texture.ImportSetting.Sampler ?? material.BatchParam.Sampler;
 
             _metrics._drawCount += count;
             _metrics._primitiveCount += count * 2;
@@ -169,23 +95,15 @@ namespace KFramework.MonoGame
         }
 
         public void Draw3D_Default(
-            VertexPositionColorTexture[] vertices, 
-            ushort[] indices, 
-            in Matrix4x4 mvpMatrix, 
-            Texture2D texture)
+            VertexPositionColorTexture[] vertices,
+            ushort[] indices,
+            in Matrix4x4 mvpMatrix,
+            Texture2D texture,
+            Material? material = null)
         {
             if (vertices == null || indices == null) return;
-
-            // 启用深度测试（写入 + LessEqual）
-            if (_depthStencilState != DepthStencilState.Default)
-            {
-                _depthStencilState = DepthStencilState.Default;
-                ApplyDepthStencilState();
-            }
-
-            ApplyMaterial_MainTexture(texture);
-            Backend.Draw3D_Default(vertices, indices, mvpMatrix, texture);
-
+            material ??= _default3DMaterial;
+            Backend.Draw3D_Default(material, texture, mvpMatrix, vertices, indices);
             _metrics._drawCount++;
             _metrics._primitiveCount += indices.Length / 3;
         }

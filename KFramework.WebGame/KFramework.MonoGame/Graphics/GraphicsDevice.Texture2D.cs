@@ -2,14 +2,9 @@ using System.Numerics;
 
 namespace KFramework.MonoGame
 {
-    /// <summary>GraphicsDevice 的纹理槽与 Texture2D 创建部分。</summary>
+    /// <summary>GraphicsDevice 的 Texture2D 创建部分。</summary>
     public sealed partial class GraphicsDevice
     {
-        /// <summary>设备纹理槽（照 MonoGame 的 GraphicsDevice.Textures，本 2D 后端只用单元 0）。</summary>
-        public TextureCollection Textures { get; } = new TextureCollection(1);
-
-        /// <summary>设备采样器状态槽（照 MonoGame 的 GraphicsDevice.SamplerStates，本 2D 后端只用单元 0）。</summary>
-        public SamplerStateCollection SamplerStates { get; } = new SamplerStateCollection(1);
         /// <summary>创建一张空的 RGBA8 纹理（便捷重载）。</summary>
         public Texture2D CreateTexture(int width, int height)
         {

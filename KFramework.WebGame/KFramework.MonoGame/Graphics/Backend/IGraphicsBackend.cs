@@ -94,12 +94,14 @@ namespace KFramework.MonoGame
             int start,
             int end,
             ShaderPropertyBlock? block = null);
-        void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, in Matrix4x4 mvp, Texture2D texture);
+        void Draw3D_Default(
+            Material material,
+            Texture2D mainTexture,
+            in Matrix4x4 mvp,
+            VertexPositionColorTexture[] vertices,
+            ushort[] indices);
 
         // ============ 精灵着色器程序 ============
-
-        /// <summary>创建本后端的精灵程序（须在 <see cref="Initialize"/> 之后调用）。</summary>
-        IShaderProgram CreateShaderProgram();
 
         /// <summary>GPU 实例化程序容量（不支持的程序返回 0）。</summary>
         int GetProgramCapacity(IShaderProgram program);

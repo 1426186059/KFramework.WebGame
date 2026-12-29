@@ -3,8 +3,8 @@ namespace KFramework.MonoGame
     /// <summary>
     /// 渲染后端种类（实现见 <see cref="IGraphicsBackend"/> 的三个实现）。
     /// <para>
-    /// 选择后端有两个入口：<see cref="GraphicsDevice(bool, GraphicsBackendKind)"/>（同步，WebGL2 / Canvas2D）
-    /// 与 <see cref="GraphicsDevice.CreateAsync(GraphicsBackendKind, bool, bool)"/>（异步，WebGPU 必须走这条）。
+    /// 选择后端有两个入口：<see cref="GraphicsDevice(GraphicsBackendKind)"/>（同步，WebGL2 / Canvas2D）
+    /// 与 <see cref="GraphicsDevice.CreateAsync(GraphicsBackendKind, bool)"/>（异步，WebGPU 必须走这条）。
     /// </para>
     /// </summary>
     public enum GraphicsBackendKind

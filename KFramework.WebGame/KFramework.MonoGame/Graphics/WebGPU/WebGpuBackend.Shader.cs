@@ -101,11 +101,6 @@ namespace KFramework.MonoGame
 
         internal int UniformSlot => _uniformSlot;
 
-        public IShaderProgram CreateShaderProgram()
-        {
-            return _default2D;
-        }
-
         /// <summary>把程序登记进后端归属表，随设备统一释放（自定义 WGSL 程序构造时调用）。</summary>
         internal void OwnProgram(WebGPUShaderProgramBase program)
         {
@@ -161,9 +156,14 @@ namespace KFramework.MonoGame
         /// 硬件深度缓冲下的 3D 网格绘制：实现在独立的 <see cref="WebGPU_ShaderProgram_3D"/> 中（自带 WGSL 与 shader module），
         /// 这里只做接口转发，与 WebGL 侧的 <c>_mesh3D.Draw3D_Default</c> 分工一致。
         /// </summary>
-        public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, in Matrix4x4 mvp, Texture2D texture)
+        public void Draw3D_Default(
+            Material material,
+            Texture2D mainTexture,
+            in Matrix4x4 mvp,
+            VertexPositionColorTexture[] vertices,
+            ushort[] indices)
         {
-            _mesh3D.Draw3D_Default(vertices, indices, mvp, texture);
+            _mesh3D.Draw3D_Default(vertices, indices, mvp, mainTexture);
         }
 
         // ================================================================

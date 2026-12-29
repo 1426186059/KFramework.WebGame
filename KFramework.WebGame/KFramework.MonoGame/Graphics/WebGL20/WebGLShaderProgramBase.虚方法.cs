@@ -44,8 +44,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>3D 网格程序重写；其它程序不支持。</summary>
-        public virtual void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices,
-                                              Matrix4x4 mvp, Texture2D texture)
+        public virtual void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices)
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 3D 网格绘制。");
         }

@@ -82,11 +82,6 @@ namespace KFramework.MonoGame
             return JSBind_Canvas2D.GetError();
         }
 
-        public IShaderProgram CreateShaderProgram()
-        {
-            return _default2D;
-        }
-
         private static Canvas2DShaderProgramBase AsCanvas2D(IShaderProgram program)
         {
             return program as Canvas2DShaderProgramBase
@@ -268,7 +263,12 @@ namespace KFramework.MonoGame
         /// Canvas2D 后端不支持硬件 3D 网格（无深度缓冲、无 GPU 三角光栅化），故为空实现。
         /// 需要真 3D 时请使用 WebGL / WebGPU 后端（编辑器固定走 WebGL20）。
         /// </summary>
-        public void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, in Matrix4x4 mvp, Texture2D texture)
+        public void Draw3D_Default(
+            Material material,
+            Texture2D mainTexture,
+            in Matrix4x4 mvp,
+            VertexPositionColorTexture[] vertices,
+            ushort[] indices)
         {
         }
 

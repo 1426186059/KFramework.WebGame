@@ -56,9 +56,9 @@ namespace KFramework.MonoGameExtend
         /// 把模型按当前位置 / 3D 旋转 / 3D 缩放变换到世界空间，逐顶点算 Lambert 明暗，
         /// 再以 <paramref name="mvp"/>（= projection × view，模型矩阵已烘焙进顶点）投到裁剪空间、
         /// 由硬件深度缓冲做遮挡，交给 GPU 绘制。
-        /// <para>调用方负责把 <see cref="GraphicsDevice.Viewport"/> 设到目标子区域、并复位 <see cref="DepthStencilState"/>。</para>
+        /// <para>调用方负责把 <see cref="GraphicsDevice.Viewport"/> 设到目标子区域；深度状态由传入的 <see cref="Material.DepthStencil"/> 控制。</para>
         /// </summary>
-        public void RenderMesh(GraphicsDevice device, Matrix4x4 view, Matrix4x4 projection, Texture2D tex)
+        public void RenderMesh(GraphicsDevice device, Matrix4x4 view, Matrix4x4 projection, Texture2D tex, Material? material = null)
         {
             if (Mesh == null || Mesh.Vertices == null || Mesh.Indices == null) return;
 
@@ -102,13 +102,13 @@ namespace KFramework.MonoGameExtend
             }
 
             ushort[] idx = ConvertIndices(Mesh.Indices);
-            device.Draw3D_Default(verts, idx, mvp, tex);
+            device.Draw3D_Default(verts, idx, mvp, tex, material);
         }
 
         /// <summary>
         /// 画参考地面网格 + XYZ 坐标轴（3D 线框，走同一套硬件深度，会被立方体正确遮挡）。
         /// </summary>
-        public static void DrawGrid(GraphicsDevice device, Matrix4x4 view, Matrix4x4 projection, Texture2D tex)
+        public static void DrawGrid(GraphicsDevice device, Matrix4x4 view, Matrix4x4 projection, Texture2D tex, Material? material = null)
         {
             // 行向量约定：先 View 后 Projection，故 mvp = view × projection。
             Matrix4x4 mvp = view * projection;
@@ -127,7 +127,7 @@ namespace KFramework.MonoGameExtend
             EmitLine(verts, idx, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 6f), new Vector3(0f, 1f, 0f), 0.1f, new Color(90, 130, 230));
 
             if (verts.Count > 0)
-                device.Draw3D_Default(verts.ToArray(), idx.ToArray(), mvp, tex);
+                device.Draw3D_Default(verts.ToArray(), idx.ToArray(), mvp, tex, material);
         }
 
         private static void EmitLine(List<VertexPositionColorTexture> verts, List<ushort> idx, Vector3 a, Vector3 b, Vector3 perp, float halfW, Color c)

@@ -76,7 +76,7 @@ void main()
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "实例化着色器")
         {
-            _vao = WebGL_SharedVAOSet.Get2DGpuInstance(capacity > 0 ? capacity : 256);
+            _vao = WebGL_SharedVAOSet.Get2DGpuInstance(capacity > 0 ? capacity : 1024);
             Capacity = _vao.Capacity;
         }
 

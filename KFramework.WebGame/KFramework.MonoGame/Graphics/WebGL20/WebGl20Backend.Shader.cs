@@ -7,10 +7,7 @@ namespace KFramework.MonoGame
     /// </summary>
     internal sealed partial class WebGl20Backend
     {
-        private WebGL_ShaderProgram_2D_Default _default2D = null!;
         private WebGLShaderProgramBase? CurrentShaderProgram;
-        private WebGL_ShaderProgram_3D _mesh3D = null!;
- 
 
         private static WebGLShaderProgramBase AsWebGLShaderProgram(IShaderProgram program)
         {
@@ -41,11 +38,6 @@ namespace KFramework.MonoGame
         public bool SupportsGpuInstancing
         {
             get { return true; }
-        }
-
-        public IShaderProgram CreateShaderProgram()
-        {
-            return _default2D;
         }
 
         public IShaderProgram CreateUrpProgram(string? fragmentSource)
@@ -87,13 +79,25 @@ namespace KFramework.MonoGame
         }
 
         public void Draw3D_Default(
-            VertexPositionColorTexture[] vertices, 
-            ushort[] indices,
-            in Matrix4x4 mvpMatrix, 
-            Texture2D texture)
+            Material material,
+            Texture2D mainTexture,
+            in Matrix4x4 mvpMatrix,
+            VertexPositionColorTexture[] vertices,
+            ushort[] indices)
         {
-            BindShaderProgram(_mesh3D);
-            CurrentShaderProgram.Draw3D_Default(vertices, indices, mvpMatrix, texture);
+            ArgumentNullException.ThrowIfNull(material);
+
+            ShaderEffect effect = material.Effect ?? _default3DEffect;
+            IShaderProgram program = effect.Program;
+
+            SetBlendState(material.Blend);
+            ApplyDepthStencilState(material.DepthStencil);
+            ApplyRasterizerState(material.Rasterizer);
+            SetSamplerState(material.BatchParam.Sampler);
+
+            BindShaderProgram(program);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, mvpMatrix, material, effect, null);
+            CurrentShaderProgram!.Draw3D_Default(vertices, indices);
         }
 
         public void Draw2D_GpuInstance(

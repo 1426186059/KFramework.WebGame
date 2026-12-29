@@ -266,25 +266,24 @@ namespace KFramework.Editor
 
         /// <summary>
         /// 3D 视图渲染：把 viewport 裁剪到 viewRect（WebGL 视口原点在左下，故 y 需换算成 y 朝上），
-        /// 开启硬件深度缓冲，先画地面网格 / 坐标轴再画立方体（立方体由 GPU 深度做遮挡），
-        /// 最后复位视口与深度状态。
+        /// 用启用了深度测试的材质开启硬件深度缓冲，先画地面网格 / 坐标轴再画立方体（立方体由 GPU 深度做遮挡），
+        /// 最后复位视口。
         /// </summary>
         private void Render3DView(GraphicsDevice device, Rectangle r, Matrix4x4 view, Matrix4x4 proj, Texture2D tex, bool useGameCam)
         {
             int glY = device.Viewport.Height - r.Y - r.Height;   // GL 视口 y 朝上
             var savedVp = device.Viewport;
             device.Viewport = new Viewport(r.X, glY, r.Width, r.Height);
-            device.DepthStencilState = DepthStencilState.Default;
-            if (!useGameCam) KFramework.MonoGameExtend.MeshRenderer.DrawGrid(device, view, proj, tex);
+            Material material3D = new() { DepthStencil = DepthStencilState.Default };
+            if (!useGameCam) KFramework.MonoGameExtend.MeshRenderer.DrawGrid(device, view, proj, tex, material3D);
             foreach (EditorObject o in _model.Objects)
                 if (o.Type == EditorObjectType.Cube && o.Visible)
                 {
                     _cubeRenderer.LocalPosition = o.Position;
                     _cubeRenderer.MeshRotation = o.Rotation;
                     _cubeRenderer.MeshScale = o.Scale;
-                    _cubeRenderer.RenderMesh(device, view, proj, tex);
+                    _cubeRenderer.RenderMesh(device, view, proj, tex, material3D);
                 }
-            device.DepthStencilState = DepthStencilState.None;
             device.Viewport = savedVp;
         }
 

@@ -112,10 +112,6 @@ namespace KFramework.MonoGame
                 Backend.ApplyDefaultRenderTarget();
                 _metrics._targetCount++;                    // 照 MonoGame：绑回默认目标记一次
 
-                // 目标换了，纹理单元绑定失效（照 MonoGame 的 Textures.Dirty()）；
-                // 采样参数写在纹理对象上、随纹理存活，切 FBO 不会失效，无需重发。
-                Textures.Clear();
-
                 // 照 MonoGame 的 ApplyRenderTargets：切回画布是否清屏由后台缓冲的 RenderTargetUsage 决定
                 //（默认 DiscardContents → 清屏）。多个离屏目标轮流回绑画布做合成时，把 PP 里的
                 // RenderTargetUsage 设为 PreserveContents，才不会擦掉已合成的内容（清屏交给每帧显式 Clear）。
@@ -130,10 +126,6 @@ namespace KFramework.MonoGame
                 _metrics._targetCount += renderTargets.Length;   // 照 MonoGame：按绑定数量累加
 
                 IRenderTarget platformTarget = Backend.ApplyRenderTargets(_currentRenderTargetBindings, _currentRenderTargetCount);
-
-                // 目标换了，纹理单元绑定失效（照 MonoGame 的 Textures.Dirty()）；
-                // 采样参数写在纹理对象上、随纹理存活，切 FBO 不会失效，无需重发。
-                Textures.Clear();
 
                 renderTargetWidth = platformTarget.Width;
                 renderTargetHeight = platformTarget.Height;

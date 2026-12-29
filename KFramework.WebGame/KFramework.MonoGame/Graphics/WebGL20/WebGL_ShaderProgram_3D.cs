@@ -54,20 +54,18 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
-        /// 硬件深度缓冲下的 3D 网格绘制：上传顶点（position + 逐顶点 color + uv）与索引，
-        /// 按 <paramref name="mvp"/> 投影并启用深度测试。与 2D 精灵批次完全隔离（独立程序 / 缓冲 / VAO）。
+        /// 硬件深度缓冲下的 3D 网格绘制：上传顶点（position + 逐顶点 color + uv）与索引并发起索引绘制。
+        /// 投影矩阵与主贴图由上层经 <see cref="WebGLShaderProgramBase.ApplyShaderUniform"/> 统一应用；
+        /// 与 2D 精灵批次完全隔离（独立程序 / 缓冲 / VAO）。
         /// 绘制前上层必须已把 <c>DepthStencilState</c> 设为启用深度（如 <c>DepthStencilState.Default</c>）。
         /// </summary>
-        public override void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices, Matrix4x4 mvp, Texture2D texture)
+        public override void Draw3D_Default(VertexPositionColorTexture[] vertices, ushort[] indices)
         {
             if (vertices == null || vertices.Length == 0 || indices == null || indices.Length == 0) return;
             if (vertices.Length > _vao.MaxVertexCount)
                 throw new InvalidOperationException($"[webgl20] 3D 顶点超出容量（上限 {_vao.MaxVertexCount} 个）。");
             if (indices.Length > _vao.MaxIndexCount)
                 throw new InvalidOperationException($"[webgl20] 3D 索引超出容量（上限 {_vao.MaxIndexCount} 个）。");
-
-            ApplyMainMVPMatrix(mvp);
-            ApplyMainTexture(texture);
 
             _vao.DrawMesh(vertices, indices);
         }
