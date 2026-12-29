@@ -69,7 +69,7 @@ void main()
 
         private readonly WebGL_VAO_2D_GpuInstance _vao;
 
-        public override int Capacity { get; protected set; }
+        public int Capacity { get; private set; }
 
         internal WebGL_ShaderProgram_2D_GpuInstance(WebGl20Backend backend, string? fragmentSource, int capacity)
             : base(backend, VertexSource,

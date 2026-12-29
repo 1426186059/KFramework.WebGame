@@ -26,8 +26,13 @@ namespace KFramework.MonoGame
         }
 
         public int GetProgramCapacity(IShaderProgram program)
-        { 
-            return AsWebGLShaderProgram(program).Capacity;
+        {
+            return program switch
+            {
+                WebGL_ShaderProgram_2D_GpuInstance gpuInstance => gpuInstance.Capacity,
+                WebGL_ShaderProgram_2D_Urp urp => urp.Capacity,
+                _ => GraphicsDevice.MaxBatchSize,
+            };
         }
 
         public bool SupportsUrpBatching
