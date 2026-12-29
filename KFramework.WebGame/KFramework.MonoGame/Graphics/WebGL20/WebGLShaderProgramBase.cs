@@ -49,14 +49,12 @@ namespace KFramework.MonoGame
         {
             // 主图也写入同一张表；采样器去重留在 BindTexture 内部。
             mUniformProperties.SetTexture(ShaderProperties.DefaultMainTextureName, texture);
-            UniformApplier.ApplyProperties(mUniformProperties, MaterialSampler);
         }
 
         /// <summary>写主 MVP 矩阵（uProjection）：写入本程序唯一属性表，按 bDirty 决定是否调用 WebGL。</summary>
         protected void ApplyMainMVPMatrix(in Matrix4x4 value)
         {
             mUniformProperties.SetMatrix(ShaderProperties.DefaultMainMVPMatrixName, value);
-            UniformApplier.ApplyProperties(mUniformProperties, MaterialSampler);
         }
 
     }
