@@ -49,27 +49,5 @@ namespace KFramework.MonoGame
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 3D 网格绘制。");
         }
 
-
-
-
-        /// <summary>绑定本程序，写投影矩阵 + Effect 默认属性 + Block 覆盖属性。</summary>
-        public virtual void ApplyShaderUniform(
-            Texture2D mainTexture,
-            in Matrix4x4 mvpMatrix,
-            Material material,
-            ShaderProperties mMaterialShaderProperties,
-            ShaderProperties? overrideblock)
-        {
-            SetBatchSampler(material);
-            mUniformProperties.MergeFrom(mMaterialShaderProperties);
-            if (overrideblock != null)
-            {
-                mUniformProperties.MergeFrom(overrideblock);
-            }
-            ApplyMainTexture(mainTexture);
-            ApplyMainMVPMatrix(mvpMatrix);
-            UniformApplier.ApplyProperties(mUniformProperties, material);
-        }
-
     }
 }
