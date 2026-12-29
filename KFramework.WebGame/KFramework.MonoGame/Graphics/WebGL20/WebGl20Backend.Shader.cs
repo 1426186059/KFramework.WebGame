@@ -78,28 +78,6 @@ namespace KFramework.MonoGame
             CurrentShaderProgram!.Draw2D_Default(vertices, start, end);
         }
 
-        public void Draw3D_Default(
-            Material material,
-            Texture2D mainTexture,
-            in Matrix4x4 mvpMatrix,
-            VertexPositionColorTexture[] vertices,
-            ushort[] indices)
-        {
-            ArgumentNullException.ThrowIfNull(material);
-
-            ShaderEffect effect = material.Effect ?? _default3DEffect;
-            IShaderProgram program = effect.Program;
-
-            SetBlendState(material.Blend);
-            ApplyDepthStencilState(material.DepthStencil);
-            ApplyRasterizerState(material.Rasterizer);
-            SetSamplerState(material.BatchParam.Sampler);
-
-            BindShaderProgram(program);
-            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, mvpMatrix, material, effect, null);
-            CurrentShaderProgram!.Draw3D_Default(vertices, indices);
-        }
-
         public void Draw2D_GpuInstance(
             Material material,
             Texture2D mainTexture,
@@ -144,6 +122,28 @@ namespace KFramework.MonoGame
             BindShaderProgram(program);
             CurrentShaderProgram!.ApplyShaderUniform(mainTexture, mvpMatrix, material, effect, null);
             CurrentShaderProgram!.Draw2D_URP(draws, count, materialColor, uploadMaterial);
+        }
+
+        public void Draw3D_Default(
+            Material material,
+            Texture2D mainTexture,
+            in Matrix4x4 mvpMatrix,
+            VertexPositionColorTexture[] vertices,
+            ushort[] indices)
+        {
+            ArgumentNullException.ThrowIfNull(material);
+
+            ShaderEffect effect = material.Effect ?? _default3DEffect;
+            IShaderProgram program = effect.Program;
+
+            SetBlendState(material.Blend);
+            ApplyDepthStencilState(material.DepthStencil);
+            ApplyRasterizerState(material.Rasterizer);
+            SetSamplerState(material.BatchParam.Sampler);
+
+            BindShaderProgram(program);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, mvpMatrix, material, effect, null);
+            CurrentShaderProgram!.Draw3D_Default(vertices, indices);
         }
 
     }
