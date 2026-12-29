@@ -14,7 +14,7 @@ namespace KFramework.MonoGame
     {
         protected virtual void CreateVAOLayout()
         {
-            // 默认程序 / 自定义程序不创建 VAO，走共享 2D VAO 回放顶点。
+            // 默认Shader程序 不创建 VAO，走共享 2D VAO 顶点属性布局。
             // 但这个方法仍然保留给子类,可以创建自己的 VAO。
         }
 
