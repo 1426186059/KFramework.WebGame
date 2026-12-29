@@ -24,7 +24,7 @@ namespace KFramework.MonoGame
             _metrics._clearCount++;
         }
 
-        internal Matrix4x4 CreateSpriteProjection()
+        internal Matrix4x4 CreateCameraProjectionMatrix()
         {
             var viewport = Viewport;
             return RenderTargetCount > 0 && Backend.NeedsOffscreenYFlip

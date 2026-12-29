@@ -144,7 +144,7 @@ namespace KFramework.MonoGame
 
             _sortMode = param.sortMode;
             _transform = param.WorldToCameraMatrix ?? Matrix4x4.Identity;
-            _projection = param.CameraToClipSpaceMatrix ?? _device.CreateSpriteProjection();
+            _projection = param.CameraToClipSpaceMatrix ?? _device.CreateCameraProjectionMatrix();
             _transformProjection = _transform * _projection;
             _entries.Clear();
             _begun = true;
