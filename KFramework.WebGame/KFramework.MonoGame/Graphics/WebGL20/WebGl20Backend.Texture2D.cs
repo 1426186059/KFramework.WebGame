@@ -54,16 +54,6 @@ namespace KFramework.MonoGame
         {
             texture._jsHandle_texture = JSBind_WEBGL20.CreateTexture();
 
-            // 【关键】gl.createTexture 只分配纹理对象、不带任何采样参数，默认 MIN_FILTER 是
-            // NEAREST_MIPMAP_LINEAR（无 mipmap 时纹理不完整、采样为黑）；所有纹理必须在创建时
-            // 就写入采样参数，不能依赖绘制阶段惰性下发（3D / 实例化 / URP 路径的 SetSamplerState
-            // 在 WebGL 后端是空实现，那些纹理永远走不到惰性分支）。
-            // 绑定后下发，并把该采样器记为「已应用」初值：绘制时若全局采样器恰好相同就跳过重复设置。
-            JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
-            SamplerState initialSampler = texture.ImportSetting.Sampler ?? SamplerState.Point;
-            ApplyTextureSampler(initialSampler);
-            texture._appliedSampler = initialSampler;
-
             // 渲染目标（照 MonoGame 的 RenderTarget2D.PlatformConstruct）：内容由 GPU 绘制产生，
             // 这里只把存储分配出来（传 null 像素），否则 FBO 挂的是一张没有存储的不完整纹理。
             if (type == Texture2D.SurfaceType.RenderTarget)
@@ -72,6 +62,16 @@ namespace KFramework.MonoGame
                 {
                     throw new ArgumentException("渲染目标不支持压缩格式。", nameof(format));
                 }
+
+                // 【关键】gl.createTexture 只分配纹理对象、不带任何采样参数，默认 MIN_FILTER 是
+                // NEAREST_MIPMAP_LINEAR（无 mipmap 时纹理不完整、采样为黑）；所有纹理必须在创建时
+                // 就写入采样参数，不能依赖绘制阶段惰性下发（3D / 实例化 / URP 路径的 SetSamplerState
+                // 在 WebGL 后端是空实现，那些纹理永远走不到惰性分支）。
+                // 绑定后下发，并把该采样器记为「已应用」初值：绘制时若全局采样器恰好相同就跳过重复设置。
+                JSBind_WEBGL20.BindTexture(JSBind_WEBGL20.TEXTURE_2D, texture._jsHandle_texture);
+                SamplerState initialSampler = texture.ImportSetting.Sampler ?? SamplerState.Point;
+                ApplyTextureSampler(initialSampler);
+                texture._appliedSampler = initialSampler;
 
                 JSBind_WEBGL20.TexImage2DStorage(
                     JSBind_WEBGL20.TEXTURE_2D,

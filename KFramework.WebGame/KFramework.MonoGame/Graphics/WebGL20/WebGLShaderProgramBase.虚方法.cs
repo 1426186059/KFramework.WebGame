@@ -15,7 +15,7 @@ namespace KFramework.MonoGame
         protected virtual void CreateVAOLayout()
         {
             // 默认程序 / 自定义程序不创建 VAO，走共享 2D VAO 回放顶点。
-            // 但这个方法仍然保留给子类（如实例化 / URP 程序）创建自己的 VAO。
+            // 但这个方法仍然保留给子类,可以创建自己的 VAO。
         }
 
         public virtual void Dispose()
@@ -70,34 +70,10 @@ namespace KFramework.MonoGame
             {
                 mUniformProperties.MergeFrom(overrideblock);
             }
-            ApplyAllUniform();
+            UniformApplier.ApplyProperties(mUniformProperties, material);
         }
 
         public virtual bool IsAnimated => false;
-
-
-        protected virtual void ApplyMainTexture(Texture2D texture)
-        {
-            // 主图也写入同一张表；采样器去重留在 BindTexture 内部。
-            mUniformProperties.SetTexture(ShaderProperties.DefaultMainTextureName, texture);
-            ApplyAllUniform();
-        }
-
-        /// <summary>写主 MVP 矩阵（uProjection）：写入本程序唯一属性表，按 bDirty 决定是否调用 WebGL。</summary>
-        protected void ApplyMainMVPMatrix(in Matrix4x4 value)
-        {
-            mUniformProperties.SetMatrix(ShaderProperties.DefaultMainMVPMatrixName, value);
-            ApplyAllUniform();
-        }
-
-        //设置批处理 通用 贴图采样器
-        protected void SetBatchSampler(Material material)
-        {
-            SamplerState sampler = material.BatchParam.Sampler;
-            if (ReferenceEquals(MaterialSampler, sampler)) return;
-            MaterialSampler = sampler;
-            mUniformProperties.MarkAllDirty();
-        }
 
         /// <summary>默认程序/自定义程序没有容量概念；实例化/URP 程序重写（可带 set）。</summary>
         public virtual int Capacity { get; protected set; }

@@ -15,21 +15,48 @@ namespace KFramework.MonoGame
         public readonly int _jsHandle_program;
         /// <summary>本程序唯一的 uniform 属性表：固定 uniform、材质、Block 合并于此，按 bDirty 决定是否下发。</summary>
         internal readonly ShaderProperties mUniformProperties;
-
         /// <summary>批次全局采样器（来自 BatchParam），Apply 时记住，供纹理绑定与回退使用。</summary>
         protected SamplerState MaterialSampler = SamplerState.Point;
+
+        /// <summary>本程序专属的 uniform 应用器（uniform location 与纹理单元按 program 缓存）。</summary>
+        internal readonly ShaderUniformApplier UniformApplier;
 
         internal WebGLShaderProgramBase(WebGl20Backend backend, string vertexSource, string fragmentSource, string label)
         {
             Backend = backend ?? throw new ArgumentNullException(nameof(backend));
             _jsHandle_program = WebGL_ShaderFunc.CreateProgram(vertexSource, fragmentSource, label);
             mUniformProperties = new ShaderProperties();
+            UniformApplier = new ShaderUniformApplier(_jsHandle_program);
         }
         
         //使用这个Shader程序
         public void BindProgram()
         {
             JSBind_WEBGL20.UseProgram(_jsHandle_program);
+            mUniformProperties.MarkAllDirty();
+        }
+
+        //设置批处理 通用 贴图采样器
+        private void SetBatchSampler(Material material)
+        {
+            SamplerState sampler = material.BatchParam.Sampler;
+            if (ReferenceEquals(MaterialSampler, sampler)) return;
+            MaterialSampler = sampler;
+            mUniformProperties.MarkAllDirty();
+        }
+
+        protected void ApplyMainTexture(Texture2D texture)
+        {
+            // 主图也写入同一张表；采样器去重留在 BindTexture 内部。
+            mUniformProperties.SetTexture(ShaderProperties.DefaultMainTextureName, texture);
+            UniformApplier.ApplyProperties(mUniformProperties, MaterialSampler);
+        }
+
+        /// <summary>写主 MVP 矩阵（uProjection）：写入本程序唯一属性表，按 bDirty 决定是否调用 WebGL。</summary>
+        protected void ApplyMainMVPMatrix(in Matrix4x4 value)
+        {
+            mUniformProperties.SetMatrix(ShaderProperties.DefaultMainMVPMatrixName, value);
+            UniformApplier.ApplyProperties(mUniformProperties, MaterialSampler);
         }
 
     }

@@ -25,7 +25,6 @@ namespace KFramework.MonoGame
             {
                 CurrentShaderProgram = glProgram;
                 CurrentShaderProgram.BindProgram();
-                CurrentShaderProgram.mUniformProperties.MarkAllDirty();
             }
         }
 
