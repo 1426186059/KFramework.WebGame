@@ -65,7 +65,7 @@ namespace KFramework.MonoGame
         public void Draw2D_Default(
             Material material,
             Texture2D mainTexture,
-            in Matrix4x4 transform,
+            in Matrix4x4 mvpMatrix,
             VertexPositionColorTexture[] vertices,
             int start,
             int end,
@@ -82,25 +82,25 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             BindShaderProgram(program);
-            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, effect, block);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, mvpMatrix, material, effect, block);
             CurrentShaderProgram!.Draw2D_Default(vertices, start, end);
         }
 
         public void Draw3D_Default(
             VertexPositionColorTexture[] vertices, 
             ushort[] indices,
-            in Matrix4x4 mvp, 
+            in Matrix4x4 mvpMatrix, 
             Texture2D texture)
         {
             BindShaderProgram(_mesh3D);
-            CurrentShaderProgram.Draw3D_Default(vertices, indices, mvp, texture);
+            CurrentShaderProgram.Draw3D_Default(vertices, indices, mvpMatrix, texture);
         }
 
         public void Draw2D_GpuInstance(
             Material material,
             Texture2D mainTexture,
             IShaderProgram program,
-            in Matrix4x4 transform,
+            in Matrix4x4 mvpMatrix,
             Span<GpuInstance> instances,
             int count)
         {
@@ -114,7 +114,7 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             BindShaderProgram(program);
-            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, effect, null);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, mvpMatrix, material, effect, null);
             CurrentShaderProgram!.Draw2D_GpuInstance(instances, count);
         }
 
@@ -122,7 +122,7 @@ namespace KFramework.MonoGame
             Material material,
             Texture2D mainTexture,
             IShaderProgram program,
-            in Matrix4x4 transform,
+            in Matrix4x4 mvpMatrix,
             Span<UrpDrawData> draws,
             int count,
             in Vector4 materialColor,
@@ -138,7 +138,7 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             BindShaderProgram(program);
-            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, transform, material, effect, null);
+            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, mvpMatrix, material, effect, null);
             CurrentShaderProgram!.Draw2D_URP(draws, count, materialColor, uploadMaterial);
         }
 
