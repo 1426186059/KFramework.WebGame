@@ -92,7 +92,7 @@ namespace KFramework.MonoGame
         // ============ GPU 实例化 ============
 
         bool SupportsGpuInstancing { get; }
-        IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity);
+        IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource);
         void Draw2D_GpuInstance(
             Material material,
             Texture2D mainTexture,

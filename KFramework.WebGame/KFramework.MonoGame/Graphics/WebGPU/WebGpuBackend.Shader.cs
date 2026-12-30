@@ -15,7 +15,7 @@ namespace KFramework.MonoGame
         /// </summary>
         public bool SupportsGpuInstancing => false;
 
-        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource, int capacity)
+        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource)
         {
             return null;
         }

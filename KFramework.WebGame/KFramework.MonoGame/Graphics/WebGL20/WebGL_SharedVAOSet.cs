@@ -24,11 +24,9 @@ namespace KFramework.MonoGame
             return _sharedUrp ??= new WebGL_VAO_2D_URP();
         }
 
-        public static WebGL_VAO_2D_GpuInstance Get2DGpuInstance(int capacity)
+        public static WebGL_VAO_2D_GpuInstance Get2DGpuInstance()
         {
-            WebGL_VAO_2D_GpuInstance vao = _sharedGpuInstance ??= new WebGL_VAO_2D_GpuInstance(capacity);
-            vao.EnsureCapacity(capacity);
-            return vao;
+            return _sharedGpuInstance ??= new WebGL_VAO_2D_GpuInstance();
         }
 
         public static void Bind(WebGL_VAO_Base vao)

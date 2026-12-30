@@ -44,7 +44,6 @@ namespace KFramework.MonoGame
         }
 
         public bool IsSupported => _device.Backend.SupportsGpuInstancing;
-        public int Capacity => _impl is null ? 0 : _device.Backend.GetProgramCapacity(_impl);
         public int InstanceCount => _entries.Count;
         
         public void Begin(Material material)
@@ -80,7 +79,7 @@ namespace KFramework.MonoGame
             string key = fragmentSource ?? string.Empty;
             if (!_programs.TryGetValue(key, out IShaderProgram? program))
             {
-                program = _device.Backend.CreateGpuInstanceProgram(fragmentSource, GraphicsDevice.MaxBatchSize);
+                program = _device.Backend.CreateGpuInstanceProgram(fragmentSource);
                 _programs.Add(key, program);
             }
             return program;
@@ -118,7 +117,7 @@ namespace KFramework.MonoGame
 
         }
 
-        /// <summary>提交并按"纹理段 + 容量"分批发起实例化绘制，返回本次的 DrawCall 数。</summary>
+        /// <summary>提交并按连续同一张纹理切段，每段一次实例化绘制，返回本次的 DrawCall 数。</summary>
         public int End()
         {
             if (!_begun) throw new InvalidOperationException("End 必须在 Begin 之后调用。");
@@ -129,7 +128,7 @@ namespace KFramework.MonoGame
 
         /// <summary>
         /// 把已排队的实例提交掉：排序（非 Deferred 时）→ 按"连续同一张纹理"切段 →
-        /// 每段拷成连续数组、按容量分块 → 每块一次实例化 draw。只由 <see cref="End"/> 调用。
+        /// 每段拷成连续数组、一次实例化 draw（底层 VAO 按需扩容，无需按容量分块）。只由 <see cref="End"/> 调用。
         /// </summary>
         private int FlushQueued()
         {
@@ -174,20 +173,15 @@ namespace KFramework.MonoGame
                     _scratch[i] = _entries[start + i].Data;
                 }
 
-                int capacity = _device.Backend.GetProgramCapacity(_impl);
-                for (int offset = 0; offset < runLength; offset += capacity)
-                {
-                    int count = Math.Min(capacity, runLength - offset);
-                    _device.Draw2D_GpuInstance(
-                        _material,
-                        texture,
-                        _impl,
-                        transform,
-                        _scratch.AsSpan(offset, count),
-                        count);
+                _device.Draw2D_GpuInstance(
+                    _material,
+                    texture,
+                    _impl,
+                    transform,
+                    _scratch.AsSpan(0, runLength),
+                    runLength);
 
-                    draws++;
-                }
+                draws++;
 
                 start = end;
             }

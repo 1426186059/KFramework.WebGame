@@ -69,15 +69,12 @@ void main()
 
         private readonly WebGL_VAO_2D_GpuInstance _vao;
 
-        public int Capacity { get; private set; }
-
-        internal WebGL_ShaderProgram_2D_GpuInstance(WebGl20Backend backend, string? fragmentSource, int capacity)
+        internal WebGL_ShaderProgram_2D_GpuInstance(WebGl20Backend backend, string? fragmentSource)
             : base(backend, VertexSource,
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "实例化着色器")
         {
-            _vao = WebGL_SharedVAOSet.Get2DGpuInstance(capacity > 0 ? capacity : 1024);
-            Capacity = _vao.Capacity;
+            _vao = WebGL_SharedVAOSet.Get2DGpuInstance();
         }
 
         public override void Draw2D_GpuInstance(Span<GpuInstance> instances, int count)

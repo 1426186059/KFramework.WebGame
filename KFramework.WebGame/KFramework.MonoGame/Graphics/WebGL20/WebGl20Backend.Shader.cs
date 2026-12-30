@@ -27,12 +27,7 @@ namespace KFramework.MonoGame
 
         public int GetProgramCapacity(IShaderProgram program)
         {
-            return program switch
-            {
-                WebGL_ShaderProgram_2D_GpuInstance gpuInstance => gpuInstance.Capacity,
-                WebGL_ShaderProgram_2D_Urp urp => urp.Capacity,
-                _ => GraphicsDevice.MaxBatchSize,
-            };
+            return program is WebGL_ShaderProgram_2D_Urp urp ? urp.Capacity : GraphicsDevice.MaxBatchSize;
         }
 
         public bool SupportsUrpBatching
@@ -50,9 +45,9 @@ namespace KFramework.MonoGame
             return new WebGL_ShaderProgram_2D_Urp(this, fragmentSource);
         }
 
-        public IShaderProgram CreateGpuInstanceProgram(string? fragmentSource, int capacity)
+        public IShaderProgram CreateGpuInstanceProgram(string? fragmentSource)
         {
-            return new WebGL_ShaderProgram_2D_GpuInstance(this, fragmentSource, capacity);
+            return new WebGL_ShaderProgram_2D_GpuInstance(this, fragmentSource);
         }
 
         /// <summary>
