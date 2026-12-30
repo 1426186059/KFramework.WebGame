@@ -38,8 +38,13 @@ namespace KFramework.MonoGame
             _defaultGpuInstanceEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_GpuInstance(this, null, GraphicsDevice.MaxBatchSize));
             _defaultUrpEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Urp(this, null));
 
-            // 与 MonoGame 一致：正面 = 逆时针（CCW），供 3D 渲染使用。
-            // 注意：本后端的正交投影会翻转 Y，2D 精灵四边形在窗口空间是顺时针绕序，
+            // FrontFace(CCW)：CCW = Counter-Clockwise = 逆时针为正面（沿用 MonoGame 约定）。
+            // 2D 精灵顶点按 TL/TR/BL/BR 写入，索引拼成 (TL,TR,BL)；
+            // 屏幕正交投影把像素 Y 向下翻成 NDC Y 向上，相当于一次镜像，绕序随之反转 ——
+            // 该三角形在 NDC 中变成顺时针（CW），会被 CCW 正面规则判为背面。
+            // 所以 2D 必须设 RasterizerState.CullNone（CullMode.Off）关闭剔除；
+            // 若不用它而开启背面剔除（CullMode.Back），所有 2D 精灵都会被当作背面丢掉，
+            // 画面只剩清屏色、啥都不渲染（离屏 RT 投影不翻 Y，不受影响）。
             JSBind_WEBGL20.FrontFace(JSBind_WEBGL20.CCW);
         }
 

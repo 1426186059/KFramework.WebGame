@@ -27,9 +27,14 @@ namespace KFramework.MonoGame
         internal Matrix4x4 CreateCameraProjectionMatrix()
         {
             var viewport = Viewport;
-            return RenderTargetCount > 0 && Backend.NeedsOffscreenYFlip
-                ? Matrix4x4.CreateOrthographicOffCenter(0f, viewport.Width, 0f, viewport.Height, 0f, 1f)
-                : Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
+            if (RenderTargetCount > 0 && Backend.NeedsOffscreenYFlip)
+            {
+                return Matrix4x4.CreateOrthographicOffCenter(0f, viewport.Width, 0f, viewport.Height, 0f, 1f);
+            }
+            else
+            {
+                return Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
+            }
         }
 
         internal void Draw2D_Default(
