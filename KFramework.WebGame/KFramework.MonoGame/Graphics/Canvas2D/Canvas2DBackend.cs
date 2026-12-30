@@ -42,12 +42,6 @@ namespace KFramework.MonoGame
         public string Name => "Canvas2D";
         private readonly ShaderEffect _defaultEffect;
 
-        /// <summary>
-        /// 恒为 false：Canvas2D 的坐标原点在左上、Y 向下，离屏目标（另一块 canvas）与主画布完全同构，
-        /// 所以离屏与屏幕共用同一套投影（<see cref="Matrix4x4.CreateOrthographicScreen"/>），不需要翻转。
-        /// </summary>
-        public bool NeedsOffscreenYFlip => false;
-
         public int MaxTextureSize { get; private set; }
 
         public string Renderer { get; private set; } = string.Empty;

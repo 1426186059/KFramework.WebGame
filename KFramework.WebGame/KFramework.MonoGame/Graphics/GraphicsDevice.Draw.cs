@@ -24,17 +24,35 @@ namespace KFramework.MonoGame
             _metrics._clearCount++;
         }
 
+        /// <summary>2D 精灵批的相机正交投影：按后端与是否离屏分别选择，理由见各分支注释。</summary>
         internal Matrix4x4 CreateCameraProjectionMatrix()
         {
             var viewport = Viewport;
-            if (RenderTargetCount > 0 && Backend.NeedsOffscreenYFlip)
+
+            // WebGL2 屏幕：浏览器按 canvas 顶行呈现到屏幕顶部，精灵像素 y=0 必须落到 NDC y=+1，
+            // 所以用翻 Y 的 CreateOrthographicScreen；纹理未开 UNPACK_FLIP_Y_WEBGL，图片顶行在纹理 v=0，
+            // 精灵 UV 也约定 v=0=顶行，与屏幕路径自洽。
+            if (Backend is WebGl20Backend)
             {
-                return Matrix4x4.CreateOrthographicOffCenter(0f, viewport.Width, 0f, viewport.Height, 0f, 1f);
+                if (RenderTargetCount == 0)
+                {
+                    return Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
+                }
+                else
+                {
+                    return Matrix4x4.CreateOrthographicOffCenter(0f, viewport.Width, 0f, viewport.Height, 0f, 1f);
+                }
             }
-            else
+            else if (Backend is WebGpuBackend)
             {
                 return Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
             }
+            else if (Backend is Canvas2DBackend)
+            {
+                return Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
+            }
+
+            throw new NotSupportedException($"未知的渲染后端：{Backend.Name}");
         }
 
         internal void Draw2D_Default(

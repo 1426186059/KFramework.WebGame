@@ -5,7 +5,6 @@ namespace KFramework.MonoGame
         public int MaxTextureSize { get; private set; }
         public string Renderer { get; private set; } = string.Empty;
         public string Name => "WebGL2";
-        public bool NeedsOffscreenYFlip => true;
         private readonly ShaderEffect _defaultEffect;
         private readonly ShaderEffect _default3DEffect;
         private readonly ShaderEffect _defaultGpuInstanceEffect;

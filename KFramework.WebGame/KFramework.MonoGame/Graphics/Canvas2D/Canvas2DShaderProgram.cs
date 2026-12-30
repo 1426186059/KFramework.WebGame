@@ -5,8 +5,8 @@ namespace KFramework.MonoGame
     /// <b>view × 投影</b>矩阵还原成 Canvas2D 的 2×3 仿射（局部像素 → 画布像素），交给 TS 侧 setTransform。
     /// <para>
     /// 还原方式：投影固定是 <see cref="Matrix4x4.CreateOrthographicScreen"/>（像素 → NDC，Y 轴翻转）——
-    /// 因为 <see cref="Canvas2DBackend.NeedsOffscreenYFlip"/> 恒为 false（离屏目标也是一块左上原点的 canvas，
-    /// 与主画布同构），屏幕与离屏走的是同一条投影。于是 <c>view = projection × P⁻¹</c>，P⁻¹ 是它的解析逆。
+    /// Canvas2D 的离屏目标也是一块左上原点的 canvas，与主画布同构，屏幕与离屏走的是同一条投影。
+    /// 于是 <c>view = projection × P⁻¹</c>，P⁻¹ 是它的解析逆。
     /// </para>
     /// <para>
     /// 视口尺寸由 <see cref="Canvas2DBackend.ViewportWidth"/> / <c>ViewportHeight</c> 提供：绑定渲染目标时

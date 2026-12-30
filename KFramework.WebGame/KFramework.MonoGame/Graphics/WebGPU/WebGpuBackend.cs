@@ -32,8 +32,6 @@ namespace KFramework.MonoGame
         public string Name => "WebGPU";
         private ShaderEffect _defaultEffect = null!;
 
-        /// <summary>WebGPU 的附件与纹理原点都在左上，与屏幕一致，离屏渲染<b>不需要</b>额外翻转（详见接口注释）。</summary>
-        public bool NeedsOffscreenYFlip => false;
 
         public int MaxTextureSize { get; private set; }
 
