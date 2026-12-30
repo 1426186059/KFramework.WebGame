@@ -92,6 +92,12 @@ namespace KFramework.Test.WebGL20.Tests
                 Desc = "三层默认混合叠加；按空格切换大背景颜色。下层=lefttop_leftbg2，上层=lefttop_leftbg1",
                 Factory = static () => new SimpleBlend(),
             },
+            new TestEntry
+            {
+                Name = "剔除模式对比（CullMode：左离屏 RT / 右屏幕）",
+                Desc = "点击切换 Off / Back / Front；两侧画一正一反两个四边形，直观对比离屏与屏幕的正面判定",
+                Factory = static () => new CullModeScene(),
+            },
         ];
     }
 

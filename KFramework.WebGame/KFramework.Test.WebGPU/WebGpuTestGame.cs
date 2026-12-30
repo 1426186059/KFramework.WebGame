@@ -61,7 +61,7 @@ namespace KFramework.Test.WebGPU
 
         /// <summary>
         /// 全局按键：在任何测试页都能切换，不必先退回总纲。
-        /// 数字 1..3 直达对应测试页，Esc 回总纲（各页左上角的「← 总纲」按钮同样有效）。
+        /// 数字 1..7 直达对应测试页，Esc 回总纲（各页左上角的「← 总纲」按钮同样有效）。
         /// </summary>
         private async void HandleGlobalKeys()
         {
@@ -71,7 +71,7 @@ namespace KFramework.Test.WebGPU
                 return;
             }
 
-            Keys[] digits = [Keys.Digit1, Keys.Digit2, Keys.Digit3, Keys.Digit4, Keys.Digit5, Keys.Digit6];
+            Keys[] digits = [Keys.Digit1, Keys.Digit2, Keys.Digit3, Keys.Digit4, Keys.Digit5, Keys.Digit6, Keys.Digit7];
             for (int i = 0; i < Tests.TestRegistry.Entries.Count && i < digits.Length; i++)
             {
                 if (Input_KeyBoard.GetKeyDown(digits[i]))

@@ -55,6 +55,12 @@ namespace KFramework.Test.WebGPU.Tests
                 Desc = "8 个 WGSL 片元着色器经 ShaderEffect 真实编译并套到同一张参考图上；空格键总览⇄单图",
                 Factory = static () => new EffectScene(),
             },
+            new TestEntry
+            {
+                Name = "剔除模式对比（CullMode：左离屏 RT / 右屏幕）",
+                Desc = "点击切换 Off / Back / Front；两侧画一正一反两个四边形，直观对比离屏与屏幕的正面判定",
+                Factory = static () => new CullModeScene(),
+            },
         ];
     }
 
@@ -93,8 +99,8 @@ namespace KFramework.Test.WebGPU.Tests
                 }
             }
 
-            // 数字键直达（1..6）。Keys 是枚举，不能做 +i 算术，故显式列出。
-            Keys[] digits = [Keys.Digit1, Keys.Digit2, Keys.Digit3, Keys.Digit4, Keys.Digit5, Keys.Digit6];
+            // 数字键直达（1..7）。Keys 是枚举，不能做 +i 算术，故显式列出。
+            Keys[] digits = [Keys.Digit1, Keys.Digit2, Keys.Digit3, Keys.Digit4, Keys.Digit5, Keys.Digit6, Keys.Digit7];
             for (int i = 0; i < TestRegistry.Entries.Count && i < digits.Length; i++)
             {
                 if (Input_KeyBoard.GetKeyDown(digits[i]))
