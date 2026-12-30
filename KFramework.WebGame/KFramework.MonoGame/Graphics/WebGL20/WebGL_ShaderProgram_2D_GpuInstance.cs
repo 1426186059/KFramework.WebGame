@@ -82,23 +82,14 @@ void main()
 
         public override void Draw2D_GpuInstance(Span<GpuInstance> instances, int count)
         {
-            if (count <= 0) return;
-
-            // UV 矩形与逐实例矩阵都不走 uniform：它们随实例数据一起进缓冲（GpuInstance.UvRect / ObjectToWorld），
-            // 所以同一个 draw 里每个实例都能取纹理的不同子区域、各有自己的变换。
-            // 投影矩阵与主纹理已由 <see cref="ApplyShaderUniform"/> 下发，这里只负责上传实例并发起绘制。
-            _vao.EnsureCapacity(count);
-            Capacity = _vao.Capacity;
-            WebGL_SharedVAOSet.Bind(_vao);
-            _vao.UploadInstances(MemoryMarshal.AsBytes(instances.Slice(0, count)));
-            _vao.DrawInstanced(count);
+            _vao.DrawInstanced(instances, count);
         }
 
         public override void Dispose()
         {
             if (isDisposed) return;
-            // VAO 由 WebGL_SharedVAOSet 共享持有，统一在后端 Dispose 时释放；这里只释放本程序。
-            base.Dispose();
+            isDisposed = true;
+            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
         }
     }
 }

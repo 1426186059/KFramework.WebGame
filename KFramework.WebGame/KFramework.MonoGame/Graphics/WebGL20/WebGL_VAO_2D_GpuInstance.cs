@@ -110,8 +110,12 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>按共享 VAO 的单位四边形索引发起一次实例化绘制。</summary>
-        internal void DrawInstanced(int count)
+        internal void DrawInstanced(Span<GpuInstance> instances, int count)
         {
+            if (count <= 0) return;
+            EnsureCapacity(count);
+            WebGL_SharedVAOSet.Bind(this);
+            UploadInstances(MemoryMarshal.AsBytes(instances.Slice(0, count)));
             JSBind_WEBGL20.DrawElementsInstanced(JSBind_WEBGL20.TRIANGLES, 6, JSBind_WEBGL20.UNSIGNED_SHORT, 0, count);
         }
 
