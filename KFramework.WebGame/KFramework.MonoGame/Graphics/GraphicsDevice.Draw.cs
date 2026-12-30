@@ -24,17 +24,51 @@ namespace KFramework.MonoGame
             _metrics._clearCount++;
         }
 
-        /// <summary>2D 精灵批的相机正交投影：按后端与是否离屏分别选择，理由见各分支注释。</summary>
-        internal Matrix4x4 CreateCameraProjectionMatrix()
+        /// <summary>
+        /// 相机投影矩阵：正交与透视共用同一套「后端 + 是否离屏」的 Y 方向规则。
+        /// <para>
+        /// 视口宽高比由 <see cref="Viewport"/> 提供；透视投影另需 fov / 近远裁剪面，默认 60° / 0.1 / 1000（与 KCamera 一致）。
+        /// </para>
+        /// </summary>
+        internal Matrix4x4 CreateCameraProjectionMatrix(
+            bool orthographic = true,
+            float fovRadians = MathF.PI / 3f,
+            float zNear = 0.1f,
+            float zFar = 1000f)
         {
             var viewport = Viewport;
 
-            // WebGL2 屏幕：浏览器按 canvas 顶行呈现到屏幕顶部，精灵像素 y=0 必须落到 NDC y=+1，
-            // 所以用翻 Y 的 CreateOrthographicScreen；纹理未开 UNPACK_FLIP_Y_WEBGL，图片顶行在纹理 v=0，
-            // 精灵 UV 也约定 v=0=顶行，与屏幕路径自洽。
+            // 先定 Y 方向：WebGL2 屏幕翻 Y（像素 y=0 → NDC y=+1，浏览器按 canvas 顶行呈现），
+            // 离屏不翻 Y（纹理未开 UNPACK_FLIP_Y_WEBGL，图片顶行在纹理 v=0，精灵 UV 也约定 v=0=顶行）。
+            // WebGPU / Canvas2D 屏幕与离屏一致，统一翻 Y。
+            bool flipY = true;
             if (Backend is WebGl20Backend)
             {
                 if (RenderTargetCount == 0)
+                {
+                    flipY = true;
+                }
+                else
+                {
+                    flipY = false;
+                }
+            }
+            else if (Backend is WebGpuBackend)
+            {
+                flipY = true;
+            }
+            else if (Backend is Canvas2DBackend)
+            {
+                flipY = true;
+            }
+            else
+            {
+                throw new NotSupportedException($"未知的渲染后端：{Backend.Name}");
+            }
+
+            if (orthographic)
+            {
+                if (flipY)
                 {
                     return Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
                 }
@@ -43,16 +77,22 @@ namespace KFramework.MonoGame
                     return Matrix4x4.CreateOrthographicOffCenter(0f, viewport.Width, 0f, viewport.Height, 0f, 1f);
                 }
             }
-            else if (Backend is WebGpuBackend)
+            else
             {
-                return Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
-            }
-            else if (Backend is Canvas2DBackend)
-            {
-                return Matrix4x4.CreateOrthographicScreen(viewport.Width, viewport.Height);
-            }
+                if (fovRadians <= 0f || fovRadians >= MathF.PI)
+                    throw new ArgumentOutOfRangeException(nameof(fovRadians), "垂直视野角必须在 (0, π) 之间。");
+                if (zNear <= 0f)
+                    throw new ArgumentOutOfRangeException(nameof(zNear), "近裁剪面必须大于 0。");
+                if (zFar <= zNear)
+                    throw new ArgumentOutOfRangeException(nameof(zFar), "远裁剪面必须大于近裁剪面。");
 
-            throw new NotSupportedException($"未知的渲染后端：{Backend.Name}");
+                float aspect = viewport.Height == 0 ? 1f : viewport.Width / (float)viewport.Height;
+                Matrix4x4 perspective = Matrix4x4.CreatePerspectiveFieldOfView(fovRadians, aspect, zNear, zFar);
+                // CreatePerspectiveFieldOfView 产出 Y 向上（M22>0）；翻 Y 时只取反 M22，
+                // 与正交投影的屏幕/离屏 Y 方向保持一致（同样会反转绕序）。
+                if (flipY) perspective.M22 = -perspective.M22;
+                return perspective;
+            }
         }
 
         internal void Draw2D_Default(

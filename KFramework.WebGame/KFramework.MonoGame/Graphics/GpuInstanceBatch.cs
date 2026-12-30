@@ -66,7 +66,7 @@ namespace KFramework.MonoGame
 
             _sortMode = param.sortMode;
             _transform = param.WorldToCameraMatrix ?? Matrix4x4.Identity;
-            // CameraToClipSpaceMatrix：自定义投影矩阵（如透视），null = 默认正交屏幕投影（CreateCameraProjectionMatrix）
+            // CameraToClipSpaceMatrix：自定义投影矩阵，null = 设备默认投影（CreateCameraProjectionMatrix，正交/透视均由后端与目标决定 Y 方向）
             _projection = param.CameraToClipSpaceMatrix ?? _device.CreateCameraProjectionMatrix();
             _transformProjection = _transform * _projection;
 
