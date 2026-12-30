@@ -37,14 +37,19 @@ namespace KFramework.MonoGame
             _defaultGpuInstanceEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_GpuInstance(this, null, GraphicsDevice.MaxBatchSize));
             _defaultUrpEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Urp(this, null));
 
-            // FrontFace(CCW)：CCW = Counter-Clockwise = 逆时针为正面（沿用 MonoGame 约定）。
-            // 2D 精灵顶点按 TL/TR/BL/BR 写入，索引拼成 (TL,TR,BL)；
-            // 屏幕正交投影把像素 Y 向下翻成 NDC Y 向上，相当于一次镜像，绕序随之反转 ——
-            // 该三角形在 NDC 中变成顺时针（CW），会被 CCW 正面规则判为背面。
-            // 所以 2D 必须设 RasterizerState.CullNone（CullMode.Off）关闭剔除；
-            // 若不用它而开启背面剔除（CullMode.Back），所有 2D 精灵都会被当作背面丢掉，
-            // 画面只剩清屏色、啥都不渲染（离屏 RT 投影不翻 Y，不受影响）。
-            JSBind_WEBGL20.FrontFace(JSBind_WEBGL20.CCW);
+            // 默认绑的是画布（屏幕），正面绕序按屏幕投影设定；切到离屏 RT 时会由 ApplyRenderTargets 切换。
+            ApplyFrontFace(false);
+        }
+
+        /// <summary>
+        /// 按当前渲染目标设置正面绕序（照 PixiJS 的 frontFaceInverted）：
+        /// 屏幕投影翻 Y、离屏 RT 投影不翻 Y，同一个三角形在两处的 NDC 绕序相反，
+        /// 因此正面判定必须跟着目标切换，才能让 CullBack / CullFront 在屏幕与离屏一致。
+        /// 即使 CullMode.Off 也要下发，否则着色器里的 gl_FrontFacing 会读反。
+        /// </summary>
+        private void ApplyFrontFace(bool isRenderTarget)
+        {
+            JSBind_WEBGL20.FrontFace(isRenderTarget ? JSBind_WEBGL20.CW : JSBind_WEBGL20.CCW);
         }
 
         public Task InitializeAsync()
@@ -160,8 +165,8 @@ namespace KFramework.MonoGame
         /// <summary>
         /// 把光栅化状态下发给 WebGL。
         /// <see cref="CullMode.Off"/> 关闭剔除；Front / Back 开启 CULL_FACE 后直接对应
-        /// GL 的 FRONT / BACK —— 因为初始化时已固定 CCW 为正面，
-        /// “面朝向”与 GL 的剔除面正好同名同义，无需再按绕序换算。
+        /// GL 的 FRONT / BACK —— 正面绕序已由 <see cref="ApplyFrontFace"/> 按当前渲染目标设好，
+        /// “面朝向”与 GL 的剔除面同名同义，无需再按绕序换算。
         /// </summary>
         public void ApplyRasterizerState(RasterizerState state)
         {

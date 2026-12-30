@@ -141,6 +141,8 @@ namespace KFramework.MonoGame
         /// <summary>建 / 复用并绑定当前渲染目标组合的 FBO（照 MonoGame 的 PlatformApplyRenderTargets）。</summary>
         public IRenderTarget ApplyRenderTargets(RenderTargetBinding[] bindings, int count)
         {
+            ApplyFrontFace(true);
+
             var first = (IRenderTarget)bindings[0].RenderTarget!;
 
             // 多重采样：颜色是 multisample renderbuffer，渲染时直接绑 MSAA FBO，不走组合缓存，
@@ -188,6 +190,7 @@ namespace KFramework.MonoGame
 
         public void ApplyDefaultRenderTarget()
         {
+            ApplyFrontFace(false);
             JSBind_WEBGL20.BindFramebuffer(JSBind_WEBGL20.FRAMEBUFFER, 0);
         }
 
