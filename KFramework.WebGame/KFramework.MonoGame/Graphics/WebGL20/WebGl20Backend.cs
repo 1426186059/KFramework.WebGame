@@ -49,6 +49,7 @@ namespace KFramework.MonoGame
         /// </summary>
         private void ApplyFrontFace(bool isRenderTarget)
         {
+            //WebGL 得根据是否离屏，来处理哪种绕序为 正面。
             JSBind_WEBGL20.FrontFace(isRenderTarget ? JSBind_WEBGL20.CW : JSBind_WEBGL20.CCW);
         }
 
