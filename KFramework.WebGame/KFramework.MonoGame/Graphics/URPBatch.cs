@@ -55,8 +55,10 @@ namespace KFramework.MonoGame
     /// </code>
     /// </para>
     /// </summary>
-    public sealed class UrpBatch : IDisposable
+    public sealed partial class UrpBatch : IDisposable
     {
+        private const int InitialBatchSize = 256;
+
         private readonly GraphicsDevice _device;
 
         /// <summary>本批的材质快照（照 <see cref="SpriteBatch"/> 的 <c>_cache_Mat</c>：复用同一个材质，每帧零分配）。</summary>
@@ -65,14 +67,14 @@ namespace KFramework.MonoGame
         /// <summary>按片元源码缓存的后端程序：同一个源码只创建（编译）一次。</summary>
         private readonly Dictionary<string, IShaderProgram?> _programs = new();
 
-        /// <summary>本批已排队的物体（按绘制顺序；排序模式非 Deferred 时在提交前排序）。</summary>
-        private readonly List<Entry> _entries = new();
+        /// <summary>待绘制项对象池（照 <see cref="SpriteBatch"/>：复用 <see cref="UrpBatchItem"/>，每帧零分配）。</summary>
+        private UrpBatchItem[] _batchItemList;
+
+        /// <summary>本批已排队的绘制项数（提交后清零）。</summary>
+        private int _batchItemCount;
 
         /// <summary>提交时用的逐物体常量缓冲：指针槽位按后端动态对齐步长分配，替代原先的 <c>UrpDrawData[]</c>。</summary>
         private readonly UrpDrawDataBuffer _drawBuffer;
-
-        /// <summary>缓存比较委托，避免每次排序分配。</summary>
-        private static readonly Comparison<Entry> EntryComparison = CompareEntries;
 
         private IShaderProgram? _impl;
         private SpriteSortMode _sortMode;
@@ -83,6 +85,8 @@ namespace KFramework.MonoGame
         private Matrix4x4 _transformProjection;
 
         private bool _begun;
+        private bool _materialUploaded;
+        private Vector4 _uploadedColor;
 
         /// <summary>材质常量（<c>UnityPerMaterial</c> 里的 uColorScale）：改了才在下次提交时重传一次。</summary>
         public Vector4 MaterialColor = Vector4.One;
@@ -90,24 +94,18 @@ namespace KFramework.MonoGame
         /// <summary>累计上传材质常量的次数（诊断用：SRP Batcher 的卖点就是它远小于物体数）。</summary>
         public long MaterialUploads { get; private set; }
 
-        private bool _materialUploaded;
-        private Vector4 _uploadedColor;
-
-        /// <summary>排队的一条绘制：逐物体常量 + 纹理 + 排序键 + 原始次序（同键时保持稳定排序）。</summary>
-        private struct Entry
-        {
-            public UrpDrawData Data;
-            public Texture2D Texture;
-            public float SortKey;
-            public int Order;
-        }
-
         /// <summary>创建 SRP-Batcher 式批处理器（只给设备；材质 / 排序 / 相机矩阵在 <see cref="Begin"/> 里给）。</summary>
         public UrpBatch(GraphicsDevice device)
         {
             ArgumentNullException.ThrowIfNull(device);
             _device = device;
             _drawBuffer = new UrpDrawDataBuffer(device.Backend.GetUrpDrawDataStride());
+
+            _batchItemList = new UrpBatchItem[InitialBatchSize];
+            for (int i = 0; i < InitialBatchSize; i++)
+            {
+                _batchItemList[i] = new UrpBatchItem();
+            }
         }
 
         /// <summary>当前后端是否支持 SRP-Batcher 式的 UBO 绘制（WebGL2 支持；WebGPU 尚未接入）。</summary>
@@ -117,7 +115,7 @@ namespace KFramework.MonoGame
         public int Capacity => _impl is null ? 0 : _device.Backend.GetProgramCapacity(_impl);
 
         /// <summary>本次 Begin 之后已加入的物体数。</summary>
-        public int ObjectCount => _entries.Count;
+        public int ObjectCount => _batchItemCount;
 
         /// <summary>
         /// 开一批：材质、排序、相机矩阵与采样器都从 <paramref name="material"/> 取
@@ -147,7 +145,7 @@ namespace KFramework.MonoGame
             _transform = param.WorldToCameraMatrix ?? Matrix4x4.Identity;
             _projection = param.CameraToClipSpaceMatrix ?? _device.CreateCameraProjectionMatrix();
             _transformProjection = _transform * _projection;
-            _entries.Clear();
+            _batchItemCount = 0;
             _begun = true;
         }
 
@@ -174,31 +172,25 @@ namespace KFramework.MonoGame
             ArgumentNullException.ThrowIfNull(texture);
             if (!_begun) throw new InvalidOperationException("Draw 必须在 Begin / End 之间调用。");
 
-            Rectangle source = sourceRectangle ?? new Rectangle(0, 0, texture.Width, texture.Height);
-            Vector2 position = targetRectangle.HasValue ? new Vector2(targetRectangle.Value.X, targetRectangle.Value.Y) : Vector2.Zero;
-            float w = (targetRectangle?.Width ?? source.Width) * scale.X;
-            float h = (targetRectangle?.Height ?? source.Height) * scale.Y;
+            UrpBatchItem item = CreateBatchItem();
+            item.Set(texture, targetRectangle, sourceRectangle, color, rotation, origin, scale, effects,
+                     SortKeyFor(texture, layerDepth), _batchItemCount - 1);
+        }
 
-            // 照 SpriteBatch：origin 是源纹理上的像素锚点，按 源尺寸 → 实际尺寸 的比例放大后再定位。
-            origin = new Vector2(source.Width == 0 ? 0f : origin.X * w / source.Width, source.Height == 0 ? 0f : origin.Y * h / source.Height);
-
-            // UV（含图集 Bounds 偏移与翻转）：与 SpriteBatch 共用同一份实现。
-            SpriteBatch.ComputeUv(texture, sourceRectangle, effects, out Vector2 uvTL, out Vector2 uvBR);
-
-            _entries.Add(new Entry
+        /// <summary>从对象池取一个可复用的绘制项；池满了就按 1.5 倍扩容（并按 64 对齐）。</summary>
+        private UrpBatchItem CreateBatchItem()
+        {
+            if (_batchItemCount >= _batchItemList.Length)
             {
-                Data = new UrpDrawData
+                int oldSize = _batchItemList.Length;
+                int newSize = (oldSize + oldSize / 2 + 63) & (~63);
+                Array.Resize(ref _batchItemList, newSize);
+                for (int i = oldSize; i < newSize; i++)
                 {
-                    ObjectToWorld = GpuInstance.CreateObjectToWorld(position, origin, new Vector2(w, h), rotation),
-                    // 翻转已体现在 uvTL / uvBR 的交换里：UV 尺寸写成负值，着色器插值方向自然就反了。
-                    UvRect = new Vector4(uvTL.X, uvTL.Y, uvBR.X - uvTL.X, uvBR.Y - uvTL.Y),
-                    Tint = new Vector4(color.R / 255f, color.G / 255f, color.B / 255f, color.A / 255f),
-                },
-                Texture = texture,
-                SortKey = SortKeyFor(texture, layerDepth),
-                Order = _entries.Count,
-            });
-
+                    _batchItemList[i] = new UrpBatchItem();
+                }
+            }
+            return _batchItemList[_batchItemCount++];
         }
 
         /// <summary>
@@ -223,20 +215,20 @@ namespace KFramework.MonoGame
         /// </summary>
         private int FlushQueued()
         {
-            if (_entries.Count == 0)
+            if (_batchItemCount == 0)
             {
                 return 0;
             }
 
-            if (_impl is null) 
-            { 
-                _entries.Clear(); 
-                return 0; 
+            if (_impl is null)
+            {
+                _batchItemCount = 0;
+                return 0;
             }
 
             if (_sortMode != SpriteSortMode.Deferred)
             {
-                _entries.Sort(EntryComparison);
+                Array.Sort(_batchItemList, 0, _batchItemCount);
             }
 
             bool uploadMaterial = !_materialUploaded || MaterialColor != _uploadedColor;
@@ -252,11 +244,11 @@ namespace KFramework.MonoGame
             int draws = 0;
 
             int start = 0;
-            while (start < _entries.Count)
+            while (start < _batchItemCount)
             {
-                Texture2D texture = _entries[start].Texture;
+                Texture2D texture = _batchItemList[start].Texture!;
                 int end = start + 1;
-                while (end < _entries.Count && ReferenceEquals(_entries[end].Texture, texture))
+                while (end < _batchItemCount && ReferenceEquals(_batchItemList[end].Texture, texture))
                 {
                     end++;
                 }
@@ -265,7 +257,9 @@ namespace KFramework.MonoGame
                 _drawBuffer.EnsureCapacity(runLength);
                 for (int i = 0; i < runLength; i++)
                 {
-                    _drawBuffer[i] = _entries[start + i].Data;
+                    UrpBatchItem item = _batchItemList[start + i];
+                    _drawBuffer[i] = item.Data;
+                    item.Texture = null;      // 释放引用，便于 GC
                 }
                 // 逐物体缓冲在后端按需增长，所以这里不分块：一段一次性上传 + N 次 drawElements。
                 _device.Draw2D_URP(
@@ -283,7 +277,7 @@ namespace KFramework.MonoGame
                 start = end;
             }
 
-            _entries.Clear();
+            _batchItemCount = 0;
             return draws;
         }
 
@@ -297,13 +291,6 @@ namespace KFramework.MonoGame
                 SpriteSortMode.BackToFront => -layerDepth,
                 _ => 0f,
             };
-        }
-
-        /// <summary>物体排序：先按排序键，键相同再按原始次序（等价于稳定排序）。</summary>
-        private static int CompareEntries(Entry a, Entry b)
-        {
-            int byKey = a.SortKey.CompareTo(b.SortKey);
-            return byKey != 0 ? byKey : a.Order.CompareTo(b.Order);
         }
 
         public void Dispose()
