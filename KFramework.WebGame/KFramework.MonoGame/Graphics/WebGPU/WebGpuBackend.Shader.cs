@@ -13,7 +13,10 @@ namespace KFramework.MonoGame
         /// WebGPU 后端的实例化尚未接入（需要另一套「带实例属性」的 WGSL 与管线，stepMode=instance 的第二根顶点缓冲），
         /// 故这里如实返回 false / null：<see cref="GpuInstanceBatch.IsSupported"/> 会为 false，绘制时给出明确提示而不是静默画错。
         /// </summary>
-        public bool SupportsGpuInstancing => false;
+        public bool SupportsGpuInstancing()
+        {
+            return false;
+        }
 
         public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource)
         {
@@ -24,7 +27,10 @@ namespace KFramework.MonoGame
         /// WebGPU 侧的 SRP-Batcher 式绘制尚未接入（需要另一套「带 dynamic offset 的 uniform buffer」的 WGSL 与管线绑定），
         /// 故如实返回 false / null：<see cref="UrpBatch.IsSupported"/> 会为 false，绘制时给出明确提示而不是静默画错。
         /// </summary>
-        public bool SupportsUrpBatching => false;
+        public bool SupportsUrpBatching()
+        {
+            return false;
+        }
 
         public IShaderProgram? CreateUrpProgram(string? fragmentSource)
         {
@@ -111,11 +117,6 @@ namespace KFramework.MonoGame
         {
             return program as WebGPUShaderProgramBase
                 ?? throw new InvalidOperationException($"[webgpu] 期望 WebGPU 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
-        }
-
-        public int GetProgramCapacity(IShaderProgram program)
-        {
-            return 0;
         }
 
         public void Draw2D_GpuInstance(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count)

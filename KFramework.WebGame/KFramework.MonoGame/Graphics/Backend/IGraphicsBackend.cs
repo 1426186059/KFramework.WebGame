@@ -85,13 +85,9 @@ namespace KFramework.MonoGame
 
         // ============ 精灵着色器程序 ============
 
-        /// <summary>GPU 实例化程序容量（不支持的程序返回 0）。</summary>
-        int GetProgramCapacity(IShaderProgram program);
-
-
         // ============ GPU 实例化 ============
 
-        bool SupportsGpuInstancing { get; }
+        bool SupportsGpuInstancing();
         IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource);
         void Draw2D_GpuInstance(
             Material material,
@@ -103,7 +99,7 @@ namespace KFramework.MonoGame
 
         // ============ SRP Batcher 式（uniform buffer）============
 
-        bool SupportsUrpBatching { get; }
+        bool SupportsUrpBatching();
 
         /// <summary>逐物体常量每条记录的字节步长（含 UBO 对齐填充；由后端按运行时对齐值决定）。</summary>
         int GetUrpDrawDataStride();

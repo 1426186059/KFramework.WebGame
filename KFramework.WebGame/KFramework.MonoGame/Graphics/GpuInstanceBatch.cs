@@ -43,7 +43,7 @@ namespace KFramework.MonoGame
             _device = device;
         }
 
-        public bool IsSupported => _device.Backend.SupportsGpuInstancing;
+        public bool IsSupported => _device.Backend.SupportsGpuInstancing();
         public int InstanceCount => _entries.Count;
         
         public void Begin(Material material)

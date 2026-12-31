@@ -82,11 +82,6 @@ namespace KFramework.MonoGame
                 ?? throw new InvalidOperationException($"[canvas2d] 期望 Canvas2D 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
         }
 
-        public int GetProgramCapacity(IShaderProgram program)
-        {
-            return 0;
-        }
-
         public void Draw2D_GpuInstance(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count)
         {
             throw new NotSupportedException("Canvas2D 后端不支持 GPU 实例化绘制。");
@@ -103,14 +98,20 @@ namespace KFramework.MonoGame
             throw new NotSupportedException("Canvas2D 后端不支持 URP 批量绘制。");
         }
 
-        public bool SupportsGpuInstancing => false;
+        public bool SupportsGpuInstancing()
+        {
+            return false;
+        }
 
         public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource)
         {
             return null;
         }
 
-        public bool SupportsUrpBatching => false;
+        public bool SupportsUrpBatching()
+        {
+            return false;
+        }
 
         public IShaderProgram? CreateUrpProgram(string? fragmentSource)
         {

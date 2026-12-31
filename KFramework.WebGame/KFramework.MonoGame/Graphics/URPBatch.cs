@@ -109,10 +109,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>当前后端是否支持 SRP-Batcher 式的 UBO 绘制（WebGL2 支持；WebGPU 尚未接入）。</summary>
-        public bool IsSupported => _device.Backend.SupportsUrpBatching;
-
-        /// <summary>单段能画的物体上限（逐物体缓冲按需增长，Begin 之后可读当前值）。</summary>
-        public int Capacity => _impl is null ? 0 : _device.Backend.GetProgramCapacity(_impl);
+        public bool IsSupported => _device.Backend.SupportsUrpBatching();
 
         /// <summary>本次 Begin 之后已加入的物体数。</summary>
         public int ObjectCount => _batchItemCount;

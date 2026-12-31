@@ -25,19 +25,14 @@ namespace KFramework.MonoGame
             }
         }
 
-        public int GetProgramCapacity(IShaderProgram program)
+        public bool SupportsUrpBatching()
         {
-            return program is WebGL_ShaderProgram_2D_Urp urp ? urp.Capacity : GraphicsDevice.MaxBatchSize;
+            return true;
         }
 
-        public bool SupportsUrpBatching
+        public bool SupportsGpuInstancing()
         {
-            get { return true; }
-        }
-
-        public bool SupportsGpuInstancing
-        {
-            get { return true; }
+            return true;
         }
 
         public IShaderProgram CreateUrpProgram(string? fragmentSource)

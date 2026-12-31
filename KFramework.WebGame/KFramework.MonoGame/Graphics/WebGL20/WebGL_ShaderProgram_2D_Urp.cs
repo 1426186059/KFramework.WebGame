@@ -118,7 +118,7 @@ void main()
         private readonly int _stride;
 
         /// <summary>逐物体缓冲当前能放的物体数（不够就按 2 倍增长，调用方不需要关心）。</summary>
-        public int Capacity { get; private set; }
+        private int _capacity;
 
         internal WebGL_ShaderProgram_2D_Urp(WebGl20Backend backend, string? fragmentSource)
             : base(backend, VertexSource,
@@ -131,7 +131,7 @@ void main()
                     $"UrpDrawData 实际大小 {Unsafe.SizeOf<UrpDrawData>()} 与声明的 {UrpDrawData.SizeInBytes} 不一致，std140 布局会错位。");
             }
 
-            Capacity = InitialCapacity;
+            _capacity = InitialCapacity;
             _vao = WebGL_SharedVAOSet.Get2DURP();
 
             // GLSL ES 3.00 的 uniform block 没有 layout(binding = N)：绑定点必须显式指定（一次即可）。
@@ -152,7 +152,7 @@ void main()
             // UBO 逐程序持有：顶点缓冲/索引/VAO 已在 WebGL_VAO_Urp 里建好并复用。
             _jsHandle_perDrawBuffer = JSBind_WEBGL20.CreateBuffer();
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
-            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, Capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
+            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, _capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
             _jsHandle_materialBuffer = JSBind_WEBGL20.CreateBuffer();
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_materialBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, _materialSize, JSBind_WEBGL20.DYNAMIC_DRAW);
@@ -160,7 +160,7 @@ void main()
             // 打一条诊断日志：UBO 的绑定点与对齐要求（出问题时这是第一手线索）。
             PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={perDrawBlock}@{PerDrawBindingPoint} " +
                           $"perMaterial={perMaterialBlock}@{PerMaterialBindingPoint} | " +
-                          $"offsetAlignment={backend.GetUniformBufferOffsetAlignment()} → 每条记录占位 {_stride} 字节（有效数据 {UrpDrawData.SizeInBytes} 字节）| capacity={Capacity}");
+                          $"offsetAlignment={backend.GetUniformBufferOffsetAlignment()} → 每条记录占位 {_stride} 字节（有效数据 {UrpDrawData.SizeInBytes} 字节）| capacity={_capacity}");
         }
 
         public override void Draw2D_URP(
@@ -215,12 +215,12 @@ void main()
         /// </summary>
         private void EnsureCapacity(int count)
         {
-            if (count <= Capacity) return;
+            if (count <= _capacity) return;
 
-            Capacity = Math.Max(count, Capacity * 2);
+            _capacity = Math.Max(count, _capacity * 2);
 
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
-            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, Capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
+            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, _capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
         }
 
         /// <summary>上传逐材质常量并绑定到它的绑定点。</summary>
