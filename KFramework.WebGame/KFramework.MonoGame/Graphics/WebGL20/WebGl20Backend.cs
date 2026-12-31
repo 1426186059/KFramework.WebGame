@@ -314,7 +314,9 @@ namespace KFramework.MonoGame
         {
             // 渲染目标的 FBO 缓存归后端所有，随设备一起释放（单个 RT 的 Dispose 会先摘掉自己的条目）。
             foreach (int _jsHandle_framebuffer in _glFramebuffers.Values)
+            {
                 JSBind_WEBGL20.DeleteFramebuffer(_jsHandle_framebuffer);
+            }
             _glFramebuffers.Clear();
 
             _defaultEffect.Dispose();
