@@ -114,7 +114,7 @@ namespace KFramework.MonoGame
             Texture2D mainTexture,
             IShaderProgram program,
             in Matrix4x4 transform,
-            UrpDrawDataBuffer draws,
+            AlignmentBufferList<UrpDrawData> draws,
             int count,
             in Vector4 materialColor,
             bool uploadMaterial);

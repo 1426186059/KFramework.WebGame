@@ -103,7 +103,7 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
     一次 BufferSubData 上传整批实例数据，再 DrawElementsInstanced(count)。
   - URP：UNIFORM_BUFFER（UnityPerDraw 块），每条 UrpDrawData 有效数据 96 字节，
     占位步长 = AlignUp(96, UNIFORM_BUFFER_OFFSET_ALIGNMENT)（对齐值运行时查询，实现相关，常见 256）。
-    UrpBatch 用 UrpDrawDataBuffer 替代 UrpDrawData[]：内部原生内存按 stride 给每条结构体分配固定槽位，
+    UrpBatch 用 AlignmentBufferList<UrpDrawData> 替代 UrpDrawData[]：内部原生内存按 stride 给每条结构体分配固定槽位，
     通过指针 ref 直接写入，上传时 AsBytes(count) 整段一次 BufferSubData，无数组拷贝；
     绘制时每个物体只 BindBufferRange(UNIFORM_BUFFER, 绑定点 0, perDrawBuffer, i × stride, stride) 换一段偏移。
     材质常量走另一块常驻 UBO（UnityPerMaterial，绑定点 1），材质不变就一个字节都不重传。

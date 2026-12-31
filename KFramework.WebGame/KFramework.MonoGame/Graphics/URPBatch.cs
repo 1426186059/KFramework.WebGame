@@ -74,7 +74,7 @@ namespace KFramework.MonoGame
         private int _batchItemCount;
 
         /// <summary>提交时用的逐物体常量缓冲：指针槽位按后端动态对齐步长分配，替代原先的 <c>UrpDrawData[]</c>。</summary>
-        private readonly UrpDrawDataBuffer _drawBuffer;
+        private readonly AlignmentBufferList<UrpDrawData> _drawBuffer;
 
         private IShaderProgram? _impl;
         private SpriteSortMode _sortMode;
@@ -99,7 +99,7 @@ namespace KFramework.MonoGame
         {
             ArgumentNullException.ThrowIfNull(device);
             _device = device;
-            _drawBuffer = new UrpDrawDataBuffer(device.Backend.GetUrpDrawDataStride());
+            _drawBuffer = new AlignmentBufferList<UrpDrawData>(device.Backend.GetUrpDrawDataStride());
 
             _batchItemList = new UrpBatchItem[InitialBatchSize];
             for (int i = 0; i < InitialBatchSize; i++)

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace KFramework.MonoGame
 {
@@ -24,7 +25,7 @@ namespace KFramework.MonoGame
     ///   <item><description>GLSL ES 3.00 的 uniform block 没有 <c>layout(binding = N)</c>，绑定点必须用
     ///   <c>glUniformBlockBinding</c> 显式指定（见构造函数）。</description></item>
     ///   <item><description><c>bindBufferRange</c> 的偏移必须是 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的整数倍
-    ///   （实现相关，运行时查询；常见 256）。逐物体常量由 <see cref="UrpDrawDataBuffer"/> 按动态步长分配指针槽位，
+    ///   （实现相关，运行时查询；常见 256）。逐物体常量由 <see cref="AlignmentBufferList{UrpDrawData}"/> 按动态步长分配指针槽位，
     ///   绘制时整段一次 <c>bufferSubData</c>，每条记录只换一次 <c>bindBufferRange</c> 偏移。</description></item>
     /// </list>
     /// </para>
@@ -113,7 +114,7 @@ void main()
         /// <summary>逐材质常量块按对齐取整后的字节数（<c>bindBufferRange</c> 的 size 用它，稳妥些）。</summary>
         private readonly int _materialSize;
 
-        /// <summary>每条逐物体记录的实际占位（与 <see cref="UrpDrawDataBuffer.Stride"/> 一致）。</summary>
+        /// <summary>每条逐物体记录的实际占位（与 <see cref="AlignmentBufferList{UrpDrawData}.Stride"/> 一致）。</summary>
         private readonly int _stride;
 
         /// <summary>逐物体缓冲当前能放的物体数（不够就按 2 倍增长，调用方不需要关心）。</summary>
@@ -124,6 +125,12 @@ void main()
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "URP 着色器")
         {
+            if (Unsafe.SizeOf<UrpDrawData>() != UrpDrawData.SizeInBytes)
+            {
+                throw new InvalidOperationException(
+                    $"UrpDrawData 实际大小 {Unsafe.SizeOf<UrpDrawData>()} 与声明的 {UrpDrawData.SizeInBytes} 不一致，std140 布局会错位。");
+            }
+
             Capacity = InitialCapacity;
             _vao = WebGL_SharedVAOSet.Get2DURP();
 
@@ -138,7 +145,7 @@ void main()
             JSBind_WEBGL20.UniformBlockBinding(_jsHandle_program, perMaterialBlock, PerMaterialBindingPoint);
 
             // 对齐要求：bindBufferRange 的偏移必须是 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的整数倍（实现相关，运行时查）。
-            // 步长由后端统一算好，和 UrpDrawDataBuffer 的槽位步长保持一致。
+            // 步长由后端统一算好，和 AlignmentBufferList<UrpDrawData> 的槽位步长保持一致。
             _stride = backend.GetUrpDrawDataStride();
             _materialSize = WebGL_ShaderFunc.AlignUp(MaterialBlockBytes, backend.GetUniformBufferOffsetAlignment());
 
@@ -157,7 +164,7 @@ void main()
         }
 
         public override void Draw2D_URP(
-            UrpDrawDataBuffer draws,
+            AlignmentBufferList<UrpDrawData> draws,
             int count,
             in Vector4 materialColor,
             bool uploadMaterial)
@@ -191,10 +198,10 @@ void main()
         }
 
         /// <summary>
-        /// 上传整段逐物体常量：<see cref="UrpDrawDataBuffer"/> 已按动态步长排好每条指针槽位，
+        /// 上传整段逐物体常量：<see cref="AlignmentBufferList{UrpDrawData}"/> 已按动态步长排好每条指针槽位，
         /// 直接整段一次 <c>bufferSubData</c>，既不逐条拷贝、也不逐物体上传。
         /// </summary>
-        private void UploadPerDraw(UrpDrawDataBuffer draws, int count)
+        private void UploadPerDraw(AlignmentBufferList<UrpDrawData> draws, int count)
         {
             EnsureCapacity(count);
 

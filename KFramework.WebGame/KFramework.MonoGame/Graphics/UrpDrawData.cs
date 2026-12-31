@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -36,5 +37,14 @@ namespace KFramework.MonoGame
 
         /// <summary>这段数据本身占的字节数（不含 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的对齐填充）。</summary>
         public const int SizeInBytes = 96;
+
+        public UrpDrawData()
+        {
+            if (Unsafe.SizeOf<UrpDrawData>() != UrpDrawData.SizeInBytes)
+            {
+                throw new InvalidOperationException(
+                    $"UrpDrawData 实际大小 {Unsafe.SizeOf<UrpDrawData>()} 与声明的 {UrpDrawData.SizeInBytes} 不一致，std140 布局会错位。");
+            }
+        }
     }
 }

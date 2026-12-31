@@ -14,7 +14,7 @@ namespace KFramework.MonoGame
     /// <c>bufferSubData</c>，全程零拷贝。
     /// </para>
     /// </summary>
-    public unsafe class AlignmentBuffer<T> : IDisposable where T : struct
+    public unsafe class AlignmentBufferList<T> : IDisposable where T : struct
     {
         private byte* cache;
         private int nAllocLength;
@@ -22,7 +22,7 @@ namespace KFramework.MonoGame
         /// <summary>每条记录 T 实际占用的字节数（含对齐填充）。</summary>
         public readonly int Stride;
 
-        public AlignmentBuffer(int stride, int initialCapacity = GraphicsDevice.MaxBatchSize)
+        public AlignmentBufferList(int stride, int initialCapacity = GraphicsDevice.MaxBatchSize)
         {
             int size = Unsafe.SizeOf<T>();
             if (stride < size)
@@ -40,7 +40,7 @@ namespace KFramework.MonoGame
             cache = (byte*)NativeMemory.AllocZeroed((nuint)nAllocLength);
         }
 
-        ~AlignmentBuffer()
+        ~AlignmentBufferList()
         {
             Dispose();
         }

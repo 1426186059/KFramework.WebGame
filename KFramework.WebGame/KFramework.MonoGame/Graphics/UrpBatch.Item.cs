@@ -4,7 +4,7 @@ namespace KFramework.MonoGame
 {
     /// <summary>
     /// 单个待绘制的 URP 物体。照 <see cref="SpriteBatchItem"/>：
-    /// 逐物体常量在 <see cref="UrpBatch.Draw"/> 时就算好，Flush 时只拷进 <see cref="UrpDrawDataBuffer"/> 的指针槽位；
+    /// 逐物体常量在 <see cref="UrpBatch.Draw"/> 时就算好，Flush 时只拷进 <see cref="AlignmentBufferList{UrpDrawData}"/> 的指针槽位；
     /// 用 SortKey + Order 实现 <see cref="IComparable{T}"/>，让 <c>Array.Sort</c> 直接排（同键保持原始次序），
     /// 并由 <see cref="UrpBatch"/> 以对象池复用，每帧零分配。
     /// </summary>
