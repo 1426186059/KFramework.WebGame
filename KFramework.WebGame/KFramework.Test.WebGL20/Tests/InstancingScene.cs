@@ -25,14 +25,14 @@ namespace KFramework.Test.WebGL20.Tests
     /// 片元着色器用顶点着色器透传的内置实例号 <c>vInstanceID</c> 取相位，"每个实例各不相同"而整批仍只有一次 DrawCall。
     /// 想按物体覆盖 uniform 请回 <see cref="SpriteBatch"/>（切批）或 <see cref="UrpBatch"/>（不切批但 DrawCall = 物体数）。
     /// </para>
-    /// <para>交互：<b>空格</b>切换实例数量档位（256 / 1024 / 4096）。</para>
+    /// <para>交互：<b>空格</b>切换实例数量档位（256 / 1024 / 4096），<b>M</b> 切换单纹理 / 多纹理按行交替。</para>
     /// </summary>
     public sealed class InstancingScene : DemoScene
     {
         public override string Title => "7) GPU 实例化（GpuInstanceBatch）：一次 DrawCall 画 N 个精灵";
 
         protected override string Description
-            => "同纹理的 N 个精灵各自有位置/尺寸/旋转/颜色/UV：一次 drawElementsInstanced 全画完（独立于 SpriteBatch 的 CPU 合批）";
+            => "同纹理的 N 个精灵各自有位置/尺寸/旋转/颜色/UV：一次 drawElementsInstanced 全画完；按 M 切换多纹理交替";
 
         /// <summary>可切换的实例数量档位（空格键循环）。</summary>
         private static readonly int[] CountPresets = [256, 1024, 4096];
@@ -44,6 +44,7 @@ namespace KFramework.Test.WebGL20.Tests
         private readonly Stopwatch _sw = Stopwatch.StartNew();
 
         private Texture2D? _chart;
+        private Texture2D? _altChart;
         private SpriteFont? _small;
         private GpuInstanceBatch? _instances;
 
@@ -53,6 +54,7 @@ namespace KFramework.Test.WebGL20.Tests
 
         private float _time;
         private int _presetIndex = 1;
+        private bool _multiTexture;
         private long _lastDrawCalls = -1;
         private int _lastInstances;
 
@@ -72,6 +74,7 @@ namespace KFramework.Test.WebGL20.Tests
         public override async Task LoadContentAsync()
         {
             _chart = MakeChecker(64, Color.White, new Color(36, 46, 66));
+            _altChart = MakeChecker(64, new Color(255, 130, 90), new Color(70, 20, 20));
             _small = new SpriteFont(13f);
 
             // 材质与 SpriteBatch 一样在 Begin 里给，不再进构造函数。
@@ -97,6 +100,9 @@ namespace KFramework.Test.WebGL20.Tests
 
             if (Input_KeyBoard.GetKeyDown(Keys.Space))
                 _presetIndex = (_presetIndex + 1) % CountPresets.Length;
+
+            if (Input_KeyBoard.GetKeyDown(Keys.KeyM))
+                _multiTexture = !_multiTexture;
         }
 
         public override void Draw()
@@ -105,7 +111,8 @@ namespace KFramework.Test.WebGL20.Tests
 
             batch.Begin();
             DrawHeader(batch);
-            DrawLine(batch, "空格键切换实例数量档位", 28f, 80f, new Color(150, 165, 195));
+            DrawLine(batch, "空格键切换实例数量档位；M 切换单纹理 / 多纹理按行交替（验证共享实例缓冲不被后一段覆盖）",
+                28f, 80f, new Color(150, 165, 195));
             DrawFooter(batch);
             batch.End();
 
@@ -146,7 +153,7 @@ namespace KFramework.Test.WebGL20.Tests
             batch.Begin();
 
             float readoutY = Device.Viewport.Height - 152f;
-            DrawLine(batch, $"实例数 = {_lastInstances} → DrawCall 增量 = {_lastDrawCalls}（单次上限 4096，超出自动分批）",
+            DrawLine(batch, $"实例数 = {_lastInstances} → DrawCall 增量 = {_lastDrawCalls}（纹理：{(_multiTexture ? "双色按行交替，每段一次 draw" : "单张，整批一次 draw")}；底层 VAO 按需扩容）",
                 28f, readoutY, new Color(120, 200, 160));
             DrawLine(batch, $"CPU 侧带宽/精灵：实例化 84 字节（本页 = {_lastInstances * 84 / 1024} KB）   对照 SpriteBatch 逐顶点 4×28 = 112 字节（= {_lastInstances * 112 / 1024} KB）",
                 28f, readoutY + 20f, new Color(255, 206, 110));
@@ -159,7 +166,7 @@ namespace KFramework.Test.WebGL20.Tests
         }
 
         /// <summary>
-        /// 显式 Begin / Draw × N / End：N 个实例一次 drawElementsInstanced。
+        /// 显式 Begin / Draw × N / End：连续同纹理段各一次 drawElementsInstanced（单纹理时整批一次）。
         /// 顺手把两段耗时分别带出来 —— 这是分辨"到底哪一侧慢"的关键数据：
         /// <list type="bullet">
         ///   <item><description><paramref name="addMs"/>：纯 C# 组数据（组矩阵 + 写实例数据），不碰 GL。</description></item>
@@ -191,8 +198,12 @@ namespace KFramework.Test.WebGL20.Tests
                 // —— 语义与 SpriteBatch 的目标矩形重载一致。
                 var target = new Rectangle((int)center.X, (int)center.Y, side, side);
 
+                // 多纹理模式按行交替：每行是一次连续同纹理段，段内上传 → 立即 draw，
+                // 后一段覆盖同一实例缓冲不会影响前一段已发出的绘制（WebGL 立即执行）。
+                Texture2D tex = _multiTexture && (r % 2) == 1 ? _altChart! : chart;
+
                 // Draw 的参数与 SpriteBatch 的「目标矩形」重载逐参数对应（纹理也在这里给）。
-                _instances.Draw(chart, target, null, Hue(i * 0.013f), rotation, origin, Vector2.One, SpriteEffects.None, 0f);
+                _instances.Draw(tex, target, null, Hue(i * 0.013f), rotation, origin, Vector2.One, SpriteEffects.None, 0f);
             }
 
             long t1 = Stopwatch.GetTimestamp();
