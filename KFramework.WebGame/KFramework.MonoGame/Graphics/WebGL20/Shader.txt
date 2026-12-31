@@ -88,9 +88,9 @@ URP 顶层 UrpBatch API 统一，由 BatchParam.UrpMode 选择两套底层实现
   - UrpMode.Unity（WebGL_ShaderProgram_2D_Urp_Unity）：照 Unity SRP Batcher，UnityPerMaterial 材质常驻 + 逐物体只换 UnityPerDraw 动态范围 + 每物体一次 drawElements；
     逐笔 ShaderPropertyBlock 对应 Unity 的 MaterialPropertyBlock，会踢出 SRP Batcher（单独写材质 UBO 槽 1，画完回到常驻槽 0）。
   - UrpMode.Cocos（默认，WebGL_ShaderProgram_2D_Urp_Cocos）：照 Cocos USE_BATCHING（合并 VB）思路，
-    把两份 UBO 声明为平行定长数组（不用 struct 数组：ANGLE/D3D11 动态下标会卡死编译器），CPU 把至多 128 个四边形展开进同一份动态 VB，
+    把两份 UBO 声明为 vec4 扁平数组（每物体 96B / layout.SizeInBytes，不用 struct 数组：部分 WebGL2 实现动态下标会卡死编译器），CPU 把至多 128 个四边形展开进同一份动态 VB，
     用逐顶点 aDynBatchId（对应 Cocos 的 a_dyn_batch_id）索引，一次 drawElements 覆盖至多 128 个物体。
-    自定义片元源码由 ShaderUniformBlockLayout.RewriteToObjectArray 自动把 UnityPerMaterial 的每个成员改写成「成员名[vInstanceID]」的定长数组。
+    自定义片元源码由 ShaderUniformBlockLayout.RewriteToObjectArray 自动把 UnityPerMaterial 改写成 vec4 扁平数组，并按 std140 偏移生成成员取值表达式。
 
 1. DrawCall
   - GPU 实例化：一次 drawElementsInstanced 画 N 个实例，DrawCall = 1 / 缓冲容量（最少）。
@@ -116,7 +116,7 @@ URP 顶层 UrpBatch API 统一，由 BatchParam.UrpMode 选择两套底层实现
        UrpBatch 用 AlignmentBufferList<UrpDrawData> 按 stride 给每条结构体分配指针槽位，AsSpan(count) 整段一次上传。
        UnityPerMaterial 只有两个对齐槽（槽 0 常驻材质、槽 1 踢出批临时槽），槽步长 = AlignUp(layout.SizeInBytes, alignment)；
        材质属性在 ApplyShaderUniformBuffer 里按材质默认值去重上传，材质不变时零上传、零绑定。
-    ② Cocos 模式：平行定长数组按 std140 紧排（UnityPerDraw 96B/条、UnityPerMaterial layout.SizeInBytes/条），
+    ② Cocos 模式：vec4 扁平数组按 std140 紧排（UnityPerDraw 96B/条、UnityPerMaterial layout.SizeInBytes/条），
        无需 256B 对齐填充，两份 UBO 整段绑定一次，按 128 个物体分块上传 + 合并 VB 后一次 drawElements。
 
 4. 灵活性与限制
@@ -204,7 +204,7 @@ URP 顶层 UrpBatch API 统一，由 BatchParam.UrpMode 选择两套底层实现
   现状：Unity 模式 的 bindBufferRange 要求偏移按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（运行时查询，常见 256）对齐，
        UnityPerDraw 有效数据只有 96 字节，每条记录实际占位 AlignUp(96, alignment)
        —— 对齐值 256 时只 UnityPerDraw 就要为对齐付出大量填充（UnityPerMaterial 已改为材质常驻，不再逐物体分槽）。
-       Cocos 模式 用平行定长数组按 std140 紧排（96B/条），不受该对齐填充影响。
+       Cocos 模式 用 vec4 扁平数组按 std140 紧排（96B/条），不受该对齐填充影响。
   优化：Unity 的 SRP Batcher 也受 std140 / 对齐约束，但它用更大的记录把浪费摊薄。
        本引擎可以把多条不相关字段打包进一条记录（如把 uvRect/tint 扩成 mat4 的闲置列），
        或改用 samplerBuffer / 纹理当 UBO（WebGL2 可用 texture buffer 模拟）避开 UBO 对齐。

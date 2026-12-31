@@ -35,7 +35,7 @@ namespace KFramework.MonoGame
             mUniformProperties = new ShaderProperties();
             UniformApplier = new ShaderUniformApplier(_jsHandle_program);
             UniformBufferApplier = new ShaderUniformBufferApplier(_jsHandle_program, backend.GetUniformBufferOffsetAlignment());
-            // 合并 draw 模式会把片元源码里的 UnityPerMaterial 改写成平行定长数组，故布局需从原始源码预解析后传入。
+            // 合并 draw 模式会把片元源码里的 UnityPerMaterial 改写成 vec4 扁平数组，故布局需从原始源码预解析后传入。
             MaterialBlockLayout = materialBlockLayout ?? ShaderUniformBlockLayout.Parse(fragmentSource, "UnityPerMaterial");
         }
         

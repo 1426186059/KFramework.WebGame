@@ -14,13 +14,13 @@ namespace KFramework.Test.WebGL20.Tests
     /// 逐物体变换 / UV / 颜色都进 <c>UnityPerDraw</c> UBO，但材质属性与性能取舍不同：
     /// <list type="number">
     ///   <item><description><b>Cocos（默认，Cocos 合并 VB 思路）</b>：材质 <see cref="Material.Effect"/> 默认属性与逐笔
-    ///   <see cref="ShaderPropertyBlock"/> 合并后按物体分槽进 <c>UnityPerMaterial</c> 平行定长数组；
+    ///   <see cref="ShaderPropertyBlock"/> 合并后按物体分槽进 <c>UnityPerMaterial</c> vec4 扁平数组；
     ///   CPU 合并 VB + 逐顶点 <c>aDynBatchId</c> 索引，一次 <c>drawElements</c> 覆盖至多 128 个物体。
-    ///   本页 Cocos 模式用 4 个不同 <c>uColorScale</c> 的块循环交替，验证逐物体确实取到不同材质属性。</description></item>
+    ///   本页默认用 4 个不同 <c>uColorScale</c> 的块循环交替（两套实现都传，保证画面一致），验证逐物体确实取到不同材质属性。</description></item>
     ///   <item><description><b>Unity（Unity 思路）</b>：<c>UnityPerMaterial</c> 材质常驻 GPU（值不变零上传、零重绑），
     ///   每个物体只换一次 <c>UnityPerDraw</c> 动态偏移 + <c>drawElements</c>，DrawCall = 物体数。
-    ///   逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，会踢出 SRP Batcher，
-    ///   所以本页 Unity 模式不传块，只靠材质级 <c>uColorScale</c> 脉动。</description></item>
+    ///   逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，会踢出 SRP Batcher
+    ///   （单独写材质 UBO 槽 1，画完回到常驻槽 0）；按 B 关掉逐笔块即可看到纯 SRP Batcher 快路径。</description></item>
     /// </list>
     /// </para>
     /// <para>
@@ -32,14 +32,15 @@ namespace KFramework.Test.WebGL20.Tests
     ///   <item><term>本页 Cocos</term><description>DrawCall = ceil(N / 128)；合并 VB + UBO 数组，逐物体材质属性照旧生效。</description></item>
     /// </list>
     /// </para>
-    /// <para>交互：<b>空格</b>切换物体数量档位（256 / 1024 / 4096），<b>M</b> 切换两套 URP 底层实现（Cocos / Unity）现场对比。</para>
+    /// <para>交互：<b>空格</b>切换物体数量档位（256 / 1024 / 4096），<b>M</b> 切换两套 URP 底层实现（Cocos / Unity），
+    /// <b>B</b> 切换是否传逐笔材质块（保证两种模式画面一致，便于公平对比）。</para>
     /// </summary>
     public sealed class UrpBatchScene : DemoScene
     {
         public override string Title => "9) URP 批处理（UrpBatch）：两套底层实现现场对比";
 
         protected override string Description
-            => "M 键切换 Cocos（Cocos 合并 VB + aDynBatchId 索引 UBO 数组，一次 draw 覆盖 128 物体、支持逐笔材质块）与 Unity（Unity 式材质常驻 + 逐物体换 UnityPerDraw 偏移 + DrawCall=N，逐笔材质块会踢出批）";
+            => "M 键切换 Cocos（合并 VB + aDynBatchId 索引 UBO 数组，一次 draw 覆盖 128 物体）与 Unity（材质常驻 + 逐物体换 UnityPerDraw 偏移 + DrawCall=N）；B 键开关逐笔材质块（Unity 下会踢出 SRP Batcher）";
 
         /// <summary>与两套 URP 默认片元一致的源码：创建材质级 <see cref="ShaderEffect"/>，供 Unity 常驻材质 UBO 使用。</summary>
         private const string UrpFragmentSource =
@@ -92,6 +93,8 @@ void main()
 
         private float _time;
         private UrpMode _mode = UrpMode.Cocos;
+        /// <summary>是否传逐笔材质块（默认开：两套实现画面一致；关掉后 Unity 走纯 SRP Batcher 快路径）。</summary>
+        private bool _perObjectBlocks = true;
         private int _presetIndex = 1;
         private int _lastObjects;
         private long _lastDrawCalls = -1;
@@ -144,6 +147,9 @@ void main()
 
             if (Input_KeyBoard.GetKeyDown(Keys.KeyM))
                 _mode = _mode == UrpMode.Cocos ? UrpMode.Unity : UrpMode.Cocos;
+
+            if (Input_KeyBoard.GetKeyDown(Keys.KeyB))
+                _perObjectBlocks = !_perObjectBlocks;
         }
 
         public override void Draw()
@@ -152,7 +158,7 @@ void main()
 
             batch.Begin();
             DrawHeader(batch);
-            DrawLine(batch, "空格键切换物体数量档位　M 键切换 Cocos / Unity 两套 URP 实现", 28f, 80f, new Color(150, 165, 195));
+            DrawLine(batch, "空格键切换物体数量　M 键切换 Cocos / Unity　B 键开关逐笔材质块", 28f, 80f, new Color(150, 165, 195));
             DrawFooter(batch);
             batch.End();
 
@@ -210,7 +216,7 @@ void main()
                 28f, readoutY, new Color(120, 200, 160));
             if (cocos)
             {
-                DrawLine(batch, "UnityPerDraw / UnityPerMaterial 均为平行定长数组，按逐顶点 aDynBatchId 索引；两份 UBO 整段绑定一次，逐物体不同材质属性照旧生效",
+                DrawLine(batch, "UnityPerDraw / UnityPerMaterial 均为 vec4 扁平数组（每物体 96B / layout.SizeInBytes），按 aDynBatchId 索引；两份 UBO 整段绑定一次",
                     28f, readoutY + 20f, new Color(255, 206, 110));
                 DrawLine(batch, "每段只做：上传本块 UBO 数据 + 展开合并 VB + 1 次 drawElements —— 无 256B 对齐填充、无逐物体 bindBufferRange",
                     28f, readoutY + 40f, new Color(180, 220, 255));
@@ -219,13 +225,15 @@ void main()
             {
                 DrawLine(batch, $"UnityPerDraw = 整段 1 次上传（{_lastObjects * UrpDrawData.SizeInBytes / 1024} KB 有效数据）   UnityPerMaterial = 材质常驻槽 0（值不变零上传、零重绑）",
                     28f, readoutY + 20f, new Color(255, 206, 110));
-                DrawLine(batch, "每个物体只做：一次 bindBufferRange（只换 UnityPerDraw 偏移）+ drawElements —— 不切程序、不设 uniform、不换材质槽",
+                DrawLine(batch, _perObjectBlocks
+                    ? "逐笔材质块已开（踢出 SRP Batcher）：每物体一次 UnityPerDraw 偏移 + 一次材质槽 1 绑定；按 B 关掉即可只绑一次"
+                    : "每个物体只做：一次 bindBufferRange（只换 UnityPerDraw 偏移）+ drawElements —— 不切程序、不设 uniform、不换材质槽",
                     28f, readoutY + 40f, new Color(180, 220, 255));
             }
             DrawLine(batch, $"提交拆分：组数据(Draw×N) = {_addMs:F2} ms　GL 提交(End) = {_endMs:F2} ms　帧间隔 = {_frameMs:F1} ms（≈ {(_frameMs > 0 ? 1000.0 / _frameMs : 0):F0} FPS）",
                 28f, readoutY + 60f, new Color(180, 220, 255));
             DrawLine(batch, cocos
-                ? "注：平行定长数组按 std140 紧排（UnityPerDraw 96B/条），不受 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的 256B 填充影响"
+                ? "注：vec4 扁平数组按 std140 紧排（UnityPerDraw 96B/条），不受 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的 256B 填充影响"
                 : "注：UnityPerDraw 逐物体槽按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（运行时查询，常见 256 字节）对齐；逐笔 ShaderPropertyBlock 会踢出 SRP Batcher",
                 28f, readoutY + 80f, new Color(150, 165, 195));
             DrawLine(batch, $"画布上的格子尺寸 {size:F0} px（每格一个物体，旋转动画）　—　按 M 键现场对比两套实现的 DrawCall 与帧耗时",
@@ -259,8 +267,8 @@ void main()
                 var target = new Rectangle((int)center.X, (int)center.Y, side, side);
 
                 // Draw 的参数与 SpriteBatch 的「目标矩形」重载逐参数对应（末尾多一个逐笔材质属性块）。
-                // Cocos 模式传 4 份不同块交替进逐物体槽；Unity 模式不传块（逐笔块会踢出 SRP Batcher）。
-                ShaderPropertyBlock? block = _mode == UrpMode.Cocos
+                // 两套实现都传同一组 4 份块，保证画面完全一致：Cocos 进逐物体槽，Unity 则按 MaterialPropertyBlock 踢出批。
+                ShaderPropertyBlock? block = _perObjectBlocks
                     ? _blocks[(r + c) % _blocks.Length]
                     : null;
                 _urp.Draw(chart, target, null, Hue(i * 0.013f), rotation, origin, Vector2.One, SpriteEffects.None, 0f, block);

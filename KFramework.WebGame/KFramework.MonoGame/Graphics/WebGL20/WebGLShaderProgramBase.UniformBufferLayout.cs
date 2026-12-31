@@ -96,11 +96,12 @@ namespace KFramework.MonoGame
             }
 
             /// <summary>
-            /// 把本块改写成「每个成员一个定长数组」形式（Cocos 合并 VB 模式用 <c>vInstanceID</c> 索引），
-            /// 并把这个块之后的片元代码里对成员名的引用替换成 <c>成员名[vInstanceID]</c>。
+            /// 把本块改写成「单个 vec4 扁平数组」形式（Cocos 合并 VB 模式用 <c>vInstanceID</c> 索引）：
+            /// 每物体固定占 <see cref="SizeInBytes"/> 字节 = <c>SizeInBytes / 16</c> 个 vec4，
+            /// 与 C# 侧逐物体打包的字节布局逐字节一致；块之后的片元代码里对成员的引用替换为按偏移取值的表达式。
             /// <para>
-            /// 不用结构体数组：ANGLE/D3D11 对 uniform block 内 struct 数组的动态下标会把着色器编译器卡死；
-            /// 平行数组的 std140 步长与 <see cref="SizeInBytes"/> 一致，C# 侧打包无需改动。
+            /// 既不用 struct 数组（部分 WebGL2 实现对动态下标会卡死编译器），也不用按类型拆的平行数组
+            /// （平行数组会把同类型成员挤到一段，和逐物体紧排的 C# 记录错位）。
             /// </para>
             /// </summary>
             public string RewriteToObjectArray(string source, int maxObjects)
@@ -113,32 +114,18 @@ namespace KFramework.MonoGame
                     return source;
                 }
 
-                var declarations = new List<string>();
-                foreach (string raw in match.Groups[1].Value.Split(';'))
-                {
-                    string decl = raw.Trim();
-                    if (decl.Length == 0)
-                    {
-                        continue;
-                    }
-                    Match field = Regex.Match(decl, @"^(\w+)\s+(\w+)\s*(\[\s*\d+\s*\])?$");
-                    if (!field.Success)
-                    {
-                        throw new InvalidOperationException($"无法改写 std140 块「{BlockName}」的成员声明：{decl}");
-                    }
-                    declarations.Add(field.Groups[1].Value + " " + field.Groups[2].Value + "[" + maxObjects + "];");
-                }
-
+                int vec4PerObject = SizeInBytes / 16;
                 string arrayBlock =
-                    "layout(std140) uniform " + BlockName + "\n{\n    " +
-                    string.Join("\n    ", declarations) + "\n};";
+                    "layout(std140) uniform " + BlockName + "\n{\n" +
+                    "    vec4 uMaterial[" + maxObjects + " * " + vec4PerObject + "];\n" +
+                    "};";
 
                 string before = source.Substring(0, match.Index);
                 string after = source.Substring(match.Index + match.Length);
-                foreach (string name in _members.Keys)
+                foreach (KeyValuePair<string, Member> pair in _members)
                 {
-                    after = Regex.Replace(after, @"\b" + Regex.Escape(name) + @"\b",
-                        name + "[vInstanceID]");
+                    after = Regex.Replace(after, @"\b" + Regex.Escape(pair.Key) + @"\b",
+                        BuildMemberAccess(pair.Value, vec4PerObject));
                 }
 
                 string result = before + arrayBlock + after;
@@ -148,6 +135,32 @@ namespace KFramework.MonoGame
                         "$1\nflat in int vInstanceID;");
                 }
                 return result;
+            }
+
+            /// <summary>生成从 <c>uMaterial[vInstanceID * 步长 + 偏移]</c> 读取某个成员的 GLSL 表达式。</summary>
+            private static string BuildMemberAccess(Member member, int vec4PerObject)
+            {
+                string Slot(int extra)
+                {
+                    return "uMaterial[vInstanceID * " + vec4PerObject + " + " + (member.Offset / 16 + extra) + "]";
+                }
+
+                int component = (member.Offset % 16) / 4;
+                switch (member.Kind)
+                {
+                    case ValueKind.Float:
+                        return Slot(0) + "." + "xyzw"[component];
+                    case ValueKind.Vec2:
+                        return Slot(0) + "." + "xyzw".Substring(component, 2);
+                    case ValueKind.Vec3:
+                        return Slot(0) + "." + "xyzw".Substring(component, 3);
+                    case ValueKind.Vec4:
+                        return Slot(0);
+                    case ValueKind.Mat4:
+                        return "mat4(" + Slot(0) + ", " + Slot(1) + ", " + Slot(2) + ", " + Slot(3) + ")";
+                    default:
+                        throw new NotSupportedException($"无法改写 std140 成员类型：{member.Kind}");
+                }
             }
 
             /// <summary>某个属性名是否落在本 std140 块里（逐笔覆盖块是否破坏 SRP Batcher 的判定依据）。</summary>
