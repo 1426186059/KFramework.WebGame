@@ -26,7 +26,8 @@ namespace KFramework.MonoGame
     /// <list type="number">
     ///   <item><description><b>材质属性集中在常量缓冲里</b>（Unity 的 <c>CBUFFER_START(UnityPerMaterial)</c>）：
     ///   <see cref="Material.Effect"/> 的默认属性常驻 GPU，材质不变不上传、不重绑；
-    ///   逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，在 <see cref="UrpMode.Unity"/> 模式下会踢出批。</description></item>
+    ///   逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，在 <see cref="UrpMode.Unity"/> 模式下会踢出批
+    ///   （改绑材质 UBO 覆盖槽，批内相同块去重、每份只上传一次）。</description></item>
     ///   <item><description><b>逐物体数据放在另一份缓冲里</b>（Unity 的 <c>UnityPerDraw</c> / <c>unity_ObjectToWorld</c>），
     ///   一批物体的数据一次性上传，之后每个物体只是"绑到哪一段"。→ 本类整段上传 <see cref="UrpDrawData"/> + 逐个 <c>bindBufferRange</c>。</description></item>
     ///   <item><description><b>同一 shader 变体连续绘制时不切程序、不重设状态</b>（Unity 里就是"不 SetPass"）：
@@ -97,6 +98,24 @@ namespace KFramework.MonoGame
         /// <summary>逐物体合并后的材质属性槽（<see cref="Material.Effect"/> 默认值 + 逐笔 ShaderPropertyBlock，对象池复用）。</summary>
         private ShaderProperties[] _materialProperties;
 
+        /// <summary>
+        /// 提交给后端的逐物体属性引用：不带逐笔块时直接指向 <see cref="Material.Effect"/>（共享、不复制），
+        /// 带块时才用 <see cref="_materialProperties"/> 里的合并槽 —— 省掉"每个物体都把材质默认值重拷一遍"。
+        /// </summary>
+        private ShaderProperties[] _activeProperties;
+
+        /// <summary>材质没有 <see cref="Material.Effect"/> 且该笔没有逐笔块时用的空属性表（只读共享）。</summary>
+        private readonly ShaderProperties _emptyProperties = new();
+
+        /// <summary>
+        /// 一次 Flush 内按块引用复用合并结果（同一 <see cref="ShaderPropertyBlock"/> 被多个物体共用时只合并一次）。
+        /// 每帧 Flush 开头清空；不同物体共享同一合并对象引用，后端即可据此合并去重上传。
+        /// </summary>
+        private readonly Dictionary<ShaderPropertyBlock, ShaderProperties> _mergeCache = new(ReferenceEqualityComparer.Instance);
+
+        /// <summary>本次 Flush 已用的合并槽计数（从 <see cref="_materialProperties"/> 池里依次取）。</summary>
+        private int _mergeScratchIndex;
+
         /// <summary>创建 SRP-Batcher 式批处理器（只给设备；材质 / 排序 / 相机矩阵在 <see cref="Begin"/> 里给）。</summary>
         public UrpBatch(GraphicsDevice device)
         {
@@ -106,10 +125,12 @@ namespace KFramework.MonoGame
 
             _batchItemList = new UrpBatchItem[InitialBatchSize];
             _materialProperties = new ShaderProperties[InitialBatchSize];
+            _activeProperties = new ShaderProperties[InitialBatchSize];
             for (int i = 0; i < InitialBatchSize; i++)
             {
                 _batchItemList[i] = new UrpBatchItem();
                 _materialProperties[i] = new ShaderProperties();
+                _activeProperties[i] = _emptyProperties;
             }
         }
 
@@ -201,6 +222,7 @@ namespace KFramework.MonoGame
                 int newSize = (oldSize + oldSize / 2 + 63) & (~63);
                 Array.Resize(ref _batchItemList, newSize);
                 Array.Resize(ref _materialProperties, newSize);
+                Array.Resize(ref _activeProperties, newSize);
                 for (int i = oldSize; i < newSize; i++)
                 {
                     _batchItemList[i] = new UrpBatchItem();
@@ -228,8 +250,8 @@ namespace KFramework.MonoGame
         /// <para>
         /// <b>每段只按「纹理」切分</b>：贴图 sampler 不能进 UBO，只能走普通 uniform，所以同纹理连着的拼成一段；
         /// 逐笔 <see cref="ShaderPropertyBlock"/> 的数值属性与材质的 <see cref="Material.Effect"/>
-        /// 默认属性合并到 <see cref="_materialProperties"/> 的逐物体槽里：
-        /// Cocos 模式把它们打包进 <c>UnityPerMaterial</c> 数组；Unity 模式下用于判定是否踢出 SRP Batcher。
+        /// 默认属性合并到逐物体属性槽里（不带块时直接共享 Effect 引用；同一块被多个物体共用时只合并一次）：
+        /// Cocos 模式把它们打包进 <c>UnityPerMaterial</c> 数组；Unity 模式下用于判定是否踢出 SRP Batcher 并按块去重成覆盖槽。
         /// 渲染状态已在 <see cref="Begin"/> 里下发过一次（批内不变），这里不再重复。
         /// </para>
         /// </summary>
@@ -253,6 +275,8 @@ namespace KFramework.MonoGame
 
             Matrix4x4 transform = _transformProjection;
             int draws = 0;
+            _mergeCache.Clear();
+            _mergeScratchIndex = 0;
 
             int start = 0;
             while (start < _batchItemCount)
@@ -272,15 +296,28 @@ namespace KFramework.MonoGame
                     _drawBuffer[i] = item.Data;
 
                     // 合并 Effect 默认属性与该笔的 ShaderPropertyBlock（同名以块为准），供后端按策略打包或判定踢出批。
-                    ShaderProperties merged = _materialProperties[i];
-                    merged.ClearProperties();
-                    if (_material.Effect != null)
+                    // 没有逐笔块时直接共享材质 Effect（只读引用），不必每个物体都清空 + 重拷一遍默认属性。
+                    ShaderPropertyBlock? block = item.Properties;
+                    if (block == null)
                     {
-                        merged.MergeFrom(_material.Effect);
+                        _activeProperties[i] = _material.Effect ?? _emptyProperties;
                     }
-                    if (item.Properties != null)
+                    else if (_mergeCache.TryGetValue(block, out ShaderProperties? cached))
                     {
-                        merged.MergeFrom(item.Properties);
+                        // 同一块被多个物体共用：合并结果相同，直接复用同一对象引用。
+                        _activeProperties[i] = cached;
+                    }
+                    else
+                    {
+                        ShaderProperties merged = _materialProperties[_mergeScratchIndex++];
+                        merged.ClearProperties();
+                        if (_material.Effect != null)
+                        {
+                            merged.MergeFrom(_material.Effect);
+                        }
+                        merged.MergeFrom(block);
+                        _mergeCache.Add(block, merged);
+                        _activeProperties[i] = merged;
                     }
                     item.Reset();
                 }
@@ -292,7 +329,7 @@ namespace KFramework.MonoGame
                     _impl, 
                     transform, 
                     _drawBuffer, 
-                    _materialProperties, 
+                    _activeProperties, 
                     runLength);
 
                 draws += runLength;

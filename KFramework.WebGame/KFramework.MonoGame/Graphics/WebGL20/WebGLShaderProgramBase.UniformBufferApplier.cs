@@ -17,6 +17,22 @@ namespace KFramework.MonoGame
             private readonly Dictionary<string, UniformBlock> _blocks = new(StringComparer.Ordinal);
             private byte[] _materialStaging = Array.Empty<byte>();
 
+            /// <summary>
+            /// 当前绑在 <c>UNIFORM_BUFFER</c> 上的缓冲句柄（GL 状态全局共享，故用静态）。
+            /// 只在本类内绑定 UBO，命中同一句柄时跳过 <c>bindBuffer</c>（逐对象上传时每笔少一次 JS 调用）。
+            /// </summary>
+            private static int s_boundUniformBuffer;
+
+            private static void BindUniformBuffer(int bufferHandle)
+            {
+                if (s_boundUniformBuffer == bufferHandle)
+                {
+                    return;
+                }
+                JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, bufferHandle);
+                s_boundUniformBuffer = bufferHandle;
+            }
+
             /// <summary>一个已配置的 uniform block：绑定点、UBO 句柄与去重镜像。</summary>
             private sealed class UniformBlock
             {
@@ -40,30 +56,35 @@ namespace KFramework.MonoGame
             /// <summary>把指定 uniform block 绑到绑定点并创建常驻 UBO；着色器里没有该块时返回 false。</summary>
             internal bool ConfigureBlock(string blockName, int bindingPoint, int byteSize)
             {
+                int alignedSize = WebGL_ShaderFunc.AlignUp(byteSize, _alignment);
+
+                // 已配置且容量够：直接返回，绝不重复查询 getUniformBlockIndex（跨 JS 边界的字符串封送很贵，
+                // 逐对象调用 ApplyPropertiesToSlot 时这里曾每笔都走一次）。
+                if (_blocks.TryGetValue(blockName, out UniformBlock? existing))
+                {
+                    if (existing.ByteSize >= alignedSize)
+                    {
+                        return true;
+                    }
+                    BindUniformBuffer(existing.BufferHandle);
+                    JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
+                    existing.ByteSize = alignedSize;
+                    existing.LastBytes = null;
+                    existing.HasUploaded = false;
+                    existing.OverrideLastBytes = null;
+                    existing.HasOverrideUploaded = false;
+                    return true;
+                }
+
                 int blockIndex = JSBind_WEBGL20.GetUniformBlockIndex(_jsHandle_program, blockName);
                 if (blockIndex == JSBind_WEBGL20.INVALID_INDEX)
                 {
                     return false;
                 }
 
-                int alignedSize = WebGL_ShaderFunc.AlignUp(byteSize, _alignment);
-                if (_blocks.TryGetValue(blockName, out UniformBlock? block))
-                {
-                    if (block.ByteSize >= alignedSize)
-                    {
-                        return true;
-                    }
-                    JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, block.BufferHandle);
-                    JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
-                    block.ByteSize = alignedSize;
-                    block.LastBytes = null;
-                    block.HasUploaded = false;
-                    return true;
-                }
-
                 JSBind_WEBGL20.UniformBlockBinding(_jsHandle_program, blockIndex, bindingPoint);
                 int bufferHandle = JSBind_WEBGL20.CreateBuffer();
-                JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, bufferHandle);
+                BindUniformBuffer(bufferHandle);
                 JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
 
                 _blocks.Add(blockName, new UniformBlock
@@ -141,23 +162,42 @@ namespace KFramework.MonoGame
                     && lastBytes.AsSpan(0, layout.SizeInBytes).SequenceEqual(block.Staging);
                 if (!unchanged)
                 {
-                    JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, block.BufferHandle);
+                    BindUniformBuffer(block.BufferHandle);
                     JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, offset, block.Staging);
-                    byte[] snapshot = block.Staging.ToArray();
-                    if (slotIndex == 0)
+                    // 复用去重镜像（旧实现每笔 ToArray()，逐对象覆盖时每帧数千次分配）。
+                    if (lastBytes == null || lastBytes.Length != layout.SizeInBytes)
                     {
-                        block.LastBytes = snapshot;
-                        block.HasUploaded = true;
+                        lastBytes = new byte[layout.SizeInBytes];
+                        if (slotIndex == 0) block.LastBytes = lastBytes;
+                        else block.OverrideLastBytes = lastBytes;
                     }
-                    else
-                    {
-                        block.OverrideLastBytes = snapshot;
-                        block.HasOverrideUploaded = true;
-                    }
+                    block.Staging.AsSpan(0, layout.SizeInBytes).CopyTo(lastBytes);
+                    if (slotIndex == 0) block.HasUploaded = true;
+                    else block.HasOverrideUploaded = true;
                 }
 
                 JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, bindingPoint,
                                                block.BufferHandle, offset, slotStride);
+            }
+
+            /// <summary>
+            /// 把属性打包上传到指定槽位，但<b>不绑定区间</b>（绑定留给绘制循环按物体选槽位）。
+            /// 调用前槽位容量须已由 <see cref="ConfigureBlock"/> 预留；用于 Unity SRP Batcher 的逐笔覆盖槽预上传。
+            /// </summary>
+            internal void UploadPropertiesToSlot(ShaderProperties properties, ShaderUniformBlockLayout layout,
+                                                 int slotIndex, int slotStride)
+            {
+                if (!_blocks.TryGetValue(layout.BlockName, out UniformBlock? block))
+                {
+                    return;
+                }
+                if (block.Staging == null || block.Staging.Length != layout.SizeInBytes)
+                {
+                    block.Staging = new byte[layout.SizeInBytes];
+                }
+                PackProperties(properties, layout, block.Staging);
+                BindUniformBuffer(block.BufferHandle);
+                JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, slotIndex * slotStride, block.Staging);
             }
 
             private static void PackProperties(ShaderProperties properties, ShaderUniformBlockLayout layout, Span<byte> destination)
@@ -231,11 +271,13 @@ namespace KFramework.MonoGame
                 if (data.Length > block.ByteSize)
                 {
                     int alignedSize = WebGL_ShaderFunc.AlignUp(Math.Max(data.Length, block.ByteSize * 2), _alignment);
-                    JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, block.BufferHandle);
+                    BindUniformBuffer(block.BufferHandle);
                     JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
                     block.ByteSize = alignedSize;
                     block.LastBytes = null;
                     block.HasUploaded = false;
+                    block.OverrideLastBytes = null;
+                    block.HasOverrideUploaded = false;
                 }
 
                 bool unchanged = dedup && block.HasUploaded
@@ -243,7 +285,7 @@ namespace KFramework.MonoGame
                     && block.LastBytes.AsSpan(0, data.Length).SequenceEqual(data);
                 if (!unchanged)
                 {
-                    JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, block.BufferHandle);
+                    BindUniformBuffer(block.BufferHandle);
                     JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, data);
                     if (dedup)
                     {
@@ -268,6 +310,11 @@ namespace KFramework.MonoGame
                 foreach (UniformBlock block in _blocks.Values)
                 {
                     JSBind_WEBGL20.DeleteBuffer(block.BufferHandle);
+                    // GL 规范：删除当前绑定的缓冲会把绑定置为 null，缓存同步失效。
+                    if (s_boundUniformBuffer == block.BufferHandle)
+                    {
+                        s_boundUniformBuffer = 0;
+                    }
                 }
                 _blocks.Clear();
             }

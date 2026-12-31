@@ -86,7 +86,7 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
 一句话：SpriteBatch 把逐物体数据展开进顶点流，GPU 实例化逐实例属性，URP 逐物体数据进 UBO；
 URP 顶层 UrpBatch API 统一，由 BatchParam.UrpMode 选择两套底层实现：
   - UrpMode.Unity（WebGL_ShaderProgram_2D_Urp_Unity）：照 Unity SRP Batcher，UnityPerMaterial 材质常驻 + 逐物体只换 UnityPerDraw 动态范围 + 每物体一次 drawElements；
-    逐笔 ShaderPropertyBlock 对应 Unity 的 MaterialPropertyBlock，会踢出 SRP Batcher（单独写材质 UBO 槽 1，画完回到常驻槽 0）。
+    逐笔 ShaderPropertyBlock 对应 Unity 的 MaterialPropertyBlock，会踢出 SRP Batcher（改绑材质 UBO 覆盖槽，槽 1 起；批内相同覆盖内容去重共用同一槽位并只上传一次，无覆盖的物体仍用常驻槽 0）。
   - UrpMode.Cocos（默认，WebGL_ShaderProgram_2D_Urp_Cocos）：照 Cocos USE_BATCHING（合并 VB）思路，
     把两份 UBO 声明为 vec4 扁平数组（每物体 96B / layout.SizeInBytes，不用 struct 数组：部分 WebGL2 实现动态下标会卡死编译器），CPU 把至多 128 个四边形展开进同一份动态 VB，
     用逐顶点 aDynBatchId（对应 Cocos 的 a_dyn_batch_id）索引，一次 drawElements 覆盖至多 128 个物体。
@@ -114,8 +114,9 @@ URP 顶层 UrpBatch API 统一，由 BatchParam.UrpMode 选择两套底层实现
     ① Unity 模式：UnityPerDraw 每条 UrpDrawData 有效数据 96 字节，
        占位步长 = AlignUp(96, UNIFORM_BUFFER_OFFSET_ALIGNMENT)（运行时查询，实现相关，常见 256）；
        UrpBatch 用 AlignmentBufferList<UrpDrawData> 按 stride 给每条结构体分配指针槽位，AsSpan(count) 整段一次上传。
-       UnityPerMaterial 只有两个对齐槽（槽 0 常驻材质、槽 1 踢出批临时槽），槽步长 = AlignUp(layout.SizeInBytes, alignment)；
-       材质属性在 ApplyShaderUniformBuffer 里按材质默认值去重上传，材质不变时零上传、零绑定。
+       UnityPerMaterial 为槽 0 常驻材质 + 若干覆盖槽（初始 2 槽、按需翻倍扩容），槽步长 = AlignUp(layout.SizeInBytes, alignment)；
+       材质属性在 ApplyShaderUniformBuffer 里按材质默认值去重上传，材质不变时零上传、零绑定；
+       逐笔覆盖在 Draw2D_URP 里先按合并属性对象去重并各上传一次，循环内只按槽位绑区间。
     ② Cocos 模式：vec4 扁平数组按 std140 紧排（UnityPerDraw 96B/条、UnityPerMaterial layout.SizeInBytes/条），
        无需 256B 对齐填充，两份 UBO 整段绑定一次，按 128 个物体分块上传 + 合并 VB 后一次 drawElements。
 
@@ -125,7 +126,7 @@ URP 顶层 UrpBatch API 统一，由 BatchParam.UrpMode 选择两套底层实现
   - URP：数据走 UBO，不受顶点属性格式限制，矩阵 / 整型 / 更多分量都能放；
     自定义片元着色器声明 UnityPerMaterial 常量块后，C# 反射 std140 布局自动打包：
     Cocos 模式 把 Material.Effect 默认属性与 ShaderPropertyBlock 合并后按物体分槽进 UBO 数组，不因属性块不同而切批；
-    Unity 模式 只把 Material.Effect 默认属性常驻在材质 UBO 槽 0，逐笔 ShaderPropertyBlock 会踢出 SRP Batcher（走槽 1）。
+    Unity 模式 只把 Material.Effect 默认属性常驻在材质 UBO 槽 0，逐笔 ShaderPropertyBlock 会踢出 SRP Batcher（走覆盖槽，槽 1 起）。
 
 5. 纹理
   - GPU 实例化：一次 draw 只能一张纹理（同一图集页可以，跨页要分多次 Begin）。
@@ -212,7 +213,7 @@ URP 顶层 UrpBatch API 统一，由 BatchParam.UrpMode 选择两套底层实现
 
 10. UrpBatch：bindBufferRange 次数
   现状：Unity 模式 每个物体一次 bindBufferRange（只换 UnityPerDraw 偏移）+ drawElements；
-       UnityPerMaterial 常驻按材质绑定，材质不变零上传。只有被逐笔 ShaderPropertyBlock 踢出批的物体才额外绑一次材质槽 1。
+       UnityPerMaterial 常驻按材质绑定，材质不变零上传。只有被逐笔 ShaderPropertyBlock 踢出批的物体才额外绑一次对应覆盖槽（槽 1 起）。
        Cocos 模式 两份 UBO 整段绑定一次，每 128 物体一次 drawElements。
   优化：排序列加上 shader 变体 / 材质 key（现在 SortKeyFor 只有纹理和 layerDepth），让同变体连续，
        减少 program 切换；同纹理连续已做（FlushQueued 只按纹理切段），可再合并"同材质不同纹理"的情况。

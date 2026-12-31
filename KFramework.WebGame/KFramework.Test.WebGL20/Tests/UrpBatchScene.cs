@@ -20,7 +20,7 @@ namespace KFramework.Test.WebGL20.Tests
     ///   <item><description><b>Unity（Unity 思路）</b>：<c>UnityPerMaterial</c> 材质常驻 GPU（值不变零上传、零重绑），
     ///   每个物体只换一次 <c>UnityPerDraw</c> 动态偏移 + <c>drawElements</c>，DrawCall = 物体数。
     ///   逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，会踢出 SRP Batcher
-    ///   （单独写材质 UBO 槽 1，画完回到常驻槽 0）；按 B 关掉逐笔块即可看到纯 SRP Batcher 快路径。</description></item>
+    ///   （改绑材质 UBO 覆盖槽，槽 1 起；批内相同块去重、每份只上传一次）；按 B 关掉逐笔块即可看到纯 SRP Batcher 快路径。</description></item>
     /// </list>
     /// </para>
     /// <para>
@@ -226,7 +226,7 @@ void main()
                 DrawLine(batch, $"UnityPerDraw = 整段 1 次上传（{_lastObjects * UrpDrawData.SizeInBytes / 1024} KB 有效数据）   UnityPerMaterial = 材质常驻槽 0（值不变零上传、零重绑）",
                     28f, readoutY + 20f, new Color(255, 206, 110));
                 DrawLine(batch, _perObjectBlocks
-                    ? "逐笔材质块已开（踢出 SRP Batcher）：每物体一次 UnityPerDraw 偏移 + 一次材质槽 1 绑定；按 B 关掉即可只绑一次"
+                    ? "逐笔材质块已开（踢出 SRP Batcher）：批内相同块去重上传到覆盖槽（槽 1 起），每物体按槽位绑定；按 B 关掉即可只绑一次"
                     : "每个物体只做：一次 bindBufferRange（只换 UnityPerDraw 偏移）+ drawElements —— 不切程序、不设 uniform、不换材质槽",
                     28f, readoutY + 40f, new Color(180, 220, 255));
             }
