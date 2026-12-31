@@ -18,7 +18,6 @@ namespace KFramework.MonoGame
     {
         private byte* cache;
         private int nAllocLength;
-        private int nUseLength;
 
         /// <summary>每条记录 T 实际占用的字节数（含对齐填充）。</summary>
         public readonly int Stride;
@@ -39,7 +38,6 @@ namespace KFramework.MonoGame
             Stride = stride;
             nAllocLength = initialCapacity * Stride;
             cache = (byte*)NativeMemory.AllocZeroed((nuint)nAllocLength);
-            nUseLength = 0;
         }
 
         ~AlignmentBuffer()
@@ -83,8 +81,7 @@ namespace KFramework.MonoGame
             {
                 throw new ArgumentOutOfRangeException(nameof(count));
             }
-            nUseLength = count * Stride;
-            return new Span<byte>(cache, nUseLength);
+            return new Span<byte>(cache, count * Stride);
         }
 
         public void Dispose()
@@ -95,7 +92,6 @@ namespace KFramework.MonoGame
                 cache = null;
             }
             nAllocLength = 0;
-            nUseLength = 0;
         }
     }
 }
