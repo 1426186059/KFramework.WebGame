@@ -263,6 +263,10 @@ namespace KFramework.MonoGame
 
                 int runLength = end - start;
                 _drawBuffer.EnsureCapacity(runLength);
+                for (int i = 0; i < runLength; i++)
+                {
+                    _drawBuffer[i] = _entries[start + i].Data;
+                }
                 // 逐物体缓冲在后端按需增长，所以这里不分块：一段一次性上传 + N 次 drawElements。
                 _device.Draw2D_URP(
                     _material, 
