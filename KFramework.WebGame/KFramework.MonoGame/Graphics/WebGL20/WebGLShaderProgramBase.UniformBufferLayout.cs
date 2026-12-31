@@ -96,9 +96,12 @@ namespace KFramework.MonoGame
             }
 
             /// <summary>
-            /// 把本块改写成「定长结构体数组」形式（合并 draw 模式用 <c>gl_InstanceID</c> 索引），
-            /// 并把这个块之后的片元代码里对成员名的引用替换成 <c>uMaterial[vInstanceID].成员名</c>。
-            /// 结构体数组的 std140 步长与 <see cref="SizeInBytes"/> 一致，C# 侧打包无需改动。
+            /// 把本块改写成「每个成员一个定长数组」形式（Cocos 合并 VB 模式用 <c>vInstanceID</c> 索引），
+            /// 并把这个块之后的片元代码里对成员名的引用替换成 <c>成员名[vInstanceID]</c>。
+            /// <para>
+            /// 不用结构体数组：ANGLE/D3D11 对 uniform block 内 struct 数组的动态下标会把着色器编译器卡死；
+            /// 平行数组的 std140 步长与 <see cref="SizeInBytes"/> 一致，C# 侧打包无需改动。
+            /// </para>
             /// </summary>
             public string RewriteToObjectArray(string source, int maxObjects)
             {
@@ -110,20 +113,32 @@ namespace KFramework.MonoGame
                     return source;
                 }
 
-                string structName = BlockName + "Data";
+                var declarations = new List<string>();
+                foreach (string raw in match.Groups[1].Value.Split(';'))
+                {
+                    string decl = raw.Trim();
+                    if (decl.Length == 0)
+                    {
+                        continue;
+                    }
+                    Match field = Regex.Match(decl, @"^(\w+)\s+(\w+)\s*(\[\s*\d+\s*\])?$");
+                    if (!field.Success)
+                    {
+                        throw new InvalidOperationException($"无法改写 std140 块「{BlockName}」的成员声明：{decl}");
+                    }
+                    declarations.Add(field.Groups[1].Value + " " + field.Groups[2].Value + "[" + maxObjects + "];");
+                }
+
                 string arrayBlock =
-                    "layout(std140) uniform " + BlockName + "\n{\n" +
-                    "    struct " + structName + "\n    {\n" +
-                    match.Groups[1].Value.TrimEnd() + "\n    };\n" +
-                    "    " + structName + " uMaterial[" + maxObjects + "];\n" +
-                    "};";
+                    "layout(std140) uniform " + BlockName + "\n{\n    " +
+                    string.Join("\n    ", declarations) + "\n};";
 
                 string before = source.Substring(0, match.Index);
                 string after = source.Substring(match.Index + match.Length);
                 foreach (string name in _members.Keys)
                 {
                     after = Regex.Replace(after, @"\b" + Regex.Escape(name) + @"\b",
-                        "uMaterial[vInstanceID]." + name);
+                        name + "[vInstanceID]");
                 }
 
                 string result = before + arrayBlock + after;
@@ -133,6 +148,12 @@ namespace KFramework.MonoGame
                         "$1\nflat in int vInstanceID;");
                 }
                 return result;
+            }
+
+            /// <summary>某个属性名是否落在本 std140 块里（逐笔覆盖块是否破坏 SRP Batcher 的判定依据）。</summary>
+            public bool HasMember(string name)
+            {
+                return _members.ContainsKey(name);
             }
 
             /// <summary>按成员名把一条 <see cref="ShaderProperty"/> 写到 std140 偏移处；不是本块成员时返回 false。</summary>

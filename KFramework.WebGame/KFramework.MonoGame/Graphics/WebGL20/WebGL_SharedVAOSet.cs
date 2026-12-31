@@ -38,6 +38,15 @@ namespace KFramework.MonoGame
             }
         }
 
+        /// <summary>
+        /// 非集合管理的 VAO（如 Cocos 合并 VB 的动态 VAO）直接改过 glBindVertexArray 后调用，
+        /// 清掉缓存，避免后续 <see cref="Bind"/> 误以为共享 VAO 仍处于绑定状态而跳过切换。
+        /// </summary>
+        public static void Invalidate()
+        {
+            Current = null;
+        }
+
         public static void UnBind(WebGL_VAO_Base vao)
         {
             if (Current != null)

@@ -41,6 +41,10 @@ namespace KFramework.MonoGame
             MaxTextureSize = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.MAX_TEXTURE_SIZE);
             Renderer = JSBind_WEBGL20.GetParameterString(JSBind_WEBGL20.RENDERER);
 
+            // 一些动态常量必须在创建默认 URP 程序之前查询：程序构造要看对齐值来决定逐物体步长。
+            int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
+            _uniformBufferOffsetAlignment = alignment > 0 ? alignment : 256;   // 实现没给就按最常见的 256 保守处理
+
             // 默认 2D / 3D 程序从 WebGL_SharedVAOSet 取共享 VAO（每种类型全局只建一份）。
             _defaultEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Default(this));
             _default3DEffect = new ShaderEffect(new WebGL_ShaderProgram_3D(this));
@@ -49,11 +53,6 @@ namespace KFramework.MonoGame
 
             // 默认绑的是画布（屏幕），正面绕序按屏幕投影设定；切到离屏 RT 时会由 ApplyRenderTargets 切换。
             ApplyFrontFace(false);
-
-            //一些动态常量获取
-            int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
-            _uniformBufferOffsetAlignment = alignment > 0 ? alignment : 256;   // 实现没给就按最常见的 256 保守处理
-
         }
 
         public void EndFrame() { }

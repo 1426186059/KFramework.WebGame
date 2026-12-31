@@ -26,6 +26,9 @@ namespace KFramework.MonoGame
                 public byte[]? Staging;
                 public byte[]? LastBytes;
                 public bool HasUploaded;
+                /// <summary>槽 1（逐笔 MaterialPropertyBlock 踢出 SRP Batcher 时的临时材质槽）的去重镜像。</summary>
+                public byte[]? OverrideLastBytes;
+                public bool HasOverrideUploaded;
             }
 
             internal ShaderUniformBufferApplier(int program, int alignment)
@@ -106,19 +109,69 @@ namespace KFramework.MonoGame
                 {
                     block.Staging = new byte[layout.SizeInBytes];
                 }
-                Array.Clear(block.Staging);
+                PackProperties(properties, layout, block.Staging);
 
+                ApplyBytes(layout.BlockName, bindingPoint, block.Staging, true);
+            }
+
+            /// <summary>
+            /// 把一条材质属性打包到指定块的某个对齐槽位并只绑定该槽位；内容未变则不重传。
+            /// 槽 0 是 <c>UnityPerMaterial</c> 的常驻材质槽，槽 1 供 Unity SRP Batcher 的
+            /// 「逐笔 MaterialPropertyBlock 踢出批」降级路径使用。
+            /// </summary>
+            internal void ApplyPropertiesToSlot(ShaderProperties properties, ShaderUniformBlockLayout layout,
+                                                int bindingPoint, int slotIndex, int slotStride)
+            {
+                int offset = slotIndex * slotStride;
+                if (!ConfigureBlock(layout.BlockName, bindingPoint, offset + slotStride)
+                    || !_blocks.TryGetValue(layout.BlockName, out UniformBlock? block))
+                {
+                    return;
+                }
+
+                if (block.Staging == null || block.Staging.Length != layout.SizeInBytes)
+                {
+                    block.Staging = new byte[layout.SizeInBytes];
+                }
+                PackProperties(properties, layout, block.Staging);
+
+                byte[]? lastBytes = slotIndex == 0 ? block.LastBytes : block.OverrideLastBytes;
+                bool hasUploaded = slotIndex == 0 ? block.HasUploaded : block.HasOverrideUploaded;
+                bool unchanged = hasUploaded && lastBytes != null
+                    && lastBytes.AsSpan(0, layout.SizeInBytes).SequenceEqual(block.Staging);
+                if (!unchanged)
+                {
+                    JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, block.BufferHandle);
+                    JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, offset, block.Staging);
+                    byte[] snapshot = block.Staging.ToArray();
+                    if (slotIndex == 0)
+                    {
+                        block.LastBytes = snapshot;
+                        block.HasUploaded = true;
+                    }
+                    else
+                    {
+                        block.OverrideLastBytes = snapshot;
+                        block.HasOverrideUploaded = true;
+                    }
+                }
+
+                JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, bindingPoint,
+                                               block.BufferHandle, offset, slotStride);
+            }
+
+            private static void PackProperties(ShaderProperties properties, ShaderUniformBlockLayout layout, Span<byte> destination)
+            {
+                destination.Clear();
                 IReadOnlyDictionary<string, ShaderProperty> values = properties.Properties;
                 foreach (string key in values.Keys)
                 {
                     ref ShaderProperty property = ref properties.GetPropertyRef(key);
                     if (property.Type != ShaderPropertyType.Texture)
                     {
-                        layout.TryWrite(key, in property, block.Staging);
+                        layout.TryWrite(key, in property, destination);
                     }
                 }
-
-                ApplyBytes(layout.BlockName, bindingPoint, block.Staging, true);
             }
 
             /// <summary>

@@ -35,7 +35,7 @@ namespace KFramework.MonoGame
             mUniformProperties = new ShaderProperties();
             UniformApplier = new ShaderUniformApplier(_jsHandle_program);
             UniformBufferApplier = new ShaderUniformBufferApplier(_jsHandle_program, backend.GetUniformBufferOffsetAlignment());
-            // 合并 draw 模式会把片元源码里的 UnityPerMaterial 改写成结构体数组，故布局需从原始源码预解析后传入。
+            // 合并 draw 模式会把片元源码里的 UnityPerMaterial 改写成平行定长数组，故布局需从原始源码预解析后传入。
             MaterialBlockLayout = materialBlockLayout ?? ShaderUniformBlockLayout.Parse(fragmentSource, "UnityPerMaterial");
         }
         
@@ -88,10 +88,11 @@ namespace KFramework.MonoGame
 
         /// <summary>
         /// 与 <see cref="ApplyShaderUniform"/> 同参、供 UBO 路线使用的入口：下发逐帧矩阵与贴图等普通 uniform。
-        /// <c>UnityPerMaterial</c> 的数值属性不走这里，而是由 <see cref="WebGL_ShaderProgram_2D_Urp_Unity"/> / <see cref="WebGL_ShaderProgram_2D_Urp_Cocos"/>
-        /// 按逐物体的 <see cref="ShaderProperties"/> 打包进 UBO，绘制时按物体切换绑定范围。
+        /// <c>UnityPerMaterial</c> 的数值属性不走普通 uniform：<see cref="WebGL_ShaderProgram_2D_Urp_Unity"/>
+        /// 重写本方法把材质默认值常驻进 UBO；<see cref="WebGL_ShaderProgram_2D_Urp_Cocos"/>
+        /// 则在 <see cref="Draw2D_URP"/> 里按逐物体 <see cref="ShaderProperties"/> 打包进 UBO 数组。
         /// </summary>
-        public void ApplyShaderUniformBuffer(
+        public virtual void ApplyShaderUniformBuffer(
             Texture2D mainTexture,
             in Matrix4x4 mvpMatrix,
             Material material,

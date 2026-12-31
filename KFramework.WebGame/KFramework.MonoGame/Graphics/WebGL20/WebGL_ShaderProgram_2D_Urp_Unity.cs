@@ -4,7 +4,20 @@ namespace KFramework.MonoGame
 {
     /// <summary>
     /// WebGL 2D 的 SRP-Batcher 式程序（照 Unity 的 URP / SRP Batcher）：
-    /// <b>DrawCall 不减少</b>，但"换物体"的 CPU 开销被压到只剩一次绑定。
+    /// <b>DrawCall 不减少</b>，但"换物体"的 CPU 开销被压到只剩一次 <c>bindBufferRange</c>。
+    /// <para>
+    /// 忠实还原 Unity 的两条硬性机制：
+    /// <list type="number">
+    ///   <item><description><c>UnityPerMaterial</c> 是<b>材质常驻</b>缓冲：同一材质的属性只打包上传一次（值不变零上传），
+    ///   整段只绑定一次，绘制循环里<b>不按物体重绑</b>。</description></item>
+    ///   <item><description><c>UnityPerDraw</c> 按运行时 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 分槽、整段一次上传；
+    ///   每个物体只换这一段动态偏移 + <c>drawElements</c>，不切程序、不设 uniform。</description></item>
+    /// </list>
+    /// 逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>：
+    /// Unity 中它会让该物体<b>踢出 SRP Batcher</b>。这里同样处理——检测到某笔的块属性与材质默认值不同，
+    /// 才把该笔另写进材质 UBO 的槽 1（临时槽）并单独绑定，画完恢复常驻槽 0；
+    /// 没有逐笔覆盖时每个物体依旧只有一次 <c>bindBufferRange</c>。
+    /// </para>
     /// <para>
     /// 三条路的对照：
     /// <list type="table">
@@ -12,10 +25,8 @@ namespace KFramework.MonoGame
     ///   逐物体差异随顶点数据走，但每帧要把整批顶点重新上传。</description></item>
     ///   <item><term><see cref="GpuInstanceBatch"/>（GPU 实例化）</term><description>单位四边形 + 逐实例属性（divisor=1），
     ///   一次 <c>drawElementsInstanced</c> 画完整批：DrawCall 最少，但逐实例数据只能走顶点通道（受属性槽与格式限制）。</description></item>
-    ///   <item><term>本类（SRP Batcher 式）</term><description>逐物体常量 (UnityPerDraw) 与逐物体材质属性 (UnityPerMaterial)
-    ///   各放一份 <b>uniform buffer</b>，都按动态对齐 stride 分槽、整段一次性上传；
-    ///   之后每个物体只换两个 <c>bindBufferRange</c> 偏移 + <c>drawElements</c>，逐物体可以有不同的材质属性。
-    ///   优势是不受顶点属性格式限制（凑不齐的槽、矩阵/整型/更多分量都能放）；代价是 DrawCall 仍是每物体一次。</description></item>
+    ///   <item><term>本类（SRP Batcher 式）</term><description>逐物体常量走 <c>UnityPerDraw</c> 动态偏移，材质常量常驻
+    ///   <c>UnityPerMaterial</c>；不受顶点属性格式限制，但 DrawCall 仍是每物体一次，且不支持无代价的逐笔材质覆盖。</description></item>
     /// </list>
     /// </para>
     /// <para>
@@ -42,6 +53,9 @@ namespace KFramework.MonoGame
 
         /// <summary>逐物体缓冲的初始容量（不够会自动增长，故只是个起步值）。</summary>
         private const int InitialCapacity = 256;
+
+        /// <summary>材质 UBO 槽 0：常驻材质；槽 1：逐笔 MaterialPropertyBlock 踢出批时的临时槽。</summary>
+        private const int MaterialSlotCount = 2;
 
         private const string VertexSource = 
 @"#version 300 es
@@ -103,8 +117,11 @@ void main()
         /// <summary>每条逐物体常量记录的实际占位（与 <see cref="AlignmentBufferList{UrpDrawData}.Stride"/> 一致）。</summary>
         private readonly int _stride;
 
-        /// <summary>每条逐物体材质属性记录的实际占位（按 <c>UnityPerMaterial</c> 反射大小与运行时对齐值计算）。</summary>
+        /// <summary>每条材质属性槽的实际占位（按 <c>UnityPerMaterial</c> 反射大小与运行时对齐值计算）。</summary>
         private readonly int _materialStride;
+
+        /// <summary>本段材质的默认属性（<see cref="Material.Effect"/>），用来判定逐笔块是否踢出 SRP Batcher。</summary>
+        private ShaderProperties? _materialDefaults;
 
         internal WebGL_ShaderProgram_2D_Urp_Unity(WebGl20Backend backend, string? fragmentSource)
             : base(backend, VertexSource,
@@ -128,13 +145,34 @@ void main()
             UniformBufferApplier.ConfigureBlock(PerDrawBlockName, PerDrawBindingPoint, InitialCapacity * _stride);
             if (MaterialBlockLayout != null)
             {
-                UniformBufferApplier.ConfigureBlock(PerMaterialBlockName, PerMaterialBindingPoint, _materialStride);
+                UniformBufferApplier.ConfigureBlock(
+                    PerMaterialBlockName, PerMaterialBindingPoint, _materialStride * MaterialSlotCount);
             }
 
             PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp_Unity] block: perDraw={PerDrawBlockName}@{PerDrawBindingPoint} " +
                           $"perMaterial={(MaterialBlockLayout != null ? $"{MaterialBlockLayout.BlockName}({MaterialBlockLayout.SizeInBytes}B)" : "无")} | " +
                           $"offsetAlignment={alignment} → perDraw 每条占位 {_stride} 字节（有效 {UrpDrawData.SizeInBytes} 字节）" +
-                          $" / perMaterial 每条占位 {_materialStride} 字节 | capacity={InitialCapacity}");
+                          $" / perMaterial 常驻槽 {_materialStride} 字节 + 踢出槽 1 | capacity={InitialCapacity}");
+        }
+
+        /// <summary>
+        /// 材质级入口：普通 uniform 交给基类，<c>UnityPerMaterial</c> 按材质默认值写入常驻槽 0（值不变零上传）。
+        /// 绘制循环不再逐物体重绑或重传材质常量。
+        /// </summary>
+        public override void ApplyShaderUniformBuffer(
+            Texture2D mainTexture,
+            in Matrix4x4 mvpMatrix,
+            Material material,
+            ShaderProperties mMaterialShaderProperties,
+            ShaderProperties? overrideblock)
+        {
+            base.ApplyShaderUniformBuffer(mainTexture, mvpMatrix, material, mMaterialShaderProperties, overrideblock);
+            _materialDefaults = mMaterialShaderProperties;
+            if (MaterialBlockLayout != null)
+            {
+                UniformBufferApplier.ApplyPropertiesToSlot(
+                    mMaterialShaderProperties, MaterialBlockLayout, PerMaterialBindingPoint, 0, _materialStride);
+            }
         }
 
         public override void Draw2D_URP(
@@ -144,13 +182,9 @@ void main()
         {
             if (count <= 0) return;
 
-            // 逐帧矩阵与贴图已由 ApplyShaderUniformBuffer 下发；这里上传两份逐物体常量：
-            // UnityPerDraw（变换 / UV / 颜色）与 UnityPerMaterial（逐物体材质属性）。
+            // 逐帧矩阵 / 贴图与 UnityPerMaterial 常驻槽已由 ApplyShaderUniformBuffer 下发；
+            // 这里只整段上传 UnityPerDraw（逐物体变换 / UV / 颜色）。
             UploadPerDraw(draws, count);
-            if (MaterialBlockLayout != null)
-            {
-                UploadPerMaterial(materialProperties, count);
-            }
 
             WebGL_SharedVAOSet.Bind(_vao);
 
@@ -158,10 +192,11 @@ void main()
             int perMaterialHandle = MaterialBlockLayout != null
                 ? UniformBufferApplier.GetBufferHandle(PerMaterialBlockName)
                 : 0;
+            bool usingOverrideSlot = false;
 
             for (int i = 0; i < count; i++)
             {
-                // 【核心】换物体 = 换两个绑定范围：不上传数据、不设 uniform、不切程序。
+                // 【核心】换物体 = 只换 UnityPerDraw 的一段动态偏移：不上传数据、不设 uniform、不切程序、不换材质槽。
                 JSBind_WEBGL20.BindBufferRange(
                     JSBind_WEBGL20.UNIFORM_BUFFER,
                     PerDrawBindingPoint,
@@ -169,14 +204,23 @@ void main()
                     i * draws.Stride,
                     draws.Stride);
 
-                if (MaterialBlockLayout != null)
+                if (MaterialBlockLayout != null && HasMaterialOverride(materialProperties[i]))
                 {
+                    // 逐笔 MaterialPropertyBlock 踢出 SRP Batcher：单独写一份材质常量到槽 1，只给该物体用。
+                    UniformBufferApplier.ApplyPropertiesToSlot(
+                        materialProperties[i], MaterialBlockLayout, PerMaterialBindingPoint, 1, _materialStride);
+                    usingOverrideSlot = true;
+                }
+                else if (usingOverrideSlot)
+                {
+                    // 回到材质常驻槽 0。
                     JSBind_WEBGL20.BindBufferRange(
                         JSBind_WEBGL20.UNIFORM_BUFFER,
                         PerMaterialBindingPoint,
                         perMaterialHandle,
-                        i * _materialStride,
+                        0,
                         _materialStride);
+                    usingOverrideSlot = false;
                 }
 
                 _vao.DrawQuad();
@@ -189,11 +233,28 @@ void main()
             UniformBufferApplier.ApplySpan(PerDrawBlockName, PerDrawBindingPoint, draws.AsSpan(count));
         }
 
-        /// <summary>按 C# 反射出的 std140 布局把每个物体的材质属性打包进 <c>UnityPerMaterial</c> UBO，一次上传。</summary>
-        private void UploadPerMaterial(ShaderProperties[] materialProperties, int count)
+        /// <summary>逐笔块是否改写了 <c>UnityPerMaterial</c> 里的数值属性（对应 Unity 的 MaterialPropertyBlock 踢出批判定）。</summary>
+        private bool HasMaterialOverride(ShaderProperties merged)
         {
-            UniformBufferApplier.ApplyMaterialProperties(
-                materialProperties.AsSpan(0, count), MaterialBlockLayout!, PerMaterialBindingPoint, _materialStride);
+            ShaderProperties? defaults = _materialDefaults;
+            ShaderUniformBlockLayout? layout = MaterialBlockLayout;
+            if (defaults == null || layout == null)
+            {
+                return false;
+            }
+
+            foreach (string key in merged.Properties.Keys)
+            {
+                if (!layout.HasMember(key)) continue;
+                ref ShaderProperty value = ref merged.GetPropertyRef(key);
+                if (value.Type == ShaderPropertyType.Texture) continue;
+                if (!defaults.TryGetProperty(key, out ShaderProperty defaultValue)
+                    || !value.ValueEquals(in defaultValue))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

@@ -37,8 +37,7 @@ namespace KFramework.MonoGame
 
         public IShaderProgram CreateUrpProgram(string? fragmentSource, UrpMode mode)
         {
-            // Auto 在 WebGL2 上走合并 draw（UBO 数组 + gl_InstanceID），SrpBatcher 保留作 Unity 式对照。
-            if (mode == UrpMode.Auto || mode == UrpMode.Merged)
+            if (mode == UrpMode.Cocos)
             {
                 return new WebGL_ShaderProgram_2D_Urp_Cocos(this, fragmentSource);
             }
@@ -119,7 +118,8 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             BindShaderProgram(program);
-            // 逐帧矩阵与主贴图走普通 uniform；数值材质属性由 Draw2D_URP 按逐物体打包进 UnityPerMaterial UBO。
+            // 逐帧矩阵与主贴图走普通 uniform；数值材质属性由具体 URP 程序写入 UnityPerMaterial UBO
+            //（Unity 式材质常驻、Cocos 式逐物体数组）。
             CurrentShaderProgram!.ApplyShaderUniformBuffer(mainTexture, mvpMatrix, material, effect, null);
             CurrentShaderProgram!.Draw2D_URP(draws, materialProperties, count);
         }

@@ -11,15 +11,16 @@ namespace KFramework.Test.WebGL20.Tests
     /// <summary>
     /// URP 批处理测试：<b>顶层 API 统一，两套底层实现现场对比</b>（按 M 切换）。
     /// <para>
-    /// 两条实现共用的机制：
+    /// 逐物体变换 / UV / 颜色都进 <c>UnityPerDraw</c> UBO，但材质属性与性能取舍不同：
     /// <list type="number">
-    ///   <item><description><b>逐物体常量进 UnityPerDraw UBO</b>（<c>unity_ObjectToWorld</c> / UV / 颜色），
-    ///   由 C# 指针缓冲 <see cref="AlignmentBufferList{UrpDrawData}"/> 按策略步长排槽。</description></item>
-    ///   <item><description><b>逐物体材质属性进 UnityPerMaterial UBO</b>：材质 <see cref="Material.Effect"/> 的默认属性
-    ///   与逐笔 <see cref="ShaderPropertyBlock"/> 合并后按物体分槽、C# 反射 std140 打包；
-    ///   本页用 4 个不同 <c>uColorScale</c> 的块循环交替，验证逐物体确实取到不同材质属性。</description></item>
-    ///   <item><description><b>Merged（默认）</b>把两份 UBO 声明为定长结构体数组，用 <c>gl_InstanceID</c> 索引，
-    ///   一次 <c>drawElementsInstanced</c> 覆盖至多 128 个物体；<b>SrpBatcher</b> 则是 Unity 式逐物体换 UBO 绑定范围 + 每物体一次 <c>drawElements</c>。</description></item>
+    ///   <item><description><b>Cocos（默认，Cocos 合并 VB 思路）</b>：材质 <see cref="Material.Effect"/> 默认属性与逐笔
+    ///   <see cref="ShaderPropertyBlock"/> 合并后按物体分槽进 <c>UnityPerMaterial</c> 平行定长数组；
+    ///   CPU 合并 VB + 逐顶点 <c>aDynBatchId</c> 索引，一次 <c>drawElements</c> 覆盖至多 128 个物体。
+    ///   本页 Cocos 模式用 4 个不同 <c>uColorScale</c> 的块循环交替，验证逐物体确实取到不同材质属性。</description></item>
+    ///   <item><description><b>Unity（Unity 思路）</b>：<c>UnityPerMaterial</c> 材质常驻 GPU（值不变零上传、零重绑），
+    ///   每个物体只换一次 <c>UnityPerDraw</c> 动态偏移 + <c>drawElements</c>，DrawCall = 物体数。
+    ///   逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，会踢出 SRP Batcher，
+    ///   所以本页 Unity 模式不传块，只靠材质级 <c>uColorScale</c> 脉动。</description></item>
     /// </list>
     /// </para>
     /// <para>
@@ -27,17 +28,35 @@ namespace KFramework.Test.WebGL20.Tests
     /// <list type="table">
     ///   <item><term>第 7 页 <see cref="GpuInstanceBatch"/></term><description>GPU 实例化：DrawCall = 1 / 缓冲容量；逐物体数据走顶点属性（受槽位与格式限制）。</description></item>
     ///   <item><term>第 8 页 <see cref="ShaderPropertyBlock"/></term><description>CPU 合批 + 可变 uniform：块一变就切批，N 个不同块 = N 次 DrawCall。</description></item>
-    ///   <item><term>本页 <see cref="UrpBatch"/></term><description>DrawCall = N（不降），但每个物体只重绑一次 UBO 范围；数据走 uniform buffer，矩阵 / 整型 / 任意分量都装得下。</description></item>
+    ///   <item><term>本页 Unity</term><description>DrawCall = N（不降），但每物体只换一次 UBO 范围；材质常驻、不支持无代价逐笔材质覆盖。</description></item>
+    ///   <item><term>本页 Cocos</term><description>DrawCall = ceil(N / 128)；合并 VB + UBO 数组，逐物体材质属性照旧生效。</description></item>
     /// </list>
     /// </para>
-    /// <para>交互：<b>空格</b>切换物体数量档位（256 / 1024 / 4096），<b>M</b> 切换两套 URP 底层实现（Merged / SrpBatcher）现场对比。</para>
+    /// <para>交互：<b>空格</b>切换物体数量档位（256 / 1024 / 4096），<b>M</b> 切换两套 URP 底层实现（Cocos / Unity）现场对比。</para>
     /// </summary>
     public sealed class UrpBatchScene : DemoScene
     {
         public override string Title => "9) URP 批处理（UrpBatch）：两套底层实现现场对比";
 
         protected override string Description
-            => "M 键切换 Merged（UBO 数组 + gl_InstanceID，一次 draw 覆盖 128 物体）与 SrpBatcher（Unity 式逐物体换 UBO 偏移 + DrawCall=N）；两套都支持逐物体不同材质属性";
+            => "M 键切换 Cocos（Cocos 合并 VB + aDynBatchId 索引 UBO 数组，一次 draw 覆盖 128 物体、支持逐笔材质块）与 Unity（Unity 式材质常驻 + 逐物体换 UnityPerDraw 偏移 + DrawCall=N，逐笔材质块会踢出批）";
+
+        /// <summary>与两套 URP 默认片元一致的源码：创建材质级 <see cref="ShaderEffect"/>，供 Unity 常驻材质 UBO 使用。</summary>
+        private const string UrpFragmentSource =
+@"#version 300 es
+precision highp float;
+in vec2 vTexCoord;
+in vec4 vColor;
+layout(std140) uniform UnityPerMaterial
+{
+    vec4 uColorScale;
+};
+uniform sampler2D _MainTex;
+out vec4 fragColor;
+void main()
+{
+    fragColor = texture(_MainTex, vTexCoord) * vColor * uColorScale;
+}";
 
         /// <summary>可切换的物体数量档位（空格键循环）。</summary>
         private static readonly int[] CountPresets = [256, 1024, 4096];
@@ -54,7 +73,10 @@ namespace KFramework.Test.WebGL20.Tests
         /// <summary>本批材质（混合 / 采样）；与 SpriteBatch 一样在 <see cref="UrpBatch.Begin"/> 里给。</summary>
         private Material? _material;
 
-        /// <summary>4 份不同的材质属性覆盖块（对应 Unity 的 MaterialPropertyBlock），逐物体按槽进 UnityPerMaterial UBO。</summary>
+        /// <summary>材质级效果：Unity 模式下它的 uColorScale 常驻进 UnityPerMaterial UBO 槽 0。</summary>
+        private ShaderEffect? _effect;
+
+        /// <summary>4 份不同的材质属性覆盖块（对应 Unity 的 MaterialPropertyBlock），Cocos 模式下逐物体按槽进 UnityPerMaterial UBO。</summary>
         private readonly ShaderPropertyBlock[] _blocks = new ShaderPropertyBlock[4];
 
         /// <summary>4 个块的基准色缩放，每帧在此基础上轻微脉动。</summary>
@@ -69,7 +91,7 @@ namespace KFramework.Test.WebGL20.Tests
         private string _error = string.Empty;
 
         private float _time;
-        private UrpMode _mode = UrpMode.Merged;
+        private UrpMode _mode = UrpMode.Cocos;
         private int _presetIndex = 1;
         private int _lastObjects;
         private long _lastDrawCalls = -1;
@@ -88,9 +110,12 @@ namespace KFramework.Test.WebGL20.Tests
             _small = new SpriteFont(13f);
 
             // 材质与 SpriteBatch 一样在 Begin 里给（不占构造函数）。
+            _effect = Device.CreateShaderEffect(UrpFragmentSource);
+            _effect.SetVector("uColorScale", new Vector4(1.15f, 1.05f, 0.90f, 1f));
             _material = new Material
             {
                 Blend = BlendState.NonPremultiplied,
+                Effect = _effect,
             };
 
             for (int i = 0; i < _blocks.Length; i++)
@@ -118,7 +143,7 @@ namespace KFramework.Test.WebGL20.Tests
                 _presetIndex = (_presetIndex + 1) % CountPresets.Length;
 
             if (Input_KeyBoard.GetKeyDown(Keys.KeyM))
-                _mode = _mode == UrpMode.Merged ? UrpMode.SrpBatcher : UrpMode.Merged;
+                _mode = _mode == UrpMode.Cocos ? UrpMode.Unity : UrpMode.Cocos;
         }
 
         public override void Draw()
@@ -127,7 +152,7 @@ namespace KFramework.Test.WebGL20.Tests
 
             batch.Begin();
             DrawHeader(batch);
-            DrawLine(batch, "空格键切换物体数量档位　M 键切换 Merged / SrpBatcher 两套 URP 实现", 28f, 80f, new Color(150, 165, 195));
+            DrawLine(batch, "空格键切换物体数量档位　M 键切换 Cocos / Unity 两套 URP 实现", 28f, 80f, new Color(150, 165, 195));
             DrawFooter(batch);
             batch.End();
 
@@ -151,8 +176,10 @@ namespace KFramework.Test.WebGL20.Tests
                 _frameMs = Ema(_frameMs, (now - _lastFrameTicks) * 1000.0 / Stopwatch.Frequency);
             _lastFrameTicks = now;
 
-            // 4 个覆盖块每帧轻微脉动：每个块写进各自的 UnityPerMaterial 槽位，相邻格子的色偏一眼可辨。
+            // 材质默认色与 4 个覆盖块每帧轻微脉动：
+            // Unity 用材质级 uColorScale（常驻槽 0，值不变零上传）；Cocos 用 4 个块交替进逐物体槽。
             float pulse = 0.92f + 0.08f * MathF.Sin(_time * 2.4f);
+            _effect!.SetVector("uColorScale", new Vector4(1.15f * pulse, 1.05f * pulse, 0.90f * pulse, 1f));
             for (int i = 0; i < _blocks.Length; i++)
             {
                 Vector4 baseScale = BaseColorScales[i];
@@ -176,30 +203,30 @@ namespace KFramework.Test.WebGL20.Tests
             // ---- 读数 ----
             batch.Begin();
 
-            bool merged = _mode == UrpMode.Merged;
+            bool cocos = _mode == UrpMode.Cocos;
             float readoutY = Device.Viewport.Height - 172f;
             DrawLine(batch, $"模式 = {_mode}　物体数 = {_lastObjects} → DrawCall 增量 = {_lastDrawCalls}" +
-                            (merged ? "（合并 draw：每 128 物体 1 次 drawElementsInstanced）" : "（Unity SRP Batcher：每物体 1 次 drawElements）"),
+                            (cocos ? "（Cocos 合并 VB：每 128 物体 1 次 drawElements）" : "（Unity SRP Batcher：每物体 1 次 drawElements）"),
                 28f, readoutY, new Color(120, 200, 160));
-            if (merged)
+            if (cocos)
             {
-                DrawLine(batch, "UnityPerDraw / UnityPerMaterial 均为定长结构体数组，按 gl_InstanceID 索引；两份 UBO 整段绑定一次，逐物体不同材质属性照旧生效",
+                DrawLine(batch, "UnityPerDraw / UnityPerMaterial 均为平行定长数组，按逐顶点 aDynBatchId 索引；两份 UBO 整段绑定一次，逐物体不同材质属性照旧生效",
                     28f, readoutY + 20f, new Color(255, 206, 110));
-                DrawLine(batch, "每段只做：上传本块 UBO 数据 + 1 次 drawElementsInstanced —— 无 256B 对齐填充、无逐物体 bindBufferRange",
+                DrawLine(batch, "每段只做：上传本块 UBO 数据 + 展开合并 VB + 1 次 drawElements —— 无 256B 对齐填充、无逐物体 bindBufferRange",
                     28f, readoutY + 40f, new Color(180, 220, 255));
             }
             else
             {
-                DrawLine(batch, $"UnityPerDraw = 整段 1 次上传（{_lastObjects * UrpDrawData.SizeInBytes / 1024} KB 有效数据）   UnityPerMaterial = 逐物体材质属性槽 1 次上传（C# 反射 std140）",
+                DrawLine(batch, $"UnityPerDraw = 整段 1 次上传（{_lastObjects * UrpDrawData.SizeInBytes / 1024} KB 有效数据）   UnityPerMaterial = 材质常驻槽 0（值不变零上传、零重绑）",
                     28f, readoutY + 20f, new Color(255, 206, 110));
-                DrawLine(batch, "每个物体只做：两次 bindBufferRange（UnityPerDraw + UnityPerMaterial 换偏移）+ drawElements —— 不切程序、不设 uniform",
+                DrawLine(batch, "每个物体只做：一次 bindBufferRange（只换 UnityPerDraw 偏移）+ drawElements —— 不切程序、不设 uniform、不换材质槽",
                     28f, readoutY + 40f, new Color(180, 220, 255));
             }
             DrawLine(batch, $"提交拆分：组数据(Draw×N) = {_addMs:F2} ms　GL 提交(End) = {_endMs:F2} ms　帧间隔 = {_frameMs:F1} ms（≈ {(_frameMs > 0 ? 1000.0 / _frameMs : 0):F0} FPS）",
                 28f, readoutY + 60f, new Color(180, 220, 255));
-            DrawLine(batch, merged
-                ? "注：结构体数组按 std140 紧排（UnityPerDraw 96B/条），不受 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的 256B 填充影响"
-                : "注：两份 UBO 的逐物体槽位都按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（运行时查询，常见 256 字节）对齐占位",
+            DrawLine(batch, cocos
+                ? "注：平行定长数组按 std140 紧排（UnityPerDraw 96B/条），不受 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的 256B 填充影响"
+                : "注：UnityPerDraw 逐物体槽按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（运行时查询，常见 256 字节）对齐；逐笔 ShaderPropertyBlock 会踢出 SRP Batcher",
                 28f, readoutY + 80f, new Color(150, 165, 195));
             DrawLine(batch, $"画布上的格子尺寸 {size:F0} px（每格一个物体，旋转动画）　—　按 M 键现场对比两套实现的 DrawCall 与帧耗时",
                 28f, readoutY + 100f, new Color(150, 165, 195));
@@ -232,8 +259,10 @@ namespace KFramework.Test.WebGL20.Tests
                 var target = new Rectangle((int)center.X, (int)center.Y, side, side);
 
                 // Draw 的参数与 SpriteBatch 的「目标矩形」重载逐参数对应（末尾多一个逐笔材质属性块）。
-                // 块不会切段：4 份不同 uColorScale 都进 UnityPerMaterial 的逐物体槽位。
-                ShaderPropertyBlock block = _blocks[(r + c) % _blocks.Length];
+                // Cocos 模式传 4 份不同块交替进逐物体槽；Unity 模式不传块（逐笔块会踢出 SRP Batcher）。
+                ShaderPropertyBlock? block = _mode == UrpMode.Cocos
+                    ? _blocks[(r + c) % _blocks.Length]
+                    : null;
                 _urp.Draw(chart, target, null, Hue(i * 0.013f), rotation, origin, Vector2.One, SpriteEffects.None, 0f, block);
             }
         }
@@ -282,6 +311,8 @@ namespace KFramework.Test.WebGL20.Tests
         {
             _urp?.Dispose();
             _urp = null;
+            _effect?.Dispose();
+            _effect = null;
         }
     }
 }

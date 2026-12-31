@@ -1,18 +1,15 @@
 namespace KFramework.MonoGame
 {
     /// <summary>
-    /// URP（SRP Batcher 式）的两种底层实现：顶层 <see cref="UrpBatch"/> API 完全一致，仅提交策略不同。
+    /// URP 的两种底层实现：顶层 <see cref="UrpBatch"/> API 完全一致，仅提交策略不同。
     /// </summary>
     public enum UrpMode
     {
-        /// <summary>自动选择（WebGL2 上走 <see cref="Merged"/>，性能最优）。</summary>
-        Auto = 0,
+        /// <summary>Unity SRP Batcher 式：材质常量常驻，逐物体 UBO 动态偏移 + 每物体一次 drawElements（不合并几何）。</summary>
+        Unity = 0,
 
-        /// <summary>Unity SRP Batcher 式：逐物体 UBO 动态偏移 + 每物体一次 drawElements（不合并几何）。</summary>
-        SrpBatcher = 1,
-
-        /// <summary>合并 draw 式（Cocos / PixiJS 思路）：UBO 定长数组按 gl_InstanceID 索引，一次 draw 覆盖多个物体。</summary>
-        Merged = 2,
+        /// <summary>Cocos Creator 式（默认）：合并 VB + a_dyn_batch_id 索引 UBO 定长数组，一次 draw 覆盖多个物体。</summary>
+        Cocos = 1,
     }
 
     /// <summary>
@@ -21,7 +18,7 @@ namespace KFramework.MonoGame
     public sealed class BatchParam
     {
         /// <summary>URP 提交策略（只对 <see cref="UrpBatch"/> 生效）。</summary>
-        public UrpMode UrpMode = UrpMode.Auto;
+        public UrpMode UrpMode = UrpMode.Cocos;
         public SpriteSortMode sortMode = SpriteSortMode.Deferred;
 
         //世界到相机空间矩阵，null = 单位矩阵。</summary>
@@ -49,7 +46,7 @@ namespace KFramework.MonoGame
             WorldToCameraMatrix = null;
             CameraToClipSpaceMatrix = null;
             Sampler = SamplerState.Point;
-            UrpMode = UrpMode.Auto;
+            UrpMode = UrpMode.Cocos;
         }
 
         /// <summary>把另一份批参数复制到本实例（值复制，不共享实例）。</summary>

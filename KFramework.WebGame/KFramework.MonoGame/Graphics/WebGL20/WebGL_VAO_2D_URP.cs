@@ -53,12 +53,6 @@ namespace KFramework.MonoGame
             JSBind_WEBGL20.DrawElements(JSBind_WEBGL20.TRIANGLES, 6, JSBind_WEBGL20.UNSIGNED_SHORT, 0);
         }
 
-        /// <summary>一次实例化画 <paramref name="instanceCount"/> 个四边形（逐物体索引走 gl_InstanceID）。</summary>
-        internal void DrawQuads(int instanceCount)
-        {
-            JSBind_WEBGL20.DrawElementsInstanced(JSBind_WEBGL20.TRIANGLES, 6, JSBind_WEBGL20.UNSIGNED_SHORT, 0, instanceCount);
-        }
-
         private static byte[] BuildUnitQuad()
         {
             float[] data =

@@ -38,6 +38,9 @@ namespace KFramework.MonoGame
         /// <summary>这段数据本身占的字节数（不含 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的对齐填充）。</summary>
         public const int SizeInBytes = 96;
 
+        /// <summary>Cocos 合并 VB 模式下单次 draw 最多覆盖的物体数（受 WebGL2 单 UBO 保证 16KB 约束：128 × 96B = 12KB）。</summary>
+        public const int MaxObjectsPerDraw = 128;
+
         public UrpDrawData()
         {
             if (Unsafe.SizeOf<UrpDrawData>() != UrpDrawData.SizeInBytes)
