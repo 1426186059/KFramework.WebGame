@@ -12,17 +12,20 @@ namespace KFramework.MonoGame
     {
         public Texture2D? Texture;
         public UrpDrawData Data;
+        public ShaderPropertyBlock? Properties;
         public float SortKey;
         public int Order;
 
         public void Reset()
         {
             this.Texture = null;
+            this.Properties = null;
         }
 
         /// <summary>填好本次绘制的逐物体常量与排序键（与 <see cref="SpriteBatch.Draw"/> 参数语义一致）。</summary>
         public void Set(Texture2D texture, RectangleF? targetRectangle, Rectangle? sourceRectangle, Color color,
-                        float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects, float sortKey, int order)
+                        float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects, float sortKey, int order,
+                        ShaderPropertyBlock? properties)
         {
             Rectangle source = sourceRectangle ?? new Rectangle(0, 0, texture.Width, texture.Height);
             Vector2 position = targetRectangle.HasValue ? new Vector2(targetRectangle.Value.X, targetRectangle.Value.Y) : Vector2.Zero;
@@ -43,6 +46,7 @@ namespace KFramework.MonoGame
                 UvRect = new Vector4(uvTL.X, uvTL.Y, uvBR.X - uvTL.X, uvBR.Y - uvTL.Y),
                 Tint = new Vector4(color.R / 255f, color.G / 255f, color.B / 255f, color.A / 255f),
             };
+            Properties = properties;
             SortKey = sortKey;
             Order = order;
         }

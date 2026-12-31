@@ -140,15 +140,14 @@ namespace KFramework.MonoGame
             IShaderProgram program,
             in Matrix4x4 mvpMatrix,
             AlignmentBufferList<UrpDrawData> draws,
-            int count,
-            Vector4 materialColor,
-            bool uploadMaterial)
+            ShaderProperties[] materialProperties,
+            int count)
         {
             ArgumentNullException.ThrowIfNull(material);
             ArgumentNullException.ThrowIfNull(program);
             if (count <= 0) return;
 
-            Backend.Draw2D_URP(material, texture, program, mvpMatrix, draws, count, materialColor, uploadMaterial);
+            Backend.Draw2D_URP(material, texture, program, mvpMatrix, draws, materialProperties, count);
 
             _metrics._textureCount++;
 

@@ -21,12 +21,20 @@ namespace KFramework.MonoGame
         /// <summary>本程序专属的 uniform 应用器（uniform location 与纹理单元按 program 缓存）。</summary>
         internal readonly ShaderUniformApplier UniformApplier;
 
+        /// <summary>本程序专属的 UBO 应用器（uniform block 绑定点与缓冲按 program 缓存）。</summary>
+        internal readonly ShaderUniformBufferApplier UniformBufferApplier;
+
+        /// <summary>片元着色器里 <c>UnityPerMaterial</c> 的 std140 布局（C# 反射源码得到；没有则走普通 uniform）。</summary>
+        internal readonly ShaderUniformBlockLayout? MaterialBlockLayout;
+
         internal WebGLShaderProgramBase(WebGl20Backend backend, string vertexSource, string fragmentSource, string label)
         {
             Backend = backend ?? throw new ArgumentNullException(nameof(backend));
             _jsHandle_program = WebGL_ShaderFunc.CreateProgram(vertexSource, fragmentSource, label);
             mUniformProperties = new ShaderProperties();
             UniformApplier = new ShaderUniformApplier(_jsHandle_program);
+            UniformBufferApplier = new ShaderUniformBufferApplier(_jsHandle_program, backend.GetUniformBufferOffsetAlignment());
+            MaterialBlockLayout = ShaderUniformBlockLayout.Parse(fragmentSource, "UnityPerMaterial");
         }
         
         //使用这个Shader程序
@@ -76,7 +84,11 @@ namespace KFramework.MonoGame
             UniformApplier.ApplyProperties(mUniformProperties, material);
         }
 
-        //应用Shader URP 通用常量Buffer
+        /// <summary>
+        /// 与 <see cref="ApplyShaderUniform"/> 同参、供 UBO 路线使用的入口：下发逐帧矩阵与贴图等普通 uniform。
+        /// <c>UnityPerMaterial</c> 的数值属性不走这里，而是由 <see cref="WebGL_ShaderProgram_2D_Urp"/>
+        /// 按逐物体的 <see cref="ShaderProperties"/> 打包进 UBO，绘制时按物体切换绑定范围。
+        /// </summary>
         public void ApplyShaderUniformBuffer(
             Texture2D mainTexture,
             in Matrix4x4 mvpMatrix,
@@ -93,6 +105,12 @@ namespace KFramework.MonoGame
             ApplyMainTexture(mainTexture);
             ApplyMainMVPMatrix(mvpMatrix);
             UniformApplier.ApplyProperties(mUniformProperties, material);
+        }
+
+        /// <summary>通用 UBO 入口：把结构体按 std140 布局上传到指定 uniform block；值不变则不重传。</summary>
+        public void ApplyShaderUniformBuffer<T>(string blockName, int bindingPoint, in T data) where T : struct
+        {
+            UniformBufferApplier.Apply(blockName, bindingPoint, in data);
         }
 
     }

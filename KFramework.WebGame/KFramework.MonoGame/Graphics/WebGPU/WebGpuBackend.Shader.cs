@@ -129,8 +129,8 @@ namespace KFramework.MonoGame
             return UrpDrawData.SizeInBytes;
         }
 
-        public void Draw2D_URP(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, AlignmentBufferList<UrpDrawData> draws, int count,
-                                  Vector4 materialColor, bool uploadMaterial)
+        public void Draw2D_URP(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform,
+                               AlignmentBufferList<UrpDrawData> draws, ShaderProperties[] materialProperties, int count)
         {
             throw new NotSupportedException("WebGPU 后端尚未接入 URP 批量绘制。");
         }

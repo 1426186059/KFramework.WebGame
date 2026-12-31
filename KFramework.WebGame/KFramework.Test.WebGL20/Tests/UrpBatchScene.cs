@@ -13,12 +13,13 @@ namespace KFramework.Test.WebGL20.Tests
     /// <para>
     /// 机制（三条，对应 Unity 的三条硬性要求）：
     /// <list type="number">
-    ///   <item><description><b>逐材质常量进一份常驻 UBO</b>（<c>UnityPerMaterial</c>）：材质不变就一次都不重传。
-    ///   本页让材质色每帧轻微脉动，于是"材质变了 → 本帧只传 1 次"（而不是每个物体 1 次）。</description></item>
-    ///   <item><description><b>逐物体常量进另一份 UBO</b>（<c>UnityPerDraw</c> / <c>unity_ObjectToWorld</c>）：
+    ///   <item><description><b>逐物体常量进 UnityPerDraw UBO</b>（<c>unity_ObjectToWorld</c>）：
     ///   整段一次性上传 <see cref="UrpDrawData"/>（矩阵 + UV 矩形 + 颜色）。</description></item>
+    ///   <item><description><b>逐物体材质属性进 UnityPerMaterial UBO</b>：材质 <see cref="Material.Effect"/> 的默认属性
+    ///   与逐笔 <see cref="ShaderPropertyBlock"/> 合并后按物体分槽、一次整段上传；
+    ///   本页用 4 个不同 <c>uColorScale</c> 的块循环交替，验证逐物体确实取到不同材质属性。</description></item>
     ///   <item><description><b>同一 shader 连续绘制不切程序、不设 uniform</b>：每个物体只是
-    ///   <c>bindBufferRange</c> 换一段偏移 + <c>drawElements</c> —— 这就是 SRP Batcher 省下来的东西。</description></item>
+    ///   两次 <c>bindBufferRange</c> 换偏移 + <c>drawElements</c> —— 这就是 SRP Batcher 省下来的东西。</description></item>
     /// </list>
     /// </para>
     /// <para>
@@ -36,7 +37,7 @@ namespace KFramework.Test.WebGL20.Tests
         public override string Title => "9) SRP Batcher 式批处理（UrpBatch）：换物体只剩一次绑定";
 
         protected override string Description
-            => "同纹理 N 个物体：逐物体常量整段一次上传，之后每个物体只 bindBufferRange 换偏移 + drawElements —— DrawCall 不降，换物体的 CPU 开销 ≈ 一次绑定";
+            => "同纹理 N 个物体：UnityPerDraw 与 UnityPerMaterial 两份 UBO 各整段一次上传，之后每个物体换两个 bindBufferRange 偏移 + drawElements —— 逐物体可以有不同的材质属性";
 
         /// <summary>可切换的物体数量档位（空格键循环）。</summary>
         private static readonly int[] CountPresets = [256, 1024, 4096];
@@ -52,13 +53,25 @@ namespace KFramework.Test.WebGL20.Tests
 
         /// <summary>本批材质（混合 / 采样）；与 SpriteBatch 一样在 <see cref="UrpBatch.Begin"/> 里给。</summary>
         private Material? _material;
+
+        /// <summary>4 份不同的材质属性覆盖块（对应 Unity 的 MaterialPropertyBlock），逐物体按槽进 UnityPerMaterial UBO。</summary>
+        private readonly ShaderPropertyBlock[] _blocks = new ShaderPropertyBlock[4];
+
+        /// <summary>4 个块的基准色缩放，每帧在此基础上轻微脉动。</summary>
+        private static readonly Vector4[] BaseColorScales =
+        [
+            new Vector4(1.30f, 0.75f, 0.75f, 1f),
+            new Vector4(0.75f, 1.30f, 0.75f, 1f),
+            new Vector4(0.75f, 0.75f, 1.30f, 1f),
+            new Vector4(1.15f, 1.15f, 0.65f, 1f),
+        ];
+
         private string _error = string.Empty;
 
         private float _time;
         private int _presetIndex = 1;
         private int _lastObjects;
         private long _lastDrawCalls = -1;
-        private long _lastMaterialUploads = -1;
 
         /// <summary>组数据（Begin + Add×N）与 GL 提交（End）两段耗时，EMA 平滑。</summary>
         private double _addMs;
@@ -78,6 +91,12 @@ namespace KFramework.Test.WebGL20.Tests
             {
                 Blend = BlendState.NonPremultiplied,
             };
+
+            for (int i = 0; i < _blocks.Length; i++)
+            {
+                _blocks[i] = new ShaderPropertyBlock();
+                _blocks[i].SetVector("uColorScale", BaseColorScales[i]);
+            }
 
             try
             {
@@ -128,13 +147,15 @@ namespace KFramework.Test.WebGL20.Tests
                 _frameMs = Ema(_frameMs, (now - _lastFrameTicks) * 1000.0 / Stopwatch.Frequency);
             _lastFrameTicks = now;
 
-            // 材质常量每帧脉动：既演示"材质常量变了才传一次"，也让画面有变化。
-            _urp.MaterialColor = new Vector4(1f - 0.10f * MathF.Sin(_time * 2.4f),
-                                             1f - 0.06f * MathF.Sin(_time * 1.7f),
-                                             1f, 1f);
+            // 4 个覆盖块每帧轻微脉动：每个块写进各自的 UnityPerMaterial 槽位，相邻格子的色偏一眼可辨。
+            float pulse = 0.92f + 0.08f * MathF.Sin(_time * 2.4f);
+            for (int i = 0; i < _blocks.Length; i++)
+            {
+                Vector4 baseScale = BaseColorScales[i];
+                _blocks[i].SetVector("uColorScale", new Vector4(baseScale.X * pulse, baseScale.Y * pulse, baseScale.Z * pulse, 1f));
+            }
 
             long beforeDraws = Device.Metrics.DrawCount;
-            long beforeUploads = _urp.MaterialUploads;
 
             long t0 = Stopwatch.GetTimestamp();
             BeginAdds(count, out float cellW, out float cellH, out float size);
@@ -145,7 +166,6 @@ namespace KFramework.Test.WebGL20.Tests
             _addMs = Ema(_addMs, (t1 - t0) * 1000.0 / Stopwatch.Frequency);
             _endMs = Ema(_endMs, (t2 - t1) * 1000.0 / Stopwatch.Frequency);
             _lastDrawCalls = Device.Metrics.DrawCount - beforeDraws;
-            _lastMaterialUploads = _urp.MaterialUploads - beforeUploads;
             _lastObjects = count;
             _ = draws;
 
@@ -155,13 +175,13 @@ namespace KFramework.Test.WebGL20.Tests
             float readoutY = Device.Viewport.Height - 172f;
             DrawLine(batch, $"物体数 = {_lastObjects} → DrawCall 增量 = {_lastDrawCalls}（SRP Batcher 不降 DrawCall；对照第 7 页实例化 = 1 次）",
                 28f, readoutY, new Color(120, 200, 160));
-            DrawLine(batch, $"材质常量上传 = {_lastMaterialUploads} 次/帧（同一份常驻 UBO，{_lastObjects} 个物体共享）   逐物体常量 = 整段 1 次上传（{_lastObjects * UrpDrawData.SizeInBytes / 1024} KB）",
+            DrawLine(batch, $"UnityPerDraw = 整段 1 次上传（{_lastObjects * UrpDrawData.SizeInBytes / 1024} KB 有效数据）   UnityPerMaterial = 逐物体材质属性槽 1 次上传（C# 反射 std140）",
                 28f, readoutY + 20f, new Color(255, 206, 110));
-            DrawLine(batch, "每个物体只做：bindBufferRange（换偏移）+ drawElements —— 不切程序、不设 uniform、不传数据",
+            DrawLine(batch, "每个物体只做：两次 bindBufferRange（UnityPerDraw + UnityPerMaterial 换偏移）+ drawElements —— 不切程序、不设 uniform、不传数据",
                 28f, readoutY + 40f, new Color(180, 220, 255));
             DrawLine(batch, $"提交拆分：组数据(Draw×N) = {_addMs:F2} ms　GL 提交(End) = {_endMs:F2} ms　帧间隔 = {_frameMs:F1} ms（≈ {(_frameMs > 0 ? 1000.0 / _frameMs : 0):F0} FPS）",
                 28f, readoutY + 60f, new Color(180, 220, 255));
-            DrawLine(batch, "注：逐物体常量按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（常见 256 字节）对齐占位，所以每条记录实际占位比 96 字节大",
+            DrawLine(batch, "注：两份 UBO 的逐物体槽位都按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（运行时查询，常见 256 字节）对齐占位",
                 28f, readoutY + 80f, new Color(150, 165, 195));
             DrawLine(batch, $"画布上的格子尺寸 {size:F0} px（每格一个物体，旋转动画）　—　这条路的强项是数据不受顶点格式限制，弱项是 DrawCall 不降",
                 28f, readoutY + 100f, new Color(150, 165, 195));
@@ -179,7 +199,7 @@ namespace KFramework.Test.WebGL20.Tests
             var origin = new Vector2(chart.Width / 2f, chart.Height / 2f);
             int side = (int)MathF.Round(size);
 
-            _urp!.Begin(_material);
+            _urp!.Begin(_material!);
             for (int i = 0; i < count; i++)
             {
                 int c = i % cols;
@@ -192,8 +212,10 @@ namespace KFramework.Test.WebGL20.Tests
                 // —— 语义与 SpriteBatch 的目标矩形重载一致。
                 var target = new Rectangle((int)center.X, (int)center.Y, side, side);
 
-                // Draw 的参数与 SpriteBatch 的「目标矩形」重载逐参数对应（纹理也在这里给，可以逐笔换纹理）。
-                _urp.Draw(chart, target, null, Hue(i * 0.013f), rotation, origin, Vector2.One, SpriteEffects.None, 0f);
+                // Draw 的参数与 SpriteBatch 的「目标矩形」重载逐参数对应（末尾多一个逐笔材质属性块）。
+                // 块不会切段：4 份不同 uColorScale 都进 UnityPerMaterial 的逐物体槽位。
+                ShaderPropertyBlock block = _blocks[(r + c) % _blocks.Length];
+                _urp.Draw(chart, target, null, Hue(i * 0.013f), rotation, origin, Vector2.One, SpriteEffects.None, 0f, block);
             }
         }
 

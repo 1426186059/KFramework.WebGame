@@ -22,6 +22,7 @@ namespace KFramework.MonoGame
         {
             if (isDisposed) return;
             isDisposed = true;
+            UniformBufferApplier.Dispose();
             JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
         }
 
@@ -36,9 +37,9 @@ namespace KFramework.MonoGame
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 GPU 实例化绘制。");
         }
 
-        /// <summary>URP 程序重写；其它程序不支持。uniform 统一由 <see cref="ApplyShaderUniform"/> 下发。</summary>
-        public virtual void Draw2D_URP(AlignmentBufferList<UrpDrawData> draws, int count,
-                                       Vector4 materialColor, bool uploadMaterial)
+        /// <summary>URP 程序重写；其它程序不支持。texture / 逐帧矩阵由 <see cref="ApplyShaderUniformBuffer"/> 下发，
+        /// 逐物体材质属性由 <paramref name="materialProperties"/> 打包进 UBO。</summary>
+        public virtual void Draw2D_URP(AlignmentBufferList<UrpDrawData> draws, ShaderProperties[] materialProperties, int count)
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 URP 批量绘制。");
         }

@@ -24,12 +24,13 @@ namespace KFramework.MonoGame
     /// <para>
     /// <b>Unity 的 SRP Batcher 到底省什么</b>（三条硬性机制，本类一一对应）：
     /// <list type="number">
-    ///   <item><description><b>材质属性集中在一份常量缓冲里</b>（Unity 的 <c>CBUFFER_START(UnityPerMaterial)</c>），
-    ///   这份缓冲常驻 GPU；材质不变就一个字节都不用重传。→ 本类的 <c>UnityPerMaterial</c> 块 + <see cref="MaterialUploads"/>。</description></item>
+    ///   <item><description><b>材质属性集中在常量缓冲里</b>（Unity 的 <c>CBUFFER_START(UnityPerMaterial)</c>）：
+    ///   本类把 <see cref="Material.Effect"/> 的默认属性与逐笔 <see cref="ShaderPropertyBlock"/> 合并后按物体分槽打包进
+    ///   <c>UnityPerMaterial</c> UBO，逐个 <c>bindBufferRange</c> 切换 —— 不同材质属性不会切批。</description></item>
     ///   <item><description><b>逐物体数据放在另一份缓冲里</b>（Unity 的 <c>UnityPerDraw</c> / <c>unity_ObjectToWorld</c>），
     ///   一批物体的数据一次性上传，之后每个物体只是"绑到哪一段"。→ 本类整段上传 <see cref="UrpDrawData"/> + 逐个 <c>bindBufferRange</c>。</description></item>
-    ///   <item><description><b>同一 shader 变体连续绘制时不切程序、不重设状态</b>（Unity 里就是"不 SetPass"）。
-    ///   要求所有材质属性都声明在同一个 CBUFFER 里 —— 用 <see cref="ShaderPropertyBlock"/> 的物体会被踢出 SRP Batcher，正是这条。</description></item>
+    ///   <item><description><b>同一 shader 变体连续绘制时不切程序、不重设状态</b>（Unity 里就是"不 SetPass"）：
+    ///   每段只按纹理切分（sampler 不能进 UBO），段内逐物体换两个绑定范围即可。</description></item>
     /// </list>
     /// 结果是：<b>DrawCall 数量不变</b>，但每物体之间的 CPU 成本从"设一堆 uniform + 可能切程序"变成"改一次绑定"。
     /// 它和 GPU 实例化是<b>互补</b>的两条路：实例化能把 DrawCall 压到 1（但一次 Begin 只能一张纹理、且受顶点属性槽/格式限制）；
@@ -46,12 +47,13 @@ namespace KFramework.MonoGame
     /// <para>用法：</para>
     /// <code>
     /// using var urp = new UrpBatch(Device);
-    /// urp.MaterialColor = new Vector4(1f, 0.9f, 0.8f, 1f);   // 材质常量：一段只传一次
+    /// effect.SetVector("uColorScale", new Vector4(1f, 0.9f, 0.8f, 1f)); // 材质常量：进 UnityPerMaterial UBO
+    /// material.Effect = effect;
     /// material.BatchParam.sortMode = SpriteSortMode.Deferred; // 批参数现在是材质的一部分
     /// urp.Begin(material);
     /// for (int i = 0; i &lt; 512; i++)
     ///     urp.Draw(atlas, targetRect, sourceRect, tint, rotation, origin, scale, SpriteEffects.None, layerDepth);
-    /// int drawCalls = urp.End();                            // = 512（不降 DrawCall），材质上传仍只有 1 次
+    /// int drawCalls = urp.End();                            // = 512（不降 DrawCall），两份 UBO 各整段上传 1 次
     /// </code>
     /// </para>
     /// </summary>
@@ -85,14 +87,9 @@ namespace KFramework.MonoGame
         private Matrix4x4 _transformProjection;
 
         private bool _begun;
-        private bool _materialUploaded;
-        private Vector4 _uploadedColor;
 
-        /// <summary>材质常量（<c>UnityPerMaterial</c> 里的 uColorScale）：改了才在下次提交时重传一次。</summary>
-        public Vector4 MaterialColor = Vector4.One;
-
-        /// <summary>累计上传材质常量的次数（诊断用：SRP Batcher 的卖点就是它远小于物体数）。</summary>
-        public long MaterialUploads { get; private set; }
+        /// <summary>逐物体合并后的材质属性槽（<see cref="Material.Effect"/> 默认值 + 逐笔 ShaderPropertyBlock，对象池复用）。</summary>
+        private ShaderProperties[] _materialProperties;
 
         /// <summary>创建 SRP-Batcher 式批处理器（只给设备；材质 / 排序 / 相机矩阵在 <see cref="Begin"/> 里给）。</summary>
         public UrpBatch(GraphicsDevice device)
@@ -102,9 +99,11 @@ namespace KFramework.MonoGame
             _drawBuffer = new AlignmentBufferList<UrpDrawData>(device.Backend.GetUrpDrawDataStride());
 
             _batchItemList = new UrpBatchItem[InitialBatchSize];
+            _materialProperties = new ShaderProperties[InitialBatchSize];
             for (int i = 0; i < InitialBatchSize; i++)
             {
                 _batchItemList[i] = new UrpBatchItem();
+                _materialProperties[i] = new ShaderProperties();
             }
         }
 
@@ -164,17 +163,18 @@ namespace KFramework.MonoGame
         /// 完全一致（targetRectangle 的 X/Y 是锚点落点、Width/Height 是基准尺寸，null = 落点在原点、尺寸取源尺寸；scale 在矩形尺寸之上再做额外缩放）。
         /// </summary>
         public void Draw(Texture2D texture, RectangleF? targetRectangle, Rectangle? sourceRectangle, Color color, float rotation,
-                         Vector2 origin, Vector2 scale, SpriteEffects effects, float layerDepth = 0f)
+                         Vector2 origin, Vector2 scale, SpriteEffects effects, float layerDepth = 0f,
+                         ShaderPropertyBlock? uniformBlock = null)
         {
             ArgumentNullException.ThrowIfNull(texture);
             if (!_begun) throw new InvalidOperationException("Draw 必须在 Begin / End 之间调用。");
 
             UrpBatchItem item = CreateBatchItem();
             item.Set(texture, targetRectangle, sourceRectangle, color, rotation, origin, scale, effects,
-                     SortKeyFor(texture, layerDepth), _batchItemCount - 1);
+                     SortKeyFor(texture, layerDepth), _batchItemCount - 1, uniformBlock);
         }
 
-        /// <summary>从对象池取一个可复用的绘制项；池满了就按 1.5 倍扩容（并按 64 对齐）。</summary>
+        /// <summary>从对象池取一个可复用的绘制项；池满了就按 1.5 倍扩容（并按 64 对齐），材质属性槽同步扩容。</summary>
         private UrpBatchItem CreateBatchItem()
         {
             if (_batchItemCount >= _batchItemList.Length)
@@ -182,9 +182,11 @@ namespace KFramework.MonoGame
                 int oldSize = _batchItemList.Length;
                 int newSize = (oldSize + oldSize / 2 + 63) & (~63);
                 Array.Resize(ref _batchItemList, newSize);
+                Array.Resize(ref _materialProperties, newSize);
                 for (int i = oldSize; i < newSize; i++)
                 {
                     _batchItemList[i] = new UrpBatchItem();
+                    _materialProperties[i] = new ShaderProperties();
                 }
             }
             return _batchItemList[_batchItemCount++];
@@ -206,8 +208,10 @@ namespace KFramework.MonoGame
         /// <summary>
         /// 把已排队的物体提交掉（只由 End 调用）。
         /// <para>
-        /// <b>每段只换纹理</b>：渲染状态已在 <see cref="Begin"/> 里下发过一次（批内不变），
-        /// 这里不再重复 —— 这正是"一个批一个材质"的红利。
+        /// <b>每段只按「纹理」切分</b>：贴图 sampler 不能进 UBO，只能走普通 uniform，所以同纹理连着的拼成一段；
+        /// 逐笔 <see cref="ShaderPropertyBlock"/> 的数值属性不再切段，而是与材质的 <see cref="Material.Effect"/>
+        /// 默认属性合并到 <see cref="_materialProperties"/> 的逐物体槽里，进 <c>UnityPerMaterial</c> UBO。
+        /// 渲染状态已在 <see cref="Begin"/> 里下发过一次（批内不变），这里不再重复。
         /// </para>
         /// </summary>
         private int FlushQueued()
@@ -228,16 +232,7 @@ namespace KFramework.MonoGame
                 Array.Sort(_batchItemList, 0, _batchItemCount);
             }
 
-            bool uploadMaterial = !_materialUploaded || MaterialColor != _uploadedColor;
-            if (uploadMaterial)
-            {
-                _materialUploaded = true;
-                _uploadedColor = MaterialColor;
-                MaterialUploads++;
-            }
-
             Matrix4x4 transform = _transformProjection;
-            Vector4 color = MaterialColor;
             int draws = 0;
 
             int start = 0;
@@ -256,22 +251,32 @@ namespace KFramework.MonoGame
                 {
                     UrpBatchItem item = _batchItemList[start + i];
                     _drawBuffer[i] = item.Data;
+
+                    // 合并 Effect 默认属性与该笔的 ShaderPropertyBlock（同名以块为准），逐物体占一个 UnityPerMaterial 槽位。
+                    ShaderProperties merged = _materialProperties[i];
+                    merged.ClearProperties();
+                    if (_material.Effect != null)
+                    {
+                        merged.MergeFrom(_material.Effect);
+                    }
+                    if (item.Properties != null)
+                    {
+                        merged.MergeFrom(item.Properties);
+                    }
                     item.Reset();
                 }
 
-                // 逐物体缓冲在后端按需增长，所以这里不分块：一段一次性上传 + N 次 drawElements。
+                // 逐物体缓冲在后端按需增长，所以这里不分块：两份 UBO 各整段一次上传 + N 次 drawElements。
                 _device.Draw2D_URP(
                     _material, 
                     texture, 
                     _impl, 
                     transform, 
                     _drawBuffer, 
-                    runLength,
-                    color, 
-                    uploadMaterial);
+                    _materialProperties, 
+                    runLength);
 
                 draws += runLength;
-                uploadMaterial = false;   // 材质常量整批只传一次，后续段共用同一份常驻缓冲
                 start = end;
             }
 

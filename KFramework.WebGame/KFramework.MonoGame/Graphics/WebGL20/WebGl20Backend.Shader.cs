@@ -101,9 +101,8 @@ namespace KFramework.MonoGame
             IShaderProgram program,
             in Matrix4x4 mvpMatrix,
             AlignmentBufferList<UrpDrawData> draws,
-            int count,
-            Vector4 materialColor,
-            bool uploadMaterial)
+            ShaderProperties[] materialProperties,
+            int count)
         {
             ArgumentNullException.ThrowIfNull(material);
 
@@ -115,8 +114,9 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             BindShaderProgram(program);
-            CurrentShaderProgram!.ApplyShaderUniform(mainTexture, mvpMatrix, material, effect, null);
-            CurrentShaderProgram!.Draw2D_URP(draws, count, materialColor, uploadMaterial);
+            // 逐帧矩阵与主贴图走普通 uniform；数值材质属性由 Draw2D_URP 按逐物体打包进 UnityPerMaterial UBO。
+            CurrentShaderProgram!.ApplyShaderUniformBuffer(mainTexture, mvpMatrix, material, effect, null);
+            CurrentShaderProgram!.Draw2D_URP(draws, materialProperties, count);
         }
 
         public void Draw3D_Default(

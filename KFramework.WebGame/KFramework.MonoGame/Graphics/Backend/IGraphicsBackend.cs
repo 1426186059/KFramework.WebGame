@@ -111,9 +111,8 @@ namespace KFramework.MonoGame
             IShaderProgram program,
             in Matrix4x4 transform,
             AlignmentBufferList<UrpDrawData> draws,
-            int count,
-            Vector4 materialColor,
-            bool uploadMaterial);
+            ShaderProperties[] materialProperties,
+            int count);
 
 
         // ============ 纹理资源（由 Texture2D 的平台层调用） ============

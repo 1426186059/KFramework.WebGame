@@ -1,5 +1,3 @@
-using System.Buffers.Binary;
-using System.Numerics;
 using System.Runtime.CompilerServices;
 
 namespace KFramework.MonoGame
@@ -14,16 +12,17 @@ namespace KFramework.MonoGame
     ///   逐物体差异随顶点数据走，但每帧要把整批顶点重新上传。</description></item>
     ///   <item><term><see cref="GpuInstanceBatch"/>（GPU 实例化）</term><description>单位四边形 + 逐实例属性（divisor=1），
     ///   一次 <c>drawElementsInstanced</c> 画完整批：DrawCall 最少，但逐实例数据只能走顶点通道（受属性槽与格式限制）。</description></item>
-    ///   <item><term>本类（SRP Batcher 式）</term><description>逐物体数据放 <b>uniform buffer</b>：整段一次性上传，
-    ///   之后每个物体只 <c>bindBufferRange</c> 换个偏移 + <c>drawElements</c>；材质常量进另一个常驻缓冲，材质不变就一次都不传。
+    ///   <item><term>本类（SRP Batcher 式）</term><description>逐物体常量 (UnityPerDraw) 与逐物体材质属性 (UnityPerMaterial)
+    ///   各放一份 <b>uniform buffer</b>，都按动态对齐 stride 分槽、整段一次性上传；
+    ///   之后每个物体只换两个 <c>bindBufferRange</c> 偏移 + <c>drawElements</c>，逐物体可以有不同的材质属性。
     ///   优势是不受顶点属性格式限制（凑不齐的槽、矩阵/整型/更多分量都能放）；代价是 DrawCall 仍是每物体一次。</description></item>
     /// </list>
     /// </para>
     /// <para>
-    /// <b>两个容易踩的硬约束</b>（都在这里处理掉了）：
+    /// <b>两个容易踩的硬约束</b>（都交给 <see cref="ShaderUniformBufferApplier"/> 处理）：
     /// <list type="number">
     ///   <item><description>GLSL ES 3.00 的 uniform block 没有 <c>layout(binding = N)</c>，绑定点必须用
-    ///   <c>glUniformBlockBinding</c> 显式指定（见构造函数）。</description></item>
+    ///   <c>glUniformBlockBinding</c> 显式指定。</description></item>
     ///   <item><description><c>bindBufferRange</c> 的偏移必须是 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的整数倍
     ///   （实现相关，运行时查询；常见 256）。逐物体常量由 <see cref="AlignmentBufferList{UrpDrawData}"/> 按动态步长分配指针槽位，
     ///   绘制时整段一次 <c>bufferSubData</c>，每条记录只换一次 <c>bindBufferRange</c> 偏移。</description></item>
@@ -38,11 +37,11 @@ namespace KFramework.MonoGame
         /// <summary>逐材质常量块的绑定点（片元着色器里的 <c>UnityPerMaterial</c>）。</summary>
         private const int PerMaterialBindingPoint = 1;
 
+        private const string PerDrawBlockName = "UnityPerDraw";
+        private const string PerMaterialBlockName = "UnityPerMaterial";
+
         /// <summary>逐物体缓冲的初始容量（不够会自动增长，故只是个起步值）。</summary>
         private const int InitialCapacity = 256;
-
-        /// <summary>逐材质常量块的字节数（std140：一个 vec4）。</summary>
-        private const int MaterialBlockBytes = 16;
 
         private const string VertexSource = 
 @"#version 300 es
@@ -98,27 +97,14 @@ void main()
     fragColor = texture(_MainTex, vTexCoord) * vColor * uColorScale;
 }";
 
-        // UBO 不属于 VAO 状态，仍由每个 URP 程序自己持有；单位四边形 VAO 由 WebGL_SharedVAOSet 全局共享。
-        private int _jsHandle_perDrawBuffer;
-        private int _jsHandle_materialBuffer;
-
+        // UBO 不属于 VAO 状态，由基类的 ShaderUniformBufferApplier 按块名持有；单位四边形 VAO 由 WebGL_SharedVAOSet 全局共享。
         private readonly WebGL_VAO_2D_URP _vao;
 
-        /// <summary>逐材质常量块上一次上传的颜色（UBO 是逐程序持有的，故可跨批次去重）。</summary>
-        private Vector4 _uploadedMaterialColor;
-        private bool _materialUploaded;
-
-        /// <summary>逐材质常量的上传暂存。</summary>
-        private readonly byte[] _materialBytes = new byte[MaterialBlockBytes];
-
-        /// <summary>逐材质常量块按对齐取整后的字节数（<c>bindBufferRange</c> 的 size 用它，稳妥些）。</summary>
-        private readonly int _materialSize;
-
-        /// <summary>每条逐物体记录的实际占位（与 <see cref="AlignmentBufferList{UrpDrawData}.Stride"/> 一致）。</summary>
+        /// <summary>每条逐物体常量记录的实际占位（与 <see cref="AlignmentBufferList{UrpDrawData}.Stride"/> 一致）。</summary>
         private readonly int _stride;
 
-        /// <summary>逐物体缓冲当前能放的物体数（不够就按 2 倍增长，调用方不需要关心）。</summary>
-        private int _capacity;
+        /// <summary>每条逐物体材质属性记录的实际占位（按 <c>UnityPerMaterial</c> 反射大小与运行时对齐值计算）。</summary>
+        private readonly int _materialStride;
 
         internal WebGL_ShaderProgram_2D_Urp(WebGl20Backend backend, string? fragmentSource)
             : base(backend, VertexSource,
@@ -130,122 +116,84 @@ void main()
                 throw new InvalidOperationException(
                     $"UrpDrawData 实际大小 {Unsafe.SizeOf<UrpDrawData>()} 与声明的 {UrpDrawData.SizeInBytes} 不一致，std140 布局会错位。");
             }
-
-            _capacity = InitialCapacity;
             _vao = WebGL_SharedVAOSet.Get2DURP();
-
-            // GLSL ES 3.00 的 uniform block 没有 layout(binding = N)：绑定点必须显式指定（一次即可）。
-            int perDrawBlock = JSBind_WEBGL20.GetUniformBlockIndex(_jsHandle_program, "UnityPerDraw");
-            int perMaterialBlock = JSBind_WEBGL20.GetUniformBlockIndex(_jsHandle_program, "UnityPerMaterial");
-            if (perDrawBlock == JSBind_WEBGL20.INVALID_INDEX || perMaterialBlock == JSBind_WEBGL20.INVALID_INDEX)
-                throw new InvalidOperationException(
-                    "URP 着色器里找不到 uniform block（需要 UnityPerDraw 与 UnityPerMaterial）：检查顶点 / 片元源码。");
-
-            JSBind_WEBGL20.UniformBlockBinding(_jsHandle_program, perDrawBlock, PerDrawBindingPoint);
-            JSBind_WEBGL20.UniformBlockBinding(_jsHandle_program, perMaterialBlock, PerMaterialBindingPoint);
-
-            // 对齐要求：bindBufferRange 的偏移必须是 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的整数倍（实现相关，运行时查）。
-            // 步长由后端统一算好，和 AlignmentBufferList<UrpDrawData> 的槽位步长保持一致。
             _stride = backend.GetUrpDrawDataStride();
-            _materialSize = WebGL_ShaderFunc.AlignUp(MaterialBlockBytes, backend.GetUniformBufferOffsetAlignment());
+            int alignment = backend.GetUniformBufferOffsetAlignment();
+            // 材质块不存在时 _materialStride = 0：着色器没有 UnityPerMaterial，绘制循环就只绑 UnityPerDraw。
+            _materialStride = MaterialBlockLayout != null
+                ? WebGL_ShaderFunc.AlignUp(MaterialBlockLayout.SizeInBytes, alignment)
+                : 0;
 
-            // UBO 逐程序持有：顶点缓冲/索引/VAO 已在 WebGL_VAO_Urp 里建好并复用。
-            _jsHandle_perDrawBuffer = JSBind_WEBGL20.CreateBuffer();
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
-            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, _capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
-            _jsHandle_materialBuffer = JSBind_WEBGL20.CreateBuffer();
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_materialBuffer);
-            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, _materialSize, JSBind_WEBGL20.DYNAMIC_DRAW);
+            // 逐物体 / 逐材质常量 UBO：绑定点由 GLSL ES 3.00 的 glUniformBlockBinding 显式指定，对齐由应用器按运行时值处理。
+            UniformBufferApplier.ConfigureBlock(PerDrawBlockName, PerDrawBindingPoint, InitialCapacity * _stride);
+            if (MaterialBlockLayout != null)
+            {
+                UniformBufferApplier.ConfigureBlock(PerMaterialBlockName, PerMaterialBindingPoint, _materialStride);
+            }
 
-            // 打一条诊断日志：UBO 的绑定点与对齐要求（出问题时这是第一手线索）。
-            PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={perDrawBlock}@{PerDrawBindingPoint} " +
-                          $"perMaterial={perMaterialBlock}@{PerMaterialBindingPoint} | " +
-                          $"offsetAlignment={backend.GetUniformBufferOffsetAlignment()} → 每条记录占位 {_stride} 字节（有效数据 {UrpDrawData.SizeInBytes} 字节）| capacity={_capacity}");
+            PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={PerDrawBlockName}@{PerDrawBindingPoint} " +
+                          $"perMaterial={(MaterialBlockLayout != null ? $"{MaterialBlockLayout.BlockName}({MaterialBlockLayout.SizeInBytes}B)" : "无")} | " +
+                          $"offsetAlignment={alignment} → perDraw 每条占位 {_stride} 字节（有效 {UrpDrawData.SizeInBytes} 字节）" +
+                          $" / perMaterial 每条占位 {_materialStride} 字节 | capacity={InitialCapacity}");
         }
 
         public override void Draw2D_URP(
             AlignmentBufferList<UrpDrawData> draws,
-            int count,
-            Vector4 materialColor,
-            bool uploadMaterial)
+            ShaderProperties[] materialProperties,
+            int count)
         {
             if (count <= 0) return;
 
-            // 逐帧数据（投影矩阵 / 主纹理）已由 ApplyShaderUniform 下发，这里只负责逐物体与逐材质常量缓冲。
-            // 逐材质常量：调用方标记变化且 Shader 侧确认值也变了才上传（SRP Batcher 的常驻常量缓冲）。
-            if (uploadMaterial && (!_materialUploaded || materialColor != _uploadedMaterialColor))
-            {
-                UploadMaterial(materialColor);
-                _materialUploaded = true;
-                _uploadedMaterialColor = materialColor;
-            }
+            // 逐帧矩阵与贴图已由 ApplyShaderUniformBuffer 下发；这里上传两份逐物体常量：
+            // UnityPerDraw（变换 / UV / 颜色）与 UnityPerMaterial（逐物体材质属性）。
             UploadPerDraw(draws, count);
+            if (MaterialBlockLayout != null)
+            {
+                UploadPerMaterial(materialProperties, count);
+            }
 
             WebGL_SharedVAOSet.Bind(_vao);
 
+            int perDrawHandle = UniformBufferApplier.GetBufferHandle(PerDrawBlockName);
+            int perMaterialHandle = MaterialBlockLayout != null
+                ? UniformBufferApplier.GetBufferHandle(PerMaterialBlockName)
+                : 0;
+
             for (int i = 0; i < count; i++)
             {
-                // 【核心】换物体 = 只改这一次绑定：不上传数据、不设 uniform、不切程序。
+                // 【核心】换物体 = 换两个绑定范围：不上传数据、不设 uniform、不切程序。
                 JSBind_WEBGL20.BindBufferRange(
-                    JSBind_WEBGL20.UNIFORM_BUFFER, 
+                    JSBind_WEBGL20.UNIFORM_BUFFER,
                     PerDrawBindingPoint,
-                    _jsHandle_perDrawBuffer, 
-                    i * draws.Stride, 
+                    perDrawHandle,
+                    i * draws.Stride,
                     draws.Stride);
+
+                if (MaterialBlockLayout != null)
+                {
+                    JSBind_WEBGL20.BindBufferRange(
+                        JSBind_WEBGL20.UNIFORM_BUFFER,
+                        PerMaterialBindingPoint,
+                        perMaterialHandle,
+                        i * _materialStride,
+                        _materialStride);
+                }
 
                 _vao.DrawQuad();
             }
         }
 
-        /// <summary>
-        /// 上传整段逐物体常量：<see cref="AlignmentBufferList{UrpDrawData}"/> 已按动态步长排好每条指针槽位，
-        /// 直接整段一次 <c>bufferSubData</c>，既不逐条拷贝、也不逐物体上传。
-        /// </summary>
+        /// <summary>上传整段逐物体常量：<see cref="AlignmentBufferList{UrpDrawData}"/> 已按动态步长排好每条指针槽位，一次上传即可。</summary>
         private void UploadPerDraw(AlignmentBufferList<UrpDrawData> draws, int count)
         {
-            EnsureCapacity(count);
-
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, draws.AsSpan(count));
+            UniformBufferApplier.ApplySpan(PerDrawBlockName, PerDrawBindingPoint, draws.AsSpan(count));
         }
 
-        /// <summary>
-        /// 确保逐物体缓冲放得下 <paramref name="count"/> 条记录，不够就按 2 倍增长（摊还 O(1)）。
-        /// 缓冲重分配是安全的：每个物体在绘制时都会现做一次 <c>bindBufferRange</c>，不存在"记住旧缓冲"的状态。
-        /// </summary>
-        private void EnsureCapacity(int count)
+        /// <summary>按 C# 反射出的 std140 布局把每个物体的材质属性打包进 <c>UnityPerMaterial</c> UBO，一次上传。</summary>
+        private void UploadPerMaterial(ShaderProperties[] materialProperties, int count)
         {
-            if (count <= _capacity) return;
-
-            _capacity = Math.Max(count, _capacity * 2);
-
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
-            JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, _capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);
-        }
-
-        /// <summary>上传逐材质常量并绑定到它的绑定点。</summary>
-        private void UploadMaterial(Vector4 color)
-        {
-            Span<byte> staging = _materialBytes;
-            BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(0, 4), color.X);
-            BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(4, 4), color.Y);
-            BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(8, 4), color.Z);
-            BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(12, 4), color.W);
-
-            JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_materialBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, staging);
-            JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, PerMaterialBindingPoint,
-                                           _jsHandle_materialBuffer, 0, _materialSize);
-        }
-
-        public override void Dispose()
-        {
-            if (isDisposed) return;
-            isDisposed = true;
-
-            JSBind_WEBGL20.DeleteBuffer(_jsHandle_perDrawBuffer);
-            JSBind_WEBGL20.DeleteBuffer(_jsHandle_materialBuffer);
-            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
+            UniformBufferApplier.ApplyMaterialProperties(
+                materialProperties, count, MaterialBlockLayout!, PerMaterialBindingPoint, _materialStride);
         }
     }
 }
