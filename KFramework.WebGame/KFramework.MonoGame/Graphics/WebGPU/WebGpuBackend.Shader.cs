@@ -130,7 +130,7 @@ namespace KFramework.MonoGame
         }
 
         public void Draw2D_URP(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, AlignmentBufferList<UrpDrawData> draws, int count,
-                                  in Vector4 materialColor, bool uploadMaterial)
+                                  Vector4 materialColor, bool uploadMaterial)
         {
             throw new NotSupportedException("WebGPU 后端尚未接入 URP 批量绘制。");
         }

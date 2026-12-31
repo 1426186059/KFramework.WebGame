@@ -38,7 +38,7 @@ namespace KFramework.MonoGame
 
         /// <summary>URP 程序重写；其它程序不支持。uniform 统一由 <see cref="ApplyShaderUniform"/> 下发。</summary>
         public virtual void Draw2D_URP(AlignmentBufferList<UrpDrawData> draws, int count,
-                                       in Vector4 materialColor, bool uploadMaterial)
+                                       Vector4 materialColor, bool uploadMaterial)
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 URP 批量绘制。");
         }

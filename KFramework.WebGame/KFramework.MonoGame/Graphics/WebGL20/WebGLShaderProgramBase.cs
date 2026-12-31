@@ -76,5 +76,24 @@ namespace KFramework.MonoGame
             UniformApplier.ApplyProperties(mUniformProperties, material);
         }
 
+        //应用Shader URP 通用常量Buffer
+        public void ApplyShaderUniformBuffer(
+            Texture2D mainTexture,
+            in Matrix4x4 mvpMatrix,
+            Material material,
+            ShaderProperties mMaterialShaderProperties,
+            ShaderProperties? overrideblock)
+        {
+            SetBatchSampler(material);
+            mUniformProperties.MergeFrom(mMaterialShaderProperties);
+            if (overrideblock != null)
+            {
+                mUniformProperties.MergeFrom(overrideblock);
+            }
+            ApplyMainTexture(mainTexture);
+            ApplyMainMVPMatrix(mvpMatrix);
+            UniformApplier.ApplyProperties(mUniformProperties, material);
+        }
+
     }
 }

@@ -166,7 +166,7 @@ void main()
         public override void Draw2D_URP(
             AlignmentBufferList<UrpDrawData> draws,
             int count,
-            in Vector4 materialColor,
+            Vector4 materialColor,
             bool uploadMaterial)
         {
             if (count <= 0) return;
@@ -224,7 +224,7 @@ void main()
         }
 
         /// <summary>上传逐材质常量并绑定到它的绑定点。</summary>
-        private void UploadMaterial(in Vector4 color)
+        private void UploadMaterial(Vector4 color)
         {
             Span<byte> staging = _materialBytes;
             BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(0, 4), color.X);
@@ -241,10 +241,11 @@ void main()
         public override void Dispose()
         {
             if (isDisposed) return;
+            isDisposed = true;
+
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_perDrawBuffer);
             JSBind_WEBGL20.DeleteBuffer(_jsHandle_materialBuffer);
-            // VAO 由 WebGL_SharedVAOSet 共享持有，统一在后端 Dispose 时释放；这里只释放本程序的 UBO 与 program。
-            base.Dispose();
+            JSBind_WEBGL20.DeleteProgram(_jsHandle_program);
         }
     }
 }

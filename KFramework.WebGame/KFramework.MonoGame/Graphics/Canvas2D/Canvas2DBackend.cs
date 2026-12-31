@@ -93,7 +93,7 @@ namespace KFramework.MonoGame
         }
 
         public void Draw2D_URP(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, AlignmentBufferList<UrpDrawData> draws, int count,
-                                  in Vector4 materialColor, bool uploadMaterial)
+                                  Vector4 materialColor, bool uploadMaterial)
         {
             throw new NotSupportedException("Canvas2D 后端不支持 URP 批量绘制。");
         }

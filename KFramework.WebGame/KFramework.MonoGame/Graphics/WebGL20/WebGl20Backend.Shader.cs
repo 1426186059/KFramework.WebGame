@@ -102,7 +102,7 @@ namespace KFramework.MonoGame
             in Matrix4x4 mvpMatrix,
             AlignmentBufferList<UrpDrawData> draws,
             int count,
-            in Vector4 materialColor,
+            Vector4 materialColor,
             bool uploadMaterial)
         {
             ArgumentNullException.ThrowIfNull(material);
