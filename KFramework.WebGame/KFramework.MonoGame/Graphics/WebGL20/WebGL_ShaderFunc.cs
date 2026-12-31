@@ -74,6 +74,9 @@
             }
         }
 
+        /// <summary>把字节数向上取整到 <paramref name="alignment"/> 的整数倍（不足补到下一格，已对齐则不变）。
+        /// <paramref name="alignment"/> 来自运行时查询的 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>（实现相关，常见 256），
+        /// 用于 <c>bindBufferRange</c> 的偏移 / 长度对齐。</summary>
         public static int AlignUp(int value, int alignment)
         {
             return alignment <= 1 ? value : (value + alignment - 1) / alignment * alignment;

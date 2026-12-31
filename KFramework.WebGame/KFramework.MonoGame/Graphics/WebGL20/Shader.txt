@@ -101,10 +101,11 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
       aTint           UNSIGNED_BYTE×4，归一化
       aUvRect         FLOAT×4（xy 起点 / zw 尺寸）
     一次 BufferSubData 上传整批实例数据，再 DrawElementsInstanced(count)。
-  - URP：UNIFORM_BUFFER（UnityPerDraw 块），每条 UrpDrawData 96 字节，
-    按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（常见 256）向上对齐摆位到 i × _stride；
-    先在暂存里逐条搬到位、整段一次 BufferSubData 上传，绘制时每个物体只
-    BindBufferRange(UNIFORM_BUFFER, 绑定点 0, perDrawBuffer, i × _stride, _stride) 换一段偏移。
+  - URP：UNIFORM_BUFFER（UnityPerDraw 块），每条 UrpDrawData 有效数据 96 字节，
+    占位步长 = AlignUp(96, UNIFORM_BUFFER_OFFSET_ALIGNMENT)（对齐值运行时查询，实现相关，常见 256）。
+    UrpBatch 用 UrpDrawDataBuffer 替代 UrpDrawData[]：内部原生内存按 stride 给每条结构体分配固定槽位，
+    通过指针 ref 直接写入，上传时 AsBytes(count) 整段一次 BufferSubData，无数组拷贝；
+    绘制时每个物体只 BindBufferRange(UNIFORM_BUFFER, 绑定点 0, perDrawBuffer, i × stride, stride) 换一段偏移。
     材质常量走另一块常驻 UBO（UnityPerMaterial，绑定点 1），材质不变就一个字节都不重传。
 
 4. 灵活性与限制
@@ -188,12 +189,13 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
        所以"不同纹理一次画完"只能靠 array texture 这一条路。
 
 9. UrpBatch：对齐浪费
-  现状：UrpDrawData 96 字节，但 bindBufferRange 要求偏移按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（常见 256）对齐，
-       每条实际占 256 字节 —— 浪费 160 字节/物体， Capacity=256 的缓冲只有 96KB 有效数据。
+  现状：bindBufferRange 要求偏移按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（运行时查询，常见 256）对齐，有效数据只有 96 字节，
+       每条记录实际占位 stride = AlignUp(96, alignment) —— 对齐值 256 时浪费 160 字节/物体，
+       Capacity=256 的缓冲只有 96KB 有效数据。
   优化：Unity 的 SRP Batcher 也受 std140 / 对齐约束，但它用更大的记录把浪费摊薄。
-       本引擎可以把多条不相关字段打包进一条 256 字节记录（如把 uvRect/tint 扩成 mat4 的闲置列），
+       本引擎可以把多条不相关字段打包进一条记录（如把 uvRect/tint 扩成 mat4 的闲置列），
        或改用 samplerBuffer / 纹理当 UBO（WebGL2 可用 texture buffer 模拟）避开 UBO 对齐。
-       注意：任何改动都要同步 std140 布局与 C# 的 BinaryPrimitives 写入偏移。
+       注意：任何改动都要同步 std140 布局与 C# 的逐条写入偏移（stride）。
 
 10. UrpBatch：bindBufferRange 次数
   现状：每个物体一次 bindBufferRange + drawElements。Unity 的 SRP Batcher 把"同一 shader 变体 + 同一材质"

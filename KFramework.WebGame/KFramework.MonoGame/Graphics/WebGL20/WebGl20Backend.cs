@@ -2,14 +2,24 @@ namespace KFramework.MonoGame
 {
     internal sealed partial class WebGl20Backend : IGraphicsBackend
     {
-        public int MaxTextureSize { get; private set; }
-        public string Renderer { get; private set; } = string.Empty;
-        public string Name => "WebGL2";
+        /// <summary>运行时查询的 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>（实现相关，常见 256）。</summary>
+        private readonly int _uniformBufferOffsetAlignment;
+
         private readonly ShaderEffect _defaultEffect;
         private readonly ShaderEffect _default3DEffect;
         private readonly ShaderEffect _defaultGpuInstanceEffect;
         private readonly ShaderEffect _defaultUrpEffect;
-        public void EndFrame() { }
+
+        // 记录当前视口尺寸：glScissor 用左下原点，需据此把"屏幕左上原点"的裁剪矩形翻转到 GL 坐标。
+        private int _viewportWidth, _viewportHeight;
+
+        private BlendState? _appliedBlend;
+        private DepthStencilState? _appliedDepthStencil;
+        private RasterizerState? _appliedRasterizer;
+
+        public int MaxTextureSize { get; private set; }
+        public string Renderer { get; private set; } = string.Empty;
+        public string Name => "WebGL2";
 
         public WebGl20Backend()
         {
@@ -39,6 +49,24 @@ namespace KFramework.MonoGame
 
             // 默认绑的是画布（屏幕），正面绕序按屏幕投影设定；切到离屏 RT 时会由 ApplyRenderTargets 切换。
             ApplyFrontFace(false);
+
+            //一些动态常量获取
+            int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
+            _uniformBufferOffsetAlignment = alignment > 0 ? alignment : 256;   // 实现没给就按最常见的 256 保守处理
+
+        }
+
+        public void EndFrame() { }
+
+        internal int GetUniformBufferOffsetAlignment()
+        {
+            return _uniformBufferOffsetAlignment;
+        }
+
+        /// <summary>逐物体常量每条记录的步长：<see cref="UrpDrawData.SizeInBytes"/> 向上取整到对齐值。</summary>
+        public int GetUrpDrawDataStride()
+        {
+            return WebGL_ShaderFunc.AlignUp(UrpDrawData.SizeInBytes, _uniformBufferOffsetAlignment);
         }
 
         /// <summary>
@@ -63,13 +91,6 @@ namespace KFramework.MonoGame
         {
             return JSBind_WEBGL20.GetError();
         }
-
-        // 记录当前视口尺寸：glScissor 用左下原点，需据此把"屏幕左上原点"的裁剪矩形翻转到 GL 坐标。
-        private int _viewportWidth, _viewportHeight;
-
-        private BlendState? _appliedBlend;
-        private DepthStencilState? _appliedDepthStencil;
-        private RasterizerState? _appliedRasterizer;
 
         public void SetViewport(int x, int y, int width, int height)
         {

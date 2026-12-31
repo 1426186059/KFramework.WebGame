@@ -1,6 +1,5 @@
 using System.Buffers.Binary;
 using System.Numerics;
-using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
@@ -25,7 +24,8 @@ namespace KFramework.MonoGame
     ///   <item><description>GLSL ES 3.00 的 uniform block 没有 <c>layout(binding = N)</c>，绑定点必须用
     ///   <c>glUniformBlockBinding</c> 显式指定（见构造函数）。</description></item>
     ///   <item><description><c>bindBufferRange</c> 的偏移必须是 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的整数倍
-    ///   （常见 256），所以每条记录按该值向上取整占位，C# 侧先把记录摆到对齐后的位置上，再整段一次上传。</description></item>
+    ///   （实现相关，运行时查询；常见 256）。逐物体常量由 <see cref="UrpDrawDataBuffer"/> 按动态步长分配指针槽位，
+    ///   绘制时整段一次 <c>bufferSubData</c>，每条记录只换一次 <c>bindBufferRange</c> 偏移。</description></item>
     /// </list>
     /// </para>
     /// </summary>
@@ -103,16 +103,6 @@ void main()
 
         private readonly WebGL_VAO_2D_URP _vao;
 
-        /// <summary>每条逐物体记录的实际占位（96 向上取整到 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>）。</summary>
-        private readonly int _stride;
-
-        /// <summary>逐物体常量的上传暂存（按 <see cref="_stride"/> 摆位，整段一次上传）；容量不够时整块换新。</summary>
-        private byte[] _staging;
-
-        /// <summary>上一次真正上传过的逐物体字节；整段一致时跳过 BufferSubData。</summary>
-        private byte[] _uploadedStaging;
-        private int _uploadedPerDrawBytes = -1;
-
         /// <summary>逐材质常量块上一次上传的颜色（UBO 是逐程序持有的，故可跨批次去重）。</summary>
         private Vector4 _uploadedMaterialColor;
         private bool _materialUploaded;
@@ -122,6 +112,9 @@ void main()
 
         /// <summary>逐材质常量块按对齐取整后的字节数（<c>bindBufferRange</c> 的 size 用它，稳妥些）。</summary>
         private readonly int _materialSize;
+
+        /// <summary>每条逐物体记录的实际占位（与 <see cref="UrpDrawDataBuffer.Stride"/> 一致）。</summary>
+        private readonly int _stride;
 
         /// <summary>逐物体缓冲当前能放的物体数（不够就按 2 倍增长，调用方不需要关心）。</summary>
         public int Capacity { get; private set; }
@@ -144,13 +137,10 @@ void main()
             JSBind_WEBGL20.UniformBlockBinding(_jsHandle_program, perDrawBlock, PerDrawBindingPoint);
             JSBind_WEBGL20.UniformBlockBinding(_jsHandle_program, perMaterialBlock, PerMaterialBindingPoint);
 
-            // 对齐要求：bindBufferRange 的偏移必须是 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的整数倍。
-            int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
-            if (alignment <= 0) alignment = 256;   // 实现没给就按最常见的 256 保守处理
-            _stride = WebGL_ShaderFunc.AlignUp(UrpDrawData.SizeInBytes, alignment);
-            _materialSize = WebGL_ShaderFunc.AlignUp(MaterialBlockBytes, alignment);
-            _staging = new byte[Capacity * _stride];
-            _uploadedStaging = new byte[_staging.Length];
+            // 对齐要求：bindBufferRange 的偏移必须是 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的整数倍（实现相关，运行时查）。
+            // 步长由后端统一算好，和 UrpDrawDataBuffer 的槽位步长保持一致。
+            _stride = backend.GetUrpDrawDataStride();
+            _materialSize = WebGL_ShaderFunc.AlignUp(MaterialBlockBytes, backend.GetUniformBufferOffsetAlignment());
 
             // UBO 逐程序持有：顶点缓冲/索引/VAO 已在 WebGL_VAO_Urp 里建好并复用。
             _jsHandle_perDrawBuffer = JSBind_WEBGL20.CreateBuffer();
@@ -163,11 +153,11 @@ void main()
             // 打一条诊断日志：UBO 的绑定点与对齐要求（出问题时这是第一手线索）。
             PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={perDrawBlock}@{PerDrawBindingPoint} " +
                           $"perMaterial={perMaterialBlock}@{PerMaterialBindingPoint} | " +
-                          $"offsetAlignment={alignment} → 每条记录占位 {_stride} 字节（数据 {UrpDrawData.SizeInBytes} 字节）| capacity={Capacity}");
+                          $"offsetAlignment={backend.GetUniformBufferOffsetAlignment()} → 每条记录占位 {_stride} 字节（有效数据 {UrpDrawData.SizeInBytes} 字节）| capacity={Capacity}");
         }
 
         public override void Draw2D_URP(
-            Span<UrpDrawData> draws,
+            UrpDrawDataBuffer draws,
             int count,
             in Vector4 materialColor,
             bool uploadMaterial)
@@ -201,33 +191,15 @@ void main()
         }
 
         /// <summary>
-        /// 上传整段逐物体常量：记录本来是 96 字节紧排的，而每条必须摆到 <c>i × _stride</c>（对齐后），
-        /// 所以在暂存里逐条搬到位，再整段一次 <c>bufferSubData</c> —— 绝不逐物体上传；
-        /// 与上次上传字节完全一致时整段跳过。
+        /// 上传整段逐物体常量：<see cref="UrpDrawDataBuffer"/> 已按动态步长排好每条指针槽位，
+        /// 直接整段一次 <c>bufferSubData</c>，既不逐条拷贝、也不逐物体上传。
         /// </summary>
-        private void UploadPerDraw(Span<UrpDrawData> draws, int count)
+        private void UploadPerDraw(UrpDrawDataBuffer draws, int count)
         {
             EnsureCapacity(count);
 
-            Span<byte> packed = MemoryMarshal.AsBytes(draws.Slice(0, count));
-            Span<byte> staging = _staging;
-
-            for (int i = 0; i < count; i++)
-                packed.Slice(i * UrpDrawData.SizeInBytes, UrpDrawData.SizeInBytes)
-                      .CopyTo(staging.Slice(i * _stride, UrpDrawData.SizeInBytes));
-
-            int byteCount = count * _stride;
-            Span<byte> active = staging.Slice(0, byteCount);
-            if (_uploadedPerDrawBytes == byteCount
-                && active.SequenceEqual(_uploadedStaging.AsSpan(0, byteCount)))
-            {
-                return;
-            }
-
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, active);
-            active.CopyTo(_uploadedStaging);
-            _uploadedPerDrawBytes = byteCount;
+            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, draws.AsBytes(count));
         }
 
         /// <summary>
@@ -239,10 +211,6 @@ void main()
             if (count <= Capacity) return;
 
             Capacity = Math.Max(count, Capacity * 2);
-            _staging = new byte[Capacity * _stride];
-            // 底层 UBO 已重新分配，上传镜像作废，下一次必须整段重传。
-            _uploadedStaging = new byte[_staging.Length];
-            _uploadedPerDrawBytes = -1;
 
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
             JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, Capacity * _stride, JSBind_WEBGL20.DYNAMIC_DRAW);

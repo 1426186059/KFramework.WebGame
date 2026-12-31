@@ -68,8 +68,8 @@ namespace KFramework.MonoGame
         /// <summary>本批已排队的物体（按绘制顺序；排序模式非 Deferred 时在提交前排序）。</summary>
         private readonly List<Entry> _entries = new();
 
-        /// <summary>提交时把物体拷成连续数组（逐物体常量缓冲要连续内存）。</summary>
-        private UrpDrawData[] _scratch = Array.Empty<UrpDrawData>();
+        /// <summary>提交时用的逐物体常量缓冲：指针槽位按后端动态对齐步长分配，替代原先的 <c>UrpDrawData[]</c>。</summary>
+        private readonly UrpDrawDataBuffer _drawBuffer;
 
         /// <summary>缓存比较委托，避免每次排序分配。</summary>
         private static readonly Comparison<Entry> EntryComparison = CompareEntries;
@@ -107,6 +107,7 @@ namespace KFramework.MonoGame
         {
             ArgumentNullException.ThrowIfNull(device);
             _device = device;
+            _drawBuffer = new UrpDrawDataBuffer(device.Backend.GetUrpDrawDataStride());
         }
 
         /// <summary>当前后端是否支持 SRP-Batcher 式的 UBO 绘制（WebGL2 支持；WebGPU 尚未接入）。</summary>
@@ -246,10 +247,6 @@ namespace KFramework.MonoGame
                 MaterialUploads++;
             }
 
-            if (_scratch.Length < _entries.Count)
-            {
-                _scratch = new UrpDrawData[Math.Max(_entries.Count, GraphicsDevice.MaxBatchSize)];
-            }
             Matrix4x4 transform = _transformProjection;
             Vector4 color = MaterialColor;
             int draws = 0;
@@ -265,17 +262,14 @@ namespace KFramework.MonoGame
                 }
 
                 int runLength = end - start;
-                for (int i = 0; i < runLength; i++)
-                {
-                    _scratch[i] = _entries[start + i].Data;
-                }
+                _drawBuffer.EnsureCapacity(runLength);
                 // 逐物体缓冲在后端按需增长，所以这里不分块：一段一次性上传 + N 次 drawElements。
                 _device.Draw2D_URP(
                     _material, 
                     texture, 
                     _impl, 
                     transform, 
-                    _scratch.AsSpan(0, runLength), 
+                    _drawBuffer, 
                     runLength,
                     color, 
                     uploadMaterial);
@@ -316,6 +310,7 @@ namespace KFramework.MonoGame
             }
             _programs.Clear();
             _impl = null;
+            _drawBuffer.Dispose();
         }
 
     }

@@ -18,7 +18,7 @@ namespace KFramework.MonoGame
     /// </para>
     /// <para>
     /// <b>硬件约束</b>：<c>bindBufferRange</c> 的偏移必须是 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的整数倍
-    /// （常见 256 字节），所以"每条记录实际占多少"由后端起缓冲时按该值向上取整，不直接用这里的 96。
+    /// （实现相关，须运行时查询，常见 256 字节），所以"每条记录实际占多少"由后端按该值向上取整，不直接用这里的 96。
     /// 见 <see cref="WebGL_ShaderProgram_2D_Urp"/>。
     /// </para>
     /// </summary>

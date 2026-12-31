@@ -92,9 +92,16 @@ namespace KFramework.MonoGame
             throw new NotSupportedException("Canvas2D 后端不支持 GPU 实例化绘制。");
         }
 
-        public void Draw2D_URP(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, Span<UrpDrawData> draws, int count,
+        public int GetUrpDrawDataStride()
+        {
+            return UrpDrawData.SizeInBytes;
+        }
+
+        public void Draw2D_URP(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, UrpDrawDataBuffer draws, int count,
                                   in Vector4 materialColor, bool uploadMaterial)
-            => throw new NotSupportedException("Canvas2D 后端不支持 URP 批量绘制。");
+        {
+            throw new NotSupportedException("Canvas2D 后端不支持 URP 批量绘制。");
+        }
 
         public bool SupportsGpuInstancing => false;
 
