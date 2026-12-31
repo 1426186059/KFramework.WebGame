@@ -206,7 +206,7 @@ void main()
             EnsureCapacity(count);
 
             JSBind_WEBGL20.BindBuffer(JSBind_WEBGL20.UNIFORM_BUFFER, _jsHandle_perDrawBuffer);
-            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, draws.AsBytes(count));
+            JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, draws.AsSpan(count));
         }
 
         /// <summary>

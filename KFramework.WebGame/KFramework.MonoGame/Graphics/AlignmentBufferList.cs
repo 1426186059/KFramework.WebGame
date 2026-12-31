@@ -6,7 +6,7 @@ namespace KFramework.MonoGame
     /// <summary>
     /// 按指定步长在原生内存里排布 <typeparamref name="T"/> 的通用缓冲（照 <see cref="NetBufferCache"/> 的字段模型）：
     /// 每条记录占 <see cref="Stride"/> 字节（通常是 <c>AlignUp(Unsafe.SizeOf&lt;T&gt;(), alignment)</c>），
-    /// 用 <c>[]</c> 索引直接寻址各指针槽位，<see cref="AsBytes"/> 一次性拿走整段字节上传。
+    /// 用 <c>[]</c> 索引直接寻址各指针槽位，<see cref="AsSpan"/> 一次性拿走整段字节上传。
     /// <para>
     /// 典型用途是 WebGL2 的 UBO：<c>bindBufferRange</c> 的偏移必须是运行时查询的
     /// <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的整数倍，故每条 <see cref="UrpDrawData"/>
@@ -14,7 +14,7 @@ namespace KFramework.MonoGame
     /// <c>bufferSubData</c>，全程零拷贝。
     /// </para>
     /// </summary>
-    public unsafe class AlignmentBufferList<T> : IDisposable where T : struct
+    internal unsafe class AlignmentBufferList<T> : IDisposable where T : struct
     {
         private byte* cache;
         private int nAllocLength;
@@ -75,7 +75,7 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>取前 <paramref name="count"/> 条记录（含对齐填充）的连续字节视图，直接交给 <c>bufferSubData</c>。</summary>
-        public Span<byte> AsBytes(int count)
+        public Span<byte> AsSpan(int count)
         {
             if (count < 0 || count * Stride > nAllocLength)
             {
