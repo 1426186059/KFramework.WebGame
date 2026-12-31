@@ -14,7 +14,7 @@ namespace KFramework.MonoGame
     /// <c>bufferSubData</c>，全程零拷贝。
     /// </para>
     /// </summary>
-    internal unsafe class AlignmentBufferList<T> : IDisposable where T : struct
+    public unsafe class AlignmentBufferList<T> : IDisposable where T : struct
     {
         private byte* cache;
         private int nAllocLength;
