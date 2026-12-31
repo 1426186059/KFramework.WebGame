@@ -69,7 +69,7 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
   - 着色器自己建了 VAO（Instanced / URP / 3D）→ 构造时把自己的属性配进自己的 VAO，绘制时绑自己那份，不用 B。
 所以判断一个 shader 用哪套顶点属性，看它有没有 CreateVertexArray 即可：
   - 没有 → 共享 VAO（B）：WebGL_ShaderProgram_2D_Default / WebGL_ShaderProgram_2D_Custom / ShaderEffect。
-  - 有   → 自己 VAO（C）：WebGL_ShaderProgram_2D_Instanced / WebGL_ShaderProgram_2D_Urp / WebGL_ShaderProgram_3D。
+  - 有   → 自己 VAO（C）：WebGL_ShaderProgram_2D_Instanced / WebGL_ShaderProgram_2D_Urp_Unity / WebGL_ShaderProgram_2D_Urp_Cocos / WebGL_ShaderProgram_3D。
 
 用共享 VAO 的程序不查 location、也不配属性（属性状态已在共享 VAO 里），
 因此三份顶点源码（WebGL_ShaderProgram_2D_Default / WebGL_ShaderProgram_2D_Custom / ShaderEffect.DefaultVertexSource）
@@ -81,18 +81,22 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
 按属性名 GetAttribLocation 查出槽位再 EnableVertexAttribArray / VertexAttribPointer 配置，
 槽位是按名字查出来的，不依赖声明顺序，所以没有上面那个同序契约问题。
 
-【URP（SRP Batcher）与 GPU 实例化的差别】
+【URP（两套底层实现）与 GPU 实例化的差别】
 
-一句话：两者都把"逐精灵展开顶点"从 CPU 侧拿掉、共用同一份静态单位四边形；
-核心区别在于逐物体数据送到 GPU 的通道不同——实例化走顶点属性（divisor=1），URP 走 UBO（bindBufferRange）。
+一句话：SpriteBatch 把逐物体数据展开进顶点流，GPU 实例化逐实例属性，URP 逐物体数据进 UBO；
+URP 顶层 UrpBatch API 统一，由 BatchParam.UrpMode 选择两套底层实现：
+  - UrpMode.SrpBatcher（WebGL_ShaderProgram_2D_Urp_Unity）：照 Unity SRP Batcher，逐物体换 UBO 动态范围 + 每物体一次 drawElements。
+  - UrpMode.Merged（默认 Auto 在 WebGL2 上走它，WebGL_ShaderProgram_2D_Urp_Cocos）：照 Cocos CCLocalBatched / PixiJS 思路，
+    把两份 UBO 声明为定长结构体数组，用 gl_InstanceID（对应 Cocos 的 a_dyn_batch_id）索引，一次 drawElementsInstanced 覆盖至多 128 个物体。
+    自定义片元源码由 ShaderUniformBlockLayout.RewriteToObjectArray 自动把 UnityPerMaterial 改写成「结构体数组 + uMaterial[vInstanceID].成员」。
 
 1. DrawCall
   - GPU 实例化：一次 drawElementsInstanced 画 N 个实例，DrawCall = 1 / 缓冲容量（最少）。
-  - URP：每个物体仍是一次 drawElements，DrawCall = 物体数（不减少）。
-    它省的是"换物体"的 CPU 成本：从"设一堆 uniform + 可能切程序"压到只换两个 bindBufferRange
-    （UnityPerDraw 与 UnityPerMaterial 各一个绑定范围）。
+  - URP Merged：每段每 128 个物体 1 次 drawElementsInstanced，DrawCall = 纹理段数 × ceil(物体数 / 128)。
+  - URP SrpBatcher：每个物体仍是一次 drawElements，DrawCall = 物体数（不减少），
+    省的是"换物体"的 CPU 成本：从"设一堆 uniform + 可能切程序"压到只换两个 bindBufferRange。
 
-2. 几何（两者相同，区别于 SpriteBatch）
+2. 几何（三者相同，区别于 SpriteBatch）
   - 都是同一份静态单位四边形（4 顶点，pos + uv 共 16 字节/顶点）+ 6 个索引（0,1,2 / 1,3,2）。
   - SpriteBatch 是 CPU 合批：每精灵 4 顶点 × 28 字节在 CPU 侧展开，按纹理分批，每帧重传整批顶点。
 
@@ -102,22 +106,22 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
       aTint           UNSIGNED_BYTE×4，归一化
       aUvRect         FLOAT×4（xy 起点 / zw 尺寸）
     一次 BufferSubData 上传整批实例数据，再 DrawElementsInstanced(count)。
-  - URP：两份 UNIFORM_BUFFER，都是逐物体分槽、整段一次 BufferSubData，绘制循环里换两次绑定范围：
-    ① UnityPerDraw（绑定点 0）：每条 UrpDrawData 有效数据 96 字节，
-       占位步长 = AlignUp(96, UNIFORM_BUFFER_OFFSET_ALIGNMENT)（对齐值运行时查询，实现相关，常见 256）。
-       UrpBatch 用 AlignmentBufferList<UrpDrawData> 替代 UrpDrawData[]：内部原生内存按 stride 给每条结构体分配固定槽位，
-       通过指针 ref 直接写入，上传时 AsSpan(count) 整段一次 BufferSubData，无数组拷贝。
-    ② UnityPerMaterial（绑定点 1）：C# 侧 ShaderUniformBlockLayout 反射 GLSL std140 块成员与偏移，
-       把每个物体的「Material.Effect 默认属性 + 逐笔 ShaderPropertyBlock」数值属性依次打包进各自槽位，
-       占位步长 = AlignUp(layout.SizeInBytes, UNIFORM_BUFFER_OFFSET_ALIGNMENT)，一次整段上传。
+  - URP 两份 UNIFORM_BUFFER 共用 C# 反射与指针槽位缓冲，C# 侧 ShaderUniformBlockLayout 反射 GLSL std140 块成员与偏移，
+    把每个物体的「Material.Effect 默认属性 + 逐笔 ShaderPropertyBlock」数值属性打包进槽位；
     贴图 sampler 是 opaque type，不能进 UBO，仍由 ApplyShaderUniformBuffer 走普通 uniform + 纹理单元。
+    ① SrpBatcher：UnityPerDraw 每条 UrpDrawData 有效数据 96 字节，
+       占位步长 = AlignUp(96, UNIFORM_BUFFER_OFFSET_ALIGNMENT)（运行时查询，实现相关，常见 256）；
+       UnityPerMaterial 步长 = AlignUp(layout.SizeInBytes, UNIFORM_BUFFER_OFFSET_ALIGNMENT)；
+       UrpBatch 用 AlignmentBufferList<UrpDrawData> 按 stride 给每条结构体分配指针槽位，AsSpan(count) 整段一次上传。
+    ② Merged：结构体数组按 std140 紧排（UnityPerDraw 96B/条、UnityPerMaterial layout.SizeInBytes/条），
+       无需 256B 对齐填充，两份 UBO 整段绑定一次，按 128 个物体分块上传 + drawElementsInstanced。
 
 4. 灵活性与限制
   - GPU 实例化：字段固定（矩阵 / 颜色 / UV 矩形），受顶点属性槽数量与格式限制；
     不提供逐实例属性槽——一次 draw 只有一份 uniform，装不下任意逐物体属性。
   - URP：数据走 UBO，不受顶点属性格式限制，矩阵 / 整型 / 更多分量都能放；
     自定义片元着色器声明 UnityPerMaterial 常量块后，C# 反射 std140 布局自动打包，
-    Material.Effect 的默认属性与 ShaderPropertyBlock 都按物体分槽进 UBO，不再因为属性块不同而切批。
+    Material.Effect 的默认属性与 ShaderPropertyBlock 都按物体分槽进 UBO，两套实现都不因属性块不同而切批。
 
 5. 纹理
   - GPU 实例化：一次 draw 只能一张纹理（同一图集页可以，跨页要分多次 Begin）。
@@ -125,7 +129,7 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
 
 6. GLSL varying 契约（两者都必须与 Default / Custom 一致）
   - vTexCoord / vColor / flat int vInstanceID 三个接口声明必须逐字相同，否则同一份片元源码换路就编不过。
-  - 实例化用内置 gl_InstanceID（真实例号）；URP 是逐个 drawElements，gl_InstanceID 恒为 0。
+  - URP Merged 用 gl_InstanceID 作为数组下标并传给 vInstanceID；URP SrpBatcher 是逐个 drawElements，gl_InstanceID 恒为 0。
 
 7. 选型
   - 大量同图集、逐物体只有固定几种数据、追求 DrawCall 最少 → GpuInstanceBatch（实例化）。

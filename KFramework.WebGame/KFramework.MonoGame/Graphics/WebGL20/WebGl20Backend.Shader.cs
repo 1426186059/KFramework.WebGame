@@ -35,9 +35,14 @@ namespace KFramework.MonoGame
             return true;
         }
 
-        public IShaderProgram CreateUrpProgram(string? fragmentSource)
+        public IShaderProgram CreateUrpProgram(string? fragmentSource, UrpMode mode)
         {
-            return new WebGL_ShaderProgram_2D_Urp(this, fragmentSource);
+            // Auto 在 WebGL2 上走合并 draw（UBO 数组 + gl_InstanceID），SrpBatcher 保留作 Unity 式对照。
+            if (mode == UrpMode.Auto || mode == UrpMode.Merged)
+            {
+                return new WebGL_ShaderProgram_2D_Urp_Cocos(this, fragmentSource);
+            }
+            return new WebGL_ShaderProgram_2D_Urp_Unity(this, fragmentSource);
         }
 
         public IShaderProgram CreateGpuInstanceProgram(string? fragmentSource)

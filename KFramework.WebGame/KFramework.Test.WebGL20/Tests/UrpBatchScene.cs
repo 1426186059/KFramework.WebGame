@@ -9,17 +9,17 @@ using Vector4 = System.Numerics.Vector4;
 namespace KFramework.Test.WebGL20.Tests
 {
     /// <summary>
-    /// SRP Batcher 式批处理（照 Unity 的 URP / SRP Batcher）测试：<b>DrawCall 不减少，但换物体几乎不花钱</b>。
+    /// URP 批处理测试：<b>顶层 API 统一，两套底层实现现场对比</b>（按 M 切换）。
     /// <para>
-    /// 机制（三条，对应 Unity 的三条硬性要求）：
+    /// 两条实现共用的机制：
     /// <list type="number">
-    ///   <item><description><b>逐物体常量进 UnityPerDraw UBO</b>（<c>unity_ObjectToWorld</c>）：
-    ///   整段一次性上传 <see cref="UrpDrawData"/>（矩阵 + UV 矩形 + 颜色）。</description></item>
+    ///   <item><description><b>逐物体常量进 UnityPerDraw UBO</b>（<c>unity_ObjectToWorld</c> / UV / 颜色），
+    ///   由 C# 指针缓冲 <see cref="AlignmentBufferList{UrpDrawData}"/> 按策略步长排槽。</description></item>
     ///   <item><description><b>逐物体材质属性进 UnityPerMaterial UBO</b>：材质 <see cref="Material.Effect"/> 的默认属性
-    ///   与逐笔 <see cref="ShaderPropertyBlock"/> 合并后按物体分槽、一次整段上传；
+    ///   与逐笔 <see cref="ShaderPropertyBlock"/> 合并后按物体分槽、C# 反射 std140 打包；
     ///   本页用 4 个不同 <c>uColorScale</c> 的块循环交替，验证逐物体确实取到不同材质属性。</description></item>
-    ///   <item><description><b>同一 shader 连续绘制不切程序、不设 uniform</b>：每个物体只是
-    ///   两次 <c>bindBufferRange</c> 换偏移 + <c>drawElements</c> —— 这就是 SRP Batcher 省下来的东西。</description></item>
+    ///   <item><description><b>Merged（默认）</b>把两份 UBO 声明为定长结构体数组，用 <c>gl_InstanceID</c> 索引，
+    ///   一次 <c>drawElementsInstanced</c> 覆盖至多 128 个物体；<b>SrpBatcher</b> 则是 Unity 式逐物体换 UBO 绑定范围 + 每物体一次 <c>drawElements</c>。</description></item>
     /// </list>
     /// </para>
     /// <para>
@@ -30,14 +30,14 @@ namespace KFramework.Test.WebGL20.Tests
     ///   <item><term>本页 <see cref="UrpBatch"/></term><description>DrawCall = N（不降），但每个物体只重绑一次 UBO 范围；数据走 uniform buffer，矩阵 / 整型 / 任意分量都装得下。</description></item>
     /// </list>
     /// </para>
-    /// <para>交互：<b>空格</b>切换物体数量档位（256 / 1024 / 4096）。</para>
+    /// <para>交互：<b>空格</b>切换物体数量档位（256 / 1024 / 4096），<b>M</b> 切换两套 URP 底层实现（Merged / SrpBatcher）现场对比。</para>
     /// </summary>
     public sealed class UrpBatchScene : DemoScene
     {
-        public override string Title => "9) SRP Batcher 式批处理（UrpBatch）：换物体只剩一次绑定";
+        public override string Title => "9) URP 批处理（UrpBatch）：两套底层实现现场对比";
 
         protected override string Description
-            => "同纹理 N 个物体：UnityPerDraw 与 UnityPerMaterial 两份 UBO 各整段一次上传，之后每个物体换两个 bindBufferRange 偏移 + drawElements —— 逐物体可以有不同的材质属性";
+            => "M 键切换 Merged（UBO 数组 + gl_InstanceID，一次 draw 覆盖 128 物体）与 SrpBatcher（Unity 式逐物体换 UBO 偏移 + DrawCall=N）；两套都支持逐物体不同材质属性";
 
         /// <summary>可切换的物体数量档位（空格键循环）。</summary>
         private static readonly int[] CountPresets = [256, 1024, 4096];
@@ -69,6 +69,7 @@ namespace KFramework.Test.WebGL20.Tests
         private string _error = string.Empty;
 
         private float _time;
+        private UrpMode _mode = UrpMode.Merged;
         private int _presetIndex = 1;
         private int _lastObjects;
         private long _lastDrawCalls = -1;
@@ -115,6 +116,9 @@ namespace KFramework.Test.WebGL20.Tests
 
             if (Input_KeyBoard.GetKeyDown(Keys.Space))
                 _presetIndex = (_presetIndex + 1) % CountPresets.Length;
+
+            if (Input_KeyBoard.GetKeyDown(Keys.KeyM))
+                _mode = _mode == UrpMode.Merged ? UrpMode.SrpBatcher : UrpMode.Merged;
         }
 
         public override void Draw()
@@ -123,7 +127,7 @@ namespace KFramework.Test.WebGL20.Tests
 
             batch.Begin();
             DrawHeader(batch);
-            DrawLine(batch, "空格键切换物体数量档位", 28f, 80f, new Color(150, 165, 195));
+            DrawLine(batch, "空格键切换物体数量档位　M 键切换 Merged / SrpBatcher 两套 URP 实现", 28f, 80f, new Color(150, 165, 195));
             DrawFooter(batch);
             batch.End();
 
@@ -172,18 +176,32 @@ namespace KFramework.Test.WebGL20.Tests
             // ---- 读数 ----
             batch.Begin();
 
+            bool merged = _mode == UrpMode.Merged;
             float readoutY = Device.Viewport.Height - 172f;
-            DrawLine(batch, $"物体数 = {_lastObjects} → DrawCall 增量 = {_lastDrawCalls}（SRP Batcher 不降 DrawCall；对照第 7 页实例化 = 1 次）",
+            DrawLine(batch, $"模式 = {_mode}　物体数 = {_lastObjects} → DrawCall 增量 = {_lastDrawCalls}" +
+                            (merged ? "（合并 draw：每 128 物体 1 次 drawElementsInstanced）" : "（Unity SRP Batcher：每物体 1 次 drawElements）"),
                 28f, readoutY, new Color(120, 200, 160));
-            DrawLine(batch, $"UnityPerDraw = 整段 1 次上传（{_lastObjects * UrpDrawData.SizeInBytes / 1024} KB 有效数据）   UnityPerMaterial = 逐物体材质属性槽 1 次上传（C# 反射 std140）",
-                28f, readoutY + 20f, new Color(255, 206, 110));
-            DrawLine(batch, "每个物体只做：两次 bindBufferRange（UnityPerDraw + UnityPerMaterial 换偏移）+ drawElements —— 不切程序、不设 uniform、不传数据",
-                28f, readoutY + 40f, new Color(180, 220, 255));
+            if (merged)
+            {
+                DrawLine(batch, "UnityPerDraw / UnityPerMaterial 均为定长结构体数组，按 gl_InstanceID 索引；两份 UBO 整段绑定一次，逐物体不同材质属性照旧生效",
+                    28f, readoutY + 20f, new Color(255, 206, 110));
+                DrawLine(batch, "每段只做：上传本块 UBO 数据 + 1 次 drawElementsInstanced —— 无 256B 对齐填充、无逐物体 bindBufferRange",
+                    28f, readoutY + 40f, new Color(180, 220, 255));
+            }
+            else
+            {
+                DrawLine(batch, $"UnityPerDraw = 整段 1 次上传（{_lastObjects * UrpDrawData.SizeInBytes / 1024} KB 有效数据）   UnityPerMaterial = 逐物体材质属性槽 1 次上传（C# 反射 std140）",
+                    28f, readoutY + 20f, new Color(255, 206, 110));
+                DrawLine(batch, "每个物体只做：两次 bindBufferRange（UnityPerDraw + UnityPerMaterial 换偏移）+ drawElements —— 不切程序、不设 uniform",
+                    28f, readoutY + 40f, new Color(180, 220, 255));
+            }
             DrawLine(batch, $"提交拆分：组数据(Draw×N) = {_addMs:F2} ms　GL 提交(End) = {_endMs:F2} ms　帧间隔 = {_frameMs:F1} ms（≈ {(_frameMs > 0 ? 1000.0 / _frameMs : 0):F0} FPS）",
                 28f, readoutY + 60f, new Color(180, 220, 255));
-            DrawLine(batch, "注：两份 UBO 的逐物体槽位都按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（运行时查询，常见 256 字节）对齐占位",
+            DrawLine(batch, merged
+                ? "注：结构体数组按 std140 紧排（UnityPerDraw 96B/条），不受 UNIFORM_BUFFER_OFFSET_ALIGNMENT 的 256B 填充影响"
+                : "注：两份 UBO 的逐物体槽位都按 UNIFORM_BUFFER_OFFSET_ALIGNMENT（运行时查询，常见 256 字节）对齐占位",
                 28f, readoutY + 80f, new Color(150, 165, 195));
-            DrawLine(batch, $"画布上的格子尺寸 {size:F0} px（每格一个物体，旋转动画）　—　这条路的强项是数据不受顶点格式限制，弱项是 DrawCall 不降",
+            DrawLine(batch, $"画布上的格子尺寸 {size:F0} px（每格一个物体，旋转动画）　—　按 M 键现场对比两套实现的 DrawCall 与帧耗时",
                 28f, readoutY + 100f, new Color(150, 165, 195));
 
             batch.End();
@@ -199,6 +217,7 @@ namespace KFramework.Test.WebGL20.Tests
             var origin = new Vector2(chart.Width / 2f, chart.Height / 2f);
             int side = (int)MathF.Round(size);
 
+            _material!.BatchParam.UrpMode = _mode;
             _urp!.Begin(_material!);
             for (int i = 0; i < count; i++)
             {

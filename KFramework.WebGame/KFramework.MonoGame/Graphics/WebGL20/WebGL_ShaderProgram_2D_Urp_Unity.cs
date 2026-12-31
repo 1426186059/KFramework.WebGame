@@ -29,7 +29,7 @@ namespace KFramework.MonoGame
     /// </list>
     /// </para>
     /// </summary>
-    internal sealed class WebGL_ShaderProgram_2D_Urp : WebGLShaderProgramBase
+    internal sealed class WebGL_ShaderProgram_2D_Urp_Unity : WebGLShaderProgramBase
     {
         /// <summary>逐物体常量块的绑定点（顶点着色器里的 <c>UnityPerDraw</c>）。</summary>
         private const int PerDrawBindingPoint = 0;
@@ -106,7 +106,7 @@ void main()
         /// <summary>每条逐物体材质属性记录的实际占位（按 <c>UnityPerMaterial</c> 反射大小与运行时对齐值计算）。</summary>
         private readonly int _materialStride;
 
-        internal WebGL_ShaderProgram_2D_Urp(WebGl20Backend backend, string? fragmentSource)
+        internal WebGL_ShaderProgram_2D_Urp_Unity(WebGl20Backend backend, string? fragmentSource)
             : base(backend, VertexSource,
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "URP 着色器")
@@ -131,7 +131,7 @@ void main()
                 UniformBufferApplier.ConfigureBlock(PerMaterialBlockName, PerMaterialBindingPoint, _materialStride);
             }
 
-            PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={PerDrawBlockName}@{PerDrawBindingPoint} " +
+            PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp_Unity] block: perDraw={PerDrawBlockName}@{PerDrawBindingPoint} " +
                           $"perMaterial={(MaterialBlockLayout != null ? $"{MaterialBlockLayout.BlockName}({MaterialBlockLayout.SizeInBytes}B)" : "无")} | " +
                           $"offsetAlignment={alignment} → perDraw 每条占位 {_stride} 字节（有效 {UrpDrawData.SizeInBytes} 字节）" +
                           $" / perMaterial 每条占位 {_materialStride} 字节 | capacity={InitialCapacity}");
@@ -193,7 +193,7 @@ void main()
         private void UploadPerMaterial(ShaderProperties[] materialProperties, int count)
         {
             UniformBufferApplier.ApplyMaterialProperties(
-                materialProperties, count, MaterialBlockLayout!, PerMaterialBindingPoint, _materialStride);
+                materialProperties.AsSpan(0, count), MaterialBlockLayout!, PerMaterialBindingPoint, _materialStride);
         }
     }
 }

@@ -37,6 +37,12 @@ namespace KFramework.MonoGame
     /// 这条路不压 DrawCall，却什么数据都装得下（矩阵、整型、任意分量），还能逐笔换纹理。
     /// </para>
     /// <para>
+    /// <b>两套底层实现，顶层 API 完全一致</b>（由 <see cref="BatchParam.UrpMode"/> 选择）：
+    /// <see cref="UrpMode.SrpBatcher"/> 忠实照 Unity 逐物体换 UBO 动态范围、每物体一次 draw；
+    /// <see cref="UrpMode.Merged"/>（默认 Auto 在 WebGL2 上走它）照 Cocos / PixiJS 思路，
+    /// 把逐物体常量放进 UBO 定长数组、用 <c>gl_InstanceID</c> 索引，一次 draw 覆盖至多 128 个物体。
+    /// </para>
+    /// <para>
     /// 三条路的选型（都能"同材质画 N 个精灵"）：
     /// <list type="table">
     ///   <item><term><see cref="SpriteBatch"/>（CPU 合批）</term><description>按纹理分批，DrawCall 少；每帧重传整批顶点几何。</description></item>
@@ -66,8 +72,8 @@ namespace KFramework.MonoGame
         /// <summary>本批的材质快照（照 <see cref="SpriteBatch"/> 的 <c>_cache_Mat</c>：复用同一个材质，每帧零分配）。</summary>
         private readonly Material _material = new();
 
-        /// <summary>按片元源码缓存的后端程序：同一个源码只创建（编译）一次。</summary>
-        private readonly Dictionary<string, IShaderProgram?> _programs = new();
+        /// <summary>按「片元源码 + URP 策略」缓存的后端程序：同一组合只创建（编译）一次。</summary>
+        private readonly Dictionary<(string Source, UrpMode Mode), IShaderProgram?> _programs = new();
 
         /// <summary>待绘制项对象池（照 <see cref="SpriteBatch"/>：复用 <see cref="UrpBatchItem"/>，每帧零分配）。</summary>
         private UrpBatchItem[] _batchItemList;
@@ -75,8 +81,8 @@ namespace KFramework.MonoGame
         /// <summary>本批已排队的绘制项数（提交后清零）。</summary>
         private int _batchItemCount;
 
-        /// <summary>提交时用的逐物体常量缓冲：指针槽位按后端动态对齐步长分配，替代原先的 <c>UrpDrawData[]</c>。</summary>
-        private readonly AlignmentBufferList<UrpDrawData> _drawBuffer;
+        /// <summary>提交时用的逐物体常量缓冲：指针槽位按当前策略分配（SrpBatcher 用运行时对齐步长，Merged 用 96B 紧排）。</summary>
+        private AlignmentBufferList<UrpDrawData> _drawBuffer;
 
         private IShaderProgram? _impl;
         private SpriteSortMode _sortMode;
@@ -130,11 +136,23 @@ namespace KFramework.MonoGame
             _material.Rasterizer = material.Rasterizer;
             _material.BatchParam.CopyFrom(param);
 
-            _impl = ResolveProgram(material.Effect?.FragmentSource);
+            UrpMode mode = param.UrpMode;
+            _impl = ResolveProgram(material.Effect?.FragmentSource, mode);
             if (_impl is null)
             {
                 throw new NotSupportedException(
                     $"后端「{_device.Backend.Name}」尚未接入 SRP-Batcher 式的 UBO 绘制。");
+            }
+
+            // SrpBatcher 要按 bindBufferRange 换偏移，每条记录须按运行时对齐值占位；
+            // Merged 一次绑定整段 UBO 数组，按 std140 96B 紧排即可，无需对齐填充。
+            int wantedStride = mode == UrpMode.SrpBatcher
+                ? _device.Backend.GetUrpDrawDataStride()
+                : UrpDrawData.SizeInBytes;
+            if (_drawBuffer.Stride != wantedStride)
+            {
+                _drawBuffer.Dispose();
+                _drawBuffer = new AlignmentBufferList<UrpDrawData>(wantedStride);
             }
 
             _sortMode = param.sortMode;
@@ -145,13 +163,13 @@ namespace KFramework.MonoGame
             _begun = true;
         }
 
-        /// <summary>取（必要时创建）指定片元源码对应的 URP 程序；同一个源码只创建一次。</summary>
-        private IShaderProgram? ResolveProgram(string? fragmentSource)
+        /// <summary>取（必要时创建）指定片元源码 + 策略对应的 URP 程序；同一组合只创建一次。</summary>
+        private IShaderProgram? ResolveProgram(string? fragmentSource, UrpMode mode)
         {
-            string key = fragmentSource ?? string.Empty;
+            (string, UrpMode) key = (fragmentSource ?? string.Empty, mode);
             if (!_programs.TryGetValue(key, out IShaderProgram? program))
             {
-                program = _device.Backend.CreateUrpProgram(fragmentSource);
+                program = _device.Backend.CreateUrpProgram(fragmentSource, mode);
                 _programs.Add(key, program);
             }
             return program;

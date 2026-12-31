@@ -95,6 +95,46 @@ namespace KFramework.MonoGame
                 return new ShaderUniformBlockLayout(blockName, members, WebGL_ShaderFunc.AlignUp(offset, 16));
             }
 
+            /// <summary>
+            /// 把本块改写成「定长结构体数组」形式（合并 draw 模式用 <c>gl_InstanceID</c> 索引），
+            /// 并把这个块之后的片元代码里对成员名的引用替换成 <c>uMaterial[vInstanceID].成员名</c>。
+            /// 结构体数组的 std140 步长与 <see cref="SizeInBytes"/> 一致，C# 侧打包无需改动。
+            /// </summary>
+            public string RewriteToObjectArray(string source, int maxObjects)
+            {
+                Match match = Regex.Match(source,
+                    @"layout\s*\(\s*std140\s*\)\s*uniform\s+" + Regex.Escape(BlockName) + @"\s*\{([^}]*)\}\s*;?",
+                    RegexOptions.Singleline);
+                if (!match.Success)
+                {
+                    return source;
+                }
+
+                string structName = BlockName + "Data";
+                string arrayBlock =
+                    "layout(std140) uniform " + BlockName + "\n{\n" +
+                    "    struct " + structName + "\n    {\n" +
+                    match.Groups[1].Value.TrimEnd() + "\n    };\n" +
+                    "    " + structName + " uMaterial[" + maxObjects + "];\n" +
+                    "};";
+
+                string before = source.Substring(0, match.Index);
+                string after = source.Substring(match.Index + match.Length);
+                foreach (string name in _members.Keys)
+                {
+                    after = Regex.Replace(after, @"\b" + Regex.Escape(name) + @"\b",
+                        "uMaterial[vInstanceID]." + name);
+                }
+
+                string result = before + arrayBlock + after;
+                if (!Regex.IsMatch(result, @"\bflat\s+in\s+int\s+vInstanceID\s*;"))
+                {
+                    result = Regex.Replace(result, @"(#version\s+300\s+es[^\r\n]*)",
+                        "$1\nflat in int vInstanceID;");
+                }
+                return result;
+            }
+
             /// <summary>按成员名把一条 <see cref="ShaderProperty"/> 写到 std140 偏移处；不是本块成员时返回 false。</summary>
             public bool TryWrite(string name, in ShaderProperty property, Span<byte> destination)
             {

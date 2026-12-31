@@ -125,9 +125,10 @@ namespace KFramework.MonoGame
             /// 把逐物体材质属性按 std140 布局依次打包进 UBO（每条占 <paramref name="stride"/> 字节），
             /// 一次上传；绘制时每个物体用 <c>bindBufferRange</c> 切到自己的槽位。
             /// </summary>
-            internal void ApplyMaterialProperties(ShaderProperties[] properties, int count,
+            internal void ApplyMaterialProperties(Span<ShaderProperties> properties,
                                                   ShaderUniformBlockLayout layout, int bindingPoint, int stride)
             {
+                int count = properties.Length;
                 if (count <= 0 || !ConfigureBlock(layout.BlockName, bindingPoint, stride * count))
                 {
                     return;
