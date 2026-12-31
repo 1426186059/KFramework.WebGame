@@ -183,8 +183,8 @@ void main()
                     JSBind_WEBGL20.UNIFORM_BUFFER, 
                     PerDrawBindingPoint,
                     _jsHandle_perDrawBuffer, 
-                    i * _stride, 
-                    _stride);
+                    i * draws.Stride, 
+                    draws.Stride);
 
                 _vao.DrawQuad();
             }
