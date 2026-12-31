@@ -259,8 +259,9 @@ namespace KFramework.MonoGame
                 {
                     UrpBatchItem item = _batchItemList[start + i];
                     _drawBuffer[i] = item.Data;
-                    item.Texture = null;      // 释放引用，便于 GC
+                    item.Reset();
                 }
+
                 // 逐物体缓冲在后端按需增长，所以这里不分块：一段一次性上传 + N 次 drawElements。
                 _device.Draw2D_URP(
                     _material, 

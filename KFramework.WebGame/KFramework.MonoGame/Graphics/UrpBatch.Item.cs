@@ -15,6 +15,11 @@ namespace KFramework.MonoGame
         public float SortKey;
         public int Order;
 
+        public void Reset()
+        {
+            this.Texture = null;
+        }
+
         /// <summary>填好本次绘制的逐物体常量与排序键（与 <see cref="SpriteBatch.Draw"/> 参数语义一致）。</summary>
         public void Set(Texture2D texture, RectangleF? targetRectangle, Rectangle? sourceRectangle, Color color,
                         float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects, float sortKey, int order)
