@@ -227,7 +227,7 @@ void main()
         private void UploadMaterial(in Vector4 color)
         {
             Span<byte> staging = _materialBytes;
-            BinaryPrimitives.WriteSingleLittleEndian(staging[..4], color.X);
+            BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(0, 4), color.X);
             BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(4, 4), color.Y);
             BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(8, 4), color.Z);
             BinaryPrimitives.WriteSingleLittleEndian(staging.Slice(12, 4), color.W);
