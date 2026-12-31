@@ -8,7 +8,9 @@ namespace KFramework.MonoGame
     /// </summary>
     public sealed class UrpDrawDataBuffer : AlignmentBuffer<UrpDrawData>
     {
-        public UrpDrawDataBuffer(int stride, int initialCapacity = GraphicsDevice.MaxBatchSize)
+        public UrpDrawDataBuffer(
+            int stride, 
+            int initialCapacity = GraphicsDevice.MaxBatchSize)
             : base(stride, initialCapacity)
         {
             if (Unsafe.SizeOf<UrpDrawData>() != UrpDrawData.SizeInBytes)
