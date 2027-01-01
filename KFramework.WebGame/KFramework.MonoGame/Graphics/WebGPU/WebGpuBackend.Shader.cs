@@ -32,7 +32,7 @@ namespace KFramework.MonoGame
             return false;
         }
 
-        public IShaderProgram? CreateUrpProgram(string? fragmentSource, UrpMode mode)
+        public IShaderProgram? CreateUrpProgram(string? fragmentSource)
         {
             return null;
         }

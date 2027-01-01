@@ -20,7 +20,7 @@ namespace KFramework.MonoGame
     /// <para>
     /// <b>硬件约束</b>：<c>bindBufferRange</c> 的偏移必须是 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的整数倍
     /// （实现相关，须运行时查询，常见 256 字节），所以"每条记录实际占多少"由后端按该值向上取整，不直接用这里的 96。
-    /// 见 <see cref="WebGL_ShaderProgram_2D_Urp_Unity"/> / <see cref="WebGL_ShaderProgram_2D_Urp_Cocos"/>。
+    /// 见 <see cref="WebGL_ShaderProgram_2D_Urp"/>。
     /// </para>
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
@@ -37,9 +37,6 @@ namespace KFramework.MonoGame
 
         /// <summary>这段数据本身占的字节数（不含 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的对齐填充）。</summary>
         public const int SizeInBytes = 96;
-
-        /// <summary>Cocos 合并 VB 模式下单次 draw 最多覆盖的物体数（受 WebGL2 单 UBO 保证 16KB 约束：128 × 96B = 12KB）。</summary>
-        public const int MaxObjectsPerDraw = 128;
 
         public UrpDrawData()
         {

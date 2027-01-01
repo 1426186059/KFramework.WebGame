@@ -49,7 +49,7 @@ namespace KFramework.MonoGame
             _defaultEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Default(this));
             _default3DEffect = new ShaderEffect(new WebGL_ShaderProgram_3D(this));
             _defaultGpuInstanceEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_GpuInstance(this, null));
-            _defaultUrpEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Urp_Unity(this, null));
+            _defaultUrpEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Urp(this, null));
 
             // 默认绑的是画布（屏幕），正面绕序按屏幕投影设定；切到离屏 RT 时会由 ApplyRenderTargets 切换。
             ApplyFrontFace(false);

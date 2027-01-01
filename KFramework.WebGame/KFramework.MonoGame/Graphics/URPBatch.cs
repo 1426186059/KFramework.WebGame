@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 
 namespace KFramework.MonoGame
 {
@@ -26,7 +26,7 @@ namespace KFramework.MonoGame
     /// <list type="number">
     ///   <item><description><b>材质属性集中在常量缓冲里</b>（Unity 的 <c>CBUFFER_START(UnityPerMaterial)</c>）：
     ///   <see cref="Material.Effect"/> 的默认属性常驻 GPU，材质不变不上传、不重绑；
-    ///   逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，在 <see cref="UrpMode.Unity"/> 模式下会踢出批
+    ///   逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，会踢出批
     ///   （改绑材质 UBO 覆盖槽，批内相同块去重、每份只上传一次）。</description></item>
     ///   <item><description><b>逐物体数据放在另一份缓冲里</b>（Unity 的 <c>UnityPerDraw</c> / <c>unity_ObjectToWorld</c>），
     ///   一批物体的数据一次性上传，之后每个物体只是"绑到哪一段"。→ 本类整段上传 <see cref="UrpDrawData"/> + 逐个 <c>bindBufferRange</c>。</description></item>
@@ -38,10 +38,8 @@ namespace KFramework.MonoGame
     /// 这条路不压 DrawCall，却什么数据都装得下（矩阵、整型、任意分量），还能逐笔换纹理。
     /// </para>
     /// <para>
-    /// <b>两套底层实现，顶层 API 完全一致</b>（由 <see cref="BatchParam.UrpMode"/> 选择）：
-    /// <see cref="UrpMode.Unity"/> 忠实照 Unity：<c>UnityPerMaterial</c> 材质常驻、逐物体只换 <c>UnityPerDraw</c> 动态范围、每物体一次 draw；
-    /// <see cref="UrpMode.Cocos"/>（默认）照 Cocos / PixiJS 思路，
-    /// 把逐物体常量与逐笔材质属性放进 UBO 定长数组、用逐顶点 <c>aDynBatchId</c> 索引，CPU 合并 VB 后一次 draw 覆盖至多 128 个物体。
+    /// <b>唯一底层实现</b>（<see cref="WebGL_ShaderProgram_2D_Urp"/>）：照 Unity SRP Batcher，
+    /// <c>UnityPerMaterial</c> 材质常驻、逐物体只换 <c>UnityPerDraw</c> 动态范围、每物体一次 draw。
     /// </para>
     /// <para>
     /// 三条路的选型（都能"同材质画 N 个精灵"）：
@@ -73,8 +71,8 @@ namespace KFramework.MonoGame
         /// <summary>本批的材质快照（照 <see cref="SpriteBatch"/> 的 <c>_cache_Mat</c>：复用同一个材质，每帧零分配）。</summary>
         private readonly Material _material = new();
 
-        /// <summary>按「片元源码 + URP 策略」缓存的后端程序：同一组合只创建（编译）一次。</summary>
-        private readonly Dictionary<(string Source, UrpMode Mode), IShaderProgram?> _programs = new();
+        /// <summary>按片元源码缓存的后端程序：同一源码只创建（编译）一次。</summary>
+        private readonly Dictionary<string, IShaderProgram?> _programs = new(StringComparer.Ordinal);
 
         /// <summary>待绘制项对象池（照 <see cref="SpriteBatch"/>：复用 <see cref="UrpBatchItem"/>，每帧零分配）。</summary>
         private UrpBatchItem[] _batchItemList;
@@ -82,7 +80,7 @@ namespace KFramework.MonoGame
         /// <summary>本批已排队的绘制项数（提交后清零）。</summary>
         private int _batchItemCount;
 
-        /// <summary>提交时用的逐物体常量缓冲：指针槽位按当前策略分配（Unity 用运行时对齐步长，Cocos 用 96B 紧排）。</summary>
+        /// <summary>提交时用的逐物体常量缓冲：指针槽位按运行时对齐步长分配。</summary>
         private AlignmentBufferList<UrpDrawData> _drawBuffer;
 
         private IShaderProgram? _impl;
@@ -157,19 +155,15 @@ namespace KFramework.MonoGame
             _material.Rasterizer = material.Rasterizer;
             _material.BatchParam.CopyFrom(param);
 
-            UrpMode mode = param.UrpMode;
-            _impl = ResolveProgram(material.Effect?.FragmentSource, mode);
+            _impl = ResolveProgram(material.Effect?.FragmentSource);
             if (_impl is null)
             {
                 throw new NotSupportedException(
                     $"后端「{_device.Backend.Name}」尚未接入 SRP-Batcher 式的 UBO 绘制。");
             }
 
-            // Unity 要按 bindBufferRange 换偏移，每条记录须按运行时对齐值占位；
-            // Cocos 一次绑定整段 UBO 数组，按 std140 96B 紧排即可，无需对齐填充。
-            int wantedStride = mode == UrpMode.Unity
-                ? _device.Backend.GetUrpDrawDataStride()
-                : UrpDrawData.SizeInBytes;
+            // 要按 bindBufferRange 换偏移，每条记录须按运行时对齐值占位。
+            int wantedStride = _device.Backend.GetUrpDrawDataStride();
             if (_drawBuffer.Stride != wantedStride)
             {
                 _drawBuffer.Dispose();
@@ -184,13 +178,13 @@ namespace KFramework.MonoGame
             _begun = true;
         }
 
-        /// <summary>取（必要时创建）指定片元源码 + 策略对应的 URP 程序；同一组合只创建一次。</summary>
-        private IShaderProgram? ResolveProgram(string? fragmentSource, UrpMode mode)
+        /// <summary>取（必要时创建）指定片元源码对应的 URP 程序；同一源码只创建一次。</summary>
+        private IShaderProgram? ResolveProgram(string? fragmentSource)
         {
-            (string, UrpMode) key = (fragmentSource ?? string.Empty, mode);
+            string key = fragmentSource ?? string.Empty;
             if (!_programs.TryGetValue(key, out IShaderProgram? program))
             {
-                program = _device.Backend.CreateUrpProgram(fragmentSource, mode);
+                program = _device.Backend.CreateUrpProgram(fragmentSource);
                 _programs.Add(key, program);
             }
             return program;
@@ -234,8 +228,8 @@ namespace KFramework.MonoGame
 
         /// <summary>
         /// 提交本批：按"连续同一张纹理"切段，每段整段上传逐物体常量后提交给后端
-        ///（Unity 逐物体换一次 UBO 偏移；Cocos 合并 VB 后一次 draw）。
-        /// 返回提交的物体数（Unity 下等于 DrawCall 数；Cocos 下每 128 个物体才一次真实 DrawCall）。
+        ///（逐物体换一次 UBO 偏移）。
+        /// 返回提交的物体数（等于 DrawCall 数）。
         /// </summary>
         public int End()
         {
@@ -251,7 +245,7 @@ namespace KFramework.MonoGame
         /// <b>每段只按「纹理」切分</b>：贴图 sampler 不能进 UBO，只能走普通 uniform，所以同纹理连着的拼成一段；
         /// 逐笔 <see cref="ShaderPropertyBlock"/> 的数值属性与材质的 <see cref="Material.Effect"/>
         /// 默认属性合并到逐物体属性槽里（不带块时直接共享 Effect 引用；同一块被多个物体共用时只合并一次）：
-        /// Cocos 模式把它们打包进 <c>UnityPerMaterial</c> 数组；Unity 模式下用于判定是否踢出 SRP Batcher 并按块去重成覆盖槽。
+        /// 用于判定是否踢出 SRP Batcher 并按块去重成覆盖槽。
         /// 渲染状态已在 <see cref="Begin"/> 里下发过一次（批内不变），这里不再重复。
         /// </para>
         /// </summary>

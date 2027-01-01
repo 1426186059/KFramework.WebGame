@@ -35,13 +35,9 @@ namespace KFramework.MonoGame
             return true;
         }
 
-        public IShaderProgram CreateUrpProgram(string? fragmentSource, UrpMode mode)
+        public IShaderProgram CreateUrpProgram(string? fragmentSource)
         {
-            if (mode == UrpMode.Cocos)
-            {
-                return new WebGL_ShaderProgram_2D_Urp_Cocos(this, fragmentSource);
-            }
-            return new WebGL_ShaderProgram_2D_Urp_Unity(this, fragmentSource);
+            return new WebGL_ShaderProgram_2D_Urp(this, fragmentSource);
         }
 
         public IShaderProgram CreateGpuInstanceProgram(string? fragmentSource)
@@ -118,8 +114,7 @@ namespace KFramework.MonoGame
             SetSamplerState(material.BatchParam.Sampler);
 
             BindShaderProgram(program);
-            // 逐帧矩阵与主贴图走普通 uniform；数值材质属性由具体 URP 程序写入 UnityPerMaterial UBO
-            //（Unity 式材质常驻、Cocos 式逐物体数组）。
+            // 逐帧矩阵与主贴图走普通 uniform；数值材质属性由 URP 程序写入 UnityPerMaterial UBO（材质常驻 + 逐笔覆盖槽）。
             CurrentShaderProgram!.ApplyShaderUniformBuffer(mainTexture, mvpMatrix, material, effect, null);
             CurrentShaderProgram!.Draw2D_URP(draws, materialProperties, count);
         }

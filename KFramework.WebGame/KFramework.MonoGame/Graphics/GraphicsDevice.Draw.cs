@@ -151,11 +151,8 @@ namespace KFramework.MonoGame
 
             _metrics._textureCount++;
 
-            // Unity 模式逐物体一次 drawElements；Cocos 模式合并 VB 后每 MaxObjectsPerDraw 个物体一次 drawElements。
-            int drawCalls = material.BatchParam.UrpMode == UrpMode.Unity
-                ? count
-                : (count + UrpDrawData.MaxObjectsPerDraw - 1) / UrpDrawData.MaxObjectsPerDraw;
-            _metrics._drawCount += drawCalls;
+            // SRP Batcher 式：逐物体一次 drawElements，DrawCall = 物体数。
+            _metrics._drawCount += count;
             _metrics._primitiveCount += count * 2;
             _metrics._spriteCount += count;
         }

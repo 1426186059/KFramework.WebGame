@@ -104,7 +104,7 @@ namespace KFramework.MonoGame
         /// <summary>逐物体常量每条记录的字节步长（含 UBO 对齐填充；由后端按运行时对齐值决定）。</summary>
         int GetUrpDrawDataStride();
 
-        IShaderProgram? CreateUrpProgram(string? fragmentSource, UrpMode mode);
+        IShaderProgram? CreateUrpProgram(string? fragmentSource);
         void Draw2D_URP(
             Material material,
             Texture2D mainTexture,

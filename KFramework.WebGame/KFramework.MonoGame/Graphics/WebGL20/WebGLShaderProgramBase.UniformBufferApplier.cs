@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -15,7 +15,6 @@ namespace KFramework.MonoGame
             private readonly int _jsHandle_program;
             private readonly int _alignment;
             private readonly Dictionary<string, UniformBlock> _blocks = new(StringComparer.Ordinal);
-            private byte[] _materialStaging = Array.Empty<byte>();
 
             /// <summary>
             /// 当前绑在 <c>UNIFORM_BUFFER</c> 上的缓冲句柄（GL 状态全局共享，故用静态）。
@@ -112,30 +111,6 @@ namespace KFramework.MonoGame
             }
 
             /// <summary>
-            /// 按 C# 反射出的 std140 布局把 <see cref="ShaderProperties"/> 的数值属性打包进 UBO 并去重上传；
-            /// 贴图属性跳过（sampler 不能进 UBO，仍由 <see cref="ShaderUniformApplier"/> 走普通 uniform）。
-            /// </summary>
-            internal void ApplyProperties(ShaderProperties properties, ShaderUniformBlockLayout layout, int bindingPoint)
-            {
-                if (!ConfigureBlock(layout.BlockName, bindingPoint, layout.SizeInBytes))
-                {
-                    return;
-                }
-
-                if (!_blocks.TryGetValue(layout.BlockName, out UniformBlock? block))
-                {
-                    return;
-                }
-                if (block.Staging == null || block.Staging.Length != layout.SizeInBytes)
-                {
-                    block.Staging = new byte[layout.SizeInBytes];
-                }
-                PackProperties(properties, layout, block.Staging);
-
-                ApplyBytes(layout.BlockName, bindingPoint, block.Staging, true);
-            }
-
-            /// <summary>
             /// 把一条材质属性打包到指定块的某个对齐槽位并只绑定该槽位；内容未变则不重传。
             /// 槽 0 是 <c>UnityPerMaterial</c> 的常驻材质槽，槽 1 供 Unity SRP Batcher 的
             /// 「逐笔 MaterialPropertyBlock 踢出批」降级路径使用。
@@ -214,43 +189,6 @@ namespace KFramework.MonoGame
                 }
             }
 
-            /// <summary>
-            /// 把逐物体材质属性按 std140 布局依次打包进 UBO（每条占 <paramref name="stride"/> 字节），
-            /// 一次上传；绘制时每个物体用 <c>bindBufferRange</c> 切到自己的槽位。
-            /// </summary>
-            internal void ApplyMaterialProperties(Span<ShaderProperties> properties,
-                                                  ShaderUniformBlockLayout layout, int bindingPoint, int stride)
-            {
-                int count = properties.Length;
-                if (count <= 0 || !ConfigureBlock(layout.BlockName, bindingPoint, stride * count))
-                {
-                    return;
-                }
-
-                int totalBytes = count * stride;
-                if (_materialStaging.Length < totalBytes)
-                {
-                    _materialStaging = new byte[totalBytes];
-                }
-                Array.Clear(_materialStaging, 0, totalBytes);
-                byte[] staging = _materialStaging;
-                for (int i = 0; i < count; i++)
-                {
-                    Span<byte> slot = staging.AsSpan(i * stride, layout.SizeInBytes);
-                    IReadOnlyDictionary<string, ShaderProperty> values = properties[i].Properties;
-                    foreach (string key in values.Keys)
-                    {
-                        ref ShaderProperty property = ref properties[i].GetPropertyRef(key);
-                        if (property.Type != ShaderPropertyType.Texture)
-                        {
-                            layout.TryWrite(key, in property, slot);
-                        }
-                    }
-                }
-
-                ApplyBytes(layout.BlockName, bindingPoint, staging.AsSpan(0, totalBytes), false);
-            }
-
             /// <summary>取指定块的 UBO 句柄（逐物体绘制要按偏移多次 <c>bindBufferRange</c> 时用）。</summary>
             internal int GetBufferHandle(string blockName)
             {
@@ -261,7 +199,11 @@ namespace KFramework.MonoGame
                 return block.BufferHandle;
             }
 
-            private void ApplyBytes(string blockName, int bindingPoint, Span<byte> data, bool dedup)
+            private void ApplyBytes(
+                string blockName, 
+                int bindingPoint, 
+                Span<byte> data, 
+                bool dedup)
             {
                 if (!_blocks.TryGetValue(blockName, out UniformBlock? block))
                 {

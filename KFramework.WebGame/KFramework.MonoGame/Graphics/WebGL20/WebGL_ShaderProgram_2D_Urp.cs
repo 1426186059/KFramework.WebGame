@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 
 namespace KFramework.MonoGame
 {
@@ -40,7 +40,7 @@ namespace KFramework.MonoGame
     /// </list>
     /// </para>
     /// </summary>
-    internal sealed class WebGL_ShaderProgram_2D_Urp_Unity : WebGLShaderProgramBase
+    internal sealed class WebGL_ShaderProgram_2D_Urp : WebGLShaderProgramBase
     {
         /// <summary>逐物体常量块的绑定点（顶点着色器里的 <c>UnityPerDraw</c>）。</summary>
         private const int PerDrawBindingPoint = 0;
@@ -132,7 +132,7 @@ void main()
         /// <summary>逐物体对应的材质槽号（0 = 常驻材质槽；&gt;0 = 覆盖槽），复用数组。</summary>
         private int[] _objectSlots = new int[256];
 
-        internal WebGL_ShaderProgram_2D_Urp_Unity(WebGl20Backend backend, string? fragmentSource)
+        internal WebGL_ShaderProgram_2D_Urp(WebGl20Backend backend, string? fragmentSource)
             : base(backend, VertexSource,
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "URP 着色器")
@@ -158,7 +158,7 @@ void main()
                     PerMaterialBlockName, PerMaterialBindingPoint, _materialStride * MaterialSlotCount);
             }
 
-            PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp_Unity] block: perDraw={PerDrawBlockName}@{PerDrawBindingPoint} " +
+            PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={PerDrawBlockName}@{PerDrawBindingPoint} " +
                           $"perMaterial={(MaterialBlockLayout != null ? $"{MaterialBlockLayout.BlockName}({MaterialBlockLayout.SizeInBytes}B)" : "无")} | " +
                           $"offsetAlignment={alignment} → perDraw 每条占位 {_stride} 字节（有效 {UrpDrawData.SizeInBytes} 字节）" +
                           $" / perMaterial 常驻槽 {_materialStride} 字节 + 覆盖槽按需扩容 | capacity={InitialCapacity}");

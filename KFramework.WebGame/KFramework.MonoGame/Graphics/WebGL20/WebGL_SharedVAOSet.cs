@@ -1,4 +1,4 @@
-namespace KFramework.MonoGame
+﻿namespace KFramework.MonoGame
 {
     // WebGL VAO 共享集合：每种顶点布局全局只建一份，同类 Shader 复用。
     internal static class WebGL_SharedVAOSet
@@ -36,15 +36,6 @@ namespace KFramework.MonoGame
                 Current = vao;
                 Current.Bind();
             }
-        }
-
-        /// <summary>
-        /// 非集合管理的 VAO（如 Cocos 合并 VB 的动态 VAO）直接改过 glBindVertexArray 后调用，
-        /// 清掉缓存，避免后续 <see cref="Bind"/> 误以为共享 VAO 仍处于绑定状态而跳过切换。
-        /// </summary>
-        public static void Invalidate()
-        {
-            Current = null;
         }
 
         public static void UnBind(WebGL_VAO_Base vao)
