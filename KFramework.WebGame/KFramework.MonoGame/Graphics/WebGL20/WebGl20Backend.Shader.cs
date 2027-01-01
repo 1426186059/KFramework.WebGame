@@ -115,7 +115,7 @@ namespace KFramework.MonoGame
 
             BindShaderProgram(program);
             // 逐帧矩阵与主贴图走普通 uniform；数值材质属性由 URP 程序写入 UnityPerMaterial UBO（材质常驻 + 逐笔覆盖槽）。
-            CurrentShaderProgram!.ApplyShaderUniformBuffer(mainTexture, mvpMatrix, material, effect, null);
+            CurrentShaderProgram!.ApplyShaderUniformBuffer(mainTexture, mvpMatrix, material, effect);
             CurrentShaderProgram!.Draw2D_URP(draws, materialProperties, count);
         }
 

@@ -35,7 +35,6 @@
             mUniformProperties = new ShaderProperties();
             UniformApplier = new ShaderUniformApplier(_jsHandle_program);
             UniformBufferApplier = new ShaderUniformBufferApplier(_jsHandle_program, Backend.GetUniformBufferOffsetAlignment());
-            // 布局从原始片元源码解析；没有 UnityPerMaterial 块时走普通 uniform。
             MaterialBlockLayout = materialBlockLayout ?? ShaderUniformBlockLayout.Parse(fragmentSource, "UnityPerMaterial");
         }
 
@@ -85,7 +84,7 @@
             in Matrix4x4 mvpMatrix,
             Material material,
             ShaderProperties mMaterialShaderProperties,
-            ShaderProperties? overrideblock)
+            ShaderProperties? overrideblock = null)
         {
             SetBatchSampler(material);
             mUniformProperties.MergeFrom(mMaterialShaderProperties);
@@ -107,25 +106,9 @@
             Texture2D mainTexture,
             in Matrix4x4 mvpMatrix,
             Material material,
-            ShaderProperties mMaterialShaderProperties,
-            ShaderProperties? overrideblock)
+            ShaderProperties mMaterialShaderProperties)
         {
-            SetBatchSampler(material);
-            mUniformProperties.MergeFrom(mMaterialShaderProperties);
-            if (overrideblock != null)
-            {
-                mUniformProperties.MergeFrom(overrideblock);
-            }
-            ApplyMainTexture(mainTexture);
-            ApplyMainMVPMatrix(mvpMatrix);
-            UniformApplier.ApplyProperties(mUniformProperties, material);
+            
         }
-
-        /// <summary>通用 UBO 入口：把结构体按 std140 布局上传到指定 uniform block；值不变则不重传。</summary>
-        public void ApplyShaderUniformBuffer<T>(string blockName, int bindingPoint, in T data) where T : struct
-        {
-            UniformBufferApplier.Apply(blockName, bindingPoint, in data);
-        }
-
     }
 }

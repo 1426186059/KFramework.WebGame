@@ -172,10 +172,9 @@ void main()
             Texture2D mainTexture,
             in Matrix4x4 mvpMatrix,
             Material material,
-            ShaderProperties mMaterialShaderProperties,
-            ShaderProperties? overrideblock)
+            ShaderProperties mMaterialShaderProperties)
         {
-            base.ApplyShaderUniformBuffer(mainTexture, mvpMatrix, material, mMaterialShaderProperties, overrideblock);
+            ApplyShaderUniform(mainTexture, mvpMatrix, material, mMaterialShaderProperties);
             _materialDefaults = mMaterialShaderProperties;
             if (MaterialBlockLayout != null)
             {
