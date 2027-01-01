@@ -86,7 +86,8 @@ VAO 全称 Vertex Array Object，中文叫“顶点数组对象”。
 一句话：SpriteBatch 把逐物体数据展开进顶点流，GPU 实例化逐实例属性，URP 逐物体数据进 UBO；
 URP 顶层 UrpBatch 只有一套底层实现 WebGL_ShaderProgram_2D_Urp：
   - 照 Unity SRP Batcher，UnityPerMaterial 材质常驻 + 逐物体只换 UnityPerDraw 动态范围 + 每物体一次 drawElements；
-    逐笔 ShaderPropertyBlock 对应 Unity 的 MaterialPropertyBlock，会踢出 SRP Batcher（改绑材质 UBO 覆盖槽，槽 1 起；批内相同覆盖内容去重共用同一槽位并只上传一次，无覆盖的物体仍用常驻槽 0）。
+    UnityPerMaterial 按场景内所有 URP 材质一材质一常驻槽（槽 0 起，跨批跨帧保留，值不变零上传、零重绑）；
+    逐笔 ShaderPropertyBlock 对应 Unity 的 MaterialPropertyBlock，会踢出 SRP Batcher（改绑材质 UBO 的临时覆盖槽，排在常驻材质槽之后；批内相同覆盖内容去重共用同一槽位并只上传一次，无覆盖的物体仍用该材质的常驻槽）。
 
 1. DrawCall
   - GPU 实例化：一次 drawElementsInstanced 画 N 个实例，DrawCall = 1 / 缓冲容量（最少）。
@@ -110,16 +111,17 @@ URP 顶层 UrpBatch 只有一套底层实现 WebGL_ShaderProgram_2D_Urp：
     UnityPerDraw 每条 UrpDrawData 有效数据 96 字节，
     占位步长 = AlignUp(96, UNIFORM_BUFFER_OFFSET_ALIGNMENT)（运行时查询，实现相关，常见 256）；
     UrpBatch 用 AlignmentBufferList<UrpDrawData> 按 stride 给每条结构体分配指针槽位，AsSpan(count) 整段一次上传。
-    UnityPerMaterial 为槽 0 常驻材质 + 若干覆盖槽（初始 2 槽、按需翻倍扩容），槽步长 = AlignUp(layout.SizeInBytes, alignment)；
-    材质属性在 ApplyShaderUniformBuffer 里按材质默认值去重上传，材质不变时零上传、零绑定；
-    逐笔覆盖在 Draw2D_URP 里先按合并属性对象去重并各上传一次，循环内只按槽位绑区间。
+    UnityPerMaterial 的槽位布局：0..M-1 为场景内所有 URP 材质的常驻槽（一材质一槽，初始 4 槽、按材质数翻倍扩容），
+    M 起为本次绘制的临时覆盖槽；槽步长 = AlignUp(layout.SizeInBytes, alignment)；
+    材质属性在 ApplyShaderUniformBuffer 里按材质默认值写入各自常驻槽（值不变零上传），材质不变时零上传、零绑定；
+    逐笔覆盖在 Draw2D_URP 里先按合并属性对象去重并各上传一次，循环内只按槽位绑区间；UBO 扩容后旧内容作废，由槽位镜像自动重传。
 
 4. 灵活性与限制
   - GPU 实例化：字段固定（矩阵 / 颜色 / UV 矩形），受顶点属性槽数量与格式限制；
     不提供逐实例属性槽——一次 draw 只有一份 uniform，装不下任意逐物体属性。
   - URP：数据走 UBO，不受顶点属性格式限制，矩阵 / 整型 / 更多分量都能放；
     自定义片元着色器声明 UnityPerMaterial 常量块后，C# 反射 std140 布局自动打包：
-    Material.Effect 默认属性常驻在材质 UBO 槽 0，逐笔 ShaderPropertyBlock 会踢出 SRP Batcher（走覆盖槽，槽 1 起）。
+    Material.Effect 默认属性常驻在各自材质的常驻槽，逐笔 ShaderPropertyBlock 会踢出 SRP Batcher（走临时覆盖槽，排在常驻槽之后）。
 
 5. 纹理
   - GPU 实例化：一次 draw 只能一张纹理（同一图集页可以，跨页要分多次 Begin）。
@@ -205,7 +207,7 @@ URP 顶层 UrpBatch 只有一套底层实现 WebGL_ShaderProgram_2D_Urp：
 
 10. UrpBatch：bindBufferRange 次数
   现状：每个物体一次 bindBufferRange（只换 UnityPerDraw 偏移）+ drawElements；
-       UnityPerMaterial 常驻按材质绑定，材质不变零上传。只有被逐笔 ShaderPropertyBlock 踢出批的物体才额外绑一次对应覆盖槽（槽 1 起）。
+       UnityPerMaterial 常驻按材质分槽绑定，材质不变零上传。只有被逐笔 ShaderPropertyBlock 踢出批的物体才额外绑一次对应覆盖槽（排在常驻材质槽之后）。
   优化：排序列加上 shader 变体 / 材质 key（现在 SortKeyFor 只有纹理和 layerDepth），让同变体连续，
        减少 program 切换；同纹理连续已做（FlushQueued 只按纹理切段），可再合并"同材质不同纹理"的情况。
 

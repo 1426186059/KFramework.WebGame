@@ -17,7 +17,7 @@ namespace KFramework.Test.WebGL20.Tests
     ///   <item><description><b>URP</b>（<see cref="WebGL_ShaderProgram_2D_Urp"/>，照 Unity SRP Batcher）：
     ///   <c>UnityPerMaterial</c> 材质常驻 GPU（值不变零上传、零重绑），每个物体只换一次 <c>UnityPerDraw</c> 动态偏移 + <c>drawElements</c>，
     ///   DrawCall = 物体数；逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，会踢出 SRP Batcher
-    ///   （改绑材质 UBO 覆盖槽，槽 1 起；批内相同块去重、每份只上传一次）。</description></item>
+    ///   （改绑材质 UBO 的临时覆盖槽；批内相同块去重、内容不变不重传；各材质默认值按材质常驻分槽）。</description></item>
     ///   <item><description><b>SpriteBatch</b>（CPU 合批）：几何在 C# 侧展开成逐顶点（每精灵 4×28 = 112 字节）再整段上传；
     ///   分批键 = 纹理 + 属性块，<b>块一变就另起一段</b>（所以材质越多/切换越频繁，DrawCall 越多）；单次 draw 上限 4096 个四边形。</description></item>
     ///   <item><description><b>GpuInstanceBatch</b>（GPU 实例化）：单位四边形 + 逐实例数据（84 字节/实例，<c>vertexAttribDivisor = 1</c>），
@@ -28,7 +28,7 @@ namespace KFramework.Test.WebGL20.Tests
     /// <para>
     /// 材质数量档位（B 键）：<b>无覆盖</b>（只用材质默认值）/ <b>少材质</b>（4 份块）/ <b>多材质</b>（256 份块）。
     /// 物体按连续区块分配块：少材质时 SpriteBatch 只需 4 段，多材质时被切成 256 段；
-    /// URP 则把不同块去重进覆盖槽（槽 1 起，按需翻倍扩容），DrawCall 恒等于物体数；
+    /// URP 则把不同块去重进临时覆盖槽（排在常驻材质槽之后，按需翻倍扩容），DrawCall 恒等于物体数；
     /// GPU 实例化 DrawCall 恒为 1 但无法表达逐物体材质差异 —— 这就是三条路的取舍。
     /// </para>
     /// <para>交互：<b>空格</b>切换物体数量档位（256 / 1024 / 4096），<b>M</b> 切换路径（URP / SpriteBatch / GPU 实例化），
@@ -397,7 +397,7 @@ void main()
         {
             return _path switch
             {
-                PathKind.Urp => "URP：材质常驻 UnityPerMaterial 槽 0；逐物体只换 UnityPerDraw 偏移 + drawElements（DrawCall=N）；逐笔块去重进覆盖槽",
+                PathKind.Urp => "URP：UnityPerMaterial 按材质常驻分槽（一材质一槽）；逐物体只换 UnityPerDraw 偏移 + drawElements（DrawCall=N）；逐笔块去重进临时覆盖槽",
                 PathKind.SpriteBatch => "SpriteBatch：C# 展开逐顶点（112 B/精灵）整段上传，按纹理 + 属性块切批（块一变就多一次 drawElements）",
                 _ => "GPU 实例化：单位四边形 + 逐实例 84 B，一次 drawElementsInstanced 画完整批（DrawCall=1）；不接受逐笔块",
             };

@@ -41,9 +41,8 @@ namespace KFramework.MonoGame
                 public byte[]? Staging;
                 public byte[]? LastBytes;
                 public bool HasUploaded;
-                /// <summary>槽 1（逐笔 MaterialPropertyBlock 踢出 SRP Batcher 时的临时材质槽）的去重镜像。</summary>
-                public byte[]? OverrideLastBytes;
-                public bool HasOverrideUploaded;
+                /// <summary>按槽位的去重镜像：槽号 → 最近一次上传到该槽的字节内容（UBO 扩容后清空）。</summary>
+                public Dictionary<int, byte[]>? SlotLastBytes;
             }
 
             internal ShaderUniformBufferApplier(int program, int alignment)
@@ -70,8 +69,7 @@ namespace KFramework.MonoGame
                     existing.ByteSize = alignedSize;
                     existing.LastBytes = null;
                     existing.HasUploaded = false;
-                    existing.OverrideLastBytes = null;
-                    existing.HasOverrideUploaded = false;
+                    existing.SlotLastBytes?.Clear();
                     return true;
                 }
 
@@ -111,53 +109,9 @@ namespace KFramework.MonoGame
             }
 
             /// <summary>
-            /// 把一条材质属性打包到指定块的某个对齐槽位并只绑定该槽位；内容未变则不重传。
-            /// 槽 0 是 <c>UnityPerMaterial</c> 的常驻材质槽，槽 1 供 Unity SRP Batcher 的
-            /// 「逐笔 MaterialPropertyBlock 踢出批」降级路径使用。
-            /// </summary>
-            internal void ApplyPropertiesToSlot(ShaderProperties properties, ShaderUniformBlockLayout layout,
-                                                int bindingPoint, int slotIndex, int slotStride)
-            {
-                int offset = slotIndex * slotStride;
-                if (!ConfigureBlock(layout.BlockName, bindingPoint, offset + slotStride)
-                    || !_blocks.TryGetValue(layout.BlockName, out UniformBlock? block))
-                {
-                    return;
-                }
-
-                if (block.Staging == null || block.Staging.Length != layout.SizeInBytes)
-                {
-                    block.Staging = new byte[layout.SizeInBytes];
-                }
-                PackProperties(properties, layout, block.Staging);
-
-                byte[]? lastBytes = slotIndex == 0 ? block.LastBytes : block.OverrideLastBytes;
-                bool hasUploaded = slotIndex == 0 ? block.HasUploaded : block.HasOverrideUploaded;
-                bool unchanged = hasUploaded && lastBytes != null
-                    && lastBytes.AsSpan(0, layout.SizeInBytes).SequenceEqual(block.Staging);
-                if (!unchanged)
-                {
-                    BindUniformBuffer(block.BufferHandle);
-                    JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, offset, block.Staging);
-                    // 复用去重镜像（旧实现每笔 ToArray()，逐对象覆盖时每帧数千次分配）。
-                    if (lastBytes == null || lastBytes.Length != layout.SizeInBytes)
-                    {
-                        lastBytes = new byte[layout.SizeInBytes];
-                        if (slotIndex == 0) block.LastBytes = lastBytes;
-                        else block.OverrideLastBytes = lastBytes;
-                    }
-                    block.Staging.AsSpan(0, layout.SizeInBytes).CopyTo(lastBytes);
-                    if (slotIndex == 0) block.HasUploaded = true;
-                    else block.HasOverrideUploaded = true;
-                }
-
-                JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, bindingPoint,
-                                               block.BufferHandle, offset, slotStride);
-            }
-
-            /// <summary>
-            /// 把属性打包上传到指定槽位，但<b>不绑定区间</b>（绑定留给绘制循环按物体选槽位）。
-            /// 调用前槽位容量须已由 <see cref="ConfigureBlock"/> 预留；用于 Unity SRP Batcher 的逐笔覆盖槽预上传。
+            /// 把属性打包上传到指定槽位，<b>不绑定区间</b>（绑定留给绘制循环按物体选槽位）。
+            /// 按槽位镜像做值去重：同一槽位内容不变则零上传；UBO 扩容后镜像清空会自动重传。
+            /// 调用前槽位容量须已由 <see cref="ConfigureBlock"/> 预留。
             /// </summary>
             internal void UploadPropertiesToSlot(ShaderProperties properties, ShaderUniformBlockLayout layout,
                                                  int slotIndex, int slotStride)
@@ -171,8 +125,22 @@ namespace KFramework.MonoGame
                     block.Staging = new byte[layout.SizeInBytes];
                 }
                 PackProperties(properties, layout, block.Staging);
+
+                block.SlotLastBytes ??= new Dictionary<int, byte[]>();
+                block.SlotLastBytes.TryGetValue(slotIndex, out byte[]? last);
+                if (last != null && last.AsSpan(0, layout.SizeInBytes).SequenceEqual(block.Staging))
+                {
+                    return;
+                }
+
                 BindUniformBuffer(block.BufferHandle);
                 JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, slotIndex * slotStride, block.Staging);
+                if (last == null || last.Length != layout.SizeInBytes)
+                {
+                    last = new byte[layout.SizeInBytes];
+                    block.SlotLastBytes[slotIndex] = last;
+                }
+                block.Staging.AsSpan(0, layout.SizeInBytes).CopyTo(last);
             }
 
             private static void PackProperties(ShaderProperties properties, ShaderUniformBlockLayout layout, Span<byte> destination)
@@ -218,8 +186,7 @@ namespace KFramework.MonoGame
                     block.ByteSize = alignedSize;
                     block.LastBytes = null;
                     block.HasUploaded = false;
-                    block.OverrideLastBytes = null;
-                    block.HasOverrideUploaded = false;
+                    block.SlotLastBytes?.Clear();
                 }
 
                 bool unchanged = dedup && block.HasUploaded
