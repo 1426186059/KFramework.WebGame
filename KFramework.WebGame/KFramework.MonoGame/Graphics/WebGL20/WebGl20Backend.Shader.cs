@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 
 namespace KFramework.MonoGame
 {
@@ -37,12 +37,12 @@ namespace KFramework.MonoGame
 
         public IShaderProgram CreateUrpProgram(string? fragmentSource)
         {
-            return new WebGL_ShaderProgram_2D_Urp(this, fragmentSource);
+            return new WebGL_ShaderProgram_2D_Urp(fragmentSource);
         }
 
         public IShaderProgram CreateGpuInstanceProgram(string? fragmentSource)
         {
-            return new WebGL_ShaderProgram_2D_GpuInstance(this, fragmentSource);
+            return new WebGL_ShaderProgram_2D_GpuInstance(fragmentSource);
         }
 
         /// <summary>
@@ -60,7 +60,7 @@ namespace KFramework.MonoGame
         {
             ArgumentNullException.ThrowIfNull(material);
 
-            ShaderEffect effect = material.Effect ?? _defaultEffect;
+            ShaderEffect effect = material.Effect ?? DefaultEffect;
             IShaderProgram program = effect.Program;
 
             SetBlendState(material.Blend);
@@ -83,7 +83,7 @@ namespace KFramework.MonoGame
         {
             ArgumentNullException.ThrowIfNull(material);
 
-            ShaderEffect effect = material.Effect ?? _defaultGpuInstanceEffect;
+            ShaderEffect effect = material.Effect ?? DefaultGpuInstanceEffect;
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);
@@ -106,7 +106,7 @@ namespace KFramework.MonoGame
         {
             ArgumentNullException.ThrowIfNull(material);
 
-            ShaderEffect effect = material.Effect ?? _defaultUrpEffect;
+            ShaderEffect effect = material.Effect ?? DefaultUrpEffect;
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);
@@ -128,7 +128,7 @@ namespace KFramework.MonoGame
         {
             ArgumentNullException.ThrowIfNull(material);
 
-            ShaderEffect effect = material.Effect ?? _default3DEffect;
+            ShaderEffect effect = material.Effect ?? Default3DEffect;
             IShaderProgram program = effect.Program;
 
             SetBlendState(material.Blend);

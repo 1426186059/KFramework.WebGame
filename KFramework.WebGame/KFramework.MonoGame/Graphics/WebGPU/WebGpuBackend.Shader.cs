@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -53,8 +53,26 @@ namespace KFramework.MonoGame
             _shaderReflections.Remove(_jsHandle_shaderModule);
         }
 
+        // 默认 2D / 3D 程序在首次使用时创建：后端初始化时 GraphicsDevice 还没建好，
+        // 程序构造要从 Game.Current.GraphicsDevice.Backend 取当前 WebGPU 后端。
+        private WebGPU_ShaderProgram_2D_Default? _default2D;
+
         /// <summary>默认 2D 精灵程序：持有 WGSL 着色器模块，精灵批次回放也由它完成（照 WebGL 侧的分工）。</summary>
-        private WebGPU_ShaderProgram_2D_Default _default2D = null!;
+        internal WebGPU_ShaderProgram_2D_Default Default2D => _default2D ??= CreateDefault2D();
+
+        private WebGPU_ShaderProgram_2D_Default CreateDefault2D()
+        {
+            var program = new WebGPU_ShaderProgram_2D_Default();
+            _ownedPrograms.Add(program);
+            _defaultEffect = new ShaderEffect(program);
+            return program;
+        }
+
+        /// <summary>默认材质 Effect（包着默认 2D 程序；首次取用时随 <see cref="Default2D"/> 一并创建）。</summary>
+        private ShaderEffect DefaultEffect
+        {
+            get { _ = Default2D; return _defaultEffect!; }
+        }
 
         /// <summary>最近一次 ApplyProgram 下发的程序：SpriteBatch 回放精灵时用它选管线与绑定组（照 WebGL 当前 program 语义）。</summary>
         private WebGPUShaderProgramBase? _current2D;
@@ -93,7 +111,17 @@ namespace KFramework.MonoGame
         internal int VertexBump { get => _vertexBump; set => _vertexBump = value; }
 
         // —— 3D 网格绘制路径（与 2D 精灵批次隔离：独立 shader module + 索引缓冲 + 深度状态）——
-        private WebGPU_ShaderProgram_3D _mesh3D = null!;
+        private WebGPU_ShaderProgram_3D? _mesh3D;
+
+        /// <summary>3D 网格程序（自带独立 WGSL 与 shader module，首用时创建）。</summary>
+        private WebGPU_ShaderProgram_3D Mesh3D => _mesh3D ??= CreateMesh3D();
+
+        private WebGPU_ShaderProgram_3D CreateMesh3D()
+        {
+            var program = new WebGPU_ShaderProgram_3D();
+            _ownedPrograms.Add(program);
+            return program;
+        }
 
         private int _nextUniformSlot;
         private int _uniformSlot;
@@ -145,7 +173,7 @@ namespace KFramework.MonoGame
             ShaderPropertyBlock? block = null)
         {
             ArgumentNullException.ThrowIfNull(material);
-            ShaderEffect effect = material.Effect ?? _defaultEffect;
+            ShaderEffect effect = material.Effect ?? DefaultEffect;
             WebGPUShaderProgramBase gpuProgram = AsWebGPU(effect.Program);
 
             SetBlendState(material.Blend);
@@ -157,7 +185,7 @@ namespace KFramework.MonoGame
             gpuProgram.Apply(transform, material, effect, block);
             _current2D = gpuProgram is WebGPU_ShaderProgram_2D_Default or WebGPU_ShaderProgram_2D_Custom ? gpuProgram : null;
             gpuProgram.ApplyMainTexture(mainTexture);
-            (_current2D ?? _default2D).DrawUserIndexedPrimitives(vertices, start, end);
+            (_current2D ?? Default2D).DrawUserIndexedPrimitives(vertices, start, end);
         }
 
         /// <summary>
@@ -171,7 +199,7 @@ namespace KFramework.MonoGame
             VertexPositionColorTexture[] vertices,
             ushort[] indices)
         {
-            _mesh3D.Draw3D_Default(vertices, indices, mvp, mainTexture);
+            Mesh3D.Draw3D_Default(vertices, indices, mvp, mainTexture);
         }
 
         // ================================================================

@@ -132,8 +132,8 @@ void main()
         /// <summary>逐物体对应的材质槽号（0 = 常驻材质槽；&gt;0 = 覆盖槽），复用数组。</summary>
         private int[] _objectSlots = new int[256];
 
-        internal WebGL_ShaderProgram_2D_Urp(WebGl20Backend backend, string? fragmentSource)
-            : base(backend, VertexSource,
+        internal WebGL_ShaderProgram_2D_Urp(string? fragmentSource)
+            : base(VertexSource,
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "URP 着色器")
         {
@@ -143,8 +143,8 @@ void main()
                     $"UrpDrawData 实际大小 {Unsafe.SizeOf<UrpDrawData>()} 与声明的 {UrpDrawData.SizeInBytes} 不一致，std140 布局会错位。");
             }
             _vao = WebGL_SharedVAOSet.Get2DURP();
-            _stride = backend.GetUrpDrawDataStride();
-            int alignment = backend.GetUniformBufferOffsetAlignment();
+            _stride = Backend.GetUrpDrawDataStride();
+            int alignment = Backend.GetUniformBufferOffsetAlignment();
             // 材质块不存在时 _materialStride = 0：着色器没有 UnityPerMaterial，绘制循环就只绑 UnityPerDraw。
             _materialStride = MaterialBlockLayout != null
                 ? WebGL_ShaderFunc.AlignUp(MaterialBlockLayout.SizeInBytes, alignment)

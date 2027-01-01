@@ -1,4 +1,4 @@
-namespace KFramework.MonoGame
+﻿namespace KFramework.MonoGame
 {
     /// <summary>
     /// WebGPU 默认 2D 精灵着色器程序（直接继承 <see cref="WebGPUShaderProgramBase"/>）：持有本程序的 WGSL 源码 / 着色器模块，
@@ -85,8 +85,8 @@ namespace KFramework.MonoGame
             }
             """;
 
-        internal WebGPU_ShaderProgram_2D_Default(WebGpuBackend backend)
-            : base(backend, WgslSource, "2D")
+        internal WebGPU_ShaderProgram_2D_Default()
+            : base(WgslSource, "2D")
         {
         }
     }

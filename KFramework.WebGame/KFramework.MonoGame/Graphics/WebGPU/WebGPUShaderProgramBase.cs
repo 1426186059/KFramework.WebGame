@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
@@ -25,15 +25,27 @@ namespace KFramework.MonoGame
 
         private bool _disposed;
 
-        internal WebGPUShaderProgramBase(WebGpuBackend backend, string wgslSource, string label)
+        internal WebGPUShaderProgramBase(string wgslSource, string label)
         {
-            Backend = backend ?? throw new ArgumentNullException(nameof(backend));
+            Backend = ResolveWebGPUBackend();
             ManualProperties = new WebGpuBackend.ManualShaderPropertyApplier(Backend);
             Reflection = WebGPU_WgslReflection.Reflect(wgslSource);
             _jsHandle_shaderModule = JSBind_WebGPU.CreateShaderModule(wgslSource);
             if (_jsHandle_shaderModule == 0)
                 throw new InvalidOperationException($"[webgpu] 创建 {label} 着色器模块失败。");
             Backend.RegisterShaderReflection(_jsHandle_shaderModule, Reflection);
+        }
+
+        /// <summary>从当前设备的后端取 WebGPU 后端；当前不是 WebGPU 时直接报错（不去创建 WGSL 资源）。</summary>
+        private static WebGpuBackend ResolveWebGPUBackend()
+        {
+            IGraphicsBackend? backend = Game.Current?.GraphicsDevice?.Backend;
+            if (backend is WebGpuBackend webgpu)
+            {
+                return webgpu;
+            }
+            throw new InvalidOperationException(
+                $"[webgpu] 当前渲染后端「{backend?.Name ?? "未初始化"}」不是 WebGPU，不能创建 WebGPU 着色器程序。");
         }
 
         /// <summary>写投影矩阵 + Effect 默认属性 + Block 覆盖属性（同名以块为准，照 WebGL 侧调用顺序）。</summary>

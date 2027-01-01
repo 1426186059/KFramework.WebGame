@@ -1,14 +1,21 @@
-namespace KFramework.MonoGame
+﻿namespace KFramework.MonoGame
 {
     internal sealed partial class WebGl20Backend : IGraphicsBackend
     {
         /// <summary>运行时查询的 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>（实现相关，常见 256）。</summary>
         private readonly int _uniformBufferOffsetAlignment;
 
-        private readonly ShaderEffect _defaultEffect;
-        private readonly ShaderEffect _default3DEffect;
-        private readonly ShaderEffect _defaultGpuInstanceEffect;
-        private readonly ShaderEffect _defaultUrpEffect;
+        // 默认着色器程序在首次绘制时才创建：构造 WebGl20Backend 时 GraphicsDevice 还没建好，
+        // 程序构造要从 Game.Current.GraphicsDevice.Backend 取当前 WebGL 后端。
+        private ShaderEffect? _defaultEffect;
+        private ShaderEffect? _default3DEffect;
+        private ShaderEffect? _defaultGpuInstanceEffect;
+        private ShaderEffect? _defaultUrpEffect;
+
+        internal ShaderEffect DefaultEffect => _defaultEffect ??= new ShaderEffect(new WebGL_ShaderProgram_2D_Default());
+        internal ShaderEffect Default3DEffect => _default3DEffect ??= new ShaderEffect(new WebGL_ShaderProgram_3D());
+        internal ShaderEffect DefaultGpuInstanceEffect => _defaultGpuInstanceEffect ??= new ShaderEffect(new WebGL_ShaderProgram_2D_GpuInstance(null));
+        internal ShaderEffect DefaultUrpEffect => _defaultUrpEffect ??= new ShaderEffect(new WebGL_ShaderProgram_2D_Urp(null));
 
         // 记录当前视口尺寸：glScissor 用左下原点，需据此把"屏幕左上原点"的裁剪矩形翻转到 GL 坐标。
         private int _viewportWidth, _viewportHeight;
@@ -44,12 +51,6 @@ namespace KFramework.MonoGame
             // 一些动态常量必须在创建默认 URP 程序之前查询：程序构造要看对齐值来决定逐物体步长。
             int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
             _uniformBufferOffsetAlignment = alignment > 0 ? alignment : 256;   // 实现没给就按最常见的 256 保守处理
-
-            // 默认 2D / 3D 程序从 WebGL_SharedVAOSet 取共享 VAO（每种类型全局只建一份）。
-            _defaultEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Default(this));
-            _default3DEffect = new ShaderEffect(new WebGL_ShaderProgram_3D(this));
-            _defaultGpuInstanceEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_GpuInstance(this, null));
-            _defaultUrpEffect = new ShaderEffect(new WebGL_ShaderProgram_2D_Urp(this, null));
 
             // 默认绑的是画布（屏幕），正面绕序按屏幕投影设定；切到离屏 RT 时会由 ApplyRenderTargets 切换。
             ApplyFrontFace(false);
@@ -318,10 +319,10 @@ namespace KFramework.MonoGame
             }
             _glFramebuffers.Clear();
 
-            _defaultEffect.Dispose();
-            _default3DEffect.Dispose();   // 释放 _mesh3D
-            _defaultGpuInstanceEffect.Dispose();
-            _defaultUrpEffect.Dispose();
+            _defaultEffect?.Dispose();
+            _default3DEffect?.Dispose();   // 释放 _mesh3D
+            _defaultGpuInstanceEffect?.Dispose();
+            _defaultUrpEffect?.Dispose();
 
             // 共享 VAO 集合最后统一释放（各 Shader 的 Dispose 不再碰 VAO）。
             WebGL_SharedVAOSet.Dispose();

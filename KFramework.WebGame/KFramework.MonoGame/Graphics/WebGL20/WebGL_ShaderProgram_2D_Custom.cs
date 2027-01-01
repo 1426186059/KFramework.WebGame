@@ -1,4 +1,4 @@
-namespace KFramework.MonoGame
+﻿namespace KFramework.MonoGame
 {
     /// <summary>
     /// 自定义 2D 精灵着色器（只换片元源码，顶点源码固定）。
@@ -35,17 +35,9 @@ void main()
     vInstanceID = gl_InstanceID;
 }";
 
-        public WebGL_ShaderProgram_2D_Custom(GraphicsDevice device, string fragmentSource)
-            : base(ResolveBackend(device), VertexSource, fragmentSource, "自定义着色器")
+        public WebGL_ShaderProgram_2D_Custom(string fragmentSource)
+            : base(VertexSource, fragmentSource, "自定义着色器")
         {
-        }
-
-        private static WebGl20Backend ResolveBackend(GraphicsDevice device)
-        {
-            ArgumentNullException.ThrowIfNull(device);
-            return device.Backend as WebGl20Backend
-                ?? throw new InvalidOperationException(
-                    $"当前设备后端是「{device.Backend.Name}」，不是 WebGL2，不能创建 WebGL 自定义着色器。");
         }
 
         /// <summary>

@@ -27,16 +27,28 @@
         /// <summary>片元着色器里 <c>UnityPerMaterial</c> 的 std140 布局（C# 反射源码得到；没有则走普通 uniform）。</summary>
         internal readonly ShaderUniformBlockLayout? MaterialBlockLayout;
 
-        internal WebGLShaderProgramBase(WebGl20Backend backend, string vertexSource, string fragmentSource, string label,
+        internal WebGLShaderProgramBase(string vertexSource, string fragmentSource, string label,
                                         ShaderUniformBlockLayout? materialBlockLayout = null)
         {
-            Backend = backend ?? throw new ArgumentNullException(nameof(backend));
+            Backend = ResolveWebGLBackend();
             _jsHandle_program = WebGL_ShaderFunc.CreateProgram(vertexSource, fragmentSource, label);
             mUniformProperties = new ShaderProperties();
             UniformApplier = new ShaderUniformApplier(_jsHandle_program);
-            UniformBufferApplier = new ShaderUniformBufferApplier(_jsHandle_program, backend.GetUniformBufferOffsetAlignment());
+            UniformBufferApplier = new ShaderUniformBufferApplier(_jsHandle_program, Backend.GetUniformBufferOffsetAlignment());
             // 布局从原始片元源码解析；没有 UnityPerMaterial 块时走普通 uniform。
             MaterialBlockLayout = materialBlockLayout ?? ShaderUniformBlockLayout.Parse(fragmentSource, "UnityPerMaterial");
+        }
+
+        /// <summary>从当前设备的后端取 WebGL2 后端；当前不是 WebGL 时直接报错（不去创建 GL 资源）。</summary>
+        private static WebGl20Backend ResolveWebGLBackend()
+        {
+            IGraphicsBackend? backend = Game.Current?.GraphicsDevice?.Backend;
+            if (backend is WebGl20Backend webgl)
+            {
+                return webgl;
+            }
+            throw new InvalidOperationException(
+                $"当前渲染后端「{backend?.Name ?? "未初始化"}」不是 WebGL2，不能创建 WebGL 着色器程序。");
         }
         
         //使用这个Shader程序

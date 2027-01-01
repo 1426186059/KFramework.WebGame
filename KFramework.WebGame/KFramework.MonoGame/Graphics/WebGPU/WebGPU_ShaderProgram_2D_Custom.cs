@@ -1,4 +1,4 @@
-namespace KFramework.MonoGame
+﻿namespace KFramework.MonoGame
 {
     /// <summary>
     /// WebGPU 自定义 2D 精灵着色器（public，外部可直接 <c>new WebGPU_ShaderProgram_2D_Custom(device, wgsl)</c> 使用）：
@@ -26,8 +26,8 @@ namespace KFramework.MonoGame
         /// <summary>
         /// 用完整的 WGSL 程序源码创建自定义 2D 精灵着色器程序。程序归属 <paramref name="device"/> 的 WebGPU 后端，随设备释放。
         /// </summary>
-        public WebGPU_ShaderProgram_2D_Custom(GraphicsDevice device, string wgslSource)
-            : base(ResolveBackend(device, wgslSource), wgslSource, "自定义着色器")
+        public WebGPU_ShaderProgram_2D_Custom(string wgslSource)
+            : base(ValidateSource(wgslSource), "自定义着色器")
         {
             _layout = WebGpuBackend.ReflectedUniformLayout.FromReflection(Reflection);
             _usesMask = HasMaskBinding();
@@ -35,17 +35,14 @@ namespace KFramework.MonoGame
             Backend.OwnProgram(this);
         }
 
-        /// <summary>从公开的 GraphicsDevice 取 WebGPU 后端，并校验 WGSL 程序源码非空。</summary>
-        private static WebGpuBackend ResolveBackend(GraphicsDevice device, string wgslSource)
+        /// <summary>校验 WGSL 程序源码非空（自定义程序必须传完整 WGSL）。</summary>
+        private static string ValidateSource(string wgslSource)
         {
-            ArgumentNullException.ThrowIfNull(device);
             if (string.IsNullOrWhiteSpace(wgslSource))
             {
                 throw new ArgumentException("自定义 WGSL 程序源码不能为空。", nameof(wgslSource));
             }
-            return device.Backend as WebGpuBackend
-                ?? throw new InvalidOperationException(
-                    $"[webgpu] 当前设备后端「{device.BackendName}」不是 WebGPU，不能创建 WebGPU 自定义着色器。");
+            return wgslSource;
         }
 
         /// <summary>WGSL 是否声明了 <c>uMask</c> 绑定：看反射结果，不再看源码文本。</summary>

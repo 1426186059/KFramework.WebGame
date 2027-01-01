@@ -1,4 +1,4 @@
-namespace KFramework.MonoGame
+﻿namespace KFramework.MonoGame
 {
     /// <summary>
     /// WebGL 2D 的默认着色器程序（GLSL ES 3.00）：SpriteBatch 未指定自定义 Effect 时用它。
@@ -64,8 +64,8 @@ namespace KFramework.MonoGame
 
         private readonly WebGL_VAO_2D _vao;
 
-        internal WebGL_ShaderProgram_2D_Default(WebGl20Backend backend)
-            : base(backend, VertexSource, FragmentSource, "默认2D着色器")
+        internal WebGL_ShaderProgram_2D_Default()
+            : base(VertexSource, FragmentSource, "默认2D着色器")
         {
             _vao = WebGL_SharedVAOSet.Get2D();
         }

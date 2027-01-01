@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
@@ -68,8 +68,8 @@ namespace KFramework.MonoGame
             }
             """;
 
-        internal WebGPU_ShaderProgram_3D(WebGpuBackend backend)
-            : base(backend, WgslSource, "3D")
+        internal WebGPU_ShaderProgram_3D()
+            : base(WgslSource, "3D")
         {
             _jsHandle_meshIndexBuffer = JSBind_WebGPU.CreateBuffer(
                 MeshIndexCapacity * sizeof(ushort),

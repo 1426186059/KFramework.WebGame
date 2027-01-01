@@ -1,4 +1,4 @@
-namespace KFramework.MonoGame
+﻿namespace KFramework.MonoGame
 {
 
     /// <summary>
@@ -30,7 +30,7 @@ namespace KFramework.MonoGame
         private bool _frameActive;
 
         public string Name => "WebGPU";
-        private ShaderEffect _defaultEffect = null!;
+        private ShaderEffect? _defaultEffect;
 
 
         public int MaxTextureSize { get; private set; }
@@ -62,15 +62,8 @@ namespace KFramework.MonoGame
             _canvasSampleCount = sampleCount;
             _targetSampleCount = _canvasSampleCount;
 
-            // 默认精灵程序在构造时编译 WGSL、持有 shader module；建管线时复用它的句柄。
-            _default2D = new WebGPU_ShaderProgram_2D_Default(this);
-            _ownedPrograms.Add(_default2D);
-            _defaultEffect = new ShaderEffect(_default2D);
-            _current2D = _default2D;
-            // 3D 网格程序自带独立的 WGSL 与 shader module，管线缓存按键中的 module 区分。
-            _mesh3D = new WebGPU_ShaderProgram_3D(this);
-            _ownedPrograms.Add(_mesh3D);
-
+            // 默认 2D / 3D 程序改为首次使用时创建（见 WebGpuBackend.Shader.cs）：
+            // 此时 GraphicsDevice 尚未建完，程序构造要从 Game.Current.GraphicsDevice.Backend 取当前 WebGPU 后端。
             CreateSharedBuffers();
         }
 

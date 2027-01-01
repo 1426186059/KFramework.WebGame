@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
 namespace KFramework.MonoGame
 {
@@ -69,8 +69,8 @@ void main()
 
         private readonly WebGL_VAO_2D_GpuInstance _vao;
 
-        internal WebGL_ShaderProgram_2D_GpuInstance(WebGl20Backend backend, string? fragmentSource)
-            : base(backend, VertexSource,
+        internal WebGL_ShaderProgram_2D_GpuInstance(string? fragmentSource)
+            : base(VertexSource,
                    string.IsNullOrWhiteSpace(fragmentSource) ? DefaultFragmentSource : fragmentSource!,
                    "实例化着色器")
         {
