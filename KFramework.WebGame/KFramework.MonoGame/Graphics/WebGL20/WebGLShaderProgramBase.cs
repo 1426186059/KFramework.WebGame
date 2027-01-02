@@ -34,7 +34,7 @@
             _jsHandle_program = WebGL_ShaderFunc.CreateProgram(vertexSource, fragmentSource, label);
             mUniformProperties = new ShaderProperties();
             UniformApplier = new ShaderUniformApplier(_jsHandle_program);
-            UniformBufferApplier = new ShaderUniformBufferApplier(_jsHandle_program, Backend.GetUniformBufferOffsetAlignment());
+            UniformBufferApplier = new ShaderUniformBufferApplier(_jsHandle_program, Backend.GetUniformBufferOffsetAlignment(), Backend.MaxUniformBlockSize);
             MaterialBlockLayout = materialBlockLayout ?? ShaderUniformBlockLayout.Parse(fragmentSource, "UnityPerMaterial");
         }
 

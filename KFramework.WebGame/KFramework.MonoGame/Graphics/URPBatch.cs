@@ -27,7 +27,7 @@ namespace KFramework.MonoGame
     ///   <item><description><b>材质属性集中在常量缓冲里</b>（Unity 的 <c>CBUFFER_START(UnityPerMaterial)</c>）：
     ///   <see cref="Material.Effect"/> 的默认属性常驻 GPU，材质不变不上传、不重绑；
     ///   逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>，会踢出批
-    ///   （改绑材质 UBO 的临时覆盖槽，批内相同块去重、每份内容不变不重传；各材质自身常驻槽长期保留）。</description></item>
+    ///   （改绑独立的第二块 UnityPerMaterial 临时缓冲，块切换时上传一次、用完即覆盖；各材质自身常驻槽长期保留）。</description></item>
     ///   <item><description><b>逐物体数据放在另一份缓冲里</b>（Unity 的 <c>UnityPerDraw</c> / <c>unity_ObjectToWorld</c>），
     ///   一批物体的数据一次性上传，之后每个物体只是"绑到哪一段"。→ 本类整段上传 <see cref="UrpDrawData"/> + 逐个 <c>bindBufferRange</c>。</description></item>
     ///   <item><description><b>同一 shader 变体连续绘制时不切程序、不重设状态</b>（Unity 里就是"不 SetPass"）：
@@ -82,6 +82,7 @@ namespace KFramework.MonoGame
 
         /// <summary>提交时用的逐物体常量缓冲：指针槽位按运行时对齐步长分配。</summary>
         private AlignmentBufferList<UrpDrawData> _drawBuffer;
+
 
         private IShaderProgram? _impl;
         private SpriteSortMode _sortMode;
@@ -170,6 +171,7 @@ namespace KFramework.MonoGame
                 _drawBuffer = new AlignmentBufferList<UrpDrawData>(wantedStride);
             }
 
+
             _sortMode = param.sortMode;
             _transform = param.WorldToCameraMatrix ?? Matrix4x4.Identity;
             _projection = param.CameraToClipSpaceMatrix ?? _device.CreateCameraProjectionMatrix();
@@ -245,7 +247,7 @@ namespace KFramework.MonoGame
         /// <b>每段只按「纹理」切分</b>：贴图 sampler 不能进 UBO，只能走普通 uniform，所以同纹理连着的拼成一段；
         /// 逐笔 <see cref="ShaderPropertyBlock"/> 的数值属性与材质的 <see cref="Material.Effect"/>
         /// 默认属性合并到逐物体属性槽里（不带块时直接共享 Effect 引用；同一块被多个物体共用时只合并一次）：
-        /// 用于判定是否踢出 SRP Batcher 并按块去重成临时覆盖槽（材质默认值走各材质自己的常驻槽）。
+        /// 用于判定是否踢出 SRP Batcher；踢出的物体走独立临时缓冲，材质默认值走各材质自己的常驻槽。
         /// 渲染状态已在 <see cref="Begin"/> 里下发过一次（批内不变），这里不再重复。
         /// </para>
         /// </summary>
@@ -316,7 +318,7 @@ namespace KFramework.MonoGame
                     item.Reset();
                 }
 
-                // 逐物体缓冲在后端按需增长，所以这里不分块：两份 UBO 各整段一次上传 + N 次 drawElements。
+                // 常量缓冲装满时由程序端自动新增下一页缓冲，不限制本段物体数，这里仍是一段一次提交。
                 _device.Draw2D_URP(
                     _material, 
                     texture, 

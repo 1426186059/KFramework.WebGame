@@ -17,9 +17,10 @@ namespace KFramework.MonoGame
     /// 本程序按材质（<see cref="ShaderProperties"/> 引用，即 <see cref="Material.Effect"/>）分配持久槽位（槽 0 起），
     /// 场景里所有用同一片元源码的 URP 材质长期保留在 UBO 里，跨批、跨帧复用，值不变零上传、零重绑。
     /// 逐笔 <see cref="ShaderPropertyBlock"/> 对应 Unity 的 <c>MaterialPropertyBlock</c>：
-    /// Unity 中它会让该物体<b>踢出 SRP Batcher</b>。这里同样处理——所有带逐笔覆盖的物体共用<b>同一个临时覆盖槽</b>
-    /// （排在全部常驻材质槽之后），绘制到该物体时若覆盖块与上次不同就把内容上传到该槽一次再绘制；
-    /// 没有逐笔覆盖时每个物体依旧只有一次 <c>bindBufferRange</c>。
+    /// Unity 中它会让该物体<b>踢出 SRP Batcher</b>。这里同样处理——覆盖块不占常驻材质 UBO 的槽位，
+    /// 而是走<b>独立的第二块临时缓冲</b>（同一块 <c>UnityPerMaterial</c> 绑定点可换绑多块缓冲）：
+    /// 绘制到带覆盖的物体时若块与上次不同就把内容上传到临时缓冲一次，然后把绑定点 1 换绑到临时缓冲；
+    /// 用完即覆盖丢弃。这样常驻材质 UBO 与 <c>UnityPerDraw</c> 都保持常驻、不因覆盖块扩容。
     /// </para>
     /// <para>
     /// 三条路的对照：
@@ -53,12 +54,6 @@ namespace KFramework.MonoGame
 
         private const string PerDrawBlockName = "UnityPerDraw";
         private const string PerMaterialBlockName = "UnityPerMaterial";
-
-        /// <summary>逐物体缓冲的初始容量（不够会自动增长，故只是个起步值）。</summary>
-        private const int InitialCapacity = 256;
-
-        /// <summary>材质 UBO 初始槽数：常驻材质槽 0..M-1（一材质一槽），再追加 1 个所有逐笔块共用的临时覆盖槽（槽 M），按需翻倍扩容。</summary>
-        private const int InitialMaterialSlots = 4;
 
         private const string VertexSource = 
 @"#version 300 es
@@ -132,17 +127,14 @@ void main()
         /// <summary>常驻材质槽号 → 材质属性对象（槽号即列表下标），扩容后重传用。</summary>
         private readonly List<ShaderProperties> _materialSlotProperties = new();
 
-        /// <summary>材质 UBO 容量（总槽数 = 常驻材质槽 + 本次绘制临时覆盖槽）；不够时翻倍扩容。</summary>
-        private int _materialSlotCapacity = InitialMaterialSlots;
+        /// <summary>逐笔覆盖块专用的临时缓冲（第二块 UBO，绑到 UnityPerMaterial 同一个绑定点，用完即覆盖）。</summary>
+        private readonly int _materialScratchHandle;
 
-        /// <summary>本次绘制内合并属性对象引用 → 槽号缓存：常驻材质槽号表示复用该材质槽，-1 表示使用共用覆盖槽。</summary>
+        /// <summary>本次绘制内合并属性对象引用 → 槽号缓存：常驻材质槽号表示复用该材质槽，-1 表示走临时缓冲。</summary>
         private readonly Dictionary<ShaderProperties, int> _mergedSlots = new(64, ReferenceEqualityComparer.Instance);
 
-        /// <summary>逐物体对应的材质槽号，复用数组；-1 = 使用共用临时覆盖槽。</summary>
+        /// <summary>逐物体对应的材质槽号，复用数组；-1 = 走临时缓冲。</summary>
         private int[] _objectSlots = new int[256];
-
-        /// <summary>本次绘制用到的常驻材质槽号（UBO 扩容会让旧内容作废，需要重传这些槽）。</summary>
-        private readonly List<int> _usedMaterialSlots = new();
 
         internal WebGL_ShaderProgram_2D_Urp(string? fragmentSource)
             : base(VertexSource,
@@ -162,18 +154,26 @@ void main()
                 ? WebGL_ShaderFunc.AlignUp(MaterialBlockLayout.SizeInBytes, alignment)
                 : 0;
 
-            // 逐物体 / 逐材质常量 UBO：绑定点由 GLSL ES 3.00 的 glUniformBlockBinding 显式指定，对齐由应用器按运行时值处理。
-            UniformBufferApplier.ConfigureBlock(PerDrawBlockName, PerDrawBindingPoint, InitialCapacity * _stride);
+            // 常量缓冲有单块上限（MAX_UNIFORM_BLOCK_SIZE，常见 64KB）：逐物体记录和材质槽都按上限分页，
+            // 装满就新建下一页独立缓冲（绑同一个绑定点），而不是限制一次能画多少个物体。
+            int perDrawSlotsPerPage = UniformBufferApplier.GetSlotsPerPage(_stride);
+            UniformBufferApplier.ConfigureBlock(PerDrawBlockName, PerDrawBindingPoint, perDrawSlotsPerPage * _stride);
+
+            int materialSlotsPerPage = 0;
             if (MaterialBlockLayout != null)
             {
+                materialSlotsPerPage = UniformBufferApplier.GetSlotsPerPage(_materialStride);
                 UniformBufferApplier.ConfigureBlock(
-                    PerMaterialBlockName, PerMaterialBindingPoint, _materialStride * _materialSlotCapacity);
+                    PerMaterialBlockName, PerMaterialBindingPoint, materialSlotsPerPage * _materialStride);
+                // 逐笔 MaterialPropertyBlock 用独立的第二块缓冲，不占常驻材质 UBO 的槽位。
+                _materialScratchHandle = UniformBufferApplier.EnsureScratchBuffer(PerMaterialBlockName, _materialStride);
             }
 
             PrintTool.Log($"[WebGL_ShaderProgram_2D_Urp] block: perDraw={PerDrawBlockName}@{PerDrawBindingPoint} " +
                           $"perMaterial={(MaterialBlockLayout != null ? $"{MaterialBlockLayout.BlockName}({MaterialBlockLayout.SizeInBytes}B)" : "无")} | " +
-                          $"offsetAlignment={alignment} → perDraw 每条占位 {_stride} 字节（有效 {UrpDrawData.SizeInBytes} 字节）" +
-                          $" / perMaterial 每材质常驻槽 {_materialStride} 字节（初始 {InitialMaterialSlots} 槽，按材质数翻倍扩容）+ 逐笔覆盖槽按需分配 | capacity={InitialCapacity}");
+                          $"MAX_UNIFORM_BLOCK_SIZE={Backend.MaxUniformBlockSize}B offsetAlignment={alignment} → " +
+                          $"perDraw 每条占位 {_stride} 字节（有效 {UrpDrawData.SizeInBytes} 字节，每页 {perDrawSlotsPerPage} 条，装满自动新增缓冲）" +
+                          $" / perMaterial 每材质常驻槽 {_materialStride} 字节（每页 {materialSlotsPerPage} 槽，装满自动新增缓冲）+ 逐笔块独立临时缓冲");
         }
 
         /// <summary>
@@ -192,7 +192,6 @@ void main()
             if (MaterialBlockLayout != null)
             {
                 int slot = GetOrAllocateMaterialSlot(mMaterialShaderProperties);
-                EnsureMaterialCapacity(slot + 1);
                 UniformBufferApplier.UploadPropertiesToSlot(
                     mMaterialShaderProperties, MaterialBlockLayout, slot, _materialStride);
             }
@@ -211,22 +210,6 @@ void main()
             return slot;
         }
 
-        /// <summary>把材质 UBO 容量扩到至少 <paramref name="neededSlots"/> 个槽（翻倍扩容）。扩容会重建 UBO、旧内容作废，由槽位镜像驱动自动重传。</summary>
-        private void EnsureMaterialCapacity(int neededSlots)
-        {
-            if (neededSlots <= _materialSlotCapacity)
-            {
-                return;
-            }
-            int newCapacity = _materialSlotCapacity;
-            while (newCapacity < neededSlots)
-            {
-                newCapacity *= 2;
-            }
-            UniformBufferApplier.ConfigureBlock(PerMaterialBlockName, PerMaterialBindingPoint, newCapacity * _materialStride);
-            _materialSlotCapacity = newCapacity;
-        }
-
         public override void Draw2D_URP(
             AlignmentBufferList<UrpDrawData> draws,
             ShaderProperties[] materialProperties,
@@ -240,56 +223,66 @@ void main()
 
             WebGL_SharedVAOSet.Bind(_vao);
 
-            int perDrawHandle = UniformBufferApplier.GetBufferHandle(PerDrawBlockName);
-            int perMaterialHandle = MaterialBlockLayout != null
-                ? UniformBufferApplier.GetBufferHandle(PerMaterialBlockName)
-                : 0;
-
             // 预扫描：给每个物体定材质槽（各材质自己的常驻槽，或共用临时覆盖槽），必要时扩容。
             if (MaterialBlockLayout != null)
             {
                 PrepareMaterialSlots(materialProperties, count);
             }
 
-            int overrideSlot = MaterialBlockLayout != null ? _materialSlotProperties.Count : -1;
             int boundMaterialSlot = -1;
+            bool scratchBound = false;
             ShaderProperties? uploadedOverride = null;
             for (int i = 0; i < count; i++)
             {
                 // 【核心】换物体 = 只换 UnityPerDraw 的一段动态偏移：不上传数据、不设 uniform、不切程序。
+                // 该物体的记录若不在第 0 页缓冲里（常驻缓冲装满后已新建下一页缓冲），这里自动换绑到对应页。
+                UniformBufferApplier.GetSlotBuffer(
+                    PerDrawBlockName, i, _stride, out int perDrawHandle, out int perDrawOffset);
                 JSBind_WEBGL20.BindBufferRange(
                     JSBind_WEBGL20.UNIFORM_BUFFER,
                     PerDrawBindingPoint,
                     perDrawHandle,
-                    i * draws.Stride,
-                    draws.Stride);
+                    perDrawOffset,
+                    _stride);
 
                 if (MaterialBlockLayout != null)
                 {
                     int slot = _objectSlots[i];
                     if (slot < 0)
                     {
-                        // 逐笔 MaterialPropertyBlock（踢出 SRP Batcher）：所有块共用槽 M、同一块缓冲区，
-                        // 换块（与上次上传的不是同一个合并对象）就把新块内容上传到该槽一次。
+                        // 逐笔 MaterialPropertyBlock（踢出 SRP Batcher）：走独立临时缓冲，换块才上传一次；
+                        // 绑定区间的仍是 UnityPerMaterial 绑定点，同一绑定点换绑到第二块缓冲。
                         ShaderProperties block = materialProperties[i];
                         if (!ReferenceEquals(block, uploadedOverride))
                         {
-                            UniformBufferApplier.UploadPropertiesToSlot(
-                                block, MaterialBlockLayout, overrideSlot, _materialStride);
+                            UniformBufferApplier.UploadPropertiesToScratchBuffer(block, MaterialBlockLayout, _materialStride);
                             uploadedOverride = block;
                         }
-                        slot = overrideSlot;
+                        if (!scratchBound)
+                        {
+                            JSBind_WEBGL20.BindBufferRange(
+                                JSBind_WEBGL20.UNIFORM_BUFFER,
+                                PerMaterialBindingPoint,
+                                _materialScratchHandle,
+                                0,
+                                _materialStride);
+                            scratchBound = true;
+                            boundMaterialSlot = -1;
+                        }
                     }
-                    if (slot != boundMaterialSlot)
+                    else if (slot != boundMaterialSlot)
                     {
-                        // 切到该物体所属的材质槽：常驻材质槽（0..M-1）或共用覆盖槽 M。
+                        // 切回常驻材质缓冲的某个材质槽（槽号即该材质在场景材质表里的下标；超过单块上限自动分页）。
+                        UniformBufferApplier.GetSlotBuffer(
+                            PerMaterialBlockName, slot, _materialStride, out int materialHandle, out int materialOffset);
                         JSBind_WEBGL20.BindBufferRange(
                             JSBind_WEBGL20.UNIFORM_BUFFER,
                             PerMaterialBindingPoint,
-                            perMaterialHandle,
-                            slot * _materialStride,
+                            materialHandle,
+                            materialOffset,
                             _materialStride);
                         boundMaterialSlot = slot;
+                        scratchBound = false;
                     }
                 }
 
@@ -301,8 +294,8 @@ void main()
         /// 预扫描本段物体：给每个物体定材质槽并处理 UBO 扩容。
         /// <para>
         /// 槽位布局：0..M-1 是场景里所有 URP 材质的常驻槽（一材质一槽，跨批跨帧保留）；
-        /// 槽 M 是本次绘制内所有逐笔覆盖块共用的临时覆盖槽（带逐笔 <see cref="ShaderPropertyBlock"/>
-        /// 且改写了 <c>UnityPerMaterial</c> 的物体，绘制到它时才把块内容上传到这个共用槽）。
+        /// 带逐笔 <see cref="ShaderPropertyBlock"/> 且改写了 <c>UnityPerMaterial</c> 的物体标记为 -1，
+        /// 绘制时走独立的临时缓冲，不占常驻材质 UBO 的槽位。
         /// </para>
         /// </summary>
         private void PrepareMaterialSlots(ShaderProperties[] materialProperties, int count)
@@ -312,13 +305,10 @@ void main()
                 Array.Resize(ref _objectSlots, Math.Max(count, _objectSlots.Length * 2));
             }
 
-            ShaderUniformBlockLayout layout = MaterialBlockLayout!;
             ShaderProperties? defaults = _materialDefaults;
             _mergedSlots.Clear();
-            _usedMaterialSlots.Clear();
 
             int defaultSlot = defaults != null ? GetOrAllocateMaterialSlot(defaults) : -1;
-            bool anyOverride = false;
             for (int i = 0; i < count; i++)
             {
                 ShaderProperties merged = materialProperties[i];
@@ -327,13 +317,11 @@ void main()
                 if (_materialSlots.TryGetValue(merged, out int materialSlot))
                 {
                     _objectSlots[i] = materialSlot;
-                    TrackUsedMaterialSlot(materialSlot);
                     continue;
                 }
                 if (_mergedSlots.TryGetValue(merged, out int cachedSlot))
                 {
                     _objectSlots[i] = cachedSlot;
-                    if (cachedSlot >= 0) TrackUsedMaterialSlot(cachedSlot);
                     continue;
                 }
                 if (defaults == null || !HasMaterialOverride(merged))
@@ -341,42 +329,23 @@ void main()
                     int fallback = defaultSlot >= 0 ? defaultSlot : 0;
                     _mergedSlots.Add(merged, fallback);
                     _objectSlots[i] = fallback;
-                    TrackUsedMaterialSlot(fallback);
                     continue;
                 }
 
-                // 逐笔覆盖：统一用共用的临时覆盖槽（-1 哨兵，绘制时解析成槽 M）。
+                // 逐笔覆盖：标记走独立临时缓冲（-1 哨兵）。
                 _mergedSlots.Add(merged, -1);
                 _objectSlots[i] = -1;
-                anyOverride = true;
-            }
-
-            int neededSlots = _materialSlotProperties.Count + (anyOverride ? 1 : 0);
-            if (neededSlots > _materialSlotCapacity)
-            {
-                EnsureMaterialCapacity(neededSlots);
-                // 扩容重建了 UBO：本批用到的常驻材质槽旧内容已作废，先重传一次（镜像已清空，会真正上传）。
-                for (int k = 0; k < _usedMaterialSlots.Count; k++)
-                {
-                    int materialSlot = _usedMaterialSlots[k];
-                    UniformBufferApplier.UploadPropertiesToSlot(
-                        _materialSlotProperties[materialSlot], layout, materialSlot, _materialStride);
-                }
             }
         }
 
-        private void TrackUsedMaterialSlot(int slot)
-        {
-            if (!_usedMaterialSlots.Contains(slot))
-            {
-                _usedMaterialSlots.Add(slot);
-            }
-        }
-
-        /// <summary>上传整段逐物体常量：<see cref="AlignmentBufferList{UrpDrawData}"/> 已按动态步长排好每条指针槽位，一次上传即可。</summary>
+        /// <summary>
+        /// 上传整段逐物体常量：<see cref="AlignmentBufferList{UrpDrawData}"/> 已按动态步长排好每条指针槽位；
+        /// 超出单块常量缓冲上限时按页分别上传到多块缓冲（装满就新增缓冲，不限制物体数）。
+        /// </summary>
         private void UploadPerDraw(AlignmentBufferList<UrpDrawData> draws, int count)
         {
-            UniformBufferApplier.ApplySpan(PerDrawBlockName, PerDrawBindingPoint, draws.AsSpan(count));
+            UniformBufferApplier.UploadSpanToSlotPages(
+                PerDrawBlockName, PerDrawBindingPoint, draws.AsSpan(count), _stride);
         }
 
         /// <summary>逐笔块是否改写了 <c>UnityPerMaterial</c> 里的数值属性（对应 Unity 的 MaterialPropertyBlock 踢出批判定）。</summary>

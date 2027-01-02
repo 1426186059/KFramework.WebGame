@@ -36,12 +36,12 @@ namespace KFramework.MonoGame
         public const int TEXTURE_USAGE_RENDER_ATTACHMENT = 0x10;
 
         // —— 上下文查询参数（GetParameterInt 的 pname） ——
-        public const int MAX_TEXTURE_SIZE = 0x0D33;
-        public const int MAX_SAMPLES = 0x8D57;
+        public const int QUERY_MAX_TEXTURE_SIZE = 0x0D33;
+        public const int QUERY_MAX_SAMPLES = 0x8D57;
 
         // —— getParameterString 的 pname ——
-        public const int VERSION = 0x1F02;
-        public const int RENDERER = 0x1F01;
+        public const int QUERY_VERSION = 0x1F02;
+        public const int QUERY_RENDERER = 0x1F01;
 
 
 
@@ -222,11 +222,11 @@ namespace KFramework.MonoGame
         [JSImport("getError", "render_webgpu")]
         public static partial int GetError();
 
-        /// <summary>读取整数型上下文参数（如 MAX_TEXTURE_SIZE / MAX_SAMPLES）。</summary>
+        /// <summary>读取整数型上下文参数（如 QUERY_MAX_TEXTURE_SIZE / QUERY_MAX_SAMPLES）。</summary>
         [JSImport("getParameterInt", "render_webgpu")]
         public static partial int GetParameterInt(int pname);
 
-        /// <summary>读取字符串型上下文参数（VERSION / RENDERER 等）。</summary>
+        /// <summary>读取字符串型上下文参数（QUERY_VERSION / QUERY_RENDERER 等）。</summary>
         [JSImport("getParameterString", "render_webgpu")]
         public static partial string GetParameterString(int pname);
 

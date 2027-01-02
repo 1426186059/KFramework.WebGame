@@ -2,8 +2,11 @@
 {
     internal sealed partial class WebGl20Backend : IGraphicsBackend
     {
-        /// <summary>运行时查询的 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>（实现相关，常见 256）。</summary>
+        /// <summary>运行时查询的 <c>QUERY_UNIFORM_BUFFER_OFFSET_ALIGNMENT</c>（实现相关，常见 256）。</summary>
         private readonly int _uniformBufferOffsetAlignment;
+
+        /// <summary>运行时查询的 <c>QUERY_MAX_UNIFORM_BLOCK_SIZE</c>（单块常量缓冲上限，常见 16384 / 65536 字节）。</summary>
+        private readonly int _maxUniformBlockSize;
 
         // 默认着色器程序在首次绘制时才创建：构造 WebGl20Backend 时 GraphicsDevice 还没建好，
         // 程序构造要从 Game.Current.GraphicsDevice.Backend 取当前 WebGL 后端。
@@ -45,12 +48,14 @@
                 throw new InvalidOperationException("无法创建 WebGL 2.0 上下文，请使用支持 WebGL2 的浏览器。");
             }
 
-            MaxTextureSize = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.MAX_TEXTURE_SIZE);
-            Renderer = JSBind_WEBGL20.GetParameterString(JSBind_WEBGL20.RENDERER);
+            MaxTextureSize = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.QUERY_MAX_TEXTURE_SIZE);
+            Renderer = JSBind_WEBGL20.GetParameterString(JSBind_WEBGL20.QUERY_RENDERER);
 
             // 一些动态常量必须在创建默认 URP 程序之前查询：程序构造要看对齐值来决定逐物体步长。
-            int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.UNIFORM_BUFFER_OFFSET_ALIGNMENT);
+            int alignment = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.QUERY_UNIFORM_BUFFER_OFFSET_ALIGNMENT);
             _uniformBufferOffsetAlignment = alignment > 0 ? alignment : 256;   // 实现没给就按最常见的 256 保守处理
+            int maxBlockSize = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.QUERY_MAX_UNIFORM_BLOCK_SIZE);
+            _maxUniformBlockSize = maxBlockSize > 0 ? maxBlockSize : 16384;     // WebGL2 规范最低保证 16KB
 
             // 默认绑的是画布（屏幕），正面绕序按屏幕投影设定；切到离屏 RT 时会由 ApplyRenderTargets 切换。
             ApplyFrontFace(false);
@@ -62,6 +67,9 @@
         {
             return _uniformBufferOffsetAlignment;
         }
+
+        /// <summary>单个 uniform block 的最大字节数（运行时查询 <c>QUERY_MAX_UNIFORM_BLOCK_SIZE</c>）。</summary>
+        internal int MaxUniformBlockSize => _maxUniformBlockSize;
 
         /// <summary>逐物体常量每条记录的步长：<see cref="UrpDrawData.SizeInBytes"/> 向上取整到对齐值。</summary>
         public int GetUrpDrawDataStride()

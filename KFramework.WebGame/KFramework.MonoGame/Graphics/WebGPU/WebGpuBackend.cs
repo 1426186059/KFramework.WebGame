@@ -51,8 +51,8 @@
             if (!ok)
                 throw new InvalidOperationException("无法创建 WebGPU 上下文，请使用支持 WebGPU 的浏览器。");
 
-            MaxTextureSize = JSBind_WebGPU.GetParameterInt(JSBind_WebGPU.MAX_TEXTURE_SIZE);
-            Renderer = JSBind_WebGPU.GetParameterString(JSBind_WebGPU.RENDERER);
+            MaxTextureSize = JSBind_WebGPU.GetParameterInt(JSBind_WebGPU.QUERY_MAX_TEXTURE_SIZE);
+            Renderer = JSBind_WebGPU.GetParameterString(JSBind_WebGPU.QUERY_RENDERER);
 
             // 画布格式由 EngineInitSetting.WebGPUSetting.CanvasFormat 决定（TS init 已用它 configure），
             // 与 TS 保持一致；GetPreferredFormat 仅作调试对照，不再作为画布格式来源。

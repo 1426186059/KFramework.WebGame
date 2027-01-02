@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices.JavaScript;
+﻿using System.Runtime.InteropServices.JavaScript;
 
 namespace KFramework.MonoGame
 {
@@ -98,8 +98,11 @@ namespace KFramework.MonoGame
         /// <summary>uniform buffer（UBO）目标：SRP Batcher 式的常量缓冲用它（见 <see cref="UrpBatch"/>）。</summary>
         public const int UNIFORM_BUFFER = 0x8A11;
 
-        /// <summary><c>bindBufferRange</c> 的偏移必须是它的整数倍（取参数名同名的常量查上限）。</summary>
-        public const int UNIFORM_BUFFER_OFFSET_ALIGNMENT = 0x8A34;
+        /// <summary><c>getParameter</c> 的查询参数名：<c>bindBufferRange</c> 的偏移必须是它的整数倍。</summary>
+        public const int QUERY_UNIFORM_BUFFER_OFFSET_ALIGNMENT = 0x8A34;
+
+        /// <summary><c>getParameter</c> 的查询参数名：单个 uniform block（常量缓冲）允许的最大字节数（WebGL2 最低保证 16384，桌面常见 65536）。</summary>
+        public const int QUERY_MAX_UNIFORM_BLOCK_SIZE = 0x8A30;
 
         /// <summary>GL 的 <c>INVALID_INDEX</c>（0xFFFFFFFF）：C# 侧按 int 读就是 -1。</summary>
         public const int INVALID_INDEX = -1;
@@ -148,10 +151,10 @@ namespace KFramework.MonoGame
         public const int UNPACK_PREMULTIPLY_ALPHA = 0x9241;
 
         // —— 上下文查询参数 & 错误码（getParameter* 的 pname、getError 返回值） ——
-        public const int MAX_TEXTURE_SIZE = 0x0D33;
-        public const int MAX_SAMPLES = 0x8D57;   // 用于钳制 RT 请求的 MSAA 采样数上限（与画布 antialias 无关）
-        public const int VERSION = 0x1F02;
-        public const int RENDERER = 0x1F01;
+        public const int QUERY_MAX_TEXTURE_SIZE = 0x0D33;
+        public const int QUERY_MAX_SAMPLES = 0x8D57;   // 用于钳制 RT 请求的 MSAA 采样数上限（与画布 antialias 无关）
+        public const int QUERY_VERSION = 0x1F02;
+        public const int QUERY_RENDERER = 0x1F01;
         public const int NO_ERROR = 0;
 
         // —— 帧缓冲 / 渲染缓冲（离屏渲染 RenderTarget，照 MonoGame 的 FramebufferHelper） ——
@@ -196,11 +199,11 @@ namespace KFramework.MonoGame
         [JSImport("isContextLost", "render_webgl20")]
         public static partial bool IsContextLost();
 
-        /// <summary>读取整数型上下文参数（如 MAX_TEXTURE_SIZE）。</summary>
+        /// <summary>读取整数型上下文参数（如 QUERY_MAX_TEXTURE_SIZE）。</summary>
         [JSImport("getParameterInt", "render_webgl20")]
         public static partial int GetParameterInt(int pname);
 
-        /// <summary>读取字符串型上下文参数（如 VERSION / RENDERER）。</summary>
+        /// <summary>读取字符串型上下文参数（如 QUERY_VERSION / QUERY_RENDERER）。</summary>
         [JSImport("getParameterString", "render_webgl20")]
         public static partial string GetParameterString(int pname);
 
@@ -325,7 +328,7 @@ namespace KFramework.MonoGame
 
         /// <summary>
         /// 把缓冲的一段范围绑到某个 UBO 绑定点。
-        /// <c>offset</c> 必须是 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的整数倍（见 <see cref="UrpBatch"/>）。
+        /// <c>offset</c> 必须是运行时查询的 <c>QUERY_UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 的整数倍（见 <see cref="UrpBatch"/>）。
         /// </summary>
         [JSImport("bindBufferRange", "render_webgl20")]
         public static partial void BindBufferRange(int target, int index, int buffer, int offset, int size);

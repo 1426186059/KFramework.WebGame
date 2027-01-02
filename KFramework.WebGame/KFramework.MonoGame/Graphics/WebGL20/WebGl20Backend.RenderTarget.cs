@@ -23,7 +23,7 @@ namespace KFramework.MonoGame
             if (renderTarget.MultiSampleCount > 0)
             {
                 int samples = renderTarget.MultiSampleCount;
-                int max = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.MAX_SAMPLES);
+                int max = JSBind_WEBGL20.GetParameterInt(JSBind_WEBGL20.QUERY_MAX_SAMPLES);
                 if (samples > max) samples = max;
                 if (samples < 1) samples = 1;
 
