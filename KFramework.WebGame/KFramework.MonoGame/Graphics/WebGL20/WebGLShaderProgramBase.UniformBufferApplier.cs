@@ -36,20 +36,29 @@ namespace KFramework.MonoGame
             /// <summary>一个已配置的 uniform block：绑定点、UBO 句柄与去重镜像。</summary>
             private sealed class UniformBlock
             {
+                // 着色器里的 uniform block 名（getUniformBlockIndex 用）
                 public string? BlockName;
+                // uniformBlockBinding 指定的绑定点
                 public int BindingPoint;
+                // 主 UBO（第 0 页）句柄
                 public int BufferHandle;
+                // 主 UBO 当前已分配的字节数
                 public int ByteSize;
+                // 整块上传用的暂存区（按需扩容）
                 public byte[]? Staging;
+                // 整块上传的去重镜像（上次上传的内容）
                 public byte[]? LastBytes;
+                // LastBytes 是否有效（扩容后置 false）
                 public bool HasUploaded;
-                /// <summary>按槽位的去重镜像：槽号 → 最近一次上传到该槽的字节内容（UBO 扩容后清空）。</summary>
+                // 按槽位的去重镜像：槽号 → 最近一次上传到该槽的字节内容（UBO 扩容后清空）
                 public Dictionary<int, byte[]>? SlotLastBytes;
-                /// <summary>同一绑定点可换绑的第二块 UBO（临时缓冲）：用完即覆盖，不占常驻材质缓冲的槽位。</summary>
+                // 同一绑定点可换绑的第二块 UBO（临时缓冲）：用完即覆盖，不占常驻材质缓冲的槽位
                 public int ScratchBufferHandle;
+                // 临时缓冲当前已分配的字节数
                 public int ScratchByteSize;
+                // 临时缓冲的去重镜像（同一块属性值不重复上传）
                 public byte[]? ScratchLastBytes;
-                /// <summary>按槽位分页时第 1 页起的额外缓冲（第 0 页即 <see cref="BufferHandle"/>），每页上限 = 单块常量缓冲上限。</summary>
+                // 按槽位分页时第 1 页起的额外缓冲（第 0 页即 BufferHandle），每页上限 = 单块常量缓冲上限
                 public Dictionary<int, int>? SlotPageHandles;
             }
 
