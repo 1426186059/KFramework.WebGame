@@ -219,6 +219,35 @@ namespace KFramework.MonoGame
         }
 
         /// <summary>
+        /// 用自定义片元源码创建一个 URP 批量绘制（<see cref="UrpBatch"/>）用的 <see cref="ShaderEffect"/>：
+        /// 程序是 URP 程序并直接挂在效果上（绘制时从 <see cref="Material.Effect"/> 取程序，不再另行传递）。
+        /// 片元源码须声明 <c>UnityPerMaterial</c> 常量块。
+        /// </summary>
+        public ShaderEffect CreateUrpShaderEffect(string fragmentSource)
+        {
+            if (Backend is not WebGl20Backend)
+            {
+                throw new NotSupportedException(
+                    $"渲染后端「{Backend.Name}」尚未接入 URP 批量绘制（仅 WebGL2 支持）。");
+            }
+            return new ShaderEffect(new WebGL_ShaderProgram_2D_Urp(fragmentSource), fragmentSource);
+        }
+
+        /// <summary>
+        /// 用自定义片元源码创建一个 GPU 实例化（<see cref="GpuInstanceBatch"/>）用的 <see cref="ShaderEffect"/>：
+        /// 程序是实例化程序并直接挂在效果上（绘制时从 <see cref="Material.Effect"/> 取程序，不再另行传递）。
+        /// </summary>
+        public ShaderEffect CreateGpuInstanceShaderEffect(string fragmentSource)
+        {
+            if (Backend is not WebGl20Backend)
+            {
+                throw new NotSupportedException(
+                    $"渲染后端「{Backend.Name}」尚未接入 GPU 实例化（仅 WebGL2 支持）。");
+            }
+            return new ShaderEffect(new WebGL_ShaderProgram_2D_GpuInstance(fragmentSource), fragmentSource);
+        }
+
+        /// <summary>
         /// 收帧（照 MonoGame 的 GraphicsDevice.Present）。
         /// WebGL 后端无需动作（画面由浏览器在 rAF 回调结束时自动合成）；
         /// WebGPU 后端在此结束渲染通道并提交命令缓冲，不调则画面永不呈现。

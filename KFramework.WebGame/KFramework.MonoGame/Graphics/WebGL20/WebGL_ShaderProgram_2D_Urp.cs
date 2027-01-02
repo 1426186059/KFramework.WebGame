@@ -212,19 +212,15 @@ void main()
 
         public override void Draw2D_URP(
             AlignmentBufferList<UrpDrawData> draws,
-            ShaderProperties[] materialProperties,
-            int count)
+            int count,
+            ShaderProperties[]? materialProperties = null)
         {
             if (count <= 0) return;
 
-            // 逐帧矩阵 / 贴图与 UnityPerMaterial 常驻槽已由 ApplyShaderUniformBuffer 下发；
-            // 这里只整段上传 UnityPerDraw（逐物体变换 / UV / 颜色）。
-            UploadPerDraw(draws, count);
-
             WebGL_SharedVAOSet.Bind(_vao);
 
-            // 预扫描：给每个物体定材质槽（各材质自己的常驻槽，或共用临时覆盖槽），必要时扩容。
-            if (MaterialBlockLayout != null)
+            UploadPerDraw(draws, count);
+            if (MaterialBlockLayout != null && materialProperties != null)
             {
                 PrepareMaterialSlots(materialProperties, count);
             }
@@ -245,7 +241,7 @@ void main()
                     perDrawOffset,
                     _stride);
 
-                if (MaterialBlockLayout != null)
+                if (MaterialBlockLayout != null && materialProperties != null)
                 {
                     int slot = _objectSlots[i];
                     if (slot < 0)

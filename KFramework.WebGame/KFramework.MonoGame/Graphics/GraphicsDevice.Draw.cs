@@ -114,16 +114,14 @@ namespace KFramework.MonoGame
         internal void Draw2D_GpuInstance(
             Material material,
             Texture2D texture,
-            IShaderProgram program,
             in Matrix4x4 mvpMatrix,
             Span<GpuInstance> instances,
             int count)
         {
             ArgumentNullException.ThrowIfNull(material);
-            ArgumentNullException.ThrowIfNull(program);
             if (count <= 0) return;
 
-            Backend.Draw2D_GpuInstance(material, texture, program, mvpMatrix, instances, count);
+            Backend.Draw2D_GpuInstance(material, texture, mvpMatrix, instances, count);
 
             _metrics._textureCount++;
 
@@ -137,17 +135,15 @@ namespace KFramework.MonoGame
         internal void Draw2D_URP(
             Material material,
             Texture2D texture,
-            IShaderProgram program,
             in Matrix4x4 mvpMatrix,
             AlignmentBufferList<UrpDrawData> draws,
-            ShaderProperties[] materialProperties,
-            int count)
+            int count,
+            ShaderProperties[]? materialProperties = null)
         {
             ArgumentNullException.ThrowIfNull(material);
-            ArgumentNullException.ThrowIfNull(program);
             if (count <= 0) return;
 
-            Backend.Draw2D_URP(material, texture, program, mvpMatrix, draws, materialProperties, count);
+            Backend.Draw2D_URP(material, texture, mvpMatrix, draws, count, materialProperties);
 
             _metrics._textureCount++;
 

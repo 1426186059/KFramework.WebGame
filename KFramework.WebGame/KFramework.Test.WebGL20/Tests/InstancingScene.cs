@@ -81,7 +81,7 @@ namespace KFramework.Test.WebGL20.Tests
             _material = new Material();
             // 自定义着色器走 Material.Effect（与 SpriteBatch 同一条路子，不另开参数）：
             // 本页用它做"逐实例明暗脉冲"（读内置实例号 vInstanceID）。
-            _material.Effect = Device.CreateShaderEffect(FragmentSource);
+            _material.Effect = Device.CreateGpuInstanceShaderEffect(FragmentSource);
 
             try
             {

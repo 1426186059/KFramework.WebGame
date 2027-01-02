@@ -16,9 +16,8 @@ namespace KFramework.MonoGame
     /// </para>
     /// <para>
     /// <b>自定义着色器走 <see cref="Material.Effect"/></b>（和 <see cref="SpriteBatch"/> 同一条路子）：
-    /// <c>var effect = Device.CreateShaderEffect(fragmentSource); material.Effect = effect;</c>
-    /// 引擎从 <see cref="ShaderEffect.FragmentSource"/> 取回源码，为这条路创建对应的程序，并按源码缓存
-    /// —— <b>同一个源码只编译一次</b>，所以把它放在 <see cref="Begin"/> 里不会每帧重编译。
+    /// <c>var effect = Device.CreateUrpShaderEffect(fragmentSource); material.Effect = effect;</c>
+    /// 程序由效果本身持有，绘制时后端直接从 <see cref="Material.Effect"/> 取程序，本类不创建也不缓存程序。
     /// 自定义片元着色器必须声明 <c>UnityPerMaterial</c> 常量块（照 Unity 的 SRP Batcher 兼容要求）。
     /// </para>
     /// <para>
@@ -71,9 +70,6 @@ namespace KFramework.MonoGame
         /// <summary>本批的材质快照（照 <see cref="SpriteBatch"/> 的 <c>_cache_Mat</c>：复用同一个材质，每帧零分配）。</summary>
         private readonly Material _material = new();
 
-        /// <summary>按片元源码缓存的后端程序：同一源码只创建（编译）一次。</summary>
-        private readonly Dictionary<string, IShaderProgram?> _programs = new(StringComparer.Ordinal);
-
         /// <summary>待绘制项对象池（照 <see cref="SpriteBatch"/>：复用 <see cref="UrpBatchItem"/>，每帧零分配）。</summary>
         private UrpBatchItem[] _batchItemList;
 
@@ -84,7 +80,6 @@ namespace KFramework.MonoGame
         private AlignmentBufferList<UrpDrawData> _drawBuffer;
 
 
-        private IShaderProgram? _impl;
         private SpriteSortMode _sortMode;
         private Matrix4x4 _transform = Matrix4x4.Identity;
         private Matrix4x4 _projection;
@@ -156,8 +151,7 @@ namespace KFramework.MonoGame
             _material.Rasterizer = material.Rasterizer;
             _material.BatchParam.CopyFrom(param);
 
-            _impl = ResolveProgram(material.Effect?.FragmentSource);
-            if (_impl is null)
+            if (!_device.Backend.SupportsUrpBatching())
             {
                 throw new NotSupportedException(
                     $"后端「{_device.Backend.Name}」尚未接入 SRP-Batcher 式的 UBO 绘制。");
@@ -178,18 +172,6 @@ namespace KFramework.MonoGame
             _transformProjection = _transform * _projection;
             _batchItemCount = 0;
             _begun = true;
-        }
-
-        /// <summary>取（必要时创建）指定片元源码对应的 URP 程序；同一源码只创建一次。</summary>
-        private IShaderProgram? ResolveProgram(string? fragmentSource)
-        {
-            string key = fragmentSource ?? string.Empty;
-            if (!_programs.TryGetValue(key, out IShaderProgram? program))
-            {
-                program = _device.Backend.CreateUrpProgram(fragmentSource);
-                _programs.Add(key, program);
-            }
-            return program;
         }
 
         /// <summary>
@@ -258,12 +240,6 @@ namespace KFramework.MonoGame
                 return 0;
             }
 
-            if (_impl is null)
-            {
-                _batchItemCount = 0;
-                return 0;
-            }
-
             if (_sortMode != SpriteSortMode.Deferred)
             {
                 Array.Sort(_batchItemList, 0, _batchItemCount);
@@ -322,11 +298,10 @@ namespace KFramework.MonoGame
                 _device.Draw2D_URP(
                     _material, 
                     texture, 
-                    _impl, 
                     transform, 
                     _drawBuffer, 
-                    _activeProperties, 
-                    runLength);
+                    runLength,
+                    _activeProperties);
 
                 draws += runLength;
                 start = end;
@@ -350,12 +325,6 @@ namespace KFramework.MonoGame
 
         public void Dispose()
         {
-            foreach (IShaderProgram? program in _programs.Values)
-            {
-                program?.Dispose();
-            }
-            _programs.Clear();
-            _impl = null;
             _drawBuffer.Dispose();
         }
 

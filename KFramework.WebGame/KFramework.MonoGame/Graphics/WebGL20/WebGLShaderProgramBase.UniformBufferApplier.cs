@@ -129,21 +129,6 @@ namespace KFramework.MonoGame
                 return true;
             }
 
-            /// <summary>把一个结构体上传到指定块并绑定；值没变则不重传（逐材质常量的去重）。</summary>
-            internal void Apply<T>(string blockName, int bindingPoint, in T data) where T : struct
-            {
-                ConfigureBlock(blockName, bindingPoint, Unsafe.SizeOf<T>());
-                Span<byte> bytes = MemoryMarshal.AsBytes(
-                    MemoryMarshal.CreateSpan(ref Unsafe.AsRef(in data), 1));
-                ApplyBytes(blockName, bindingPoint, bytes, true);
-            }
-
-            /// <summary>上传整段字节到指定块并绑定（逐物体常量每帧都变，不做去重）。</summary>
-            internal void ApplySpan(string blockName, int bindingPoint, Span<byte> data)
-            {
-                ApplyBytes(blockName, bindingPoint, data, false);
-            }
-
             /// <summary>
             /// 把属性打包上传到指定槽位，<b>不绑定区间</b>（绑定留给绘制循环按物体选槽位）。
             /// 按槽位镜像做值去重：同一槽位内容不变则零上传；UBO 扩容后镜像清空会自动重传。
@@ -346,73 +331,6 @@ namespace KFramework.MonoGame
                         layout.TryWrite(key, in property, destination);
                     }
                 }
-            }
-
-            /// <summary>取指定块第 0 页（主缓冲）的 UBO 句柄（逐物体绘制要按偏移多次 <c>bindBufferRange</c> 时用）。</summary>
-            internal int GetBufferHandle(string blockName)
-            {
-                if (!_blocks.TryGetValue(blockName, out List<UniformBlockPage>? pages))
-                {
-                    throw new InvalidOperationException($"[webgl20] uniform block「{blockName}」尚未配置。");
-                }
-                return pages[0].BufferHandle;
-            }
-
-            private void ApplyBytes(
-                string blockName, 
-                int bindingPoint, 
-                Span<byte> data, 
-                bool dedup)
-            {
-                if (!_blocks.TryGetValue(blockName, out List<UniformBlockPage>? pages))
-                {
-                    return;
-                }
-
-                if (data.Length > _maxBlockSize)
-                {
-                    throw new InvalidOperationException(
-                        $"[webgl20] block「{blockName}」上传 {data.Length} 字节，超过 MAX_UNIFORM_BLOCK_SIZE={_maxBlockSize}（调用方应按上限分块）。");
-                }
-                UniformBlockPage block = pages[0];
-                if (data.Length > block.ByteSize)
-                {
-                    int alignedSize = WebGL_ShaderFunc.AlignUp(Math.Max(data.Length, block.ByteSize * 2), _alignment);
-                    if (alignedSize > _maxBlockSize)
-                    {
-                        alignedSize = _maxBlockSize;
-                    }
-                    BindUniformBuffer(block.BufferHandle);
-                    JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
-                    block.ByteSize = alignedSize;
-                    block.LastBytes = null;
-                    block.HasUploaded = false;
-                    block.SlotLastBytes?.Clear();
-                }
-
-                bool unchanged = dedup && block.HasUploaded
-                    && block.LastBytes != null
-                    && block.LastBytes.AsSpan(0, data.Length).SequenceEqual(data);
-                if (!unchanged)
-                {
-                    BindUniformBuffer(block.BufferHandle);
-                    JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, data);
-                    if (dedup)
-                    {
-                        if (block.LastBytes == null || block.LastBytes.Length != data.Length)
-                        {
-                            block.LastBytes = data.ToArray();
-                        }
-                        else
-                        {
-                            data.CopyTo(block.LastBytes);
-                        }
-                        block.HasUploaded = true;
-                    }
-                }
-
-                JSBind_WEBGL20.BindBufferRange(JSBind_WEBGL20.UNIFORM_BUFFER, bindingPoint,
-                                               block.BufferHandle, 0, block.ByteSize);
             }
 
             public void Dispose()

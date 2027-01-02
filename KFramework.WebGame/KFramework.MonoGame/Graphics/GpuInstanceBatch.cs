@@ -9,9 +9,6 @@ namespace KFramework.MonoGame
         /// <summary>本批的材质快照（照 <see cref="SpriteBatch"/> 的 <c>_cache_Mat</c>：复用同一个材质，每帧零分配）。</summary>
         private Material _material = null;
 
-        /// <summary>按片元源码缓存的后端程序：同一个源码只创建（编译）一次。</summary>
-        private readonly Dictionary<string, IShaderProgram?> _programs = new();
-
         /// <summary>本批已排队的实例（按绘制顺序；排序模式非 Deferred 时在提交前排序）。</summary>
         private readonly List<Entry> _entries = new();
 
@@ -21,7 +18,6 @@ namespace KFramework.MonoGame
         /// <summary>缓存比较委托，避免每次排序分配。</summary>
         private static readonly Comparison<Entry> EntryComparison = CompareEntries;
 
-        private IShaderProgram? _impl;
         private SpriteSortMode _sortMode;
         private Matrix4x4 _transform = Matrix4x4.Identity;
         private Matrix4x4 _projection;
@@ -57,8 +53,7 @@ namespace KFramework.MonoGame
             BatchParam param = material.BatchParam;
 
             _material = material;
-            _impl = ResolveProgram(material.Effect?.FragmentSource);
-            if (_impl is null)
+            if (!_device.Backend.SupportsGpuInstancing())
             {
                 throw new NotSupportedException($"后端「{_device.Backend.Name}」尚未接入 GPU 实例化。");
             }
@@ -74,17 +69,6 @@ namespace KFramework.MonoGame
             _begun = true;
         }
 
-        private IShaderProgram? ResolveProgram(string? fragmentSource)
-        {
-            string key = fragmentSource ?? string.Empty;
-            if (!_programs.TryGetValue(key, out IShaderProgram? program))
-            {
-                program = _device.Backend.CreateGpuInstanceProgram(fragmentSource);
-                _programs.Add(key, program);
-            }
-            return program;
-        }
-        
         public void Draw(Texture2D texture, RectangleF? targetRectangle, Rectangle? sourceRectangle, Color color,
                          float rotation, Vector2 origin, Vector2 scale, SpriteEffects effects, float layerDepth = 0f)
         {
@@ -137,12 +121,6 @@ namespace KFramework.MonoGame
                 return 0;
             }
 
-            if (_impl is null) 
-            { 
-                _entries.Clear(); 
-                return 0; 
-            }
-
             if (_sortMode != SpriteSortMode.Deferred)
             {
                 _entries.Sort(EntryComparison);
@@ -176,7 +154,6 @@ namespace KFramework.MonoGame
                 _device.Draw2D_GpuInstance(
                     _material,
                     texture,
-                    _impl,
                     transform,
                     _scratch.AsSpan(0, runLength),
                     runLength);
@@ -209,12 +186,6 @@ namespace KFramework.MonoGame
 
         public void Dispose()
         {
-            foreach (IShaderProgram? program in _programs.Values)
-            {
-                program?.Dispose();
-            }
-            _programs.Clear();
-            _impl = null;
         }
     }
 }

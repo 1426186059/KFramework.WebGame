@@ -39,7 +39,7 @@ namespace KFramework.MonoGame
 
         /// <summary>URP 程序重写；其它程序不支持。texture / 逐帧矩阵由 <see cref="ApplyShaderUniformBuffer"/> 下发，
         /// 逐物体材质属性由 <paramref name="materialProperties"/> 打包进 UBO。</summary>
-        public virtual void Draw2D_URP(AlignmentBufferList<UrpDrawData> draws, ShaderProperties[] materialProperties, int count)
+        public virtual void Draw2D_URP(AlignmentBufferList<UrpDrawData> draws, int count, ShaderProperties[]? materialProperties = null)
         {
             throw new NotSupportedException("当前 WebGL 着色器程序不支持 URP 批量绘制。");
         }

@@ -88,11 +88,9 @@ namespace KFramework.MonoGame
         // ============ GPU 实例化 ============
 
         bool SupportsGpuInstancing();
-        IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource);
         void Draw2D_GpuInstance(
             Material material,
             Texture2D mainTexture,
-            IShaderProgram program,
             in Matrix4x4 transform,
             Span<GpuInstance> instances,
             int count);
@@ -104,15 +102,13 @@ namespace KFramework.MonoGame
         /// <summary>逐物体常量每条记录的字节步长（含 UBO 对齐填充；由后端按运行时对齐值决定）。</summary>
         int GetUrpDrawDataStride();
 
-        IShaderProgram? CreateUrpProgram(string? fragmentSource);
         void Draw2D_URP(
             Material material,
             Texture2D mainTexture,
-            IShaderProgram program,
-            in Matrix4x4 transform,
+            in Matrix4x4 mvpMatrix,
             AlignmentBufferList<UrpDrawData> draws,
-            ShaderProperties[] materialProperties,
-            int count);
+            int count,
+            ShaderProperties[]? materialProperties = null);
 
 
         // ============ 纹理资源（由 Texture2D 的平台层调用） ============

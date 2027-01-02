@@ -35,16 +35,6 @@ namespace KFramework.MonoGame
             return true;
         }
 
-        public IShaderProgram CreateUrpProgram(string? fragmentSource)
-        {
-            return new WebGL_ShaderProgram_2D_Urp(fragmentSource);
-        }
-
-        public IShaderProgram CreateGpuInstanceProgram(string? fragmentSource)
-        {
-            return new WebGL_ShaderProgram_2D_GpuInstance(fragmentSource);
-        }
-
         /// <summary>
         /// 一次 2D 绘制：材质状态、投影、属性块与主纹理都随顶点一起传入，由后端统一应用后再提交 draw call。
         /// 状态 setter 内部按引用去重；着色器程序与 uniform 由 <see cref="ApplyProgram"/> 负责。
@@ -76,7 +66,6 @@ namespace KFramework.MonoGame
         public void Draw2D_GpuInstance(
             Material material,
             Texture2D mainTexture,
-            IShaderProgram program,
             in Matrix4x4 mvpMatrix,
             Span<GpuInstance> instances,
             int count)
@@ -84,6 +73,7 @@ namespace KFramework.MonoGame
             ArgumentNullException.ThrowIfNull(material);
 
             ShaderEffect effect = material.Effect ?? DefaultGpuInstanceEffect;
+            IShaderProgram program = effect.Program;
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);
@@ -98,15 +88,15 @@ namespace KFramework.MonoGame
         public void Draw2D_URP(
             Material material,
             Texture2D mainTexture,
-            IShaderProgram program,
             in Matrix4x4 mvpMatrix,
             AlignmentBufferList<UrpDrawData> draws,
-            ShaderProperties[] materialProperties,
-            int count)
+            int count,
+            ShaderProperties[]? materialProperties = null)
         {
             ArgumentNullException.ThrowIfNull(material);
 
             ShaderEffect effect = material.Effect ?? DefaultUrpEffect;
+            IShaderProgram program = effect.Program;
 
             SetBlendState(material.Blend);
             ApplyDepthStencilState(material.DepthStencil);
@@ -116,7 +106,7 @@ namespace KFramework.MonoGame
             BindShaderProgram(program);
             // 逐帧矩阵与主贴图走普通 uniform；数值材质属性由 URP 程序写入 UnityPerMaterial UBO（材质常驻 + 逐笔覆盖槽）。
             CurrentShaderProgram!.ApplyShaderUniformBuffer(mainTexture, mvpMatrix, material, effect);
-            CurrentShaderProgram!.Draw2D_URP(draws, materialProperties, count);
+            CurrentShaderProgram!.Draw2D_URP(draws, count, materialProperties);
         }
 
         public void Draw3D_Default(

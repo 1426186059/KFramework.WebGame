@@ -18,23 +18,13 @@ namespace KFramework.MonoGame
             return false;
         }
 
-        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource)
-        {
-            return null;
-        }
-
         /// <summary>
         /// WebGPU 侧的 SRP-Batcher 式绘制尚未接入（需要另一套「带 dynamic offset 的 uniform buffer」的 WGSL 与管线绑定），
-        /// 故如实返回 false / null：<see cref="UrpBatch.IsSupported"/> 会为 false，绘制时给出明确提示而不是静默画错。
+        /// 故如实返回 false：<see cref="UrpBatch.IsSupported"/> 会为 false，绘制时给出明确提示而不是静默画错。
         /// </summary>
         public bool SupportsUrpBatching()
         {
             return false;
-        }
-
-        public IShaderProgram? CreateUrpProgram(string? fragmentSource)
-        {
-            return null;
         }
 
         private readonly Dictionary<WebGPUPipelineKey, int> _pipelines = new();
@@ -147,7 +137,7 @@ namespace KFramework.MonoGame
                 ?? throw new InvalidOperationException($"[webgpu] 期望 WebGPU 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
         }
 
-        public void Draw2D_GpuInstance(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count)
+        public void Draw2D_GpuInstance(Material material, Texture2D mainTexture, in Matrix4x4 transform, Span<GpuInstance> instances, int count)
         {
             throw new NotSupportedException("WebGPU 后端尚未接入 GPU 实例化绘制。");
         }
@@ -157,8 +147,8 @@ namespace KFramework.MonoGame
             return UrpDrawData.SizeInBytes;
         }
 
-        public void Draw2D_URP(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform,
-                               AlignmentBufferList<UrpDrawData> draws, ShaderProperties[] materialProperties, int count)
+        public void Draw2D_URP(Material material, Texture2D mainTexture, in Matrix4x4 transform,
+                               AlignmentBufferList<UrpDrawData> draws, int count, ShaderProperties[]? materialProperties = null)
         {
             throw new NotSupportedException("WebGPU 后端尚未接入 URP 批量绘制。");
         }

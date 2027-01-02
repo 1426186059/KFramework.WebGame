@@ -82,7 +82,7 @@ namespace KFramework.MonoGame
                 ?? throw new InvalidOperationException($"[canvas2d] 期望 Canvas2D 着色器程序，实际是 {program?.GetType().Name ?? "null"}。");
         }
 
-        public void Draw2D_GpuInstance(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform, Span<GpuInstance> instances, int count)
+        public void Draw2D_GpuInstance(Material material, Texture2D mainTexture, in Matrix4x4 transform, Span<GpuInstance> instances, int count)
         {
             throw new NotSupportedException("Canvas2D 后端不支持 GPU 实例化绘制。");
         }
@@ -92,8 +92,8 @@ namespace KFramework.MonoGame
             return UrpDrawData.SizeInBytes;
         }
 
-        public void Draw2D_URP(Material material, Texture2D mainTexture, IShaderProgram program, in Matrix4x4 transform,
-                               AlignmentBufferList<UrpDrawData> draws, ShaderProperties[] materialProperties, int count)
+        public void Draw2D_URP(Material material, Texture2D mainTexture, in Matrix4x4 transform,
+                               AlignmentBufferList<UrpDrawData> draws, int count, ShaderProperties[]? materialProperties = null)
         {
             throw new NotSupportedException("Canvas2D 后端不支持 URP 批量绘制。");
         }
@@ -103,19 +103,9 @@ namespace KFramework.MonoGame
             return false;
         }
 
-        public IShaderProgram? CreateGpuInstanceProgram(string? fragmentSource)
-        {
-            return null;
-        }
-
         public bool SupportsUrpBatching()
         {
             return false;
-        }
-
-        public IShaderProgram? CreateUrpProgram(string? fragmentSource)
-        {
-            return null;
         }
 
         // ============ 视口 / 裁剪 / 清屏 / 读像素 ============

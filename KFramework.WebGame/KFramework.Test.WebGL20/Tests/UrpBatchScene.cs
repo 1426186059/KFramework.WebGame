@@ -162,7 +162,7 @@ void main()
             _chart = MakeChecker(64, Color.White, new Color(36, 46, 66));
             _small = new SpriteFont(13f);
 
-            _urpEffect = Device.CreateShaderEffect(UrpFragmentSource);
+            _urpEffect = Device.CreateUrpShaderEffect(UrpFragmentSource);
             _urpEffect.SetVector("uColorScale", new Vector4(1.15f, 1.05f, 0.90f, 1f));
             _urpMaterial = new Material
             {
@@ -178,7 +178,7 @@ void main()
                 Effect = _spriteEffect,
             };
 
-            _instanceEffect = Device.CreateShaderEffect(InstanceFragmentSource);
+            _instanceEffect = Device.CreateGpuInstanceShaderEffect(InstanceFragmentSource);
             _instanceMaterial = new Material
             {
                 Blend = BlendState.NonPremultiplied,
