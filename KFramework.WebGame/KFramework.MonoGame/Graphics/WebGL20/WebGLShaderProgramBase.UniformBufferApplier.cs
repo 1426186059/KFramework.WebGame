@@ -10,7 +10,7 @@ namespace KFramework.MonoGame
         /// 按运行时 <c>UNIFORM_BUFFER_OFFSET_ALIGNMENT</c> 对齐，并去重上传后 <c>bindBufferRange</c>。
         /// 着色器里没声明的块会被跳过（同 ShaderUniformApplier 忽略不存在的 uniform）。
         /// </summary>
-        internal sealed class ShaderUniformBufferApplier : IDisposable
+        internal sealed unsafe class ShaderUniformBufferApplier : IDisposable
         {
             private readonly int _jsHandle_program;
             private readonly int _alignment;
@@ -34,33 +34,6 @@ namespace KFramework.MonoGame
                 s_boundUniformBuffer = bufferHandle;
             }
 
-            /// <summary>一个 uniform block 的一页 UBO：绑定点、缓冲句柄与去重镜像；每页字节上限 = 单块常量缓冲上限。</summary>
-            private sealed class UniformBlockPage
-            {
-                // 着色器里的 uniform block 名（getUniformBlockIndex 用）
-                public string? BlockName;
-                // uniformBlockBinding 指定的绑定点
-                public int BindingPoint;
-                // 本页 UBO 句柄
-                public int BufferHandle;
-                // 本页 UBO 当前已分配的字节数
-                public int ByteSize;
-                // 整块上传用的暂存区（按需扩容）
-                public byte[]? Staging;
-                // 整块上传的去重镜像（上次上传的内容）
-                public byte[]? LastBytes;
-                // LastBytes 是否有效（扩容后置 false）
-                public bool HasUploaded;
-                // 按槽位的去重镜像：槽号 → 最近一次上传到该槽的字节内容（UBO 扩容后清空）
-                public Dictionary<int, byte[]>? SlotLastBytes;
-                // 临时缓冲句柄（逐笔 MaterialPropertyBlock 用，挂在第 0 页上，0 = 未创建）
-                public int ScratchBufferHandle;
-                // 临时缓冲当前已分配的字节数
-                public int ScratchByteSize;
-                // 临时缓冲的去重镜像（同一块属性值不重复上传）
-                public byte[]? ScratchLastBytes;
-            }
-
             internal ShaderUniformBufferApplier(int program, int alignment, int maxBlockSize)
             {
                 _jsHandle_program = program;
@@ -75,6 +48,21 @@ namespace KFramework.MonoGame
             internal int GetPage_MaxSlotCount(int slotStride)
             {
                 return slotStride <= 0 ? 0 : Math.Max(1, _maxBlockSize / slotStride);
+            }
+
+            /// <summary>确保原生缓冲容量至少为 <paramref name="required"/> 字节，不够就重新分配（不保留旧内容）。</summary>
+            private static void EnsureNative(ref byte* buffer, ref int capacity, int required)
+            {
+                if (buffer != null && capacity >= required)
+                {
+                    return;
+                }
+                if (buffer != null)
+                {
+                    NativeMemory.Free(buffer);
+                }
+                buffer = (byte*)NativeMemory.AllocZeroed((nuint)Math.Max(required, 1));
+                capacity = required;
             }
 
             /// <summary>把指定 uniform block 绑到绑定点并创建常驻 UBO（第 0 页）；着色器里没有该块时返回 false。</summary>
@@ -99,9 +87,11 @@ namespace KFramework.MonoGame
                     BindUniformBuffer(page0.BufferHandle);
                     JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
                     page0.ByteSize = alignedSize;
-                    page0.LastBytes = null;
-                    page0.HasUploaded = false;
-                    page0.SlotLastBytes?.Clear();
+                    // 重新分配 GPU 存储后内容归零，CPU 镜像同步归零，避免拿旧镜像误判为“没变”。
+                    if (page0.SlotPtr != null && page0.SlotPtrCapacity > 0)
+                    {
+                        new Span<byte>(page0.SlotPtr, page0.SlotPtrCapacity).Clear();
+                    }
                     return true;
                 }
 
@@ -152,27 +142,21 @@ namespace KFramework.MonoGame
                 int localSlot = slotIndex % slotsPerPage;
                 UniformBlockPage block = EnsureSlotPage(pages, page, slotStride, slotsPerPage);
 
-                if (block.Staging == null || block.Staging.Length != layout.SizeInBytes)
-                {
-                    block.Staging = new byte[layout.SizeInBytes];
-                }
-                PackProperties(properties, layout, block.Staging);
+                Span<byte> stagSpan = stackalloc byte[layout.SizeInBytes];
+                PackProperties(properties, layout, stagSpan);
 
-                block.SlotLastBytes ??= new Dictionary<int, byte[]>();
-                block.SlotLastBytes.TryGetValue(slotIndex, out byte[]? last);
-                if (last != null && last.AsSpan(0, layout.SizeInBytes).SequenceEqual(block.Staging))
+                int mirrorSize = slotsPerPage * slotStride;
+                EnsureNative(ref block.SlotPtr, ref block.SlotPtrCapacity, mirrorSize);
+
+                Span<byte> SlotSpan = new Span<byte>(block.SlotPtr + localSlot * slotStride, layout.SizeInBytes);
+                if (SlotSpan.SequenceEqual(stagSpan))
                 {
                     return;
                 }
 
                 BindUniformBuffer(block.BufferHandle);
-                JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, localSlot * slotStride, block.Staging);
-                if (last == null || last.Length != layout.SizeInBytes)
-                {
-                    last = new byte[layout.SizeInBytes];
-                    block.SlotLastBytes[slotIndex] = last;
-                }
-                block.Staging.AsSpan(0, layout.SizeInBytes).CopyTo(last);
+                JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, localSlot * slotStride, stagSpan);
+                stagSpan.CopyTo(SlotSpan);
             }
 
             /// <summary>
@@ -281,7 +265,7 @@ namespace KFramework.MonoGame
                     BindUniformBuffer(block.ScratchBufferHandle);
                     JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
                     block.ScratchByteSize = alignedSize;
-                    block.ScratchLastBytes = null;
+                    block.HasScratchUploaded = false;
                 }
                 return block.ScratchBufferHandle;
             }
@@ -298,25 +282,19 @@ namespace KFramework.MonoGame
                     return;
                 }
                 UniformBlockPage block = pages[0];
-                if (block.Staging == null || block.Staging.Length != layout.SizeInBytes)
-                {
-                    block.Staging = new byte[layout.SizeInBytes];
-                }
-                PackProperties(properties, layout, block.Staging);
+                Span<byte> staging = stackalloc byte[layout.SizeInBytes];
+                PackProperties(properties, layout, staging);
 
-                byte[]? last = block.ScratchLastBytes;
-                if (last != null && last.AsSpan(0, layout.SizeInBytes).SequenceEqual(block.Staging))
+                EnsureNative(ref block.ScratchLastBytes, ref block.ScratchLastBytesCapacity, layout.SizeInBytes);
+                Span<byte> last = new Span<byte>(block.ScratchLastBytes, layout.SizeInBytes);
+                if (block.HasScratchUploaded && last.SequenceEqual(staging))
                 {
                     return;
                 }
                 BindUniformBuffer(block.ScratchBufferHandle);
-                JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, block.Staging);
-                if (last == null || last.Length != layout.SizeInBytes)
-                {
-                    last = new byte[layout.SizeInBytes];
-                    block.ScratchLastBytes = last;
-                }
-                block.Staging.AsSpan(0, layout.SizeInBytes).CopyTo(last);
+                JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, staging);
+                staging.CopyTo(last);
+                block.HasScratchUploaded = true;
             }
 
             private static void PackProperties(ShaderProperties properties, ShaderUniformBlockLayout layout, Span<byte> destination)
@@ -353,6 +331,7 @@ namespace KFramework.MonoGame
                                 s_boundUniformBuffer = 0;
                             }
                         }
+                        block.Dispose();
                     }
                 }
                 _blocks.Clear();
