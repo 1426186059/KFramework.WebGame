@@ -156,13 +156,13 @@ void main()
 
             // 常量缓冲有单块上限（MAX_UNIFORM_BLOCK_SIZE，常见 64KB）：逐物体记录和材质槽都按上限分页，
             // 装满就新建下一页独立缓冲（绑同一个绑定点），而不是限制一次能画多少个物体。
-            int perDrawSlotsPerPage = UniformBufferApplier.GetSlotsPerPage(_stride);
+            int perDrawSlotsPerPage = UniformBufferApplier.GetPage_MaxSlotCount(_stride);
             UniformBufferApplier.ConfigureBlock(PerDrawBlockName, PerDrawBindingPoint, perDrawSlotsPerPage * _stride);
 
             int materialSlotsPerPage = 0;
             if (MaterialBlockLayout != null)
             {
-                materialSlotsPerPage = UniformBufferApplier.GetSlotsPerPage(_materialStride);
+                materialSlotsPerPage = UniformBufferApplier.GetPage_MaxSlotCount(_materialStride);
                 UniformBufferApplier.ConfigureBlock(
                     PerMaterialBlockName, PerMaterialBindingPoint, materialSlotsPerPage * _materialStride);
                 // 逐笔 MaterialPropertyBlock 用独立的第二块缓冲，不占常驻材质 UBO 的槽位。

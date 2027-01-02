@@ -15,7 +15,8 @@ namespace KFramework.MonoGame
             private readonly int _jsHandle_program;
             private readonly int _alignment;
             private readonly int _maxBlockSize;
-            private readonly Dictionary<string, UniformBlock> _blocks = new(StringComparer.Ordinal);
+            // 块名 → 该块的所有页（下标 = 页号，第 0 页为主缓冲，装满单块上限后追加新页独立缓冲）
+            private readonly Dictionary<string, List<UniformBlockPage>> _blocks = new(StringComparer.Ordinal);
 
             /// <summary>
             /// 当前绑在 <c>UNIFORM_BUFFER</c> 上的缓冲句柄（GL 状态全局共享，故用静态）。
@@ -33,16 +34,16 @@ namespace KFramework.MonoGame
                 s_boundUniformBuffer = bufferHandle;
             }
 
-            /// <summary>一个已配置的 uniform block：绑定点、UBO 句柄与去重镜像。</summary>
-            private sealed class UniformBlock
+            /// <summary>一个 uniform block 的一页 UBO：绑定点、缓冲句柄与去重镜像；每页字节上限 = 单块常量缓冲上限。</summary>
+            private sealed class UniformBlockPage
             {
                 // 着色器里的 uniform block 名（getUniformBlockIndex 用）
                 public string? BlockName;
                 // uniformBlockBinding 指定的绑定点
                 public int BindingPoint;
-                // 主 UBO（第 0 页）句柄
+                // 本页 UBO 句柄
                 public int BufferHandle;
-                // 主 UBO 当前已分配的字节数
+                // 本页 UBO 当前已分配的字节数
                 public int ByteSize;
                 // 整块上传用的暂存区（按需扩容）
                 public byte[]? Staging;
@@ -52,14 +53,12 @@ namespace KFramework.MonoGame
                 public bool HasUploaded;
                 // 按槽位的去重镜像：槽号 → 最近一次上传到该槽的字节内容（UBO 扩容后清空）
                 public Dictionary<int, byte[]>? SlotLastBytes;
-                // 同一绑定点可换绑的第二块 UBO（临时缓冲）：用完即覆盖，不占常驻材质缓冲的槽位
+                // 临时缓冲句柄（逐笔 MaterialPropertyBlock 用，挂在第 0 页上，0 = 未创建）
                 public int ScratchBufferHandle;
                 // 临时缓冲当前已分配的字节数
                 public int ScratchByteSize;
                 // 临时缓冲的去重镜像（同一块属性值不重复上传）
                 public byte[]? ScratchLastBytes;
-                // 按槽位分页时第 1 页起的额外缓冲（第 0 页即 BufferHandle），每页上限 = 单块常量缓冲上限
-                public Dictionary<int, int>? SlotPageHandles;
             }
 
             internal ShaderUniformBufferApplier(int program, int alignment, int maxBlockSize)
@@ -73,12 +72,12 @@ namespace KFramework.MonoGame
             internal int MaxBlockSize => _maxBlockSize;
 
             /// <summary>按给定槽步长，单个常量缓冲（一页）最多能放多少个槽。</summary>
-            internal int GetSlotsPerPage(int slotStride)
+            internal int GetPage_MaxSlotCount(int slotStride)
             {
                 return slotStride <= 0 ? 0 : Math.Max(1, _maxBlockSize / slotStride);
             }
 
-            /// <summary>把指定 uniform block 绑到绑定点并创建常驻 UBO；着色器里没有该块时返回 false。</summary>
+            /// <summary>把指定 uniform block 绑到绑定点并创建常驻 UBO（第 0 页）；着色器里没有该块时返回 false。</summary>
             internal bool ConfigureBlock(string blockName, int bindingPoint, int byteSize)
             {
                 int alignedSize = WebGL_ShaderFunc.AlignUp(byteSize, _alignment);
@@ -90,18 +89,19 @@ namespace KFramework.MonoGame
 
                 // 已配置且容量够：直接返回，绝不重复查询 getUniformBlockIndex（跨 JS 边界的字符串封送很贵，
                 // 逐对象调用 ApplyPropertiesToSlot 时这里曾每笔都走一次）。
-                if (_blocks.TryGetValue(blockName, out UniformBlock? existing))
+                if (_blocks.TryGetValue(blockName, out List<UniformBlockPage>? pages))
                 {
-                    if (existing.ByteSize >= alignedSize)
+                    UniformBlockPage page0 = pages[0];
+                    if (page0.ByteSize >= alignedSize)
                     {
                         return true;
                     }
-                    BindUniformBuffer(existing.BufferHandle);
+                    BindUniformBuffer(page0.BufferHandle);
                     JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
-                    existing.ByteSize = alignedSize;
-                    existing.LastBytes = null;
-                    existing.HasUploaded = false;
-                    existing.SlotLastBytes?.Clear();
+                    page0.ByteSize = alignedSize;
+                    page0.LastBytes = null;
+                    page0.HasUploaded = false;
+                    page0.SlotLastBytes?.Clear();
                     return true;
                 }
 
@@ -116,12 +116,15 @@ namespace KFramework.MonoGame
                 BindUniformBuffer(bufferHandle);
                 JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
 
-                _blocks.Add(blockName, new UniformBlock
+                _blocks.Add(blockName, new List<UniformBlockPage>
                 {
-                    BlockName = blockName,
-                    BindingPoint = bindingPoint,
-                    BufferHandle = bufferHandle,
-                    ByteSize = alignedSize,
+                    new UniformBlockPage
+                    {
+                        BlockName = blockName,
+                        BindingPoint = bindingPoint,
+                        BufferHandle = bufferHandle,
+                        ByteSize = alignedSize,
+                    }
                 });
                 return true;
             }
@@ -150,11 +153,11 @@ namespace KFramework.MonoGame
             internal void UploadPropertiesToSlot(ShaderProperties properties, ShaderUniformBlockLayout layout,
                                                  int slotIndex, int slotStride)
             {
-                if (!_blocks.TryGetValue(layout.BlockName, out UniformBlock? block))
+                if (!_blocks.TryGetValue(layout.BlockName, out List<UniformBlockPage>? pages))
                 {
                     return;
                 }
-                int slotsPerPage = GetSlotsPerPage(slotStride);
+                int slotsPerPage = GetPage_MaxSlotCount(slotStride);
                 if (slotStride > _maxBlockSize)
                 {
                     throw new InvalidOperationException(
@@ -162,7 +165,7 @@ namespace KFramework.MonoGame
                 }
                 int page = slotIndex / slotsPerPage;
                 int localSlot = slotIndex % slotsPerPage;
-                int bufferHandle = EnsureSlotPage(block, page, slotStride, slotsPerPage);
+                UniformBlockPage block = EnsureSlotPage(pages, page, slotStride, slotsPerPage);
 
                 if (block.Staging == null || block.Staging.Length != layout.SizeInBytes)
                 {
@@ -177,7 +180,7 @@ namespace KFramework.MonoGame
                     return;
                 }
 
-                BindUniformBuffer(bufferHandle);
+                BindUniformBuffer(block.BufferHandle);
                 JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, localSlot * slotStride, block.Staging);
                 if (last == null || last.Length != layout.SizeInBytes)
                 {
@@ -194,7 +197,7 @@ namespace KFramework.MonoGame
             /// </summary>
             internal void UploadSpanToSlotPages(string blockName, int bindingPoint, Span<byte> data, int slotStride)
             {
-                if (!_blocks.TryGetValue(blockName, out UniformBlock? block))
+                if (!_blocks.TryGetValue(blockName, out List<UniformBlockPage>? pages))
                 {
                     return;
                 }
@@ -203,15 +206,15 @@ namespace KFramework.MonoGame
                     throw new InvalidOperationException(
                         $"[webgl20] block「{blockName}」槽步长 {slotStride} 字节非法（上限 {_maxBlockSize}）。");
                 }
-                int slotsPerPage = GetSlotsPerPage(slotStride);
+                int slotsPerPage = GetPage_MaxSlotCount(slotStride);
                 int totalRecords = (data.Length + slotStride - 1) / slotStride;
                 int pageCount = (totalRecords + slotsPerPage - 1) / slotsPerPage;
                 for (int page = 0; page < pageCount; page++)
                 {
-                    int handle = EnsureSlotPage(block, page, slotStride, slotsPerPage);
+                    UniformBlockPage pageBlock = EnsureSlotPage(pages, page, slotStride, slotsPerPage);
                     int startBytes = page * slotsPerPage * slotStride;
                     int length = Math.Min(slotsPerPage * slotStride, data.Length - startBytes);
-                    BindUniformBuffer(handle);
+                    BindUniformBuffer(pageBlock.BufferHandle);
                     JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, data.Slice(startBytes, length));
                 }
                 // 绑定点保留在主缓冲上不影响按记录逐次 bindBufferRange。
@@ -221,42 +224,49 @@ namespace KFramework.MonoGame
             /// <summary>取某个槽位实际落在哪块缓冲的哪个偏移（分页后槽位超出第 0 页时会落到下一页独立缓冲）。</summary>
             internal void GetSlotBuffer(string blockName, int slotIndex, int slotStride, out int bufferHandle, out int offset)
             {
-                if (!_blocks.TryGetValue(blockName, out UniformBlock? block))
+                if (!_blocks.TryGetValue(blockName, out List<UniformBlockPage>? pages))
                 {
                     throw new InvalidOperationException($"[webgl20] uniform block「{blockName}」尚未配置。");
                 }
-                int slotsPerPage = GetSlotsPerPage(slotStride);
+                int slotsPerPage = GetPage_MaxSlotCount(slotStride);
                 int page = slotIndex / slotsPerPage;
                 offset = (slotIndex % slotsPerPage) * slotStride;
-                bufferHandle = EnsureSlotPage(block, page, slotStride, slotsPerPage);
+                bufferHandle = EnsureSlotPage(pages, page, slotStride, slotsPerPage).BufferHandle;
             }
 
-            /// <summary>确保槽位页的缓冲存在；第 0 页用主缓冲（已由 ConfigureBlock 预分配），后续页按整页大小新建。</summary>
-            private int EnsureSlotPage(UniformBlock block, int page, int slotStride, int slotsPerPage)
+            /// <summary>确保槽位页的缓冲存在；第 0 页用主缓冲（已由 ConfigureBlock 预分配），后续页按整页大小新建并追加到列表。</summary>
+            private UniformBlockPage EnsureSlotPage(List<UniformBlockPage> pages, int page, int slotStride, int slotsPerPage)
             {
                 if (page == 0)
                 {
                     int needed = slotsPerPage * slotStride;
-                    if (block.ByteSize < needed)
+                    UniformBlockPage page0 = pages[0];
+                    if (page0.ByteSize < needed)
                     {
-                        ConfigureBlock(block.BlockName!, block.BindingPoint, needed);
+                        ConfigureBlock(page0.BlockName!, page0.BindingPoint, needed);
                     }
-                    return block.BufferHandle;
+                    return page0;
                 }
-                block.SlotPageHandles ??= new Dictionary<int, int>();
-                if (!block.SlotPageHandles.TryGetValue(page, out int handle))
+                while (pages.Count <= page)
                 {
-                    handle = JSBind_WEBGL20.CreateBuffer();
+                    UniformBlockPage first = pages[0];
                     int pageBytes = WebGL_ShaderFunc.AlignUp(slotsPerPage * slotStride, _alignment);
                     if (pageBytes > _maxBlockSize)
                     {
                         pageBytes = slotsPerPage * slotStride;
                     }
+                    int handle = JSBind_WEBGL20.CreateBuffer();
                     BindUniformBuffer(handle);
                     JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, pageBytes, JSBind_WEBGL20.DYNAMIC_DRAW);
-                    block.SlotPageHandles.Add(page, handle);
+                    pages.Add(new UniformBlockPage
+                    {
+                        BlockName = first.BlockName,
+                        BindingPoint = first.BindingPoint,
+                        BufferHandle = handle,
+                        ByteSize = pageBytes,
+                    });
                 }
-                return handle;
+                return pages[page];
             }
 
             /// <summary>
@@ -266,10 +276,11 @@ namespace KFramework.MonoGame
             /// </summary>
             internal int EnsureScratchBuffer(string blockName, int byteSize)
             {
-                if (!_blocks.TryGetValue(blockName, out UniformBlock? block))
+                if (!_blocks.TryGetValue(blockName, out List<UniformBlockPage>? pages))
                 {
                     return 0;
                 }
+                UniformBlockPage block = pages[0];
                 int alignedSize = WebGL_ShaderFunc.AlignUp(byteSize, _alignment);
                 if (alignedSize > _maxBlockSize)
                 {
@@ -297,10 +308,11 @@ namespace KFramework.MonoGame
             internal void UploadPropertiesToScratchBuffer(ShaderProperties properties, ShaderUniformBlockLayout layout, int byteSize)
             {
                 if (EnsureScratchBuffer(layout.BlockName, byteSize) == 0
-                    || !_blocks.TryGetValue(layout.BlockName, out UniformBlock? block))
+                    || !_blocks.TryGetValue(layout.BlockName, out List<UniformBlockPage>? pages))
                 {
                     return;
                 }
+                UniformBlockPage block = pages[0];
                 if (block.Staging == null || block.Staging.Length != layout.SizeInBytes)
                 {
                     block.Staging = new byte[layout.SizeInBytes];
@@ -336,14 +348,14 @@ namespace KFramework.MonoGame
                 }
             }
 
-            /// <summary>取指定块的 UBO 句柄（逐物体绘制要按偏移多次 <c>bindBufferRange</c> 时用）。</summary>
+            /// <summary>取指定块第 0 页（主缓冲）的 UBO 句柄（逐物体绘制要按偏移多次 <c>bindBufferRange</c> 时用）。</summary>
             internal int GetBufferHandle(string blockName)
             {
-                if (!_blocks.TryGetValue(blockName, out UniformBlock? block))
+                if (!_blocks.TryGetValue(blockName, out List<UniformBlockPage>? pages))
                 {
                     throw new InvalidOperationException($"[webgl20] uniform block「{blockName}」尚未配置。");
                 }
-                return block.BufferHandle;
+                return pages[0].BufferHandle;
             }
 
             private void ApplyBytes(
@@ -352,7 +364,7 @@ namespace KFramework.MonoGame
                 Span<byte> data, 
                 bool dedup)
             {
-                if (!_blocks.TryGetValue(blockName, out UniformBlock? block))
+                if (!_blocks.TryGetValue(blockName, out List<UniformBlockPage>? pages))
                 {
                     return;
                 }
@@ -362,6 +374,7 @@ namespace KFramework.MonoGame
                     throw new InvalidOperationException(
                         $"[webgl20] block「{blockName}」上传 {data.Length} 字节，超过 MAX_UNIFORM_BLOCK_SIZE={_maxBlockSize}（调用方应按上限分块）。");
                 }
+                UniformBlockPage block = pages[0];
                 if (data.Length > block.ByteSize)
                 {
                     int alignedSize = WebGL_ShaderFunc.AlignUp(Math.Max(data.Length, block.ByteSize * 2), _alignment);
@@ -404,33 +417,24 @@ namespace KFramework.MonoGame
 
             public void Dispose()
             {
-                foreach (UniformBlock block in _blocks.Values)
+                foreach (List<UniformBlockPage> pages in _blocks.Values)
                 {
-                    JSBind_WEBGL20.DeleteBuffer(block.BufferHandle);
-                    // GL 规范：删除当前绑定的缓冲会把绑定置为 null，缓存同步失效。
-                    if (s_boundUniformBuffer == block.BufferHandle)
+                    foreach (UniformBlockPage block in pages)
                     {
-                        s_boundUniformBuffer = 0;
-                    }
-                    if (block.ScratchBufferHandle != 0)
-                    {
-                        JSBind_WEBGL20.DeleteBuffer(block.ScratchBufferHandle);
-                        if (s_boundUniformBuffer == block.ScratchBufferHandle)
+                        JSBind_WEBGL20.DeleteBuffer(block.BufferHandle);
+                        // GL 规范：删除当前绑定的缓冲会把绑定置为 null，缓存同步失效。
+                        if (s_boundUniformBuffer == block.BufferHandle)
                         {
                             s_boundUniformBuffer = 0;
                         }
-                    }
-                    if (block.SlotPageHandles != null)
-                    {
-                        foreach (int pageHandle in block.SlotPageHandles.Values)
+                        if (block.ScratchBufferHandle != 0)
                         {
-                            JSBind_WEBGL20.DeleteBuffer(pageHandle);
-                            if (s_boundUniformBuffer == pageHandle)
+                            JSBind_WEBGL20.DeleteBuffer(block.ScratchBufferHandle);
+                            if (s_boundUniformBuffer == block.ScratchBufferHandle)
                             {
                                 s_boundUniformBuffer = 0;
                             }
                         }
-                        block.SlotPageHandles.Clear();
                     }
                 }
                 _blocks.Clear();
