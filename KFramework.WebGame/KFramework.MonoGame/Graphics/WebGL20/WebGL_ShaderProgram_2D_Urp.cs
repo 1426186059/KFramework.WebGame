@@ -121,6 +121,9 @@ void main()
         /// <summary>当前批次材质的默认属性（<see cref="Material.Effect"/>），用来判定逐笔块是否踢出 SRP Batcher。</summary>
         private ShaderProperties? _materialDefaults;
 
+        /// <summary>材质默认属性（<see cref="_materialDefaults"/>）对应的常驻材质槽号；用于 materialProperties 为 null 时整段共用。</summary>
+        private int _defaultMaterialSlot = -1;
+
         /// <summary>场景里所有 URP 材质（按属性对象引用）→ 常驻材质槽号（0..M-1，跨批跨帧保留）。</summary>
         private readonly Dictionary<ShaderProperties, int> _materialSlots = new(ReferenceEqualityComparer.Instance);
 
@@ -192,6 +195,7 @@ void main()
             if (MaterialBlockLayout != null)
             {
                 int slot = GetOrAllocateMaterialSlot(mMaterialShaderProperties);
+                _defaultMaterialSlot = slot;
                 UniformBufferApplier.UploadPropertiesToSlot(
                     mMaterialShaderProperties, MaterialBlockLayout, slot, _materialStride);
             }
@@ -220,9 +224,20 @@ void main()
             WebGL_SharedVAOSet.Bind(_vao);
 
             UploadPerDraw(draws, count);
-            if (MaterialBlockLayout != null && materialProperties != null)
+            if (MaterialBlockLayout != null)
             {
-                PrepareMaterialSlots(materialProperties, count);
+                if (materialProperties != null)
+                {
+                    PrepareMaterialSlots(materialProperties, count);
+                }
+                else
+                {
+                    // 没有逐物体属性数组：所有物体都指定用材质默认常驻槽。
+                    int slot = _defaultMaterialSlot >= 0
+                        ? _defaultMaterialSlot
+                        : (_materialDefaults != null ? GetOrAllocateMaterialSlot(_materialDefaults) : 0);
+                    AssignMaterialSlots(slot, count);
+                }
             }
 
             int boundMaterialSlot = -1;
@@ -241,14 +256,14 @@ void main()
                     perDrawOffset,
                     _stride);
 
-                if (MaterialBlockLayout != null && materialProperties != null)
+                if (MaterialBlockLayout != null)
                 {
                     int slot = _objectSlots[i];
                     if (slot < 0)
                     {
                         // 逐笔 MaterialPropertyBlock（踢出 SRP Batcher）：走独立临时缓冲，换块才上传一次；
                         // 绑定区间的仍是 UnityPerMaterial 绑定点，同一绑定点换绑到第二块缓冲。
-                        ShaderProperties block = materialProperties[i];
+                        ShaderProperties block = materialProperties![i];
                         if (!ReferenceEquals(block, uploadedOverride))
                         {
                             UniformBufferApplier.UploadPropertiesToScratchBuffer(block, MaterialBlockLayout, _materialStride);
@@ -283,6 +298,19 @@ void main()
                 }
 
                 _vao.DrawQuad();
+            }
+        }
+
+        /// <summary>给本段每个物体统一指定材质槽号（无逐物体属性数组时全用材质默认槽）。</summary>
+        private void AssignMaterialSlots(int slot, int count)
+        {
+            if (_objectSlots.Length < count)
+            {
+                Array.Resize(ref _objectSlots, Math.Max(count, _objectSlots.Length * 2));
+            }
+            for (int i = 0; i < count; i++)
+            {
+                _objectSlots[i] = slot;
             }
         }
 
