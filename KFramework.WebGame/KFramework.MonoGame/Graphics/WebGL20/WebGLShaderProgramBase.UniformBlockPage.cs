@@ -27,8 +27,6 @@ namespace KFramework.MonoGame
             public byte* ScratchLastBytes;
             // 临时缓冲去重镜像当前容量（字节）
             public int ScratchLastBytesCapacity;
-            // 临时缓冲镜像是否有效（扩容后置 false）
-            public bool HasScratchUploaded;
 
             ~UniformBlockPage()
             {
@@ -50,7 +48,6 @@ namespace KFramework.MonoGame
                     ScratchLastBytes = null;
                     ScratchLastBytesCapacity = 0;
                 }
-                HasScratchUploaded = false;
                 GC.SuppressFinalize(this);
             }
         }

@@ -265,7 +265,13 @@ namespace KFramework.MonoGame
                     BindUniformBuffer(block.ScratchBufferHandle);
                     JSBind_WEBGL20.BufferDataSize(JSBind_WEBGL20.UNIFORM_BUFFER, alignedSize, JSBind_WEBGL20.DYNAMIC_DRAW);
                     block.ScratchByteSize = alignedSize;
-                    block.HasScratchUploaded = false;
+                    // 重新分配 GPU 存储后内容归零，CPU 镜像同步失效（下次重新分配为全零）。
+                    if (block.ScratchLastBytes != null)
+                    {
+                        NativeMemory.Free(block.ScratchLastBytes);
+                        block.ScratchLastBytes = null;
+                        block.ScratchLastBytesCapacity = 0;
+                    }
                 }
                 return block.ScratchBufferHandle;
             }
@@ -287,14 +293,13 @@ namespace KFramework.MonoGame
 
                 EnsureNative(ref block.ScratchLastBytes, ref block.ScratchLastBytesCapacity, layout.SizeInBytes);
                 Span<byte> last = new Span<byte>(block.ScratchLastBytes, layout.SizeInBytes);
-                if (block.HasScratchUploaded && last.SequenceEqual(staging))
+                if (last.SequenceEqual(staging))
                 {
                     return;
                 }
                 BindUniformBuffer(block.ScratchBufferHandle);
                 JSBind_WEBGL20.BufferSubData(JSBind_WEBGL20.UNIFORM_BUFFER, 0, staging);
                 staging.CopyTo(last);
-                block.HasScratchUploaded = true;
             }
 
             private static void PackProperties(ShaderProperties properties, ShaderUniformBlockLayout layout, Span<byte> destination)
